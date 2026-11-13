@@ -838,6 +838,10 @@ void Matter::setVelocities(const AtomMatrix &v) {
   impl_->velocities = v.array() * getFree().array();
 }
 
+const AtomMatrix &Matter::getVelocitiesRaw() const { return impl_->velocities; }
+
+void Matter::setVelocitiesRaw(const AtomMatrix &v) { impl_->velocities = v; }
+
 void Matter::setForces(const AtomMatrix &f) {
   impl_->forces = f.array() * getFree().array();
   impl_->maskedForces = impl_->forces;
