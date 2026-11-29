@@ -277,15 +277,41 @@ that state have type `random` in `search_results.txt`.
 So does a state whose cover has no arm left: every arm is recorded or out.
 Repeating arms would count the same finds again.
 
-Every start and what its search ended on are kept as frames of a readcon-db
+Every start and what its search ended on are kept as records of a readcon-db
 corpus in the state directory, `states/N/searches.db`. A search is two
-trajectories: `2 * wuid` holds the structure sent to the client, and
-`2 * wuid + 1` the saddle the search ended on, followed by the minimum on its
-far side when the saddle is connected. The fields of the record (atom, cover
-point, direction, outcome, barrier, rate, process) are under `eon_search` in
-the metadata line of the first frame. The push of a start is there as it was
-applied: `mode` lists each atom it moves with its unit vector, and `magnitude`
-the length, written so that the numbers read back unchanged.
+trajectories of one frame: `2 * wuid` is written when the job is created and
+`2 * wuid + 1` when its result is registered. A start with no second trajectory
+has not come back. The fields of a record are under `eon_search` in the
+metadata of its frame.
+
+A record holds no second copy of a structure eOn keeps. The frame of a start
+holds the atoms its push moves, and the record the push as it was applied:
+`mode` lists each of those atoms with its unit vector, `magnitude` the length,
+`atoms` their rows in the state, written so that the numbers read back
+unchanged. The structure the client was sent is the reactant plus that push.
+The frame of a result holds the active atoms of the structure the search
+ended on. A search that landed on a process names it by `process_id`; its
+saddle and far minimum are in `states/N/procdata`. A search that landed on no
+process leaves no file in eOn unless `[Debug] keep_bad_saddles` is set, and its
+record then names the directory. A search of a 4000-atom state costs about
+10 kB on disk.
+
+A search can find a connected saddle that eOn leaves off the table, as it does
+above the thermal window. Its record is `connected` with `off_table` set, the
+barrier and the energies, no process and no rate: the direction led to a
+saddle, and the saddle is no exit of the table. eOn keeps no file of it, so the
+active atoms of the saddle and of the far minimum are the two frames of that
+record.
+
+The next start is planned from this corpus and from nothing else, so a start is
+used when its search is created: a search that fails or is lost is not tried
+again. The records are read in work-unit order, so the plan does not depend on
+the order in which several clients return.
+
+The corpus is an LMDB directory. It follows `[Paths] states`, and LMDB does not
+support network filesystems: put the state directory on a local disk when the
+run directory is not. One corpus is opened per state, each with a lock file,
+and at most eight are open at a time.
 
 A server that stops between recording a start and submitting its job finds the
 record when it starts again and sends that start; it does not plan a second

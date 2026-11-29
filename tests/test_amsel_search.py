@@ -59,8 +59,9 @@ def _amsel(monkeypatch, mask, calls, status="localized_defects", points=64, kick
         atoms = [i for i, m in enumerate(active_mask) if m]
         done = [r for r in records if r.kind != "pending"]
         for r in done:
-            if r.kind == "connected" and not r.rate > 0.0:
-                raise ValueError("connected record without a rate")
+            # A saddle off the table has no rate; any other rate is positive.
+            if r.kind == "connected" and r.rate is not None and not r.rate > 0.0:
+                raise ValueError("connected record with a rate that is not positive")
         # The share of arms tried on the least searched atom.
         tried = min(sum(1 for r in done if r.atom == atom) for atom in atoms) / points
         return SimpleNamespace(
@@ -101,7 +102,7 @@ def _take(search, count, first_wuid=0):
         start = search.make_displacement()
         if start is None:
             return taken
-        search.hand_out(wuid, _text(start[0]))
+        search.hand_out(wuid, start[0])
         taken.append(start)
     return taken
 
@@ -121,7 +122,7 @@ def test_the_start_is_on_an_active_atom_along_the_planned_direction(
     assert calls[1] == ("plan", 8, [])
     # Planning a start records nothing. The record is made with the job.
     assert search.records.handed_out() == 0
-    search.hand_out(7, _text(displaced))
+    search.hand_out(7, displaced)
     assert search.records.handed_out() == 1
 
 
@@ -152,7 +153,7 @@ def test_the_push_is_the_seed_of_the_arm_over_all_atoms(tmp_path, monkeypatch):
     moved = displaced.r - reactant.r
     assert np.allclose(moved, cfg.disp_magnitude * mode)
     assert np.linalg.norm(moved) == pytest.approx(cfg.disp_magnitude)
-    search.hand_out(0, _text(displaced))
+    search.hand_out(0, displaced)
     start = search.records.records()[0]["start"]
     assert (start["atom"], start["point"]) == (1, 0)
     assert start["direction"] == [0.0, 0.6, 0.8]
@@ -194,8 +195,10 @@ def test_the_plan_is_asked_with_what_each_search_ended_on(tmp_path, monkeypatch)
     first, second, third, energy = seen
     assert energy == pytest.approx(product.get_energy())
     assert (first.atom, first.point, first.kind) == (0, 0, "connected")
+    # Saddle and far minimum come from the process eOn registered.
     assert np.asarray(first.saddle)[1, 0] == pytest.approx(2.9)
     assert np.asarray(first.product)[1, 0] == pytest.approx(3.1)
+    assert np.asarray(first.saddle).shape == np.asarray(product.get_reactant().r).shape
     assert first.saddle_energy == pytest.approx(-0.3)
     assert first.product_energy == pytest.approx(-0.8)
     assert first.force_calls == 7
@@ -209,7 +212,7 @@ def test_the_plan_is_asked_with_what_each_search_ended_on(tmp_path, monkeypatch)
 def test_a_record_without_a_cover_point_cannot_be_replayed(tmp_path, monkeypatch):
     _amsel(monkeypatch, [True, True], [])
     search, _holder, reactant, _cfg = _search(tmp_path)
-    search.records.hand_out(0, _text(reactant), atom=0, point=None)
+    search.records.hand_out(0, reactant, [0], atom=0, point=None)
     with pytest.raises(RuntimeError, match="names no cover point"):
         search.make_displacement()
 
@@ -313,7 +316,7 @@ def test_the_explorer_marks_an_amsel_start_and_a_fallback_apart(tmp_path, monkey
     displacement, mode, kind = explorer.generate_displacement()
     assert kind == "amsel"
     assert np.allclose(mode[1], (0.0, 0.6, 0.8))
-    search.records.set_fallback("recombined", _text(search.reactant))
+    search.records.set_fallback("recombined", search.reactant)
     assert explorer.generate_displacement() == ("eon structure", "eon mode", "random")
 
 
@@ -364,12 +367,20 @@ def test_the_job_of_an_amsel_start_tells_the_client_to_load_it(
     assert [row["wuid"] for row in rows] == [0, 1]
     assert all(row["end"] is None for row in rows)
     for job, row in zip(submitted, rows):
-        # The corpus holds the structure the client was sent.
-        kept = io.loadcon(StringIO(search.records.start_text(row["wuid"])))
+        start = row["start"]
+        assert start["atom"] == 1 and start["state"] == 3
+        assert start["direction"] == [0.0, 0.6, 0.8]
+        # The record holds the atoms the push moves and the push. The
+        # structure the client was sent is the reactant plus that push.
+        assert start["atoms"] == [1]
+        kept = io.loadcon(StringIO(search.records.frame_text(row["wuid"])))
         sent_start = io.loadcon(StringIO(job["displacement.con"].getvalue()))
-        assert np.allclose(kept.r, sent_start.r, atol=1e-12)
-        assert row["start"]["atom"] == 1 and row["start"]["state"] == 3
-        assert row["start"]["direction"] == [0.0, 0.6, 0.8]
+        assert len(kept) == 1
+        assert np.allclose(kept.r[0], sent_start.r[1], atol=1e-12)
+        rebuilt = reactant.r.copy()
+        for atom, x, y, z in start["mode"]:
+            rebuilt[atom] += start["magnitude"] * np.array((x, y, z))
+        assert np.allclose(rebuilt, sent_start.r, atol=1e-12)
     for job in submitted:
         sent = configparser.ConfigParser()
         sent.read_string(job["config.ini"].getvalue())
@@ -461,7 +472,7 @@ def test_a_registered_search_is_recorded_with_what_it_found(tmp_path):
     _cfg, _all, _state, product, _proc, _reactant = _states(tmp_path)
     records = SearchRecords(product)
     for wuid in (4, 5, 6):
-        records.hand_out(wuid, _text(product.get_reactant()), atom=1, point=None)
+        records.hand_out(wuid, product.get_reactant(), [1], atom=1, point=None)
     # wuid 4 finds a process, wuid 5 finds it again, wuid 6 fails.
     for wuid in (4, 5):
         before = product.get_proc_own_search_count()
@@ -484,14 +495,19 @@ def test_a_registered_search_is_recorded_with_what_it_found(tmp_path):
     assert first["product"] == -1
     assert lost["kind"] == "non_converged" and lost["process_id"] is None
     assert lost["termination_reason"] == 5
-    # A connected search keeps its saddle and the minimum beyond it.
-    assert first["frames"] == ["saddle", "product"]
-    saddle, beyond = (io.loadcon(StringIO(text)) for text in records.end_texts(4, 2))
-    assert saddle.r[1, 0] == pytest.approx(2.9)
-    assert beyond.r[1, 0] == pytest.approx(3.1)
-    assert first["saddle_energy"] == pytest.approx(-0.3)
-    assert first["product_energy"] == pytest.approx(-0.8)
-    assert lost["frames"] == ["saddle"]
+    # A connected search names its process. The saddle and the minimum
+    # beyond it are the ones eOn keeps with that process, and the record
+    # holds no copy of either: its frame is the atoms the push moved.
+    assert first["atoms"] == [1]
+    kept = io.loadcon(StringIO(records.frame_text(4, end=True)))
+    assert len(kept) == 1 and kept.r[0, 0] == pytest.approx(2.9)
+    assert product.get_process_saddle(found).r[1, 0] == pytest.approx(2.9)
+    assert product.get_process_product(found).r[1, 0] == pytest.approx(3.1)
+    assert first["saddle_energy"] == pytest.approx(product.procs[found]["saddle_energy"])
+    assert first["product_energy"] == pytest.approx(product.procs[found]["product_energy"])
+    assert "retained" not in first and "retained" not in lost
+    # Two 2-atom states would fit in one start frame of the old layout.
+    assert len(records.frame_text(4)) < 600 and len(records.frame_text(4, end=True)) < 900
     # A result is recorded once, and only for a start of this state.
     assert register_search(product, failed, before) is False
     stray = _amsel_result(product, 2.9, -0.3, 99)
@@ -499,27 +515,48 @@ def test_a_registered_search_is_recorded_with_what_it_found(tmp_path):
     assert SearchRecords(product).handed_out() == 3
 
 
-def test_a_saddle_eon_leaves_off_the_table_is_still_a_connected_search(tmp_path):
-    _cfg, _all, _state, product, _proc, _reactant = _states(tmp_path)
+def test_a_saddle_eon_leaves_off_the_table_is_a_connected_search_with_no_exit(tmp_path):
+    cfg, _all, _state, product, _proc, _reactant = _states(tmp_path)
     records = SearchRecords(product)
-    records.hand_out(8, _text(product.get_reactant()), atom=1, point=None)
+    records.hand_out(8, product.get_reactant(), [1], atom=1, point=None)
     before = product.get_proc_own_search_count()
-    # Far above the thermal window: eOn registers no process for it.
+    # Far above the thermal window: eOn registers no process and keeps no
+    # file of it. The direction led to a saddle all the same.
     high = _amsel_result(product, 2.9, 5.0, 8)
     assert product.add_process(high) is None
     assert product.get_proc_own_search_count() == before
     assert register_search(product, high, before) is True
     end = records.records()[0]["end"]
-    assert end["kind"] == "connected" and end["process_id"] is None
+    assert end["kind"] == "connected" and end["off_table"] is True
+    assert end["process_id"] is None and "rate" not in end
     assert end["saddle_energy"] == pytest.approx(5.0)
+    assert end["product_energy"] == pytest.approx(-0.8)
     assert end["barrier"] == pytest.approx(5.0 - product.get_energy())
-    assert end["frames"] == ["saddle", "product"]
+    # eOn has no file of it, so the moved atoms of the saddle and of the far
+    # minimum ride on the record: two small frames.
+    assert end["frames"] == ["saddle", "far minimum"] and end["atoms"] == [1]
+    saddle = io.loadcon(StringIO(records.frame_text(8, end=True, frame=0)))
+    beyond = io.loadcon(StringIO(records.frame_text(8, end=True, frame=1)))
+    assert len(saddle) == len(beyond) == 1
+    assert saddle.r[0, 0] == pytest.approx(2.9) and beyond.r[0, 0] == pytest.approx(3.1)
+    # A search whose budget ran out found nothing; with keep_bad_saddles eOn
+    # keeps its files and the record says where.
+    cfg.debug_keep_bad_saddles = True
+    records.hand_out(9, product.get_reactant(), [1], atom=1, point=None)
+    lost = _amsel_result(product, 2.9, -0.3, 9)
+    lost["results"]["termination_reason"] = 5
+    product.register_bad_saddle(lost, store=False)
+    assert register_search(product, lost, before) is True
+    end = records.records()[1]["end"]
+    assert end["kind"] == "non_converged" and "off_table" not in end
+    assert end["frames"] == ["end"]
+    assert end["retained"] == str(product.bad_procdata_path)
 
 
 def test_the_records_come_back_in_work_unit_order(tmp_path):
     search, holder, reactant, _cfg = _search(tmp_path)
     for wuid in (12, 3, 40, 7):
-        search.records.hand_out(wuid, _text(reactant), atom=wuid % 2, point=None)
+        search.records.hand_out(wuid, reactant, [wuid % 2], atom=wuid % 2, point=None)
     again = SearchRecords(holder)
     assert [row["wuid"] for row in again.records()] == [3, 7, 12, 40]
     assert [row["start"]["atom"] for row in again.records()] == [1, 1, 0, 0]
@@ -527,9 +564,9 @@ def test_the_records_come_back_in_work_unit_order(tmp_path):
 
 def test_a_start_cannot_be_handed_out_twice_for_one_work_unit(tmp_path):
     search, _holder, reactant, _cfg = _search(tmp_path)
-    search.records.hand_out(2, _text(reactant), atom=0, point=None)
+    search.records.hand_out(2, reactant, [0], atom=0, point=None)
     with pytest.raises(Exception, match="already exists"):
-        search.records.hand_out(2, _text(reactant), atom=1, point=None)
+        search.records.hand_out(2, reactant, [1], atom=1, point=None)
     assert search.records.handed_out() == 1
 
 
@@ -605,16 +642,34 @@ def test_the_score_is_asked_once_per_change_of_the_records(tmp_path, monkeypatch
     assert scores() == asked + 1
 
 
-def test_a_connected_search_off_the_table_carries_a_rate(tmp_path, monkeypatch):
+def test_a_saddle_off_the_table_reaches_the_plan_and_the_score_as_connected(
+    tmp_path, monkeypatch
+):
     cfg, product, calls = _coverage_state(tmp_path, monkeypatch)
     search = AmselSearch(product, product.get_reactant(), cfg)
-    # Above the thermal window: no process, and still a saddle with a rate.
     _run_search(search, product, 10, energy=5.0)
-    end = search.records.records()[0]["end"]
-    assert end["process_id"] is None and end["kind"] == "connected"
-    barrier = 5.0 - product.get_energy()
-    assert end["rate"] == pytest.approx(1.0e12 * np.exp(-barrier / product.statelist.kT))
-    assert product.get_confidence() == 0.0  # one arm of four on one atom of two
+    seen = []
+    amsel = sys.modules["amsel"]
+    plain = amsel.search_confidence
+
+    def keep(positions, records, **kwargs):
+        seen.extend(records)
+        return plain(positions, records, **kwargs)
+
+    amsel.search_confidence = keep
+    product.get_confidence()
+    assert calls[-1][4] == [(0, 0, "connected")]
+    (record,) = seen
+    # No rate: the saddle is a direction that led somewhere and no exit.
+    assert record.rate is None
+    assert record.saddle_energy == pytest.approx(5.0)
+    # The moved atom of the saddle and of the far minimum, every other atom
+    # where the state has it.
+    reactant = product.get_reactant().r
+    saddle, beyond = np.asarray(record.saddle), np.asarray(record.product)
+    assert saddle.shape == beyond.shape == reactant.shape
+    assert saddle[1, 0] == pytest.approx(2.9) and beyond[1, 0] == pytest.approx(3.1)
+    assert np.array_equal(saddle[0], reactant[0]) and np.array_equal(beyond[0], reactant[0])
 
 
 def test_a_state_with_no_active_atom_is_scored_as_eon_scores_it(tmp_path, monkeypatch):
@@ -654,7 +709,7 @@ def test_the_reason_a_state_takes_no_amsel_start_is_in_its_records(tmp_path, mon
     # The state info file holds nothing of amsel.
     assert holder.info == {}
     # The reason is kept once: a second one does not replace it.
-    search.records.set_fallback("something else", _text(reactant))
+    search.records.set_fallback("something else", reactant)
     assert SearchRecords(holder).fallback() == reason
     # It is a record of its own kind and no start.
     assert search.records.handed_out() == 0 and search.records.records() == []
@@ -665,7 +720,7 @@ def test_the_push_reads_back_from_the_record_bit_for_bit(tmp_path, monkeypatch):
     search, holder, reactant, cfg = _search(tmp_path)
     cfg.disp_magnitude = 0.1 + 0.2  # 0.30000000000000004
     displaced, mode = search.make_displacement()
-    search.hand_out(0, _text(displaced))
+    search.hand_out(0, displaced)
     start = SearchRecords(holder).records()[0]["start"]
     assert start["magnitude"] == cfg.disp_magnitude
     assert [row[0] for row in start["mode"]] == [0, 1]
@@ -686,7 +741,7 @@ def test_a_server_stopped_before_the_start_is_recorded_plans_it_again(tmp_path, 
     assert again.records.handed_out() == 0
     _displaced, mode = again.make_displacement(0)
     assert np.array_equal(mode, planned[1])
-    again.hand_out(0, _text(_displaced))
+    again.hand_out(0, _displaced)
     assert again.records.handed_out() == 1
 
 
@@ -698,7 +753,7 @@ def test_a_server_stopped_after_the_start_is_recorded_sends_that_start(
     search, holder, reactant, cfg = _search(tmp_path)
     _take(search, 2)
     displaced, mode = search.make_displacement(2)
-    search.hand_out(2, _text(displaced))
+    search.hand_out(2, displaced)
     # Stopped here: the record of work unit 2 is on disk, its job was never
     # submitted, and the counter on disk still says 2.
     again = AmselSearch(holder, reactant, cfg)
@@ -710,7 +765,7 @@ def test_a_server_stopped_after_the_start_is_recorded_sends_that_start(
     assert np.array_equal(resumed_mode, mode)
     assert np.array_equal(resumed.r, displaced.r)
     assert len(calls) == asked
-    again.hand_out(2, _text(resumed))
+    again.hand_out(2, resumed)
     assert again.records.handed_out() == 3
     arms = [(r["start"]["atom"], r["start"]["point"]) for r in again.records.records()]
     assert len(set(arms)) == 3
@@ -742,30 +797,29 @@ def test_a_server_stopped_before_a_result_is_recorded_keeps_the_arm_out(tmp_path
     assert [call for call in calls if call[0] == "score"][-1][4] == taken
 
 
-def test_a_record_goes_through_readcon_and_keeps_the_frame(tmp_path):
-    """The record is frame metadata; readcon writes it and reads it back."""
+def test_a_record_goes_through_readcon_and_keeps_its_atoms(tmp_path):
+    """The record is frame metadata; readcon builds, writes and reads it."""
     import readcon
 
-    from eon.amsel_records import _record_of, _with_record
+    from eon.amsel_records import _record_of, subset_text
 
-    search, _holder, reactant, _cfg = _search(tmp_path)
-    frozen = reactant.copy()
+    cfg, _all, state, _product, _proc, _reactant = _states(tmp_path)
+    full = state.get_reactant().copy()
     # Atom 0 fixed along x and z only, atom 1 free.
-    frozen.free = np.array([[0.0, 1.0, 0.0], [1.0, 1.0, 1.0]])
+    full.free = np.array([[0.0, 1.0, 0.0], [1.0, 1.0, 1.0]])
     record = {"atom": 1, "mode": [[1, 0.1 + 0.2, -1.0 / 3.0, 2.0**-40]], "kind": "pending"}
-    text = _with_record(_text(frozen), record)
-    assert _record_of(text) == record
-    frame = readcon.read_con_string(text)[0]
-    assert "eon_search" in frame.metadata
-    # What readcon wrote is a frame eOn reads as the one it was given.
-    back = io.loadcon(StringIO(text))
-    assert np.array_equal(back.r, frozen.r)
-    assert np.array_equal(back.free, frozen.free)
-    assert list(back.names) == list(frozen.names)
-    # A frame with no record is refused, not read as an empty one.
+    for rows in ([0], [1], [0, 1], [1, 0]):
+        text = subset_text(full, rows, record)
+        assert _record_of(text) == record
+        frame = readcon.read_con_string(text)[0]
+        assert "eon_search" in frame.metadata and len(frame.atoms) == len(rows)
+        back = io.loadcon(StringIO(text))
+        # eOn reads the atoms back in id order, with what they had.
+        order = sorted(rows)
+        assert np.array_equal(back.r, full.r[order])
+        assert np.array_equal(back.free, full.free[order])
+        assert list(back.names) == [full.names[row] for row in order]
+        assert list(back.atom_ids) == list(full.ids_or_sequential()[order])
+        assert np.array_equal(back.box, full.box)
     with pytest.raises(ValueError, match="without a search record"):
-        _record_of(_text(frozen))
-    # A two-frame end keeps the second frame untouched.
-    both = _with_record(_text(frozen) + _text(reactant), record)
-    frames = readcon.read_con_string(both)
-    assert len(frames) == 2 and "eon_search" not in frames[1].metadata
+        _record_of(_text(full))
