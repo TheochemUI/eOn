@@ -1,0 +1,1 @@
+A search started by `amsel` counts toward the repeat counts and the confidence like a `random` or `dynamics` search. It was not counted, so the confidence of a state searched with `direction_cover` stayed at 0.
