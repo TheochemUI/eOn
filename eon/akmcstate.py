@@ -17,6 +17,13 @@ from eon.approach import prepared_imbalance
 from eon.config import ConfigClass  # Typing
 
 
+# A search of one of these types starts from a displacement that does not
+# depend on the processes already known, so its finds sample the state: they
+# feed the repeat counts and the confidence. A recycled or a catalogue
+# suggestion re-derives a process that is already expected and does not.
+SAMPLED_SEARCH_TYPES = ("random", "dynamics", "amsel")
+
+
 class AKMCState(state.State):
     ID, ENERGY, PREFACTOR, PRODUCT, PRODUCT_ENERGY, PRODUCT_PREFACTOR, BARRIER, RATE, REPEATS = list(range(9))
     processtable_head_fmt = "%7s %16s %11s %9s %16s %17s %8s %12s %7s\n"
@@ -162,7 +169,7 @@ class AKMCState(state.State):
             self.append_search_result(result, "repeat-%d" % id, superbasin)
             self.procs[id]['repeats'] += 1
             self.save_process_table()
-            if result['type'] == "random" or result['type'] == "dynamics":
+            if result['type'] in SAMPLED_SEARCH_TYPES:
                 self.inc_proc_random_count(id)
                 # Do not increase repeats if we are currently in a
                 # superbasin and the process does not lead out of it;
@@ -254,7 +261,7 @@ class AKMCState(state.State):
             self.save_process_table()
 
         # If this is a random search type, add this proc to the random proc dict.
-        if result['type'] == "random" or result['type'] == "dynamics":
+        if result['type'] in SAMPLED_SEARCH_TYPES:
             self.inc_proc_random_count(id)
 
         # Store the process as soon as it is registered. Confidence stays

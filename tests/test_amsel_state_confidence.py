@@ -10,6 +10,7 @@ import pytest
 
 from eon.amsel_confidence import STATE_CONFIDENCE_SCHEMES, amsel_state_confidence
 from eon.config import ConfigClass
+from tests.test_library_bodies import _atoms, _result, _states
 
 
 class _State:
@@ -135,3 +136,23 @@ def test_amsel_scores_a_state_that_missed_its_entry_saddle():
     assert score["good-turing"] == 1.0
     assert score["reverse-capped"] == pytest.approx(3.4e9 / (3.4e9 + 2.4e11))
     assert score["two-sided"] <= score["reverse-capped"]
+
+
+def _find(state, kind, saddle_x, energy_saddle, wuid):
+    result = _result(
+        state.get_reactant(), _atoms(saddle_x), _atoms(3.1), energy_saddle
+    )
+    result["type"] = kind
+    result["wuid"] = wuid
+    return state.add_process(result)
+
+
+@pytest.mark.parametrize("kind", ["random", "dynamics", "amsel"])
+def test_every_sampled_search_type_feeds_the_repeat_counts(tmp_path, kind):
+    _cfg, _all, _state, product, _proc, _reactant = _states(tmp_path)
+    found = _find(product, kind, 2.9, -0.3, 31)
+    assert product.get_proc_random_count()[found] == 1
+    assert product.get_repeats() == 0
+    _find(product, kind, 2.9, -0.3, 32)
+    assert product.get_proc_random_count()[found] == 2
+    assert product.get_repeats() == 1
