@@ -82,7 +82,8 @@
     },
     "direction_seed": {
       "default": 0,
-      "description": "Seed of the direction plan. The state number is added to it.",
+      "description": "Seed of the direction plan, not negative. The state number is added to it.",
+      "minimum": 0,
       "type": "integer"
     }
   }
