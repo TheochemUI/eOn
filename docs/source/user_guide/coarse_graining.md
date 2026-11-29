@@ -193,6 +193,43 @@ process is in its table and counts as known from the far side, not as a find.
 A state none of whose searches has found a process has confidence 0 for every
 score.
 
+### The coverage score
+
+`state_confidence = coverage` is for `displacement = direction_cover`, and it is
+the score the search loop below is built for. It uses none of the four scores
+above. `amsel` rebuilds the direction cover of the state from its search
+records and returns one minus the posterior probability that a missed exit
+carries more than `relevant_rate_share` of the state's escape rate. That
+probability comes from how much of the cover of each active atom the searches
+have tried, what they found there, and at what rates. The state is as confident
+as its least covered atom.
+
+```{code-block} ini
+[AKMC]
+confidence_scheme = amsel
+confidence = 0.95
+
+[amsel]
+displacement = direction_cover
+state_confidence = coverage
+relevant_rate_share = 0.01
+category_alpha = 0.5
+```
+
+Under this score `[AKMC] confidence` is a probability. `0.95` searches a state
+until a relevant missed exit has posterior probability at most 0.05. A value
+chosen for one of eOn's own schemes does not carry over: those are functions of
+repeat counts and are not probabilities. `relevant_rate_share` and
+`category_alpha` default to the values `amsel` uses, a share of 0.01 and
+Jeffreys' prior of 1/2; a smaller share asks for more searches.
+
+A state with no search scores close to 0 from the estimator itself, and no
+other state enters the score, so the first state of a run is not a special
+case. A state with no free active atom has no cover; it is searched with the
+eOn displacement and scored with eOn's `new` scheme. The log has one line per
+change of the records, `amsel coverage: state N confidence ...`, with the
+worst and the mean missed-exit probability over the active atoms.
+
 With `discover_decide` on, an amsel exit is taken as soon as one process leaves
 the basin, even when the state is not confident. Set
 `discover_wait_for_confidence = true` to search until `[AKMC] confidence` is met

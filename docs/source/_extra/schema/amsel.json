@@ -43,18 +43,32 @@
     },
     "state_confidence": {
       "default": "heuristic",
-      "description": "Score that ``[AKMC] confidence_scheme = amsel`` uses.\n\n``heuristic`` rises with the number of processes. ``good-turing`` is one\nminus singletons over hits, the coverage of the search distribution.\n``reverse-capped`` bounds the heuristic by the exit rate this state's own\nsearches found over that rate plus the rate known only from the far side.\n``two-sided`` is the share of saddles known from the far side that the\nsearches recover, pooled over all states, with the same bound.\n\nA find is a saddle search launched from the state that came back on the\nprocess. The reverse of the process a state was entered by is known from\nthe far side and is not a find, and a state without a find has confidence\n0 for every score.",
+      "description": "Score that ``[AKMC] confidence_scheme = amsel`` uses.\n\n``heuristic`` rises with the number of processes. ``good-turing`` is one\nminus singletons over hits, the coverage of the search distribution.\n``reverse-capped`` bounds the heuristic by the exit rate this state's own\nsearches found over that rate plus the rate known only from the far side.\n``two-sided`` is the share of saddles known from the far side that the\nsearches recover, pooled over all states, with the same bound.\n\n``coverage`` is for ``displacement = direction_cover`` and is the score\nthe search loop is built for. It is one minus the posterior probability\nthat a missed exit carries more than ``relevant_rate_share`` of the\nstate's escape rate, computed by ``amsel.search_confidence`` from the\nstate's search records: how much of the direction cover of each active\natom the searches have tried, what they found there, and at what rates.\nThe state is as confident as its least covered atom. Under this score\n``[AKMC] confidence`` is a probability: 0.95 keeps searching a state\nuntil a relevant missed exit has posterior probability at most 0.05. A\nstate with no search scores close to 0, so no state is special. A state\nwith no free active atom has no cover and is scored with eOn's ``new``\nscheme on the searches it gets.\n\nA find is a saddle search launched from the state that came back on the\nprocess. The reverse of the process a state was entered by is known from\nthe far side and is not a find, and a state without a find has confidence\n0 for every score.",
       "enum": [
         "heuristic",
         "good-turing",
         "reverse-capped",
-        "two-sided"
+        "two-sided",
+        "coverage"
       ],
       "type": "string"
     },
     "reverse_barrier_tolerance": {
       "default": 0.02,
       "description": "Energy, in eV, within which a process matches a saddle known from the far side.",
+      "type": "number"
+    },
+    "relevant_rate_share": {
+      "default": 0.01,
+      "description": "Share of a state's known escape rate that a missed exit must exceed to matter to ``state_confidence = coverage``.\n\nThe default is the one ``amsel`` uses. A smaller share asks for more\nsearches before a state is confident.",
+      "exclusiveMaximum": 1.0,
+      "exclusiveMinimum": 0.0,
+      "type": "number"
+    },
+    "category_alpha": {
+      "default": 0.5,
+      "description": "Dirichlet concentration of the prior on unseen exits for ``state_confidence = coverage``.\n\n1/2 is Jeffreys' prior and the default of ``amsel``. 1 is the uniform\nprior, its sensitivity check.",
+      "exclusiveMinimum": 0.0,
       "type": "number"
     },
     "discover_wait_for_confidence": {
