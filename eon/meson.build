@@ -6,6 +6,7 @@ py.install_sources(
         'akmcstate.py',
         'amsel_confidence.py',
         'amsel_records.py',
+        'amsel_residence.py',
         'amsel_search.py',
         'amsel_superbasin_gate.py',
         'askmc.py',

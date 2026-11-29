@@ -230,6 +230,16 @@ eOn displacement and scored with eOn's `new` scheme. The log has one line per
 change of the records, `amsel coverage: state N confidence ...`, with the
 worst and the mean missed-exit probability over the active atoms.
 
+The run searches the state it is in until the score meets `[AKMC] confidence`
+and then leaves, so each state it left was certified when it was left. After
+every pass the log reports the residence weight of the states that are not
+certified, `amsel residence share (reported, not enforced): eta_res=...`: the
+share of the mean time to leave the visited network, from the first state,
+that is spent in them. A process whose product was never entered counts as a
+way out of the network. The number is a record of how much of the mean time
+rests on unfinished tables. Nothing acts on it: the run does not return to a
+state because of it.
+
 With `discover_decide` on, an amsel exit is taken as soon as one process leaves
 the basin, even when the state is not confident. Set
 `discover_wait_for_confidence = true` to search until `[AKMC] confidence` is met
