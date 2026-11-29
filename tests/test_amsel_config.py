@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import textwrap
 from pathlib import Path
+from typing import get_args
 
 import pytest
 import yaml
@@ -68,6 +69,13 @@ def test_eon_schema_reexports_amsel_config() -> None:
     assert FromEon is AmselConfig
 
 
+_ENUMS = {
+    "displacement": ("eon", "direction_cover"),
+    "active_atoms": ("decaf_clustering", "median_outlier"),
+    "state_confidence": ("heuristic", "good-turing", "reverse-capped", "two-sided"),
+}
+
+
 def _load(directory, body):
     path = directory / "config.ini"
     path.write_text(
@@ -93,6 +101,25 @@ def _rejected(directory, body, capsys):
         _load(directory, body)
     assert caught.value.code == 1
     return capsys.readouterr().err
+
+
+@pytest.mark.parametrize("key", sorted(_ENUMS))
+def test_an_enumerated_key_lists_the_same_values_everywhere(key) -> None:
+    raw = yaml.load(YAML_PATH.read_text(encoding="utf-8"), Loader=yaml.BaseLoader)
+    assert tuple(raw["amsel"]["options"][key]["values"]) == _ENUMS[key]
+    assert get_args(AmselConfig.model_fields[key].annotation) == _ENUMS[key]
+
+
+@pytest.mark.parametrize("key", sorted(_ENUMS))
+def test_a_value_outside_the_list_is_rejected(key, tmp_path, capsys) -> None:
+    for value in _ENUMS[key]:
+        cfg = _load(tmp_path, f"[amsel]\n{key} = {value}\n")
+        assert getattr(cfg, f"amsel_{key}") == value
+        AmselConfig(**{key: value})
+    err = _rejected(tmp_path, f"[amsel]\n{key} = nonsense\n", capsys)
+    assert "nonsense" in err and "should be one of" in err
+    with pytest.raises(ValidationError):
+        AmselConfig(**{key: "nonsense"})
 
 
 def test_the_keys_without_a_section_take_the_yaml_defaults(tmp_path) -> None:
