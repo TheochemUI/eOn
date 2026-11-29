@@ -23,7 +23,8 @@ class _Info(dict):
         self[(section, key)] = value
 
 
-def _amsel(monkeypatch, mask, calls, status="localized_defects"):
+def _amsel(monkeypatch, mask, calls, status="localized_defects", points=64, kick=0.0):
+    """An amsel whose cover gives each active atom ``points`` arms in turn."""
     module = ModuleType("amsel")
 
     def select_active_atoms(positions, cell, **kwargs):
@@ -32,21 +33,30 @@ def _amsel(monkeypatch, mask, calls, status="localized_defects"):
             mask=mask, status=status, cluster_method="decaf"
         )
 
-    def plan_generic_directions(positions, *, active_mask, cell_matrix, seed, budget):
-        calls.append(("plan", seed, budget))
+    def record(atom, point, kind, **fields):
+        return SimpleNamespace(atom=atom, point=point, kind=kind, **fields)
+
+    def next_search_start(positions, records, *, active_mask, cell_matrix, seed, energy):
+        calls.append(("plan", seed, [(r.atom, r.point, r.kind) for r in records]))
         atoms = [i for i, m in enumerate(active_mask) if m]
-        return SimpleNamespace(
-            proposals=tuple(
-                SimpleNamespace(
-                    atom=atoms[k % len(atoms)], direction=(0.0, 0.6, 0.8), arm_index=k
+        taken = {(r.atom, r.point) for r in records}
+        for point in range(points):
+            for atom in atoms:
+                if (atom, point) in taken:
+                    continue
+                mode = np.zeros((len(positions), 3))
+                mode[atom] = (0.0, 0.6, 0.8)
+                # The seed of an arm also moves the neighbours of its centre.
+                mode[(atom + 1) % len(positions)] += (kick, 0.0, 0.0)
+                mode /= np.linalg.norm(mode)
+                return SimpleNamespace(
+                    atom=atom, point=point, direction=(0.0, 0.6, 0.8), mode=mode.tolist()
                 )
-                # amsel ends a plan at 64 starts per active atom.
-                for k in range(min(budget, 64 * len(atoms)))
-            )
-        )
+        return None
 
     module.select_active_atoms = select_active_atoms
-    module.plan_generic_directions = plan_generic_directions
+    module.SearchRecord = record
+    module.next_search_start = next_search_start
     monkeypatch.setitem(sys.modules, "amsel", module)
 
 
@@ -58,7 +68,9 @@ def _search(tmp_path):
     reactant = state.get_reactant()
     home = tmp_path / "states" / "3"
     home.mkdir(parents=True, exist_ok=True)
-    holder = SimpleNamespace(number=3, info=_Info(), path=str(home))
+    holder = SimpleNamespace(
+        number=3, info=_Info(), path=str(home), get_energy=lambda: -1.0
+    )
     return AmselSearch(holder, reactant, cfg), holder, reactant, cfg
 
 
@@ -91,7 +103,8 @@ def test_the_start_is_on_an_active_atom_along_the_planned_direction(
     assert np.allclose(mode[1], (0.0, 0.6, 0.8))
     assert np.allclose(displaced.r - reactant.r, 0.1 * mode)
     assert calls[0] == ("select", "decaf_clustering")
-    assert calls[1][:2] == ("plan", 8)
+    # The seed is direction_seed plus the state number, and no record exists.
+    assert calls[1] == ("plan", 8, [])
     # Planning a start records nothing. The record is made with the job.
     assert search.records.handed_out() == 0
     search.hand_out(7, _text(displaced))
@@ -108,19 +121,91 @@ def test_a_second_process_resumes_the_plan(tmp_path, monkeypatch):
     (_displaced, mode), = _take(again, 1, first_wuid=3)
     assert again.records.handed_out() == 4
     assert np.allclose(mode[1], (0.0, 0.6, 0.8))
-    # The fourth start is the fourth of the plan: its atom alternates.
-    assert [row["start"]["plan_index"] for row in again.records.records()] == [0, 1, 2, 3]
-    assert [row["start"]["atom"] for row in again.records.records()] == [0, 1, 0, 1]
+    # The fourth start follows from the three on record, not from a counter.
+    assert calls[-1] == ("plan", 8, [(0, 0, "pending"), (1, 0, "pending"), (0, 1, "pending")])
+    arms = [(row["start"]["atom"], row["start"]["point"]) for row in again.records.records()]
+    assert arms == [(0, 0), (1, 0), (0, 1), (1, 1)]
 
 
-def test_the_plan_grows_past_its_first_chunk(tmp_path, monkeypatch):
+def test_the_push_is_the_seed_of_the_arm_over_all_atoms(tmp_path, monkeypatch):
+    _amsel(monkeypatch, [False, True], [], kick=0.5)
+    search, _holder, reactant, cfg = _search(tmp_path)
+    displaced, mode = search.make_displacement()
+    # Atom 1 is the centre. Atom 0 is kicked with it.
+    assert np.linalg.norm(mode) == pytest.approx(1.0)
+    assert np.linalg.norm(mode[0]) > 0.0 and np.linalg.norm(mode[1]) > 0.0
+    assert np.allclose(mode[1] / np.linalg.norm(mode[1]), (0.0, 0.6, 0.8))
+    moved = displaced.r - reactant.r
+    assert np.allclose(moved, cfg.disp_magnitude * mode)
+    assert np.linalg.norm(moved) == pytest.approx(cfg.disp_magnitude)
+    search.hand_out(0, _text(displaced))
+    start = search.records.records()[0]["start"]
+    assert (start["atom"], start["point"]) == (1, 0)
+    assert start["direction"] == [0.0, 0.6, 0.8]
+
+
+def test_the_plan_is_asked_with_what_each_search_ended_on(tmp_path, monkeypatch):
     calls = []
     _amsel(monkeypatch, [True, True], calls)
-    search, holder, reactant, cfg = _search(tmp_path)
-    _take(search, 40)
-    # A server that starts again plans from the 41st start in one request.
-    AmselSearch(holder, reactant, cfg).make_displacement()
-    assert calls[-1] == ("plan", 8, 82)
+    _cfg, _all, _state, product, _proc, _reactant = _states(tmp_path)
+    cfg = _cfg
+    cfg.amsel_active_atoms = "decaf_clustering"
+    cfg.amsel_direction_seed = 5
+    cfg.disp_magnitude = 0.1
+    search = AmselSearch(product, product.get_reactant(), cfg)
+    _take(search, 3, first_wuid=4)
+    # wuid 4 lands on a process, wuid 5 runs out of iterations, wuid 6 is out.
+    before = product.get_proc_own_search_count()
+    found = _amsel_result(product, 2.9, -0.3, 4)
+    product.add_process(found)
+    register_search(product, found, before)
+    before = product.get_proc_own_search_count()
+    lost = _amsel_result(product, 2.9, -0.3, 5)
+    lost["results"]["termination_reason"] = 5
+    product.register_bad_saddle(lost)
+    register_search(product, lost, before)
+
+    seen = []
+    amsel = sys.modules["amsel"]
+    plain = amsel.next_search_start
+
+    def keep(positions, records, **kwargs):
+        seen.extend(records)
+        seen.append(kwargs["energy"])
+        return plain(positions, records, **kwargs)
+
+    amsel.next_search_start = keep
+    start = AmselSearch(product, product.get_reactant(), cfg).make_displacement()
+    assert start is not None
+    first, second, third, energy = seen
+    assert energy == pytest.approx(product.get_energy())
+    assert (first.atom, first.point, first.kind) == (0, 0, "connected")
+    assert np.asarray(first.saddle)[1, 0] == pytest.approx(2.9)
+    assert np.asarray(first.product)[1, 0] == pytest.approx(3.1)
+    assert first.saddle_energy == pytest.approx(-0.3)
+    assert first.product_energy == pytest.approx(-0.8)
+    assert first.force_calls == 7
+    assert (second.atom, second.point, second.kind) == (1, 0, "non_converged")
+    assert "5" in second.reason
+    assert (third.atom, third.point, third.kind) == (0, 1, "pending")
+    # The fourth start is the next free arm.
+    assert calls[-1][2][-1] == (0, 1, "pending")
+
+
+def test_a_record_without_a_cover_point_cannot_be_replayed(tmp_path, monkeypatch):
+    _amsel(monkeypatch, [True, True], [])
+    search, _holder, reactant, _cfg = _search(tmp_path)
+    search.records.hand_out(0, _text(reactant), atom=0, point=None)
+    with pytest.raises(RuntimeError, match="names no cover point"):
+        search.make_displacement()
+
+
+def test_an_amsel_that_cannot_plan_from_records_is_refused(tmp_path, monkeypatch):
+    _amsel(monkeypatch, [True, True], [])
+    monkeypatch.delattr(sys.modules["amsel"], "next_search_start")
+    search, *_rest = _search(tmp_path)
+    with pytest.raises(RuntimeError, match="next_search_start"):
+        search.make_displacement()
 
 
 def test_a_state_without_an_active_atom_takes_the_eon_displacement(
@@ -155,7 +240,7 @@ def test_a_used_up_plan_takes_the_eon_displacement(tmp_path, monkeypatch, caplog
     with caplog.at_level("WARNING", logger="amsel"):
         assert search.make_displacement() is None
     reason = holder.info.get("amsel", "fallback")
-    assert "ended after 128 starts on 2 active atoms" in reason
+    assert "no arm left after 128 starts on 2 active atoms" in reason
     assert caplog.text.count("uses the eOn displacement") == 1
     assert search.records.handed_out() == 128
     planned = len(calls)
@@ -164,19 +249,24 @@ def test_a_used_up_plan_takes_the_eon_displacement(tmp_path, monkeypatch, caplog
     assert len(calls) == planned
 
 
-def test_the_real_plan_of_two_atoms_ends(tmp_path):
+def test_the_real_cover_of_two_atoms_runs_out(tmp_path):
     amsel = pytest.importorskip("amsel", reason="amsel is optional")
-    search, holder, _reactant, _cfg = _search(tmp_path)
-    try:
-        amsel.plan_generic_directions(
-            [(0.0, 0.0, 0.0)], active_mask=[True], seed=0, budget=1
-        )
-    except RuntimeError:
+    if not hasattr(amsel, "next_search_start"):
+        pytest.skip("amsel without next_search_start")
+    if not amsel.direction_cover_available():
         pytest.skip("amsel without the direction cover")
+    search, holder, reactant, _cfg = _search(tmp_path)
     search._mask = [True, True]
-    assert len(_take(search, 128)) == 128
+    taken = _take(search, 1000)
+    arms = [(r["start"]["atom"], r["start"]["point"]) for r in search.records.records()]
+    assert len(taken) == len(arms) == len(set(arms)) > 2
+    assert {atom for atom, _point in arms} == {0, 1}
+    # Each start is the reactant pushed by displace_magnitude along a unit mode.
+    for displaced, mode in taken[:8]:
+        assert np.linalg.norm(mode) == pytest.approx(1.0)
+        assert np.linalg.norm(displaced.r - reactant.r) == pytest.approx(0.1)
     assert search.make_displacement() is None
-    assert "ended after 128 starts" in holder.info.get("amsel", "fallback")
+    assert f"no arm left after {len(arms)} starts" in holder.info.get("amsel", "fallback")
 
 
 class _Displace:

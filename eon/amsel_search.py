@@ -1,11 +1,13 @@
 """Saddle-search starts from amsel for ``[amsel] displacement = direction_cover``.
 
-``amsel.select_active_atoms`` picks the atoms and
-``amsel.plan_generic_directions`` orders the directions on them. The plan is a
-function of the state and the seed, so a state resumes it from the number of
-starts it has already handed out. That number, each start and what its search
-ended on are the state's search records (:mod:`eon.amsel_records`), a
-readcon-db corpus in the state directory.
+``amsel.select_active_atoms`` picks the atoms. ``amsel.next_search_start``
+plans each start from the state's search records (:mod:`eon.amsel_records`):
+it rebuilds the direction cover of the state from what every earlier search
+ended on and returns the best free arm with its push over all atoms. The
+records are a readcon-db corpus in the state directory and the only thing the
+plan depends on besides the state and the seed, so a server that stops and
+starts again plans the same starts, and so do several clients whose results
+are registered in work-unit order.
 
 A state with no free active atom has no start from amsel and is searched with
 the ``[Saddle Search]`` displacement like any other. A cell without a defect
@@ -13,8 +15,7 @@ is one, such as the crystal a vacancy and an interstitial leave when they
 recombine. The reason is written once to ``[amsel] fallback`` in the state's
 ``info`` file, and the state does not ask amsel again.
 
-So is a state whose plan is used up: amsel plans at most 64 starts per active
-atom.
+So is a state whose cover has no arm left: every arm is recorded or out.
 """
 
 from __future__ import annotations
@@ -24,13 +25,18 @@ from typing import Any
 
 import numpy as np
 
+from eon import fileio as io
 from eon.amsel_records import SearchRecords, outcome_kind
 
 logger = logging.getLogger("amsel")
 
 _SECTION = "amsel"
 _FALLBACK = "fallback"
-_CHUNK = 32
+
+# Saddle and far minimum of each connected search already read, by corpus
+# path and work unit. A record does not change once it is written, and the
+# explorer that replays the records is rebuilt on every pass of the server.
+_GEOMETRY: dict[tuple[str, int], tuple[list, list]] = {}
 
 
 class AmselSearch:
@@ -40,7 +46,6 @@ class AmselSearch:
         self.state = state
         self.reactant = reactant
         self.config = config
-        self._plan: tuple = ()
         self._mask: list[bool] | None = None
         self.records = SearchRecords(state)
         self._arm: dict[str, Any] | None = None
@@ -92,57 +97,120 @@ class AmselSearch:
         self._mask = mask
         return mask
 
-    def _start(self, index: int) -> Any:
-        if index >= len(self._plan):
-            mask = self._active_mask()
-            if mask is None:
-                return None
-            import amsel
+    def _cover_records(self) -> list:
+        """The state's search records as amsel reads them, in work-unit order."""
+        import amsel
 
-            self._plan = amsel.plan_generic_directions(
-                np.asarray(self.reactant.r, dtype=float).tolist(),
-                active_mask=mask,
-                cell_matrix=np.asarray(self.reactant.box, dtype=float).tolist(),
-                seed=int(self.config.amsel_direction_seed) + int(self.state.number),
-                budget=max(_CHUNK, 2 * (index + 1)),
-            ).proposals
-            # amsel returns fewer starts than the budget once the cover of
-            # the active atoms is complete. Starting over would repeat the
-            # same starts, and each repeat would count as a new find of a
-            # known process, so the state leaves the plan instead.
-            if index >= len(self._plan):
-                self._fall_back(
-                    f"the direction plan ended after {len(self._plan)} starts "
-                    f"on {sum(mask)} active atoms"
+        rows = []
+        for row in self.records.records():
+            start, end = row["start"], row["end"]
+            if start.get("point") is None:
+                raise RuntimeError(
+                    f"search record {row['wuid']} of state {self.state.number} names "
+                    "no cover point; it was written before starts were planned from "
+                    "the records and cannot be replayed"
                 )
-                return None
-        return self._plan[index]
+            arm = (int(start["atom"]), int(start["point"]))
+            if end is None:
+                rows.append(amsel.SearchRecord(*arm, "pending"))
+                continue
+            calls = int(end.get("force_calls_saddle", 0)) + int(
+                end.get("force_calls_minimization", 0)
+            )
+            kind = end["kind"]
+            if kind != "connected":
+                rows.append(
+                    amsel.SearchRecord(
+                        *arm,
+                        kind,
+                        force_calls=max(calls, 1),
+                        reason=f"eOn termination reason {end.get('termination_reason')}",
+                    )
+                )
+                continue
+            saddle, product = self._geometry(row["wuid"], end)
+            rows.append(
+                amsel.SearchRecord(
+                    *arm,
+                    "connected",
+                    saddle=saddle,
+                    saddle_energy=float(end["saddle_energy"]),
+                    product=product,
+                    product_energy=float(end["product_energy"]),
+                    force_calls=max(calls, 1),
+                )
+            )
+        return rows
+
+    def _geometry(self, wuid: int, end: dict) -> tuple[list, list]:
+        """Saddle and far minimum of a connected search, from its frames.
+
+        A search that stopped on a saddle the state already knew has no
+        minimisation of its own. Its far minimum is the product of the
+        process it landed on.
+        """
+        key = (str(self.records.path), int(wuid))
+        cached = _GEOMETRY.get(key)
+        if cached is not None:
+            return cached
+        frames = end.get("frames", ["saddle"])
+        texts = self.records.end_texts(wuid, len(frames))
+        saddle = io.loadcon(io.StringIO(texts[0])).r.tolist()
+        if "product" in frames:
+            product = io.loadcon(io.StringIO(texts[frames.index("product")])).r.tolist()
+        else:
+            product = self.state.get_process_product(int(end["process_id"])).r.tolist()
+        _GEOMETRY[key] = (saddle, product)
+        return saddle, product
 
     def make_displacement(self) -> tuple[Any, np.ndarray] | None:
         """The displaced structure and the unit mode of the next start.
 
-        None when amsel has no start for this state. The start is the one
-        after those already handed out, whatever became of them: a search
-        that fails or is lost has used its start, and the start is not
-        planned again. :meth:`hand_out` records it once the job has a
-        work-unit id.
+        None when amsel has no start for this state. amsel plans the start
+        from the state's search records: the direction cover is rebuilt from
+        them in work-unit order and asked for its best free arm. A start is
+        taken when it is handed out, so a search that fails or is lost has
+        used its arm. The push is the seed of the arm over all atoms, scaled
+        to ``displace_magnitude``. :meth:`hand_out` records the start once
+        the job has a work-unit id.
         """
         if self.fallback_reason() is not None:
             return None
-        index = self.records.handed_out()
-        start = self._start(index)
-        if start is None:
+        mask = self._active_mask()
+        if mask is None:
             return None
-        mode = np.zeros(np.asarray(self.reactant.r).shape)
-        mode[start.atom] = start.direction
-        mode /= np.linalg.norm(mode)
+        import amsel
+
+        if not hasattr(amsel, "next_search_start"):
+            raise RuntimeError(
+                "[amsel] displacement = direction_cover needs an amsel that "
+                "plans a start from search records (amsel.next_search_start)"
+            )
+        records = self._cover_records()
+        energy = self.state.get_energy()
+        start = amsel.next_search_start(
+            np.asarray(self.reactant.r, dtype=float).tolist(),
+            records,
+            active_mask=mask,
+            cell_matrix=np.asarray(self.reactant.box, dtype=float).tolist(),
+            seed=int(self.config.amsel_direction_seed) + int(self.state.number),
+            energy=0.0 if energy is None else float(energy),
+        )
+        if start is None:
+            # Every arm of the cover is recorded or out. Asking again would
+            # hand out nothing, so the state leaves the cover.
+            self._fall_back(
+                f"the direction cover has no arm left after {len(records)} starts "
+                f"on {sum(mask)} active atoms"
+            )
+            return None
+        mode = np.asarray(start.mode, dtype=float)
+        mode = mode / np.linalg.norm(mode)
         displaced = self.reactant.copy()
         displaced.r += float(self.config.disp_magnitude) * mode
         self._arm = {
-            "plan_index": int(index),
             "atom": int(start.atom),
-            # The cover point of the arm. The stateless plan does not name it.
-            "point": None,
+            "point": int(start.point),
             "direction": [float(x) for x in start.direction],
             "magnitude": float(self.config.disp_magnitude),
         }

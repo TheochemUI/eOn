@@ -1778,8 +1778,10 @@ class AmselConfig(BaseModel):
     )
     """
     ``eon`` uses the ``[Saddle Search]`` displacement weights.
-    ``direction_cover`` takes the atom and the direction of each start from
-    ``amsel.plan_generic_directions``.
+    ``direction_cover`` takes each start from ``amsel.next_search_start``,
+    which rebuilds the direction cover of the state from its search records
+    and returns the best free arm. The push is the seed of the arm over all
+    atoms, scaled to ``displace_magnitude``.
 
     The client uses a start it is sent only when ``[Saddle Search]
     client_displace_type`` is ``load``. Every job with an amsel start is sent
@@ -1791,13 +1793,14 @@ class AmselConfig(BaseModel):
     when they recombine is one. ``[amsel] fallback`` in the state's ``info``
     file then holds the reason, and those searches have type ``random``.
 
-    So does a state whose plan is used up: amsel plans at most 64 starts per
-    active atom, and repeating them would count the same finds again.
+    So does a state whose cover has no arm left, since repeating arms would
+    count the same finds again.
 
     Every start and what its search ended on are frames of a readcon-db
     corpus in the state directory, ``states/N/searches.db``, with the fields
     of the record under ``eon_search`` in the metadata line of the frame.
-    The next start is planned from that corpus alone. A start is recorded
+    The next start is planned from that corpus alone, read in work-unit
+    order. A start is recorded
     when its search is created, not when its result is registered, so a
     search that fails or is lost has used its start and the start is not
     tried again. The corpus needs the ``readcon_db`` module:
