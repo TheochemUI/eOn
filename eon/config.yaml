@@ -2221,10 +2221,19 @@ amsel:
                 - good-turing
                 - reverse-capped
                 - two-sided
+                - coverage
 
         reverse_barrier_tolerance:
             kind: float
             default: 0.02
+
+        relevant_rate_share:
+            kind: float
+            default: 0.01
+
+        category_alpha:
+            kind: float
+            default: 0.5
 
         discover_wait_for_confidence:
             kind: boolean

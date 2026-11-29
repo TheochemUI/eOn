@@ -193,6 +193,53 @@ process is in its table and counts as known from the far side, not as a find.
 A state none of whose searches has found a process has confidence 0 for every
 score.
 
+### The coverage score
+
+`state_confidence = coverage` is for `displacement = direction_cover`, and it is
+the score the search loop below is built for. It uses none of the four scores
+above. `amsel` rebuilds the direction cover of the state from its search
+records and returns one minus the posterior probability that a missed exit
+carries more than `relevant_rate_share` of the state's escape rate. That
+probability comes from how much of the cover of each active atom the searches
+have tried, what they found there, and at what rates. The state is as confident
+as its least covered atom.
+
+```{code-block} ini
+[AKMC]
+confidence_scheme = amsel
+confidence = 0.95
+
+[amsel]
+displacement = direction_cover
+state_confidence = coverage
+relevant_rate_share = 0.01
+category_alpha = 0.5
+```
+
+Under this score `[AKMC] confidence` is a probability. `0.95` searches a state
+until a relevant missed exit has posterior probability at most 0.05. A value
+chosen for one of eOn's own schemes does not carry over: those are functions of
+repeat counts and are not probabilities. `relevant_rate_share` and
+`category_alpha` default to the values `amsel` uses, a share of 0.01 and
+Jeffreys' prior of 1/2; a smaller share asks for more searches.
+
+A state with no search scores close to 0 from the estimator itself, and no
+other state enters the score, so the first state of a run is not a special
+case. A state with no free active atom has no cover; it is searched with the
+eOn displacement and scored with eOn's `new` scheme. The log has one line per
+change of the records, `amsel coverage: state N confidence ...`, with the
+worst and the mean missed-exit probability over the active atoms.
+
+The run searches the state it is in until the score meets `[AKMC] confidence`
+and then leaves, so each state it left was certified when it was left. After
+every pass the log reports the residence weight of the states that are not
+certified, `amsel residence share (reported, not enforced): eta_res=...`: the
+share of the mean time to leave the visited network, from the first state,
+that is spent in them. A process whose product was never entered counts as a
+way out of the network. The number is a record of how much of the mean time
+rests on unfinished tables. Nothing acts on it: the run does not return to a
+state because of it.
+
 With `discover_decide` on, an amsel exit is taken as soon as one process leaves
 the basin, even when the state is not confident. Set
 `discover_wait_for_confidence = true` to search until `[AKMC] confidence` is met
@@ -201,10 +248,17 @@ and take the exit from that table.
 ## amsel search starts
 
 `[amsel] displacement = direction_cover` takes every saddle-search start of an
-AKMC state from `amsel`: `active_atoms` selects the atoms and the direction
-cover orders the directions on them. Recycling and the kinetic database still
-come first. The `[Saddle Search]` displacement weights are then not used, and
-`displace_magnitude` is the length of the start along the direction.
+AKMC state from `amsel`: `active_atoms` selects the atoms, and the direction
+cover of the state gives the next start. Recycling and the kinetic database
+still come first. The `[Saddle Search]` displacement weights are then not used.
+
+A start is an arm of the cover, a centre atom and a direction on it. `amsel`
+plans it from the state's search records: it rebuilds the cover from what
+every earlier search of the state ended on and returns its best free arm, so
+the directions tried on an atom spread away from the ones already tried and
+toward the gaps the results leave. The push is the seed of the arm, which
+moves the centre atom along the direction and its neighbours with it, scaled
+so that the whole displacement has length `displace_magnitude`.
 
 The client begins a search at the start it is sent only when
 `[Saddle Search] client_displace_type` is `load`; with any other value it draws
@@ -217,22 +271,58 @@ A state with no free active atom takes the `[Saddle Search]` displacement
 instead. A cell without a defect is one, such as the crystal a vacancy and an
 interstitial leave when they recombine. The log then has a line
 `amsel direction_cover: state N uses the eOn displacement from here on`, the
-reason is in `[amsel] fallback` of the state's `info` file, and the searches of
+reason is a record of kind `fallback` in the state's search records, and the searches of
 that state have type `random` in `search_results.txt`.
 
-So does a state whose plan is used up. `amsel` plans at most 64 starts per
-active atom, and repeating them would count the same finds again.
+So does a state whose cover has no arm left: every arm is recorded or out.
+Repeating arms would count the same finds again.
 
-Every start and what its search ended on are kept as frames of a readcon-db
+Every start and what its search ended on are kept as records of a readcon-db
 corpus in the state directory, `states/N/searches.db`. A search is two
-trajectories: `2 * wuid` holds the structure sent to the client, and
-`2 * wuid + 1` the saddle the search ended on, followed by the minimum on its
-far side when the saddle is connected. The fields of the record (atom,
-direction, outcome, barrier, rate, process) are under `eon_search` in the
-metadata line of the first frame. A start with no second
+trajectories of one frame: `2 * wuid` is written when the job is created and
+`2 * wuid + 1` when its result is registered. A start with no second trajectory
+has not come back. The fields of a record are under `eon_search` in the
+metadata of its frame.
+
+A record holds no second copy of a structure eOn keeps. The frame of a start
+holds the atoms its push moves, and the record the push as it was applied:
+`mode` lists each of those atoms with its unit vector, `magnitude` the length,
+`atoms` their rows in the state, written so that the numbers read back
+unchanged. The structure the client was sent is the reactant plus that push.
+The frame of a result holds the active atoms of the structure the search
+ended on. A search that landed on a process names it by `process_id`; its
+saddle and far minimum are in `states/N/procdata`. A search that landed on no
+process leaves no file in eOn unless `[Debug] keep_bad_saddles` is set, and its
+record then names the directory. A search of a 4000-atom state costs about
+10 kB on disk.
+
+A search can find a connected saddle that eOn leaves off the table, as it does
+above the thermal window. Its record is `connected` with `off_table` set, the
+barrier and the energies, no process and no rate: the direction led to a
+saddle, and the saddle is no exit of the table. eOn keeps no file of it, so the
+active atoms of the saddle and of the far minimum are the two frames of that
+record.
+
+The next start is planned from this corpus and from nothing else, so a start is
+used when its search is created: a search that fails or is lost is not tried
+again. The records are read in work-unit order, so the plan does not depend on
+the order in which several clients return.
+
+The corpus is an LMDB directory. It follows `[Paths] states`, and LMDB does not
+support network filesystems: put the state directory on a local disk when the
+run directory is not. One corpus is opened per state, each with a lock file,
+and at most eight are open at a time.
+
+A server that stops between recording a start and submitting its job finds the
+record when it starts again and sends that start; it does not plan a second
+one for the same work unit. A server that stops between registering a result
+and recording it leaves the start without a result: its arm stays taken, and
+the coverage score counts it as not returned. A start with no second
 trajectory has not come back. The next start is planned from this corpus and
 from nothing else, so a start is used when its search is created: a search
-that fails or is lost is not tried again.
+that fails or is lost is not tried again. The records are read in work-unit
+order, so the plan does not depend on the order in which several clients
+return.
 
 The corpus needs the `readcon_db` module. `direction_cover` is rejected when
 the configuration is read if the module does not load, and it is rejected with

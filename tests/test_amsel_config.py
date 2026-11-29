@@ -24,6 +24,8 @@ _AMSEL_KEYS = (
     "on_error",
     "state_confidence",
     "reverse_barrier_tolerance",
+    "relevant_rate_share",
+    "category_alpha",
     "discover_wait_for_confidence",
     "displacement",
     "active_atoms",
@@ -72,7 +74,13 @@ def test_eon_schema_reexports_amsel_config() -> None:
 _ENUMS = {
     "displacement": ("eon", "direction_cover"),
     "active_atoms": ("decaf_clustering", "median_outlier"),
-    "state_confidence": ("heuristic", "good-turing", "reverse-capped", "two-sided"),
+    "state_confidence": (
+        "heuristic",
+        "good-turing",
+        "reverse-capped",
+        "two-sided",
+        "coverage",
+    ),
 }
 
 
@@ -191,3 +199,36 @@ def test_direction_cover_is_refused_with_server_side_searches(tmp_path, capsys) 
         tmp_path, server + "[amsel]\ndisplacement = direction_cover\n", capsys
     )
     assert "server_side_process_search" in err and "search records" in err
+
+
+def test_the_coverage_score_needs_the_search_records(tmp_path, capsys) -> None:
+    scored = "[AKMC]\nconfidence_scheme = amsel\n[amsel]\nstate_confidence = coverage\n"
+    err = _rejected(tmp_path, scored, capsys)
+    assert "state_confidence = coverage" in err and "direction_cover" in err
+    cfg = _load(tmp_path, scored + "displacement = direction_cover\n")
+    assert cfg.amsel_state_confidence == "coverage"
+    # The defaults are the ones amsel uses.
+    assert cfg.amsel_relevant_rate_share == 0.01
+    assert cfg.amsel_category_alpha == 0.5
+    # Selected and not used: eOn's own scheme scores the run.
+    assert _load(tmp_path, "[amsel]\nstate_confidence = coverage\n").akmc_confidence_scheme == "old"
+
+
+@pytest.mark.parametrize(
+    "line, word",
+    [
+        ("relevant_rate_share = 0", "relevant_rate_share"),
+        ("relevant_rate_share = 1", "relevant_rate_share"),
+        ("relevant_rate_share = -0.1", "relevant_rate_share"),
+        ("category_alpha = 0", "category_alpha"),
+        ("category_alpha = -1", "category_alpha"),
+    ],
+)
+def test_the_coverage_parameters_are_checked_at_load(tmp_path, capsys, line, word) -> None:
+    assert word in _rejected(tmp_path, f"[amsel]\n{line}\n", capsys)
+    cfg = _load(tmp_path, "[amsel]\nrelevant_rate_share = 0.05\ncategory_alpha = 1\n")
+    assert cfg.amsel_relevant_rate_share == 0.05 and cfg.amsel_category_alpha == 1.0
+    with pytest.raises(ValidationError):
+        AmselConfig(relevant_rate_share=1.0)
+    with pytest.raises(ValidationError):
+        AmselConfig(category_alpha=0.0)

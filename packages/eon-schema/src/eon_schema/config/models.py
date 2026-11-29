@@ -1742,7 +1742,7 @@ class AmselConfig(BaseModel):
     names.
     """
     state_confidence: Literal[
-        "heuristic", "good-turing", "reverse-capped", "two-sided"
+        "heuristic", "good-turing", "reverse-capped", "two-sided", "coverage"
     ] = Field(
         default="heuristic",
         description="Score that ``[AKMC] confidence_scheme = amsel`` uses.",
@@ -1755,6 +1755,19 @@ class AmselConfig(BaseModel):
     ``two-sided`` is the share of saddles known from the far side that the
     searches recover, pooled over all states, with the same bound.
 
+    ``coverage`` is for ``displacement = direction_cover`` and is the score
+    the search loop is built for. It is one minus the posterior probability
+    that a missed exit carries more than ``relevant_rate_share`` of the
+    state's escape rate, computed by ``amsel.search_confidence`` from the
+    state's search records: how much of the direction cover of each active
+    atom the searches have tried, what they found there, and at what rates.
+    The state is as confident as its least covered atom. Under this score
+    ``[AKMC] confidence`` is a probability: 0.95 keeps searching a state
+    until a relevant missed exit has posterior probability at most 0.05. A
+    state with no search scores close to 0, so no state is special. A state
+    with no free active atom has no cover and is scored with eOn's ``new``
+    scheme on the searches it gets.
+
     A find is a saddle search launched from the state that came back on the
     process. The reverse of the process a state was entered by is known from
     the far side and is not a find, and a state without a find has confidence
@@ -1764,6 +1777,25 @@ class AmselConfig(BaseModel):
         default=0.02,
         description="Energy, in eV, within which a process matches a saddle known from the far side.",
     )
+    relevant_rate_share: float = Field(
+        default=0.01,
+        gt=0.0,
+        lt=1.0,
+        description="Share of a state's known escape rate that a missed exit must exceed to matter to ``state_confidence = coverage``.",
+    )
+    """
+    The default is the one ``amsel`` uses. A smaller share asks for more
+    searches before a state is confident.
+    """
+    category_alpha: float = Field(
+        default=0.5,
+        gt=0.0,
+        description="Dirichlet concentration of the prior on unseen exits for ``state_confidence = coverage``.",
+    )
+    """
+    1/2 is Jeffreys' prior and the default of ``amsel``. 1 is the uniform
+    prior, its sensitivity check.
+    """
     discover_wait_for_confidence: bool = Field(
         default=False,
         description="Hold the ``discover_decide`` exit until the state meets ``[AKMC] confidence``.",
@@ -1778,8 +1810,10 @@ class AmselConfig(BaseModel):
     )
     """
     ``eon`` uses the ``[Saddle Search]`` displacement weights.
-    ``direction_cover`` takes the atom and the direction of each start from
-    ``amsel.plan_generic_directions``.
+    ``direction_cover`` takes each start from ``amsel.next_search_start``,
+    which rebuilds the direction cover of the state from its search records
+    and returns the best free arm. The push is the seed of the arm over all
+    atoms, scaled to ``displace_magnitude``.
 
     The client uses a start it is sent only when ``[Saddle Search]
     client_displace_type`` is ``load``. Every job with an amsel start is sent
@@ -1788,22 +1822,27 @@ class AmselConfig(BaseModel):
 
     A state with no free active atom takes the ``[Saddle Search]``
     displacement instead. The crystal a vacancy and an interstitial leave
-    when they recombine is one. ``[amsel] fallback`` in the state's ``info``
-    file then holds the reason, and those searches have type ``random``.
+    when they recombine is one. The reason is then a record of kind
+    ``fallback`` in the state's search records, and those searches have type
+    ``random``.
 
-    So does a state whose plan is used up: amsel plans at most 64 starts per
-    active atom, and repeating them would count the same finds again.
+    So does a state whose cover has no arm left, since repeating arms would
+    count the same finds again.
 
-    Every start and what its search ended on are frames of a readcon-db
+    Every start and what its search ended on are records of a readcon-db
     corpus in the state directory, ``states/N/searches.db``, with the fields
-    of the record under ``eon_search`` in the metadata line of the frame.
-    The next start is planned from that corpus alone. A start is recorded
+    of the record under ``eon_search`` in the metadata of its frame. A record
+    holds the atoms a push moves and the push itself, or the active atoms of
+    the structure a search ended on, and names the process a search landed
+    on; it does not copy a structure eOn keeps. The next start is planned
+    from that corpus alone, read in work-unit order. A start is recorded
     when its search is created, not when its result is registered, so a
     search that fails or is lost has used its start and the start is not
     tried again. The corpus needs the ``readcon_db`` module:
     ``direction_cover`` is rejected when the configuration is read if the
     module does not load, and with ``[AKMC] server_side_process_search``,
-    which keeps no records.
+    which keeps no records. It is an LMDB directory under ``[Paths] states``
+    and belongs on a local filesystem.
     """
     active_atoms: Literal["decaf_clustering", "median_outlier"] = Field(
         default="decaf_clustering",

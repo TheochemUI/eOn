@@ -115,6 +115,12 @@ def akmc(config: ConfigClass = None, steps=0):
     # Take a KMC step, if it's time.
     current_state, previous_state, time, steps = kmc_step(current_state, states, time, kT, superbasining, steps, config=config)
 
+    if (config.akmc_confidence_scheme == 'amsel'
+            and getattr(config, 'amsel_state_confidence', None) == 'coverage'):
+        # Reported for the record. Nothing in the run acts on it.
+        from eon.amsel_residence import residence_report
+        residence_report(states, config)
+
     parser = configparser.ConfigParser()
 
     if previous_state.number != current_state.number:
