@@ -113,7 +113,8 @@ confidence_scheme = old
 `eon/config.yaml` names this section `[AKMC]`.
 The server lowercases a heading only to test whether the section is known.
 That test accepts `[akmc]`.
-The server reads `[AKMC]`, so keys under `[akmc]` are ignored.
+The server reads `[AKMC]`. A section whose name differs from a known one only
+by case, such as `[akmc]`, is rejected when the configuration is read.
 On the server, `confidence_scheme` defaults to `old`.
 The schema class below defaults `confidence_scheme` to `new`.
 `confidence_scheme = amsel` takes the score from the `amsel` package, and

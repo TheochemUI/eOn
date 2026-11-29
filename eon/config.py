@@ -137,19 +137,23 @@ class ConfigClass:
         sections = False
         options = False
 
-        # makes sections all lowercase
-        psections = parser.sections()
+        # A section is read by its exact name. A name that differs from a
+        # known one only by case would pass a lowercased comparison and then
+        # never be read, so it is an error here and names the spelling.
         fsections = [j.name for j in self.format]
-        for a in range(len(psections)):
-            psections[a] = psections[a].lower()
-        for a in range(len(fsections)):
-            fsections[a] = fsections[a].lower()
+        by_lower = {name.lower(): name for name in fsections}
 
         # checks all sections in config.ini are in configparser
         config_error = False
-        for s in psections:
-            if s not in fsections:
-                config_error = True
+        for s in parser.sections():
+            if s in fsections:
+                continue
+            config_error = True
+            if s.lower() in by_lower:
+                sys.stderr.write(
+                    'section "[%s]" must be written "[%s]"; '
+                    'section names are case-sensitive\n' % (s, by_lower[s.lower()]))
+            else:
                 sys.stderr.write('unknown section "%s"\n' % s)
 
         # checks all options in config.ini are in configparser

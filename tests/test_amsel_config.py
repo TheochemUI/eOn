@@ -1,10 +1,14 @@
 """AmselConfig fields are the [amsel] keys in eon/config.yaml."""
 from __future__ import annotations
 
+import textwrap
 from pathlib import Path
 
+import pytest
 import yaml
 from eon_schema.config import AmselConfig
+
+from eon.config import ConfigClass
 
 REPO = Path(__file__).resolve().parents[1]
 YAML_PATH = REPO / "eon" / "config.yaml"
@@ -61,3 +65,39 @@ def test_eon_schema_reexports_amsel_config() -> None:
     from eon.schema import AmselConfig as FromEon
 
     assert FromEon is AmselConfig
+
+
+def _load(directory, body):
+    path = directory / "config.ini"
+    path.write_text(
+        textwrap.dedent(
+            f"""
+            [Main]
+            job = akmc
+            temperature = 600
+
+            [Paths]
+            main_directory = {directory}
+            """
+        ).lstrip()
+        + textwrap.dedent(body)
+    )
+    cfg = ConfigClass()
+    cfg.init(str(path))
+    return cfg
+
+
+def _rejected(directory, body, capsys):
+    with pytest.raises(SystemExit) as caught:
+        _load(directory, body)
+    assert caught.value.code == 1
+    return capsys.readouterr().err
+
+
+def test_a_section_in_the_wrong_case_is_rejected(tmp_path, capsys) -> None:
+    err = _rejected(tmp_path, "[AMSEL]\ndisplacement = direction_cover\n", capsys)
+    assert '"[AMSEL]" must be written "[amsel]"' in err
+    err = _rejected(tmp_path, "[akmc]\nconfidence = 0.5\n", capsys)
+    assert '"[akmc]" must be written "[AKMC]"' in err
+    err = _rejected(tmp_path, "[Amsle]\ndisplacement = eon\n", capsys)
+    assert 'unknown section "Amsle"' in err
