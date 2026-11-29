@@ -201,10 +201,17 @@ and take the exit from that table.
 ## amsel search starts
 
 `[amsel] displacement = direction_cover` takes every saddle-search start of an
-AKMC state from `amsel`: `active_atoms` selects the atoms and the direction
-cover orders the directions on them. Recycling and the kinetic database still
-come first. The `[Saddle Search]` displacement weights are then not used, and
-`displace_magnitude` is the length of the start along the direction.
+AKMC state from `amsel`: `active_atoms` selects the atoms, and the direction
+cover of the state gives the next start. Recycling and the kinetic database
+still come first. The `[Saddle Search]` displacement weights are then not used.
+
+A start is an arm of the cover, a centre atom and a direction on it. `amsel`
+plans it from the state's search records: it rebuilds the cover from what
+every earlier search of the state ended on and returns its best free arm, so
+the directions tried on an atom spread away from the ones already tried and
+toward the gaps the results leave. The push is the seed of the arm, which
+moves the centre atom along the direction and its neighbours with it, scaled
+so that the whole displacement has length `displace_magnitude`.
 
 The client begins a search at the start it is sent only when
 `[Saddle Search] client_displace_type` is `load`; with any other value it draws
@@ -220,8 +227,8 @@ interstitial leave when they recombine. The log then has a line
 reason is in `[amsel] fallback` of the state's `info` file, and the searches of
 that state have type `random` in `search_results.txt`.
 
-So does a state whose plan is used up. `amsel` plans at most 64 starts per
-active atom, and repeating them would count the same finds again.
+So does a state whose cover has no arm left: every arm is recorded or out.
+Repeating arms would count the same finds again.
 
 Every start and what its search ended on are kept as frames of a readcon-db
 corpus in the state directory, `states/N/searches.db`. A search is two
@@ -232,7 +239,9 @@ direction, outcome, barrier, rate, process) are under `eon_search` in the
 metadata line of the first frame. A start with no second
 trajectory has not come back. The next start is planned from this corpus and
 from nothing else, so a start is used when its search is created: a search
-that fails or is lost is not tried again.
+that fails or is lost is not tried again. The records are read in work-unit
+order, so the plan does not depend on the order in which several clients
+return.
 
 The corpus needs the `readcon_db` module. `direction_cover` is rejected when
 the configuration is read if the module does not load, and it is rejected with
