@@ -64,7 +64,7 @@
     },
     "displacement": {
       "default": "eon",
-      "description": "Source of the saddle-search starts of an AKMC state.\n\n``eon`` uses the ``[Saddle Search]`` displacement weights.\n``direction_cover`` takes the atom and the direction of each start from\n``amsel.plan_generic_directions``.\n\nThe client uses a start it is sent only when ``[Saddle Search]\nclient_displace_type`` is ``load``. Every job with an amsel start is sent\nwith that value, and a configuration that sets any other value next to\n``direction_cover`` is rejected when it is read.",
+      "description": "Source of the saddle-search starts of an AKMC state.\n\n``eon`` uses the ``[Saddle Search]`` displacement weights.\n``direction_cover`` takes the atom and the direction of each start from\n``amsel.plan_generic_directions``.\n\nThe client uses a start it is sent only when ``[Saddle Search]\nclient_displace_type`` is ``load``. Every job with an amsel start is sent\nwith that value, and a configuration that sets any other value next to\n``direction_cover`` is rejected when it is read.\n\nA state with no free active atom takes the ``[Saddle Search]``\ndisplacement instead. The crystal a vacancy and an interstitial leave\nwhen they recombine is one. ``[amsel] fallback`` in the state's ``info``\nfile then holds the reason, and those searches have type ``random``.",
       "enum": [
         "eon",
         "direction_cover"

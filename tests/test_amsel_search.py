@@ -22,13 +22,13 @@ class _Info(dict):
         self[(section, key)] = value
 
 
-def _amsel(monkeypatch, mask, calls):
+def _amsel(monkeypatch, mask, calls, status="localized_defects"):
     module = ModuleType("amsel")
 
     def select_active_atoms(positions, cell, **kwargs):
         calls.append(("select", kwargs["rule"]))
         return SimpleNamespace(
-            mask=mask, status="localized_defects", cluster_method="decaf"
+            mask=mask, status=status, cluster_method="decaf"
         )
 
     def plan_generic_directions(positions, *, active_mask, cell_matrix, seed, budget):
@@ -94,11 +94,23 @@ def test_the_plan_grows_past_its_first_chunk(tmp_path, monkeypatch):
     assert calls[-1] == ("plan", 8, 82)
 
 
-def test_no_active_atom_is_an_error(tmp_path, monkeypatch):
-    _amsel(monkeypatch, [False, False], [])
-    search, *_rest = _search(tmp_path)
-    with pytest.raises(RuntimeError, match="no free active atom"):
-        search.make_displacement()
+def test_a_state_without_an_active_atom_takes_the_eon_displacement(
+    tmp_path, monkeypatch, caplog
+):
+    calls = []
+    _amsel(monkeypatch, [False, False], calls, status="uniform_crystal")
+    search, holder, reactant, cfg = _search(tmp_path)
+    with caplog.at_level("WARNING", logger="amsel"):
+        assert search.make_displacement() is None
+    reason = holder.info.get("amsel", "fallback")
+    assert "no free active atom" in reason and "uniform_crystal" in reason
+    assert search.fallback_reason() == reason
+    assert "uses the eOn displacement" in caplog.text
+    assert holder.info.get("amsel", "directions_used") is None
+    # The reason is in the state, so amsel is not asked again, here or later.
+    assert search.make_displacement() is None
+    assert AmselSearch(holder, reactant, cfg).make_displacement() is None
+    assert calls == [("select", "decaf_clustering")]
 
 
 class _Displace:
@@ -122,6 +134,17 @@ def _explorer_config(cfg):
     cfg.saddle_method = "min_mode"
     cfg.amsel_displacement = "direction_cover"
     return cfg
+
+
+def test_the_explorer_marks_an_amsel_start_and_a_fallback_apart(tmp_path, monkeypatch):
+    _amsel(monkeypatch, [False, True], [])
+    search, holder, _reactant, cfg = _search(tmp_path)
+    explorer = _explorer(search, _explorer_config(cfg))
+    displacement, mode, kind = explorer.generate_displacement()
+    assert kind == "amsel"
+    assert np.allclose(mode[1], (0.0, 0.6, 0.8))
+    holder.info.set("amsel", "fallback", "recombined")
+    assert explorer.generate_displacement() == ("eon structure", "eon mode", "random")
 
 
 def _client_explorer(search, cfg, root, submitted):
@@ -179,6 +202,28 @@ def test_the_job_of_an_amsel_start_tells_the_client_to_load_it(
         # The file the client loads is the reactant moved along the amsel
         # direction by displace_magnitude, and nothing else.
         assert np.allclose(start.r - reactant.r, cfg.disp_magnitude * direction, atol=1e-6)
+
+
+def test_the_job_of_a_fallback_start_keeps_the_user_configuration(
+    tmp_path, monkeypatch
+):
+    _amsel(monkeypatch, [False, False], [], status="uniform_crystal")
+    search, _holder, reactant, cfg = _search(tmp_path)
+    root = tmp_path / "run"
+    root.mkdir()
+    (root / "pos.con").write_text("frame\n")
+    (root / "config.ini").write_text("[Main]\njob = akmc\n")
+    submitted = []
+    explorer, rows = _client_explorer(search, _explorer_config(cfg), root, submitted)
+    mode = np.zeros_like(reactant.r)
+    mode[1, 0] = 1.0
+    explorer.displace = SimpleNamespace(make_displacement=lambda: (reactant.copy(), mode))
+    explorer.make_jobs()
+    assert [row["type"] for row in rows] == ["random", "random"]
+    sent = configparser.ConfigParser()
+    sent.read_string(submitted[0]["config.ini"].getvalue())
+    assert not sent.has_option("Saddle Search", "client_displace_type")
+    assert "displacement.con" in submitted[0]
 
 
 def test_the_server_side_search_of_an_amsel_start_is_loaded_too(tmp_path):
