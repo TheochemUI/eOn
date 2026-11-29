@@ -4,6 +4,12 @@
 ``amsel.plan_generic_directions`` orders the directions on them. The plan is a
 function of the state and the seed, so a state resumes it from the number of
 starts it has already used, which is kept in the state's ``info`` file.
+
+A state with no free active atom has no start from amsel and is searched with
+the ``[Saddle Search]`` displacement like any other. A cell without a defect
+is one, such as the crystal a vacancy and an interstitial leave when they
+recombine. The reason is written once to ``[amsel] fallback`` in the state's
+``info`` file, and the state does not ask amsel again.
 """
 
 from __future__ import annotations
@@ -17,6 +23,7 @@ logger = logging.getLogger("amsel")
 
 _SECTION = "amsel"
 _KEY = "directions_used"
+_FALLBACK = "fallback"
 _CHUNK = 32
 
 
@@ -30,7 +37,20 @@ class AmselSearch:
         self._plan: tuple = ()
         self._mask: list[bool] | None = None
 
-    def _active_mask(self) -> list[bool]:
+    def fallback_reason(self) -> str | None:
+        """Why this state takes the eOn displacement, or None when it does not."""
+        reason = self.state.info.get(_SECTION, _FALLBACK, None)
+        return None if reason is None else str(reason)
+
+    def _fall_back(self, reason: str) -> None:
+        logger.warning(
+            "amsel direction_cover: state %s uses the eOn displacement from here on: %s",
+            self.state.number,
+            reason,
+        )
+        self.state.info.set(_SECTION, _FALLBACK, reason)
+
+    def _active_mask(self) -> list[bool] | None:
         if self._mask is not None:
             return self._mask
         import amsel
@@ -49,10 +69,10 @@ class AmselSearch:
         free = self.reactant.atom_is_free()
         mask = [bool(m) and bool(f) for m, f in zip(selection.mask, free)]
         if not any(mask):
-            raise RuntimeError(
-                f"amsel {rule} found no free active atom in state "
-                f"{self.state.number} (status {selection.status})"
+            self._fall_back(
+                f"{rule} found no free active atom (status {selection.status})"
             )
+            return None
         logger.info(
             "amsel %s: %d active atoms in state %s (%s, %s)",
             rule,
@@ -66,21 +86,31 @@ class AmselSearch:
 
     def _start(self, index: int) -> Any:
         if index >= len(self._plan):
+            mask = self._active_mask()
+            if mask is None:
+                return None
             import amsel
 
             self._plan = amsel.plan_generic_directions(
                 np.asarray(self.reactant.r, dtype=float).tolist(),
-                active_mask=self._active_mask(),
+                active_mask=mask,
                 cell_matrix=np.asarray(self.reactant.box, dtype=float).tolist(),
                 seed=int(self.config.amsel_direction_seed) + int(self.state.number),
                 budget=max(_CHUNK, 2 * (index + 1)),
             ).proposals
         return self._plan[index]
 
-    def make_displacement(self) -> tuple[Any, np.ndarray]:
-        """The displaced structure and the unit mode of the next start."""
+    def make_displacement(self) -> tuple[Any, np.ndarray] | None:
+        """The displaced structure and the unit mode of the next start.
+
+        None when amsel has no start for this state.
+        """
+        if self.fallback_reason() is not None:
+            return None
         index = int(self.state.info.get(_SECTION, _KEY, 0))
         start = self._start(index)
+        if start is None:
+            return None
         mode = np.zeros(np.asarray(self.reactant.r).shape)
         mode[start.atom] = start.direction
         mode /= np.linalg.norm(mode)

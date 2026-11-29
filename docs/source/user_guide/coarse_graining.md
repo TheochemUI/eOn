@@ -213,7 +213,12 @@ a displacement of its own. Every job with an amsel start is therefore sent with
 to `direction_cover` is rejected when it is read. Leave the key out or set it
 to `load`.
 
-A state with no free active atom raises an error.
+A state with no free active atom takes the `[Saddle Search]` displacement
+instead. A cell without a defect is one, such as the crystal a vacancy and an
+interstitial leave when they recombine. The log then has a line
+`amsel direction_cover: state N uses the eOn displacement from here on`, the
+reason is in `[amsel] fallback` of the state's `info` file, and the searches of
+that state have type `random` in `search_results.txt`.
 
 ```{code-block} ini
 [amsel]

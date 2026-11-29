@@ -175,8 +175,11 @@ class MinModeExplorer(Explorer):
             return None, None, 'dynamics'
 
         if self.config.amsel_displacement == 'direction_cover':
-            displacement, mode = self.amsel_search.make_displacement()
-            return displacement, mode, 'amsel'
+            # None: amsel has no start for this state, and the reason is in
+            # the state's info file. The state is then searched like any other.
+            start = self.amsel_search.make_displacement()
+            if start is not None:
+                return start[0], start[1], 'amsel'
 
         displacement, mode = self.displace.make_displacement()
         return displacement, mode, 'random'

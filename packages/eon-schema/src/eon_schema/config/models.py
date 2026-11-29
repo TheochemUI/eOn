@@ -1785,6 +1785,11 @@ class AmselConfig(BaseModel):
     client_displace_type`` is ``load``. Every job with an amsel start is sent
     with that value, and a configuration that sets any other value next to
     ``direction_cover`` is rejected when it is read.
+
+    A state with no free active atom takes the ``[Saddle Search]``
+    displacement instead. The crystal a vacancy and an interstitial leave
+    when they recombine is one. ``[amsel] fallback`` in the state's ``info``
+    file then holds the reason, and those searches have type ``random``.
     """
     active_atoms: Literal["decaf_clustering", "median_outlier"] = Field(
         default="decaf_clustering",
