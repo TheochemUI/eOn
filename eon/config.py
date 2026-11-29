@@ -407,31 +407,14 @@ class ConfigClass:
             self.sb_rt_rate_threshold = parser.getfloat('Coarse Graining', 'rate_threshold')
         self.sb_superbasin_confidence = parser.getboolean('Coarse Graining', 'superbasin_confidence')
 
-        # [amsel] optional discover_decide gate before Superbasin.step (default off)
-        try:
-            self.amsel_discover_decide = parser.getboolean('amsel', 'discover_decide')
-        except Exception:
-            self.amsel_discover_decide = False
-        try:
-            self.amsel_e_min_init = parser.getfloat('amsel', 'e_min_init')
-        except Exception:
-            self.amsel_e_min_init = 0.5
-        try:
-            self.amsel_e_min_step = parser.getfloat('amsel', 'e_min_step')
-        except Exception:
-            self.amsel_e_min_step = 0.05
-        try:
-            self.amsel_e_min_floor = parser.getfloat('amsel', 'e_min_floor')
-        except Exception:
-            self.amsel_e_min_floor = 0.05
-        try:
-            self.amsel_cv_threshold = parser.getfloat('amsel', 'cv_threshold')
-        except Exception:
-            self.amsel_cv_threshold = 10.0
-        try:
-            self.amsel_on_error = parser.get('amsel', 'on_error')
-        except Exception:
-            self.amsel_on_error = "fallback_single"
+        # [amsel] optional discover_decide gate before Superbasin.step (default off).
+        # config.yaml holds the defaults; the parser already carries them.
+        self.amsel_discover_decide = parser.getboolean('amsel', 'discover_decide')
+        self.amsel_e_min_init = parser.getfloat('amsel', 'e_min_init')
+        self.amsel_e_min_step = parser.getfloat('amsel', 'e_min_step')
+        self.amsel_e_min_floor = parser.getfloat('amsel', 'e_min_floor')
+        self.amsel_cv_threshold = parser.getfloat('amsel', 'cv_threshold')
+        self.amsel_on_error = parser.get('amsel', 'on_error')
         self.amsel_state_confidence = parser.get('amsel', 'state_confidence')
         self.amsel_reverse_barrier_tolerance = parser.getfloat(
             'amsel', 'reverse_barrier_tolerance')

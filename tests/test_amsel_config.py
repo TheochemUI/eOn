@@ -95,6 +95,18 @@ def _rejected(directory, body, capsys):
     return capsys.readouterr().err
 
 
+def test_the_keys_without_a_section_take_the_yaml_defaults(tmp_path) -> None:
+    raw = yaml.load(YAML_PATH.read_text(encoding="utf-8"), Loader=yaml.BaseLoader)
+    options = raw["amsel"]["options"]
+    cfg = _load(tmp_path, "")
+    for key in _AMSEL_KEYS:
+        got = getattr(cfg, f"amsel_{key}")
+        assert _normalize(got) == _normalize(options[key]["default"]), key
+    assert cfg.amsel_discover_decide is False
+    assert cfg.amsel_on_error == "fallback_single"
+    assert cfg.sb_amsel_cv_threshold == 10.0
+
+
 def test_a_negative_direction_seed_is_rejected_at_load(tmp_path, capsys) -> None:
     assert _load(tmp_path, "[amsel]\ndirection_seed = 0\n").amsel_direction_seed == 0
     assert _load(tmp_path, "[amsel]\ndirection_seed = 9\n").amsel_direction_seed == 9
