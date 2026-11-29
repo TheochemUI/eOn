@@ -39,7 +39,8 @@ def _amsel(monkeypatch, mask, calls, status="localized_defects"):
                 SimpleNamespace(
                     atom=atoms[k % len(atoms)], direction=(0.0, 0.6, 0.8), arm_index=k
                 )
-                for k in range(budget)
+                # amsel ends a plan at 64 starts per active atom.
+                for k in range(min(budget, 64 * len(atoms)))
             )
         )
 
@@ -111,6 +112,43 @@ def test_a_state_without_an_active_atom_takes_the_eon_displacement(
     assert search.make_displacement() is None
     assert AmselSearch(holder, reactant, cfg).make_displacement() is None
     assert calls == [("select", "decaf_clustering")]
+
+
+def test_a_used_up_plan_takes_the_eon_displacement(tmp_path, monkeypatch, caplog):
+    calls = []
+    _amsel(monkeypatch, [True, True], calls)
+    search, holder, reactant, cfg = _search(tmp_path)
+    # amsel plans 64 starts per active atom, whatever the budget.
+    for index in range(128):
+        displaced, mode = search.make_displacement()
+        assert np.count_nonzero(np.abs(mode).sum(axis=1)) == 1, index
+    assert holder.info.get("amsel", "directions_used") == 128
+    with caplog.at_level("WARNING", logger="amsel"):
+        assert search.make_displacement() is None
+    reason = holder.info.get("amsel", "fallback")
+    assert "ended after 128 starts on 2 active atoms" in reason
+    assert caplog.text.count("uses the eOn displacement") == 1
+    assert holder.info.get("amsel", "directions_used") == 128
+    planned = len(calls)
+    assert search.make_displacement() is None
+    assert AmselSearch(holder, reactant, cfg).make_displacement() is None
+    assert len(calls) == planned
+
+
+def test_the_real_plan_of_two_atoms_ends(tmp_path):
+    amsel = pytest.importorskip("amsel", reason="amsel is optional")
+    search, holder, _reactant, _cfg = _search(tmp_path)
+    try:
+        amsel.plan_generic_directions(
+            [(0.0, 0.0, 0.0)], active_mask=[True], seed=0, budget=1
+        )
+    except RuntimeError:
+        pytest.skip("amsel without the direction cover")
+    search._mask = [True, True]
+    holder.info.set("amsel", "directions_used", 127)
+    assert search.make_displacement() is not None
+    assert search.make_displacement() is None
+    assert "ended after 128 starts" in holder.info.get("amsel", "fallback")
 
 
 class _Displace:

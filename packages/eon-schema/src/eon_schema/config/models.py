@@ -1790,6 +1790,9 @@ class AmselConfig(BaseModel):
     displacement instead. The crystal a vacancy and an interstitial leave
     when they recombine is one. ``[amsel] fallback`` in the state's ``info``
     file then holds the reason, and those searches have type ``random``.
+
+    So does a state whose plan is used up: amsel plans at most 64 starts per
+    active atom, and repeating them would count the same finds again.
     """
     active_atoms: Literal["decaf_clustering", "median_outlier"] = Field(
         default="decaf_clustering",

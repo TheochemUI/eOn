@@ -10,6 +10,9 @@ the ``[Saddle Search]`` displacement like any other. A cell without a defect
 is one, such as the crystal a vacancy and an interstitial leave when they
 recombine. The reason is written once to ``[amsel] fallback`` in the state's
 ``info`` file, and the state does not ask amsel again.
+
+So is a state whose plan is used up: amsel plans at most 64 starts per active
+atom.
 """
 
 from __future__ import annotations
@@ -98,6 +101,16 @@ class AmselSearch:
                 seed=int(self.config.amsel_direction_seed) + int(self.state.number),
                 budget=max(_CHUNK, 2 * (index + 1)),
             ).proposals
+            # amsel returns fewer starts than the budget once the cover of
+            # the active atoms is complete. Starting over would repeat the
+            # same starts, and each repeat would count as a new find of a
+            # known process, so the state leaves the plan instead.
+            if index >= len(self._plan):
+                self._fall_back(
+                    f"the direction plan ended after {len(self._plan)} starts "
+                    f"on {sum(mask)} active atoms"
+                )
+                return None
         return self._plan[index]
 
     def make_displacement(self) -> tuple[Any, np.ndarray] | None:

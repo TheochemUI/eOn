@@ -220,6 +220,9 @@ interstitial leave when they recombine. The log then has a line
 reason is in `[amsel] fallback` of the state's `info` file, and the searches of
 that state have type `random` in `search_results.txt`.
 
+So does a state whose plan is used up. `amsel` plans at most 64 starts per
+active atom, and repeating them would count the same finds again.
+
 ```{code-block} ini
 [amsel]
 displacement = direction_cover
