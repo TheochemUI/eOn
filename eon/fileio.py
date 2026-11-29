@@ -554,6 +554,9 @@ def modify_config(config_path, changes):
     parser = configparser.ConfigParser()
     parser.read(config_path)
     for change in changes:
+        # A change may name a section the user's file leaves to its defaults.
+        if not parser.has_section(change[0]):
+            parser.add_section(change[0])
         parser.set(*change)
     config_str_io = StringIO()
     parser.write(config_str_io)

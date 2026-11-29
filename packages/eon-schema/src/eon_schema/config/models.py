@@ -1775,6 +1775,11 @@ class AmselConfig(BaseModel):
     ``eon`` uses the ``[Saddle Search]`` displacement weights.
     ``direction_cover`` takes the atom and the direction of each start from
     ``amsel.plan_generic_directions``.
+
+    The client uses a start it is sent only when ``[Saddle Search]
+    client_displace_type`` is ``load``. Every job with an amsel start is sent
+    with that value, and a configuration that sets any other value next to
+    ``direction_cover`` is rejected when it is read.
     """
     active_atoms: Literal["decaf_clustering", "median_outlier"] = Field(
         default="decaf_clustering",

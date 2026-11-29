@@ -119,17 +119,20 @@ class ConfigClass:
                 parser.set(self.format[i].name, j.name,str (j.default))
 
         gave_config = True
+        config_path_read = None
         if config_file != "":
             config_path = Path(config_file)
             if config_path.is_file():
                 parser.read(str(config_path))
                 self.config_path = str(config_path.resolve())
+                config_path_read = self.config_path
             else:
                 print("Specified configuration file %s does not exist" % config_file, file=sys.stderr)
                 sys.exit(2)
         elif Path("config.ini").is_file():
             parser.read("config.ini")
             self.config_path = str(Path("config.ini").resolve())
+            config_path_read = self.config_path
             gave_config = False
         else:
             print("You must provide a configuration file either by providing its name as a command line argument or by placing a config.ini in the current directory", file=sys.stderr)
@@ -215,7 +218,7 @@ class ConfigClass:
                                     elif chosen != raw:
                                         parser.set(psection, k.name, chosen)
 
-        config_error = self._check_amsel(parser) or config_error
+        config_error = self._check_amsel(parser, config_path_read) or config_error
 
         if config_error:
             sys.stderr.write("aborting: could not parse config.ini\n")
@@ -461,7 +464,7 @@ class ConfigClass:
         del parser
 
     @staticmethod
-    def _check_amsel(parser):
+    def _check_amsel(parser, config_path):
         """Checks of ``[amsel]`` that a type or a value list cannot express.
 
         Returns true when the configuration is wrong. The reasons go to
@@ -477,6 +480,22 @@ class ConfigClass:
             sys.stderr.write(
                 'option "direction_seed" of section "amsel" should not be '
                 'negative: it seeds an unsigned generator\n')
+        if parser.get('amsel', 'displacement') == 'direction_cover':
+            # Only what the file says counts. The default in config.yaml is
+            # never sent to the client.
+            given = configparser.ConfigParser(
+                interpolation=LiteralPercentInterpolation())
+            given.read(config_path)
+            kind = given.get('Saddle Search', 'client_displace_type',
+                             fallback='load')
+            if kind != 'load':
+                wrong = True
+                sys.stderr.write(
+                    '[amsel] displacement = direction_cover needs '
+                    '[Saddle Search] client_displace_type = load, not "%s": '
+                    'with any other value the client draws its own '
+                    'displacement and discards the start amsel planned. '
+                    'Remove the key or set it to load\n' % kind)
         return wrong
 
     def init_from_cli(self, args):

@@ -215,6 +215,7 @@ bool eonc::helpers::loadOrSynthesizeDisplacement(
     }
     target.setFileToMatter(std::move(fileMap));
     target.setPositions(pos);
+    EONC_LOG_INFO("Saddle search starts from {}", displacementPath);
     return true;
   }
   if (!existsFile(modePath)) {

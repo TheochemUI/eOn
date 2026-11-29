@@ -54,6 +54,12 @@ def get_minmodexplorer(config: ConfigClass):
     else:
         return ClientMinModeExplorer
 
+# The client reads displacement.con and direction.dat only for this value of
+# client_displace_type. For any other it draws a displacement of its own, so
+# a job whose start came from amsel always carries it.
+AMSEL_START_IS_LOADED = ('Saddle Search', 'client_displace_type', 'load')
+
+
 class Explorer:
     def __init__(self, superbasin=None, config: ConfigClass = None):
         if config is None:
@@ -266,6 +272,9 @@ class ClientMinModeExplorer(MinModeExplorer):
 
             if atom_list_str:
                 ini_changes.append(("Saddle Search", "displace_atom_list", atom_list_str))
+
+            if disp_type == 'amsel':
+                ini_changes.append(AMSEL_START_IS_LOADED)
 
             search['config.ini'] = io.modify_config(self.config.config_path, ini_changes)
 
@@ -869,6 +878,8 @@ class ProcessSearch:
         job['pos.con'] = reactIO
 
         ini_changes = [ ('Main', 'job', 'saddle_search') ]
+        if self.displacement_type == 'amsel':
+            ini_changes.append(AMSEL_START_IS_LOADED)
         job['config.ini'] = io.modify_config(self.config.config_path, ini_changes)
 
         return job
