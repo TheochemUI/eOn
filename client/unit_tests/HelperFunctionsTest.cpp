@@ -253,6 +253,59 @@ TEST_CASE("loadOrSynthesizeDisplacement keeps reactant atom ids",
   std::filesystem::remove(disp);
 }
 
+TEST_CASE("loadOrSynthesizeDisplacement starts from the displacement file",
+          "[helpers][displacement]") {
+  // The server plans a start and writes it to displacement.con. The search
+  // has to begin there: not at the minimum, and not at a start rebuilt from
+  // the direction file.
+  Parameters params;
+  ParametersLoadAccess::potential_options(params).potential = PotType::LJ;
+  auto pot = eonc::helpers::sharePotential(
+      eonc::helpers::makePotential(PotType::LJ, params));
+  Matter initial(pot, params);
+  REQUIRE(eonc::io::io_ok(initial.con2matter(std::string("reactant.con"))));
+  const long nAtoms = initial.numberOfAtoms();
+  long moved = -1;
+  for (long i = 0; i < nAtoms; ++i) {
+    if (!initial.getFixed(i)) {
+      moved = i;
+      break;
+    }
+  }
+  REQUIRE(moved >= 0);
+
+  AtomMatrix planned = initial.getPositionsCopy();
+  planned(moved, 0) += 0.03;
+  planned(moved, 1) -= 0.04;
+  planned(moved, 2) += 0.12;
+  Matter written(pot, params);
+  written = initial;
+  written.setPositions(planned);
+  const auto dir = std::filesystem::temp_directory_path();
+  const auto disp = dir / "eon_disp_start.con";
+  const auto modeFile = dir / "eon_disp_start_mode.dat";
+  REQUIRE(eonc::io::io_ok(written.matter2con(disp.string())));
+  {
+    // A direction that would give a different start if it were used.
+    FILE *f = fopen(modeFile.string().c_str(), "w");
+    REQUIRE(f != nullptr);
+    for (long i = 0; i < nAtoms; ++i) {
+      fprintf(f, i == moved ? "1 0 0\n" : "0 0 0\n");
+    }
+    fclose(f);
+  }
+
+  Matter target(pot, params);
+  REQUIRE(eonc::helpers::loadOrSynthesizeDisplacement(
+      target, initial, disp.string(), modeFile.string(), 0.5));
+  const AtomMatrix got = target.getPositions();
+  REQUIRE((got - planned).cwiseAbs().maxCoeff() < 1e-5);
+  REQUIRE((got - initial.getPositions()).norm() ==
+          Catch::Approx(0.13).epsilon(1e-4));
+  std::filesystem::remove(disp);
+  std::filesystem::remove(modeFile);
+}
+
 TEST_CASE("HelperFunctions: randomDouble(max) respects upper bound",
           "[helpers]") {
   double r = eonc::rng::randomDouble(5.0);

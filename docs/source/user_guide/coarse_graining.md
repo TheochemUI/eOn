@@ -198,8 +198,16 @@ and take the exit from that table.
 AKMC state from `amsel`: `active_atoms` selects the atoms and the direction
 cover orders the directions on them. Recycling and the kinetic database still
 come first. The `[Saddle Search]` displacement weights are then not used, and
-`displace_magnitude` is the length of the start along the direction. A state
-with no free active atom raises an error.
+`displace_magnitude` is the length of the start along the direction.
+
+The client begins a search at the start it is sent only when
+`[Saddle Search] client_displace_type` is `load`; with any other value it draws
+a displacement of its own. Every job with an amsel start is therefore sent with
+`client_displace_type = load`, and a `config.ini` that sets another value next
+to `direction_cover` is rejected when it is read. Leave the key out or set it
+to `load`.
+
+A state with no free active atom raises an error.
 
 ```{code-block} ini
 [amsel]

@@ -150,3 +150,20 @@ def test_a_section_in_the_wrong_case_is_rejected(tmp_path, capsys) -> None:
     assert '"[akmc]" must be written "[AKMC]"' in err
     err = _rejected(tmp_path, "[Amsle]\ndisplacement = eon\n", capsys)
     assert 'unknown section "Amsle"' in err
+
+
+def test_direction_cover_needs_a_client_that_loads_the_start(tmp_path, capsys) -> None:
+    cover = "[amsel]\ndisplacement = direction_cover\n"
+    assert _load(tmp_path, cover).amsel_displacement == "direction_cover"
+    loaded = _load(tmp_path, cover + "[Saddle Search]\nclient_displace_type = load\n")
+    assert loaded.amsel_displacement == "direction_cover"
+    for kind in ("random", "not_fcc_hcp_coordinated", "listed_atoms"):
+        err = _rejected(
+            tmp_path,
+            cover + f"[Saddle Search]\nclient_displace_type = {kind}\n",
+            capsys,
+        )
+        assert "client_displace_type = load" in err and kind in err
+    # Without amsel starts the key is the user's to set.
+    plain = _load(tmp_path, "[Saddle Search]\nclient_displace_type = random\n")
+    assert plain.amsel_displacement == "eon"
