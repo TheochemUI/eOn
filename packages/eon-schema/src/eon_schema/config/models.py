@@ -1742,7 +1742,7 @@ class AmselConfig(BaseModel):
     names.
     """
     state_confidence: Literal[
-        "heuristic", "good-turing", "reverse-capped", "two-sided"
+        "heuristic", "good-turing", "reverse-capped", "two-sided", "coverage"
     ] = Field(
         default="heuristic",
         description="Score that ``[AKMC] confidence_scheme = amsel`` uses.",
@@ -1755,6 +1755,19 @@ class AmselConfig(BaseModel):
     ``two-sided`` is the share of saddles known from the far side that the
     searches recover, pooled over all states, with the same bound.
 
+    ``coverage`` is for ``displacement = direction_cover`` and is the score
+    the search loop is built for. It is one minus the posterior probability
+    that a missed exit carries more than ``relevant_rate_share`` of the
+    state's escape rate, computed by ``amsel.search_confidence`` from the
+    state's search records: how much of the direction cover of each active
+    atom the searches have tried, what they found there, and at what rates.
+    The state is as confident as its least covered atom. Under this score
+    ``[AKMC] confidence`` is a probability: 0.95 keeps searching a state
+    until a relevant missed exit has posterior probability at most 0.05. A
+    state with no search scores close to 0, so no state is special. A state
+    with no free active atom has no cover and is scored with eOn's ``new``
+    scheme on the searches it gets.
+
     A find is a saddle search launched from the state that came back on the
     process. The reverse of the process a state was entered by is known from
     the far side and is not a find, and a state without a find has confidence
@@ -1764,6 +1777,25 @@ class AmselConfig(BaseModel):
         default=0.02,
         description="Energy, in eV, within which a process matches a saddle known from the far side.",
     )
+    relevant_rate_share: float = Field(
+        default=0.01,
+        gt=0.0,
+        lt=1.0,
+        description="Share of a state's known escape rate that a missed exit must exceed to matter to ``state_confidence = coverage``.",
+    )
+    """
+    The default is the one ``amsel`` uses. A smaller share asks for more
+    searches before a state is confident.
+    """
+    category_alpha: float = Field(
+        default=0.5,
+        gt=0.0,
+        description="Dirichlet concentration of the prior on unseen exits for ``state_confidence = coverage``.",
+    )
+    """
+    1/2 is Jeffreys' prior and the default of ``amsel``. 1 is the uniform
+    prior, its sensitivity check.
+    """
     discover_wait_for_confidence: bool = Field(
         default=False,
         description="Hold the ``discover_decide`` exit until the state meets ``[AKMC] confidence``.",

@@ -480,6 +480,8 @@
         "on_error",
         "state_confidence",
         "reverse_barrier_tolerance",
+        "relevant_rate_share",
+        "category_alpha",
         "discover_wait_for_confidence",
         "displacement",
         "active_atoms",

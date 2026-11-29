@@ -421,6 +421,8 @@ class ConfigClass:
         self.amsel_state_confidence = parser.get('amsel', 'state_confidence')
         self.amsel_reverse_barrier_tolerance = parser.getfloat(
             'amsel', 'reverse_barrier_tolerance')
+        self.amsel_relevant_rate_share = parser.getfloat('amsel', 'relevant_rate_share')
+        self.amsel_category_alpha = parser.getfloat('amsel', 'category_alpha')
         self.amsel_displacement = parser.get('amsel', 'displacement')
         self.amsel_active_atoms = parser.get('amsel', 'active_atoms')
         self.amsel_direction_seed = parser.getint('amsel', 'direction_seed')
@@ -480,6 +482,29 @@ class ConfigClass:
             sys.stderr.write(
                 'option "direction_seed" of section "amsel" should not be '
                 'negative: it seeds an unsigned generator\n')
+        try:
+            share = parser.getfloat('amsel', 'relevant_rate_share')
+            alpha = parser.getfloat('amsel', 'category_alpha')
+        except ValueError:
+            share, alpha = 0.01, 0.5  # reported by the type check
+        if not 0.0 < share < 1.0:
+            wrong = True
+            sys.stderr.write(
+                'option "relevant_rate_share" of section "amsel" should lie '
+                'strictly between 0 and 1: it is a share of the escape rate\n')
+        if not alpha > 0.0:
+            wrong = True
+            sys.stderr.write(
+                'option "category_alpha" of section "amsel" should be positive: '
+                'it is a Dirichlet concentration\n')
+        if (parser.get('amsel', 'state_confidence') == 'coverage'
+                and parser.get('AKMC', 'confidence_scheme') == 'amsel'
+                and parser.get('amsel', 'displacement') != 'direction_cover'):
+            wrong = True
+            sys.stderr.write(
+                '[amsel] state_confidence = coverage scores the searches of '
+                '[amsel] displacement = direction_cover and needs it: there '
+                'are no search records to score otherwise\n')
         if parser.get('amsel', 'displacement') == 'direction_cover':
             from eon.amsel_records import corpus_error
             reason = corpus_error()

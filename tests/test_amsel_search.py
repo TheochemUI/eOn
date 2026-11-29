@@ -54,9 +54,23 @@ def _amsel(monkeypatch, mask, calls, status="localized_defects", points=64, kick
                 )
         return None
 
+    def search_confidence(positions, records, *, active_mask, cell_matrix, seed, energy, eps, alpha):
+        calls.append(("score", seed, eps, alpha, [(r.atom, r.point, r.kind) for r in records]))
+        atoms = [i for i, m in enumerate(active_mask) if m]
+        done = [r for r in records if r.kind != "pending"]
+        for r in done:
+            if r.kind == "connected" and not r.rate > 0.0:
+                raise ValueError("connected record without a rate")
+        # The share of arms tried on the least searched atom.
+        tried = min(sum(1 for r in done if r.atom == atom) for atom in atoms) / points
+        return SimpleNamespace(
+            confidence=tried, worst_p_missed=1.0 - tried, mean_p_missed=1.0 - tried, atoms=()
+        )
+
     module.select_active_atoms = select_active_atoms
     module.SearchRecord = record
     module.next_search_start = next_search_start
+    module.search_confidence = search_confidence
     monkeypatch.setitem(sys.modules, "amsel", module)
 
 
@@ -517,3 +531,114 @@ def test_a_start_cannot_be_handed_out_twice_for_one_work_unit(tmp_path):
     with pytest.raises(Exception, match="already exists"):
         search.records.hand_out(2, _text(reactant), atom=1, point=None)
     assert search.records.handed_out() == 1
+
+
+def _coverage_state(tmp_path, monkeypatch, mask=(True, True), points=4, status="localized_defects"):
+    calls = []
+    _amsel(monkeypatch, list(mask), calls, points=points, status=status)
+    cfg, _all, _state, product, _proc, _reactant = _states(tmp_path)
+    cfg.amsel_active_atoms = "decaf_clustering"
+    cfg.amsel_direction_seed = 5
+    cfg.disp_magnitude = 0.1
+    cfg.amsel_relevant_rate_share = 0.02
+    cfg.amsel_category_alpha = 0.5
+    cfg.akmc_confidence_scheme = "amsel"
+    cfg.amsel_state_confidence = "coverage"
+    cfg.amsel_displacement = "direction_cover"
+    return cfg, product, calls
+
+
+def _run_search(search, product, wuid, saddle_x=2.9, energy=-0.3, termination=0):
+    (_displaced, _mode), = _take(search, 1, first_wuid=wuid)
+    before = product.get_proc_own_search_count()
+    result = _amsel_result(product, saddle_x, energy, wuid)
+    result["results"]["termination_reason"] = termination
+    if termination == 0:
+        product.add_process(result)
+    else:
+        product.register_bad_saddle(result)
+    register_search(product, result, before)
+
+
+def test_the_coverage_confidence_of_a_state_follows_its_records(tmp_path, monkeypatch):
+    cfg, product, calls = _coverage_state(tmp_path, monkeypatch)
+    # Just entered: the reverse of the entry process is on the table, no
+    # search of this state has returned, and the score says so.
+    assert product.get_confidence() == 0.0
+    assert calls[-1] == ("score", 5 + product.number, 0.02, 0.5, [])
+    search = AmselSearch(product, product.get_reactant(), cfg)
+    seen = []
+    for wuid in range(10, 18):
+        _run_search(search, product, wuid)
+        seen.append(product.get_confidence())
+    # Two atoms, four arms each: every pair of searches adds an arm to both.
+    assert seen == [0.0, 0.25, 0.25, 0.5, 0.5, 0.75, 0.75, 1.0]
+    scored = [call for call in calls if call[0] == "score"]
+    assert scored[-1][4] == [(a, p, "connected") for p in range(4) for a in (0, 1)]
+
+
+def test_a_pending_and_a_failed_search_reach_the_score_as_they_are(tmp_path, monkeypatch):
+    cfg, product, calls = _coverage_state(tmp_path, monkeypatch)
+    search = AmselSearch(product, product.get_reactant(), cfg)
+    _run_search(search, product, 10)
+    _run_search(search, product, 11, termination=5)
+    _take(search, 1, first_wuid=12)
+    product.get_confidence()
+    assert calls[-1][4] == [(0, 0, "connected"), (1, 0, "non_converged"), (0, 1, "pending")]
+
+
+def test_the_score_is_asked_once_per_change_of_the_records(tmp_path, monkeypatch):
+    cfg, product, calls = _coverage_state(tmp_path, monkeypatch)
+    search = AmselSearch(product, product.get_reactant(), cfg)
+    _run_search(search, product, 10)
+
+    def scores():
+        return sum(1 for call in calls if call[0] == "score")
+
+    product.get_confidence()
+    asked = scores()
+    for _ in range(5):
+        product.get_confidence()
+    assert scores() == asked
+    _run_search(search, product, 11)
+    product.get_confidence()
+    assert scores() == asked + 1
+
+
+def test_a_connected_search_off_the_table_carries_a_rate(tmp_path, monkeypatch):
+    cfg, product, calls = _coverage_state(tmp_path, monkeypatch)
+    search = AmselSearch(product, product.get_reactant(), cfg)
+    # Above the thermal window: no process, and still a saddle with a rate.
+    _run_search(search, product, 10, energy=5.0)
+    end = search.records.records()[0]["end"]
+    assert end["process_id"] is None and end["kind"] == "connected"
+    barrier = 5.0 - product.get_energy()
+    assert end["rate"] == pytest.approx(1.0e12 * np.exp(-barrier / product.statelist.kT))
+    assert product.get_confidence() == 0.0  # one arm of four on one atom of two
+
+
+def test_a_state_with_no_active_atom_is_scored_as_eon_scores_it(tmp_path, monkeypatch):
+    cfg, product, calls = _coverage_state(
+        tmp_path, monkeypatch, mask=(False, False), status="uniform_crystal"
+    )
+    # No cover, so no coverage: amsel is not asked to score it.
+    assert product.get_confidence() == 0.0
+    assert not [call for call in calls if call[0] == "score"]
+    assert "no free active atom" in product.info.get("amsel", "fallback")
+    # Searched with the eOn displacement, it gains confidence the eOn way.
+    for wuid in (30, 31, 32):
+        result = _amsel_result(product, 2.9, -0.3, wuid)
+        result["type"] = "random"
+        product.add_process(result)
+    cfg.akmc_confidence_scheme = "new"
+    expected = product.get_confidence()
+    cfg.akmc_confidence_scheme = "amsel"
+    assert expected > 0.0
+    assert product.get_confidence() == expected
+
+
+def test_an_amsel_that_cannot_score_records_is_refused(tmp_path, monkeypatch):
+    cfg, product, _calls = _coverage_state(tmp_path, monkeypatch)
+    monkeypatch.delattr(sys.modules["amsel"], "search_confidence")
+    with pytest.raises(RuntimeError, match="search_confidence"):
+        product.get_confidence()

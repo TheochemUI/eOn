@@ -403,17 +403,24 @@ class AKMCState(state.State):
             else:
                 alpha = float(mn)/mx
 
-        if self.config.akmc_confidence_scheme == 'amsel':
+        scheme = self.config.akmc_confidence_scheme
+        if scheme == 'amsel':
             from eon.amsel_confidence import amsel_state_confidence
 
-            return amsel_state_confidence(
+            value = amsel_state_confidence(
                 self,
                 scheme=self.config.amsel_state_confidence,
                 barrier_tolerance=self.config.amsel_reverse_barrier_tolerance,
                 ids=[entry[0] for entry in rt],
             )
+            if value is not None:
+                return value
+            # amsel has no cover for this state, so no searches of its own to
+            # score: the state was searched with the eOn displacement and is
+            # scored as eOn scores those searches.
+            scheme = 'new'
 
-        if self.config.akmc_confidence_scheme == 'new':
+        if scheme == 'new':
             Nf = 0.0
             Ns = 0.0
             for r in rt:
@@ -426,7 +433,7 @@ class AKMCState(state.State):
                 Nf = 1.0
             return 1.0 + (Nf/(alpha*Ns)) * lambertw(-math.exp(-1.0 / (Nf/(alpha*Ns)))/(Nf/(alpha*Ns)))
 
-        elif self.config.akmc_confidence_scheme == 'sampling':
+        elif scheme == 'sampling':
             all_repeats = prc
             repeats = {}
             for event in rt:
@@ -450,7 +457,7 @@ class AKMCState(state.State):
 
             return sum(C)/float(m)
 
-        elif self.config.akmc_confidence_scheme == 'dynamics':
+        elif scheme == 'dynamics':
             # filter out recycled saddles if displace_moved_only is true
             dyn_saddles = set()
             if self.config.disp_moved_only:

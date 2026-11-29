@@ -21,6 +21,7 @@ So is a state whose cover has no arm left: every arm is recorded or out.
 from __future__ import annotations
 
 import logging
+import math
 from typing import Any
 
 import numpy as np
@@ -32,6 +33,12 @@ logger = logging.getLogger("amsel")
 
 _SECTION = "amsel"
 _FALLBACK = "fallback"
+
+# Active mask of each state by state directory, and the last confidence of
+# each by its records. Both follow from the state alone, and both are asked
+# for several times in one pass of the server.
+_MASKS: dict[str, list[bool] | None] = {}
+_CONFIDENCE: dict[str, tuple[tuple, float]] = {}
 
 # Saddle and far minimum of each connected search already read, by corpus
 # path and work unit. A record does not change once it is written, and the
@@ -66,6 +73,10 @@ class AmselSearch:
     def _active_mask(self) -> list[bool] | None:
         if self._mask is not None:
             return self._mask
+        key = str(self.records.path)
+        if key in _MASKS:
+            self._mask = _MASKS[key]
+            return self._mask
         import amsel
 
         rule = self.config.amsel_active_atoms
@@ -85,6 +96,7 @@ class AmselSearch:
             self._fall_back(
                 f"{rule} found no free active atom (status {selection.status})"
             )
+            _MASKS[key] = None
             return None
         logger.info(
             "amsel %s: %d active atoms in state %s (%s, %s)",
@@ -95,6 +107,7 @@ class AmselSearch:
             selection.cluster_method,
         )
         self._mask = mask
+        _MASKS[key] = mask
         return mask
 
     def _cover_records(self) -> list:
@@ -138,9 +151,62 @@ class AmselSearch:
                     product=product,
                     product_energy=float(end["product_energy"]),
                     force_calls=max(calls, 1),
+                    rate=end.get("rate"),
                 )
             )
         return rows
+
+    def confidence(self) -> float | None:
+        """Confidence of the state from its search records, or None.
+
+        ``amsel.search_confidence`` rebuilds the direction cover from the
+        records and returns one minus the largest posterior probability,
+        over the active atoms, that a missed exit carries more than
+        ``[amsel] relevant_rate_share`` of the escape rate. A state with no
+        search scores close to zero from the estimator itself.
+
+        None when amsel has no cover for the state: no free atom of it is
+        active, so it has no search record to score.
+        """
+        mask = self._active_mask()
+        if mask is None:
+            return None
+        rows = self.records.records()
+        key = str(self.records.path)
+        stamp = tuple((row["wuid"], row["end"] is not None) for row in rows)
+        cached = _CONFIDENCE.get(key)
+        if cached is not None and cached[0] == stamp:
+            return cached[1]
+        import amsel
+
+        if not hasattr(amsel, "search_confidence"):
+            raise RuntimeError(
+                "[amsel] state_confidence = coverage needs an amsel that scores "
+                "a state from search records (amsel.search_confidence)"
+            )
+        energy = self.state.get_energy()
+        result = amsel.search_confidence(
+            np.asarray(self.reactant.r, dtype=float).tolist(),
+            self._cover_records(),
+            active_mask=mask,
+            cell_matrix=np.asarray(self.reactant.box, dtype=float).tolist(),
+            seed=int(self.config.amsel_direction_seed) + int(self.state.number),
+            energy=0.0 if energy is None else float(energy),
+            eps=float(self.config.amsel_relevant_rate_share),
+            alpha=float(self.config.amsel_category_alpha),
+        )
+        logger.info(
+            "amsel coverage: state %s confidence %.6f, missed-exit probability "
+            "worst atom %.6f mean %.6f, %d of %d starts returned",
+            self.state.number,
+            result.confidence,
+            result.worst_p_missed,
+            result.mean_p_missed,
+            sum(1 for row in rows if row["end"] is not None),
+            len(rows),
+        )
+        _CONFIDENCE[key] = (stamp, float(result.confidence))
+        return float(result.confidence)
 
     def _geometry(self, wuid: int, end: dict) -> tuple[list, list]:
         """Saddle and far minimum of a connected search, from its frames.
@@ -263,6 +329,11 @@ def register_search(state: Any, result: Any, finds_before: dict) -> bool:
         energy = state.get_energy()
         if energy is not None:
             fields["barrier"] = float(data["potential_energy_saddle"]) - float(energy)
+            if "rate" not in fields:
+                # The rate eOn would give the process had it kept it.
+                fields["rate"] = float(data["prefactor_reactant_to_product"]) * math.exp(
+                    -fields["barrier"] / state.statelist.kT
+                )
     for key in ("force_calls_saddle", "force_calls_minimization"):
         if key in data:
             fields[key] = int(data[key])
