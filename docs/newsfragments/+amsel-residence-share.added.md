@@ -1,0 +1,1 @@
+With `[amsel] state_confidence = coverage` the server log reports, after every pass, the share of the mean time to leave the visited network that is spent in states below `[AKMC] confidence`: `amsel residence share (reported, not enforced): eta_res=...`. The run does not act on it.
