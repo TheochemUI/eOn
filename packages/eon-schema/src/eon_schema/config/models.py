@@ -1793,6 +1793,17 @@ class AmselConfig(BaseModel):
 
     So does a state whose plan is used up: amsel plans at most 64 starts per
     active atom, and repeating them would count the same finds again.
+
+    Every start and what its search ended on are frames of a readcon-db
+    corpus in the state directory, ``states/N/searches.db``, with the fields
+    of the record under ``eon_search`` in the metadata line of the frame.
+    The next start is planned from that corpus alone. A start is recorded
+    when its search is created, not when its result is registered, so a
+    search that fails or is lost has used its start and the start is not
+    tried again. The corpus needs the ``readcon_db`` module:
+    ``direction_cover`` is rejected when the configuration is read if the
+    module does not load, and with ``[AKMC] server_side_process_search``,
+    which keeps no records.
     """
     active_atoms: Literal["decaf_clustering", "median_outlier"] = Field(
         default="decaf_clustering",

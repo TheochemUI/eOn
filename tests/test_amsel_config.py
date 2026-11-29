@@ -167,3 +167,27 @@ def test_direction_cover_needs_a_client_that_loads_the_start(tmp_path, capsys) -
     # Without amsel starts the key is the user's to set.
     plain = _load(tmp_path, "[Saddle Search]\nclient_displace_type = random\n")
     assert plain.amsel_displacement == "eon"
+
+
+def test_direction_cover_is_refused_without_the_record_corpus(
+    tmp_path, capsys, monkeypatch
+) -> None:
+    import sys
+
+    cover = "[amsel]\ndisplacement = direction_cover\n"
+    assert _load(tmp_path, cover).amsel_displacement == "direction_cover"
+    # None in sys.modules makes the import fail as a missing module does.
+    monkeypatch.setitem(sys.modules, "readcon_db", None)
+    err = _rejected(tmp_path, cover, capsys)
+    assert "readcon_db" in err and "search records" in err
+    # Without amsel starts nothing needs the corpus.
+    assert _load(tmp_path, "[amsel]\ndisplacement = eon\n").amsel_displacement == "eon"
+
+
+def test_direction_cover_is_refused_with_server_side_searches(tmp_path, capsys) -> None:
+    server = "[AKMC]\nserver_side_process_search = true\n[Prefactor]\ndefault_value = 1e13\n"
+    assert _load(tmp_path, server).akmc_server_side_process_search is True
+    err = _rejected(
+        tmp_path, server + "[amsel]\ndisplacement = direction_cover\n", capsys
+    )
+    assert "server_side_process_search" in err and "search records" in err

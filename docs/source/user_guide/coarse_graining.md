@@ -223,6 +223,21 @@ that state have type `random` in `search_results.txt`.
 So does a state whose plan is used up. `amsel` plans at most 64 starts per
 active atom, and repeating them would count the same finds again.
 
+Every start and what its search ended on are kept as frames of a readcon-db
+corpus in the state directory, `states/N/searches.db`. A search is two
+trajectories: `2 * wuid` holds the structure sent to the client, and
+`2 * wuid + 1` the saddle the search ended on, followed by the minimum on its
+far side when the saddle is connected. The fields of the record (atom,
+direction, outcome, barrier, rate, process) are under `eon_search` in the
+metadata line of the first frame. A start with no second
+trajectory has not come back. The next start is planned from this corpus and
+from nothing else, so a start is used when its search is created: a search
+that fails or is lost is not tried again.
+
+The corpus needs the `readcon_db` module. `direction_cover` is rejected when
+the configuration is read if the module does not load, and it is rejected with
+`[AKMC] server_side_process_search = true`, which keeps no records.
+
 ```{code-block} ini
 [amsel]
 displacement = direction_cover
