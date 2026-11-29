@@ -1754,6 +1754,11 @@ class AmselConfig(BaseModel):
     searches found over that rate plus the rate known only from the far side.
     ``two-sided`` is the share of saddles known from the far side that the
     searches recover, pooled over all states, with the same bound.
+
+    A find is a saddle search launched from the state that came back on the
+    process. The reverse of the process a state was entered by is known from
+    the far side and is not a find, and a state without a find has confidence
+    0 for every score.
     """
     reverse_barrier_tolerance: float = Field(
         default=0.02,

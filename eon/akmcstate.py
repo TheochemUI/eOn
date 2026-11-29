@@ -171,6 +171,7 @@ class AKMCState(state.State):
             self.save_process_table()
             if result['type'] in SAMPLED_SEARCH_TYPES:
                 self.inc_proc_random_count(id)
+                self.inc_proc_own_search_count(id)
                 # Do not increase repeats if we are currently in a
                 # superbasin and the process does not lead out of it;
                 # or if the process barrier is outside the thermal window.
@@ -263,6 +264,7 @@ class AKMCState(state.State):
         # If this is a random search type, add this proc to the random proc dict.
         if result['type'] in SAMPLED_SEARCH_TYPES:
             self.inc_proc_random_count(id)
+            self.inc_proc_own_search_count(id)
 
         # Store the process as soon as it is registered. Confidence stays
         # at 0 until a repeat, and the next search of this reactant needs
@@ -520,6 +522,22 @@ class AKMCState(state.State):
         else:
             prc[procid] += 1
         self.info.set("MetaData", "proc repeat count", repr(prc))
+
+    def get_proc_own_search_count(self):
+        """Finds per process by saddle searches launched from this state.
+
+        Only a completed search of a type in ``SAMPLED_SEARCH_TYPES`` that
+        started in this state adds to it. ``get_proc_random_count`` also
+        holds one count for the reverse of the process the trajectory
+        arrived by, which no search of this state found; this record does
+        not, so a state that was entered and not yet searched has none.
+        """
+        return ast.literal_eval(self.info.get("MetaData", "proc own search count", "{}"))
+
+    def inc_proc_own_search_count(self, procid):
+        own = self.get_proc_own_search_count()
+        own[procid] = own.get(procid, 0) + 1
+        self.info.set("MetaData", "proc own search count", repr(own))
 
     def reset_repeats(self):
         self.info.set("MetaData", "repeats", 0)

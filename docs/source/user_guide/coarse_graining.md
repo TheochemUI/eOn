@@ -187,6 +187,12 @@ state_confidence = two-sided
 reverse_barrier_tolerance = 0.02
 ```
 
+Only a saddle search that was launched from a state and came back counts as a
+find of that state. When the trajectory enters a state, the reverse of the entry
+process is in its table and counts as known from the far side, not as a find.
+A state none of whose searches has found a process has confidence 0 for every
+score.
+
 With `discover_decide` on, an amsel exit is taken as soon as one process leaves
 the basin, even when the state is not confident. Set
 `discover_wait_for_confidence = true` to search until `[AKMC] confidence` is met
