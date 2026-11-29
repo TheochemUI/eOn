@@ -4,6 +4,15 @@
 computes it. A process whose product state also lists this state is known from
 the far side. The score compares those processes with the ones this state's own
 searches found.
+
+What counts as a find of this state is one thing only: a saddle search that
+was launched from this state, came back, and ended on the process. The hits,
+rates and barriers handed to amsel hold nothing else. When the trajectory
+enters a state, eOn writes the reverse of the entry process into its table;
+that process is known from the far side and appears in ``implied``, and it is
+not a find until a search of this state lands on it. A state none of whose
+searches has found a process yet has confidence 0, whatever the score would
+make of an empty catalogue, so it is never left on the entry process alone.
 """
 
 from __future__ import annotations
@@ -16,7 +25,8 @@ STATE_CONFIDENCE_SCHEMES = ("heuristic", "good-turing", "reverse-capped", "two-s
 def _catalogue(state: Any, ids: Any = None) -> dict[str, list]:
     state.load_process_table()
     procs = state.procs
-    counts = state.get_proc_random_count()
+    # Not get_proc_random_count: that one also counts the entry process.
+    counts = state.get_proc_own_search_count()
     chosen = list(procs) if ids is None else [i for i in ids if i in procs]
     own = [i for i in chosen if counts.get(i, 0) > 0]
     implied = []
@@ -46,6 +56,9 @@ def amsel_state_confidence(
         raise RuntimeError(
             "[AKMC] confidence_scheme = amsel needs the amsel package"
         ) from exc
+    own = _catalogue(state, ids)
+    if not own["hits"]:
+        return 0.0
     network = (0, 0)
     if scheme == "two-sided":
         recovered = known = 0
@@ -61,7 +74,7 @@ def amsel_state_confidence(
     return float(
         state_confidence(
             scheme,
-            **_catalogue(state, ids),
+            **own,
             network=network,
             barrier_tolerance=barrier_tolerance,
         )[0]

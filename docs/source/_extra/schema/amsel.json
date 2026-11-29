@@ -43,7 +43,7 @@
     },
     "state_confidence": {
       "default": "heuristic",
-      "description": "Score that ``[AKMC] confidence_scheme = amsel`` uses.\n\n``heuristic`` rises with the number of processes. ``good-turing`` is one\nminus singletons over hits, the coverage of the search distribution.\n``reverse-capped`` bounds the heuristic by the exit rate this state's own\nsearches found over that rate plus the rate known only from the far side.\n``two-sided`` is the share of saddles known from the far side that the\nsearches recover, pooled over all states, with the same bound.",
+      "description": "Score that ``[AKMC] confidence_scheme = amsel`` uses.\n\n``heuristic`` rises with the number of processes. ``good-turing`` is one\nminus singletons over hits, the coverage of the search distribution.\n``reverse-capped`` bounds the heuristic by the exit rate this state's own\nsearches found over that rate plus the rate known only from the far side.\n``two-sided`` is the share of saddles known from the far side that the\nsearches recover, pooled over all states, with the same bound.\n\nA find is a saddle search launched from the state that came back on the\nprocess. The reverse of the process a state was entered by is known from\nthe far side and is not a find, and a state without a find has confidence\n0 for every score.",
       "enum": [
         "heuristic",
         "good-turing",

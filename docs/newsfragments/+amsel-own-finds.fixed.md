@@ -1,0 +1,1 @@
+`confidence_scheme = amsel` counts as a find only a saddle search launched from the state itself. The reverse of the entry process was counted as one, so a state could be confident before any of its searches returned. A state without a find has confidence 0. A run made before this change has no record of own finds, and its states are searched again when it resumes.
