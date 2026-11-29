@@ -285,6 +285,9 @@ class ClientMinModeExplorer(MinModeExplorer):
                 dispIO = io.StringIO()
                 io.savecon(dispIO, displacement)
                 search['displacement.con'] = dispIO
+                if disp_type == 'amsel':
+                    # The record holds the file the client is sent.
+                    self.amsel_search.hand_out(self.wuid, dispIO.getvalue())
                 modeIO = io.StringIO()
                 io.save_mode(modeIO, mode, getattr(self.reactant, "free", None))
                 search['direction.dat'] = modeIO
@@ -388,12 +391,18 @@ class ClientMinModeExplorer(MinModeExplorer):
 
             # read in the results
             result['results'] = results_mapping(result)
+            finds_before = (
+                state.get_proc_own_search_count() if job_type == 'amsel' else None
+            )
             if result['results']['termination_reason'] == 0:
                 state.add_process(result, self.superbasin)
             elif result['results']['termination_reason'] == state.KNOWN_SADDLE:
                 state.register_known_saddle(result, self.superbasin)
             else:
                 state.register_bad_saddle(result, self.config.debug_keep_bad_saddles, superbasin=self.superbasin)
+            if finds_before is not None:
+                from eon.amsel_search import register_search
+                register_search(state, result, finds_before)
             num_registered += 1
 
             if ((self.superbasin and self.superbasin.get_confidence() >= self.config.akmc_confidence) or

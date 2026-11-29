@@ -481,6 +481,21 @@ class ConfigClass:
                 'option "direction_seed" of section "amsel" should not be '
                 'negative: it seeds an unsigned generator\n')
         if parser.get('amsel', 'displacement') == 'direction_cover':
+            from eon.amsel_records import corpus_error
+            reason = corpus_error()
+            if reason is not None:
+                wrong = True
+                sys.stderr.write(
+                    '[amsel] displacement = direction_cover keeps its search '
+                    'records in a readcon-db corpus and the readcon_db module '
+                    'does not load (%s). Install readcon-db or set '
+                    'displacement = eon\n' % reason)
+            if parser.getboolean('AKMC', 'server_side_process_search'):
+                wrong = True
+                sys.stderr.write(
+                    '[amsel] displacement = direction_cover does not run with '
+                    '[AKMC] server_side_process_search = true: that path keeps '
+                    'no search records\n')
             # Only what the file says counts. The default in config.yaml is
             # never sent to the client.
             given = configparser.ConfigParser(
