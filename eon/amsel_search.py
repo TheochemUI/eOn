@@ -21,7 +21,6 @@ So is a state whose cover has no arm left: every arm is recorded or out.
 from __future__ import annotations
 
 import logging
-import math
 from typing import Any
 
 import numpy as np
@@ -37,8 +36,8 @@ logger = logging.getLogger("amsel")
 _MASKS: dict[str, list[bool] | None] = {}
 _CONFIDENCE: dict[str, tuple[tuple, float]] = {}
 
-# Saddle and far minimum of each connected search already read, by corpus
-# path and work unit. A record does not change once it is written, and the
+# Saddle and far minimum of each process a search landed on, by corpus path
+# and process. A process does not change once it is registered, and the
 # explorer that replays the records is rebuilt on every pass of the server.
 _GEOMETRY: dict[tuple[str, int], tuple[list, list]] = {}
 
@@ -65,9 +64,7 @@ class AmselSearch:
             self.state.number,
             reason,
         )
-        text = io.StringIO()
-        io.savecon(text, self.reactant)
-        self.records.set_fallback(reason, text.getvalue())
+        self.records.set_fallback(reason, self.reactant)
 
     def _active_mask(self) -> list[bool] | None:
         if self._mask is not None:
@@ -140,7 +137,10 @@ class AmselSearch:
                     )
                 )
                 continue
-            saddle, product = self._geometry(row["wuid"], end)
+            if end.get("process_id") is not None:
+                saddle, product = self._geometry(end["process_id"])
+            else:
+                saddle, product = self._off_table_geometry(row["wuid"], end)
             rows.append(
                 amsel.SearchRecord(
                     *arm,
@@ -207,26 +207,42 @@ class AmselSearch:
         _CONFIDENCE[key] = (stamp, float(result.confidence))
         return float(result.confidence)
 
-    def _geometry(self, wuid: int, end: dict) -> tuple[list, list]:
-        """Saddle and far minimum of a connected search, from its frames.
+    def _geometry(self, process: int) -> tuple[list, list]:
+        """Saddle and far minimum of the process a search landed on.
 
-        A search that stopped on a saddle the state already knew has no
-        minimisation of its own. Its far minimum is the product of the
-        process it landed on.
+        eOn keeps both with the process, in the state's ``procdata``. The
+        records name the process and hold no copy.
         """
-        key = (str(self.records.path), int(wuid))
+        key = (str(self.records.path), int(process))
         cached = _GEOMETRY.get(key)
-        if cached is not None:
-            return cached
-        frames = end.get("frames", ["saddle"])
-        texts = self.records.end_texts(wuid, len(frames))
-        saddle = io.loadcon(io.StringIO(texts[0])).r.tolist()
-        if "product" in frames:
-            product = io.loadcon(io.StringIO(texts[frames.index("product")])).r.tolist()
-        else:
-            product = self.state.get_process_product(int(end["process_id"])).r.tolist()
-        _GEOMETRY[key] = (saddle, product)
-        return saddle, product
+        if cached is None:
+            cached = (
+                self.state.get_process_saddle(int(process)).r.tolist(),
+                self.state.get_process_product(int(process)).r.tolist(),
+            )
+            _GEOMETRY[key] = cached
+        return cached
+
+    def _off_table_geometry(self, wuid: int, end: dict) -> tuple[list, list]:
+        """Saddle and far minimum of a connected search eOn kept no file of.
+
+        The record holds the active atoms of both. Every other atom is taken
+        where the state has it, which is where the direction cover compares
+        structures: on its centres.
+        """
+        key = (str(self.records.path), -1 - int(wuid))
+        cached = _GEOMETRY.get(key)
+        if cached is None:
+            rows = [int(row) for row in end["atoms"]]
+            pair = []
+            for frame in (0, 1):
+                part = io.loadcon(io.StringIO(self.records.frame_text(wuid, end=True, frame=frame)))
+                full = np.asarray(self.reactant.r, dtype=float).copy()
+                full[rows] = part.r
+                pair.append(full.tolist())
+            cached = (pair[0], pair[1])
+            _GEOMETRY[key] = cached
+        return cached
 
     def _resume(self, wuid: int) -> tuple[Any, np.ndarray] | None:
         """The start already on record for ``wuid``, when its job never left.
@@ -323,15 +339,20 @@ class AmselSearch:
         self._resumed = None
         return displaced, mode
 
-    def hand_out(self, wuid: int, start_text: str) -> None:
-        """Record the start of :meth:`make_displacement` as sent for ``wuid``."""
+    def hand_out(self, wuid: int, start: Any) -> None:
+        """Record the start of :meth:`make_displacement` as sent for ``wuid``.
+
+        ``start`` is the displaced structure. The record keeps the atoms the
+        push moves and the push; the rest of the structure is the reactant.
+        """
         if self._arm is None and self._resumed == int(wuid):
             # Already on record: this is the start that was read back.
             self._resumed = None
             return
         if self._arm is None:
             raise RuntimeError("no amsel start is waiting for a work-unit id")
-        self.records.hand_out(wuid, start_text, **self._arm)
+        rows = [int(row[0]) for row in self._arm["mode"]]
+        self.records.hand_out(wuid, start, rows, **self._arm)
         self._arm = None
 
 
@@ -340,19 +361,26 @@ def register_search(state: Any, result: Any, finds_before: dict) -> bool:
 
     ``finds_before`` is ``state.get_proc_own_search_count()`` taken before
     the result was registered. The process whose count the result raised is
-    the one the search landed on; a result that raised none found nothing.
-    False when the work unit has no start in the state's records.
+    the one the search landed on, and the search is ``connected``. A result
+    that raised none landed on no process of the state: its budget ran out,
+    or it failed, or the client found a connected saddle that eOn left off
+    the table. That last one is ``connected`` too, with ``off_table`` set, no
+    process and no rate: the direction led to a saddle, and the saddle is no
+    exit of the table. The record keeps the active atoms of the structure
+    the search ended on, and names the directory of its files when eOn was
+    told to keep them. False when the work unit has no start in the state's
+    records.
     """
     finds = state.get_proc_own_search_count()
     raised = [i for i, n in finds.items() if n > finds_before.get(i, 0)]
     found = raised[0] if raised else None
     records = SearchRecords(state)
+    wuid = int(result["wuid"])
+    start = records.pending_start(wuid)
+    if start is None:
+        return False
     data = result["results"]
     termination = int(data.get("termination_reason", 0))
-    # The client reports a saddle joined to this minimum with reason 0. eOn
-    # may still leave it off the table, as it does above the thermal window;
-    # the search found a saddle all the same.
-    connected = termination == 0 or found is not None
     fields: dict[str, Any] = {
         "termination_reason": termination,
         "process_id": None if found is None else int(found),
@@ -366,30 +394,39 @@ def register_search(state: Any, result: Any, finds_before: dict) -> bool:
             saddle_energy=float(proc["saddle_energy"]),
             product_energy=float(proc["product_energy"]),
         )
-    if termination == 0:
+    elif getattr(state.config, "debug_keep_bad_saddles", False):
+        fields["retained"] = str(state.bad_procdata_path)
+    saddle = result.get("saddle.con")
+    product = result.get("product.con")
+    energy = state.get_energy()
+    off_table = (
+        found is None
+        and termination == 0
+        and saddle is not None
+        and product is not None
+        and energy is not None
+    )
+    if off_table:
         fields.update(
+            off_table=True,
             saddle_energy=float(data["potential_energy_saddle"]),
             product_energy=float(data["potential_energy_product"]),
+            barrier=float(data["potential_energy_saddle"]) - float(energy),
         )
-        energy = state.get_energy()
-        if energy is not None:
-            fields["barrier"] = float(data["potential_energy_saddle"]) - float(energy)
-            if "rate" not in fields:
-                # The rate eOn would give the process had it kept it.
-                fields["rate"] = float(data["prefactor_reactant_to_product"]) * math.exp(
-                    -fields["barrier"] / state.statelist.kT
-                )
     for key in ("force_calls_saddle", "force_calls_minimization"):
         if key in data:
             fields[key] = int(data[key])
-    wuid = int(result["wuid"])
-    saddle = result.get("saddle.con")
-    end_text = saddle.getvalue() if saddle is not None else records.start_text(wuid)
-    product = result.get("product.con")
-    if termination == 0 and saddle is not None and product is not None:
-        # Saddle, then the minimum on its far side.
-        end_text += product.getvalue()
-        fields["frames"] = ["saddle", "product"]
+    # The atoms worth keeping of the end structure: the active ones when the
+    # mask of the state is at hand, else the ones the push moved.
+    mask = _MASKS.get(str(records.path))
+    rows = [i for i, m in enumerate(mask) if m] if mask else list(start["atoms"])
+    beyond = None
+    if saddle is not None:
+        end = io.loadcon(io.StringIO(saddle.getvalue()))
+        if off_table:
+            beyond = io.loadcon(io.StringIO(product.getvalue()))
     else:
-        fields["frames"] = ["saddle" if saddle is not None else "start"]
-    return records.register(wuid, outcome_kind(termination, connected), end_text, **fields)
+        end = state.get_reactant()
+        fields["no_end_structure"] = True
+    kind = outcome_kind(termination, found is not None or off_table)
+    return records.register(wuid, kind, end, rows, beyond=beyond, **fields)

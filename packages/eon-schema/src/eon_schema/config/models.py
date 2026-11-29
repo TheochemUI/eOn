@@ -1829,17 +1829,20 @@ class AmselConfig(BaseModel):
     So does a state whose cover has no arm left, since repeating arms would
     count the same finds again.
 
-    Every start and what its search ended on are frames of a readcon-db
+    Every start and what its search ended on are records of a readcon-db
     corpus in the state directory, ``states/N/searches.db``, with the fields
-    of the record under ``eon_search`` in the metadata line of the frame.
-    The next start is planned from that corpus alone, read in work-unit
-    order. A start is recorded
+    of the record under ``eon_search`` in the metadata of its frame. A record
+    holds the atoms a push moves and the push itself, or the active atoms of
+    the structure a search ended on, and names the process a search landed
+    on; it does not copy a structure eOn keeps. The next start is planned
+    from that corpus alone, read in work-unit order. A start is recorded
     when its search is created, not when its result is registered, so a
     search that fails or is lost has used its start and the start is not
     tried again. The corpus needs the ``readcon_db`` module:
     ``direction_cover`` is rejected when the configuration is read if the
     module does not load, and with ``[AKMC] server_side_process_search``,
-    which keeps no records.
+    which keeps no records. It is an LMDB directory under ``[Paths] states``
+    and belongs on a local filesystem.
     """
     active_atoms: Literal["decaf_clustering", "median_outlier"] = Field(
         default="decaf_clustering",

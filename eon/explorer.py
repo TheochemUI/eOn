@@ -286,8 +286,7 @@ class ClientMinModeExplorer(MinModeExplorer):
                 io.savecon(dispIO, displacement)
                 search['displacement.con'] = dispIO
                 if disp_type == 'amsel':
-                    # The record holds the file the client is sent.
-                    self.amsel_search.hand_out(self.wuid, dispIO.getvalue())
+                    self.amsel_search.hand_out(self.wuid, displacement)
                 modeIO = io.StringIO()
                 io.save_mode(modeIO, mode, getattr(self.reactant, "free", None))
                 search['direction.dat'] = modeIO

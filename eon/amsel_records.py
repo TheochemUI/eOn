@@ -1,23 +1,34 @@
 """Search records of ``[amsel] displacement = direction_cover``.
 
-Every start amsel hands out, and what the search made of it, is a frame in a
+Every start amsel hands out, and what the search made of it, is a record in a
 readcon-db corpus in the state directory, ``states/N/searches.db``. The corpus
-is the only record of what was searched: the next start is planned from it,
-and nothing about the plan is kept anywhere else.
+is the only account of what was searched: the next start is planned from it,
+the score of the state is computed from it, and nothing about either is kept
+anywhere else.
 
-A search is two trajectories. Trajectory ``2 * wuid`` holds one frame, the
-structure sent to the client, written when the job is created. Trajectory
-``2 * wuid + 1`` holds the structure the search ended on, written when its
-result is registered: the saddle, followed by the minimum on its far side
-when the search found a connected saddle. A search with the first and without the second
-was handed out and has not come back. The fields of a record are the JSON
-object under ``eon_search`` in the metadata line of the frame.
+A search is two trajectories of one frame. Trajectory ``2 * wuid`` is written
+when the job is created and trajectory ``2 * wuid + 1`` when its result is
+registered. A search with the first and without the second was handed out and
+has not come back. The fields of a record are the JSON object under
+``eon_search`` in the metadata of its frame, written and read by readcon.
 
-The push of a start is in its record as it was applied: ``mode`` lists the
-atoms it moves, each with the three components of the unit vector, and
-``magnitude`` its length. The numbers are written so that they read back
-bit for bit, and the frame is the displaced structure for a reader; nothing
-is recovered by subtracting frames.
+A record does not hold a second copy of a structure eOn keeps. The frame of a
+start holds the atoms its push moves, as they were sent, and the record holds
+the push itself: ``mode`` lists those atoms with the three components of the
+unit vector on each, ``magnitude`` its length, and ``atoms`` their rows in the
+state. The numbers read back bit for bit, so the structure the client was
+sent is the reactant of the state plus the push. The frame of a result holds
+the active atoms of the structure the search ended on. A search that landed
+on a process names it by ``process_id``; its saddle and its far minimum are in
+``states/N/procdata``. eOn keeps no file of a search that ended on no process
+unless ``[Debug] keep_bad_saddles`` is set, and the record then names the
+directory.
+
+A search can find a connected saddle that eOn leaves off the table, as it
+does above the thermal window. It is a connected search all the same: the
+direction led to a saddle. Its record has ``off_table`` set, the barrier and
+the two energies, no process and no rate, and since eOn keeps no file of it
+the active atoms of the saddle and of the far minimum are its two frames.
 
 A state amsel has no start for has one more trajectory, with a record of kind
 ``fallback`` that gives the reason. The state info file holds nothing of
@@ -25,7 +36,8 @@ this.
 
 The corpus needs the ``readcon_db`` module. Without it there is no place to
 keep a record, so ``direction_cover`` is refused when the configuration is
-read; it is never run without records.
+read; it is never run without records. It is an LMDB directory and belongs on
+a local filesystem; it follows ``[Paths] states``.
 """
 
 from __future__ import annotations
@@ -74,13 +86,31 @@ def outcome_kind(termination_reason: int, connected: bool) -> str:
     return FAILED
 
 
-def _with_record(text: str, record: dict[str, Any]) -> str:
-    """The frames of ``text`` with the record on the first of them."""
+def subset_text(structure: Any, rows: list[int], record: dict[str, Any]) -> str:
+    """A frame of the atoms in ``rows`` of ``structure`` that carries ``record``.
+
+    The atoms keep their positions, species, masses, per-axis fixed flags and
+    ids. readcon builds and writes the frame.
+
+    Taking the rows is ``readcon.subframe(frame, rows)``. The readcon that
+    eOn pins predates it, so the rows are copied here first; this function
+    becomes that one call when the pin carries it.
+    """
     import readcon
 
-    frames = list(readcon.read_con_string(text))
-    frames[0].set_string_metadata(_KEY, json.dumps(record, sort_keys=True))
-    return readcon.write_con_string(frames)
+    from eon.structure import Structure
+
+    part = Structure(len(rows))
+    part.box = structure.box.copy()
+    for slot, row in enumerate(rows):
+        part.r[slot] = structure.r[row]
+        part.names[slot] = structure.names[row]
+        part.mass[slot] = structure.mass[row]
+    part.free = structure.free[rows]
+    part.atom_ids = structure.ids_or_sequential()[rows]
+    frame = part.to_conframe()
+    frame.set_string_metadata(_KEY, json.dumps(record, sort_keys=True))
+    return readcon.write_con_string([frame])
 
 
 def _record_of(text: str) -> dict[str, Any]:
@@ -158,13 +188,17 @@ class SearchRecords:
             return None
         return str(self._record(_FALLBACK_TRAJ)["reason"])
 
-    def set_fallback(self, reason: str, state_text: str) -> None:
-        """Record once that the state takes no start from amsel, and why."""
+    def set_fallback(self, reason: str, structure: Any) -> None:
+        """Record once that the state takes no start from amsel, and why.
+
+        The record needs a frame to ride on. It is the first atom of the
+        state, which says nothing; the reason is the content.
+        """
         if _FALLBACK_TRAJ in self._keys():
             return
         record = {"state": int(self.state.number), "kind": "fallback", "reason": str(reason)}
         self._corpus().append_trajectory_str(
-            _FALLBACK_TRAJ, _with_record(state_text, record), source="fallback"
+            _FALLBACK_TRAJ, subset_text(structure, [0], record), source="fallback"
         )
 
     def pending_start(self, wuid: int) -> dict[str, Any] | None:
@@ -174,38 +208,58 @@ class SearchRecords:
             return None
         return self._record(2 * int(wuid))
 
-    def hand_out(self, wuid: int, start_text: str, **fields: Any) -> None:
-        """Record the start sent to the client for work unit ``wuid``."""
-        record = {"state": int(self.state.number), "wuid": int(wuid), **fields}
+    def hand_out(self, wuid: int, start: Any, rows: list[int], **fields: Any) -> None:
+        """Record the start sent to the client for work unit ``wuid``.
+
+        ``start`` is the structure sent and ``rows`` the atoms its push
+        moves; only those go into the frame.
+        """
+        rows = [int(row) for row in rows]
+        record = {"state": int(self.state.number), "wuid": int(wuid), "atoms": rows, **fields}
         self._corpus().append_trajectory_str(
-            2 * int(wuid), _with_record(start_text, record), source=f"start {wuid}"
+            2 * int(wuid), subset_text(start, rows, record), source=f"start {wuid}"
         )
 
-    def register(self, wuid: int, kind: str, end_text: str, **fields: Any) -> bool:
+    def register(
+        self,
+        wuid: int,
+        kind: str,
+        end: Any,
+        rows: list[int],
+        beyond: Any = None,
+        **fields: Any,
+    ) -> bool:
         """Record what the search of ``wuid`` ended on.
 
-        False when ``wuid`` has no start here: a search of another state, or
-        one that was not started by amsel.
+        ``end`` is the structure it ended on and ``rows`` the atoms of it to
+        keep, in ascending order. ``beyond`` is the minimum on the far side
+        of a saddle eOn keeps no file of; the same atoms of it follow as a
+        second frame. False when ``wuid`` has no start here: a search of
+        another state, or one that was not started by amsel.
         """
         if kind not in KINDS:
             raise ValueError(f"unknown search record kind {kind!r}")
         keys = self._keys()
         if 2 * int(wuid) not in keys or 2 * int(wuid) + 1 in keys:
             return False
-        record = {"state": int(self.state.number), "wuid": int(wuid), "kind": kind, **fields}
-        self._corpus().append_trajectory_str(
-            2 * int(wuid) + 1, _with_record(end_text, record), source=f"end {wuid}"
-        )
+        rows = sorted(int(row) for row in rows)
+        record = {
+            "state": int(self.state.number),
+            "wuid": int(wuid),
+            "kind": kind,
+            "atoms": rows,
+            "frames": ["end"] if beyond is None else ["saddle", "far minimum"],
+            **fields,
+        }
+        text = subset_text(end, rows, record)
+        if beyond is not None:
+            text += subset_text(beyond, rows, {"frame": "far minimum"})
+        self._corpus().append_trajectory_str(2 * int(wuid) + 1, text, source=f"end {wuid}")
         return True
 
-    def start_text(self, wuid: int) -> str:
-        """The structure that was sent to the client for ``wuid``."""
-        return self._corpus().get_frame_text(2 * int(wuid), 0)
-
-    def end_texts(self, wuid: int, count: int) -> list[str]:
-        """The first ``count`` frames the search of ``wuid`` ended on."""
-        db = self._corpus()
-        return [db.get_frame_text(2 * int(wuid) + 1, i) for i in range(count)]
+    def frame_text(self, wuid: int, end: bool = False, frame: int = 0) -> str:
+        """The frame of the start of ``wuid``, or a frame of its result."""
+        return self._corpus().get_frame_text(2 * int(wuid) + int(end), int(frame))
 
     def records(self) -> list[dict[str, Any]]:
         """One row per start in work-unit order: ``start`` and ``end`` or None."""
