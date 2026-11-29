@@ -233,6 +233,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l3"><a class="reference internal" href="eon.job_result.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.job_result</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="eon.basinhopping.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.basinhopping</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="eon.explorer.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.explorer</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="eon.amsel_records.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.amsel_records</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="eon.statelist.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.statelist</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="eon.akmc.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.akmc</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="eon.movie.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.movie</span></code></a></li>
@@ -358,13 +359,17 @@ data-aria-dark="Switch to auto color mode">
     <div class="sy-scrollbar sy-rside-inner px-6 xl:top-16 xl:sticky xl:pl-0 pt-6 pb-4"><div class="localtoc"><h3>On this page</h3><ul>
 <li><a class="reference internal" href="#module-contents">Module Contents</a><ul>
 <li><a class="reference internal" href="#classes">Classes</a></li>
+<li><a class="reference internal" href="#functions">Functions</a></li>
 <li><a class="reference internal" href="#data">Data</a></li>
 <li><a class="reference internal" href="#api">API</a><ul>
 <li><a class="reference internal" href="#eon.amsel_search.logger"><code class="docutils literal notranslate"><span class="pre">logger</span></code></a></li>
 <li><a class="reference internal" href="#eon.amsel_search.AmselSearch"><code class="docutils literal notranslate"><span class="pre">AmselSearch</span></code></a><ul>
+<li><a class="reference internal" href="#eon.amsel_search.AmselSearch.fallback_reason"><code class="docutils literal notranslate">fallback_reason()</span></code></a></li>
 <li><a class="reference internal" href="#eon.amsel_search.AmselSearch.make_displacement"><code class="docutils literal notranslate">make_displacement()</span></code></a></li>
+<li><a class="reference internal" href="#eon.amsel_search.AmselSearch.hand_out"><code class="docutils literal notranslate">hand_out()</span></code></a></li>
 </ul>
 </li>
+<li><a class="reference internal" href="#eon.amsel_search.register_search"><code class="docutils literal notranslate"><span class="pre">register_search()</span></code></a></li>
 </ul>
 </li>
 </ul>
@@ -434,7 +439,16 @@ data-aria-dark="Switch to auto color mode">
 <p><code class="docutils literal notranslate"><span class="pre">amsel.select_active_atoms</span></code> picks the atoms and
 <code class="docutils literal notranslate"><span class="pre">amsel.plan_generic_directions</span></code> orders the directions on them. The plan is a
 function of the state and the seed, so a state resumes it from the number of
-starts it has already used, which is kept in the state’s <code class="docutils literal notranslate"><span class="pre">info</span></code> file.</p>
+starts it has already handed out. That number, each start and what its search
+ended on are the state’s search records (:mod:<code class="docutils literal notranslate"><span class="pre">eon.amsel_records</span></code>), a
+readcon-db corpus in the state directory.</p>
+<p>A state with no free active atom has no start from amsel and is searched with
+the <code class="docutils literal notranslate"><span class="pre">[Saddle</span> <span class="pre">Search]</span></code> displacement like any other. A cell without a defect
+is one, such as the crystal a vacancy and an interstitial leave when they
+recombine. The reason is written once to <code class="docutils literal notranslate"><span class="pre">[amsel]</span> <span class="pre">fallback</span></code> in the state’s
+<code class="docutils literal notranslate"><span class="pre">info</span></code> file, and the state does not ask amsel again.</p>
+<p>So is a state whose plan is used up: amsel plans at most 64 starts per active
+atom.</p>
 <section id="module-contents">
 <h2>Module Contents<a class="headerlink" href="#module-contents" title="Link to this heading">¶</a></h2>
 <section id="classes">
@@ -444,6 +458,18 @@ starts it has already used, which is kept in the state’s <code class="docutils
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="#eon.amsel_search.AmselSearch" title="eon.amsel_search.AmselSearch"><code class="xref py py-obj docutils literal notranslate"><span class="pre">AmselSearch</span></code></a></p></td>
 <td><p>The ordered (atom, direction) starts of one state.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="functions">
+<h3>Functions<a class="headerlink" href="#functions" title="Link to this heading">¶</a></h3>
+<div class="table-wrapper autosummary longtable docutils container">
+<table class="autosummary longtable docutils align-left">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#eon.amsel_search.register_search" title="eon.amsel_search.register_search"><code class="xref py py-obj docutils literal notranslate"><span class="pre">register_search</span></code></a></p></td>
+<td><p>Record what an amsel search of <code class="docutils literal notranslate"><span class="pre">state</span></code> ended on.</p></td>
 </tr>
 </tbody>
 </table>
@@ -475,11 +501,38 @@ starts it has already used, which is kept in the state’s <code class="docutils
 <dd><p>The ordered (atom, direction) starts of one state.</p>
 <p class="rubric">Initialization</p>
 <dl class="py method">
-<dt class="sig sig-object py" id="eon.amsel_search.AmselSearch.make_displacement">
-<span class="sig-name descname"><span class="pre">make_displacement</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">numpy.ndarray</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../../_modules/eon/amsel_search.html#AmselSearch.make_displacement"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#eon.amsel_search.AmselSearch.make_displacement" title="Link to this definition">¶</a></dt>
-<dd><p>The displaced structure and the unit mode of the next start.</p>
+<dt class="sig sig-object py" id="eon.amsel_search.AmselSearch.fallback_reason">
+<span class="sig-name descname"><span class="pre">fallback_reason</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../_modules/eon/amsel_search.html#AmselSearch.fallback_reason"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#eon.amsel_search.AmselSearch.fallback_reason" title="Link to this definition">¶</a></dt>
+<dd><p>Why this state takes the eOn displacement, or None when it does not.</p>
 </dd></dl>
 
+<dl class="py method">
+<dt class="sig sig-object py" id="eon.amsel_search.AmselSearch.make_displacement">
+<span class="sig-name descname"><span class="pre">make_displacement</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">numpy.ndarray</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../_modules/eon/amsel_search.html#AmselSearch.make_displacement"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#eon.amsel_search.AmselSearch.make_displacement" title="Link to this definition">¶</a></dt>
+<dd><p>The displaced structure and the unit mode of the next start.</p>
+<p>None when amsel has no start for this state. The start is the one
+after those already handed out, whatever became of them: a search
+that fails or is lost has used its start, and the start is not
+planned again. :meth:<code class="docutils literal notranslate"><span class="pre">hand_out</span></code> records it once the job has a
+work-unit id.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="eon.amsel_search.AmselSearch.hand_out">
+<span class="sig-name descname"><span class="pre">hand_out</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">wuid</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">start_text</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../_modules/eon/amsel_search.html#AmselSearch.hand_out"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#eon.amsel_search.AmselSearch.hand_out" title="Link to this definition">¶</a></dt>
+<dd><p>Record the start of :meth:<code class="docutils literal notranslate"><span class="pre">make_displacement</span></code> as sent for <code class="docutils literal notranslate"><span class="pre">wuid</span></code>.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="eon.amsel_search.register_search">
+<span class="sig-prename descclassname"><span class="pre">eon.amsel_search.</span></span><span class="sig-name descname"><span class="pre">register_search</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">state</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">result</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">finds_before</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span></span><a class="reference internal" href="../../_modules/eon/amsel_search.html#register_search"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#eon.amsel_search.register_search" title="Link to this definition">¶</a></dt>
+<dd><p>Record what an amsel search of <code class="docutils literal notranslate"><span class="pre">state</span></code> ended on.</p>
+<p><code class="docutils literal notranslate"><span class="pre">finds_before</span></code> is <code class="docutils literal notranslate"><span class="pre">state.get_proc_own_search_count()</span></code> taken before
+the result was registered. The process whose count the result raised is
+the one the search landed on; a result that raised none found nothing.
+False when the work unit has no start in the state’s records.</p>
 </dd></dl>
 
 </section>

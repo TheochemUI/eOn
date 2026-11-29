@@ -233,6 +233,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l3"><a class="reference internal" href="eon.job_result.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.job_result</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="eon.basinhopping.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.basinhopping</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="eon.explorer.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.explorer</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="eon.amsel_records.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.amsel_records</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="eon.statelist.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.statelist</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="eon.akmc.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.akmc</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="eon.movie.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.movie</span></code></a></li>
@@ -432,6 +433,14 @@ data-aria-dark="Switch to auto color mode">
 computes it. A process whose product state also lists this state is known from
 the far side. The score compares those processes with the ones this state’s own
 searches found.</p>
+<p>What counts as a find of this state is one thing only: a saddle search that
+was launched from this state, came back, and ended on the process. The hits,
+rates and barriers handed to amsel hold nothing else. When the trajectory
+enters a state, eOn writes the reverse of the entry process into its table;
+that process is known from the far side and appears in <code class="docutils literal notranslate"><span class="pre">implied</span></code>, and it is
+not a find until a search of this state lands on it. A state none of whose
+searches has found a process yet has confidence 0, whatever the score would
+make of an empty catalogue, so it is never left on the entry process alone.</p>
 <section id="module-contents">
 <h2>Module Contents<a class="headerlink" href="#module-contents" title="Link to this heading">¶</a></h2>
 <section id="functions">

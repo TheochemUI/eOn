@@ -233,6 +233,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.job_result.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.job_result</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.basinhopping.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.basinhopping</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.explorer.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.explorer</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.amsel_records.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.amsel_records</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.statelist.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.statelist</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.akmc.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.akmc</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.movie.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.movie</span></code></a></li>
@@ -562,7 +563,8 @@ The client has no <code class="docutils literal notranslate"><span class="pre">a
 <p><code class="docutils literal notranslate"><span class="pre">eon/config.yaml</span></code> names this section <code class="docutils literal notranslate"><span class="pre">[AKMC]</span></code>.
 The server lowercases a heading only to test whether the section is known.
 That test accepts <code class="docutils literal notranslate"><span class="pre">[akmc]</span></code>.
-The server reads <code class="docutils literal notranslate"><span class="pre">[AKMC]</span></code>, so keys under <code class="docutils literal notranslate"><span class="pre">[akmc]</span></code> are ignored.
+The server reads <code class="docutils literal notranslate"><span class="pre">[AKMC]</span></code>. A section whose name differs from a known one only
+by case, such as <code class="docutils literal notranslate"><span class="pre">[akmc]</span></code>, is rejected when the configuration is read.
 On the server, <code class="docutils literal notranslate"><span class="pre">confidence_scheme</span></code> defaults to <code class="docutils literal notranslate"><span class="pre">old</span></code>.
 The schema class below defaults <code class="docutils literal notranslate"><span class="pre">confidence_scheme</span></code> to <code class="docutils literal notranslate"><span class="pre">new</span></code>.
 <code class="docutils literal notranslate"><span class="pre">confidence_scheme</span> <span class="pre">=</span> <span class="pre">amsel</span></code> takes the score from the <code class="docutils literal notranslate"><span class="pre">amsel</span></code> package, and

@@ -233,6 +233,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l3"><a class="reference internal" href="eon.job_result.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.job_result</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="eon.basinhopping.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.basinhopping</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="eon.explorer.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.explorer</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="eon.amsel_records.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.amsel_records</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="eon.statelist.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.statelist</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="eon.akmc.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.akmc</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="eon.movie.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.movie</span></code></a></li>
@@ -362,6 +363,7 @@ data-aria-dark="Switch to auto color mode">
 <li><a class="reference internal" href="#data">Data</a></li>
 <li><a class="reference internal" href="#api">API</a><ul>
 <li><a class="reference internal" href="#eon.akmcstate.logger"><code class="docutils literal notranslate"><span class="pre">logger</span></code></a></li>
+<li><a class="reference internal" href="#eon.akmcstate.SAMPLED_SEARCH_TYPES"><code class="docutils literal notranslate"><span class="pre">SAMPLED_SEARCH_TYPES</span></code></a></li>
 <li><a class="reference internal" href="#eon.akmcstate.AKMCState"><code class="docutils literal notranslate"><span class="pre">AKMCState</span></code></a><ul>
 <li><a class="reference internal" href="#eon.akmcstate.AKMCState.processtable_head_fmt"><code class="docutils literal notranslate">processtable_head_fmt</span></code></a></li>
 <li><a class="reference internal" href="#eon.akmcstate.AKMCState.processtable_header"><code class="docutils literal notranslate">processtable_header</span></code></a></li>
@@ -381,6 +383,8 @@ data-aria-dark="Switch to auto color mode">
 <li><a class="reference internal" href="#eon.akmcstate.AKMCState.get_confidence"><code class="docutils literal notranslate">get_confidence()</span></code></a></li>
 <li><a class="reference internal" href="#eon.akmcstate.AKMCState.get_proc_random_count"><code class="docutils literal notranslate">get_proc_random_count()</span></code></a></li>
 <li><a class="reference internal" href="#eon.akmcstate.AKMCState.inc_proc_random_count"><code class="docutils literal notranslate">inc_proc_random_count()</span></code></a></li>
+<li><a class="reference internal" href="#eon.akmcstate.AKMCState.get_proc_own_search_count"><code class="docutils literal notranslate">get_proc_own_search_count()</span></code></a></li>
+<li><a class="reference internal" href="#eon.akmcstate.AKMCState.inc_proc_own_search_count"><code class="docutils literal notranslate">inc_proc_own_search_count()</span></code></a></li>
 <li><a class="reference internal" href="#eon.akmcstate.AKMCState.reset_repeats"><code class="docutils literal notranslate">reset_repeats()</span></code></a></li>
 <li><a class="reference internal" href="#eon.akmcstate.AKMCState.get_repeats"><code class="docutils literal notranslate">get_repeats()</span></code></a></li>
 <li><a class="reference internal" href="#eon.akmcstate.AKMCState.inc_repeats"><code class="docutils literal notranslate">inc_repeats()</span></code></a></li>
@@ -512,6 +516,9 @@ data-aria-dark="Switch to auto color mode">
 <tr class="row-odd"><td><p><a class="reference internal" href="#eon.akmcstate.logger" title="eon.akmcstate.logger"><code class="xref py py-obj docutils literal notranslate"><span class="pre">logger</span></code></a></p></td>
 <td></td>
 </tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#eon.akmcstate.SAMPLED_SEARCH_TYPES" title="eon.akmcstate.SAMPLED_SEARCH_TYPES"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SAMPLED_SEARCH_TYPES</span></code></a></p></td>
+<td></td>
+</tr>
 </tbody>
 </table>
 </div>
@@ -522,6 +529,12 @@ data-aria-dark="Switch to auto color mode">
 <dt class="sig sig-object py" id="eon.akmcstate.logger">
 <span class="sig-prename descclassname"><span class="pre">eon.akmcstate.</span></span><span class="sig-name descname"><span class="pre">logger</span></span><a class="headerlink" href="#eon.akmcstate.logger" title="Link to this definition">¶</a></dt>
 <dd><p>‘getLogger(…)’</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="eon.akmcstate.SAMPLED_SEARCH_TYPES">
+<span class="sig-prename descclassname"><span class="pre">eon.akmcstate.</span></span><span class="sig-name descname"><span class="pre">SAMPLED_SEARCH_TYPES</span></span><a class="headerlink" href="#eon.akmcstate.SAMPLED_SEARCH_TYPES" title="Link to this definition">¶</a></dt>
+<dd><p>(‘random’, ‘dynamics’, ‘amsel’)</p>
 </dd></dl>
 
 <dl class="py class">
@@ -654,6 +667,22 @@ self.config.sb_superbasin_confidence option.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="eon.akmcstate.AKMCState.inc_proc_random_count">
 <span class="sig-name descname"><span class="pre">inc_proc_random_count</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">procid</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/eon/akmcstate.html#AKMCState.inc_proc_random_count"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#eon.akmcstate.AKMCState.inc_proc_random_count" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="eon.akmcstate.AKMCState.get_proc_own_search_count">
+<span class="sig-name descname"><span class="pre">get_proc_own_search_count</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/eon/akmcstate.html#AKMCState.get_proc_own_search_count"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#eon.akmcstate.AKMCState.get_proc_own_search_count" title="Link to this definition">¶</a></dt>
+<dd><p>Finds per process by saddle searches launched from this state.</p>
+<p>Only a completed search of a type in <code class="docutils literal notranslate"><span class="pre">SAMPLED_SEARCH_TYPES</span></code> that
+started in this state adds to it. <code class="docutils literal notranslate"><span class="pre">get_proc_random_count</span></code> also
+holds one count for the reverse of the process the trajectory
+arrived by, which no search of this state found; this record does
+not, so a state that was entered and not yet searched has none.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="eon.akmcstate.AKMCState.inc_proc_own_search_count">
+<span class="sig-name descname"><span class="pre">inc_proc_own_search_count</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">procid</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/eon/akmcstate.html#AKMCState.inc_proc_own_search_count"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#eon.akmcstate.AKMCState.inc_proc_own_search_count" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="py method">

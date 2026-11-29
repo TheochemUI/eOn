@@ -233,6 +233,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.job_result.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.job_result</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.basinhopping.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.basinhopping</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.explorer.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.explorer</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.amsel_records.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.amsel_records</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.statelist.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.statelist</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.akmc.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.akmc</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.movie.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.movie</span></code></a></li>
@@ -687,6 +688,10 @@ minus singletons over hits, the coverage of the search distribution.
 searches found over that rate plus the rate known only from the far side.
 <code class="docutils literal notranslate"><span class="pre">two-sided</span></code> is the share of saddles known from the far side that the
 searches recover, pooled over all states, with the same bound.</p>
+<p>A find is a saddle search launched from the state that came back on the
+process. The reverse of the process a state was entered by is known from
+the far side and is not a find, and a state without a find has confidence
+0 for every score.</p>
 <p>Score that <code class="docutils literal notranslate"><span class="pre">[AKMC]</span> <span class="pre">confidence_scheme</span> <span class="pre">=</span> <span class="pre">amsel</span></code> uses.</p>
 </dd></dl>
 
@@ -710,6 +715,26 @@ else the searches would have found.</p>
 <dd><p><code class="docutils literal notranslate"><span class="pre">eon</span></code> uses the <code class="docutils literal notranslate"><span class="pre">[Saddle</span> <span class="pre">Search]</span></code> displacement weights.
 <code class="docutils literal notranslate"><span class="pre">direction_cover</span></code> takes the atom and the direction of each start from
 <code class="docutils literal notranslate"><span class="pre">amsel.plan_generic_directions</span></code>.</p>
+<p>The client uses a start it is sent only when <code class="docutils literal notranslate"><span class="pre">[Saddle</span> <span class="pre">Search]</span>
+<span class="pre">client_displace_type</span></code> is <code class="docutils literal notranslate"><span class="pre">load</span></code>. Every job with an amsel start is sent
+with that value, and a configuration that sets any other value next to
+<code class="docutils literal notranslate"><span class="pre">direction_cover</span></code> is rejected when it is read.</p>
+<p>A state with no free active atom takes the <code class="docutils literal notranslate"><span class="pre">[Saddle</span> <span class="pre">Search]</span></code>
+displacement instead. The crystal a vacancy and an interstitial leave
+when they recombine is one. <code class="docutils literal notranslate"><span class="pre">[amsel]</span> <span class="pre">fallback</span></code> in the state’s <code class="docutils literal notranslate"><span class="pre">info</span></code>
+file then holds the reason, and those searches have type <code class="docutils literal notranslate"><span class="pre">random</span></code>.</p>
+<p>So does a state whose plan is used up: amsel plans at most 64 starts per
+active atom, and repeating them would count the same finds again.</p>
+<p>Every start and what its search ended on are frames of a readcon-db
+corpus in the state directory, <code class="docutils literal notranslate"><span class="pre">states/N/searches.db</span></code>, with the fields
+of the record under <code class="docutils literal notranslate"><span class="pre">eon_search</span></code> in the metadata line of the frame.
+The next start is planned from that corpus alone. A start is recorded
+when its search is created, not when its result is registered, so a
+search that fails or is lost has used its start and the start is not
+tried again. The corpus needs the <code class="docutils literal notranslate"><span class="pre">readcon_db</span></code> module:
+<code class="docutils literal notranslate"><span class="pre">direction_cover</span></code> is rejected when the configuration is read if the
+module does not load, and with <code class="docutils literal notranslate"><span class="pre">[AKMC]</span> <span class="pre">server_side_process_search</span></code>,
+which keeps no records.</p>
 <p>Source of the saddle-search starts of an AKMC state.</p>
 </dd></dl>
 
@@ -722,7 +747,14 @@ else the searches would have found.</p>
 <dl class="py attribute pydantic_field">
 <dt class="sig sig-object py" id="eon.schema.AmselConfig.direction_seed">
 <span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">direction_seed</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0</span></span><a class="headerlink" href="#eon.schema.AmselConfig.direction_seed" title="Link to this definition">¶</a></dt>
-<dd><p>Seed of the direction plan. The state number is added to it.</p>
+<dd><p>Seed of the direction plan, not negative. The state number is added to it.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Constraints<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ge</strong> = 0</p></li>
+</ul>
+</dd>
+</dl>
 </dd></dl>
 
 </dd></dl>
@@ -931,6 +963,11 @@ have to be made when finding product states of unvisited processes.</p>
 </span><span data-line="6"><span class="na">reverse_barrier_tolerance</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">0.02</span>
 </span></pre></div>
 </div>
+<p>Only a saddle search that was launched from a state and came back counts as a
+find of that state. When the trajectory enters a state, the reverse of the entry
+process is in its table and counts as known from the far side, not as a find.
+A state none of whose searches has found a process has confidence 0 for every
+score.</p>
 <p>With <code class="docutils literal notranslate"><span class="pre">discover_decide</span></code> on, an amsel exit is taken as soon as one process leaves
 the basin, even when the state is not confident. Set
 <code class="docutils literal notranslate"><span class="pre">discover_wait_for_confidence</span> <span class="pre">=</span> <span class="pre">true</span></code> to search until <code class="docutils literal notranslate"><span class="pre">[AKMC]</span> <span class="pre">confidence</span></code> is met
@@ -942,8 +979,34 @@ and take the exit from that table.</p>
 AKMC state from <code class="docutils literal notranslate"><span class="pre">amsel</span></code>: <code class="docutils literal notranslate"><span class="pre">active_atoms</span></code> selects the atoms and the direction
 cover orders the directions on them. Recycling and the kinetic database still
 come first. The <code class="docutils literal notranslate"><span class="pre">[Saddle</span> <span class="pre">Search]</span></code> displacement weights are then not used, and
-<code class="docutils literal notranslate"><span class="pre">displace_magnitude</span></code> is the length of the start along the direction. A state
-with no free active atom raises an error.</p>
+<code class="docutils literal notranslate"><span class="pre">displace_magnitude</span></code> is the length of the start along the direction.</p>
+<p>The client begins a search at the start it is sent only when
+<code class="docutils literal notranslate"><span class="pre">[Saddle</span> <span class="pre">Search]</span> <span class="pre">client_displace_type</span></code> is <code class="docutils literal notranslate"><span class="pre">load</span></code>; with any other value it draws
+a displacement of its own. Every job with an amsel start is therefore sent with
+<code class="docutils literal notranslate"><span class="pre">client_displace_type</span> <span class="pre">=</span> <span class="pre">load</span></code>, and a <code class="docutils literal notranslate"><span class="pre">config.ini</span></code> that sets another value next
+to <code class="docutils literal notranslate"><span class="pre">direction_cover</span></code> is rejected when it is read. Leave the key out or set it
+to <code class="docutils literal notranslate"><span class="pre">load</span></code>.</p>
+<p>A state with no free active atom takes the <code class="docutils literal notranslate"><span class="pre">[Saddle</span> <span class="pre">Search]</span></code> displacement
+instead. A cell without a defect is one, such as the crystal a vacancy and an
+interstitial leave when they recombine. The log then has a line
+<code class="docutils literal notranslate"><span class="pre">amsel</span> <span class="pre">direction_cover:</span> <span class="pre">state</span> <span class="pre">N</span> <span class="pre">uses</span> <span class="pre">the</span> <span class="pre">eOn</span> <span class="pre">displacement</span> <span class="pre">from</span> <span class="pre">here</span> <span class="pre">on</span></code>, the
+reason is in <code class="docutils literal notranslate"><span class="pre">[amsel]</span> <span class="pre">fallback</span></code> of the state’s <code class="docutils literal notranslate"><span class="pre">info</span></code> file, and the searches of
+that state have type <code class="docutils literal notranslate"><span class="pre">random</span></code> in <code class="docutils literal notranslate"><span class="pre">search_results.txt</span></code>.</p>
+<p>So does a state whose plan is used up. <code class="docutils literal notranslate"><span class="pre">amsel</span></code> plans at most 64 starts per
+active atom, and repeating them would count the same finds again.</p>
+<p>Every start and what its search ended on are kept as frames of a readcon-db
+corpus in the state directory, <code class="docutils literal notranslate"><span class="pre">states/N/searches.db</span></code>. A search is two
+trajectories: <code class="docutils literal notranslate"><span class="pre">2</span> <span class="pre">*</span> <span class="pre">wuid</span></code> holds the structure sent to the client, and
+<code class="docutils literal notranslate"><span class="pre">2</span> <span class="pre">*</span> <span class="pre">wuid</span> <span class="pre">+</span> <span class="pre">1</span></code> the saddle the search ended on, followed by the minimum on its
+far side when the saddle is connected. The fields of the record (atom,
+direction, outcome, barrier, rate, process) are under <code class="docutils literal notranslate"><span class="pre">eon_search</span></code> in the
+metadata line of the first frame. A start with no second
+trajectory has not come back. The next start is planned from this corpus and
+from nothing else, so a start is used when its search is created: a search
+that fails or is lost is not tried again.</p>
+<p>The corpus needs the <code class="docutils literal notranslate"><span class="pre">readcon_db</span></code> module. <code class="docutils literal notranslate"><span class="pre">direction_cover</span></code> is rejected when
+the configuration is read if the module does not load, and it is rejected with
+<code class="docutils literal notranslate"><span class="pre">[AKMC]</span> <span class="pre">server_side_process_search</span> <span class="pre">=</span> <span class="pre">true</span></code>, which keeps no records.</p>
 <div class="highlight-ini notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="k">[amsel]</span>
 </span><span data-line="2"><span class="na">displacement</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">direction_cover</span>
 </span><span data-line="3"><span class="na">active_atoms</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">decaf_clustering</span>

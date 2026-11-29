@@ -340,62 +340,62 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="HelperFunctions_8cpp_source.html#l00247">247</a> of file <a class="el" href="HelperFunctions_8cpp_source.html">HelperFunctions.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  250</span>                                                                 {</div>
-<div class="line"><span class="lineno">  251</span>  <span class="keyword">using namespace </span><a class="code hl_namespace" href="namespaceeonc_1_1EpiCenters.html">eonc::EpiCenters</a>;</div>
-<div class="line"><span class="lineno">  252</span>  <span class="keyword">const</span> <span class="keyword">auto</span> &amp;opt = params.<a class="code hl_function" href="classeonc_1_1Parameters.html#a6c24e085597f8e0d137e0a850af3a4db">saddle_search_options</a>();</div>
-<div class="line"><span class="lineno">  253</span>  <span class="keyword">const</span> std::string &amp;dtype = opt.<a class="code hl_variable" href="structeonc_1_1saddle__search__options__t.html#a5c4159669b0dcc8ed5c822aee9e76bbd">displace_type</a>;</div>
-<div class="line"><span class="lineno">  254</span>  <span class="keywordflow">if</span> (dtype == <a class="code hl_variable" href="namespaceeonc_1_1EpiCenters.html#a3daeffdce455426b6819b083964fa53a">DISP_LOAD</a>) {</div>
-<div class="line"><span class="lineno">  255</span>    <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
-<div class="line"><span class="lineno">  256</span>  }</div>
-<div class="line"><span class="lineno">  257</span> </div>
-<div class="line"><span class="lineno">  258</span>  <span class="keywordtype">long</span> epicenter = -1;</div>
-<div class="line"><span class="lineno">  259</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> cutoff = params.<a class="code hl_function" href="classeonc_1_1Parameters.html#a797bf38fd0362a6fab9da643585d6de9">structure_comparison_options</a>().<a class="code hl_variable" href="structeonc_1_1StructureComparisonOptions.html#adc7f08a491372a1527b34c97dcb21e2a">neighbor_cutoff</a>;</div>
-<div class="line"><span class="lineno">  260</span>  <span class="keywordflow">if</span> (dtype == <a class="code hl_variable" href="namespaceeonc_1_1EpiCenters.html#a19fef5e0ac89301cce85298814fc04bd">DISP_LISTED_ATOMS</a>) {</div>
-<div class="line"><span class="lineno">  261</span>    epicenter = <a class="code hl_function" href="namespaceeonc_1_1EpiCenters.html#a94a86c223fa8a161a77239bfd398f370">listedAtomEpiCenter</a>(&amp;initial, opt.displace_atom_list);</div>
-<div class="line"><span class="lineno">  262</span>  } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (dtype == <a class="code hl_variable" href="namespaceeonc_1_1EpiCenters.html#a00d53e225a73ad2031a555a9e7c0eaf2">DISP_RANDOM</a>) {</div>
-<div class="line"><span class="lineno">  263</span>    epicenter = <a class="code hl_function" href="namespaceeonc_1_1EpiCenters.html#a82b3f115d3403e23532f9667771f5bd2">randomFreeAtomEpiCenter</a>(&amp;initial);</div>
-<div class="line"><span class="lineno">  264</span>  } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (dtype == DISP_LAST_ATOM) {</div>
-<div class="line"><span class="lineno">  265</span>    epicenter = <a class="code hl_function" href="namespaceeonc_1_1EpiCenters.html#a0303feddb20a9a859c87015d81d6d001">lastAtom</a>(&amp;initial);</div>
-<div class="line"><span class="lineno">  266</span>  } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (dtype == DISP_MIN_COORDINATED) {</div>
-<div class="line"><span class="lineno">  267</span>    epicenter = <a class="code hl_function" href="namespaceeonc_1_1EpiCenters.html#ac1cd35bd93127441db232f1951122e07">minCoordinatedEpiCenter</a>(&amp;initial, cutoff);</div>
-<div class="line"><span class="lineno">  268</span>  } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (dtype == DISP_NOT_FCC_OR_HCP) {</div>
-<div class="line"><span class="lineno">  269</span>    epicenter = <a class="code hl_function" href="namespaceeonc_1_1EpiCenters.html#a3c7a5ac1a947ab0bdfe256865ad03c01">cnaEpiCenter</a>(&amp;initial, cutoff);</div>
-<div class="line"><span class="lineno">  270</span>  } <span class="keywordflow">else</span> {</div>
-<div class="line"><span class="lineno">  271</span>    <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
-<div class="line"><span class="lineno">  272</span>  }</div>
-<div class="line"><span class="lineno">  273</span> </div>
-<div class="line"><span class="lineno">  274</span>  target = initial;</div>
-<div class="line"><span class="lineno">  275</span>  <span class="keyword">const</span> <span class="keywordtype">long</span> n = initial.<a class="code hl_function" href="classeonc_1_1Matter.html#a5b678e80aa584c41d54e221d04bb729e">numberOfAtoms</a>();</div>
-<div class="line"><span class="lineno">  276</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> radius = opt.displace_radius;</div>
-<div class="line"><span class="lineno">  277</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> mag = opt.displace_magnitude;</div>
-<div class="line"><span class="lineno">  278</span>  <a class="code hl_typedef" href="Eigen_8h.html#aea209ab15a3a73f26fa44267131921dd">AtomMatrix</a> pos = initial.<a class="code hl_function" href="classeonc_1_1Matter.html#ac99e2dbe74a6d97a440b2f082d745e90">getPositionsCopy</a>();</div>
-<div class="line"><span class="lineno">  279</span>  <a class="code hl_typedef" href="Eigen_8h.html#aea209ab15a3a73f26fa44267131921dd">AtomMatrix</a> mode = AtomMatrix::Zero(n, 3);</div>
-<div class="line"><span class="lineno">  280</span>  <span class="keywordflow">for</span> (<span class="keywordtype">long</span> i = 0; i &lt; n; ++i) {</div>
-<div class="line"><span class="lineno">  281</span>    <span class="keywordflow">if</span> (initial.<a class="code hl_function" href="classeonc_1_1Matter.html#aeccfa311325cb6f4fb520cf071fef679">getFixed</a>(i)) {</div>
-<div class="line"><span class="lineno">  282</span>      <span class="keywordflow">continue</span>;</div>
-<div class="line"><span class="lineno">  283</span>    }</div>
-<div class="line"><span class="lineno">  284</span>    <span class="keyword">const</span> <span class="keywordtype">double</span> dist = (i == epicenter) ? 0.0 : initial.distance(epicenter, i);</div>
-<div class="line"><span class="lineno">  285</span>    <span class="keywordflow">if</span> (dist &lt;= radius) {</div>
-<div class="line"><span class="lineno">  286</span>      <span class="keywordflow">for</span> (<span class="keywordtype">int</span> a = 0; a &lt; 3; ++a) {</div>
-<div class="line"><span class="lineno">  287</span>        mode(i, a) = <a class="code hl_function" href="namespaceeonc_1_1rng.html#acec44c143227d3b4957ed2c919a551c3">eonc::rng::gaussRandom</a>(0.0, mag);</div>
-<div class="line"><span class="lineno">  288</span>      }</div>
-<div class="line"><span class="lineno">  289</span>    }</div>
-<div class="line"><span class="lineno">  290</span>  }</div>
-<div class="line"><span class="lineno">  291</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> <a class="code hl_function" href="namespaceeonc_1_1exact.html#a5fc310e3d2dec128339f8f3b105b829e">norm</a> = mode.norm();</div>
-<div class="line"><span class="lineno">  292</span>  <span class="keywordflow">if</span> (norm &gt; 0.0) {</div>
-<div class="line"><span class="lineno">  293</span>    pos += mode;</div>
-<div class="line"><span class="lineno">  294</span>    mode /= <a class="code hl_function" href="namespaceeonc_1_1exact.html#a5fc310e3d2dec128339f8f3b105b829e">norm</a>;</div>
-<div class="line"><span class="lineno">  295</span>  } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (epicenter &gt;= 0 &amp;&amp; epicenter &lt; n &amp;&amp; !initial.<a class="code hl_function" href="classeonc_1_1Matter.html#aeccfa311325cb6f4fb520cf071fef679">getFixed</a>(epicenter)) {</div>
-<div class="line"><span class="lineno">  296</span>    mode(epicenter, 0) = 1.0;</div>
-<div class="line"><span class="lineno">  297</span>    pos(epicenter, 0) += mag;</div>
-<div class="line"><span class="lineno">  298</span>  }</div>
-<div class="line"><span class="lineno">  299</span>  target.<a class="code hl_function" href="classeonc_1_1Matter.html#a271f1a697333162ba3705bff86dfef06">setPositions</a>(pos);</div>
-<div class="line"><span class="lineno">  300</span>  <span class="keywordflow">if</span> (modeOut != <span class="keyword">nullptr</span>) {</div>
-<div class="line"><span class="lineno">  301</span>    *modeOut = std::move(mode);</div>
-<div class="line"><span class="lineno">  302</span>  }</div>
-<div class="line"><span class="lineno">  303</span>  <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
-<div class="line"><span class="lineno">  304</span>}</div>
+<p class="definition">Definition at line <a class="el" href="HelperFunctions_8cpp_source.html#l00248">248</a> of file <a class="el" href="HelperFunctions_8cpp_source.html">HelperFunctions.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  251</span>                                                                 {</div>
+<div class="line"><span class="lineno">  252</span>  <span class="keyword">using namespace </span><a class="code hl_namespace" href="namespaceeonc_1_1EpiCenters.html">eonc::EpiCenters</a>;</div>
+<div class="line"><span class="lineno">  253</span>  <span class="keyword">const</span> <span class="keyword">auto</span> &amp;opt = params.<a class="code hl_function" href="classeonc_1_1Parameters.html#a6c24e085597f8e0d137e0a850af3a4db">saddle_search_options</a>();</div>
+<div class="line"><span class="lineno">  254</span>  <span class="keyword">const</span> std::string &amp;dtype = opt.<a class="code hl_variable" href="structeonc_1_1saddle__search__options__t.html#a5c4159669b0dcc8ed5c822aee9e76bbd">displace_type</a>;</div>
+<div class="line"><span class="lineno">  255</span>  <span class="keywordflow">if</span> (dtype == <a class="code hl_variable" href="namespaceeonc_1_1EpiCenters.html#a3daeffdce455426b6819b083964fa53a">DISP_LOAD</a>) {</div>
+<div class="line"><span class="lineno">  256</span>    <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><span class="lineno">  257</span>  }</div>
+<div class="line"><span class="lineno">  258</span> </div>
+<div class="line"><span class="lineno">  259</span>  <span class="keywordtype">long</span> epicenter = -1;</div>
+<div class="line"><span class="lineno">  260</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> cutoff = params.<a class="code hl_function" href="classeonc_1_1Parameters.html#a797bf38fd0362a6fab9da643585d6de9">structure_comparison_options</a>().<a class="code hl_variable" href="structeonc_1_1StructureComparisonOptions.html#adc7f08a491372a1527b34c97dcb21e2a">neighbor_cutoff</a>;</div>
+<div class="line"><span class="lineno">  261</span>  <span class="keywordflow">if</span> (dtype == <a class="code hl_variable" href="namespaceeonc_1_1EpiCenters.html#a19fef5e0ac89301cce85298814fc04bd">DISP_LISTED_ATOMS</a>) {</div>
+<div class="line"><span class="lineno">  262</span>    epicenter = <a class="code hl_function" href="namespaceeonc_1_1EpiCenters.html#a94a86c223fa8a161a77239bfd398f370">listedAtomEpiCenter</a>(&amp;initial, opt.displace_atom_list);</div>
+<div class="line"><span class="lineno">  263</span>  } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (dtype == <a class="code hl_variable" href="namespaceeonc_1_1EpiCenters.html#a00d53e225a73ad2031a555a9e7c0eaf2">DISP_RANDOM</a>) {</div>
+<div class="line"><span class="lineno">  264</span>    epicenter = <a class="code hl_function" href="namespaceeonc_1_1EpiCenters.html#a82b3f115d3403e23532f9667771f5bd2">randomFreeAtomEpiCenter</a>(&amp;initial);</div>
+<div class="line"><span class="lineno">  265</span>  } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (dtype == DISP_LAST_ATOM) {</div>
+<div class="line"><span class="lineno">  266</span>    epicenter = <a class="code hl_function" href="namespaceeonc_1_1EpiCenters.html#a0303feddb20a9a859c87015d81d6d001">lastAtom</a>(&amp;initial);</div>
+<div class="line"><span class="lineno">  267</span>  } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (dtype == DISP_MIN_COORDINATED) {</div>
+<div class="line"><span class="lineno">  268</span>    epicenter = <a class="code hl_function" href="namespaceeonc_1_1EpiCenters.html#ac1cd35bd93127441db232f1951122e07">minCoordinatedEpiCenter</a>(&amp;initial, cutoff);</div>
+<div class="line"><span class="lineno">  269</span>  } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (dtype == DISP_NOT_FCC_OR_HCP) {</div>
+<div class="line"><span class="lineno">  270</span>    epicenter = <a class="code hl_function" href="namespaceeonc_1_1EpiCenters.html#a3c7a5ac1a947ab0bdfe256865ad03c01">cnaEpiCenter</a>(&amp;initial, cutoff);</div>
+<div class="line"><span class="lineno">  271</span>  } <span class="keywordflow">else</span> {</div>
+<div class="line"><span class="lineno">  272</span>    <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><span class="lineno">  273</span>  }</div>
+<div class="line"><span class="lineno">  274</span> </div>
+<div class="line"><span class="lineno">  275</span>  target = initial;</div>
+<div class="line"><span class="lineno">  276</span>  <span class="keyword">const</span> <span class="keywordtype">long</span> n = initial.<a class="code hl_function" href="classeonc_1_1Matter.html#a5b678e80aa584c41d54e221d04bb729e">numberOfAtoms</a>();</div>
+<div class="line"><span class="lineno">  277</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> radius = opt.displace_radius;</div>
+<div class="line"><span class="lineno">  278</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> mag = opt.displace_magnitude;</div>
+<div class="line"><span class="lineno">  279</span>  <a class="code hl_typedef" href="Eigen_8h.html#aea209ab15a3a73f26fa44267131921dd">AtomMatrix</a> pos = initial.<a class="code hl_function" href="classeonc_1_1Matter.html#ac99e2dbe74a6d97a440b2f082d745e90">getPositionsCopy</a>();</div>
+<div class="line"><span class="lineno">  280</span>  <a class="code hl_typedef" href="Eigen_8h.html#aea209ab15a3a73f26fa44267131921dd">AtomMatrix</a> mode = AtomMatrix::Zero(n, 3);</div>
+<div class="line"><span class="lineno">  281</span>  <span class="keywordflow">for</span> (<span class="keywordtype">long</span> i = 0; i &lt; n; ++i) {</div>
+<div class="line"><span class="lineno">  282</span>    <span class="keywordflow">if</span> (initial.<a class="code hl_function" href="classeonc_1_1Matter.html#aeccfa311325cb6f4fb520cf071fef679">getFixed</a>(i)) {</div>
+<div class="line"><span class="lineno">  283</span>      <span class="keywordflow">continue</span>;</div>
+<div class="line"><span class="lineno">  284</span>    }</div>
+<div class="line"><span class="lineno">  285</span>    <span class="keyword">const</span> <span class="keywordtype">double</span> dist = (i == epicenter) ? 0.0 : initial.distance(epicenter, i);</div>
+<div class="line"><span class="lineno">  286</span>    <span class="keywordflow">if</span> (dist &lt;= radius) {</div>
+<div class="line"><span class="lineno">  287</span>      <span class="keywordflow">for</span> (<span class="keywordtype">int</span> a = 0; a &lt; 3; ++a) {</div>
+<div class="line"><span class="lineno">  288</span>        mode(i, a) = <a class="code hl_function" href="namespaceeonc_1_1rng.html#acec44c143227d3b4957ed2c919a551c3">eonc::rng::gaussRandom</a>(0.0, mag);</div>
+<div class="line"><span class="lineno">  289</span>      }</div>
+<div class="line"><span class="lineno">  290</span>    }</div>
+<div class="line"><span class="lineno">  291</span>  }</div>
+<div class="line"><span class="lineno">  292</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> <a class="code hl_function" href="namespaceeonc_1_1exact.html#a5fc310e3d2dec128339f8f3b105b829e">norm</a> = mode.norm();</div>
+<div class="line"><span class="lineno">  293</span>  <span class="keywordflow">if</span> (norm &gt; 0.0) {</div>
+<div class="line"><span class="lineno">  294</span>    pos += mode;</div>
+<div class="line"><span class="lineno">  295</span>    mode /= <a class="code hl_function" href="namespaceeonc_1_1exact.html#a5fc310e3d2dec128339f8f3b105b829e">norm</a>;</div>
+<div class="line"><span class="lineno">  296</span>  } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (epicenter &gt;= 0 &amp;&amp; epicenter &lt; n &amp;&amp; !initial.<a class="code hl_function" href="classeonc_1_1Matter.html#aeccfa311325cb6f4fb520cf071fef679">getFixed</a>(epicenter)) {</div>
+<div class="line"><span class="lineno">  297</span>    mode(epicenter, 0) = 1.0;</div>
+<div class="line"><span class="lineno">  298</span>    pos(epicenter, 0) += mag;</div>
+<div class="line"><span class="lineno">  299</span>  }</div>
+<div class="line"><span class="lineno">  300</span>  target.<a class="code hl_function" href="classeonc_1_1Matter.html#a271f1a697333162ba3705bff86dfef06">setPositions</a>(pos);</div>
+<div class="line"><span class="lineno">  301</span>  <span class="keywordflow">if</span> (modeOut != <span class="keyword">nullptr</span>) {</div>
+<div class="line"><span class="lineno">  302</span>    *modeOut = std::move(mode);</div>
+<div class="line"><span class="lineno">  303</span>  }</div>
+<div class="line"><span class="lineno">  304</span>  <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
+<div class="line"><span class="lineno">  305</span>}</div>
 <div class="ttc" id="aEigen_8h_html_aea209ab15a3a73f26fa44267131921dd"><div class="ttname"><a href="Eigen_8h.html#aea209ab15a3a73f26fa44267131921dd">AtomMatrix</a></div><div class="ttdeci">Eigen::Matrix&lt; double, Eigen::Dynamic, 3, eOnStorageOrder &gt; AtomMatrix</div><div class="ttdef"><b>Definition</b> <a href="Eigen_8h_source.html#l00037">Eigen.h:37</a></div></div>
 <div class="ttc" id="aclasseonc_1_1Matter_html_a271f1a697333162ba3705bff86dfef06"><div class="ttname"><a href="classeonc_1_1Matter.html#a271f1a697333162ba3705bff86dfef06">eonc::Matter::setPositions</a></div><div class="ttdeci">void setPositions(const AtomMatrix &amp;pos)</div><div class="ttdef"><b>Definition</b> <a href="Matter_8cpp_source.html#l00424">Matter.cpp:424</a></div></div>
 <div class="ttc" id="aclasseonc_1_1Matter_html_a5b678e80aa584c41d54e221d04bb729e"><div class="ttname"><a href="classeonc_1_1Matter.html#a5b678e80aa584c41d54e221d04bb729e">eonc::Matter::numberOfAtoms</a></div><div class="ttdeci">long int numberOfAtoms() const</div><div class="ttdef"><b>Definition</b> <a href="Matter_8cpp_source.html#l00343">Matter.cpp:343</a></div></div>
@@ -526,22 +526,22 @@ template&lt;typename Writer&gt; </div>
 <p>Display label for a force-convergence metric, or nullopt when the name is none of the four the optimizer-driven searches understand (norm, rms, max_atom, max_component). </p>
 <p>Single source of the accepted spellings. </p>
 
-<p class="definition">Definition at line <a class="el" href="HelperFunctions_8cpp_source.html#l00356">356</a> of file <a class="el" href="HelperFunctions_8cpp_source.html">HelperFunctions.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  356</span>                                                         {</div>
-<div class="line"><span class="lineno">  357</span>  <span class="keywordflow">if</span> (metric == <span class="stringliteral">&quot;max_atom&quot;</span>) {</div>
-<div class="line"><span class="lineno">  358</span>    <span class="keywordflow">return</span> <span class="stringliteral">&quot;Max atom force&quot;</span>;</div>
-<div class="line"><span class="lineno">  359</span>  }</div>
-<div class="line"><span class="lineno">  360</span>  <span class="keywordflow">if</span> (metric == <span class="stringliteral">&quot;max_component&quot;</span>) {</div>
-<div class="line"><span class="lineno">  361</span>    <span class="keywordflow">return</span> <span class="stringliteral">&quot;Max force comp&quot;</span>;</div>
-<div class="line"><span class="lineno">  362</span>  }</div>
-<div class="line"><span class="lineno">  363</span>  <span class="keywordflow">if</span> (metric == <span class="stringliteral">&quot;norm&quot;</span>) {</div>
-<div class="line"><span class="lineno">  364</span>    <span class="keywordflow">return</span> <span class="stringliteral">&quot;||Force||&quot;</span>;</div>
-<div class="line"><span class="lineno">  365</span>  }</div>
-<div class="line"><span class="lineno">  366</span>  <span class="keywordflow">if</span> (metric == <span class="stringliteral">&quot;rms&quot;</span>) {</div>
-<div class="line"><span class="lineno">  367</span>    <span class="keywordflow">return</span> <span class="stringliteral">&quot;RMS force&quot;</span>;</div>
-<div class="line"><span class="lineno">  368</span>  }</div>
-<div class="line"><span class="lineno">  369</span>  <span class="keywordflow">return</span> std::nullopt;</div>
-<div class="line"><span class="lineno">  370</span>}</div>
+<p class="definition">Definition at line <a class="el" href="HelperFunctions_8cpp_source.html#l00357">357</a> of file <a class="el" href="HelperFunctions_8cpp_source.html">HelperFunctions.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  357</span>                                                         {</div>
+<div class="line"><span class="lineno">  358</span>  <span class="keywordflow">if</span> (metric == <span class="stringliteral">&quot;max_atom&quot;</span>) {</div>
+<div class="line"><span class="lineno">  359</span>    <span class="keywordflow">return</span> <span class="stringliteral">&quot;Max atom force&quot;</span>;</div>
+<div class="line"><span class="lineno">  360</span>  }</div>
+<div class="line"><span class="lineno">  361</span>  <span class="keywordflow">if</span> (metric == <span class="stringliteral">&quot;max_component&quot;</span>) {</div>
+<div class="line"><span class="lineno">  362</span>    <span class="keywordflow">return</span> <span class="stringliteral">&quot;Max force comp&quot;</span>;</div>
+<div class="line"><span class="lineno">  363</span>  }</div>
+<div class="line"><span class="lineno">  364</span>  <span class="keywordflow">if</span> (metric == <span class="stringliteral">&quot;norm&quot;</span>) {</div>
+<div class="line"><span class="lineno">  365</span>    <span class="keywordflow">return</span> <span class="stringliteral">&quot;||Force||&quot;</span>;</div>
+<div class="line"><span class="lineno">  366</span>  }</div>
+<div class="line"><span class="lineno">  367</span>  <span class="keywordflow">if</span> (metric == <span class="stringliteral">&quot;rms&quot;</span>) {</div>
+<div class="line"><span class="lineno">  368</span>    <span class="keywordflow">return</span> <span class="stringliteral">&quot;RMS force&quot;</span>;</div>
+<div class="line"><span class="lineno">  369</span>  }</div>
+<div class="line"><span class="lineno">  370</span>  <span class="keywordflow">return</span> std::nullopt;</div>
+<div class="line"><span class="lineno">  371</span>}</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -1485,34 +1485,35 @@ template&lt;typename T&gt; </div>
 <div class="line"><span class="lineno">  215</span>    }</div>
 <div class="line"><span class="lineno">  216</span>    target.<a class="code hl_function" href="classeonc_1_1Matter.html#ae8c48ba57b2d1dd345464054b54be67a">setFileToMatter</a>(std::move(fileMap));</div>
 <div class="line"><span class="lineno">  217</span>    target.<a class="code hl_function" href="classeonc_1_1Matter.html#a271f1a697333162ba3705bff86dfef06">setPositions</a>(pos);</div>
-<div class="line"><span class="lineno">  218</span>    <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
-<div class="line"><span class="lineno">  219</span>  }</div>
-<div class="line"><span class="lineno">  220</span>  <span class="keywordflow">if</span> (!<a class="code hl_function" href="#afc4cd51a49b1c5015bb870f59eb803e3">existsFile</a>(modePath)) {</div>
-<div class="line"><span class="lineno">  221</span>    <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
-<div class="line"><span class="lineno">  222</span>  }</div>
-<div class="line"><span class="lineno">  223</span>  <a class="code hl_typedef" href="Eigen_8h.html#aea209ab15a3a73f26fa44267131921dd">AtomMatrix</a> mode =</div>
-<div class="line"><span class="lineno">  224</span>      <a class="code hl_function" href="#a7e0f14f155e21cdf88411cef6a98c90f">loadMode</a>(modePath, <span class="keyword">static_cast&lt;</span><span class="keywordtype">int</span><span class="keyword">&gt;</span>(initial.<a class="code hl_function" href="classeonc_1_1Matter.html#a5b678e80aa584c41d54e221d04bb729e">numberOfAtoms</a>()));</div>
-<div class="line"><span class="lineno">  225</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> <a class="code hl_function" href="namespaceeonc_1_1exact.html#a5fc310e3d2dec128339f8f3b105b829e">norm</a> = mode.norm();</div>
-<div class="line"><span class="lineno">  226</span>  <span class="keywordflow">if</span> (!(norm &gt; 0.0)) {</div>
-<div class="line"><span class="lineno">  227</span>    <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
-<div class="line"><span class="lineno">  228</span>  }</div>
-<div class="line"><span class="lineno">  229</span>  mode *= (scale / <a class="code hl_function" href="namespaceeonc_1_1exact.html#a5fc310e3d2dec128339f8f3b105b829e">norm</a>);</div>
-<div class="line"><span class="lineno">  230</span>  target = initial;</div>
-<div class="line"><span class="lineno">  231</span>  <a class="code hl_typedef" href="Eigen_8h.html#aea209ab15a3a73f26fa44267131921dd">AtomMatrix</a> pos = initial.<a class="code hl_function" href="classeonc_1_1Matter.html#ac99e2dbe74a6d97a440b2f082d745e90">getPositionsCopy</a>();</div>
-<div class="line"><span class="lineno">  232</span>  pos += mode;</div>
-<div class="line"><span class="lineno">  233</span>  <span class="keyword">const</span> <a class="code hl_typedef" href="Eigen_8h.html#aea209ab15a3a73f26fa44267131921dd">AtomMatrix</a> &amp;initPos = initial.<a class="code hl_function" href="classeonc_1_1Matter.html#a2472b3c954d101c0810da69ed442b244">getPositions</a>();</div>
-<div class="line"><span class="lineno">  234</span>  <span class="keyword">const</span> <span class="keywordtype">long</span> n = initial.<a class="code hl_function" href="classeonc_1_1Matter.html#a5b678e80aa584c41d54e221d04bb729e">numberOfAtoms</a>();</div>
-<div class="line"><span class="lineno">  235</span>  <span class="keywordflow">for</span> (<span class="keywordtype">long</span> i = 0; i &lt; n; i++) {</div>
-<div class="line"><span class="lineno">  236</span>    <span class="keywordflow">if</span> (initial.<a class="code hl_function" href="classeonc_1_1Matter.html#aeccfa311325cb6f4fb520cf071fef679">getFixed</a>(i)) {</div>
-<div class="line"><span class="lineno">  237</span>      pos.row(i) = initPos.row(i);</div>
-<div class="line"><span class="lineno">  238</span>    }</div>
-<div class="line"><span class="lineno">  239</span>  }</div>
-<div class="line"><span class="lineno">  240</span>  target.<a class="code hl_function" href="classeonc_1_1Matter.html#a271f1a697333162ba3705bff86dfef06">setPositions</a>(pos);</div>
-<div class="line"><span class="lineno">  241</span>  <a class="code hl_define" href="EonLogger_8h.html#afba240899b90f3996875577cc095dc00">EONC_LOG_INFO</a>(<span class="stringliteral">&quot;Synthesized displacement from pos.con + scale {:.6g} * unit &quot;</span></div>
-<div class="line"><span class="lineno">  242</span>                <span class="stringliteral">&quot;mode in {} (missing {})&quot;</span>,</div>
-<div class="line"><span class="lineno">  243</span>                scale, modePath, displacementPath);</div>
-<div class="line"><span class="lineno">  244</span>  <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
-<div class="line"><span class="lineno">  245</span>}</div>
+<div class="line"><span class="lineno">  218</span>    <a class="code hl_define" href="EonLogger_8h.html#afba240899b90f3996875577cc095dc00">EONC_LOG_INFO</a>(<span class="stringliteral">&quot;Saddle search starts from {}&quot;</span>, displacementPath);</div>
+<div class="line"><span class="lineno">  219</span>    <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
+<div class="line"><span class="lineno">  220</span>  }</div>
+<div class="line"><span class="lineno">  221</span>  <span class="keywordflow">if</span> (!<a class="code hl_function" href="#afc4cd51a49b1c5015bb870f59eb803e3">existsFile</a>(modePath)) {</div>
+<div class="line"><span class="lineno">  222</span>    <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><span class="lineno">  223</span>  }</div>
+<div class="line"><span class="lineno">  224</span>  <a class="code hl_typedef" href="Eigen_8h.html#aea209ab15a3a73f26fa44267131921dd">AtomMatrix</a> mode =</div>
+<div class="line"><span class="lineno">  225</span>      <a class="code hl_function" href="#a7e0f14f155e21cdf88411cef6a98c90f">loadMode</a>(modePath, <span class="keyword">static_cast&lt;</span><span class="keywordtype">int</span><span class="keyword">&gt;</span>(initial.<a class="code hl_function" href="classeonc_1_1Matter.html#a5b678e80aa584c41d54e221d04bb729e">numberOfAtoms</a>()));</div>
+<div class="line"><span class="lineno">  226</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> <a class="code hl_function" href="namespaceeonc_1_1exact.html#a5fc310e3d2dec128339f8f3b105b829e">norm</a> = mode.norm();</div>
+<div class="line"><span class="lineno">  227</span>  <span class="keywordflow">if</span> (!(norm &gt; 0.0)) {</div>
+<div class="line"><span class="lineno">  228</span>    <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><span class="lineno">  229</span>  }</div>
+<div class="line"><span class="lineno">  230</span>  mode *= (scale / <a class="code hl_function" href="namespaceeonc_1_1exact.html#a5fc310e3d2dec128339f8f3b105b829e">norm</a>);</div>
+<div class="line"><span class="lineno">  231</span>  target = initial;</div>
+<div class="line"><span class="lineno">  232</span>  <a class="code hl_typedef" href="Eigen_8h.html#aea209ab15a3a73f26fa44267131921dd">AtomMatrix</a> pos = initial.<a class="code hl_function" href="classeonc_1_1Matter.html#ac99e2dbe74a6d97a440b2f082d745e90">getPositionsCopy</a>();</div>
+<div class="line"><span class="lineno">  233</span>  pos += mode;</div>
+<div class="line"><span class="lineno">  234</span>  <span class="keyword">const</span> <a class="code hl_typedef" href="Eigen_8h.html#aea209ab15a3a73f26fa44267131921dd">AtomMatrix</a> &amp;initPos = initial.<a class="code hl_function" href="classeonc_1_1Matter.html#a2472b3c954d101c0810da69ed442b244">getPositions</a>();</div>
+<div class="line"><span class="lineno">  235</span>  <span class="keyword">const</span> <span class="keywordtype">long</span> n = initial.<a class="code hl_function" href="classeonc_1_1Matter.html#a5b678e80aa584c41d54e221d04bb729e">numberOfAtoms</a>();</div>
+<div class="line"><span class="lineno">  236</span>  <span class="keywordflow">for</span> (<span class="keywordtype">long</span> i = 0; i &lt; n; i++) {</div>
+<div class="line"><span class="lineno">  237</span>    <span class="keywordflow">if</span> (initial.<a class="code hl_function" href="classeonc_1_1Matter.html#aeccfa311325cb6f4fb520cf071fef679">getFixed</a>(i)) {</div>
+<div class="line"><span class="lineno">  238</span>      pos.row(i) = initPos.row(i);</div>
+<div class="line"><span class="lineno">  239</span>    }</div>
+<div class="line"><span class="lineno">  240</span>  }</div>
+<div class="line"><span class="lineno">  241</span>  target.<a class="code hl_function" href="classeonc_1_1Matter.html#a271f1a697333162ba3705bff86dfef06">setPositions</a>(pos);</div>
+<div class="line"><span class="lineno">  242</span>  <a class="code hl_define" href="EonLogger_8h.html#afba240899b90f3996875577cc095dc00">EONC_LOG_INFO</a>(<span class="stringliteral">&quot;Synthesized displacement from pos.con + scale {:.6g} * unit &quot;</span></div>
+<div class="line"><span class="lineno">  243</span>                <span class="stringliteral">&quot;mode in {} (missing {})&quot;</span>,</div>
+<div class="line"><span class="lineno">  244</span>                scale, modePath, displacementPath);</div>
+<div class="line"><span class="lineno">  245</span>  <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
+<div class="line"><span class="lineno">  246</span>}</div>
 <div class="ttc" id="aEonLogger_8h_html_a4cf9b473cf6a1d850b3725fca6805f86"><div class="ttname"><a href="EonLogger_8h.html#a4cf9b473cf6a1d850b3725fca6805f86">EONC_LOG_ERROR</a></div><div class="ttdeci">#define EONC_LOG_ERROR(...)</div><div class="ttdef"><b>Definition</b> <a href="EonLogger_8h_source.html#l00472">EonLogger.h:472</a></div></div>
 <div class="ttc" id="aEonLogger_8h_html_afba240899b90f3996875577cc095dc00"><div class="ttname"><a href="EonLogger_8h.html#afba240899b90f3996875577cc095dc00">EONC_LOG_INFO</a></div><div class="ttdeci">#define EONC_LOG_INFO(...)</div><div class="ttdef"><b>Definition</b> <a href="EonLogger_8h_source.html#l00460">EonLogger.h:460</a></div></div>
 <div class="ttc" id="aclasseonc_1_1Matter_html_a6d6d51b783b4d307f500fa07d8ff46be"><div class="ttname"><a href="classeonc_1_1Matter.html#a6d6d51b783b4d307f500fa07d8ff46be">eonc::Matter::setAtomIndex</a></div><div class="ttdeci">void setAtomIndex(long int atom, std::int64_t index)</div><div class="ttdef"><b>Definition</b> <a href="Matter_8cpp_source.html#l00968">Matter.cpp:968</a></div></div>
@@ -2191,101 +2192,101 @@ template&lt;typename T&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="HelperFunctions_8cpp_source.html#l00449">449</a> of file <a class="el" href="HelperFunctions_8cpp_source.html">HelperFunctions.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  453</span>                                                                       {</div>
-<div class="line"><span class="lineno">  454</span>  <a class="code hl_struct" href="structeonc_1_1log_1_1Scoped.html">eonc::log::Scoped</a> m_log;</div>
-<div class="line"><span class="lineno">  455</span>  <span class="keyword">auto</span> objf = std::make_shared&lt;MatterObjectiveFunction&gt;(matter, params);</div>
-<div class="line"><span class="lineno">  456</span>  <span class="keyword">auto</span> optim = <a class="code hl_function" href="namespaceeonc_1_1helpers_1_1create.html#a5b0011df69b04b52916bd7150ab60fc4">eonc::helpers::create::mkOptim</a>(</div>
-<div class="line"><span class="lineno">  457</span>      objf, params.<a class="code hl_function" href="classeonc_1_1Parameters.html#ae491b6ef463ab273a332843a66f9bdb8">optimizer_options</a>().<a class="code hl_variable" href="structeonc_1_1optimizer__options__t.html#acab93a4b6bb247ebe449e4d509e82378">method</a>, params);</div>
-<div class="line"><span class="lineno">  458</span> </div>
-<div class="line"><span class="lineno">  459</span>  std::ostringstream min;</div>
-<div class="line"><span class="lineno">  460</span>  min &lt;&lt; prefixMovie;</div>
-<div class="line"><span class="lineno">  461</span>  std::string minDatFilename = prefixMovie + <span class="stringliteral">&quot;.dat&quot;</span>;</div>
-<div class="line"><span class="lineno">  462</span>  <span class="keyword">auto</span> write_movie_frame = [&amp;](uint64_t frameIndex, <span class="keywordtype">bool</span> append,</div>
-<div class="line"><span class="lineno">  463</span>                               <span class="keywordtype">double</span> stepSize) {</div>
-<div class="line"><span class="lineno">  464</span>    <a class="code hl_struct" href="structeonc_1_1io_1_1ConFrameMetadata.html">eonc::io::ConFrameMetadata</a> metadata;</div>
-<div class="line"><span class="lineno">  465</span>    metadata.<a class="code hl_variable" href="structeonc_1_1io_1_1ConFrameMetadata.html#a1c066326eb4ccd15a01e3606e4abf5bd">frame_index</a> = frameIndex;</div>
-<div class="line"><span class="lineno">  466</span>    metadata.<a class="code hl_variable" href="structeonc_1_1io_1_1ConFrameMetadata.html#a477c0c6939c5add657040782e213add1">energy</a> = matter.<a class="code hl_function" href="classeonc_1_1Matter.html#a991745c4fb760027221d419b8cf6fd8e">getPotentialEnergy</a>();</div>
-<div class="line"><span class="lineno">  467</span>    metadata.<a class="code hl_variable" href="structeonc_1_1io_1_1ConFrameMetadata.html#a2a031c3e8c331a9fcd4b0b06ca9cde83">scalars</a>.push_back({<span class="stringliteral">&quot;step_size&quot;</span>, stepSize});</div>
-<div class="line"><span class="lineno">  468</span>    metadata.<a class="code hl_variable" href="structeonc_1_1io_1_1ConFrameMetadata.html#a2a031c3e8c331a9fcd4b0b06ca9cde83">scalars</a>.push_back({<span class="stringliteral">&quot;convergence&quot;</span>, objf-&gt;getConvergence()});</div>
-<div class="line"><span class="lineno">  469</span>    <span class="keywordflow">if</span> (outFrames) {</div>
-<div class="line"><span class="lineno">  470</span>      outFrames-&gt;push_back(<a class="code hl_function" href="namespaceeonc_1_1io.html#ad199f826cc24bd9826a30c68005ddd45">eonc::io::matterToConFrame</a>(matter, &amp;metadata));</div>
-<div class="line"><span class="lineno">  471</span>    }</div>
-<div class="line"><span class="lineno">  472</span>    <span class="keywordflow">if</span> (writeMovie) {</div>
-<div class="line"><span class="lineno">  473</span>      <span class="keywordflow">if</span> (!<a class="code hl_function" href="namespaceeonc_1_1io.html#af66b2723d892a4095754f9b0354b4f78">eonc::io::io_ok</a>(matter.<a class="code hl_function" href="classeonc_1_1Matter.html#ae8ecf570ce353f150952bc8038371222">matter2con</a>(min.str(), append, &amp;metadata))) {</div>
-<div class="line"><span class="lineno">  474</span>        QUILL_LOG_WARNING(m_log, <span class="stringliteral">&quot;Failed to write movie frame {}&quot;</span>, min.str());</div>
-<div class="line"><span class="lineno">  475</span>      }</div>
-<div class="line"><span class="lineno">  476</span>    }</div>
-<div class="line"><span class="lineno">  477</span> </div>
-<div class="line"><span class="lineno">  478</span>    <span class="keywordflow">if</span> (params.<a class="code hl_function" href="classeonc_1_1Parameters.html#a77fcca902749ed607dd22819f41b7287">debug_options</a>().<a class="code hl_variable" href="structeonc_1_1debug__options__t.html#acb7867b9983bcc334e35c3fcc5605bbe">write_deprecated_outs</a>) {</div>
-<div class="line"><span class="lineno">  479</span>      std::ofstream minDat(minDatFilename,</div>
-<div class="line"><span class="lineno">  480</span>                           append ? (std::ios::binary | std::ios::app)</div>
-<div class="line"><span class="lineno">  481</span>                                  : std::ios::binary);</div>
-<div class="line"><span class="lineno">  482</span>      <span class="keywordflow">if</span> (minDat) {</div>
-<div class="line"><span class="lineno">  483</span>        <span class="keywordflow">if</span> (!append) {</div>
-<div class="line"><span class="lineno">  484</span>          minDat &lt;&lt; <span class="stringliteral">&quot;iteration\tstep_size\tconvergence\tenergy\n&quot;</span>;</div>
-<div class="line"><span class="lineno">  485</span>        }</div>
-<div class="line"><span class="lineno">  486</span>        minDat &lt;&lt; std::format(<span class="stringliteral">&quot;{}\t{:.5e}\t{:.5e}\t{:.6f}\n&quot;</span>, frameIndex,</div>
-<div class="line"><span class="lineno">  487</span>                              stepSize, objf-&gt;getConvergence(),</div>
-<div class="line"><span class="lineno">  488</span>                              matter.<a class="code hl_function" href="classeonc_1_1Matter.html#a991745c4fb760027221d419b8cf6fd8e">getPotentialEnergy</a>());</div>
-<div class="line"><span class="lineno">  489</span>      }</div>
-<div class="line"><span class="lineno">  490</span>    }</div>
-<div class="line"><span class="lineno">  491</span>  };</div>
-<div class="line"><span class="lineno">  492</span>  <span class="keywordflow">if</span> (writeMovie || outFrames) {</div>
-<div class="line"><span class="lineno">  493</span>    write_movie_frame(0, <span class="keyword">false</span>, 0.0);</div>
-<div class="line"><span class="lineno">  494</span>  }</div>
-<div class="line"><span class="lineno">  495</span> </div>
-<div class="line"><span class="lineno">  496</span>  <span class="keywordtype">int</span> iteration = 0;</div>
-<div class="line"><span class="lineno">  497</span>  <span class="keywordflow">if</span> (!quiet) {</div>
-<div class="line"><span class="lineno">  498</span>    QUILL_LOG_DEBUG(m_log, <span class="stringliteral">&quot;{} {:10s}  {:14s}  {:18s}  {:13s}\n&quot;</span>, <span class="stringliteral">&quot;[Matter]&quot;</span>,</div>
-<div class="line"><span class="lineno">  499</span>                    <span class="stringliteral">&quot;Iter&quot;</span>, <span class="stringliteral">&quot;Step size&quot;</span>,</div>
-<div class="line"><span class="lineno">  500</span>                    params.<a class="code hl_function" href="classeonc_1_1Parameters.html#ae491b6ef463ab273a332843a66f9bdb8">optimizer_options</a>().<a class="code hl_variable" href="structeonc_1_1optimizer__options__t.html#ae88e6b5fb0865953d0aa42c8022bfe76">convergence_metric_label</a>,</div>
-<div class="line"><span class="lineno">  501</span>                    <span class="stringliteral">&quot;Energy&quot;</span>);</div>
-<div class="line"><span class="lineno">  502</span>    QUILL_LOG_DEBUG(m_log, <span class="stringliteral">&quot;{} {:10}  {:14.5e}  {:18.5e}  {:13.5f}\n&quot;</span>,</div>
-<div class="line"><span class="lineno">  503</span>                    <span class="stringliteral">&quot;[Matter]&quot;</span>, iteration, 0.0, objf-&gt;getConvergence(),</div>
-<div class="line"><span class="lineno">  504</span>                    matter.<a class="code hl_function" href="classeonc_1_1Matter.html#a991745c4fb760027221d419b8cf6fd8e">getPotentialEnergy</a>());</div>
-<div class="line"><span class="lineno">  505</span>  }</div>
-<div class="line"><span class="lineno">  506</span> </div>
-<div class="line"><span class="lineno">  507</span>  <span class="keywordflow">while</span> (!objf-&gt;isConverged() &amp;&amp;</div>
-<div class="line"><span class="lineno">  508</span>         iteration &lt; params.<a class="code hl_function" href="classeonc_1_1Parameters.html#ae491b6ef463ab273a332843a66f9bdb8">optimizer_options</a>().<a class="code hl_variable" href="structeonc_1_1optimizer__options__t.html#aa0b375b2a34c5c67d6b2402217debfb3">max_iterations</a>) {</div>
-<div class="line"><span class="lineno">  509</span>    matter.<a class="code hl_function" href="classeonc_1_1Matter.html#a037574b0b16676b3cd5313b0464bbd8e">pollCancel</a>(<span class="stringliteral">&quot;relax&quot;</span>);</div>
-<div class="line"><span class="lineno">  510</span> </div>
-<div class="line"><span class="lineno">  511</span>    <a class="code hl_typedef" href="Eigen_8h.html#aea209ab15a3a73f26fa44267131921dd">AtomMatrix</a> pos = matter.<a class="code hl_function" href="classeonc_1_1Matter.html#a2472b3c954d101c0810da69ed442b244">getPositions</a>();</div>
-<div class="line"><span class="lineno">  512</span> </div>
-<div class="line"><span class="lineno">  513</span>    optim-&gt;step(params.<a class="code hl_function" href="classeonc_1_1Parameters.html#ae491b6ef463ab273a332843a66f9bdb8">optimizer_options</a>().<a class="code hl_variable" href="structeonc_1_1optimizer__options__t.html#ac66493c6be3d64dc0b86430b71abcade">max_move</a>);</div>
-<div class="line"><span class="lineno">  514</span>    iteration++;</div>
-<div class="line"><span class="lineno">  515</span> </div>
-<div class="line"><span class="lineno">  516</span>    <span class="keywordtype">double</span> stepSize =</div>
-<div class="line"><span class="lineno">  517</span>        <a class="code hl_function" href="namespaceeonc_1_1geometry.html#a4f1fb35a78b1ea31775f3ca442163260">eonc::geometry::maxAtomMotion</a>(matter.<a class="code hl_function" href="classeonc_1_1Matter.html#a5fe171bc21bf698aa9589fc66a118b7a">pbc</a>(matter.<a class="code hl_function" href="classeonc_1_1Matter.html#a2472b3c954d101c0810da69ed442b244">getPositions</a>() - pos));</div>
-<div class="line"><span class="lineno">  518</span> </div>
-<div class="line"><span class="lineno">  519</span>    <span class="keywordflow">if</span> (!quiet) {</div>
-<div class="line"><span class="lineno">  520</span>      QUILL_LOG_DEBUG(m_log, <span class="stringliteral">&quot;{} {:10}  {:14.5e}  {:18.5e}  {:13.5f}&quot;</span>,</div>
-<div class="line"><span class="lineno">  521</span>                      <span class="stringliteral">&quot;[Matter]&quot;</span>, iteration, stepSize, objf-&gt;getConvergence(),</div>
-<div class="line"><span class="lineno">  522</span>                      matter.<a class="code hl_function" href="classeonc_1_1Matter.html#a991745c4fb760027221d419b8cf6fd8e">getPotentialEnergy</a>());</div>
-<div class="line"><span class="lineno">  523</span>    }</div>
-<div class="line"><span class="lineno">  524</span> </div>
-<div class="line"><span class="lineno">  525</span>    <span class="keywordflow">if</span> (writeMovie || outFrames) {</div>
-<div class="line"><span class="lineno">  526</span>      write_movie_frame(<span class="keyword">static_cast&lt;</span>uint64_t<span class="keyword">&gt;</span>(iteration), <span class="keyword">true</span>, stepSize);</div>
-<div class="line"><span class="lineno">  527</span>    }</div>
-<div class="line"><span class="lineno">  528</span> </div>
-<div class="line"><span class="lineno">  529</span>    <span class="keywordflow">if</span> (checkpoint) {</div>
-<div class="line"><span class="lineno">  530</span>      std::ostringstream chk;</div>
-<div class="line"><span class="lineno">  531</span>      chk &lt;&lt; prefixCheckpoint &lt;&lt; <span class="stringliteral">&quot;_cp&quot;</span>;</div>
-<div class="line"><span class="lineno">  532</span>      <span class="keywordflow">if</span> (!<a class="code hl_function" href="namespaceeonc_1_1io.html#af66b2723d892a4095754f9b0354b4f78">eonc::io::io_ok</a>(matter.<a class="code hl_function" href="classeonc_1_1Matter.html#ae8ecf570ce353f150952bc8038371222">matter2con</a>(chk.str(), <span class="keyword">false</span>))) {</div>
-<div class="line"><span class="lineno">  533</span>        QUILL_LOG_WARNING(m_log, <span class="stringliteral">&quot;Failed to write checkpoint {}&quot;</span>, chk.str());</div>
-<div class="line"><span class="lineno">  534</span>      }</div>
-<div class="line"><span class="lineno">  535</span>    }</div>
-<div class="line"><span class="lineno">  536</span>  }</div>
-<div class="line"><span class="lineno">  537</span> </div>
-<div class="line"><span class="lineno">  538</span>  <span class="keywordflow">if</span> (iteration == 0) {</div>
-<div class="line"><span class="lineno">  539</span>    <span class="keywordflow">if</span> (!quiet) {</div>
-<div class="line"><span class="lineno">  540</span>      QUILL_LOG_DEBUG(m_log, <span class="stringliteral">&quot;{} {:10}  {:14.5e}  {:18.5e}  {:13.5f}&quot;</span>,</div>
-<div class="line"><span class="lineno">  541</span>                      <span class="stringliteral">&quot;[Matter]&quot;</span>, iteration, 0.0, objf-&gt;getConvergence(),</div>
-<div class="line"><span class="lineno">  542</span>                      matter.<a class="code hl_function" href="classeonc_1_1Matter.html#a991745c4fb760027221d419b8cf6fd8e">getPotentialEnergy</a>());</div>
-<div class="line"><span class="lineno">  543</span>    }</div>
-<div class="line"><span class="lineno">  544</span>  }</div>
-<div class="line"><span class="lineno">  545</span>  <span class="keywordflow">return</span> objf-&gt;isConverged();</div>
-<div class="line"><span class="lineno">  546</span>}</div>
+<p class="definition">Definition at line <a class="el" href="HelperFunctions_8cpp_source.html#l00450">450</a> of file <a class="el" href="HelperFunctions_8cpp_source.html">HelperFunctions.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  454</span>                                                                       {</div>
+<div class="line"><span class="lineno">  455</span>  <a class="code hl_struct" href="structeonc_1_1log_1_1Scoped.html">eonc::log::Scoped</a> m_log;</div>
+<div class="line"><span class="lineno">  456</span>  <span class="keyword">auto</span> objf = std::make_shared&lt;MatterObjectiveFunction&gt;(matter, params);</div>
+<div class="line"><span class="lineno">  457</span>  <span class="keyword">auto</span> optim = <a class="code hl_function" href="namespaceeonc_1_1helpers_1_1create.html#a5b0011df69b04b52916bd7150ab60fc4">eonc::helpers::create::mkOptim</a>(</div>
+<div class="line"><span class="lineno">  458</span>      objf, params.<a class="code hl_function" href="classeonc_1_1Parameters.html#ae491b6ef463ab273a332843a66f9bdb8">optimizer_options</a>().<a class="code hl_variable" href="structeonc_1_1optimizer__options__t.html#acab93a4b6bb247ebe449e4d509e82378">method</a>, params);</div>
+<div class="line"><span class="lineno">  459</span> </div>
+<div class="line"><span class="lineno">  460</span>  std::ostringstream min;</div>
+<div class="line"><span class="lineno">  461</span>  min &lt;&lt; prefixMovie;</div>
+<div class="line"><span class="lineno">  462</span>  std::string minDatFilename = prefixMovie + <span class="stringliteral">&quot;.dat&quot;</span>;</div>
+<div class="line"><span class="lineno">  463</span>  <span class="keyword">auto</span> write_movie_frame = [&amp;](uint64_t frameIndex, <span class="keywordtype">bool</span> append,</div>
+<div class="line"><span class="lineno">  464</span>                               <span class="keywordtype">double</span> stepSize) {</div>
+<div class="line"><span class="lineno">  465</span>    <a class="code hl_struct" href="structeonc_1_1io_1_1ConFrameMetadata.html">eonc::io::ConFrameMetadata</a> metadata;</div>
+<div class="line"><span class="lineno">  466</span>    metadata.<a class="code hl_variable" href="structeonc_1_1io_1_1ConFrameMetadata.html#a1c066326eb4ccd15a01e3606e4abf5bd">frame_index</a> = frameIndex;</div>
+<div class="line"><span class="lineno">  467</span>    metadata.<a class="code hl_variable" href="structeonc_1_1io_1_1ConFrameMetadata.html#a477c0c6939c5add657040782e213add1">energy</a> = matter.<a class="code hl_function" href="classeonc_1_1Matter.html#a991745c4fb760027221d419b8cf6fd8e">getPotentialEnergy</a>();</div>
+<div class="line"><span class="lineno">  468</span>    metadata.<a class="code hl_variable" href="structeonc_1_1io_1_1ConFrameMetadata.html#a2a031c3e8c331a9fcd4b0b06ca9cde83">scalars</a>.push_back({<span class="stringliteral">&quot;step_size&quot;</span>, stepSize});</div>
+<div class="line"><span class="lineno">  469</span>    metadata.<a class="code hl_variable" href="structeonc_1_1io_1_1ConFrameMetadata.html#a2a031c3e8c331a9fcd4b0b06ca9cde83">scalars</a>.push_back({<span class="stringliteral">&quot;convergence&quot;</span>, objf-&gt;getConvergence()});</div>
+<div class="line"><span class="lineno">  470</span>    <span class="keywordflow">if</span> (outFrames) {</div>
+<div class="line"><span class="lineno">  471</span>      outFrames-&gt;push_back(<a class="code hl_function" href="namespaceeonc_1_1io.html#ad199f826cc24bd9826a30c68005ddd45">eonc::io::matterToConFrame</a>(matter, &amp;metadata));</div>
+<div class="line"><span class="lineno">  472</span>    }</div>
+<div class="line"><span class="lineno">  473</span>    <span class="keywordflow">if</span> (writeMovie) {</div>
+<div class="line"><span class="lineno">  474</span>      <span class="keywordflow">if</span> (!<a class="code hl_function" href="namespaceeonc_1_1io.html#af66b2723d892a4095754f9b0354b4f78">eonc::io::io_ok</a>(matter.<a class="code hl_function" href="classeonc_1_1Matter.html#ae8ecf570ce353f150952bc8038371222">matter2con</a>(min.str(), append, &amp;metadata))) {</div>
+<div class="line"><span class="lineno">  475</span>        QUILL_LOG_WARNING(m_log, <span class="stringliteral">&quot;Failed to write movie frame {}&quot;</span>, min.str());</div>
+<div class="line"><span class="lineno">  476</span>      }</div>
+<div class="line"><span class="lineno">  477</span>    }</div>
+<div class="line"><span class="lineno">  478</span> </div>
+<div class="line"><span class="lineno">  479</span>    <span class="keywordflow">if</span> (params.<a class="code hl_function" href="classeonc_1_1Parameters.html#a77fcca902749ed607dd22819f41b7287">debug_options</a>().<a class="code hl_variable" href="structeonc_1_1debug__options__t.html#acb7867b9983bcc334e35c3fcc5605bbe">write_deprecated_outs</a>) {</div>
+<div class="line"><span class="lineno">  480</span>      std::ofstream minDat(minDatFilename,</div>
+<div class="line"><span class="lineno">  481</span>                           append ? (std::ios::binary | std::ios::app)</div>
+<div class="line"><span class="lineno">  482</span>                                  : std::ios::binary);</div>
+<div class="line"><span class="lineno">  483</span>      <span class="keywordflow">if</span> (minDat) {</div>
+<div class="line"><span class="lineno">  484</span>        <span class="keywordflow">if</span> (!append) {</div>
+<div class="line"><span class="lineno">  485</span>          minDat &lt;&lt; <span class="stringliteral">&quot;iteration\tstep_size\tconvergence\tenergy\n&quot;</span>;</div>
+<div class="line"><span class="lineno">  486</span>        }</div>
+<div class="line"><span class="lineno">  487</span>        minDat &lt;&lt; std::format(<span class="stringliteral">&quot;{}\t{:.5e}\t{:.5e}\t{:.6f}\n&quot;</span>, frameIndex,</div>
+<div class="line"><span class="lineno">  488</span>                              stepSize, objf-&gt;getConvergence(),</div>
+<div class="line"><span class="lineno">  489</span>                              matter.<a class="code hl_function" href="classeonc_1_1Matter.html#a991745c4fb760027221d419b8cf6fd8e">getPotentialEnergy</a>());</div>
+<div class="line"><span class="lineno">  490</span>      }</div>
+<div class="line"><span class="lineno">  491</span>    }</div>
+<div class="line"><span class="lineno">  492</span>  };</div>
+<div class="line"><span class="lineno">  493</span>  <span class="keywordflow">if</span> (writeMovie || outFrames) {</div>
+<div class="line"><span class="lineno">  494</span>    write_movie_frame(0, <span class="keyword">false</span>, 0.0);</div>
+<div class="line"><span class="lineno">  495</span>  }</div>
+<div class="line"><span class="lineno">  496</span> </div>
+<div class="line"><span class="lineno">  497</span>  <span class="keywordtype">int</span> iteration = 0;</div>
+<div class="line"><span class="lineno">  498</span>  <span class="keywordflow">if</span> (!quiet) {</div>
+<div class="line"><span class="lineno">  499</span>    QUILL_LOG_DEBUG(m_log, <span class="stringliteral">&quot;{} {:10s}  {:14s}  {:18s}  {:13s}\n&quot;</span>, <span class="stringliteral">&quot;[Matter]&quot;</span>,</div>
+<div class="line"><span class="lineno">  500</span>                    <span class="stringliteral">&quot;Iter&quot;</span>, <span class="stringliteral">&quot;Step size&quot;</span>,</div>
+<div class="line"><span class="lineno">  501</span>                    params.<a class="code hl_function" href="classeonc_1_1Parameters.html#ae491b6ef463ab273a332843a66f9bdb8">optimizer_options</a>().<a class="code hl_variable" href="structeonc_1_1optimizer__options__t.html#ae88e6b5fb0865953d0aa42c8022bfe76">convergence_metric_label</a>,</div>
+<div class="line"><span class="lineno">  502</span>                    <span class="stringliteral">&quot;Energy&quot;</span>);</div>
+<div class="line"><span class="lineno">  503</span>    QUILL_LOG_DEBUG(m_log, <span class="stringliteral">&quot;{} {:10}  {:14.5e}  {:18.5e}  {:13.5f}\n&quot;</span>,</div>
+<div class="line"><span class="lineno">  504</span>                    <span class="stringliteral">&quot;[Matter]&quot;</span>, iteration, 0.0, objf-&gt;getConvergence(),</div>
+<div class="line"><span class="lineno">  505</span>                    matter.<a class="code hl_function" href="classeonc_1_1Matter.html#a991745c4fb760027221d419b8cf6fd8e">getPotentialEnergy</a>());</div>
+<div class="line"><span class="lineno">  506</span>  }</div>
+<div class="line"><span class="lineno">  507</span> </div>
+<div class="line"><span class="lineno">  508</span>  <span class="keywordflow">while</span> (!objf-&gt;isConverged() &amp;&amp;</div>
+<div class="line"><span class="lineno">  509</span>         iteration &lt; params.<a class="code hl_function" href="classeonc_1_1Parameters.html#ae491b6ef463ab273a332843a66f9bdb8">optimizer_options</a>().<a class="code hl_variable" href="structeonc_1_1optimizer__options__t.html#aa0b375b2a34c5c67d6b2402217debfb3">max_iterations</a>) {</div>
+<div class="line"><span class="lineno">  510</span>    matter.<a class="code hl_function" href="classeonc_1_1Matter.html#a037574b0b16676b3cd5313b0464bbd8e">pollCancel</a>(<span class="stringliteral">&quot;relax&quot;</span>);</div>
+<div class="line"><span class="lineno">  511</span> </div>
+<div class="line"><span class="lineno">  512</span>    <a class="code hl_typedef" href="Eigen_8h.html#aea209ab15a3a73f26fa44267131921dd">AtomMatrix</a> pos = matter.<a class="code hl_function" href="classeonc_1_1Matter.html#a2472b3c954d101c0810da69ed442b244">getPositions</a>();</div>
+<div class="line"><span class="lineno">  513</span> </div>
+<div class="line"><span class="lineno">  514</span>    optim-&gt;step(params.<a class="code hl_function" href="classeonc_1_1Parameters.html#ae491b6ef463ab273a332843a66f9bdb8">optimizer_options</a>().<a class="code hl_variable" href="structeonc_1_1optimizer__options__t.html#ac66493c6be3d64dc0b86430b71abcade">max_move</a>);</div>
+<div class="line"><span class="lineno">  515</span>    iteration++;</div>
+<div class="line"><span class="lineno">  516</span> </div>
+<div class="line"><span class="lineno">  517</span>    <span class="keywordtype">double</span> stepSize =</div>
+<div class="line"><span class="lineno">  518</span>        <a class="code hl_function" href="namespaceeonc_1_1geometry.html#a4f1fb35a78b1ea31775f3ca442163260">eonc::geometry::maxAtomMotion</a>(matter.<a class="code hl_function" href="classeonc_1_1Matter.html#a5fe171bc21bf698aa9589fc66a118b7a">pbc</a>(matter.<a class="code hl_function" href="classeonc_1_1Matter.html#a2472b3c954d101c0810da69ed442b244">getPositions</a>() - pos));</div>
+<div class="line"><span class="lineno">  519</span> </div>
+<div class="line"><span class="lineno">  520</span>    <span class="keywordflow">if</span> (!quiet) {</div>
+<div class="line"><span class="lineno">  521</span>      QUILL_LOG_DEBUG(m_log, <span class="stringliteral">&quot;{} {:10}  {:14.5e}  {:18.5e}  {:13.5f}&quot;</span>,</div>
+<div class="line"><span class="lineno">  522</span>                      <span class="stringliteral">&quot;[Matter]&quot;</span>, iteration, stepSize, objf-&gt;getConvergence(),</div>
+<div class="line"><span class="lineno">  523</span>                      matter.<a class="code hl_function" href="classeonc_1_1Matter.html#a991745c4fb760027221d419b8cf6fd8e">getPotentialEnergy</a>());</div>
+<div class="line"><span class="lineno">  524</span>    }</div>
+<div class="line"><span class="lineno">  525</span> </div>
+<div class="line"><span class="lineno">  526</span>    <span class="keywordflow">if</span> (writeMovie || outFrames) {</div>
+<div class="line"><span class="lineno">  527</span>      write_movie_frame(<span class="keyword">static_cast&lt;</span>uint64_t<span class="keyword">&gt;</span>(iteration), <span class="keyword">true</span>, stepSize);</div>
+<div class="line"><span class="lineno">  528</span>    }</div>
+<div class="line"><span class="lineno">  529</span> </div>
+<div class="line"><span class="lineno">  530</span>    <span class="keywordflow">if</span> (checkpoint) {</div>
+<div class="line"><span class="lineno">  531</span>      std::ostringstream chk;</div>
+<div class="line"><span class="lineno">  532</span>      chk &lt;&lt; prefixCheckpoint &lt;&lt; <span class="stringliteral">&quot;_cp&quot;</span>;</div>
+<div class="line"><span class="lineno">  533</span>      <span class="keywordflow">if</span> (!<a class="code hl_function" href="namespaceeonc_1_1io.html#af66b2723d892a4095754f9b0354b4f78">eonc::io::io_ok</a>(matter.<a class="code hl_function" href="classeonc_1_1Matter.html#ae8ecf570ce353f150952bc8038371222">matter2con</a>(chk.str(), <span class="keyword">false</span>))) {</div>
+<div class="line"><span class="lineno">  534</span>        QUILL_LOG_WARNING(m_log, <span class="stringliteral">&quot;Failed to write checkpoint {}&quot;</span>, chk.str());</div>
+<div class="line"><span class="lineno">  535</span>      }</div>
+<div class="line"><span class="lineno">  536</span>    }</div>
+<div class="line"><span class="lineno">  537</span>  }</div>
+<div class="line"><span class="lineno">  538</span> </div>
+<div class="line"><span class="lineno">  539</span>  <span class="keywordflow">if</span> (iteration == 0) {</div>
+<div class="line"><span class="lineno">  540</span>    <span class="keywordflow">if</span> (!quiet) {</div>
+<div class="line"><span class="lineno">  541</span>      QUILL_LOG_DEBUG(m_log, <span class="stringliteral">&quot;{} {:10}  {:14.5e}  {:18.5e}  {:13.5f}&quot;</span>,</div>
+<div class="line"><span class="lineno">  542</span>                      <span class="stringliteral">&quot;[Matter]&quot;</span>, iteration, 0.0, objf-&gt;getConvergence(),</div>
+<div class="line"><span class="lineno">  543</span>                      matter.<a class="code hl_function" href="classeonc_1_1Matter.html#a991745c4fb760027221d419b8cf6fd8e">getPotentialEnergy</a>());</div>
+<div class="line"><span class="lineno">  544</span>    }</div>
+<div class="line"><span class="lineno">  545</span>  }</div>
+<div class="line"><span class="lineno">  546</span>  <span class="keywordflow">return</span> objf-&gt;isConverged();</div>
+<div class="line"><span class="lineno">  547</span>}</div>
 <div class="ttc" id="aclasseonc_1_1Matter_html_a037574b0b16676b3cd5313b0464bbd8e"><div class="ttname"><a href="classeonc_1_1Matter.html#a037574b0b16676b3cd5313b0464bbd8e">eonc::Matter::pollCancel</a></div><div class="ttdeci">void pollCancel(const char *site) const</div><div class="ttdef"><b>Definition</b> <a href="Matter_8h_source.html#l00349">Matter.h:349</a></div></div>
 <div class="ttc" id="aclasseonc_1_1Matter_html_a5fe171bc21bf698aa9589fc66a118b7a"><div class="ttname"><a href="classeonc_1_1Matter.html#a5fe171bc21bf698aa9589fc66a118b7a">eonc::Matter::pbc</a></div><div class="ttdeci">AtomMatrix pbc(const AtomMatrix &amp;diff) const</div><div class="ttdef"><b>Definition</b> <a href="Matter_8cpp_source.html#l00948">Matter.cpp:948</a></div></div>
 <div class="ttc" id="aclasseonc_1_1Matter_html_ae8ecf570ce353f150952bc8038371222"><div class="ttname"><a href="classeonc_1_1Matter.html#ae8ecf570ce353f150952bc8038371222">eonc::Matter::matter2con</a></div><div class="ttdeci">io::IoStatus matter2con(std::string filename, bool append=false, const io::ConFrameMetadata *metadata=nullptr)</div><div class="ttdef"><b>Definition</b> <a href="Matter_8h_source.html#l00293">Matter.h:293</a></div></div>
@@ -2329,15 +2330,15 @@ template&lt;typename T&gt; </div>
 <p>Throws std::invalid_argument naming context when metric is unrecognized. </p>
 <p>Call at construction: the metric is compared once per optimizer step, and a typo should not surface on iteration 4000. </p>
 
-<p class="definition">Definition at line <a class="el" href="HelperFunctions_8cpp_source.html#l00372">372</a> of file <a class="el" href="HelperFunctions_8cpp_source.html">HelperFunctions.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  373</span>                                                                          {</div>
-<div class="line"><span class="lineno">  374</span>  <span class="keywordflow">if</span> (<a class="code hl_function" href="#a968192cea5872cea9e92b71f75cd42ff">convergenceMetricLabel</a>(metric)) {</div>
-<div class="line"><span class="lineno">  375</span>    <span class="keywordflow">return</span>;</div>
-<div class="line"><span class="lineno">  376</span>  }</div>
-<div class="line"><span class="lineno">  377</span>  <span class="keywordflow">throw</span> std::invalid_argument(</div>
-<div class="line"><span class="lineno">  378</span>      std::format(<span class="stringliteral">&quot;{} unknown convergence_metric: {}&quot;</span>, context, metric));</div>
-<div class="line"><span class="lineno">  379</span>}</div>
-<div class="ttc" id="anamespaceeonc_1_1helpers_html_a968192cea5872cea9e92b71f75cd42ff"><div class="ttname"><a href="#a968192cea5872cea9e92b71f75cd42ff">eonc::helpers::convergenceMetricLabel</a></div><div class="ttdeci">std::optional&lt; std::string_view &gt; convergenceMetricLabel(std::string_view metric)</div><div class="ttdoc">Display label for a force-convergence metric, or nullopt when the name is none of the four the optimi...</div><div class="ttdef"><b>Definition</b> <a href="HelperFunctions_8cpp_source.html#l00356">HelperFunctions.cpp:356</a></div></div>
+<p class="definition">Definition at line <a class="el" href="HelperFunctions_8cpp_source.html#l00373">373</a> of file <a class="el" href="HelperFunctions_8cpp_source.html">HelperFunctions.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  374</span>                                                                          {</div>
+<div class="line"><span class="lineno">  375</span>  <span class="keywordflow">if</span> (<a class="code hl_function" href="#a968192cea5872cea9e92b71f75cd42ff">convergenceMetricLabel</a>(metric)) {</div>
+<div class="line"><span class="lineno">  376</span>    <span class="keywordflow">return</span>;</div>
+<div class="line"><span class="lineno">  377</span>  }</div>
+<div class="line"><span class="lineno">  378</span>  <span class="keywordflow">throw</span> std::invalid_argument(</div>
+<div class="line"><span class="lineno">  379</span>      std::format(<span class="stringliteral">&quot;{} unknown convergence_metric: {}&quot;</span>, context, metric));</div>
+<div class="line"><span class="lineno">  380</span>}</div>
+<div class="ttc" id="anamespaceeonc_1_1helpers_html_a968192cea5872cea9e92b71f75cd42ff"><div class="ttname"><a href="#a968192cea5872cea9e92b71f75cd42ff">eonc::helpers::convergenceMetricLabel</a></div><div class="ttdeci">std::optional&lt; std::string_view &gt; convergenceMetricLabel(std::string_view metric)</div><div class="ttdoc">Display label for a force-convergence metric, or nullopt when the name is none of the four the optimi...</div><div class="ttdef"><b>Definition</b> <a href="HelperFunctions_8cpp_source.html#l00357">HelperFunctions.cpp:357</a></div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -2365,18 +2366,18 @@ template&lt;typename T&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="HelperFunctions_8cpp_source.html#l00317">317</a> of file <a class="el" href="HelperFunctions_8cpp_source.html">HelperFunctions.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  318</span>                                                                            {</div>
-<div class="line"><span class="lineno">  319</span>  std::ofstream out(filename);</div>
-<div class="line"><span class="lineno">  320</span>  <span class="keywordflow">if</span> (!out)</div>
-<div class="line"><span class="lineno">  321</span>    <span class="keywordflow">return</span>;</div>
-<div class="line"><span class="lineno">  322</span>  <span class="keyword">const</span> <a class="code hl_typedef" href="Eigen_8h.html#aea209ab15a3a73f26fa44267131921dd">AtomMatrix</a> free = matter-&gt;getFree();</div>
-<div class="line"><span class="lineno">  323</span>  <span class="keywordtype">long</span> <span class="keyword">const</span> nAtoms = matter-&gt;numberOfAtoms();</div>
-<div class="line"><span class="lineno">  324</span>  <span class="keywordflow">for</span> (<span class="keywordtype">long</span> i = 0; i &lt; nAtoms; ++i) {</div>
-<div class="line"><span class="lineno">  325</span>    out &lt;&lt; std::format(<span class="stringliteral">&quot;{:.17g}\t{:.17g}\t{:.17g}\n&quot;</span>, free(i, 0) * mode(i, 0),</div>
-<div class="line"><span class="lineno">  326</span>                       free(i, 1) * mode(i, 1), free(i, 2) * mode(i, 2));</div>
-<div class="line"><span class="lineno">  327</span>  }</div>
-<div class="line"><span class="lineno">  328</span>}</div>
+<p class="definition">Definition at line <a class="el" href="HelperFunctions_8cpp_source.html#l00318">318</a> of file <a class="el" href="HelperFunctions_8cpp_source.html">HelperFunctions.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  319</span>                                                                            {</div>
+<div class="line"><span class="lineno">  320</span>  std::ofstream out(filename);</div>
+<div class="line"><span class="lineno">  321</span>  <span class="keywordflow">if</span> (!out)</div>
+<div class="line"><span class="lineno">  322</span>    <span class="keywordflow">return</span>;</div>
+<div class="line"><span class="lineno">  323</span>  <span class="keyword">const</span> <a class="code hl_typedef" href="Eigen_8h.html#aea209ab15a3a73f26fa44267131921dd">AtomMatrix</a> free = matter-&gt;getFree();</div>
+<div class="line"><span class="lineno">  324</span>  <span class="keywordtype">long</span> <span class="keyword">const</span> nAtoms = matter-&gt;numberOfAtoms();</div>
+<div class="line"><span class="lineno">  325</span>  <span class="keywordflow">for</span> (<span class="keywordtype">long</span> i = 0; i &lt; nAtoms; ++i) {</div>
+<div class="line"><span class="lineno">  326</span>    out &lt;&lt; std::format(<span class="stringliteral">&quot;{:.17g}\t{:.17g}\t{:.17g}\n&quot;</span>, free(i, 0) * mode(i, 0),</div>
+<div class="line"><span class="lineno">  327</span>                       free(i, 1) * mode(i, 1), free(i, 2) * mode(i, 2));</div>
+<div class="line"><span class="lineno">  328</span>  }</div>
+<div class="line"><span class="lineno">  329</span>}</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -2406,16 +2407,16 @@ template&lt;typename T&gt; </div>
 
 <p>Write a mode; constrained axes are emitted as 0. </p>
 
-<p class="definition">Definition at line <a class="el" href="HelperFunctions_8cpp_source.html#l00306">306</a> of file <a class="el" href="HelperFunctions_8cpp_source.html">HelperFunctions.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  307</span>                                              {</div>
-<div class="line"><span class="lineno">  308</span>  <span class="keyword">const</span> <a class="code hl_typedef" href="Eigen_8h.html#aea209ab15a3a73f26fa44267131921dd">AtomMatrix</a> free = matter-&gt;getFree();</div>
-<div class="line"><span class="lineno">  309</span>  <span class="keywordtype">long</span> <span class="keyword">const</span> nAtoms = matter-&gt;numberOfAtoms();</div>
-<div class="line"><span class="lineno">  310</span>  <span class="keywordflow">for</span> (<span class="keywordtype">long</span> i = 0; i &lt; nAtoms; ++i) {</div>
-<div class="line"><span class="lineno">  311</span>    fprintf(modeFile, <span class="stringliteral">&quot;%.17g\t%.17g\t%.17g\n&quot;</span>, free(i, 0) * mode(i, 0),</div>
-<div class="line"><span class="lineno">  312</span>            free(i, 1) * mode(i, 1), free(i, 2) * mode(i, 2));</div>
-<div class="line"><span class="lineno">  313</span>  }</div>
-<div class="line"><span class="lineno">  314</span>  <span class="keywordflow">return</span>;</div>
-<div class="line"><span class="lineno">  315</span>}</div>
+<p class="definition">Definition at line <a class="el" href="HelperFunctions_8cpp_source.html#l00307">307</a> of file <a class="el" href="HelperFunctions_8cpp_source.html">HelperFunctions.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  308</span>                                              {</div>
+<div class="line"><span class="lineno">  309</span>  <span class="keyword">const</span> <a class="code hl_typedef" href="Eigen_8h.html#aea209ab15a3a73f26fa44267131921dd">AtomMatrix</a> free = matter-&gt;getFree();</div>
+<div class="line"><span class="lineno">  310</span>  <span class="keywordtype">long</span> <span class="keyword">const</span> nAtoms = matter-&gt;numberOfAtoms();</div>
+<div class="line"><span class="lineno">  311</span>  <span class="keywordflow">for</span> (<span class="keywordtype">long</span> i = 0; i &lt; nAtoms; ++i) {</div>
+<div class="line"><span class="lineno">  312</span>    fprintf(modeFile, <span class="stringliteral">&quot;%.17g\t%.17g\t%.17g\n&quot;</span>, free(i, 0) * mode(i, 0),</div>
+<div class="line"><span class="lineno">  313</span>            free(i, 1) * mode(i, 1), free(i, 2) * mode(i, 2));</div>
+<div class="line"><span class="lineno">  314</span>  }</div>
+<div class="line"><span class="lineno">  315</span>  <span class="keywordflow">return</span>;</div>
+<div class="line"><span class="lineno">  316</span>}</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -2470,30 +2471,30 @@ template&lt;typename T&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="HelperFunctions_8cpp_source.html#l00330">330</a> of file <a class="el" href="HelperFunctions_8cpp_source.html">HelperFunctions.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  331</span>                                                                  {</div>
-<div class="line"><span class="lineno">  332</span>  std::vector&lt;int&gt; list;</div>
-<div class="line"><span class="lineno">  333</span>  <span class="keywordflow">if</span> (s.empty())</div>
-<div class="line"><span class="lineno">  334</span>    <span class="keywordflow">return</span> list;</div>
-<div class="line"><span class="lineno">  335</span> </div>
-<div class="line"><span class="lineno">  336</span>  <span class="keywordtype">size_t</span> start = 0;</div>
-<div class="line"><span class="lineno">  337</span>  <span class="keywordtype">size_t</span> end = s.find_first_of(delim);</div>
-<div class="line"><span class="lineno">  338</span>  <span class="keywordflow">while</span> (start &lt; s.size()) {</div>
-<div class="line"><span class="lineno">  339</span>    <span class="keyword">auto</span> token = s.substr(start, end - start);</div>
-<div class="line"><span class="lineno">  340</span>    <span class="keywordflow">if</span> (!token.empty()) {</div>
-<div class="line"><span class="lineno">  341</span>      <span class="keywordflow">try</span> {</div>
-<div class="line"><span class="lineno">  342</span>        list.push_back(std::stoi(token));</div>
-<div class="line"><span class="lineno">  343</span>      } <span class="keywordflow">catch</span> (<span class="keyword">const</span> std::exception &amp;) {</div>
-<div class="line"><span class="lineno">  344</span>        <span class="keywordflow">return</span> {}; <span class="comment">// Parse error</span></div>
-<div class="line"><span class="lineno">  345</span>      }</div>
-<div class="line"><span class="lineno">  346</span>    }</div>
-<div class="line"><span class="lineno">  347</span>    <span class="keywordflow">if</span> (end == std::string::npos)</div>
-<div class="line"><span class="lineno">  348</span>      <span class="keywordflow">break</span>;</div>
-<div class="line"><span class="lineno">  349</span>    start = end + 1;</div>
-<div class="line"><span class="lineno">  350</span>    end = s.find_first_of(delim, start);</div>
-<div class="line"><span class="lineno">  351</span>  }</div>
-<div class="line"><span class="lineno">  352</span>  <span class="keywordflow">return</span> list;</div>
-<div class="line"><span class="lineno">  353</span>}</div>
+<p class="definition">Definition at line <a class="el" href="HelperFunctions_8cpp_source.html#l00331">331</a> of file <a class="el" href="HelperFunctions_8cpp_source.html">HelperFunctions.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  332</span>                                                                  {</div>
+<div class="line"><span class="lineno">  333</span>  std::vector&lt;int&gt; list;</div>
+<div class="line"><span class="lineno">  334</span>  <span class="keywordflow">if</span> (s.empty())</div>
+<div class="line"><span class="lineno">  335</span>    <span class="keywordflow">return</span> list;</div>
+<div class="line"><span class="lineno">  336</span> </div>
+<div class="line"><span class="lineno">  337</span>  <span class="keywordtype">size_t</span> start = 0;</div>
+<div class="line"><span class="lineno">  338</span>  <span class="keywordtype">size_t</span> end = s.find_first_of(delim);</div>
+<div class="line"><span class="lineno">  339</span>  <span class="keywordflow">while</span> (start &lt; s.size()) {</div>
+<div class="line"><span class="lineno">  340</span>    <span class="keyword">auto</span> token = s.substr(start, end - start);</div>
+<div class="line"><span class="lineno">  341</span>    <span class="keywordflow">if</span> (!token.empty()) {</div>
+<div class="line"><span class="lineno">  342</span>      <span class="keywordflow">try</span> {</div>
+<div class="line"><span class="lineno">  343</span>        list.push_back(std::stoi(token));</div>
+<div class="line"><span class="lineno">  344</span>      } <span class="keywordflow">catch</span> (<span class="keyword">const</span> std::exception &amp;) {</div>
+<div class="line"><span class="lineno">  345</span>        <span class="keywordflow">return</span> {}; <span class="comment">// Parse error</span></div>
+<div class="line"><span class="lineno">  346</span>      }</div>
+<div class="line"><span class="lineno">  347</span>    }</div>
+<div class="line"><span class="lineno">  348</span>    <span class="keywordflow">if</span> (end == std::string::npos)</div>
+<div class="line"><span class="lineno">  349</span>      <span class="keywordflow">break</span>;</div>
+<div class="line"><span class="lineno">  350</span>    start = end + 1;</div>
+<div class="line"><span class="lineno">  351</span>    end = s.find_first_of(delim, start);</div>
+<div class="line"><span class="lineno">  352</span>  }</div>
+<div class="line"><span class="lineno">  353</span>  <span class="keywordflow">return</span> list;</div>
+<div class="line"><span class="lineno">  354</span>}</div>
 </div><!-- fragment -->
 </div>
 </div>
