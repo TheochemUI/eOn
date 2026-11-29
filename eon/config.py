@@ -215,6 +215,8 @@ class ConfigClass:
                                     elif chosen != raw:
                                         parser.set(psection, k.name, chosen)
 
+        config_error = self._check_amsel(parser) or config_error
+
         if config_error:
             sys.stderr.write("aborting: could not parse config.ini\n")
             sys.exit(1)
@@ -474,6 +476,25 @@ class ConfigClass:
         self.mpi_poll_period = parser.getfloat('Potential', 'mpi_poll_period')
 
         del parser
+
+    @staticmethod
+    def _check_amsel(parser):
+        """Checks of ``[amsel]`` that a type or a value list cannot express.
+
+        Returns true when the configuration is wrong. The reasons go to
+        stderr with the other configuration errors.
+        """
+        wrong = False
+        try:
+            seed = parser.getint('amsel', 'direction_seed')
+        except ValueError:
+            seed = 0  # reported by the type check
+        if seed < 0:
+            wrong = True
+            sys.stderr.write(
+                'option "direction_seed" of section "amsel" should not be '
+                'negative: it seeds an unsigned generator\n')
+        return wrong
 
     def init_from_cli(self, args):
         """Load config from the first positional path, or config.ini in CWD.

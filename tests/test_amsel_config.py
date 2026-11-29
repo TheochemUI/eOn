@@ -7,6 +7,7 @@ from pathlib import Path
 import pytest
 import yaml
 from eon_schema.config import AmselConfig
+from pydantic import ValidationError
 
 from eon.config import ConfigClass
 
@@ -92,6 +93,15 @@ def _rejected(directory, body, capsys):
         _load(directory, body)
     assert caught.value.code == 1
     return capsys.readouterr().err
+
+
+def test_a_negative_direction_seed_is_rejected_at_load(tmp_path, capsys) -> None:
+    assert _load(tmp_path, "[amsel]\ndirection_seed = 0\n").amsel_direction_seed == 0
+    assert _load(tmp_path, "[amsel]\ndirection_seed = 9\n").amsel_direction_seed == 9
+    err = _rejected(tmp_path, "[amsel]\ndirection_seed = -1\n", capsys)
+    assert "direction_seed" in err and "negative" in err
+    with pytest.raises(ValidationError):
+        AmselConfig(direction_seed=-1)
 
 
 def test_a_section_in_the_wrong_case_is_rejected(tmp_path, capsys) -> None:

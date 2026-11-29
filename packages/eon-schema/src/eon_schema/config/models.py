@@ -1782,7 +1782,8 @@ class AmselConfig(BaseModel):
     )
     direction_seed: int = Field(
         default=0,
-        description="Seed of the direction plan. The state number is added to it.",
+        ge=0,
+        description="Seed of the direction plan, not negative. The state number is added to it.",
     )
 
 
