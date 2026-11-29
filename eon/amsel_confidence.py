@@ -13,6 +13,10 @@ that process is known from the far side and appears in ``implied``, and it is
 not a find until a search of this state lands on it. A state none of whose
 searches has found a process yet has confidence 0, whatever the score would
 make of an empty catalogue, so it is never left on the entry process alone.
+
+``[amsel] state_confidence = coverage`` is not one of these scores and uses no
+catalogue. It is the coverage of the state's direction cover by its own
+searches, computed by ``amsel.search_confidence`` from the search records.
 """
 
 from __future__ import annotations
@@ -20,6 +24,8 @@ from __future__ import annotations
 from typing import Any
 
 STATE_CONFIDENCE_SCHEMES = ("heuristic", "good-turing", "reverse-capped", "two-sided")
+#: The score of a state searched with ``[amsel] displacement = direction_cover``.
+COVERAGE = "coverage"
 
 
 def _catalogue(state: Any, ids: Any = None) -> dict[str, list]:
@@ -48,8 +54,20 @@ def _catalogue(state: Any, ids: Any = None) -> dict[str, list]:
 
 def amsel_state_confidence(
     state: Any, *, scheme: str, barrier_tolerance: float, ids: Any = None
-) -> float:
-    """Confidence of one state. ``ids`` limits it to these processes."""
+) -> float | None:
+    """Confidence of one state. ``ids`` limits it to these processes.
+
+    ``coverage`` is scored from the state's search records and takes no
+    catalogue: amsel rebuilds the direction cover of the state and returns
+    one minus the posterior probability that a missed exit carries more than
+    ``[amsel] relevant_rate_share`` of the escape rate. None means amsel has
+    no cover for the state, because no free atom of it is active; the caller
+    then scores the state as it scores any state searched without amsel.
+    """
+    if scheme == COVERAGE:
+        from eon.amsel_search import AmselSearch
+
+        return AmselSearch(state, state.get_reactant(), state.config).confidence()
     try:
         from amsel import state_confidence
     except ImportError as exc:

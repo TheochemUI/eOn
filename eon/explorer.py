@@ -177,7 +177,7 @@ class MinModeExplorer(Explorer):
         if self.config.amsel_displacement == 'direction_cover':
             # None: amsel has no start for this state, and the reason is in
             # the state's info file. The state is then searched like any other.
-            start = self.amsel_search.make_displacement()
+            start = self.amsel_search.make_displacement(getattr(self, 'wuid', None))
             if start is not None:
                 return start[0], start[1], 'amsel'
 
@@ -286,8 +286,7 @@ class ClientMinModeExplorer(MinModeExplorer):
                 io.savecon(dispIO, displacement)
                 search['displacement.con'] = dispIO
                 if disp_type == 'amsel':
-                    # The record holds the file the client is sent.
-                    self.amsel_search.hand_out(self.wuid, dispIO.getvalue())
+                    self.amsel_search.hand_out(self.wuid, displacement)
                 modeIO = io.StringIO()
                 io.save_mode(modeIO, mode, getattr(self.reactant, "free", None))
                 search['direction.dat'] = modeIO
