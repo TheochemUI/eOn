@@ -13,6 +13,16 @@ when the search found a connected saddle. A search with the first and without th
 was handed out and has not come back. The fields of a record are the JSON
 object under ``eon_search`` in the metadata line of the frame.
 
+The push of a start is in its record as it was applied: ``mode`` lists the
+atoms it moves, each with the three components of the unit vector, and
+``magnitude`` its length. The numbers are written so that they read back
+bit for bit, and the frame is the displaced structure for a reader; nothing
+is recovered by subtracting frames.
+
+A state amsel has no start for has one more trajectory, with a record of kind
+``fallback`` that gives the reason. The state info file holds nothing of
+this.
+
 The corpus needs the ``readcon_db`` module. Without it there is no place to
 keep a record, so ``direction_cover`` is refused when the configuration is
 read; it is never run without records.
@@ -26,6 +36,9 @@ from typing import Any
 
 _KEY = "eon_search"
 _NAME = "searches.db"
+# Trajectory of the fallback record. Odd, so it is no start, and above any
+# work-unit id.
+_FALLBACK_TRAJ = (1 << 62) + 1
 
 #: What a search made of its start, in the vocabulary of the direction cover.
 CONNECTED = "connected"
@@ -126,6 +139,28 @@ class SearchRecords:
         """Number of starts handed out, returned or not."""
         return sum(1 for traj in self._keys() if traj % 2 == 0)
 
+    def fallback(self) -> str | None:
+        """Why amsel has no start for the state, or None when it has."""
+        if _FALLBACK_TRAJ not in self._keys():
+            return None
+        return str(_record_of(self._corpus().get_frame_text(_FALLBACK_TRAJ, 0))["reason"])
+
+    def set_fallback(self, reason: str, state_text: str) -> None:
+        """Record once that the state takes no start from amsel, and why."""
+        if _FALLBACK_TRAJ in self._keys():
+            return
+        record = {"state": int(self.state.number), "kind": "fallback", "reason": str(reason)}
+        self._corpus().append_trajectory_str(
+            _FALLBACK_TRAJ, _with_record(state_text, record), source="fallback"
+        )
+
+    def pending_start(self, wuid: int) -> dict[str, Any] | None:
+        """The start on record for ``wuid`` when no result is, else None."""
+        keys = self._keys()
+        if 2 * int(wuid) not in keys or 2 * int(wuid) + 1 in keys:
+            return None
+        return _record_of(self.start_text(wuid))
+
     def hand_out(self, wuid: int, start_text: str, **fields: Any) -> None:
         """Record the start sent to the client for work unit ``wuid``."""
         record = {"state": int(self.state.number), "wuid": int(wuid), **fields}
@@ -164,7 +199,7 @@ class SearchRecords:
         keys = self._keys()
         db = self._corpus() if keys else None
         rows = []
-        for traj in sorted(k for k in keys if k % 2 == 0):
+        for traj in sorted(k for k in keys if k % 2 == 0 and k < _FALLBACK_TRAJ):
             end = None
             if traj + 1 in keys:
                 end = _record_of(db.get_frame_text(traj + 1, 0))

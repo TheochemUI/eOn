@@ -1822,8 +1822,9 @@ class AmselConfig(BaseModel):
 
     A state with no free active atom takes the ``[Saddle Search]``
     displacement instead. The crystal a vacancy and an interstitial leave
-    when they recombine is one. ``[amsel] fallback`` in the state's ``info``
-    file then holds the reason, and those searches have type ``random``.
+    when they recombine is one. The reason is then a record of kind
+    ``fallback`` in the state's search records, and those searches have type
+    ``random``.
 
     So does a state whose cover has no arm left, since repeating arms would
     count the same finds again.
