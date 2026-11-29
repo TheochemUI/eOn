@@ -220,6 +220,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l3"><a class="reference internal" href="../../apidocs/eon/eon.cancel.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.cancel</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../apidocs/eon/eon.akmcstatelist.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.akmcstatelist</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../apidocs/eon/eon.concorpus.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.concorpus</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../apidocs/eon/eon.amsel_residence.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.amsel_residence</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../apidocs/eon/eon.askmc.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.askmc</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../apidocs/eon/eon.amsel_superbasin_gate.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.amsel_superbasin_gate</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../apidocs/eon/eon.mpiwait.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.mpiwait</span></code></a></li>
@@ -413,207 +414,309 @@ data-aria-dark="Switch to auto color mode">
           <h1>Source code for eon.amsel_records</h1><div class="highlight"><pre>
 <span></span><span data-line="1"><span class="sd">&quot;&quot;&quot;Search records of ``[amsel] displacement = direction_cover``.</span>
 </span><span data-line="2">
-</span><span data-line="3"><span class="sd">Every start amsel hands out, and what the search made of it, is a frame in a</span>
+</span><span data-line="3"><span class="sd">Every start amsel hands out, and what the search made of it, is a record in a</span>
 </span><span data-line="4"><span class="sd">readcon-db corpus in the state directory, ``states/N/searches.db``. The corpus</span>
-</span><span data-line="5"><span class="sd">is the only record of what was searched: the next start is planned from it,</span>
-</span><span data-line="6"><span class="sd">and nothing about the plan is kept anywhere else.</span>
-</span><span data-line="7">
-</span><span data-line="8"><span class="sd">A search is two trajectories. Trajectory ``2 * wuid`` holds one frame, the</span>
-</span><span data-line="9"><span class="sd">structure sent to the client, written when the job is created. Trajectory</span>
-</span><span data-line="10"><span class="sd">``2 * wuid + 1`` holds the structure the search ended on, written when its</span>
-</span><span data-line="11"><span class="sd">result is registered: the saddle, followed by the minimum on its far side</span>
-</span><span data-line="12"><span class="sd">when the search found a connected saddle. A search with the first and without the second</span>
-</span><span data-line="13"><span class="sd">was handed out and has not come back. The fields of a record are the JSON</span>
-</span><span data-line="14"><span class="sd">object under ``eon_search`` in the metadata line of the frame.</span>
-</span><span data-line="15">
-</span><span data-line="16"><span class="sd">The corpus needs the ``readcon_db`` module. Without it there is no place to</span>
-</span><span data-line="17"><span class="sd">keep a record, so ``direction_cover`` is refused when the configuration is</span>
-</span><span data-line="18"><span class="sd">read; it is never run without records.</span>
-</span><span data-line="19"><span class="sd">&quot;&quot;&quot;</span>
-</span><span data-line="20">
-</span><span data-line="21"><span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
-</span><span data-line="22">
-</span><span data-line="23"><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
-</span><span data-line="24"><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
-</span><span data-line="25"><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
+</span><span data-line="5"><span class="sd">is the only account of what was searched: the next start is planned from it,</span>
+</span><span data-line="6"><span class="sd">the score of the state is computed from it, and nothing about either is kept</span>
+</span><span data-line="7"><span class="sd">anywhere else.</span>
+</span><span data-line="8">
+</span><span data-line="9"><span class="sd">A search is two trajectories of one frame. Trajectory ``2 * wuid`` is written</span>
+</span><span data-line="10"><span class="sd">when the job is created and trajectory ``2 * wuid + 1`` when its result is</span>
+</span><span data-line="11"><span class="sd">registered. A search with the first and without the second was handed out and</span>
+</span><span data-line="12"><span class="sd">has not come back. The fields of a record are the JSON object under</span>
+</span><span data-line="13"><span class="sd">``eon_search`` in the metadata of its frame, written and read by readcon.</span>
+</span><span data-line="14">
+</span><span data-line="15"><span class="sd">A record does not hold a second copy of a structure eOn keeps. The frame of a</span>
+</span><span data-line="16"><span class="sd">start holds the atoms its push moves, as they were sent, and the record holds</span>
+</span><span data-line="17"><span class="sd">the push itself: ``mode`` lists those atoms with the three components of the</span>
+</span><span data-line="18"><span class="sd">unit vector on each, ``magnitude`` its length, and ``atoms`` their rows in the</span>
+</span><span data-line="19"><span class="sd">state. The numbers read back bit for bit, so the structure the client was</span>
+</span><span data-line="20"><span class="sd">sent is the reactant of the state plus the push. The frame of a result holds</span>
+</span><span data-line="21"><span class="sd">the active atoms of the structure the search ended on. A search that landed</span>
+</span><span data-line="22"><span class="sd">on a process names it by ``process_id``; its saddle and its far minimum are in</span>
+</span><span data-line="23"><span class="sd">``states/N/procdata``. eOn keeps no file of a search that ended on no process</span>
+</span><span data-line="24"><span class="sd">unless ``[Debug] keep_bad_saddles`` is set, and the record then names the</span>
+</span><span data-line="25"><span class="sd">directory.</span>
 </span><span data-line="26">
-</span><span data-line="27"><span class="n">_KEY</span> <span class="o">=</span> <span class="s2">&quot;eon_search&quot;</span>
-</span><span data-line="28"><span class="n">_NAME</span> <span class="o">=</span> <span class="s2">&quot;searches.db&quot;</span>
-</span><span data-line="29">
-</span><span data-line="30"><span class="c1">#: What a search made of its start, in the vocabulary of the direction cover.</span>
-</span><span data-line="31"><span class="n">CONNECTED</span> <span class="o">=</span> <span class="s2">&quot;connected&quot;</span>
-</span><span data-line="32"><span class="n">RETURNED</span> <span class="o">=</span> <span class="s2">&quot;returned&quot;</span>
-</span><span data-line="33"><span class="n">NON_CONVERGED</span> <span class="o">=</span> <span class="s2">&quot;non_converged&quot;</span>
-</span><span data-line="34"><span class="n">FAILED</span> <span class="o">=</span> <span class="s2">&quot;failed&quot;</span>
-</span><span data-line="35"><span class="n">KINDS</span> <span class="o">=</span> <span class="p">(</span><span class="n">CONNECTED</span><span class="p">,</span> <span class="n">RETURNED</span><span class="p">,</span> <span class="n">NON_CONVERGED</span><span class="p">,</span> <span class="n">FAILED</span><span class="p">)</span>
+</span><span data-line="27"><span class="sd">A search can find a connected saddle that eOn leaves off the table, as it</span>
+</span><span data-line="28"><span class="sd">does above the thermal window. It is a connected search all the same: the</span>
+</span><span data-line="29"><span class="sd">direction led to a saddle. Its record has ``off_table`` set, the barrier and</span>
+</span><span data-line="30"><span class="sd">the two energies, no process and no rate, and since eOn keeps no file of it</span>
+</span><span data-line="31"><span class="sd">the active atoms of the saddle and of the far minimum are its two frames.</span>
+</span><span data-line="32">
+</span><span data-line="33"><span class="sd">A state amsel has no start for has one more trajectory, with a record of kind</span>
+</span><span data-line="34"><span class="sd">``fallback`` that gives the reason. The state info file holds nothing of</span>
+</span><span data-line="35"><span class="sd">this.</span>
 </span><span data-line="36">
-</span><span data-line="37"><span class="c1"># eOn termination reasons of a search whose budget ran out before a saddle.</span>
-</span><span data-line="38"><span class="n">_BUDGET_TERMINATIONS</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">({</span><span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">9</span><span class="p">,</span> <span class="mi">15</span><span class="p">})</span>
-</span><span data-line="39">
-</span><span data-line="40">
+</span><span data-line="37"><span class="sd">The corpus needs the ``readcon_db`` module. Without it there is no place to</span>
+</span><span data-line="38"><span class="sd">keep a record, so ``direction_cover`` is refused when the configuration is</span>
+</span><span data-line="39"><span class="sd">read; it is never run without records. It is an LMDB directory and belongs on</span>
+</span><span data-line="40"><span class="sd">a local filesystem; it follows ``[Paths] states``.</span>
+</span><span data-line="41"><span class="sd">&quot;&quot;&quot;</span>
+</span><span data-line="42">
+</span><span data-line="43"><span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
+</span><span data-line="44">
+</span><span data-line="45"><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+</span><span data-line="46"><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+</span><span data-line="47"><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
+</span><span data-line="48">
+</span><span data-line="49"><span class="n">_KEY</span> <span class="o">=</span> <span class="s2">&quot;eon_search&quot;</span>
+</span><span data-line="50"><span class="n">_NAME</span> <span class="o">=</span> <span class="s2">&quot;searches.db&quot;</span>
+</span><span data-line="51"><span class="c1"># Trajectory of the fallback record. Odd, so it is no start, and above any</span>
+</span><span data-line="52"><span class="c1"># work-unit id.</span>
+</span><span data-line="53"><span class="n">_FALLBACK_TRAJ</span> <span class="o">=</span> <span class="p">(</span><span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="mi">62</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span>
+</span><span data-line="54">
+</span><span data-line="55"><span class="c1">#: What a search made of its start, in the vocabulary of the direction cover.</span>
+</span><span data-line="56"><span class="n">CONNECTED</span> <span class="o">=</span> <span class="s2">&quot;connected&quot;</span>
+</span><span data-line="57"><span class="n">RETURNED</span> <span class="o">=</span> <span class="s2">&quot;returned&quot;</span>
+</span><span data-line="58"><span class="n">NON_CONVERGED</span> <span class="o">=</span> <span class="s2">&quot;non_converged&quot;</span>
+</span><span data-line="59"><span class="n">FAILED</span> <span class="o">=</span> <span class="s2">&quot;failed&quot;</span>
+</span><span data-line="60"><span class="n">KINDS</span> <span class="o">=</span> <span class="p">(</span><span class="n">CONNECTED</span><span class="p">,</span> <span class="n">RETURNED</span><span class="p">,</span> <span class="n">NON_CONVERGED</span><span class="p">,</span> <span class="n">FAILED</span><span class="p">)</span>
+</span><span data-line="61">
+</span><span data-line="62"><span class="c1"># eOn termination reasons of a search whose budget ran out before a saddle.</span>
+</span><span data-line="63"><span class="n">_BUDGET_TERMINATIONS</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">({</span><span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">9</span><span class="p">,</span> <span class="mi">15</span><span class="p">})</span>
+</span><span data-line="64">
+</span><span data-line="65">
 <div class="viewcode-block" id="corpus_error">
 <a class="viewcode-back" href="../../apidocs/eon/eon.amsel_records.html#eon.amsel_records.corpus_error">[docs]</a>
-</span><span data-line="41"><span class="k">def</span><span class="w"> </span><span class="nf">corpus_error</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="42"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Why the record corpus cannot be used, or None when it can.&quot;&quot;&quot;</span>
-</span><span data-line="43">    <span class="k">try</span><span class="p">:</span>
-</span><span data-line="44">        <span class="kn">import</span><span class="w"> </span><span class="nn">readcon_db</span>  <span class="c1"># noqa: F401</span>
-</span><span data-line="45">    <span class="k">except</span> <span class="p">(</span><span class="ne">ImportError</span><span class="p">,</span> <span class="ne">OSError</span><span class="p">)</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
-</span><span data-line="46">        <span class="k">return</span> <span class="nb">str</span><span class="p">(</span><span class="n">exc</span><span class="p">)</span> <span class="ow">or</span> <span class="nb">type</span><span class="p">(</span><span class="n">exc</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span>
-</span><span data-line="47">    <span class="k">return</span> <span class="kc">None</span></div>
+</span><span data-line="66"><span class="k">def</span><span class="w"> </span><span class="nf">corpus_error</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="67"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Why the record corpus cannot be used, or None when it can.&quot;&quot;&quot;</span>
+</span><span data-line="68">    <span class="k">try</span><span class="p">:</span>
+</span><span data-line="69">        <span class="kn">import</span><span class="w"> </span><span class="nn">readcon_db</span>  <span class="c1"># noqa: F401</span>
+</span><span data-line="70">    <span class="k">except</span> <span class="p">(</span><span class="ne">ImportError</span><span class="p">,</span> <span class="ne">OSError</span><span class="p">)</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
+</span><span data-line="71">        <span class="k">return</span> <span class="nb">str</span><span class="p">(</span><span class="n">exc</span><span class="p">)</span> <span class="ow">or</span> <span class="nb">type</span><span class="p">(</span><span class="n">exc</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span>
+</span><span data-line="72">    <span class="k">return</span> <span class="kc">None</span></div>
 
-</span><span data-line="48">
-</span><span data-line="49">
+</span><span data-line="73">
+</span><span data-line="74">
 <div class="viewcode-block" id="outcome_kind">
 <a class="viewcode-back" href="../../apidocs/eon/eon.amsel_records.html#eon.amsel_records.outcome_kind">[docs]</a>
-</span><span data-line="50"><span class="k">def</span><span class="w"> </span><span class="nf">outcome_kind</span><span class="p">(</span><span class="n">termination_reason</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">connected</span><span class="p">:</span> <span class="nb">bool</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-</span><span data-line="51"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Record kind of an eOn result.</span>
-</span><span data-line="52">
-</span><span data-line="53"><span class="sd">    ``connected`` is true when eOn accepted the saddle as a process of the</span>
-</span><span data-line="54"><span class="sd">    state, new or repeated. A search that stopped on an energy, iteration or</span>
-</span><span data-line="55"><span class="sd">    trajectory budget did not converge. Every other ending failed.</span>
-</span><span data-line="56"><span class="sd">    &quot;&quot;&quot;</span>
-</span><span data-line="57">    <span class="k">if</span> <span class="n">connected</span><span class="p">:</span>
-</span><span data-line="58">        <span class="k">return</span> <span class="n">CONNECTED</span>
-</span><span data-line="59">    <span class="k">if</span> <span class="nb">int</span><span class="p">(</span><span class="n">termination_reason</span><span class="p">)</span> <span class="ow">in</span> <span class="n">_BUDGET_TERMINATIONS</span><span class="p">:</span>
-</span><span data-line="60">        <span class="k">return</span> <span class="n">NON_CONVERGED</span>
-</span><span data-line="61">    <span class="k">return</span> <span class="n">FAILED</span></div>
+</span><span data-line="75"><span class="k">def</span><span class="w"> </span><span class="nf">outcome_kind</span><span class="p">(</span><span class="n">termination_reason</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">connected</span><span class="p">:</span> <span class="nb">bool</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+</span><span data-line="76"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Record kind of an eOn result.</span>
+</span><span data-line="77">
+</span><span data-line="78"><span class="sd">    ``connected`` is true when eOn accepted the saddle as a process of the</span>
+</span><span data-line="79"><span class="sd">    state, new or repeated. A search that stopped on an energy, iteration or</span>
+</span><span data-line="80"><span class="sd">    trajectory budget did not converge. Every other ending failed.</span>
+</span><span data-line="81"><span class="sd">    &quot;&quot;&quot;</span>
+</span><span data-line="82">    <span class="k">if</span> <span class="n">connected</span><span class="p">:</span>
+</span><span data-line="83">        <span class="k">return</span> <span class="n">CONNECTED</span>
+</span><span data-line="84">    <span class="k">if</span> <span class="nb">int</span><span class="p">(</span><span class="n">termination_reason</span><span class="p">)</span> <span class="ow">in</span> <span class="n">_BUDGET_TERMINATIONS</span><span class="p">:</span>
+</span><span data-line="85">        <span class="k">return</span> <span class="n">NON_CONVERGED</span>
+</span><span data-line="86">    <span class="k">return</span> <span class="n">FAILED</span></div>
 
-</span><span data-line="62">
-</span><span data-line="63">
-</span><span data-line="64"><span class="k">def</span><span class="w"> </span><span class="nf">_with_record</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">record</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-</span><span data-line="65"><span class="w">    </span><span class="sd">&quot;&quot;&quot;The frames of ``text`` with the record on the first of them.&quot;&quot;&quot;</span>
-</span><span data-line="66">    <span class="kn">import</span><span class="w"> </span><span class="nn">readcon</span>
-</span><span data-line="67">
-</span><span data-line="68">    <span class="n">frames</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">readcon</span><span class="o">.</span><span class="n">read_con_string</span><span class="p">(</span><span class="n">text</span><span class="p">))</span>
-</span><span data-line="69">    <span class="n">frames</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">set_string_metadata</span><span class="p">(</span><span class="n">_KEY</span><span class="p">,</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">record</span><span class="p">,</span> <span class="n">sort_keys</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
-</span><span data-line="70">    <span class="k">return</span> <span class="n">readcon</span><span class="o">.</span><span class="n">write_con_string</span><span class="p">(</span><span class="n">frames</span><span class="p">)</span>
-</span><span data-line="71">
-</span><span data-line="72">
-</span><span data-line="73"><span class="k">def</span><span class="w"> </span><span class="nf">_record_of</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
-</span><span data-line="74"><span class="w">    </span><span class="sd">&quot;&quot;&quot;The record in a frame&#39;s metadata line. The atoms are not parsed.&quot;&quot;&quot;</span>
-</span><span data-line="75">    <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">text</span><span class="o">.</span><span class="n">splitlines</span><span class="p">()[:</span><span class="mi">4</span><span class="p">]:</span>
-</span><span data-line="76">        <span class="n">line</span> <span class="o">=</span> <span class="n">line</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
-</span><span data-line="77">        <span class="k">if</span> <span class="n">line</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">&quot;{&quot;</span><span class="p">):</span>
-</span><span data-line="78">            <span class="k">return</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">line</span><span class="p">)[</span><span class="n">_KEY</span><span class="p">])</span>
-</span><span data-line="79">    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;frame without a search record&quot;</span><span class="p">)</span>
-</span><span data-line="80">
-</span><span data-line="81">
-</span><span data-line="82"><span class="c1"># A corpus directory can be open once in a process, and the explorer that</span>
-</span><span data-line="83"><span class="c1"># reads a state&#39;s records is rebuilt on every pass of the server. The open</span>
-</span><span data-line="84"><span class="c1"># corpora are kept here, the most recently used last, and the oldest is let</span>
-</span><span data-line="85"><span class="c1"># go when a run has moved on through more states than this.</span>
-</span><span data-line="86"><span class="n">_OPEN</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
-</span><span data-line="87"><span class="n">_OPEN_LIMIT</span> <span class="o">=</span> <span class="mi">8</span>
+</span><span data-line="87">
 </span><span data-line="88">
-</span><span data-line="89">
-</span><span data-line="90"><span class="k">def</span><span class="w"> </span><span class="nf">_open</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="n">Path</span><span class="p">):</span>
-</span><span data-line="91">    <span class="n">key</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
-</span><span data-line="92">    <span class="n">db</span> <span class="o">=</span> <span class="n">_OPEN</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
-</span><span data-line="93">    <span class="k">if</span> <span class="n">db</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="94">        <span class="n">reason</span> <span class="o">=</span> <span class="n">corpus_error</span><span class="p">()</span>
-</span><span data-line="95">        <span class="k">if</span> <span class="n">reason</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="96">            <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span>
-</span><span data-line="97">                <span class="s2">&quot;[amsel] displacement = direction_cover keeps its search &quot;</span>
-</span><span data-line="98">                <span class="sa">f</span><span class="s2">&quot;records in a readcon-db corpus, and readcon_db does not load: </span><span class="si">{</span><span class="n">reason</span><span class="si">}</span><span class="s2">&quot;</span>
-</span><span data-line="99">            <span class="p">)</span>
-</span><span data-line="100">        <span class="kn">from</span><span class="w"> </span><span class="nn">readcon_db</span><span class="w"> </span><span class="kn">import</span> <span class="n">ConCorpus</span>
-</span><span data-line="101">
-</span><span data-line="102">        <span class="n">path</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-</span><span data-line="103">        <span class="k">while</span> <span class="nb">len</span><span class="p">(</span><span class="n">_OPEN</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="n">_OPEN_LIMIT</span><span class="p">:</span>
-</span><span data-line="104">            <span class="k">del</span> <span class="n">_OPEN</span><span class="p">[</span><span class="nb">next</span><span class="p">(</span><span class="nb">iter</span><span class="p">(</span><span class="n">_OPEN</span><span class="p">))]</span>
-</span><span data-line="105">        <span class="n">db</span> <span class="o">=</span> <span class="n">ConCorpus</span><span class="p">(</span><span class="n">key</span><span class="p">)</span>
-</span><span data-line="106">    <span class="n">_OPEN</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">db</span>
-</span><span data-line="107">    <span class="k">return</span> <span class="n">db</span>
-</span><span data-line="108">
-</span><span data-line="109">
+<div class="viewcode-block" id="subset_text">
+<a class="viewcode-back" href="../../apidocs/eon/eon.amsel_records.html#eon.amsel_records.subset_text">[docs]</a>
+</span><span data-line="89"><span class="k">def</span><span class="w"> </span><span class="nf">subset_text</span><span class="p">(</span><span class="n">structure</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">rows</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">record</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+</span><span data-line="90"><span class="w">    </span><span class="sd">&quot;&quot;&quot;A frame of the atoms in ``rows`` of ``structure`` that carries ``record``.</span>
+</span><span data-line="91">
+</span><span data-line="92"><span class="sd">    The atoms keep their positions, species, masses, per-axis fixed flags and</span>
+</span><span data-line="93"><span class="sd">    ids. readcon builds and writes the frame.</span>
+</span><span data-line="94">
+</span><span data-line="95"><span class="sd">    Taking the rows is ``readcon.subframe(frame, rows)``. The readcon that</span>
+</span><span data-line="96"><span class="sd">    eOn pins predates it, so the rows are copied here first; this function</span>
+</span><span data-line="97"><span class="sd">    becomes that one call when the pin carries it.</span>
+</span><span data-line="98"><span class="sd">    &quot;&quot;&quot;</span>
+</span><span data-line="99">    <span class="kn">import</span><span class="w"> </span><span class="nn">readcon</span>
+</span><span data-line="100">
+</span><span data-line="101">    <span class="kn">from</span><span class="w"> </span><span class="nn">eon.structure</span><span class="w"> </span><span class="kn">import</span> <span class="n">Structure</span>
+</span><span data-line="102">
+</span><span data-line="103">    <span class="n">part</span> <span class="o">=</span> <span class="n">Structure</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">rows</span><span class="p">))</span>
+</span><span data-line="104">    <span class="n">part</span><span class="o">.</span><span class="n">box</span> <span class="o">=</span> <span class="n">structure</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+</span><span data-line="105">    <span class="k">for</span> <span class="n">slot</span><span class="p">,</span> <span class="n">row</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">rows</span><span class="p">):</span>
+</span><span data-line="106">        <span class="n">part</span><span class="o">.</span><span class="n">r</span><span class="p">[</span><span class="n">slot</span><span class="p">]</span> <span class="o">=</span> <span class="n">structure</span><span class="o">.</span><span class="n">r</span><span class="p">[</span><span class="n">row</span><span class="p">]</span>
+</span><span data-line="107">        <span class="n">part</span><span class="o">.</span><span class="n">names</span><span class="p">[</span><span class="n">slot</span><span class="p">]</span> <span class="o">=</span> <span class="n">structure</span><span class="o">.</span><span class="n">names</span><span class="p">[</span><span class="n">row</span><span class="p">]</span>
+</span><span data-line="108">        <span class="n">part</span><span class="o">.</span><span class="n">mass</span><span class="p">[</span><span class="n">slot</span><span class="p">]</span> <span class="o">=</span> <span class="n">structure</span><span class="o">.</span><span class="n">mass</span><span class="p">[</span><span class="n">row</span><span class="p">]</span>
+</span><span data-line="109">    <span class="n">part</span><span class="o">.</span><span class="n">free</span> <span class="o">=</span> <span class="n">structure</span><span class="o">.</span><span class="n">free</span><span class="p">[</span><span class="n">rows</span><span class="p">]</span>
+</span><span data-line="110">    <span class="n">part</span><span class="o">.</span><span class="n">atom_ids</span> <span class="o">=</span> <span class="n">structure</span><span class="o">.</span><span class="n">ids_or_sequential</span><span class="p">()[</span><span class="n">rows</span><span class="p">]</span>
+</span><span data-line="111">    <span class="n">frame</span> <span class="o">=</span> <span class="n">part</span><span class="o">.</span><span class="n">to_conframe</span><span class="p">()</span>
+</span><span data-line="112">    <span class="n">frame</span><span class="o">.</span><span class="n">set_string_metadata</span><span class="p">(</span><span class="n">_KEY</span><span class="p">,</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">record</span><span class="p">,</span> <span class="n">sort_keys</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
+</span><span data-line="113">    <span class="k">return</span> <span class="n">readcon</span><span class="o">.</span><span class="n">write_con_string</span><span class="p">([</span><span class="n">frame</span><span class="p">])</span></div>
+
+</span><span data-line="114">
+</span><span data-line="115">
+</span><span data-line="116"><span class="k">def</span><span class="w"> </span><span class="nf">_record_of</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+</span><span data-line="117"><span class="w">    </span><span class="sd">&quot;&quot;&quot;The record a frame carries, read from its metadata by readcon.&quot;&quot;&quot;</span>
+</span><span data-line="118">    <span class="kn">import</span><span class="w"> </span><span class="nn">readcon</span>
+</span><span data-line="119">
+</span><span data-line="120">    <span class="n">metadata</span> <span class="o">=</span> <span class="n">readcon</span><span class="o">.</span><span class="n">read_con_string</span><span class="p">(</span><span class="n">text</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">metadata</span>
+</span><span data-line="121">    <span class="k">if</span> <span class="n">_KEY</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">metadata</span><span class="p">:</span>
+</span><span data-line="122">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;frame without a search record&quot;</span><span class="p">)</span>
+</span><span data-line="123">    <span class="k">return</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">metadata</span><span class="p">[</span><span class="n">_KEY</span><span class="p">])</span>
+</span><span data-line="124">
+</span><span data-line="125">
+</span><span data-line="126"><span class="c1"># A corpus directory can be open once in a process, and the explorer that</span>
+</span><span data-line="127"><span class="c1"># reads a state&#39;s records is rebuilt on every pass of the server. The open</span>
+</span><span data-line="128"><span class="c1"># corpora are kept here, the most recently used last, and the oldest is let</span>
+</span><span data-line="129"><span class="c1"># go when a run has moved on through more states than this.</span>
+</span><span data-line="130"><span class="n">_OPEN</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+</span><span data-line="131"><span class="n">_OPEN_LIMIT</span> <span class="o">=</span> <span class="mi">8</span>
+</span><span data-line="132">
+</span><span data-line="133"><span class="c1"># Records already read, by corpus path and trajectory. A trajectory is</span>
+</span><span data-line="134"><span class="c1"># written once, and reading its record parses the whole frame.</span>
+</span><span data-line="135"><span class="n">_READ</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">],</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{}</span>
+</span><span data-line="136">
+</span><span data-line="137">
+</span><span data-line="138"><span class="k">def</span><span class="w"> </span><span class="nf">_open</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="n">Path</span><span class="p">):</span>
+</span><span data-line="139">    <span class="n">key</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+</span><span data-line="140">    <span class="n">db</span> <span class="o">=</span> <span class="n">_OPEN</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+</span><span data-line="141">    <span class="k">if</span> <span class="n">db</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="142">        <span class="n">reason</span> <span class="o">=</span> <span class="n">corpus_error</span><span class="p">()</span>
+</span><span data-line="143">        <span class="k">if</span> <span class="n">reason</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="144">            <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span>
+</span><span data-line="145">                <span class="s2">&quot;[amsel] displacement = direction_cover keeps its search &quot;</span>
+</span><span data-line="146">                <span class="sa">f</span><span class="s2">&quot;records in a readcon-db corpus, and readcon_db does not load: </span><span class="si">{</span><span class="n">reason</span><span class="si">}</span><span class="s2">&quot;</span>
+</span><span data-line="147">            <span class="p">)</span>
+</span><span data-line="148">        <span class="kn">from</span><span class="w"> </span><span class="nn">readcon_db</span><span class="w"> </span><span class="kn">import</span> <span class="n">ConCorpus</span>
+</span><span data-line="149">
+</span><span data-line="150">        <span class="n">path</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span data-line="151">        <span class="k">while</span> <span class="nb">len</span><span class="p">(</span><span class="n">_OPEN</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="n">_OPEN_LIMIT</span><span class="p">:</span>
+</span><span data-line="152">            <span class="k">del</span> <span class="n">_OPEN</span><span class="p">[</span><span class="nb">next</span><span class="p">(</span><span class="nb">iter</span><span class="p">(</span><span class="n">_OPEN</span><span class="p">))]</span>
+</span><span data-line="153">        <span class="n">db</span> <span class="o">=</span> <span class="n">ConCorpus</span><span class="p">(</span><span class="n">key</span><span class="p">)</span>
+</span><span data-line="154">    <span class="n">_OPEN</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">db</span>
+</span><span data-line="155">    <span class="k">return</span> <span class="n">db</span>
+</span><span data-line="156">
+</span><span data-line="157">
 <div class="viewcode-block" id="SearchRecords">
 <a class="viewcode-back" href="../../apidocs/eon/eon.amsel_records.html#eon.amsel_records.SearchRecords">[docs]</a>
-</span><span data-line="110"><span class="k">class</span><span class="w"> </span><span class="nc">SearchRecords</span><span class="p">:</span>
-</span><span data-line="111"><span class="w">    </span><span class="sd">&quot;&quot;&quot;The searches of one state, in work-unit order.&quot;&quot;&quot;</span>
-</span><span data-line="112">
-</span><span data-line="113">    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">state</span><span class="p">:</span> <span class="n">Any</span><span class="p">):</span>
-</span><span data-line="114">        <span class="bp">self</span><span class="o">.</span><span class="n">state</span> <span class="o">=</span> <span class="n">state</span>
-</span><span data-line="115">        <span class="bp">self</span><span class="o">.</span><span class="n">path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">state</span><span class="o">.</span><span class="n">path</span><span class="p">)</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span> <span class="o">/</span> <span class="n">_NAME</span>
-</span><span data-line="116">
-</span><span data-line="117">    <span class="k">def</span><span class="w"> </span><span class="nf">_corpus</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-</span><span data-line="118">        <span class="k">return</span> <span class="n">_open</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">path</span><span class="p">)</span>
-</span><span data-line="119">
-</span><span data-line="120">    <span class="k">def</span><span class="w"> </span><span class="nf">_keys</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">set</span><span class="p">[</span><span class="nb">int</span><span class="p">]:</span>
-</span><span data-line="121">        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">is_dir</span><span class="p">():</span>
-</span><span data-line="122">            <span class="k">return</span> <span class="nb">set</span><span class="p">()</span>
-</span><span data-line="123">        <span class="k">return</span> <span class="p">{</span><span class="nb">int</span><span class="p">(</span><span class="n">traj</span><span class="p">)</span> <span class="k">for</span> <span class="n">traj</span><span class="p">,</span> <span class="n">frame</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_corpus</span><span class="p">()</span><span class="o">.</span><span class="n">select</span><span class="p">()</span> <span class="k">if</span> <span class="nb">int</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">}</span>
-</span><span data-line="124">
+</span><span data-line="158"><span class="k">class</span><span class="w"> </span><span class="nc">SearchRecords</span><span class="p">:</span>
+</span><span data-line="159"><span class="w">    </span><span class="sd">&quot;&quot;&quot;The searches of one state, in work-unit order.&quot;&quot;&quot;</span>
+</span><span data-line="160">
+</span><span data-line="161">    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">state</span><span class="p">:</span> <span class="n">Any</span><span class="p">):</span>
+</span><span data-line="162">        <span class="bp">self</span><span class="o">.</span><span class="n">state</span> <span class="o">=</span> <span class="n">state</span>
+</span><span data-line="163">        <span class="bp">self</span><span class="o">.</span><span class="n">path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">state</span><span class="o">.</span><span class="n">path</span><span class="p">)</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span> <span class="o">/</span> <span class="n">_NAME</span>
+</span><span data-line="164">
+</span><span data-line="165">    <span class="k">def</span><span class="w"> </span><span class="nf">_corpus</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+</span><span data-line="166">        <span class="k">return</span> <span class="n">_open</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">path</span><span class="p">)</span>
+</span><span data-line="167">
+</span><span data-line="168">    <span class="k">def</span><span class="w"> </span><span class="nf">_keys</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">set</span><span class="p">[</span><span class="nb">int</span><span class="p">]:</span>
+</span><span data-line="169">        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">is_dir</span><span class="p">():</span>
+</span><span data-line="170">            <span class="k">return</span> <span class="nb">set</span><span class="p">()</span>
+</span><span data-line="171">        <span class="k">return</span> <span class="p">{</span><span class="nb">int</span><span class="p">(</span><span class="n">traj</span><span class="p">)</span> <span class="k">for</span> <span class="n">traj</span><span class="p">,</span> <span class="n">frame</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_corpus</span><span class="p">()</span><span class="o">.</span><span class="n">select</span><span class="p">()</span> <span class="k">if</span> <span class="nb">int</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">}</span>
+</span><span data-line="172">
+</span><span data-line="173">    <span class="k">def</span><span class="w"> </span><span class="nf">_record</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">traj</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+</span><span data-line="174">        <span class="n">key</span> <span class="o">=</span> <span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">path</span><span class="p">),</span> <span class="nb">int</span><span class="p">(</span><span class="n">traj</span><span class="p">))</span>
+</span><span data-line="175">        <span class="n">record</span> <span class="o">=</span> <span class="n">_READ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">key</span><span class="p">)</span>
+</span><span data-line="176">        <span class="k">if</span> <span class="n">record</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="177">            <span class="n">record</span> <span class="o">=</span> <span class="n">_record_of</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_corpus</span><span class="p">()</span><span class="o">.</span><span class="n">get_frame_text</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">traj</span><span class="p">),</span> <span class="mi">0</span><span class="p">))</span>
+</span><span data-line="178">            <span class="n">_READ</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">record</span>
+</span><span data-line="179">        <span class="k">return</span> <span class="nb">dict</span><span class="p">(</span><span class="n">record</span><span class="p">)</span>
+</span><span data-line="180">
 <div class="viewcode-block" id="SearchRecords.handed_out">
 <a class="viewcode-back" href="../../apidocs/eon/eon.amsel_records.html#eon.amsel_records.SearchRecords.handed_out">[docs]</a>
-</span><span data-line="125">    <span class="k">def</span><span class="w"> </span><span class="nf">handed_out</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-</span><span data-line="126"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Number of starts handed out, returned or not.&quot;&quot;&quot;</span>
-</span><span data-line="127">        <span class="k">return</span> <span class="nb">sum</span><span class="p">(</span><span class="mi">1</span> <span class="k">for</span> <span class="n">traj</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_keys</span><span class="p">()</span> <span class="k">if</span> <span class="n">traj</span> <span class="o">%</span> <span class="mi">2</span> <span class="o">==</span> <span class="mi">0</span><span class="p">)</span></div>
+</span><span data-line="181">    <span class="k">def</span><span class="w"> </span><span class="nf">handed_out</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+</span><span data-line="182"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Number of starts handed out, returned or not.&quot;&quot;&quot;</span>
+</span><span data-line="183">        <span class="k">return</span> <span class="nb">sum</span><span class="p">(</span><span class="mi">1</span> <span class="k">for</span> <span class="n">traj</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_keys</span><span class="p">()</span> <span class="k">if</span> <span class="n">traj</span> <span class="o">%</span> <span class="mi">2</span> <span class="o">==</span> <span class="mi">0</span><span class="p">)</span></div>
 
-</span><span data-line="128">
+</span><span data-line="184">
+<div class="viewcode-block" id="SearchRecords.fallback">
+<a class="viewcode-back" href="../../apidocs/eon/eon.amsel_records.html#eon.amsel_records.SearchRecords.fallback">[docs]</a>
+</span><span data-line="185">    <span class="k">def</span><span class="w"> </span><span class="nf">fallback</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="186"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Why amsel has no start for the state, or None when it has.&quot;&quot;&quot;</span>
+</span><span data-line="187">        <span class="k">if</span> <span class="n">_FALLBACK_TRAJ</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_keys</span><span class="p">():</span>
+</span><span data-line="188">            <span class="k">return</span> <span class="kc">None</span>
+</span><span data-line="189">        <span class="k">return</span> <span class="nb">str</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_record</span><span class="p">(</span><span class="n">_FALLBACK_TRAJ</span><span class="p">)[</span><span class="s2">&quot;reason&quot;</span><span class="p">])</span></div>
+
+</span><span data-line="190">
+<div class="viewcode-block" id="SearchRecords.set_fallback">
+<a class="viewcode-back" href="../../apidocs/eon/eon.amsel_records.html#eon.amsel_records.SearchRecords.set_fallback">[docs]</a>
+</span><span data-line="191">    <span class="k">def</span><span class="w"> </span><span class="nf">set_fallback</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">reason</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">structure</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="192"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Record once that the state takes no start from amsel, and why.</span>
+</span><span data-line="193">
+</span><span data-line="194"><span class="sd">        The record needs a frame to ride on. It is the first atom of the</span>
+</span><span data-line="195"><span class="sd">        state, which says nothing; the reason is the content.</span>
+</span><span data-line="196"><span class="sd">        &quot;&quot;&quot;</span>
+</span><span data-line="197">        <span class="k">if</span> <span class="n">_FALLBACK_TRAJ</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_keys</span><span class="p">():</span>
+</span><span data-line="198">            <span class="k">return</span>
+</span><span data-line="199">        <span class="n">record</span> <span class="o">=</span> <span class="p">{</span><span class="s2">&quot;state&quot;</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">state</span><span class="o">.</span><span class="n">number</span><span class="p">),</span> <span class="s2">&quot;kind&quot;</span><span class="p">:</span> <span class="s2">&quot;fallback&quot;</span><span class="p">,</span> <span class="s2">&quot;reason&quot;</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">reason</span><span class="p">)}</span>
+</span><span data-line="200">        <span class="bp">self</span><span class="o">.</span><span class="n">_corpus</span><span class="p">()</span><span class="o">.</span><span class="n">append_trajectory_str</span><span class="p">(</span>
+</span><span data-line="201">            <span class="n">_FALLBACK_TRAJ</span><span class="p">,</span> <span class="n">subset_text</span><span class="p">(</span><span class="n">structure</span><span class="p">,</span> <span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">record</span><span class="p">),</span> <span class="n">source</span><span class="o">=</span><span class="s2">&quot;fallback&quot;</span>
+</span><span data-line="202">        <span class="p">)</span></div>
+
+</span><span data-line="203">
+<div class="viewcode-block" id="SearchRecords.pending_start">
+<a class="viewcode-back" href="../../apidocs/eon/eon.amsel_records.html#eon.amsel_records.SearchRecords.pending_start">[docs]</a>
+</span><span data-line="204">    <span class="k">def</span><span class="w"> </span><span class="nf">pending_start</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">wuid</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="205"><span class="w">        </span><span class="sd">&quot;&quot;&quot;The start on record for ``wuid`` when no result is, else None.&quot;&quot;&quot;</span>
+</span><span data-line="206">        <span class="n">keys</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_keys</span><span class="p">()</span>
+</span><span data-line="207">        <span class="k">if</span> <span class="mi">2</span> <span class="o">*</span> <span class="nb">int</span><span class="p">(</span><span class="n">wuid</span><span class="p">)</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">keys</span> <span class="ow">or</span> <span class="mi">2</span> <span class="o">*</span> <span class="nb">int</span><span class="p">(</span><span class="n">wuid</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span> <span class="ow">in</span> <span class="n">keys</span><span class="p">:</span>
+</span><span data-line="208">            <span class="k">return</span> <span class="kc">None</span>
+</span><span data-line="209">        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_record</span><span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="nb">int</span><span class="p">(</span><span class="n">wuid</span><span class="p">))</span></div>
+
+</span><span data-line="210">
 <div class="viewcode-block" id="SearchRecords.hand_out">
 <a class="viewcode-back" href="../../apidocs/eon/eon.amsel_records.html#eon.amsel_records.SearchRecords.hand_out">[docs]</a>
-</span><span data-line="129">    <span class="k">def</span><span class="w"> </span><span class="nf">hand_out</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">wuid</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">start_text</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">**</span><span class="n">fields</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="130"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Record the start sent to the client for work unit ``wuid``.&quot;&quot;&quot;</span>
-</span><span data-line="131">        <span class="n">record</span> <span class="o">=</span> <span class="p">{</span><span class="s2">&quot;state&quot;</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">state</span><span class="o">.</span><span class="n">number</span><span class="p">),</span> <span class="s2">&quot;wuid&quot;</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">wuid</span><span class="p">),</span> <span class="o">**</span><span class="n">fields</span><span class="p">}</span>
-</span><span data-line="132">        <span class="bp">self</span><span class="o">.</span><span class="n">_corpus</span><span class="p">()</span><span class="o">.</span><span class="n">append_trajectory_str</span><span class="p">(</span>
-</span><span data-line="133">            <span class="mi">2</span> <span class="o">*</span> <span class="nb">int</span><span class="p">(</span><span class="n">wuid</span><span class="p">),</span> <span class="n">_with_record</span><span class="p">(</span><span class="n">start_text</span><span class="p">,</span> <span class="n">record</span><span class="p">),</span> <span class="n">source</span><span class="o">=</span><span class="sa">f</span><span class="s2">&quot;start </span><span class="si">{</span><span class="n">wuid</span><span class="si">}</span><span class="s2">&quot;</span>
-</span><span data-line="134">        <span class="p">)</span></div>
+</span><span data-line="211">    <span class="k">def</span><span class="w"> </span><span class="nf">hand_out</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">wuid</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">start</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">rows</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="o">**</span><span class="n">fields</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="212"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Record the start sent to the client for work unit ``wuid``.</span>
+</span><span data-line="213">
+</span><span data-line="214"><span class="sd">        ``start`` is the structure sent and ``rows`` the atoms its push</span>
+</span><span data-line="215"><span class="sd">        moves; only those go into the frame.</span>
+</span><span data-line="216"><span class="sd">        &quot;&quot;&quot;</span>
+</span><span data-line="217">        <span class="n">rows</span> <span class="o">=</span> <span class="p">[</span><span class="nb">int</span><span class="p">(</span><span class="n">row</span><span class="p">)</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">]</span>
+</span><span data-line="218">        <span class="n">record</span> <span class="o">=</span> <span class="p">{</span><span class="s2">&quot;state&quot;</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">state</span><span class="o">.</span><span class="n">number</span><span class="p">),</span> <span class="s2">&quot;wuid&quot;</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">wuid</span><span class="p">),</span> <span class="s2">&quot;atoms&quot;</span><span class="p">:</span> <span class="n">rows</span><span class="p">,</span> <span class="o">**</span><span class="n">fields</span><span class="p">}</span>
+</span><span data-line="219">        <span class="bp">self</span><span class="o">.</span><span class="n">_corpus</span><span class="p">()</span><span class="o">.</span><span class="n">append_trajectory_str</span><span class="p">(</span>
+</span><span data-line="220">            <span class="mi">2</span> <span class="o">*</span> <span class="nb">int</span><span class="p">(</span><span class="n">wuid</span><span class="p">),</span> <span class="n">subset_text</span><span class="p">(</span><span class="n">start</span><span class="p">,</span> <span class="n">rows</span><span class="p">,</span> <span class="n">record</span><span class="p">),</span> <span class="n">source</span><span class="o">=</span><span class="sa">f</span><span class="s2">&quot;start </span><span class="si">{</span><span class="n">wuid</span><span class="si">}</span><span class="s2">&quot;</span>
+</span><span data-line="221">        <span class="p">)</span></div>
 
-</span><span data-line="135">
+</span><span data-line="222">
 <div class="viewcode-block" id="SearchRecords.register">
 <a class="viewcode-back" href="../../apidocs/eon/eon.amsel_records.html#eon.amsel_records.SearchRecords.register">[docs]</a>
-</span><span data-line="136">    <span class="k">def</span><span class="w"> </span><span class="nf">register</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">wuid</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">kind</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">end_text</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">**</span><span class="n">fields</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-</span><span data-line="137"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Record what the search of ``wuid`` ended on.</span>
-</span><span data-line="138">
-</span><span data-line="139"><span class="sd">        False when ``wuid`` has no start here: a search of another state, or</span>
-</span><span data-line="140"><span class="sd">        one that was not started by amsel.</span>
-</span><span data-line="141"><span class="sd">        &quot;&quot;&quot;</span>
-</span><span data-line="142">        <span class="k">if</span> <span class="n">kind</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">KINDS</span><span class="p">:</span>
-</span><span data-line="143">            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;unknown search record kind </span><span class="si">{</span><span class="n">kind</span><span class="si">!r}</span><span class="s2">&quot;</span><span class="p">)</span>
-</span><span data-line="144">        <span class="n">keys</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_keys</span><span class="p">()</span>
-</span><span data-line="145">        <span class="k">if</span> <span class="mi">2</span> <span class="o">*</span> <span class="nb">int</span><span class="p">(</span><span class="n">wuid</span><span class="p">)</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">keys</span> <span class="ow">or</span> <span class="mi">2</span> <span class="o">*</span> <span class="nb">int</span><span class="p">(</span><span class="n">wuid</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span> <span class="ow">in</span> <span class="n">keys</span><span class="p">:</span>
-</span><span data-line="146">            <span class="k">return</span> <span class="kc">False</span>
-</span><span data-line="147">        <span class="n">record</span> <span class="o">=</span> <span class="p">{</span><span class="s2">&quot;state&quot;</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">state</span><span class="o">.</span><span class="n">number</span><span class="p">),</span> <span class="s2">&quot;wuid&quot;</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">wuid</span><span class="p">),</span> <span class="s2">&quot;kind&quot;</span><span class="p">:</span> <span class="n">kind</span><span class="p">,</span> <span class="o">**</span><span class="n">fields</span><span class="p">}</span>
-</span><span data-line="148">        <span class="bp">self</span><span class="o">.</span><span class="n">_corpus</span><span class="p">()</span><span class="o">.</span><span class="n">append_trajectory_str</span><span class="p">(</span>
-</span><span data-line="149">            <span class="mi">2</span> <span class="o">*</span> <span class="nb">int</span><span class="p">(</span><span class="n">wuid</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">_with_record</span><span class="p">(</span><span class="n">end_text</span><span class="p">,</span> <span class="n">record</span><span class="p">),</span> <span class="n">source</span><span class="o">=</span><span class="sa">f</span><span class="s2">&quot;end </span><span class="si">{</span><span class="n">wuid</span><span class="si">}</span><span class="s2">&quot;</span>
-</span><span data-line="150">        <span class="p">)</span>
-</span><span data-line="151">        <span class="k">return</span> <span class="kc">True</span></div>
+</span><span data-line="223">    <span class="k">def</span><span class="w"> </span><span class="nf">register</span><span class="p">(</span>
+</span><span data-line="224">        <span class="bp">self</span><span class="p">,</span>
+</span><span data-line="225">        <span class="n">wuid</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+</span><span data-line="226">        <span class="n">kind</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+</span><span data-line="227">        <span class="n">end</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
+</span><span data-line="228">        <span class="n">rows</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span>
+</span><span data-line="229">        <span class="n">beyond</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="230">        <span class="o">**</span><span class="n">fields</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
+</span><span data-line="231">    <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+</span><span data-line="232"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Record what the search of ``wuid`` ended on.</span>
+</span><span data-line="233">
+</span><span data-line="234"><span class="sd">        ``end`` is the structure it ended on and ``rows`` the atoms of it to</span>
+</span><span data-line="235"><span class="sd">        keep, in ascending order. ``beyond`` is the minimum on the far side</span>
+</span><span data-line="236"><span class="sd">        of a saddle eOn keeps no file of; the same atoms of it follow as a</span>
+</span><span data-line="237"><span class="sd">        second frame. False when ``wuid`` has no start here: a search of</span>
+</span><span data-line="238"><span class="sd">        another state, or one that was not started by amsel.</span>
+</span><span data-line="239"><span class="sd">        &quot;&quot;&quot;</span>
+</span><span data-line="240">        <span class="k">if</span> <span class="n">kind</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">KINDS</span><span class="p">:</span>
+</span><span data-line="241">            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;unknown search record kind </span><span class="si">{</span><span class="n">kind</span><span class="si">!r}</span><span class="s2">&quot;</span><span class="p">)</span>
+</span><span data-line="242">        <span class="n">keys</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_keys</span><span class="p">()</span>
+</span><span data-line="243">        <span class="k">if</span> <span class="mi">2</span> <span class="o">*</span> <span class="nb">int</span><span class="p">(</span><span class="n">wuid</span><span class="p">)</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">keys</span> <span class="ow">or</span> <span class="mi">2</span> <span class="o">*</span> <span class="nb">int</span><span class="p">(</span><span class="n">wuid</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span> <span class="ow">in</span> <span class="n">keys</span><span class="p">:</span>
+</span><span data-line="244">            <span class="k">return</span> <span class="kc">False</span>
+</span><span data-line="245">        <span class="n">rows</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">row</span><span class="p">)</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">)</span>
+</span><span data-line="246">        <span class="n">record</span> <span class="o">=</span> <span class="p">{</span>
+</span><span data-line="247">            <span class="s2">&quot;state&quot;</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">state</span><span class="o">.</span><span class="n">number</span><span class="p">),</span>
+</span><span data-line="248">            <span class="s2">&quot;wuid&quot;</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">wuid</span><span class="p">),</span>
+</span><span data-line="249">            <span class="s2">&quot;kind&quot;</span><span class="p">:</span> <span class="n">kind</span><span class="p">,</span>
+</span><span data-line="250">            <span class="s2">&quot;atoms&quot;</span><span class="p">:</span> <span class="n">rows</span><span class="p">,</span>
+</span><span data-line="251">            <span class="s2">&quot;frames&quot;</span><span class="p">:</span> <span class="p">[</span><span class="s2">&quot;end&quot;</span><span class="p">]</span> <span class="k">if</span> <span class="n">beyond</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="p">[</span><span class="s2">&quot;saddle&quot;</span><span class="p">,</span> <span class="s2">&quot;far minimum&quot;</span><span class="p">],</span>
+</span><span data-line="252">            <span class="o">**</span><span class="n">fields</span><span class="p">,</span>
+</span><span data-line="253">        <span class="p">}</span>
+</span><span data-line="254">        <span class="n">text</span> <span class="o">=</span> <span class="n">subset_text</span><span class="p">(</span><span class="n">end</span><span class="p">,</span> <span class="n">rows</span><span class="p">,</span> <span class="n">record</span><span class="p">)</span>
+</span><span data-line="255">        <span class="k">if</span> <span class="n">beyond</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="256">            <span class="n">text</span> <span class="o">+=</span> <span class="n">subset_text</span><span class="p">(</span><span class="n">beyond</span><span class="p">,</span> <span class="n">rows</span><span class="p">,</span> <span class="p">{</span><span class="s2">&quot;frame&quot;</span><span class="p">:</span> <span class="s2">&quot;far minimum&quot;</span><span class="p">})</span>
+</span><span data-line="257">        <span class="bp">self</span><span class="o">.</span><span class="n">_corpus</span><span class="p">()</span><span class="o">.</span><span class="n">append_trajectory_str</span><span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="nb">int</span><span class="p">(</span><span class="n">wuid</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">text</span><span class="p">,</span> <span class="n">source</span><span class="o">=</span><span class="sa">f</span><span class="s2">&quot;end </span><span class="si">{</span><span class="n">wuid</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</span><span data-line="258">        <span class="k">return</span> <span class="kc">True</span></div>
 
-</span><span data-line="152">
-<div class="viewcode-block" id="SearchRecords.start_text">
-<a class="viewcode-back" href="../../apidocs/eon/eon.amsel_records.html#eon.amsel_records.SearchRecords.start_text">[docs]</a>
-</span><span data-line="153">    <span class="k">def</span><span class="w"> </span><span class="nf">start_text</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">wuid</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-</span><span data-line="154"><span class="w">        </span><span class="sd">&quot;&quot;&quot;The structure that was sent to the client for ``wuid``.&quot;&quot;&quot;</span>
-</span><span data-line="155">        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_corpus</span><span class="p">()</span><span class="o">.</span><span class="n">get_frame_text</span><span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="nb">int</span><span class="p">(</span><span class="n">wuid</span><span class="p">),</span> <span class="mi">0</span><span class="p">)</span></div>
+</span><span data-line="259">
+<div class="viewcode-block" id="SearchRecords.frame_text">
+<a class="viewcode-back" href="../../apidocs/eon/eon.amsel_records.html#eon.amsel_records.SearchRecords.frame_text">[docs]</a>
+</span><span data-line="260">    <span class="k">def</span><span class="w"> </span><span class="nf">frame_text</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">wuid</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">end</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span> <span class="n">frame</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+</span><span data-line="261"><span class="w">        </span><span class="sd">&quot;&quot;&quot;The frame of the start of ``wuid``, or a frame of its result.&quot;&quot;&quot;</span>
+</span><span data-line="262">        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_corpus</span><span class="p">()</span><span class="o">.</span><span class="n">get_frame_text</span><span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="nb">int</span><span class="p">(</span><span class="n">wuid</span><span class="p">)</span> <span class="o">+</span> <span class="nb">int</span><span class="p">(</span><span class="n">end</span><span class="p">),</span> <span class="nb">int</span><span class="p">(</span><span class="n">frame</span><span class="p">))</span></div>
 
-</span><span data-line="156">
-<div class="viewcode-block" id="SearchRecords.end_texts">
-<a class="viewcode-back" href="../../apidocs/eon/eon.amsel_records.html#eon.amsel_records.SearchRecords.end_texts">[docs]</a>
-</span><span data-line="157">    <span class="k">def</span><span class="w"> </span><span class="nf">end_texts</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">wuid</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">count</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
-</span><span data-line="158"><span class="w">        </span><span class="sd">&quot;&quot;&quot;The first ``count`` frames the search of ``wuid`` ended on.&quot;&quot;&quot;</span>
-</span><span data-line="159">        <span class="n">db</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_corpus</span><span class="p">()</span>
-</span><span data-line="160">        <span class="k">return</span> <span class="p">[</span><span class="n">db</span><span class="o">.</span><span class="n">get_frame_text</span><span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="nb">int</span><span class="p">(</span><span class="n">wuid</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">i</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">count</span><span class="p">)]</span></div>
-
-</span><span data-line="161">
+</span><span data-line="263">
 <div class="viewcode-block" id="SearchRecords.records">
 <a class="viewcode-back" href="../../apidocs/eon/eon.amsel_records.html#eon.amsel_records.SearchRecords.records">[docs]</a>
-</span><span data-line="162">    <span class="k">def</span><span class="w"> </span><span class="nf">records</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]:</span>
-</span><span data-line="163"><span class="w">        </span><span class="sd">&quot;&quot;&quot;One row per start in work-unit order: ``start`` and ``end`` or None.&quot;&quot;&quot;</span>
-</span><span data-line="164">        <span class="n">keys</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_keys</span><span class="p">()</span>
-</span><span data-line="165">        <span class="n">db</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_corpus</span><span class="p">()</span> <span class="k">if</span> <span class="n">keys</span> <span class="k">else</span> <span class="kc">None</span>
-</span><span data-line="166">        <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
-</span><span data-line="167">        <span class="k">for</span> <span class="n">traj</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">k</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">keys</span> <span class="k">if</span> <span class="n">k</span> <span class="o">%</span> <span class="mi">2</span> <span class="o">==</span> <span class="mi">0</span><span class="p">):</span>
-</span><span data-line="168">            <span class="n">end</span> <span class="o">=</span> <span class="kc">None</span>
-</span><span data-line="169">            <span class="k">if</span> <span class="n">traj</span> <span class="o">+</span> <span class="mi">1</span> <span class="ow">in</span> <span class="n">keys</span><span class="p">:</span>
-</span><span data-line="170">                <span class="n">end</span> <span class="o">=</span> <span class="n">_record_of</span><span class="p">(</span><span class="n">db</span><span class="o">.</span><span class="n">get_frame_text</span><span class="p">(</span><span class="n">traj</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span>
-</span><span data-line="171">            <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
-</span><span data-line="172">                <span class="p">{</span>
-</span><span data-line="173">                    <span class="s2">&quot;wuid&quot;</span><span class="p">:</span> <span class="n">traj</span> <span class="o">//</span> <span class="mi">2</span><span class="p">,</span>
-</span><span data-line="174">                    <span class="s2">&quot;start&quot;</span><span class="p">:</span> <span class="n">_record_of</span><span class="p">(</span><span class="n">db</span><span class="o">.</span><span class="n">get_frame_text</span><span class="p">(</span><span class="n">traj</span><span class="p">,</span> <span class="mi">0</span><span class="p">)),</span>
-</span><span data-line="175">                    <span class="s2">&quot;end&quot;</span><span class="p">:</span> <span class="n">end</span><span class="p">,</span>
-</span><span data-line="176">                <span class="p">}</span>
-</span><span data-line="177">            <span class="p">)</span>
-</span><span data-line="178">        <span class="k">return</span> <span class="n">rows</span></div>
+</span><span data-line="264">    <span class="k">def</span><span class="w"> </span><span class="nf">records</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]:</span>
+</span><span data-line="265"><span class="w">        </span><span class="sd">&quot;&quot;&quot;One row per start in work-unit order: ``start`` and ``end`` or None.&quot;&quot;&quot;</span>
+</span><span data-line="266">        <span class="n">keys</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_keys</span><span class="p">()</span>
+</span><span data-line="267">        <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
+</span><span data-line="268">        <span class="k">for</span> <span class="n">traj</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">k</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">keys</span> <span class="k">if</span> <span class="n">k</span> <span class="o">%</span> <span class="mi">2</span> <span class="o">==</span> <span class="mi">0</span> <span class="ow">and</span> <span class="n">k</span> <span class="o">&lt;</span> <span class="n">_FALLBACK_TRAJ</span><span class="p">):</span>
+</span><span data-line="269">            <span class="n">end</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_record</span><span class="p">(</span><span class="n">traj</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="k">if</span> <span class="n">traj</span> <span class="o">+</span> <span class="mi">1</span> <span class="ow">in</span> <span class="n">keys</span> <span class="k">else</span> <span class="kc">None</span>
+</span><span data-line="270">            <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">&quot;wuid&quot;</span><span class="p">:</span> <span class="n">traj</span> <span class="o">//</span> <span class="mi">2</span><span class="p">,</span> <span class="s2">&quot;start&quot;</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">_record</span><span class="p">(</span><span class="n">traj</span><span class="p">),</span> <span class="s2">&quot;end&quot;</span><span class="p">:</span> <span class="n">end</span><span class="p">})</span>
+</span><span data-line="271">        <span class="k">return</span> <span class="n">rows</span></div>
 </div>
 
 </span></pre></div>

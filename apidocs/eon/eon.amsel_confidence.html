@@ -220,6 +220,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l3"><a class="reference internal" href="eon.cancel.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.cancel</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="eon.akmcstatelist.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.akmcstatelist</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="eon.concorpus.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.concorpus</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="eon.amsel_residence.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.amsel_residence</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="eon.askmc.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.askmc</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="eon.amsel_superbasin_gate.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.amsel_superbasin_gate</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="eon.mpiwait.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.mpiwait</span></code></a></li>
@@ -362,6 +363,7 @@ data-aria-dark="Switch to auto color mode">
 <li><a class="reference internal" href="#data">Data</a></li>
 <li><a class="reference internal" href="#api">API</a><ul>
 <li><a class="reference internal" href="#eon.amsel_confidence.STATE_CONFIDENCE_SCHEMES"><code class="docutils literal notranslate"><span class="pre">STATE_CONFIDENCE_SCHEMES</span></code></a></li>
+<li><a class="reference internal" href="#eon.amsel_confidence.COVERAGE"><code class="docutils literal notranslate"><span class="pre">COVERAGE</span></code></a></li>
 <li><a class="reference internal" href="#eon.amsel_confidence.amsel_state_confidence"><code class="docutils literal notranslate"><span class="pre">amsel_state_confidence()</span></code></a></li>
 </ul>
 </li>
@@ -441,6 +443,9 @@ that process is known from the far side and appears in <code class="docutils lit
 not a find until a search of this state lands on it. A state none of whose
 searches has found a process yet has confidence 0, whatever the score would
 make of an empty catalogue, so it is never left on the entry process alone.</p>
+<p><code class="docutils literal notranslate"><span class="pre">[amsel]</span> <span class="pre">state_confidence</span> <span class="pre">=</span> <span class="pre">coverage</span></code> is not one of these scores and uses no
+catalogue. It is the coverage of the state’s direction cover by its own
+searches, computed by <code class="docutils literal notranslate"><span class="pre">amsel.search_confidence</span></code> from the search records.</p>
 <section id="module-contents">
 <h2>Module Contents<a class="headerlink" href="#module-contents" title="Link to this heading">¶</a></h2>
 <section id="functions">
@@ -463,6 +468,9 @@ make of an empty catalogue, so it is never left on the entry process alone.</p>
 <tr class="row-odd"><td><p><a class="reference internal" href="#eon.amsel_confidence.STATE_CONFIDENCE_SCHEMES" title="eon.amsel_confidence.STATE_CONFIDENCE_SCHEMES"><code class="xref py py-obj docutils literal notranslate"><span class="pre">STATE_CONFIDENCE_SCHEMES</span></code></a></p></td>
 <td></td>
 </tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#eon.amsel_confidence.COVERAGE" title="eon.amsel_confidence.COVERAGE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">COVERAGE</span></code></a></p></td>
+<td></td>
+</tr>
 </tbody>
 </table>
 </div>
@@ -475,10 +483,22 @@ make of an empty catalogue, so it is never left on the entry process alone.</p>
 <dd><p>(‘heuristic’, ‘good-turing’, ‘reverse-capped’, ‘two-sided’)</p>
 </dd></dl>
 
+<dl class="py data">
+<dt class="sig sig-object py" id="eon.amsel_confidence.COVERAGE">
+<span class="sig-prename descclassname"><span class="pre">eon.amsel_confidence.</span></span><span class="sig-name descname"><span class="pre">COVERAGE</span></span><a class="headerlink" href="#eon.amsel_confidence.COVERAGE" title="Link to this definition">¶</a></dt>
+<dd><p>‘coverage’</p>
+</dd></dl>
+
 <dl class="py function">
 <dt class="sig sig-object py" id="eon.amsel_confidence.amsel_state_confidence">
-<span class="sig-prename descclassname"><span class="pre">eon.amsel_confidence.</span></span><span class="sig-name descname"><span class="pre">amsel_state_confidence</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">state</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">scheme</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">barrier_tolerance</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">ids</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></span><a class="reference internal" href="../../_modules/eon/amsel_confidence.html#amsel_state_confidence"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#eon.amsel_confidence.amsel_state_confidence" title="Link to this definition">¶</a></dt>
+<span class="sig-prename descclassname"><span class="pre">eon.amsel_confidence.</span></span><span class="sig-name descname"><span class="pre">amsel_state_confidence</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">state</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">scheme</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">barrier_tolerance</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">ids</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../_modules/eon/amsel_confidence.html#amsel_state_confidence"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#eon.amsel_confidence.amsel_state_confidence" title="Link to this definition">¶</a></dt>
 <dd><p>Confidence of one state. <code class="docutils literal notranslate"><span class="pre">ids</span></code> limits it to these processes.</p>
+<p><code class="docutils literal notranslate"><span class="pre">coverage</span></code> is scored from the state’s search records and takes no
+catalogue: amsel rebuilds the direction cover of the state and returns
+one minus the posterior probability that a missed exit carries more than
+<code class="docutils literal notranslate"><span class="pre">[amsel]</span> <span class="pre">relevant_rate_share</span></code> of the escape rate. None means amsel has
+no cover for the state, because no free atom of it is active; the caller
+then scores the state as it scores any state searched without amsel.</p>
 </dd></dl>
 
 </section>
