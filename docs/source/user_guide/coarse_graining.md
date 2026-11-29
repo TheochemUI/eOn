@@ -271,7 +271,7 @@ A state with no free active atom takes the `[Saddle Search]` displacement
 instead. A cell without a defect is one, such as the crystal a vacancy and an
 interstitial leave when they recombine. The log then has a line
 `amsel direction_cover: state N uses the eOn displacement from here on`, the
-reason is in `[amsel] fallback` of the state's `info` file, and the searches of
+reason is a record of kind `fallback` in the state's search records, and the searches of
 that state have type `random` in `search_results.txt`.
 
 So does a state whose cover has no arm left: every arm is recorded or out.
@@ -281,9 +281,17 @@ Every start and what its search ended on are kept as frames of a readcon-db
 corpus in the state directory, `states/N/searches.db`. A search is two
 trajectories: `2 * wuid` holds the structure sent to the client, and
 `2 * wuid + 1` the saddle the search ended on, followed by the minimum on its
-far side when the saddle is connected. The fields of the record (atom,
-direction, outcome, barrier, rate, process) are under `eon_search` in the
-metadata line of the first frame. A start with no second
+far side when the saddle is connected. The fields of the record (atom, cover
+point, direction, outcome, barrier, rate, process) are under `eon_search` in
+the metadata line of the first frame. The push of a start is there as it was
+applied: `mode` lists each atom it moves with its unit vector, and `magnitude`
+the length, written so that the numbers read back unchanged.
+
+A server that stops between recording a start and submitting its job finds the
+record when it starts again and sends that start; it does not plan a second
+one for the same work unit. A server that stops between registering a result
+and recording it leaves the start without a result: its arm stays taken, and
+the coverage score counts it as not returned. A start with no second
 trajectory has not come back. The next start is planned from this corpus and
 from nothing else, so a start is used when its search is created: a search
 that fails or is lost is not tried again. The records are read in work-unit

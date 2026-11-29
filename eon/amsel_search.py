@@ -12,8 +12,8 @@ are registered in work-unit order.
 A state with no free active atom has no start from amsel and is searched with
 the ``[Saddle Search]`` displacement like any other. A cell without a defect
 is one, such as the crystal a vacancy and an interstitial leave when they
-recombine. The reason is written once to ``[amsel] fallback`` in the state's
-``info`` file, and the state does not ask amsel again.
+recombine. The reason is written once as a record of the state, and the
+state does not ask amsel again.
 
 So is a state whose cover has no arm left: every arm is recorded or out.
 """
@@ -30,9 +30,6 @@ from eon import fileio as io
 from eon.amsel_records import SearchRecords, outcome_kind
 
 logger = logging.getLogger("amsel")
-
-_SECTION = "amsel"
-_FALLBACK = "fallback"
 
 # Active mask of each state by state directory, and the last confidence of
 # each by its records. Both follow from the state alone, and both are asked
@@ -56,11 +53,11 @@ class AmselSearch:
         self._mask: list[bool] | None = None
         self.records = SearchRecords(state)
         self._arm: dict[str, Any] | None = None
+        self._resumed: int | None = None
 
     def fallback_reason(self) -> str | None:
         """Why this state takes the eOn displacement, or None when it does not."""
-        reason = self.state.info.get(_SECTION, _FALLBACK, None)
-        return None if reason is None else str(reason)
+        return self.records.fallback()
 
     def _fall_back(self, reason: str) -> None:
         logger.warning(
@@ -68,7 +65,9 @@ class AmselSearch:
             self.state.number,
             reason,
         )
-        self.state.info.set(_SECTION, _FALLBACK, reason)
+        text = io.StringIO()
+        io.savecon(text, self.reactant)
+        self.records.set_fallback(reason, text.getvalue())
 
     def _active_mask(self) -> list[bool] | None:
         if self._mask is not None:
@@ -229,8 +228,38 @@ class AmselSearch:
         _GEOMETRY[key] = (saddle, product)
         return saddle, product
 
-    def make_displacement(self) -> tuple[Any, np.ndarray] | None:
+    def _resume(self, wuid: int) -> tuple[Any, np.ndarray] | None:
+        """The start already on record for ``wuid``, when its job never left.
+
+        A server that stops after recording a start and before it has the
+        work-unit counter on disk comes back with the same ``wuid``. The
+        start is then sent as recorded: planning again would take a second
+        arm and leave the first one out for ever.
+        """
+        start = self.records.pending_start(wuid)
+        if start is None:
+            return None
+        mode = np.zeros(np.asarray(self.reactant.r).shape)
+        for atom, x, y, z in start["mode"]:
+            mode[int(atom)] = (x, y, z)
+        displaced = self.reactant.copy()
+        displaced.r += float(start["magnitude"]) * mode
+        logger.warning(
+            "amsel direction_cover: work unit %s of state %s was recorded and not "
+            "sent; sending the recorded start",
+            wuid,
+            self.state.number,
+        )
+        self._arm = None
+        self._resumed = int(wuid)
+        return displaced, mode
+
+    def make_displacement(self, wuid: int | None = None) -> tuple[Any, np.ndarray] | None:
         """The displaced structure and the unit mode of the next start.
+
+        ``wuid`` is the work unit the start is for. When that work unit
+        already has a start on record and no result, the recorded start is
+        returned in place of a new one.
 
         None when amsel has no start for this state. amsel plans the start
         from the state's search records: the direction cover is rebuilt from
@@ -242,6 +271,10 @@ class AmselSearch:
         """
         if self.fallback_reason() is not None:
             return None
+        if wuid is not None:
+            resumed = self._resume(wuid)
+            if resumed is not None:
+                return resumed
         mask = self._active_mask()
         if mask is None:
             return None
@@ -278,12 +311,24 @@ class AmselSearch:
             "atom": int(start.atom),
             "point": int(start.point),
             "direction": [float(x) for x in start.direction],
+            # The push as applied: each atom it moves and its unit vector
+            # there. JSON keeps a float so that it reads back the same.
+            "mode": [
+                [int(i), float(row[0]), float(row[1]), float(row[2])]
+                for i, row in enumerate(mode)
+                if np.any(row != 0.0)
+            ],
             "magnitude": float(self.config.disp_magnitude),
         }
+        self._resumed = None
         return displaced, mode
 
     def hand_out(self, wuid: int, start_text: str) -> None:
         """Record the start of :meth:`make_displacement` as sent for ``wuid``."""
+        if self._arm is None and self._resumed == int(wuid):
+            # Already on record: this is the start that was read back.
+            self._resumed = None
+            return
         if self._arm is None:
             raise RuntimeError("no amsel start is waiting for a work-unit id")
         self.records.hand_out(wuid, start_text, **self._arm)

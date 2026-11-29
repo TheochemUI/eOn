@@ -230,7 +230,7 @@ def test_a_state_without_an_active_atom_takes_the_eon_displacement(
     search, holder, reactant, cfg = _search(tmp_path)
     with caplog.at_level("WARNING", logger="amsel"):
         assert search.make_displacement() is None
-    reason = holder.info.get("amsel", "fallback")
+    reason = search.records.fallback()
     assert "no free active atom" in reason and "uniform_crystal" in reason
     assert search.fallback_reason() == reason
     assert "uses the eOn displacement" in caplog.text
@@ -253,7 +253,7 @@ def test_a_used_up_plan_takes_the_eon_displacement(tmp_path, monkeypatch, caplog
     assert search.records.handed_out() == 128
     with caplog.at_level("WARNING", logger="amsel"):
         assert search.make_displacement() is None
-    reason = holder.info.get("amsel", "fallback")
+    reason = search.records.fallback()
     assert "no arm left after 128 starts on 2 active atoms" in reason
     assert caplog.text.count("uses the eOn displacement") == 1
     assert search.records.handed_out() == 128
@@ -280,7 +280,7 @@ def test_the_real_cover_of_two_atoms_runs_out(tmp_path):
         assert np.linalg.norm(mode) == pytest.approx(1.0)
         assert np.linalg.norm(displaced.r - reactant.r) == pytest.approx(0.1)
     assert search.make_displacement() is None
-    assert f"no arm left after {len(arms)} starts" in holder.info.get("amsel", "fallback")
+    assert f"no arm left after {len(arms)} starts" in search.records.fallback()
 
 
 class _Displace:
@@ -313,7 +313,7 @@ def test_the_explorer_marks_an_amsel_start_and_a_fallback_apart(tmp_path, monkey
     displacement, mode, kind = explorer.generate_displacement()
     assert kind == "amsel"
     assert np.allclose(mode[1], (0.0, 0.6, 0.8))
-    holder.info.set("amsel", "fallback", "recombined")
+    search.records.set_fallback("recombined", _text(search.reactant))
     assert explorer.generate_displacement() == ("eon structure", "eon mode", "random")
 
 
@@ -624,7 +624,7 @@ def test_a_state_with_no_active_atom_is_scored_as_eon_scores_it(tmp_path, monkey
     # No cover, so no coverage: amsel is not asked to score it.
     assert product.get_confidence() == 0.0
     assert not [call for call in calls if call[0] == "score"]
-    assert "no free active atom" in product.info.get("amsel", "fallback")
+    assert "no free active atom" in SearchRecords(product).fallback()
     # Searched with the eOn displacement, it gains confidence the eOn way.
     for wuid in (30, 31, 32):
         result = _amsel_result(product, 2.9, -0.3, wuid)
@@ -642,3 +642,101 @@ def test_an_amsel_that_cannot_score_records_is_refused(tmp_path, monkeypatch):
     monkeypatch.delattr(sys.modules["amsel"], "search_confidence")
     with pytest.raises(RuntimeError, match="search_confidence"):
         product.get_confidence()
+
+
+def test_the_reason_a_state_takes_no_amsel_start_is_in_its_records(tmp_path, monkeypatch):
+    _amsel(monkeypatch, [False, False], [], status="uniform_crystal")
+    search, holder, reactant, cfg = _search(tmp_path)
+    assert search.records.fallback() is None
+    assert search.make_displacement() is None
+    reason = SearchRecords(holder).fallback()
+    assert "no free active atom" in reason
+    # The state info file holds nothing of amsel.
+    assert holder.info == {}
+    # The reason is kept once: a second one does not replace it.
+    search.records.set_fallback("something else", _text(reactant))
+    assert SearchRecords(holder).fallback() == reason
+    # It is a record of its own kind and no start.
+    assert search.records.handed_out() == 0 and search.records.records() == []
+
+
+def test_the_push_reads_back_from_the_record_bit_for_bit(tmp_path, monkeypatch):
+    _amsel(monkeypatch, [False, True], [], kick=1.0 / 3.0)
+    search, holder, reactant, cfg = _search(tmp_path)
+    cfg.disp_magnitude = 0.1 + 0.2  # 0.30000000000000004
+    displaced, mode = search.make_displacement()
+    search.hand_out(0, _text(displaced))
+    start = SearchRecords(holder).records()[0]["start"]
+    assert start["magnitude"] == cfg.disp_magnitude
+    assert [row[0] for row in start["mode"]] == [0, 1]
+    back = np.zeros_like(mode)
+    for atom, x, y, z in start["mode"]:
+        back[atom] = (x, y, z)
+    # Equal as numbers, not within a tolerance.
+    assert np.array_equal(back, mode)
+    assert np.array_equal(reactant.r + start["magnitude"] * back, displaced.r)
+
+
+def test_a_server_stopped_before_the_start_is_recorded_plans_it_again(tmp_path, monkeypatch):
+    _amsel(monkeypatch, [True, True], [])
+    search, holder, reactant, cfg = _search(tmp_path)
+    planned = search.make_displacement(0)
+    # Stopped here: no record, and the work-unit counter was never written.
+    again = AmselSearch(holder, reactant, cfg)
+    assert again.records.handed_out() == 0
+    _displaced, mode = again.make_displacement(0)
+    assert np.array_equal(mode, planned[1])
+    again.hand_out(0, _text(_displaced))
+    assert again.records.handed_out() == 1
+
+
+def test_a_server_stopped_after_the_start_is_recorded_sends_that_start(
+    tmp_path, monkeypatch, caplog
+):
+    calls = []
+    _amsel(monkeypatch, [True, True], calls, kick=0.25)
+    search, holder, reactant, cfg = _search(tmp_path)
+    _take(search, 2)
+    displaced, mode = search.make_displacement(2)
+    search.hand_out(2, _text(displaced))
+    # Stopped here: the record of work unit 2 is on disk, its job was never
+    # submitted, and the counter on disk still says 2.
+    again = AmselSearch(holder, reactant, cfg)
+    asked = len(calls)
+    with caplog.at_level("WARNING", logger="amsel"):
+        resumed, resumed_mode = again.make_displacement(2)
+    assert "recorded and not sent" in caplog.text
+    # The same start, from the record, with no new plan and no second arm.
+    assert np.array_equal(resumed_mode, mode)
+    assert np.array_equal(resumed.r, displaced.r)
+    assert len(calls) == asked
+    again.hand_out(2, _text(resumed))
+    assert again.records.handed_out() == 3
+    arms = [(r["start"]["atom"], r["start"]["point"]) for r in again.records.records()]
+    assert len(set(arms)) == 3
+    # The next work unit is planned as usual, past the three on record.
+    _fresh, _mode = again.make_displacement(3)
+    assert calls[-1][2] == [(a, p, "pending") for a, p in arms]
+
+
+def test_a_server_stopped_before_a_result_is_recorded_keeps_the_arm_out(tmp_path, monkeypatch):
+    cfg, product, calls = _coverage_state(tmp_path, monkeypatch)
+    search = AmselSearch(product, product.get_reactant(), cfg)
+    _run_search(search, product, 10)
+    # Work unit 11 comes back and eOn registers the process it found. The
+    # server stops before the end of the search is recorded.
+    _take(search, 1, first_wuid=11)
+    result = _amsel_result(product, 3.3, -0.2, 11)
+    assert product.add_process(result) is not None
+    again = AmselSearch(product, product.get_reactant(), cfg)
+    rows = again.records.records()
+    assert [row["wuid"] for row in rows] == [10, 11]
+    assert rows[0]["end"]["kind"] == "connected" and rows[1]["end"] is None
+    # The corpus reads, the arm of work unit 11 is not planned again, and
+    # the score counts it as out: lower, never higher, than with its result.
+    _displaced, _mode = again.make_displacement(12)
+    taken = calls[-1][2]
+    assert taken == [(0, 0, "connected"), (1, 0, "pending")]
+    assert (again._arm["atom"], again._arm["point"]) not in [(0, 0), (1, 0)]
+    assert product.get_confidence() == 0.0
+    assert [call for call in calls if call[0] == "score"][-1][4] == taken
