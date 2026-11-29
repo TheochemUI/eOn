@@ -84,12 +84,13 @@ def _with_record(text: str, record: dict[str, Any]) -> str:
 
 
 def _record_of(text: str) -> dict[str, Any]:
-    """The record in a frame's metadata line. The atoms are not parsed."""
-    for line in text.splitlines()[:4]:
-        line = line.strip()
-        if line.startswith("{"):
-            return json.loads(json.loads(line)[_KEY])
-    raise ValueError("frame without a search record")
+    """The record a frame carries, read from its metadata by readcon."""
+    import readcon
+
+    metadata = readcon.read_con_string(text)[0].metadata
+    if _KEY not in metadata:
+        raise ValueError("frame without a search record")
+    return json.loads(metadata[_KEY])
 
 
 # A corpus directory can be open once in a process, and the explorer that
@@ -98,6 +99,10 @@ def _record_of(text: str) -> dict[str, Any]:
 # go when a run has moved on through more states than this.
 _OPEN: dict[str, Any] = {}
 _OPEN_LIMIT = 8
+
+# Records already read, by corpus path and trajectory. A trajectory is
+# written once, and reading its record parses the whole frame.
+_READ: dict[tuple[str, int], dict[str, Any]] = {}
 
 
 def _open(path: Path):
@@ -135,6 +140,14 @@ class SearchRecords:
             return set()
         return {int(traj) for traj, frame in self._corpus().select() if int(frame) == 0}
 
+    def _record(self, traj: int) -> dict[str, Any]:
+        key = (str(self.path), int(traj))
+        record = _READ.get(key)
+        if record is None:
+            record = _record_of(self._corpus().get_frame_text(int(traj), 0))
+            _READ[key] = record
+        return dict(record)
+
     def handed_out(self) -> int:
         """Number of starts handed out, returned or not."""
         return sum(1 for traj in self._keys() if traj % 2 == 0)
@@ -143,7 +156,7 @@ class SearchRecords:
         """Why amsel has no start for the state, or None when it has."""
         if _FALLBACK_TRAJ not in self._keys():
             return None
-        return str(_record_of(self._corpus().get_frame_text(_FALLBACK_TRAJ, 0))["reason"])
+        return str(self._record(_FALLBACK_TRAJ)["reason"])
 
     def set_fallback(self, reason: str, state_text: str) -> None:
         """Record once that the state takes no start from amsel, and why."""
@@ -159,7 +172,7 @@ class SearchRecords:
         keys = self._keys()
         if 2 * int(wuid) not in keys or 2 * int(wuid) + 1 in keys:
             return None
-        return _record_of(self.start_text(wuid))
+        return self._record(2 * int(wuid))
 
     def hand_out(self, wuid: int, start_text: str, **fields: Any) -> None:
         """Record the start sent to the client for work unit ``wuid``."""
@@ -197,17 +210,8 @@ class SearchRecords:
     def records(self) -> list[dict[str, Any]]:
         """One row per start in work-unit order: ``start`` and ``end`` or None."""
         keys = self._keys()
-        db = self._corpus() if keys else None
         rows = []
         for traj in sorted(k for k in keys if k % 2 == 0 and k < _FALLBACK_TRAJ):
-            end = None
-            if traj + 1 in keys:
-                end = _record_of(db.get_frame_text(traj + 1, 0))
-            rows.append(
-                {
-                    "wuid": traj // 2,
-                    "start": _record_of(db.get_frame_text(traj, 0)),
-                    "end": end,
-                }
-            )
+            end = self._record(traj + 1) if traj + 1 in keys else None
+            rows.append({"wuid": traj // 2, "start": self._record(traj), "end": end})
         return rows

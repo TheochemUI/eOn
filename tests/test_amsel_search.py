@@ -740,3 +740,32 @@ def test_a_server_stopped_before_a_result_is_recorded_keeps_the_arm_out(tmp_path
     assert (again._arm["atom"], again._arm["point"]) not in [(0, 0), (1, 0)]
     assert product.get_confidence() == 0.0
     assert [call for call in calls if call[0] == "score"][-1][4] == taken
+
+
+def test_a_record_goes_through_readcon_and_keeps_the_frame(tmp_path):
+    """The record is frame metadata; readcon writes it and reads it back."""
+    import readcon
+
+    from eon.amsel_records import _record_of, _with_record
+
+    search, _holder, reactant, _cfg = _search(tmp_path)
+    frozen = reactant.copy()
+    # Atom 0 fixed along x and z only, atom 1 free.
+    frozen.free = np.array([[0.0, 1.0, 0.0], [1.0, 1.0, 1.0]])
+    record = {"atom": 1, "mode": [[1, 0.1 + 0.2, -1.0 / 3.0, 2.0**-40]], "kind": "pending"}
+    text = _with_record(_text(frozen), record)
+    assert _record_of(text) == record
+    frame = readcon.read_con_string(text)[0]
+    assert "eon_search" in frame.metadata
+    # What readcon wrote is a frame eOn reads as the one it was given.
+    back = io.loadcon(StringIO(text))
+    assert np.array_equal(back.r, frozen.r)
+    assert np.array_equal(back.free, frozen.free)
+    assert list(back.names) == list(frozen.names)
+    # A frame with no record is refused, not read as an empty one.
+    with pytest.raises(ValueError, match="without a search record"):
+        _record_of(_text(frozen))
+    # A two-frame end keeps the second frame untouched.
+    both = _with_record(_text(frozen) + _text(reactant), record)
+    frames = readcon.read_con_string(both)
+    assert len(frames) == 2 and "eon_search" not in frames[1].metadata
