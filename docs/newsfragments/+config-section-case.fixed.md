@@ -1,0 +1,1 @@
+A `config.ini` section whose name differs from a known one only by case, such as `[akmc]` or `[AMSEL]`, is rejected with the spelling to use. The server read sections by exact name, let such a section through its check, and ran on the defaults.

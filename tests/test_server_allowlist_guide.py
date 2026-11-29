@@ -25,7 +25,10 @@ def test_akmc_sample_uses_the_section_the_server_reads():
     page = AKMC.read_text(encoding="utf-8")
     assert "[AKMC]" in page
     assert "confidence_scheme = old" in page
-    assert "keys under `[akmc]` are ignored" in page
+    # The server used to pass over `[akmc]` in silence and the page said so.
+    # The loader now rejects the section, and the page says that.
+    assert "such as `[akmc]`, is rejected" in page
+    assert "are ignored" not in page
 
 
 def test_rejected_sample_keys_are_absent_from_the_allowlist():
