@@ -70,6 +70,12 @@ option('with_xtsci', type : 'boolean', value : false, deprecated : true,
        description : 'Old spelling of -Dwith_rgmin=enabled (rgmin was xtsci-optimize)')
 option('with_rgsaddle', type : 'boolean', value : false,
        description : 'NEB band, min-mode, IRC, and LI-NEB (when rgsaddle exports rgsaddle_lineb_solve) through rgsaddle')
+# The LI-NEB of the Lineb job. rgsaddle (with -Dwith_rgsaddle=true) is the
+# default until rgsaddle drops it; spectral-instanton links that library's
+# sinst_lineb_* C ABI (pkg-config spectral-instanton) instead.
+option('lineb_backend', type : 'combo', choices : ['rgsaddle', 'spectral-instanton'],
+       value : 'rgsaddle',
+       description : 'LI-NEB implementation behind the Lineb job')
 # Install eon/ server package + eonclient CLI (disable for pyeonclient-only wheels)
 option('install_eon_server', type : 'boolean', value : true,
        description : 'Install eon Python package and eonclient binary (false for standalone pyeonclient)')

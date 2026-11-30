@@ -345,6 +345,7 @@ features_list = [
     ['WITH_RGSADDLE_LINEB_ORBIT', 'LI-NEB rate orbit output'],
     ['WITH_RGSADDLE_LINEB_TURNING', 'LI-NEB measured turning point'],
     ['WITH_RGSADDLE_LINEB_RATE', 'LI-NEB image Hessians and rate counts'],
+    ['WITH_SINST_LINEB', 'spectral-instanton fixed-energy LI-NEB'],
 ]
 
 # features_string + version.h are assembled AFTER optional with_* blocks append
@@ -444,6 +445,19 @@ if get_option('with_rgsaddle')
     if orbit_library
         _args += ['-DWITH_RGSADDLE_LINEB_ORBIT']
     endif
+endif
+
+if get_option('lineb_backend') == 'spectral-instanton'
+    sinst_dep = dependency('spectral-instanton', version: '>=0.2.0', required: true)
+    if not meson.get_compiler('cpp').has_function(
+        'sinst_lineb_solve',
+        prefix: '#include <spectral-instanton.h>',
+        dependencies: sinst_dep,
+    )
+        error('Cannot link the spectral-instanton LI-NEB C ABI (sinst_lineb_solve). Check the spectral-instanton headers and library in meson-logs/meson-log.txt.')
+    endif
+    _deps += sinst_dep
+    _args += ['-DWITH_SINST_LINEB']
 endif
 
 eigen_dep = dependency('eigen3', required: false)
@@ -2496,8 +2510,13 @@ if get_option('with_tests')
         test_array += [['test_rgsaddle_band', 'RgsaddleBandTest.cpp', 'neb_morse']]
         test_array += [['test_rgsaddle_neb', 'RgsaddleNEBTest.cpp', 'neb_lj13']]
         test_array += [['test_rgsaddle_irc', 'RgsaddleIrcTest.cpp', 'neb_lj13']]
-        test_array += [['test_lineb_job', 'LinebJobTest.cpp', 'neb_morse']]
+        if get_option('lineb_backend') == 'rgsaddle'
+            test_array += [['test_lineb_job', 'LinebJobTest.cpp', 'neb_morse']]
+        endif
         test_array += [['test_lineb_seed', 'LinebSeedTest.cpp', 'neb_morse']]
+    endif
+    if get_option('lineb_backend') == 'spectral-instanton'
+        test_array += [['test_lineb_job', 'LinebJobTest.cpp', 'neb_morse']]
     endif
     # Without rgsaddle it checks that prfo_refine is refused before a search.
     test_array += [['test_prfo_refine', 'PrfoRefineTest.cpp', 'neb_lj13']]
