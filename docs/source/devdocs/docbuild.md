@@ -23,11 +23,9 @@ To run `pdm` without installing it globally,
 
 ## Building locally
 
-````{margin}
 ```{note}
 `uvx` simplifies running Python commands, and `pdm` handles version updates better, syncing nicely with the `pyproject.toml` so no Python dependencies not needed by the client should be in the `environment.yml`
 ```
-````
 
 ```{code-block} bash
 # Setup dependencies
@@ -36,6 +34,24 @@ uvx pdm sync
 uvx pdm run pip install . -vvv
 uvx pdm run sphinx-build -b html docs/source docs/build/html
 ```
+
+The current in-tree path is pixi:
+
+```{code-block} bash
+pixi run -e docs makedocs
+```
+
+`makedocs` builds the Sphinx book and writes the sibling doxyYoda C++
+API tree to `docs/build/html/api-cpp/`. The book nav and landing page
+point at that tree; the Doxygen mainpage points back at the book.
+
+Docs CI installs `eonclient` into the `docs-mta` prefix, then runs
+`scripts/regen_tutorial_figures.py`. That step minimizes `docs/lj13.con`
+with `[Debug] write_movies = true` and writes `plt-min` profile and
+landscape PNGs to `docs/source/fig/generated/` (gitignored). The
+`docs` pixi feature supplies `rgpycrumbs`, `chemparseplot`, and `ira`.
+A missing figure fails the docs job. The same script can be run locally
+once `eonclient` is on `PATH`.
 
 This can be viewed locally with an HTTP server.
 

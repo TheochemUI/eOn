@@ -7,11 +7,13 @@
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#project-information
 
 from datetime import datetime
+
 project = "eOn"
 author = "the eOn developers"
 copyright = f"{datetime.now().date().year}, {author}"
 try:
     import tomllib
+
     with open("../../pyproject.toml", "rb") as f:
         release = tomllib.load(f)["project"]["version"]
 except Exception:
@@ -52,7 +54,7 @@ if _pyeon_src.is_dir():
 
 sitemap_show_lastmod = True
 
-bibtex_bibfiles = ["bibtex/eonDocs.bib"]
+bibtex_bibfiles = ["bibtex/eonDocs.bib", "bibtex/instanton.bib"]
 
 intersphinx_mapping = {
     "python": ("https://docs.python.org/3/", None),
@@ -66,19 +68,24 @@ myst_enable_extensions = [
 # CI sets NB_EXECUTION_MODE=cache (still executes on miss; faster reruns).
 # Local/default remains "force" so authors always see live notebook output.
 import os as _os
+from pathlib import Path as _Path
+
 nb_execution_mode = _os.environ.get("NB_EXECUTION_MODE", "force")
 nb_execution_timeout = 600
 nb_execution_raise_on_error = False
 nb_execution_show_tb = True
 # Persist myst-nb execution results under docs/source for actions/cache restore.
-nb_execution_cache_path = _os.path.join(_os.path.dirname(__file__), ".jupyter_cache")
+nb_execution_cache_path = str(_Path(__file__).resolve().parent / ".jupyter_cache")
 
 intersphinx_mapping = {
     "python": ("https://docs.python.org/3/", None),
 }
 
 templates_path = ["_templates"]
-exclude_patterns = []
+exclude_patterns = [
+    ".jupyter_cache",
+    ".jupyter_cache/**",
+]
 
 # -- Options for HTML output -------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#options-for-html-output
@@ -86,11 +93,12 @@ exclude_patterns = []
 html_theme = "shibuya"
 html_title = "eOn"
 html_static_path = ["_static"]
+# Shibuya drops sphinx_favicon's metatags, so set the theme favicon too.
+html_favicon = "_static/favicons/favicon.ico"
+# llms.txt and config.ini JSON Schema, copied to the HTML root.
+html_extra_path = ["_extra"]
 html_css_files = ["custom.css"]
-html_js_files = [
-    ("https://antics-api.turtletech.us/antics.js", {"defer": "defer"}),
-]
-html_baseurl = 'https://eondocs.org/'
+html_baseurl = "https://eondocs.org/"
 
 html_context = {
     "source_type": "github",
@@ -106,6 +114,11 @@ html_theme_options = {
     "dark_code": True,
     "globaltoc_expand_depth": 2,
     "nav_links": [
+        {
+            "title": "C++ API",
+            "url": "/api-cpp/index.html",
+            "resource": True,
+        },
         {
             "title": "Ecosystem",
             "children": [
@@ -124,10 +137,76 @@ html_theme_options = {
             ],
         },
     ],
-    "logo": {
-        "light": "_static/logo/eon_v3_light.svg",
-        "dark": "_static/logo/eon_v3_dark.svg",
-    },
+    # Shibuya passes these to pathto(), so they are relative to the site root.
+    "light_logo": "_static/logo/eon_v3_light.svg",
+    "dark_logo": "_static/logo/eon_v3_dark.svg",
+}
+
+# Each configuration model is a field list, in class order, with its default.
+autodoc_pydantic_model_show_json = False
+autodoc_pydantic_model_show_config_summary = False
+autodoc_pydantic_model_show_validator_summary = False
+autodoc_pydantic_model_show_validator_members = False
+autodoc_pydantic_model_hide_paramlist = True
+autodoc_pydantic_model_show_field_summary = True
+autodoc_pydantic_model_summary_list_order = "bysource"
+autodoc_pydantic_model_member_order = "bysource"
+autodoc_pydantic_field_list_validators = False
+
+# The PDF is a manual: logo and title centered, no blank verso, no wrap arrows.
+latex_engine = "xelatex"
+latex_logo = "_static/favicons/android-chrome-512x512.png"
+latex_elements = {
+    "extraclassoptions": "openany",
+    "fncychap": "",
+    "sphinxsetup": (
+        r"verbatimvisiblespace=\mbox{}, "
+        r"verbatimcontinued=\mbox{}, "
+        r"verbatimhintsturnover=false"
+    ),
+    "preamble": r"""
+\makeatletter
+\renewcommand{\sphinxmaketitle}{%
+  \let\sphinxrestorepageanchorsetting\relax
+  \ifHy@pageanchor\def\sphinxrestorepageanchorsetting{\Hy@pageanchortrue}\fi
+  \hypersetup{pageanchor=false}%
+  \begin{titlepage}%
+    \let\footnotesize\small
+    \let\footnoterule\relax
+    \begingroup
+      \def\endgraf{ }\def\and{\& }%
+      \pdfstringdefDisableCommands{\def\\{, }}%
+      \hypersetup{pdfauthor={\@author}, pdftitle={\@title}}%
+    \endgroup
+    \vspace*{1.6cm}%
+    \begin{center}%
+      \sphinxincludegraphics[height=3.2cm]{android-chrome-512x512.png}\par
+      \vspace{1.2cm}%
+      {\py@HeaderFamily\Huge \@title \par}
+      \vspace{0.45cm}%
+      {\large long timescale dynamics software \par}
+      \vspace{0.7cm}%
+      {\itshape\large \py@release \releaseinfo \par}
+      \vspace{1.4cm}%
+      {\Large
+        \begin{tabular}[t]{c}
+          \@author
+        \end{tabular}\kern-\tabcolsep \par}
+      \vfill
+      {\large \@date \par}
+      \py@authoraddress \par
+    \end{center}%
+    \@thanks
+  \end{titlepage}%
+  \setcounter{footnote}{0}%
+  \let\thanks\relax\let\maketitle\relax
+  \clearpage
+  \ifdefined\sphinxbackoftitlepage\sphinxbackoftitlepage\fi
+  \if@openright\cleardoublepage\else\clearpage\fi
+  \sphinxrestorepageanchorsetting
+}
+\makeatother
+""",
 }
 
 # --- Plugin options -------------------------------------------------
@@ -137,11 +216,17 @@ autodoc2_render_plugin = "myst"
 autodoc2_packages = [
     {
         "path": f"../../{project.lower()}",
+        # `eon.version` is the version string on the package. The generated
+        # module uses that same full name, so a second record is a collision.
+        # Test scripts are not the Python API.
         "exclude_dirs": [
             "__pycache__",
+            "tests",
         ],
         "exclude_files": [
             "*schema*",
+            "version.py",
+            "test.py",
         ],
     }
 ]

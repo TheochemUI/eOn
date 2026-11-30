@@ -14,10 +14,9 @@
 #include "eon/EonLogger.h"
 
 #include <cctype>
-#include <cstdio>
-#include <cstdlib>
-#include <cstring>
+#include <charconv>
 #include <filesystem>
+#include <format>
 #include <system_error>
 #include <utility>
 
@@ -31,7 +30,7 @@ int getBundleSize() {
   for (const auto &entry : fs::directory_iterator(".")) {
     std::string name = entry.path().filename().string();
 
-    if (name[0] == '.') {
+    if (name.empty() || name[0] == '.') {
       continue;
     }
 
@@ -55,9 +54,11 @@ int getBundleSize() {
     }
 
     std::string numstr = name.substr(upos + 1, dpos - upos - 1);
-    if (!numstr.empty() &&
-        std::isdigit(static_cast<unsigned char>(numstr[0]))) {
-      int i = std::atoi(numstr.c_str()) + 1;
+    int value = 0;
+    const auto parsed =
+        std::from_chars(numstr.data(), numstr.data() + numstr.size(), value);
+    if (parsed.ec == std::errc{} && parsed.ptr != numstr.data()) {
+      const int i = value + 1;
       if (i > num_bundle) {
         num_bundle = i;
       }
@@ -67,28 +68,17 @@ int getBundleSize() {
   return num_bundle;
 }
 
-int strchrcount(const char *haystack, char needle) {
-  int count = 0;
-  for (const char *ch = haystack; *ch != '\0'; ch++) {
-    if (*ch == needle) {
-      count++;
-    }
-  }
-  return count;
-}
-
 std::vector<std::string> unbundle(int number) {
   std::vector<std::string> filenames;
 
   for (const auto &entry : fs::directory_iterator(".")) {
     std::string originalFilename = entry.path().filename().string();
 
-    if (originalFilename[0] == '.') {
+    if (originalFilename.empty() || originalFilename[0] == '.') {
       continue;
     }
 
-    int numUnderscores = strchrcount(originalFilename.c_str(), '_');
-    if (numUnderscores < 1) {
+    if (std::ranges::count(originalFilename, '_') < 1) {
       continue;
     }
 
@@ -104,13 +94,28 @@ std::vector<std::string> unbundle(int number) {
       continue;
     }
 
-    std::string numstr = originalFilename.substr(upos + 1, dpos - upos - 1);
-    if (!numstr.empty() &&
-        std::isdigit(static_cast<unsigned char>(numstr[0]))) {
-      int bundleNumber = std::atoi(numstr.c_str());
-      if (bundleNumber != number) {
-        continue;
-      }
+    // bundle() writes results_3.con.gz. The span from the last underscore
+    // to the last dot is "3.con", so the index is only the digit run.
+    const size_t numBegin = upos + 1;
+    size_t numEnd = numBegin;
+    while (numEnd < originalFilename.size() &&
+           std::isdigit(static_cast<unsigned char>(originalFilename[numEnd]))) {
+      ++numEnd;
+    }
+    if (numEnd == numBegin || numEnd >= originalFilename.size() ||
+        originalFilename[numEnd] != '.') {
+      continue;
+    }
+    int bundleNumber = 0;
+    const auto parsed =
+        std::from_chars(originalFilename.data() + numBegin,
+                        originalFilename.data() + numEnd, bundleNumber);
+    if (parsed.ec != std::errc{} ||
+        parsed.ptr != originalFilename.data() + numEnd) {
+      continue;
+    }
+    if (bundleNumber != number) {
+      continue;
     }
 
     std::string baseName = originalFilename.substr(0, upos);
@@ -177,7 +182,7 @@ void bundle(int number, const std::vector<std::string> &filenames,
   for (const auto &filename : filenames) {
     const auto [baseName, ext] = splitBundleExtension(filename);
     const std::string newFilename =
-        baseName + "_" + std::to_string(number) + ext;
+        std::format("{}_{}{}", baseName, number, ext);
 
     try {
       fs::rename(filename, newFilename);

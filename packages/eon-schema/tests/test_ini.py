@@ -10,6 +10,8 @@ from eon_schema.config import (
     MainConfig,
     DimerConfig,
     PotentialConfig,
+    XtsciConfig,
+    allowed_keys,
     defaults_from_catalog,
     hydrate_ini,
     model_to_ini_section,
@@ -76,6 +78,16 @@ def test_unknown_ini_keys_skips_uncovered_sections():
     assert not any(x.startswith("SocketNWChemPot") for x in bad)
 
 
+def test_model_to_ini_section_xtsci_qn():
+    opts = model_to_ini_section(
+        XtsciConfig(method="lbfgs", qn_step="newton", precon="pair")
+    )
+    assert opts["method"] == "lbfgs"
+    assert opts["qn_step"] == "newton"
+    assert opts["precon"] == "pair"
+    assert "xtsci_qn_step" not in opts
+
+
 def test_model_to_ini_section_dimer_aliases():
     d = DimerConfig(dimer_improved=True, dimer_remove_rotation=False)
     opts = model_to_ini_section(d)
@@ -103,3 +115,11 @@ def test_write_models_ini(tmp_path: Path):
 def test_models_to_ini_combined():
     secs = models_to_ini(MainConfig(job="point"), PotentialConfig(potential="emt"))
     assert set(secs) >= {"Main", "Potential"}
+
+
+def test_rgpot_cutoff_alias_is_allowed():
+    assert "cutOffRy" in allowed_keys("RgpotPot")
+    assert "cutoff_ry" in allowed_keys("RgpotPot")
+    bad = unknown_ini_keys({"RgpotPot": {"cutOffRy": 40, "not_a_key": 1}})
+    assert "RgpotPot.cutOffRy" not in bad
+    assert "RgpotPot.not_a_key" in bad

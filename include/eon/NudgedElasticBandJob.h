@@ -22,8 +22,8 @@ namespace eonc {
 class NudgedElasticBandJob : public Job {
 
 public:
-  NudgedElasticBandJob(std::unique_ptr<Parameters> parameters)
-      : Job(std::move(parameters)),
+  NudgedElasticBandJob(std::unique_ptr<Parameters> parameters, Runtime &rt)
+      : Job(std::move(parameters), rt),
         fCallsNEB{0} {}
   ~NudgedElasticBandJob(void) = default;
   std::vector<std::string> run(void);
@@ -40,5 +40,3 @@ private:
 };
 
 } // namespace eonc
-
-using eonc::NudgedElasticBandJob;

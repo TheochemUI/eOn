@@ -11,6 +11,7 @@
 */
 #pragma once
 
+#include "eon/Parameters.h"
 #include "eon/Potential.h"
 #include <mutex>
 
@@ -50,10 +51,10 @@
  * model.
  *
  */
-class MetatomicPotential : public Potential {
+class MetatomicPotential : public eonc::Potential {
 private:
   eonc::log::Scoped m_log;
-  Parameters::metatomic_options_t m_metatomic_opts;
+  eonc::Parameters::metatomic_options_t m_metatomic_opts;
   // --- Metatomic and Torch members ---
   metatensor_torch::Module model_;
   metatomic_torch::ModelCapabilities capabilities_;
@@ -86,6 +87,7 @@ private:
    * @param nAtoms The number of atoms in the system.
    * @param positions Pointer to the atomic positions array.
    * @param box Pointer to the simulation box matrix.
+   * @param periodic Periodicity flags for the three cell axes.
    * @return A metatensor_torch::TensorBlock containing the neighbor list.
    */
   metatensor_torch::TensorBlock
@@ -100,12 +102,15 @@ public:
    * @param params A shared pointer to the simulation parameters object.
    * This object should contain the settings needed for the metatomic model.
    */
-  MetatomicPotential(const Parameters &params);
+  MetatomicPotential(const eonc::Parameters &params);
 
   /**
    * @brief Destructor.
    */
   ~MetatomicPotential() override = default;
+
+  [[nodiscard]] std::shared_ptr<eonc::Potential>
+  clonePotential() const override;
 
   /**
    * @brief Calculates the energy and forces for a given atomic configuration.
@@ -151,5 +156,12 @@ public:
                   const double *const *boxes) override;
 
 private:
+  struct CloneTag {};
+  MetatomicPotential(const MetatomicPotential &src, CloneTag);
+  void forceBatchNative(long nSystems, long nAtoms,
+                        const double *const *positions,
+                        const int *const *atomicNrs, double *const *forces,
+                        double *energies, double *variances,
+                        const double *const *boxes);
   mutable std::mutex inference_mutex_;
 };

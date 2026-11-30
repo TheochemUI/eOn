@@ -3,20 +3,17 @@
 import math
 import sys
 import configparser
-import os.path
 import shutil
 from time import sleep
-import os
 import time as unix_time
 import optparse
 import logging
 import logging.handlers
 logger = logging.getLogger('akmc')
-import numpy
-from builtins import input
+import numpy as np
 from pathlib import Path
 
-numpy.seterr(divide="raise", over="raise", under="print", invalid="raise")
+np.seterr(divide="raise", over="raise", under="print", invalid="raise")
 
 from eon import version
 from eon.config import ConfigClass
@@ -50,16 +47,15 @@ def akmc(config: ConfigClass = None, steps=0):
     # 6) Write out the state of the simulation
 
     # First of all, does the root directory even exist?
-    if not os.path.isdir(config.path_root):
+    if not Path(config.path_root).is_dir():
         logger.critical("Root directory does not exist, as such the " \
                         "reactant cannot exist. Exiting...")
         sys.exit(1)
 
     # If we are saving debug results, create the directory if it does not exist.
     if config.debug_keep_all_results:
-        rp = os.path.join(config.path_root, config.debug_results_path)
-        if not os.path.isdir(rp):
-            os.mkdir(rp)
+        rp = Path(config.path_root) / config.debug_results_path
+        rp.mkdir(exist_ok=True)
 
     # Define constants.
     kT = config.main_temperature/11604.5 #in eV
@@ -82,15 +78,14 @@ def akmc(config: ConfigClass = None, steps=0):
     # Did the temperature change? Then the existing superbasins are invalid now.
     if abs(previous_temperature - config.main_temperature) > 1e-6:
         # Remove superbasin data.
-        if os.path.isdir(config.sb_path):
+        if Path(config.sb_path).is_dir():
             shutil.rmtree(config.sb_path)
-        state_dirs = os.listdir(config.path_states)
-        for state_dir in state_dirs:
-            if state_dir == 'state_table':
+        for state_dir in Path(config.path_states).iterdir():
+            if state_dir.name == 'state_table':
                 continue
-            superbasin_file = os.path.join(config.path_states, state_dir, config.sb_state_file)
-            if os.path.isfile(superbasin_file):
-                os.remove(superbasin_file)
+            superbasin_file = state_dir / config.sb_state_file
+            if superbasin_file.is_file():
+                superbasin_file.unlink()
         # Keep the new temperature.
         previous_temperature = config.main_temperature
 
@@ -106,7 +101,6 @@ def akmc(config: ConfigClass = None, steps=0):
         # explore the state with the lowest confidence.
         if sb:
             explore_state = sb.get_lowest_confidence_state()
-            previous_state = explore_state # TODO: perhaps there is a better value for previous_state?
         else:
             explore_state = current_state
     else:
@@ -121,18 +115,13 @@ def akmc(config: ConfigClass = None, steps=0):
     # Take a KMC step, if it's time.
     current_state, previous_state, time, steps = kmc_step(current_state, states, time, kT, superbasining, steps, config=config)
 
-    # Write out metadata.
-    metafile = os.path.join(config.path_results, 'info.txt')
-#    parser = configparser.RawConfigParser()
     parser = configparser.ConfigParser()
 
     if previous_state.number != current_state.number:
         previous_state_num = previous_state.number
 
     write_akmc_metadata(parser, current_state.number, time, previous_state_num, previous_temperature)
-
-    parser.write(open(metafile, 'w'))
-
+    io.write_info_txt(config, parser)
     io.save_prng_state(io.prng_state_path(config))
 
     return steps
@@ -140,13 +129,10 @@ def akmc(config: ConfigClass = None, steps=0):
 def get_akmc_metadata(config: ConfigClass = None):
     if config is None:
         raise TypeError("get_akmc_metadata requires a ConfigClass instance")
-    if not os.path.isdir(config.path_results):
-        os.makedirs(config.path_results)
-    # read in metadata
-    # do we want custom metadata locations?
-    metafile = os.path.join(config.path_results, 'info.txt')
-    parser = io.ini(metafile)
-    if os.path.isfile(metafile):
+    Path(config.path_results).mkdir(parents=True, exist_ok=True)
+    metafile = io.info_txt_path(config)
+    parser = io.ini(str(metafile))
+    if Path(metafile).is_file():
         start_state_num = parser.get("Simulation Information",'current_state', 0)
         time = parser.get("Simulation Information", 'time_simulated', 0.0)
         previous_state_num = parser.get("Simulation Information", "previous_state", -1)
@@ -173,7 +159,7 @@ def write_akmc_metadata(parser, current_state_num, time, previous_state_num, pre
 def get_statelist(kT, config: ConfigClass = None):
     if config is None:
         raise TypeError("get_statelist requires a ConfigClass instance")
-    initial_state_path = os.path.join(config.path_root, "pos.con")
+    initial_state_path = str(Path(config.path_root) / "pos.con")
     return akmcstatelist.AKMCStateList(
         kT,
         config.akmc_thermal_window,
@@ -182,6 +168,17 @@ def get_statelist(kT, config: ConfigClass = None):
         filter_hole=config.disp_moved_only,
         config=config,
     )
+
+def _resolve_akmc_state(states, number):
+    """Return a state by number, or None when the list has no such state."""
+    getter = getattr(states, "get_state", None)
+    if getter is None:
+        return None
+    try:
+        return getter(int(number))
+    except Exception:
+        return None
+
 
 def get_superbasin_scheme(states, config):
     kT = config.main_temperature / 11604.5
@@ -219,16 +216,51 @@ def kmc_step(current_state, states, time, kT, superbasining, steps=0, config: Co
     else:
         sb = None
 
-    while ((
-            (not sb and current_state.get_confidence() >= config.akmc_confidence) or
-            (sb and sb.get_confidence() >= config.akmc_confidence)
-           ) and
-           (steps < config.akmc_max_kmc_steps or config.akmc_max_kmc_steps == 0)):
+    # discover_decide does not wait on the repeat-count confidence.
+    # One exit is taken and the product is left for the outer search.
+    # A state that already meets the threshold keeps the multi-step loop.
+    discover_decide = bool(getattr(config, "amsel_discover_decide", False))
+    unconfident_exit_taken = False
+
+    while steps < config.akmc_max_kmc_steps or config.akmc_max_kmc_steps == 0:
+        if unconfident_exit_taken:
+            break
+        confident = (
+            (not sb and current_state.get_confidence() >= config.akmc_confidence)
+            or (sb and sb.get_confidence() >= config.akmc_confidence)
+        )
+        if not confident and not discover_decide:
+            break
+
+        used_superbasin = False
+        amsel_exit = None
+        # discover_decide runs from [amsel] alone. use_mcamc is not required.
+        if discover_decide:
+            from eon.amsel_superbasin_gate import amsel_discover_exit
+
+            amsel_exit = amsel_discover_exit(
+                current_state,
+                lambda number: _resolve_akmc_state(states, number),
+                config,
+                uniform=np.random.random_sample,
+            )
+        if not confident:
+            if amsel_exit is None:
+                break
+            unconfident_exit_taken = True
 
         # Do a KMC step.
         steps += 1
-        used_superbasin = False
-        if config.sb_on and sb:
+        if amsel_exit is not None:
+            mean_time = amsel_exit.mean_time
+            exit_state = _resolve_akmc_state(states, amsel_exit.exit_number)
+            if exit_state is None:
+                exit_state = current_state
+            current_state = exit_state
+            next_state = states.get_product_state(
+                amsel_exit.exit_number, amsel_exit.proc_id
+            )
+        elif config.sb_on and sb:
             from eon.amsel_superbasin_gate import AmselSuperbasinReject
 
             try:
@@ -244,7 +276,7 @@ def kmc_step(current_state, states, time, kT, superbasining, steps=0, config: Co
                 )
                 sb = None
 
-        if not used_superbasin:
+        if amsel_exit is None and not used_superbasin:
             if config.askmc_on:
                 rate_table = asKMC.get_ratetable(current_state)
             else:
@@ -255,15 +287,15 @@ def kmc_step(current_state, states, time, kT, superbasining, steps=0, config: Co
 
             ratesum = sum((row[1] for row in rate_table), 0.0)
 
-            u = numpy.random.random_sample()
+            u = np.random.random_sample()
             p = 0.0
             nsid = 1.1 # Next state process id, will throw exception if remains unchanged.
 
             # If we are following another trajectory:
             if config.debug_target_trajectory != "False":
                 # Get the Dynamics objects.
-                owndynamics = io.Dynamics(os.path.join(config.path_results, "dynamics.txt")).get()
-                targetdynamics = io.Dynamics(os.path.join(config.debug_target_trajectory, "dynamics.txt")).get()
+                owndynamics = io.Dynamics(str(Path(config.path_results) / "dynamics.txt")).get()
+                targetdynamics = io.Dynamics(str(Path(config.debug_target_trajectory) / "dynamics.txt")).get()
                 # Get the current_step.
                 try:
                     current_step = len(owndynamics)
@@ -280,9 +312,10 @@ def kmc_step(current_state, states, time, kT, superbasining, steps=0, config: Co
                     print("Can no longer follow target trajectory")
                     sys.exit(1)
                 # Load the con file for that process saddle.
-                targetSaddleCon = io.loadcon(os.path.join(config.debug_target_trajectory, "states", str(stateid), "procdata", "saddle_%d.con" % procid))
-                targetProductCon = io.loadcon(os.path.join(config.debug_target_trajectory, "states", str(stateid), "procdata", "product_%d.con" % procid))
-                ibox = numpy.linalg.inv(targetSaddleCon.box)
+                procdata = Path(config.debug_target_trajectory) / "states" / str(stateid) / "procdata"
+                targetSaddleCon = io.loadcon(str(procdata / ("saddle_%d.con" % procid)))
+                targetProductCon = io.loadcon(str(procdata / ("product_%d.con" % procid)))
+                ibox = np.linalg.inv(targetSaddleCon.box)
                 # See if we have this process
                 for i in range(len(rate_table)):
                     p1 = current_state.get_process_saddle(rate_table[i][0])
@@ -315,14 +348,15 @@ def kmc_step(current_state, states, time, kT, superbasining, steps=0, config: Co
             next_state = states.get_product_state(current_state.number, rate_table[nsid][0])
             mean_time = 1.0/ratesum
 
-        print("Meantime for Step "+str(steps)+": ", mean_time)
-        # Accounting for time
-        if config.debug_use_mean_time:
+        # Accounting for time. An FPTA exit is already one sample.
+        if amsel_exit is not None and amsel_exit.time_is_sample:
+            step_time = mean_time
+        elif config.debug_use_mean_time:
             step_time = mean_time
         else:
-            #numpy.random.random_sample() uses [0,1)
+            #np.random.random_sample() uses [0,1)
             #which could produce issues with math.log()
-            step_time = -mean_time*math.log(1 - numpy.random.random_sample())
+            step_time = -mean_time*math.log(1 - np.random.random_sample())
 
         time += step_time
 
@@ -332,19 +366,21 @@ def kmc_step(current_state, states, time, kT, superbasining, steps=0, config: Co
         if config.sb_on:
             superbasining.register_transition(current_state, next_state)
 
-        if config.sb_on and sb:
+        if amsel_exit is not None:
+            proc_id_out = amsel_exit.proc_id
+        elif config.sb_on and sb:
             proc_id_out = -1
         else:
             proc_id_out = rate_table[nsid][0]
 
         # Write data to disk
-        dynamics = io.Dynamics(os.path.join(config.path_results, "dynamics.txt"))
+        dynamics = io.Dynamics(str(Path(config.path_results) / "dynamics.txt"))
         if proc_id_out != -1:
             proc = current_state.get_process(proc_id_out)
             dynamics.append(current_state.number, proc_id_out, next_state.number, step_time, time, proc['barrier'], proc['rate'], current_state.get_energy())
-            logger.info("KMC step from state %i through process %i to state %i ", current_state.number, rate_table[nsid][0], next_state.number)
+            logger.info("KMC step from state %i through process %i to state %i ", current_state.number, proc_id_out, next_state.number)
         else:
-            #XXX The proc_out_id was -1, which means there's a bug or this was a superbasin step.
+            # Superbasin hop: process id is not a single-state table row.
             dynamics.append_sb(current_state.number, sb_proc_id_out, next_state.number, step_time, time, sb_id, 1.0/mean_time, current_state.get_energy())
             logger.info("SB step from state %i through process %i to state %i ", current_state.number, sb_proc_id_out, next_state.number)
 
@@ -395,30 +431,14 @@ def main(config: ConfigClass = None):
     (options, args) = optpar.parse_args()
     if len(args) > 1:
         print("akmc.py takes only one positional argument")
-    sys.argv = sys.argv[0:1]
-    if len(args) == 1:
-        sys.argv += args
-        #always run from the directory where the config file is
-        #os.chdir(os.path.dirname(args[0]))
-
-    #XXX: config is ugly as it finds out where the config file is directly from
-    #     sys.argv instead of being passed it.
-    #import sys
-    if len(sys.argv) > 1:
-        config.init(sys.argv[-1])
-    else:
-        config.init()
-    #set options.path_root to be where the config file is if given as an arg
-    if config.path_root.strip() == '.' and len(args) == 1:
-        config.path_root = os.path.abspath(os.path.dirname(args[0]))
-        os.chdir(config.path_root)
+    config.init_from_cli(args)
 
     if options.no_submit:
         config.comm_job_buffer_size = 0
 
     #setup logging
     logging.basicConfig(level=logging.DEBUG,
-            filename=os.path.join(config.path_results, "akmc.log"),
+            filename=str(Path(config.path_results) / "akmc.log"),
             format="%(asctime)s %(levelname)s:%(name)s: %(message)s",
             datefmt="%F %T")
     logging.raiseExceptions = False
@@ -522,35 +542,37 @@ def main(config: ConfigClass = None):
                 def attempt_removal(thing):
                     if thing is None:
                         return
-                    if os.path.isdir(thing):
-                        shutil.rmtree(thing)
-                        os.mkdir(thing)
-                        os.removedirs(thing)
-                    elif os.path.isfile(thing):
-                        os.remove(thing)
+                    p = Path(thing)
+                    if p.is_dir():
+                        io.remove_tree_and_empty_parents(p)
+                    elif p.is_file():
+                        p.unlink()
+                root = Path(config.path_root)
+                results = Path(config.path_results)
                 rmthings = [config.path_jobs_out,
                             config.path_jobs_in,
                             config.path_incomplete,
                             config.path_states,
                             config.path_scratch,
                             config.kdb_name,
+                            config.kdb_path,
                             config.kdb_scratch_path,
                             config.sb_path,
                             config.sb_recycling_path,
                             config.debug_results_path,
-                            os.path.join(config.path_root, "searchdata"),
-                            os.path.join(config.path_results, "askmc_data.txt"),
-                            os.path.join(config.path_results, "searches.log"),
-                            os.path.join(config.path_results, "dynamics.txt"),
-                            os.path.join(config.path_results, "info.txt"),
-                            os.path.join(config.path_results, "akmc.log"),
-                            os.path.join(config.path_results, "jobs.tbl"),
-                            os.path.join(config.path_root, "results"),
+                            root / "searchdata",
+                            results / "askmc_data.txt",
+                            results / "searches.log",
+                            results / "dynamics.txt",
+                            io.info_txt_path(config),
+                            results / "akmc.log",
+                            results / "jobs.tbl",
+                            root / "results",
                             io.prng_state_path(config),
-                            os.path.join(config.path_root, "explorer.pickle"),
-                            os.path.join(config.path_root, "temperatures.dat"),
-                            os.path.join(config.path_root, "client.log"),
-                            os.path.join(config.path_root, "lockfile"),
+                            root / "explorer.pickle",
+                            root / "temperatures.dat",
+                            root / "client.log",
+                            root / "lockfile",
                             ]
                 for thing in rmthings:
                     attempt_removal(thing)
@@ -570,14 +592,16 @@ def main(config: ConfigClass = None):
             res = input("Are you sure you want to restart (remove dynamics.txt, info.txt and akmc.log)? (y/N) ").lower()
         if len(res)>0 and res[0] == 'y':
 
-            # remove akmc data that are specific for a trajectory
-            dynamics_path = os.path.join(config.path_results, "dynamics.txt")
-            info_path = os.path.join(config.path_results, "info.txt")
-            log_path = os.path.join(config.path_results, "akmc.log")
-            jobs_path = os.path.join(config.path_results, "jobs.tbl")
-            for i in [info_path, dynamics_path, log_path, jobs_path]:
-                if os.path.isfile(i):
-                    os.remove(i)
+            results = Path(config.path_results)
+            for i in [
+                results / "dynamics.txt",
+                io.info_txt_path(config),
+                results / "akmc.log",
+                results / "jobs.tbl",
+            ]:
+                p = Path(i)
+                if p.is_file():
+                    p.unlink()
 
             if config.sb_on:
                 if options.force:
@@ -587,21 +611,15 @@ def main(config: ConfigClass = None):
 
                 # remove superbasin data (specific for a trajectory)
                 if len(res)>0 and res[0] == 'y':
-                    # remove directory superbasins
-                    if os.path.isdir(config.sb_path):
-                        shutil.rmtree(config.sb_path)
-                        #XXX: ugly way to remove all empty directories containing this one
-                        os.mkdir(config.sb_path)
-                        os.removedirs(config.sb_path)
+                    if Path(config.sb_path).is_dir():
+                        io.remove_tree_and_empty_parents(config.sb_path)
 
-                    # remove superbasins files from states dirctories
-                    state_dirs = os.listdir(config.path_states)
-                    for i in state_dirs:
-                        if i != 'state_table':
-                            superbasin_file = os.path.join(config.path_states, i)
-                            superbasin_file = os.path.join(superbasin_file, config.sb_state_file)
-                            if os.path.isfile(superbasin_file):
-                                os.remove(superbasin_file)
+                    for state_dir in Path(config.path_states).iterdir():
+                        if state_dir.name == 'state_table':
+                            continue
+                        superbasin_file = state_dir / config.sb_state_file
+                        if superbasin_file.is_file():
+                            superbasin_file.unlink()
 
                     string_sb_clear = " with directory 'superbasins' and files named '"
                     string_sb_clear += str(config.sb_state_file) + "' removed"
@@ -635,12 +653,9 @@ def main(config: ConfigClass = None):
                     steps >= config.akmc_max_kmc_steps):
                     break
                 wait()
-            # In MPI mode we need to signal exit to all processes.
-            # TODO: This is the sledgehammer method, it would be cleaner to
-            #       communicate to all clients that they should exit.
             if config.comm_type == 'mpi':
-                from mpi4py import MPI
-                MPI.COMM_WORLD.Abort(0)
+                comm = communicator.get_communicator(config)
+                comm.stop_clients()
         else:
             akmc(config)
     else:

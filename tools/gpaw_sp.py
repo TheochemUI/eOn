@@ -9,11 +9,11 @@ import time
 import numpy
 import sys
 import os
+from pathlib import Path
 from gpaw.mpi import world
-from ase.utils import devnull
 
 def create_gpaw(comm):
-    from gpaw import GPAW, FermiDirac, PoissonSolver, setup_paths
+    from gpaw import GPAW, FermiDirac, setup_paths
     from gpaw import Mixer
     setup_paths.insert(0,'.')
     calc = GPAW(xc='PBE',
@@ -59,7 +59,6 @@ clients = int(os.environ["EON_NUMBER_OF_CLIENTS"])
 potential_group_size = potentials/clients
 
 my_client_rank = client_ranks[potential_ranks.index(rank)/potential_group_size]
-#print "pot: rank: %i my_client_rank: %i" % (world.rank, my_client_rank)
 
 for i in range(clients):
     s = potential_group_size
@@ -102,7 +101,7 @@ while True:
     logdir = ''.join(tmp)
 
     #XXX: is this really needed? Why did it happen...?
-    while not os.path.isdir(logdir):
+    while not Path(logdir).is_dir():
         sys.stderr("error: logdir: %s didn't exist somehow\n" % logdir)
         time.sleep(0.1)
 
@@ -122,7 +121,7 @@ while True:
         first_time = False
     else:
         atoms.set_positions(positions)
-    logfile = os.path.join(logdir, "gpaw_%i.txt"%nforce_calls)
+    logfile = str(Path(logdir) / ("gpaw_%i.txt" % nforce_calls))
     calc.set(txt=logfile)
 
     calculation_failed  = numpy.array((0,),'i')
@@ -135,7 +134,7 @@ while True:
     t1 = time.time()
 
     if my_comm.rank == 0:
-        performance_log = os.path.join(logdir, "performance.txt")
+        performance_log = Path(logdir) / "performance.txt"
         fperformance = open(performance_log, "a+")
         fperformance.write("%i %.3f\n" % (nforce_calls, (t1-t0)))
         fperformance.close()

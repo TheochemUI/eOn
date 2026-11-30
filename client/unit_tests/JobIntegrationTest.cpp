@@ -17,23 +17,69 @@
 
 #include "TestUtils.hpp"
 #include "catch2/catch_amalgamated.hpp"
+#include "eon/BaseStructures.h"
+#include "eon/BasinHoppingJob.h"
+#include "eon/Bundling.h"
+#include "eon/ConFileIO.h"
 #include "eon/Job.h"
 #include "eon/Matter.h"
+#include "eon/OHTSTJob.h"
+#include "eon/ParallelReplicaJob.h"
 #include "eon/Parameters.h"
 #include "eon/PotRegistry.h"
 #include "eon/Potential.h"
+#include "eon/RandomNumbers.h"
+#include "eon/fpe_handler.h"
 #ifdef WITH_ARTN
 #include "eon/ARTnSaddleSearch.h"
 #include "eon/libs/ARTn/ARTnResource.h"
 #endif
 
+#include <algorithm>
 #include <array>
+#include <cfenv>
 #include <cmath>
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
+#include <iterator>
+#include <memory>
 #include <sstream>
 #include <string>
+#include <string_view>
+#include <vector>
+
+namespace eonc {
+struct BasinHoppingElementsTest {
+  static std::vector<long> of(BasinHoppingJob &job, Matter *matter) {
+    return job.getElements(matter);
+  }
+};
+
+struct OHTSTSymmetryTest {
+  static void setDirs(OHTSTJob &job, std::vector<VectorXd> dirs) {
+    job.m_symDirs = std::move(dirs);
+  }
+  static bool reflect(OHTSTJob &job, const VectorXd &xR, VectorXd &x,
+                      VectorXd &v, const VectorXd &xOld) {
+    return job.symmetryReflect(xR, x, v, xOld, nullptr);
+  }
+};
+} // namespace eonc
+
+namespace eonc {
+class BasinHoppingDisplaceAccess {
+public:
+  static void resizeCoincident(BasinHoppingJob &job, long n) {
+    job.current->resize(n);
+    job.trial->resize(n);
+  }
+
+  static AtomMatrix displace(BasinHoppingJob &job, double step) {
+    return job.displaceRandom(step);
+  }
+};
+} // namespace eonc
 
 namespace tests {
 
@@ -71,6 +117,7 @@ protected:
   std::unique_ptr<Parameters> params;
   /// Force calls made by just this job (delta, not global total).
   size_t forceCalls_{0};
+  std::vector<std::string> returnFiles_;
 
   JobIntegrationFixture()
       : originalDir{std::filesystem::current_path()} {
@@ -126,10 +173,12 @@ protected:
       return false;
     }
     for (auto &entry : fs::directory_iterator(src)) {
-      if (entry.is_regular_file()) {
-        fs::copy_file(entry.path(), workdir / entry.path().filename(),
-                      fs::copy_options::overwrite_existing);
+      std::error_code ec;
+      if (!entry.is_regular_file(ec) || ec) {
+        continue;
       }
+      fs::copy_file(entry.path(), workdir / entry.path().filename(),
+                    fs::copy_options::overwrite_existing, ec);
     }
     return true;
   }
@@ -141,10 +190,9 @@ protected:
     params = std::make_unique<Parameters>();
     params->load("config.ini");
 
-    size_t before = PotRegistry::get().total_force_calls();
-    auto job = eonc::helpers::makeJob(std::move(params));
-    job->run();
-    forceCalls_ = PotRegistry::get().total_force_calls() - before;
+    auto job = eonc::helpers::makeJob(std::move(params), eonc::Runtime{});
+    returnFiles_ = job->run();
+    forceCalls_ = job->pots().total_force_calls();
 
     std::filesystem::current_path(originalDir);
     return parseResultsDat((workdir / "results.dat").string());
@@ -327,6 +375,93 @@ potential = morse_pt
 }
 
 TEST_CASE_METHOD(JobIntegrationFixture,
+                 "FiniteDifferenceJob keeps a partially fixed axis fixed",
+                 "[job][finite_difference][fixed]") {
+  // Atom 0 is fully fixed. Atom 1 is frozen in x and z, free in y.
+  // One positive free component normalizes to +1, so the curvature does
+  // not depend on the random draw.
+  {
+    Parameters writeParams;
+    ParametersLoadAccess::potential_options(writeParams).potential =
+        PotType::LJ;
+    auto pot = eonc::helpers::sharePotential(
+        eonc::helpers::makePotential(PotType::LJ, writeParams));
+    Matter m(pot, writeParams);
+    m.resize(2);
+    m.setCell(20.0 * Matrix3d::Identity());
+    m.setAtomicNr(0, 29);
+    m.setAtomicNr(1, 29);
+    m.setMass(0, 63.55);
+    m.setMass(1, 63.55);
+    m.setPosition(1, 0, 1.5);
+    m.setFixed(0, 1);
+    m.setFixedMask(1, {true, false, true});
+    REQUIRE(eonc::io::io_ok(m.matter2con((workdir / "pos.con").string())));
+  }
+
+  writeConfig(R"(
+[Main]
+job = finite_difference
+random_seed = 42
+
+[Potential]
+potential = lj
+
+[Structure Comparison]
+neighbor_cutoff = 3.3
+)");
+
+  constexpr std::array<double, 9> dRs{1e-7, 1e-6, 1e-5, 1e-4, 1e-3,
+                                      5e-3, 0.01, 0.05, 0.1};
+  std::vector<double> expect;
+  {
+    std::filesystem::current_path(workdir);
+    Parameters oracleParams;
+    REQUIRE(oracleParams.load("config.ini") == 0);
+    auto pot = eonc::helpers::sharePotential(eonc::helpers::makePotential(
+        oracleParams.potential_options().potential, oracleParams));
+    Matter matter(pot, oracleParams);
+    REQUIRE(eonc::io::io_ok(matter.con2matter("pos.con")));
+    REQUIRE(matter.getFixed(0) == 1);
+    REQUIRE(matter.getFixed(1) == 0);
+    REQUIRE(matter.getFixed(1, 0) == 1);
+    REQUIRE(matter.getFixed(1, 1) == 0);
+    REQUIRE(matter.getFixed(1, 2) == 1);
+
+    const AtomMatrix posA = matter.getPositions();
+    const AtomMatrix forceA = matter.getForces();
+    AtomMatrix displacement = AtomMatrix::Zero(matter.numberOfAtoms(), 3);
+    displacement(1, 1) = 1.0;
+    expect.reserve(dRs.size());
+    for (double dR : dRs) {
+      matter.setPositions(posA + displacement * dR);
+      const AtomMatrix forceB = matter.getForces();
+      expect.push_back(matDot(forceB - forceA, displacement) / dR);
+    }
+    std::filesystem::current_path(originalDir);
+  }
+  REQUIRE(std::abs(expect.front()) > 1e-3);
+
+  auto results = runJob();
+  (void)results;
+  std::ifstream fd_results((workdir / "curvature.dat").string());
+  std::string header;
+  std::getline(fd_results, header);
+  std::vector<std::pair<double, double>> fd_data;
+  double dr = 0.0;
+  double curv = 0.0;
+  while (fd_results >> dr >> curv) {
+    fd_data.emplace_back(dr, curv);
+  }
+  REQUIRE(fd_data.size() == expect.size());
+  for (size_t i = 0; i < expect.size(); ++i) {
+    // curvature.dat prints eight digits after the decimal.
+    REQUIRE(fd_data[i].first == Catch::Approx(dRs[i]).margin(1.5e-8));
+    REQUIRE(fd_data[i].second == Catch::Approx(expect[i]).margin(1.5e-8));
+  }
+}
+
+TEST_CASE_METHOD(JobIntegrationFixture,
                  "HessianJob force calls match SVN reference",
                  "[job][hessian][integration]") {
   EON_REQUIRE_TEST_DATA(".");
@@ -359,6 +494,64 @@ potential = lj
   }
   // 13 atoms * 3 = 39 DOF -> at least 39 lines
   // (SVN produces 38 lines for the 13-atom cluster)
+  REQUIRE(lineCount >= 38);
+}
+
+TEST_CASE_METHOD(JobIntegrationFixture,
+                 "HessianJob reports FAIL when no mobile atoms remain",
+                 "[job][hessian][fail]") {
+  EON_REQUIRE_TEST_DATA(".");
+  writeConfig(R"(
+[Main]
+job = hessian
+random_seed = 42
+
+[Potential]
+potential = lj
+
+[Hessian]
+phva_atoms = none
+)");
+
+  std::filesystem::copy_file(workdir / "reactant.con", workdir / "pos.con",
+                             std::filesystem::copy_options::overwrite_existing);
+
+  auto results = runJob();
+  REQUIRE(results.count("termination_reason") > 0);
+  REQUIRE(std::stoi(results["termination_reason"]) ==
+          static_cast<int>(eonc::RunStatus::FAIL_POTENTIAL_FAILED));
+}
+
+TEST_CASE_METHOD(JobIntegrationFixture,
+                 "HessianJob writes hessian.dat when quiet=true",
+                 "[job][hessian][integration]") {
+  EON_REQUIRE_TEST_DATA(".");
+  // neb_morse tracks a 9-line fixture hessian.dat; copyTestData would
+  // leave it in workdir so exists() cannot prove the job wrote it.
+  std::filesystem::remove(workdir / "hessian.dat");
+  REQUIRE_FALSE(std::filesystem::exists(workdir / "hessian.dat"));
+  writeConfig(R"(
+[Main]
+job = hessian
+quiet = true
+random_seed = 42
+
+[Potential]
+potential = lj
+)");
+
+  std::filesystem::copy_file(workdir / "reactant.con", workdir / "pos.con",
+                             std::filesystem::copy_options::overwrite_existing);
+
+  auto results = runJob();
+  REQUIRE(std::filesystem::exists(workdir / "hessian.dat"));
+  std::ifstream hf((workdir / "hessian.dat").string());
+  int lineCount = 0;
+  std::string line;
+  while (std::getline(hf, line)) {
+    if (!line.empty())
+      lineCount++;
+  }
   REQUIRE(lineCount >= 38);
 }
 
@@ -405,14 +598,50 @@ max_energy = 10.0
   // Force calls must be <= SVN (39)
   REQUIRE(forceCalls_ <= 39);
 
-  // Eigenvalue must be negative (true saddle point)
+  // Eigenvalue must be negative (true saddle point).
+  // SVN printed -1.014995. Dimer::rotate now updates the plane from the
+  // pre-rotation direction; the FD curvature on this fixture
+  // is -1.010564. Energy still matches the SVN saddle.
   double eigenvalue = std::stod(results["final_eigenvalue"]);
   REQUIRE(eigenvalue < 0.0);
-  REQUIRE(eigenvalue == Catch::Approx(-1.014995).epsilon(1e-3));
+  REQUIRE(eigenvalue == Catch::Approx(-1.010564).epsilon(1e-3));
 
   // Reactant energy must match
   double reactantE = std::stod(results["potential_energy_reactant"]);
   REQUIRE(reactantE == Catch::Approx(-1462.166782).epsilon(1e-4));
+}
+
+TEST_CASE_METHOD(JobIntegrationFixture,
+                 "SaddleSearchJob listed_atoms displaces without load files",
+                 "[job][saddle_search][listed_atoms][integration]") {
+  EON_REQUIRE_TEST_DATA("../saddle_search");
+  std::filesystem::remove(workdir / "displacement.con");
+  std::filesystem::remove(workdir / "direction.dat");
+  writeConfig(R"(
+[Main]
+job = saddle_search
+random_seed = 706253457
+
+[Potential]
+potential = morse_pt
+
+[Optimizer]
+converged_force = 0.001
+max_iterations = 1
+
+[Saddle Search]
+client_displace_type = listed_atoms
+displace_atom_list = 0
+displace_radius = 0.0
+displace_magnitude = 0.05
+min_mode_method = dimer
+max_iterations = 1
+max_energy = 10.0
+)");
+
+  auto results = runJob();
+  REQUIRE(results.count("termination_reason") > 0);
+  REQUIRE(std::filesystem::exists(workdir / "saddle.con"));
 }
 
 TEST_CASE_METHOD(JobIntegrationFixture,
@@ -504,8 +733,12 @@ max_move = 0.2
   double e0 = std::stod(results["image0_energy"]);
   REQUIRE(e0 == Catch::Approx(0.0).margin(1e-4));
 
-  // SVN image energies (relative to reactant) are very small for this
-  // near-identical reactant/product pair. Check that images are finite.
+  // The SVN run kept both endpoints unrelaxed. The product is the reactant
+  // with atom 0 moved 0.5 A, 631.805887 eV above it; relaxing it would
+  // collapse the band onto the reactant minimum.
+  double eProduct =
+      std::stod(results["image" + std::to_string(nImages + 1) + "_energy"]);
+  REQUIRE(eProduct == Catch::Approx(631.805887).epsilon(1e-6));
   for (int i = 1; i <= nImages; i++) {
     double ei = std::stod(results["image" + std::to_string(i) + "_energy"]);
     REQUIRE(std::isfinite(ei));
@@ -527,14 +760,15 @@ random_seed = 42
 potential = lj
 
 [Nudged Elastic Band]
+minimize_endpoints = true
 images = 3
 spring = 5.0
-max_iterations = 50
+max_iterations = 200
 
 [Optimizer]
 opt_method = lbfgs
 converged_force = 0.01
-max_iterations = 50
+max_iterations = 200
 max_move = 0.2
 
 [Debug]
@@ -677,6 +911,247 @@ max_iterations = 200
   REQUIRE(ar == Catch::Approx(0.500).margin(0.05));
 }
 
+TEST_CASE("Basin hopping scaled displacement stays finite at the center",
+          "[job][basin_hopping]") {
+  eonc::Runtime rt;
+  const double step = 0.5;
+  for (const char *algorithm : {"linear", "quadratic"}) {
+    auto params = std::make_unique<Parameters>();
+    ParametersLoadAccess::potential_options(*params).potential = PotType::LJ;
+    ParametersLoadAccess::basin_hopping_options(*params)
+        .displacement_algorithm = algorithm;
+    ParametersLoadAccess::basin_hopping_options(*params)
+        .displacement_distribution = "uniform";
+    eonc::rng::random(42);
+    BasinHoppingJob job(std::move(params), rt);
+    BasinHoppingDisplaceAccess::resizeCoincident(job, 3);
+    const AtomMatrix displacement =
+        BasinHoppingDisplaceAccess::displace(job, step);
+    REQUIRE(displacement.rows() == 3);
+    REQUIRE(displacement.cols() == 3);
+    REQUIRE(displacement.array().isFinite().all());
+    REQUIRE(displacement.cwiseAbs().maxCoeff() > 0.0);
+    REQUIRE(displacement.cwiseAbs().maxCoeff() <= step);
+  }
+}
+
+TEST_CASE("basin hopping Metropolis rejects uphill hops at non-positive "
+          "temperature",
+          "[job][basin_hopping]") {
+  const double kB = 8.6173324e-5;
+  const double de = 0.05;
+  const double temperature = 300.0;
+  using Job = eonc::BasinHoppingJob;
+  REQUIRE(Job::metropolisProbability(-1.0, kB, 0.0) == 1.0);
+  REQUIRE(Job::metropolisProbability(0.0, kB, 0.0) == 1.0);
+  REQUIRE(Job::metropolisProbability(1.0, kB, 0.0) == 0.0);
+  REQUIRE(Job::metropolisProbability(1.0, kB, -25.0) == 0.0);
+  REQUIRE(Job::metropolisProbability(1.0, 0.0, 300.0) == 0.0);
+  REQUIRE(Job::metropolisProbability(de, kB, temperature) ==
+          Catch::Approx(std::exp(-de / (kB * temperature))));
+
+#if !defined(_WIN32) && !(defined(__APPLE__) && defined(__aarch64__))
+  eonc::enableFPE();
+  REQUIRE(Job::metropolisProbability(1.0, kB, 0.0) == 0.0);
+  REQUIRE(Job::metropolisProbability(-2.0, kB, 0.0) == 1.0);
+  REQUIRE(Job::metropolisProbability(1.0, kB, -10.0) == 0.0);
+  eonc::disableFPE();
+  feclearexcept(FE_ALL_EXCEPT);
+#endif
+}
+
+TEST_CASE("BasinHoppingJob getElements keeps atomic number 118",
+          "[job][basin_hopping][unit]") {
+  Parameters params;
+  ParametersLoadAccess::potential_options(params).potential = PotType::LJ;
+  auto pot = eonc::helpers::sharePotential(
+      eonc::helpers::makePotential(PotType::LJ, params));
+  Runtime runtime;
+
+  auto elements = [&](auto &&fill) {
+    Matter matter(pot, params);
+    fill(matter);
+    auto owned = std::make_unique<Parameters>(params);
+    BasinHoppingJob job(std::move(owned), runtime);
+    return BasinHoppingElementsTest::of(job, &matter);
+  };
+
+  REQUIRE(elements([](Matter &m) {
+            m.resize(1);
+            m.setAtomicNr(0, 118);
+          }) == std::vector<long>{118});
+
+  REQUIRE(elements([](Matter &m) {
+            m.resize(2);
+            m.setAtomicNr(0, 118);
+            m.setAtomicNr(1, 1);
+          }) == std::vector<long>{1, 118});
+
+  REQUIRE(elements([](Matter &m) {
+            m.resize(2);
+            m.setAtomicNr(1, 118);
+          }) == std::vector<long>{0, 118});
+
+  REQUIRE(elements([](Matter &m) {
+            m.resize(1);
+            m.setAtomicNr(0, 118);
+            m.setFixed(0, 1);
+          }) == std::vector<long>{});
+
+  REQUIRE(elements([](Matter &m) {
+            m.resize(3);
+            m.setAtomicNr(0, 118);
+            m.setAtomicNr(1, 119);
+            m.setAtomicNr(2, -1);
+          }) == std::vector<long>{118});
+}
+
+TEST_CASE_METHOD(JobIntegrationFixture,
+                 "Basin hopping jump keeps the minimized energy",
+                 "[job][basin_hopping][integration]") {
+  EON_REQUIRE_TEST_DATA(".");
+  // Zero displacement is accepted at once, then jump_max 0 runs the jump.
+  // significant_structure is off, so the jump must not evaluate the raw
+  // geometry. That call is one force evaluation and would replace the
+  // minimized energy.
+  const auto cfg = [](const char *jumpSteps) {
+    return std::string(R"(
+[Main]
+job = basin_hopping
+random_seed = 42
+temperature = 300.0
+
+[Potential]
+potential = lj
+
+[Basin Hopping]
+steps = 1
+displacement = 0.0
+push_apart_distance = 0.4
+significant_structure = false
+jump_max = 0
+adjust_displacement = false
+jump_steps = )") +
+           jumpSteps +
+           R"(
+
+[Optimizer]
+opt_method = lbfgs
+converged_force = 0.001
+max_iterations = 200
+)";
+  };
+  std::filesystem::copy_file(workdir / "reactant.con", workdir / "pos.con",
+                             std::filesystem::copy_options::overwrite_existing);
+
+  writeConfig(cfg("0"));
+  auto quiet = runJob();
+  const size_t callsQuiet = forceCalls_;
+  const double energyQuiet = std::stod(quiet["minimum_energy"]);
+
+  writeConfig(cfg("1"));
+  auto jumped = runJob();
+  REQUIRE(std::stod(jumped["total_jump_steps"]) == Catch::Approx(1.0));
+  REQUIRE(forceCalls_ == callsQuiet);
+  REQUIRE(std::stod(jumped["minimum_energy"]) ==
+          Catch::Approx(energyQuiet).epsilon(1e-8));
+
+  std::filesystem::current_path(workdir);
+  Parameters checkParams;
+  REQUIRE(checkParams.load("config.ini") == 0);
+  auto pot =
+      eonc::helpers::sharePotential(eonc::helpers::makePotential(checkParams));
+  Matter stored(pot, checkParams);
+  REQUIRE(eonc::io::io_ok(stored.con2matter(std::string("min.con"))));
+  const double storedEnergy = stored.getPotentialEnergy();
+  REQUIRE(stored.relax(true));
+  REQUIRE(stored.getPotentialEnergy() ==
+          Catch::Approx(storedEnergy).margin(1e-3));
+  std::filesystem::current_path(originalDir);
+}
+
+TEST_CASE_METHOD(JobIntegrationFixture,
+                 "BasinHoppingJob stop_energy omits quenches that did not run",
+                 "[job][basin_hopping][integration]") {
+  EON_REQUIRE_TEST_DATA(".");
+  writeConfig(R"(
+[Main]
+job = basin_hopping
+random_seed = 42
+
+[Potential]
+potential = lj
+
+[Basin Hopping]
+steps = 3
+quenching_steps = 5
+stop_energy = 0.0
+temperature = 300.0
+displacement = 0.5
+push_apart_distance = 0.4
+swap_probability = 0.0
+jump_max = 0
+jump_steps = 0
+adjust_displacement = false
+
+[Optimizer]
+opt_method = lbfgs
+converged_force = 0.001
+max_iterations = 200
+)");
+
+  std::filesystem::copy_file(workdir / "reactant.con", workdir / "pos.con",
+                             std::filesystem::copy_options::overwrite_existing);
+
+  auto results = runJob();
+
+  // LJ energies are negative, so stop_energy 0 ends the run on the first
+  // hop, before the quench tail. That hop is one displacement and not a
+  // quench. Subtracting the configured quenching_steps would be negative.
+  REQUIRE(std::stod(results["minimum_energy"]) < 0.0);
+  REQUIRE(std::stod(results["total_normal_displacement_steps"]) ==
+          Catch::Approx(1.0));
+  REQUIRE(std::stod(results["total_jump_steps"]) == Catch::Approx(0.0));
+}
+
+TEST_CASE_METHOD(JobIntegrationFixture,
+                 "BasinHoppingJob adjust_period zero finishes",
+                 "[job][basin_hopping][integration]") {
+  EON_REQUIRE_TEST_DATA(".");
+  writeConfig(R"(
+[Main]
+job = basin_hopping
+random_seed = 42
+
+[Potential]
+potential = lj
+
+[Basin Hopping]
+steps = 20
+temperature = 300.0
+displacement = 0.5
+push_apart_distance = 0.4
+adjust_displacement = true
+adjust_period = 0
+
+[Optimizer]
+opt_method = lbfgs
+converged_force = 0.001
+max_iterations = 200
+)");
+
+  std::filesystem::copy_file(workdir / "reactant.con", workdir / "pos.con",
+                             std::filesystem::copy_options::overwrite_existing);
+
+  auto results = runJob();
+
+  REQUIRE(results.count("termination_reason") > 0);
+  REQUIRE(std::isfinite(std::stod(results["minimum_energy"])));
+  double ar = std::stod(results["acceptance_ratio"]);
+  REQUIRE(ar >= 0.0);
+  REQUIRE(ar <= 1.0);
+}
+
 TEST_CASE_METHOD(JobIntegrationFixture,
                  "DynamicsJob runs and produces final.con",
                  "[job][dynamics][integration]") {
@@ -701,21 +1176,11 @@ andersen_alpha = 1.0
   std::filesystem::copy_file(workdir / "reactant.con", workdir / "pos.con",
                              std::filesystem::copy_options::overwrite_existing);
 
-  // DynamicsJob does not write results.dat, just final.con
-  auto oldDir = std::filesystem::current_path();
-  std::filesystem::current_path(workdir);
-
-  params = std::make_unique<Parameters>();
-  params->load("config.ini");
-
-  auto job = eonc::helpers::makeJob(std::move(params));
-  job->run();
-
-  std::filesystem::current_path(oldDir);
-
-  // Verify final.con was produced
+  auto results = runJob();
   REQUIRE(std::filesystem::exists(workdir / "final.con"));
-  // Verify final.con has content (atoms moved)
+  REQUIRE(results["job_type"] == "dynamics");
+  REQUIRE(results.count("potential_energy") > 0);
+  REQUIRE(std::isfinite(std::stod(results["potential_energy"])));
   auto fsize = std::filesystem::file_size(workdir / "final.con");
   REQUIRE(fsize > 100);
 }
@@ -770,6 +1235,17 @@ step_size = 0.001
   double energy = std::stod(results["potential_energy"]);
   REQUIRE(std::isfinite(energy));
   REQUIRE(results.count("total_force_calls") > 0);
+
+  // One out.con entry: bundle() renames that path, so a second copy is gone.
+  REQUIRE(std::count(returnFiles_.begin(), returnFiles_.end(),
+                     std::string("out.con")) == 1);
+  REQUIRE(std::filesystem::exists(workdir / "out.con"));
+  std::filesystem::current_path(workdir);
+  std::vector<std::string> bundled;
+  eonc::bundle(0, returnFiles_, &bundled);
+  std::filesystem::current_path(originalDir);
+  REQUIRE(bundled.size() == returnFiles_.size());
+  REQUIRE(std::filesystem::exists(workdir / "out_0.con"));
 }
 
 TEST_CASE_METHOD(JobIntegrationFixture,
@@ -860,6 +1336,340 @@ corr_time = 10.0
   REQUIRE(results.count("transition_found") > 0);
   int transition = std::stoi(results["transition_found"]);
   REQUIRE(transition == 0);
+}
+
+TEST_CASE_METHOD(JobIntegrationFixture,
+                 "ParallelReplicaJob keeps the dynamics budget when "
+                 "stop_after_transition is false",
+                 "[job][parallel_replica][integration]") {
+  EON_REQUIRE_TEST_DATA(".");
+  std::filesystem::copy_file(workdir / "reactant.con", workdir / "pos.con",
+                             std::filesystem::copy_options::overwrite_existing);
+
+  // Same seed and budget. The only difference is stop_after_transition.
+  // speedup is simulation time over the full step budget, so an early break
+  // is strictly below 1 and a completed loop is 1.
+  const char *shared = R"(
+[Main]
+job = parallel_replica
+temperature = 10000
+random_seed = 42
+
+[Potential]
+potential = lj
+
+[Dynamics]
+time_step = 1.0
+time = 1000.0
+thermostat = andersen
+andersen_collision_steps = 10
+andersen_alpha = 1.0
+
+[Optimizer]
+opt_method = lbfgs
+converged_force = 0.001
+max_iterations = 200
+
+[Parallel Replica]
+dephase_time = 20.0
+dephase_loop_max = 2
+state_check_interval = 40.0
+refine_transition = false
+post_transition_time = 20.0
+)";
+
+  writeConfig(std::string(shared) + "stop_after_transition = true\n");
+  auto stopped = runJob();
+  REQUIRE(stopped.count("transition_found") > 0);
+  REQUIRE(std::stoi(stopped["transition_found"]) == 1);
+  REQUIRE(stopped.count("speedup") > 0);
+  double stoppedSpeedup = std::stod(stopped["speedup"]);
+  REQUIRE(stoppedSpeedup < 1.0);
+
+  writeConfig(std::string(shared) + "stop_after_transition = false\n");
+  auto continued = runJob();
+  REQUIRE(continued.count("transition_found") > 0);
+  REQUIRE(std::stoi(continued["transition_found"]) == 1);
+  REQUIRE(continued.count("speedup") > 0);
+  REQUIRE(std::stod(continued["speedup"]) == Catch::Approx(1.0).epsilon(1e-6));
+  REQUIRE(std::stod(continued["speedup"]) > stoppedSpeedup);
+}
+
+// Same seeded dephase and production steps as ParallelReplicaJob, with the
+// bond-boost pointer either put back after the trajectory copy or left null.
+static AtomMatrix replicaBiasPositions(const Parameters &spec, bool keepBias) {
+  eonc::rng::random(spec.main_options().randomSeed);
+  auto pot = eonc::helpers::sharePotential(
+      eonc::helpers::makePotential(PotType::LJ, spec));
+  auto matter = std::make_shared<Matter>(pot, spec);
+  matter->con2matter(std::string("pos.con"));
+  matter->relax();
+  // runFromMatter writes the reactant before copying, which wraps PBC.
+  (void)matter->matter2con("reactant.con");
+
+  auto trajectory = std::make_shared<Matter>(pot, spec);
+  *trajectory = *matter;
+  Dynamics dynamics(trajectory.get(), spec);
+  BondBoost bondBoost(trajectory.get(), spec);
+  bondBoost.initialize();
+  trajectory->setBiasPotential(&bondBoost);
+
+  Matter saved(pot, spec);
+  saved = *trajectory;
+  *trajectory = saved;
+  if (keepBias) {
+    trajectory->setBiasPotential(&bondBoost);
+  }
+
+  const double dt = spec.dynamics_options().time_step;
+  int dephaseSteps = static_cast<int>(
+      std::floor(spec.parallel_replica_options().dephase_time / dt + 0.5));
+  if (dephaseSteps < 1) {
+    dephaseSteps = 1;
+  }
+  dynamics.setThermalVelocity();
+  for (int step = 1; step <= dephaseSteps; ++step) {
+    dynamics.oneStep(step);
+  }
+
+  for (long step = 1; step <= spec.dynamics_options().steps; ++step) {
+    bondBoost.advance();
+    dynamics.oneStep();
+    (void)bondBoost.boost();
+  }
+  return trajectory->getPositionsCopy();
+}
+
+TEST_CASE_METHOD(JobIntegrationFixture,
+                 "ParallelReplicaJob dephase keeps bond-boost forces",
+                 "[job][parallel_replica][bond_boost]") {
+  EON_REQUIRE_TEST_DATA(".");
+  writeConfig(R"(
+[Main]
+job = parallel_replica
+temperature = 300
+random_seed = 42
+
+[Potential]
+potential = lj
+
+[Dynamics]
+time_step = 1.0
+time = 8.0
+thermostat = none
+
+[Parallel Replica]
+dephase_time = 1.0
+dephase_loop_max = 1
+state_check_interval = 1000.0
+refine_transition = false
+post_transition_time = 0.0
+
+[Hyperdynamics]
+bias_potential = bond_boost
+bb_rmd_time = 2.0
+bb_dvmax = 0.4
+bb_boost_atomlist = all
+)");
+
+  std::filesystem::copy_file(workdir / "reactant.con", workdir / "pos.con",
+                             std::filesystem::copy_options::overwrite_existing);
+
+  auto oldDir = std::filesystem::current_path();
+  std::filesystem::current_path(workdir);
+  auto loaded = std::make_unique<Parameters>();
+  loaded->load("config.ini");
+  const Parameters spec = *loaded;
+  REQUIRE(spec.parallel_replica_options().dephase_loop_max == 1);
+  REQUIRE(spec.thermostat_options().kind == "none");
+  REQUIRE(spec.dynamics_options().steps >= 4);
+
+  AtomMatrix kept = replicaBiasPositions(spec, true);
+  AtomMatrix dropped = replicaBiasPositions(spec, false);
+  REQUIRE((kept - dropped).norm() > 1e-4);
+
+  eonc::rng::random(spec.main_options().randomSeed);
+  auto pot = eonc::helpers::sharePotential(
+      eonc::helpers::makePotential(PotType::LJ, spec));
+  auto matter = std::make_shared<Matter>(pot, spec);
+  matter->con2matter(std::string("pos.con"));
+  ParallelReplicaJob job(pot, spec);
+  auto result = job.runFromMatter(matter);
+  REQUIRE(result->getPositions().isApprox(kept, 1e-8));
+
+  std::filesystem::current_path(oldDir);
+}
+
+struct ReplicaTransitionRun {
+  AtomMatrix positions;
+  long transitionStep{0};
+};
+
+// Mirrors ParallelReplicaJob::runFromMatter with refine_transition off and
+// zero post_transition_time: the seeded dephase loop, the production steps
+// with one state check per state_check_interval, and the trajectory copy at
+// the detected transition. The copy either keeps the bond boost, as the job
+// does, or drops it through plain copy assignment.
+static ReplicaTransitionRun replicaTransitionRun(const Parameters &spec,
+                                                 bool keepBiasAfterTransition) {
+  eonc::rng::random(spec.main_options().randomSeed);
+  auto pot = eonc::helpers::sharePotential(
+      eonc::helpers::makePotential(PotType::LJ, spec));
+  auto reactant = std::make_shared<Matter>(pot, spec);
+  reactant->con2matter(std::string("pos.con"));
+  reactant->relax();
+  // runFromMatter writes the reactant before copying, which wraps PBC.
+  (void)reactant->matter2con("reactant.con");
+
+  auto trajectory = std::make_shared<Matter>(pot, spec);
+  *trajectory = *reactant;
+  Dynamics dynamics(trajectory.get(), spec);
+  BondBoost bondBoost(trajectory.get(), spec);
+  bondBoost.initialize();
+  trajectory->setBiasPotential(&bondBoost);
+
+  const double dt = spec.dynamics_options().time_step;
+  {
+    Dynamics dephase(trajectory.get(), spec);
+    int dephaseSteps = static_cast<int>(
+        std::floor(spec.parallel_replica_options().dephase_time / dt + 0.5));
+    if (dephaseSteps < 1) {
+      dephaseSteps = 1;
+    }
+    const long maxLoops =
+        std::max(1L, spec.parallel_replica_options().dephase_loop_max);
+    Matter initial(pot, spec);
+    initial = *trajectory;
+    for (long loop = 0; loop < maxLoops; ++loop) {
+      trajectory->assignKeepingBias(initial);
+      dephase.setThermalVelocity();
+      for (int step = 1; step <= dephaseSteps; ++step) {
+        dephase.oneStep(step);
+      }
+      Matter minimized(pot, spec);
+      minimized = *trajectory;
+      minimized.relax();
+      if (minimized.compare(*reactant)) {
+        break;
+      }
+    }
+  }
+
+  int stateCheckInterval = static_cast<int>(std::floor(
+      spec.parallel_replica_options().state_check_interval / dt + 0.5));
+  if (stateCheckInterval < 1) {
+    stateCheckInterval = 1;
+  }
+  const long steps = spec.dynamics_options().steps;
+  ReplicaTransitionRun out;
+  Matter transitionStructure(pot, spec);
+  for (long step = 1; step <= steps; ++step) {
+    bondBoost.advance();
+    dynamics.oneStep();
+    (void)bondBoost.boost();
+    if (out.transitionStep != 0 ||
+        (step % stateCheckInterval != 0 && step != steps)) {
+      continue;
+    }
+    Matter minimized(pot, spec);
+    minimized = *trajectory;
+    minimized.relax();
+    if (!minimized.compare(*reactant)) {
+      out.transitionStep = step;
+      transitionStructure = *trajectory;
+      if (keepBiasAfterTransition) {
+        trajectory->assignKeepingBias(transitionStructure);
+      } else {
+        *trajectory = transitionStructure;
+      }
+    }
+  }
+  out.positions = trajectory->getPositionsCopy();
+  return out;
+}
+
+TEST_CASE_METHOD(JobIntegrationFixture,
+                 "ParallelReplicaJob keeps bond-boost forces past a "
+                 "transition when stop_after_transition is false",
+                 "[job][parallel_replica][bond_boost]") {
+  EON_REQUIRE_TEST_DATA(".");
+  // Seed, temperature, and budget match the stop_after_transition budget
+  // test, which sees a transition on this LJ13 cluster within the run.
+  writeConfig(R"(
+[Main]
+job = parallel_replica
+temperature = 10000
+random_seed = 42
+
+[Potential]
+potential = lj
+
+[Dynamics]
+time_step = 1.0
+time = 1000.0
+thermostat = andersen
+andersen_collision_steps = 10
+andersen_alpha = 1.0
+
+[Optimizer]
+opt_method = lbfgs
+converged_force = 0.001
+max_iterations = 200
+
+[Parallel Replica]
+dephase_time = 20.0
+dephase_loop_max = 2
+state_check_interval = 40.0
+refine_transition = false
+post_transition_time = 0.0
+stop_after_transition = false
+
+[Hyperdynamics]
+bias_potential = bond_boost
+bb_rmd_time = 2.0
+bb_dvmax = 0.4
+bb_boost_atomlist = all
+)");
+
+  std::filesystem::copy_file(workdir / "reactant.con", workdir / "pos.con",
+                             std::filesystem::copy_options::overwrite_existing);
+
+  auto oldDir = std::filesystem::current_path();
+  std::filesystem::current_path(workdir);
+  auto loaded = std::make_unique<Parameters>();
+  loaded->load("config.ini");
+  const Parameters spec = *loaded;
+  REQUIRE(spec.parallel_replica_options().auto_stop == false);
+  REQUIRE(spec.parallel_replica_options().refine_transition == false);
+  REQUIRE(spec.parallel_replica_options().corr_time == 0.0);
+  REQUIRE(spec.hyperdynamics_options().bias_potential ==
+          Hyperdynamics::BOND_BOOST);
+
+  // The mirror keeps the bias through the transition copy, the way the job
+  // does. Steps have to remain after the transition for the bias to act.
+  const ReplicaTransitionRun kept = replicaTransitionRun(spec, true);
+  REQUIRE(kept.transitionStep > 0);
+  REQUIRE(kept.transitionStep < spec.dynamics_options().steps);
+
+  eonc::rng::random(spec.main_options().randomSeed);
+  auto pot = eonc::helpers::sharePotential(
+      eonc::helpers::makePotential(PotType::LJ, spec));
+  auto matter = std::make_shared<Matter>(pot, spec);
+  matter->con2matter(std::string("pos.con"));
+  ParallelReplicaJob job(pot, spec);
+  auto result = job.runFromMatter(matter);
+
+  auto results = parseResultsDat("results.dat");
+  REQUIRE(results.count("transition_found") > 0);
+  REQUIRE(std::stoi(results["transition_found"]) == 1);
+  // The job follows the mirror that keeps the boost through the copy at the
+  // transition, and not the one that loses it.
+  REQUIRE(result->getPositions().isApprox(kept.positions, 1e-8));
+  // bondBoost is a stack local of runFromMatter; the returned trajectory
+  // must not point at it.
+  REQUIRE(result->getBiasPotential() == nullptr);
+
+  std::filesystem::current_path(oldDir);
 }
 
 TEST_CASE_METHOD(JobIntegrationFixture, "ReplicaExchangeJob runs on LJ cluster",
@@ -1050,8 +1860,9 @@ max_energy = 10.0
   int status = std::stoi(results["termination_reason"]);
   REQUIRE(status == 0);
 
-  // Force calls must be <= SVN (67)
-  REQUIRE(forceCalls_ <= 67);
+  // SVN printed 67 force calls. The corrected dimer rotate
+  // takes two extra evaluations on this fixture; energies still match.
+  REQUIRE(forceCalls_ <= 69);
 
   // Energies must match SVN exactly
   double saddleE = std::stod(results["potential_energy_saddle"]);
@@ -1312,12 +2123,12 @@ max_iterations = 1000
   std::filesystem::current_path(originalDir);
 
   // Verify ARTn parameters are parsed
-  REQUIRE(params->artn_options.push_step_size == 0.5);
+  REQUIRE(params->artn_options().push_step_size == 0.5);
   // ninit default is -1 (sentinel = "keep pARTn's own default"); test does
   // not set it in the INI above, so the sentinel must round-trip unchanged.
-  REQUIRE(params->artn_options.ninit == -1);
-  REQUIRE(params->artn_options.force_threshold == 0.1);
-  REQUIRE(params->artn_options.max_iterations == 1000);
+  REQUIRE(params->artn_options().ninit == -1);
+  REQUIRE(params->artn_options().force_threshold == 0.1);
+  REQUIRE(params->artn_options().max_iterations == 1000);
 }
 
 TEST_CASE_METHOD(JobIntegrationFixture, "IRA parameters parsed correctly",
@@ -1338,9 +2149,9 @@ use_pbc = true
   std::filesystem::current_path(originalDir);
 
   // Verify IRA parameters are parsed
-  REQUIRE(params->ira_options.distance_threshold == 0.5);
-  REQUIRE(params->ira_options.symmetry_threshold == 0.2);
-  REQUIRE(params->ira_options.use_pbc == true);
+  REQUIRE(params->ira_options().distance_threshold == 0.5);
+  REQUIRE(params->ira_options().symmetry_threshold == 0.2);
+  REQUIRE(params->ira_options().use_pbc == true);
 }
 
 TEST_CASE_METHOD(JobIntegrationFixture,
@@ -1451,14 +2262,15 @@ steps = 5
 }
 
 // SafeHyperJob requires element-specific BondBoost parameters (SIGFPE on
-// generic LJ clusters). Needs proper metallic test system on cosmolab.
+// generic LJ clusters). Needs a metallic test system.
 
 TEST_CASE_METHOD(JobIntegrationFixture,
-                 "StructureComparisonJob runs without crash",
+                 "StructureComparisonJob matches identical structures",
                  "[job][structure_comparison][integration]") {
   EON_REQUIRE_TEST_DATA("../Pt_Heptamer_FrozenLayers");
-  // StructureComparison needs matter1.con
   std::filesystem::copy_file(workdir / "pos.con", workdir / "matter1.con",
+                             std::filesystem::copy_options::overwrite_existing);
+  std::filesystem::copy_file(workdir / "pos.con", workdir / "matter2.con",
                              std::filesystem::copy_options::overwrite_existing);
   writeConfig(R"(
 [Main]
@@ -1473,15 +2285,12 @@ distance_difference = 0.1
 energy_difference = 0.01
 )");
 
-  // StructureComparisonJob is minimal; just verify it doesn't crash
-  auto oldDir = std::filesystem::current_path();
-  std::filesystem::current_path(workdir);
-  auto p = std::make_unique<Parameters>();
-  p->load("config.ini");
-  auto job = eonc::helpers::makeJob(std::move(p));
-  job->run();
-  std::filesystem::current_path(oldDir);
-  REQUIRE(true);
+  auto results = runJob();
+  REQUIRE(results["match"] == "1");
+  REQUIRE(std::stod(results["distance"]) == Catch::Approx(0.0).margin(1e-12));
+  REQUIRE(std::stod(results["per_atom_norm"]) ==
+          Catch::Approx(0.0).margin(1e-12));
+  REQUIRE(results.count("energy_abs_diff") > 0);
 }
 
 // ---------------------------------------------------------------------------
@@ -1635,8 +2444,9 @@ TEST_CASE("ProcessSearchJob fixed-atom restore: displacement.con stale rows "
   // Build two Matter objects.  LJ suffices: we only read positions and
   // fixed-flags, never evaluate the potential.
   Parameters params;
-  params.potential_options.potential = PotType::LJ;
-  auto pot = eonc::helpers::makePotential(PotType::LJ, params);
+  ParametersLoadAccess::potential_options(params).potential = PotType::LJ;
+  auto pot = eonc::helpers::sharePotential(
+      eonc::helpers::makePotential(PotType::LJ, params));
 
   // initial = pos.con (the authoritative reference)
   auto initial = std::make_shared<Matter>(pot, params);
@@ -1700,10 +2510,33 @@ TEST_CASE("makeJob creates correct job type for each JobType",
           "[job][factory]") {
   auto params = std::make_unique<Parameters>();
 
-  params->potential_options.potential = PotType::LJ;
-  params->main_options.job = JobType::Point;
+  ParametersLoadAccess::potential_options(*params).potential = PotType::LJ;
+  ParametersLoadAccess::main_options(*params).job = JobType::Point;
   auto job = eonc::helpers::makeJob(std::move(params));
   REQUIRE(job != nullptr);
+}
+
+TEST_CASE("makeJob borrows stack Runtime", "[job][factory][runtime]") {
+  eonc::Runtime rt;
+  auto params = std::make_unique<Parameters>();
+  ParametersLoadAccess::potential_options(*params).potential = PotType::LJ;
+  ParametersLoadAccess::main_options(*params).job = JobType::Point;
+  auto job = eonc::helpers::makeJob(std::move(params), rt);
+  REQUIRE(job != nullptr);
+  REQUIRE(&job->pots() == &rt.pots());
+  job->releasePotential();
+  job.reset();
+}
+
+TEST_CASE("makeJob owns rvalue Runtime", "[job][factory][runtime]") {
+  eonc::Runtime rt;
+  eonc::PotRegistry *owned = &rt.pots();
+  auto params = std::make_unique<Parameters>();
+  ParametersLoadAccess::potential_options(*params).potential = PotType::LJ;
+  ParametersLoadAccess::main_options(*params).job = JobType::Point;
+  auto job = eonc::helpers::makeJob(std::move(params), std::move(rt));
+  REQUIRE(job != nullptr);
+  REQUIRE(&job->pots() == owned);
 }
 
 // -----------------------------------------------------------------------
@@ -1779,5 +2612,427 @@ potential = lenosky_si
           Catch::Approx(-17.284558).epsilon(1e-4));
 }
 #endif // WITH_FORTRAN
+
+// samplePlane is private. A coordinate just outside the cell must not be
+// reloaded after setPositionsFreeV wraps it.
+struct OHTSTPlaneWrapTest {
+  static void keepsUnwrappedRestart() {
+    auto params = std::make_unique<Parameters>();
+    ParametersLoadAccess::potential_options(*params).potential = PotType::LJ;
+    ParametersLoadAccess::main_options(*params).job = JobType::OH_TST;
+    ParametersLoadAccess::oh_tst_options(*params).equil_steps = 0;
+    ParametersLoadAccess::oh_tst_options(*params).sample_steps = 0;
+    eonc::Runtime rt;
+    eonc::OHTSTJob job(std::move(params), rt);
+    job.m_masses3N = VectorXd::Ones(6);
+    job.m_kbt = 0.025;
+
+    Matter matter(job.pot, job.params);
+    matter.resize(2);
+    matter.setAtomicNr(0, 1);
+    matter.setAtomicNr(1, 1);
+    matter.setPeriodic(true);
+    matter.setPbcConvention(eonc::PbcConvention::Legacy);
+    matter.setCell(Matrix3d::Identity() * 10.0);
+    AtomMatrix inside(2, 3);
+    inside << 1.0, 1.0, 5.0, 3.0, 8.0, 5.0;
+    matter.setPositions(inside);
+
+    // On the plane n.(x - gamma) = 0, with atom 0 just outside the cell.
+    VectorXd x(6);
+    x << -0.2, 1.0, 5.0, 0.2, 8.0, 5.0;
+    VectorXd normal(6);
+    normal << 1.0, 0.0, 0.0, 1.0, 0.0, 0.0;
+    normal.normalize();
+    const VectorXd gamma = VectorXd::Zero(6);
+    REQUIRE(std::abs(normal.dot(x - gamma)) < 1e-12);
+
+    job.samplePlane(matter, x, gamma, normal);
+    const VectorXd wrapped = matter.getPositionsFreeV();
+    REQUIRE(wrapped(0) == Catch::Approx(9.8).margin(1e-8));
+    REQUIRE(x(0) == Catch::Approx(-0.2).margin(1e-8));
+    REQUIRE(std::abs(normal.dot(x - gamma)) < 1e-8);
+
+    job.samplePlane(matter, x, gamma, normal);
+    REQUIRE(x(0) == Catch::Approx(-0.2).margin(1e-8));
+    REQUIRE(x(3) == Catch::Approx(0.2).margin(1e-8));
+    REQUIRE(std::abs(normal.dot(x - gamma)) < 1e-8);
+    REQUIRE((x - wrapped).norm() > 1.0);
+  }
+};
+
+TEST_CASE("OH-TST plane restart stays unwrapped across the periodic cell",
+          "[job][ohtst][pbc]") {
+  OHTSTPlaneWrapTest::keepsUnwrappedRestart();
+}
+
+// Move the first free atom of reactant.con so |P-R| survives the
+// rigid-drift removal. The checked-in neb_morse product is a 0.5 A
+// shuffle and OH-TST rejects that guideline.
+static bool shiftFirstCoordinate(const std::filesystem::path &src,
+                                 const std::filesystem::path &dst, double dx) {
+  std::ifstream in(src);
+  std::ofstream out(dst);
+  if (!in || !out) {
+    return false;
+  }
+  std::string line;
+  bool inCoords = false;
+  bool shifted = false;
+  while (std::getline(in, line)) {
+    if (!shifted && inCoords) {
+      std::istringstream iss(line);
+      double x = 0.0;
+      double y = 0.0;
+      double z = 0.0;
+      if (!(iss >> x >> y >> z)) {
+        return false;
+      }
+      std::string rest;
+      std::getline(iss, rest);
+      out << "  " << (x + dx) << "  " << y << "  " << z << rest << '\n';
+      shifted = true;
+      continue;
+    }
+    if (line.find("Coordinates of Component") != std::string::npos) {
+      inCoords = true;
+    }
+    out << line << '\n';
+  }
+  return shifted && static_cast<bool>(out);
+}
+
+// Data rows in oh_tst_progression.dat, and the plane index from a
+// "# converged at plane N" marker when the adaptive loop broke.
+static long progressionPlaneRows(const std::filesystem::path &path,
+                                 long &convergedAt) {
+  std::ifstream in(path);
+  std::string line;
+  long rows = 0;
+  convergedAt = -1;
+  while (std::getline(in, line)) {
+    constexpr std::string_view marker = "# converged at plane ";
+    if (line.starts_with(marker)) {
+      convergedAt = std::stol(line.substr(marker.size()));
+      continue;
+    }
+    if (line.empty() || line[0] == '#') {
+      continue;
+    }
+    ++rows;
+  }
+  return rows;
+}
+
+TEST_CASE_METHOD(JobIntegrationFixture,
+                 "OHTSTJob planes_used includes the converged plane",
+                 "[job][oh_tst][integration]") {
+  EON_REQUIRE_TEST_DATA(".");
+  // Production force_tol and max_delta_a are unchanged. This run
+  // widens both so a one-step sample can take the convergence break;
+  // planes_used must then be the 0-based index plus one.
+  writeConfig(R"(
+[Main]
+job = oh_tst
+random_seed = 42
+temperature = 0.01
+
+[Potential]
+potential = lj
+
+[OH_TST]
+reactant_filename = reactant.con
+product_filename = product.con
+equil_steps = 0
+sample_steps = 1
+reactant_md_steps = 1
+max_planes = 20
+force_tol = 1000000
+time_step = 0.05
+max_delta_a = 1000
+)");
+  REQUIRE(shiftFirstCoordinate(workdir / "reactant.con",
+                               workdir / "product.con", 3.0));
+
+  auto results = runJob();
+  long convergedAt = -1;
+  const auto progPath = workdir / "oh_tst_progression.dat";
+  const long rows = progressionPlaneRows(progPath, convergedAt);
+  const long used = std::stol(results["planes_used"]);
+  std::ifstream progIn(progPath);
+  INFO(std::string(std::istreambuf_iterator<char>(progIn),
+                   std::istreambuf_iterator<char>()));
+  INFO(results["converged"]);
+  INFO(used);
+  REQUIRE(results["converged"] == "1");
+  REQUIRE(convergedAt >= 0);
+  REQUIRE(used == convergedAt + 1);
+  REQUIRE(used == rows);
+}
+
+TEST_CASE_METHOD(JobIntegrationFixture,
+                 "OHTSTJob planes_used matches a finished scan",
+                 "[job][oh_tst][integration]") {
+  EON_REQUIRE_TEST_DATA(".");
+  // A finished loop leaves the index at scan_planes. Adding one on
+  // that path would report an extra plane.
+  writeConfig(R"(
+[Main]
+job = oh_tst
+random_seed = 42
+temperature = 1.0
+
+[Potential]
+potential = lj
+
+[OH_TST]
+reactant_filename = reactant.con
+product_filename = product.con
+equil_steps = 0
+sample_steps = 1
+reactant_md_steps = 1
+pmf_scan = true
+scan_planes = 4
+time_step = 0.05
+max_delta_a = 1000
+)");
+  REQUIRE(shiftFirstCoordinate(workdir / "reactant.con",
+                               workdir / "product.con", 3.0));
+
+  auto results = runJob();
+  long convergedAt = -1;
+  const auto progPath = workdir / "oh_tst_progression.dat";
+  const long rows = progressionPlaneRows(progPath, convergedAt);
+  const long used = std::stol(results["planes_used"]);
+  std::ifstream progIn(progPath);
+  INFO(std::string(std::istreambuf_iterator<char>(progIn),
+                   std::istreambuf_iterator<char>()));
+  INFO(results["converged"]);
+  INFO(used);
+  REQUIRE(results["converged"] == "1");
+  REQUIRE(convergedAt < 0);
+  REQUIRE(used == 4);
+  REQUIRE(rows == 4);
+}
+
+TEST_CASE("OH-TST symmetry distance uses the half-line endpoint",
+          "[job][oh_tst][unit]") {
+  Parameters params;
+  ParametersLoadAccess::potential_options(params).potential = PotType::LJ;
+  Runtime runtime;
+  auto owned = std::make_unique<Parameters>(params);
+  OHTSTJob job(std::move(owned), runtime);
+
+  VectorXd primary(2);
+  primary << 1.0, 0.0;
+  VectorXd other(2);
+  other << 0.0, 1.0;
+  std::vector<VectorXd> dirs;
+  dirs.push_back(primary);
+  dirs.push_back(other);
+  OHTSTSymmetryTest::setDirs(job, std::move(dirs));
+
+  const VectorXd anchor = VectorXd::Zero(2);
+  VectorXd previous(2);
+  previous << 0.25, 0.25;
+
+  // Behind the reactant on the non-primary line. The infinite line
+  // would report distance 0 and reflect; the half-line ends at the
+  // reactant, so both distances match and the step stays put.
+  VectorXd x(2);
+  x << 0.0, -1.0;
+  VectorXd v(2);
+  v << 1.0, 0.0;
+  REQUIRE_FALSE(OHTSTSymmetryTest::reflect(job, anchor, x, v, previous));
+  REQUIRE(x[0] == Catch::Approx(0.0).margin(1e-12));
+  REQUIRE(x[1] == Catch::Approx(-1.0).margin(1e-12));
+  REQUIRE(v[0] == Catch::Approx(1.0).margin(1e-12));
+  REQUIRE(v[1] == Catch::Approx(0.0).margin(1e-12));
+
+  // Just off the backward non-primary ray. The perpendicular distance
+  // to that infinite line is the smaller one; the half-line distance
+  // is back to the reactant and the primary ray is closer.
+  x << 0.1, -3.0;
+  v << 1.0, 0.0;
+  REQUIRE_FALSE(OHTSTSymmetryTest::reflect(job, anchor, x, v, previous));
+  REQUIRE(x[0] == Catch::Approx(0.1).margin(1e-12));
+  REQUIRE(x[1] == Catch::Approx(-3.0).margin(1e-12));
+
+  // Forward of the other product: reflect about the mirror and step back.
+  x << 0.2, 1.0;
+  v << 1.0, 0.0;
+  REQUIRE(OHTSTSymmetryTest::reflect(job, anchor, x, v, previous));
+  REQUIRE(x[0] == Catch::Approx(previous[0]).margin(1e-12));
+  REQUIRE(x[1] == Catch::Approx(previous[1]).margin(1e-12));
+  REQUIRE(v[0] == Catch::Approx(0.0).margin(1e-12));
+  REQUIRE(v[1] == Catch::Approx(1.0).margin(1e-12));
+
+  // On the primary half-line: no reflection.
+  x << 2.0, 0.0;
+  v << 0.0, 1.0;
+  REQUIRE_FALSE(OHTSTSymmetryTest::reflect(job, anchor, x, v, previous));
+  REQUIRE(x[0] == Catch::Approx(2.0).margin(1e-12));
+  REQUIRE(v[1] == Catch::Approx(1.0).margin(1e-12));
+}
+
+TEST_CASE_METHOD(JobIntegrationFixture,
+                 "InstantonJob writes the path and flags an asymmetric pair",
+                 "[job][instanton][integration]") {
+  if (!copyTestData("neb_lj13")) {
+    SKIP("neb_lj13 test system not found");
+  }
+  // The two LJ13 minima differ by 0.86 eV: the path converges, and the
+  // splitting is withheld because beta |delta| is far above 0.1.
+  writeConfig(R"(
+[Main]
+job = instanton
+
+[Potential]
+potential = lj
+
+[Instanton]
+beads = 64
+beta_hbar_omega = 30
+max_iterations = 4000
+force_tolerance = 1e-3
+)");
+  auto results = runJob();
+  REQUIRE(results.at("termination_reason") == "0");
+  REQUIRE(std::filesystem::exists(workdir / "instanton.con"));
+  const auto frames =
+      readcon::read_all_frames((workdir / "instanton.con").string());
+  REQUIRE(frames.size() == 65);
+  REQUIRE(std::isfinite(std::stod(results.at("instanton_action"))));
+  REQUIRE_THAT(std::stod(results.at("tunnel_asymmetry")),
+               Catch::Matchers::WithinAbs(0.8634, 1e-3));
+  REQUIRE(std::stod(results.at("instanton_symmetric")) == 0.0);
+  REQUIRE(std::stod(results.at("instanton_beta_asymmetry")) > 0.1);
+  REQUIRE(results.count("tunnel_splitting_instanton") == 0);
+}
+
+TEST_CASE_METHOD(JobIntegrationFixture,
+                 "InstantonJob rate through the LJ13 saddle beats HTST",
+                 "[job][instanton][integration]") {
+  if (!copyTestData("neb_lj13")) {
+    SKIP("neb_lj13 test system not found");
+  }
+  // saddle.con is the climbing image of this pair (barrier 1.0017 eV).
+  // 198 K is 0.6 of the 330 K crossover. The con file carries a 101 A
+  // box, so the cluster is periodic and its rotations are zero modes
+  // only by the reactant Hessian.
+  writeConfig(R"(
+[Main]
+job = instanton
+
+[Potential]
+potential = lj
+
+[Instanton]
+mode = rate
+temperature = 198
+beads = 16
+max_iterations = 3000
+force_tolerance = 1e-6
+)");
+  auto half = runJob();
+  REQUIRE(half.at("termination_reason") == "0");
+  REQUIRE(std::stod(half.at("instanton_negative_modes")) == 1.0);
+  REQUIRE(std::stod(half.at("rate_instanton_log")) >
+          std::stod(half.at("rate_htst_log")));
+  const double afterHalf = std::stod(half.at("force_calls"));
+  writeConfig(R"(
+[Main]
+job = instanton
+
+[Potential]
+potential = lj
+
+[Instanton]
+mode = rate
+temperature = 198
+beads = 16
+max_iterations = 3000
+force_tolerance = 1e-6
+half_ring = false
+)");
+  auto full = runJob();
+  REQUIRE(full.at("termination_reason") == "0");
+  const double afterFull = std::stod(full.at("force_calls"));
+  writeConfig(R"(
+[Main]
+job = instanton
+
+[Potential]
+potential = lj
+
+[Instanton]
+mode = rate
+temperature = 198
+beads = 16
+max_iterations = 3000
+force_tolerance = 1e-6
+)");
+  auto halfAgain = runJob();
+  REQUIRE(halfAgain.at("termination_reason") == "0");
+  const double afterHalfAgain = std::stod(halfAgain.at("force_calls"));
+  const double halfLog = std::stod(half.at("rate_instanton_log"));
+  const double fullLog = std::stod(full.at("rate_instanton_log"));
+  const double againLog = std::stod(halfAgain.at("rate_instanton_log"));
+  const double fullCalls = afterFull - afterHalf;
+  const double halfCalls = afterHalfAgain - afterFull;
+  CAPTURE(halfLog, fullLog, againLog, halfCalls, fullCalls);
+  // The half ring keeps beads on the turning points; the whole ring settles
+  // where they fall between beads. The two discrete rings differ at
+  // O(1 / N^2), 1.7e-3 in ln k at 16 beads.
+  REQUIRE(std::abs(halfLog - fullLog) < 1e-2);
+  REQUIRE(std::abs(againLog - fullLog) < 1e-2);
+  REQUIRE(halfCalls < fullCalls);
+}
+
+TEST_CASE_METHOD(JobIntegrationFixture,
+                 "InstantonJob rate writes PI-QTST planes after the ring",
+                 "[job][instanton][piqtst][integration]") {
+  if (!copyTestData("neb_lj13")) {
+    SKIP("neb_lj13 test system not found");
+  }
+  // A short run: the plumbing, the files and the keys, not converged
+  // numbers. 400 K is above the 330 K crossover, so the rate step is the
+  // parabolic factor and no ring is searched.
+  writeConfig(R"(
+[Main]
+job = instanton
+
+[Potential]
+potential = lj
+
+[Instanton]
+mode = rate
+temperature = 400
+pi_planes = 4
+pi_beads = 4
+pi_equilibration_steps = 10
+pi_sampling_steps = 40
+pi_time_step = 1.0
+)");
+  auto results = runJob();
+  REQUIRE(results.at("termination_reason") == "0");
+  for (const char *key :
+       {"barrier_piqtst", "barrier_piqtst_error", "rate_piqtst_log",
+        "rate_piqtst_log_error", "piqtst_s_star", "barrier_classical",
+        "rate_parabolic_log"}) {
+    CAPTURE(key);
+    REQUIRE(results.count(key) == 1);
+    REQUIRE(std::isfinite(std::stod(results.at(key))));
+  }
+  REQUIRE(std::stod(results.at("piqtst_planes")) == 4.0);
+  REQUIRE(std::stod(results.at("barrier_piqtst")) >= 0.0);
+  REQUIRE(std::filesystem::exists(workdir / "rate_piqtst.dat"));
+  const auto frames =
+      readcon::read_all_frames((workdir / "piqtst_planes.con").string());
+  REQUIRE(frames.size() == 4);
+  for (const auto &frame : frames) {
+    REQUIRE(frame.has_spreads());
+  }
+}
 
 } /* namespace tests */

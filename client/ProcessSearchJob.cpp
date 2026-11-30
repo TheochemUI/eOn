@@ -10,6 +10,7 @@
 ** https://github.com/TheochemUI/eOn
 */
 #include "eon/ProcessSearchJob.h"
+#include "eon/PotCapabilities.h"
 #ifdef WITH_ARTN
 #include "eon/ARTnSaddleSearch.h"
 #endif
@@ -21,43 +22,54 @@
 #include "eon/MinModeSaddleSearch.h"
 #include "eon/Optimizer.h"
 #include "eon/Prefactor.h"
+#include <exception>
+#include <filesystem>
 #include <thread>
 
-#include <format>
 #include <fstream>
 #include <memory>
 #include <stdexcept>
 #include <string>
 
+#include "eon/ConFileIO.h"
 #include "eon/EonLogger.h"
+#include "eon/JobResult.h"
+
+namespace eonc {
 
 std::vector<std::string> ProcessSearchJob::run() {
-  std::string reactantFilename("pos.con");
+  std::string reactantFilename = eonc::helpers::getRelevantFile("pos.con");
   std::string displacementFilename("displacement.con");
   std::string modeFilename("direction.dat");
   size_t fctmp{0};
   initial = std::make_shared<Matter>(pot, params);
-  if (params.saddle_search_options.method == "min_mode" ||
-      params.saddle_search_options.method == "basin_hopping" ||
-      params.saddle_search_options.method == "bgsd") {
+  if (params.saddle_search_options().method == "min_mode" ||
+      params.saddle_search_options().method == "basin_hopping" ||
+      params.saddle_search_options().method == "bgsd") {
     displacement = std::make_shared<Matter>(pot, params);
-  } else if (params.saddle_search_options.method == "dynamics") {
+  } else if (params.saddle_search_options().method == "dynamics") {
     displacement = nullptr;
   }
   saddle = std::make_shared<Matter>(pot, params);
-  // Give min2 its own potential for parallel endpoint minimization
-  auto min2Pot = (pot->needsPerImageInstance() && params.main_options.parallel)
-                     ? eonc::helpers::makePotential(params)
-                     : pot;
+  // Give min2 its own potential for parallel endpoint minimization.
+  // A clone keeps this job's potential; makePotential rebuilds from the
+  // configuration and is the fallback for backends that cannot clone.
+  std::shared_ptr<Potential> min2Pot = pot;
+  if (pot->needsPerImageInstance() && params.main_options().parallel) {
+    auto cloned = pot->clonePotential();
+    min2Pot = cloned ? cloned
+                     : eonc::helpers::sharePotential(
+                           eonc::helpers::makePotential(params));
+  }
   min1 = std::make_shared<Matter>(pot, params);
   min2 = std::make_shared<Matter>(min2Pot, params);
 
   if (!eonc::io::io_ok(initial->con2matter(reactantFilename))) {
     EONC_LOG_CRITICAL("Failed to load {}", reactantFilename);
-    exit(1);
+    throw std::runtime_error("failed to load " + reactantFilename);
   }
 
-  if (params.process_search_options.minimize_first) {
+  if (params.process_search_options().minimize_first) {
     QUILL_LOG_DEBUG(log, "Minimizing initial structure\n");
     fctmp = initial->getPotentialCalls();
     initial->relax();
@@ -69,37 +81,45 @@ std::vector<std::string> ProcessSearchJob::run() {
   barriersValues[0] = barriersValues[1] = 0;
   prefactorsValues[0] = prefactorsValues[1] = 0;
 
-  if (params.saddle_search_options.method == "min_mode" ||
-      params.saddle_search_options.method == "basin_hopping" ||
-      params.saddle_search_options.method == "bgsd") {
-    if (params.saddle_search_options.displace_type ==
+  AtomMatrix mode = AtomMatrix::Zero(initial->numberOfAtoms(), 3);
+  if (params.saddle_search_options().method == "min_mode" ||
+      params.saddle_search_options().method == "basin_hopping" ||
+      params.saddle_search_options().method == "bgsd") {
+    if (params.saddle_search_options().displace_type ==
         eonc::EpiCenters::DISP_LOAD) {
       // Load displacement.con, or synthesize from pos.con + direction.dat
       // (#79).
       if (!eonc::helpers::loadOrSynthesizeDisplacement(
               *saddle, *initial, displacementFilename, modeFilename,
-              params.saddle_search_options.displace_magnitude)) {
+              params.saddle_search_options().displace_magnitude)) {
         EONC_LOG_CRITICAL("Failed to load {} (and no usable {})",
                           displacementFilename, modeFilename);
-        exit(1);
+        throw std::runtime_error("failed to load " + displacementFilename);
       }
+      *min1 = *min2 = *initial;
+    } else if (eonc::helpers::applyClientDisplacement(*saddle, *initial, params,
+                                                      &mode)) {
       *min1 = *min2 = *initial;
     } else {
       *saddle = *min1 = *min2 = *initial;
+    }
+    if (displacement) {
+      *displacement = *saddle;
     }
   } else {
     // ARTn and dynamics start from the initial minimum
     *saddle = *min1 = *min2 = *initial;
   }
+  min2->setPotential(min2Pot);
 
-  AtomMatrix mode;
   const bool useARTnAsMinMode =
-      params.saddle_search_options.method == "min_mode" &&
-      params.saddle_search_options.minmode_method == "artn";
+      params.saddle_search_options().method == "min_mode" &&
+      params.saddle_search_options().minmode_method == "artn";
 
-  if (params.saddle_search_options.method == "min_mode") {
-    if (params.saddle_search_options.displace_type ==
-        eonc::EpiCenters::DISP_LOAD) {
+  if (params.saddle_search_options().method == "min_mode") {
+    if (params.saddle_search_options().displace_type ==
+            eonc::EpiCenters::DISP_LOAD &&
+        std::filesystem::exists(modeFilename)) {
       mode = eonc::helpers::loadMode(modeFilename, initial->numberOfAtoms());
     }
 #ifdef WITH_ARTN
@@ -115,24 +135,25 @@ std::vector<std::string> ProcessSearchJob::run() {
           saddle, mode, initial->getPotentialEnergy(), params, pot);
     }
 #ifdef WITH_ARTN
-  } else if (params.saddle_search_options.method == "artn") {
+  } else if (params.saddle_search_options().method == "artn") {
     // ARTn handles its own push from the minimum, eigenmode estimation,
     // and perpendicular relaxation internally.
     AtomMatrix artnMode = AtomMatrix::Zero(initial->numberOfAtoms(), 3);
-    if (params.saddle_search_options.displace_type ==
-        eonc::EpiCenters::DISP_LOAD) {
+    if (params.saddle_search_options().displace_type ==
+            eonc::EpiCenters::DISP_LOAD &&
+        std::filesystem::exists(modeFilename)) {
       artnMode =
           eonc::helpers::loadMode(modeFilename, initial->numberOfAtoms());
     }
     saddleSearch =
         std::make_unique<ARTnSaddleSearch>(saddle, pot, artnMode, params);
 #endif
-  } else if (params.saddle_search_options.method == "basin_hopping") {
+  } else if (params.saddle_search_options().method == "basin_hopping") {
     saddleSearch =
         std::make_unique<BasinHoppingSaddleSearch>(min1, saddle, pot, params);
-  } else if (params.saddle_search_options.method == "dynamics") {
+  } else if (params.saddle_search_options().method == "dynamics") {
     saddleSearch = std::make_unique<DynamicsSaddleSearch>(saddle, params);
-  } else if (params.saddle_search_options.method == "bgsd") {
+  } else if (params.saddle_search_options().method == "bgsd") {
     saddleSearch = std::make_unique<BiasedGradientSquaredDescent>(
         saddle, initial->getPotentialEnergy(), params);
   }
@@ -142,7 +163,7 @@ std::vector<std::string> ProcessSearchJob::run() {
   // WITH_ARTN build get a clean per-case error instead of a silent
   // fall-through. Two distinct messages so downstream tooling and the
   // integration tests can match on the specific entry point.
-  if (params.saddle_search_options.method == "artn") {
+  if (params.saddle_search_options().method == "artn") {
     throw std::runtime_error(
         "saddle_search.method=artn requires a build with ARTn support "
         "(reconfigure with -Dwith_artn=true)");
@@ -154,12 +175,71 @@ std::vector<std::string> ProcessSearchJob::run() {
   }
 #endif
 
+  if (!saddleSearch) {
+    throw std::runtime_error("unknown saddle_search.method");
+  }
+
+  (void)runPrepared();
+  return returnFiles;
+}
+
+std::shared_ptr<Matter>
+ProcessSearchJob::runFromMatter(std::shared_ptr<Matter> seed) {
+  if (!seed) {
+    throw std::runtime_error("ProcessSearchJob::runFromMatter: null Matter");
+  }
+  initial = seed;
+  initial->setPotential(pot);
+  // A clone keeps this job's potential; makePotential rebuilds from the
+  // configuration and is the fallback for backends that cannot clone.
+  std::shared_ptr<Potential> min2Pot = pot;
+  if (pot->needsPerImageInstance() && params.main_options().parallel) {
+    auto cloned = pot->clonePotential();
+    min2Pot = cloned ? cloned
+                     : eonc::helpers::sharePotential(
+                           eonc::helpers::makePotential(params));
+  }
+  displacement = std::make_shared<Matter>(pot, params);
+  saddle = std::make_shared<Matter>(pot, params);
+  min1 = std::make_shared<Matter>(pot, params);
+  min2 = std::make_shared<Matter>(min2Pot, params);
+  AtomMatrix mode = AtomMatrix::Zero(initial->numberOfAtoms(), 3);
+  if (!eonc::helpers::applyClientDisplacement(*saddle, *initial, params,
+                                              &mode)) {
+    *saddle = *initial;
+  }
+  *displacement = *saddle;
+  *min1 = *min2 = *initial;
+  min2->setPotential(min2Pot);
+  if (params.saddle_search_options().method == "min_mode") {
+    saddleSearch = std::make_unique<MinModeSaddleSearch>(
+        saddle, mode, initial->getPotentialEnergy(), params, pot);
+  } else if (params.saddle_search_options().method == "basin_hopping") {
+    saddleSearch =
+        std::make_unique<BasinHoppingSaddleSearch>(min1, saddle, pot, params);
+  } else if (params.saddle_search_options().method == "dynamics") {
+    saddleSearch = std::make_unique<DynamicsSaddleSearch>(saddle, params);
+  } else if (params.saddle_search_options().method == "bgsd") {
+    saddleSearch = std::make_unique<BiasedGradientSquaredDescent>(
+        saddle, initial->getPotentialEnergy(), params);
+  } else {
+    throw std::runtime_error(
+        "ProcessSearchJob::runFromMatter: unsupported saddle_search.method");
+  }
+  return runPrepared();
+}
+
+std::shared_ptr<Matter> ProcessSearchJob::runPrepared() {
+  if (!saddleSearch) {
+    throw std::runtime_error("unknown saddle_search.method");
+  }
+
   int status = doProcessSearch();
 
   printEndState(status);
   saveData(status);
 
-  return returnFiles;
+  return min2 ? min2 : saddle;
 }
 
 int ProcessSearchJob::doProcessSearch() {
@@ -169,11 +249,11 @@ int ProcessSearchJob::doProcessSearch() {
 
   fctmp = pot->forceCallCounter;
   status = saddleSearch->run();
-  if (params.saddle_search_options.method == "min_mode" &&
-      params.saddle_search_options.minmode_method ==
+  if (params.saddle_search_options().method == "min_mode" &&
+      params.saddle_search_options().minmode_method ==
           LowestEigenmode::MINMODE_GPRDIMER) {
     fCallsSaddle += saddleSearch->getForceCalls();
-  } else if (params.saddle_search_options.method == "artn") {
+  } else if (params.saddle_search_options().method == "artn") {
     fCallsSaddle += saddleSearch->getForceCalls();
   } else {
     fCallsSaddle += pot->forceCallCounter - fctmp;
@@ -188,17 +268,23 @@ int ProcessSearchJob::doProcessSearch() {
   AtomMatrix posSaddle = saddle->getPositions();
   AtomMatrix displacedPos;
 
+  // Matter's copy assignment copies the potential; keep each endpoint's
+  // own instance so the two minimizations can run at the same time.
+  const auto min1Pot = min1->getPotential();
+  const auto min2Pot = min2->getPotential();
   *min1 = *saddle;
+  min1->setPotential(min1Pot);
 
   displacedPos =
       posSaddle - saddleSearch->getEigenvector() *
-                      params.process_search_options.minimization_offset;
+                      params.process_search_options().minimization_offset;
   min1->setPositions(displacedPos);
 
   *min2 = *saddle;
+  min2->setPotential(min2Pot);
   displacedPos =
       posSaddle + saddleSearch->getEigenvector() *
-                      params.process_search_options.minimization_offset;
+                      params.process_search_options().minimization_offset;
   min2->setPositions(displacedPos);
 
   // Minimize both endpoints concurrently when the shared potential instance is
@@ -209,25 +295,47 @@ int ProcessSearchJob::doProcessSearch() {
   long fc1_before = min1->getPotentialCalls();
   long fc2_before = min2->getPotentialCalls();
 
-  bool canParallel =
-      pot->isSharedInstanceThreadSafe() || pot->needsPerImageInstance();
-  if (params.main_options.parallel && canParallel) {
+  // Two threads may share an instance only when it is thread safe; a
+  // per-image potential needs the endpoints to hold distinct instances.
+  bool canParallel = eonc::potAllowsSharedInstance(*pot) ||
+                     (pot->needsPerImageInstance() &&
+                      min1->getPotential().get() != min2->getPotential().get());
+  if (params.main_options().parallel && canParallel) {
+    // An exception may not leave a thread function (std::terminate), and a
+    // joinable std::thread may not be destroyed: t1 hands its error back and
+    // the caller joins before rethrowing either side's.
+    std::exception_ptr t1Error;
     std::thread t1([&] {
-      converged1 =
-          min1->relax(false, params.debug_options.write_movies, false, "min1");
+      try {
+        converged1 = min1->relax(false, params.debug_options().write_movies,
+                                 false, "min1");
+      } catch (...) {
+        t1Error = std::current_exception();
+      }
     });
-    converged2 =
-        min2->relax(false, params.debug_options.write_movies, false, "min2");
+    try {
+      converged2 = min2->relax(false, params.debug_options().write_movies,
+                               false, "min2");
+    } catch (...) {
+      t1.join();
+      throw;
+    }
     t1.join();
+    if (t1Error)
+      std::rethrow_exception(t1Error);
   } else {
     converged1 =
-        min1->relax(false, params.debug_options.write_movies, false, "min1");
+        min1->relax(false, params.debug_options().write_movies, false, "min1");
     converged2 =
-        min2->relax(false, params.debug_options.write_movies, false, "min2");
+        min2->relax(false, params.debug_options().write_movies, false, "min2");
   }
 
-  fCallsMin += (min1->getPotentialCalls() - fc1_before) +
-               (min2->getPotentialCalls() - fc2_before);
+  if (min1->getPotential().get() == min2->getPotential().get()) {
+    fCallsMin += min1->getPotentialCalls() - fc1_before;
+  } else {
+    fCallsMin += (min1->getPotentialCalls() - fc1_before) +
+                 (min2->getPotentialCalls() - fc2_before);
+  }
   QUILL_LOG_DEBUG(log, "Min1: {} fcalls, Min2: {} fcalls",
                   min1->getPotentialCalls() - fc1_before,
                   min2->getPotentialCalls() - fc2_before);
@@ -236,18 +344,24 @@ int ProcessSearchJob::doProcessSearch() {
     return MinModeSaddleSearch::STATUS_BAD_MINIMA;
   }
 
-  if (!(initial->compare(*min1)) && initial->compare(*min2)) {
+  auto sameAs = [](const Matter &a, const Matter &b) {
+    Matter probe(a);
+    return probe.compare(b);
+  };
+
+  if (!sameAs(*initial, *min1) && sameAs(*initial, *min2)) {
     matterTemp = *min1;
     *min1 = *min2;
     *min2 = matterTemp;
   }
 
-  if (!initial->compare(*min1)) {
+  if (!sameAs(*initial, *min1)) {
     // Report how far off the endpoint landed. Whether the minimisation
     // stopped just outside the state-identity tolerance or relaxed into a
     // different state entirely calls for opposite fixes, and the status
     // alone does not distinguish them.
-    const double tol = params.structure_comparison_options.distance_difference;
+    const double tol =
+        params.structure_comparison_options().distance_difference;
     auto countMoved = [&](const Matter &m) {
       long moved = 0;
       for (long i = 0; i < initial->numberOfAtoms(); ++i) {
@@ -267,20 +381,20 @@ int ProcessSearchJob::doProcessSearch() {
     return MinModeSaddleSearch::STATUS_BAD_NOT_CONNECTED;
   }
 
-  if (initial->compare(*min2)) {
+  if (sameAs(*initial, *min2)) {
     QUILL_LOG_DEBUG(log, "both minima are the initial state");
     return MinModeSaddleSearch::STATUS_BAD_NOT_CONNECTED;
   }
 
-  if (!params.process_search_options.minimize_first) {
+  if (!params.process_search_options().minimize_first) {
     min1 = initial;
   }
 
   barriersValues[0] = saddle->getPotentialEnergy() - min1->getPotentialEnergy();
   barriersValues[1] = saddle->getPotentialEnergy() - min2->getPotentialEnergy();
 
-  if ((params.saddle_search_options.max_energy < barriersValues[0]) ||
-      (params.saddle_search_options.max_energy < barriersValues[1])) {
+  if ((params.saddle_search_options().max_energy < barriersValues[0]) ||
+      (params.saddle_search_options().max_energy < barriersValues[1])) {
     return MinModeSaddleSearch::STATUS_BAD_HIGH_BARRIER;
   }
 
@@ -288,7 +402,7 @@ int ProcessSearchJob::doProcessSearch() {
     return MinModeSaddleSearch::STATUS_NEGATIVE_BARRIER;
   }
 
-  if (!params.prefactor_options.default_value) {
+  if (!params.prefactor_options().default_value) {
     fctmp = min1->getPotentialCalls();
     int prefStatus;
     double pref1, pref2;
@@ -300,13 +414,13 @@ int ProcessSearchJob::doProcessSearch() {
     }
     fCallsPrefactors += min1->getPotentialCalls() - fctmp;
 
-    if ((pref1 > params.prefactor_options.max_value) ||
-        (pref1 < params.prefactor_options.min_value)) {
+    if ((pref1 > params.prefactor_options().max_value) ||
+        (pref1 < params.prefactor_options().min_value)) {
       EONC_LOG_ERROR("Bad reactant-to-saddle prefactor: {}", pref1);
       return MinModeSaddleSearch::STATUS_BAD_PREFACTOR;
     }
-    if ((pref2 > params.prefactor_options.max_value) ||
-        (pref2 < params.prefactor_options.min_value)) {
+    if ((pref2 > params.prefactor_options().max_value) ||
+        (pref2 < params.prefactor_options().min_value)) {
       EONC_LOG_ERROR("Bad product-to-saddle prefactor: {}", pref2);
       return MinModeSaddleSearch::STATUS_BAD_PREFACTOR;
     }
@@ -314,8 +428,8 @@ int ProcessSearchJob::doProcessSearch() {
     prefactorsValues[1] = pref2;
 
   } else {
-    prefactorsValues[0] = params.prefactor_options.default_value;
-    prefactorsValues[1] = params.prefactor_options.default_value;
+    prefactorsValues[0] = params.prefactor_options().default_value;
+    prefactorsValues[1] = params.prefactor_options().default_value;
   }
   return MinModeSaddleSearch::STATUS_GOOD;
 }
@@ -324,48 +438,28 @@ void ProcessSearchJob::saveData(int status) {
   std::string resultsFilename("results.dat");
   returnFiles.push_back(resultsFilename);
 
-  std::ofstream out(resultsFilename, std::ios::binary);
-  if (out) {
-    out << std::format("{} termination_reason\n", status);
-    out << std::format("{} termination_reason_text\n",
-                       saddleSearch->describeStatus(status));
-    out << std::format("{} random_seed\n", params.main_options.randomSeed);
-    out << std::format(
-        "{} potential_type\n",
-        magic_enum::enum_name<PotType>(params.potential_options.potential));
-    out << std::format("{} total_force_calls\n",
-                       fCallsMin + fCallsSaddle + fCallsPrefactors);
-    out << std::format("{} force_calls_minimization\n", fCallsMin);
-    out << std::format("{} force_calls_saddle\n", fCallsSaddle);
-    out << std::format("{:.12e} potential_energy_saddle\n",
-                       saddle->getPotentialEnergy());
-    out << std::format("{:.12e} potential_energy_reactant\n",
-                       min1->getPotentialEnergy());
-    out << std::format("{:.12e} potential_energy_product\n",
-                       min2->getPotentialEnergy());
-    out << std::format("{:.12e} barrier_reactant_to_product\n",
-                       barriersValues[0]);
-    out << std::format("{:.12e} barrier_product_to_reactant\n",
-                       barriersValues[1]);
-    if (params.saddle_search_options.method == "min_mode") {
-      out << std::format("{:.12e} displacement_saddle_distance\n",
-                         displacement->perAtomNorm(*saddle));
-    } else {
-      out << std::format("{:.12e} displacement_saddle_distance\n", 0.0);
-    }
-    if (params.saddle_search_options.method == "dynamics") {
-      auto ds = dynamic_cast<DynamicsSaddleSearch &>(*saddleSearch);
-      out << std::format("{:.12e} simulation_time\n",
-                         ds.time * params.constants.timeUnit);
-      out << std::format("{:.12e} md_temperature\n",
-                         params.saddle_search_options.dynamics.temperature);
-    }
-    out << std::format("{} force_calls_prefactors\n", fCallsPrefactors);
-    out << std::format("{:.12e} prefactor_reactant_to_product\n",
-                       prefactorsValues[0]);
-    out << std::format("{:.12e} prefactor_product_to_reactant\n",
-                       prefactorsValues[1]);
+  const bool dynamics = params.saddle_search_options().method == "dynamics";
+  double simTime = 0.0;
+  double mdTemp = 0.0;
+  if (dynamics) {
+    auto ds = dynamic_cast<DynamicsSaddleSearch &>(*saddleSearch);
+    simTime = ds.time * params.constants().timeUnit;
+    mdTemp = params.saddle_search_options().dynamics.temperature;
   }
+  const double disp = params.saddle_search_options().method == "min_mode"
+                          ? displacement->perAtomNorm(*saddle)
+                          : 0.0;
+  auto env = JobResultEnvelope::fromProcessSearch(
+      status, std::string(saddleSearch->describeStatus(status)),
+      params.potential_options().potential, params.main_options().randomSeed,
+      fCallsMin, fCallsSaddle, fCallsPrefactors, saddle->getPotentialEnergy(),
+      min1->getPotentialEnergy(), min2->getPotentialEnergy(), barriersValues[0],
+      barriersValues[1], disp, prefactorsValues[0], prefactorsValues[1],
+      dynamics, simTime, mdTemp);
+  env.reactant_frame = eonc::io::matterToConFrame(*min1);
+  env.saddle_frame = eonc::io::matterToConFrame(*saddle);
+  env.product_frame = eonc::io::matterToConFrame(*min2);
+  env.writeResultsDat(resultsFilename);
 
   std::string reactantFilename("reactant.con");
   returnFiles.push_back(reactantFilename);
@@ -398,3 +492,5 @@ void ProcessSearchJob::printEndState(int status) {
     QUILL_LOG_ERROR(log, "[Saddle Search] {}", msg);
   }
 }
+
+} // namespace eonc

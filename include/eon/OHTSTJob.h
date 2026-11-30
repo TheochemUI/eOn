@@ -15,7 +15,25 @@
 #include "eon/Matter.h"
 #include "eon/Parameters.h"
 
+namespace tests {
+struct OHTSTPlaneWrapTest;
+}
+
 namespace eonc {
+
+/// Uniform PMF-scan coordinate. Plane 0 is the reactant (s = 0) and
+/// plane nScan-1 is the product (s = guideLen). s_init is not applied.
+inline double pmfScanS(long plane, long nScan, double guideLen) {
+  const long n = nScan < 2L ? 2L : nScan;
+  return static_cast<double>(plane) * guideLen / static_cast<double>(n - 1);
+}
+
+/// The reactant basin is force-free. A sign change is the ridge only
+/// after the reversible work has passed two kT.
+inline bool reversibleWorkPastRidge(double reversibleWork,
+                                    double thermalEnergy) {
+  return reversibleWork > 2.0 * thermalEnergy;
+}
 
 /**
  * @file
@@ -40,8 +58,8 @@ namespace eonc {
 class OHTSTJob : public Job {
 
 public:
-  OHTSTJob(std::unique_ptr<Parameters> parameters)
-      : Job(std::move(parameters)) {}
+  OHTSTJob(std::unique_ptr<Parameters> parameters, Runtime &rt)
+      : Job(std::move(parameters), rt) {}
   ~OHTSTJob(void) = default;
   std::vector<std::string> run(void);
 
@@ -49,14 +67,19 @@ private:
   //! Canonical averages over one thermostatted, plane-constrained
   //! sampling block.
   struct PlaneAverages {
-    double fn{0.0};      //!< <F.n>
-    VectorXd rotNorm;    //!< <(n.F) R / (alpha |R|^2)>, drives rotation
-    VectorXd rotRaw;     //!< <(n.F) R>, integrand of Eq 19
-    VectorXd pos;        //!< <r>, anchors Eq 18 and the Eq 12 restart
+    double fn{0.0};   //!< <F.n>
+    VectorXd rotNorm; //!< <(n.F) R / (alpha |R|^2)>, drives rotation
+    VectorXd rotRaw;  //!< <(n.F) R>, integrand of Eq 19
+    VectorXd pos;     //!< \f$\langle r\rangle\f$, anchors Eq 18 and the Eq 12 restart
   };
 
-  PlaneAverages samplePlane(Matter &matter, const VectorXd &gamma,
+  // x is the unwrapped free configuration. It is not read back from
+  // Matter: setPositionsFreeV wraps into the primary cell, and the
+  // projection of that image is a different 3N point.
+  PlaneAverages samplePlane(Matter &matter, VectorXd &x, const VectorXd &gamma,
                             const VectorXd &normal);
+
+  friend struct ::tests::OHTSTPlaneWrapTest;
 
   //! Eq 22: Q^ZR/Q^R from crossing statistics of an unconstrained
   //! reactant-basin trajectory through the plane (gammaR, normal).
@@ -74,6 +97,7 @@ private:
   //! true when a reflection was applied.
   bool symmetryReflect(const VectorXd &xR, VectorXd &x, VectorXd &v,
                        const VectorXd &xOld, const VectorXd *normal);
+  friend struct OHTSTSymmetryTest;
 
   std::vector<VectorXd> m_symDirs; //!< p-hat_i, index 0 = primary
   VectorXd m_symXR;                //!< reactant anchor R of the half-lines
@@ -89,6 +113,10 @@ private:
   double m_gaussSpare{0.0};
 };
 
-} // namespace eonc
+/// Minimum-image a free-atom difference and remove rigid translation.
+/// One pbc pass wraps boundary atoms while a uniform drift remains, so
+/// the primary guideline and each symmetry product share this fixed point.
+AtomMatrix minImageRemoveRigidDrift(const Matter &reference, AtomMatrix diff,
+                                    Eigen::RowVector3d *totalDrift);
 
-using eonc::OHTSTJob;
+} // namespace eonc

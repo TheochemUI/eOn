@@ -1,6 +1,6 @@
 /*
-** libmetatomic_engine.so — C ABI for RGPOT-metatomic (wraps
-*MetatomicPotential).
+** librgpot_metatomic_engine.so - C ABI for RGPOT-metatomic (wraps
+*MetatomicPotential). libmetatomic_engine.so is a compat symlink.
 ** Fat eOn still uses MetatomicPotential directly via potential=Metatomic.
 */
 #define RGPOT_MTA_ENGINE_BUILD
@@ -36,9 +36,10 @@ RgpotMtaPot *rgpot_mta_create(const RgpotMtaConfig *cfg, char *errbuf,
     return nullptr;
   }
   try {
-    Parameters p;
-    p.potential_options.potential = PotType::METATOMIC;
-    auto &o = p.metatomic_options;
+    eonc::Parameters p;
+    eonc::ParametersLoadAccess::potential_options(p).potential =
+        eonc::PotType::METATOMIC;
+    auto &o = eonc::ParametersLoadAccess::metatomic_options(p);
     o.model_path = cfg->model_path;
     o.device = nz(cfg->device)[0] ? cfg->device : "cpu";
     o.length_unit = nz(cfg->length_unit)[0] ? cfg->length_unit : "angstrom";

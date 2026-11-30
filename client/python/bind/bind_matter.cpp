@@ -1,5 +1,6 @@
 #include "bind_helpers.hpp"
 #include "eigen_numpy.hpp"
+#include "eon/CancelToken.h"
 #include "eon/Matter.h"
 #include "eon/Parameters.h"
 #include "eon/Potential.h"
@@ -19,9 +20,21 @@ namespace eonc::pybind {
 namespace nb = nanobind;
 
 void bind_matter(nb::module_ &m) {
+  using eonc::CancelToken;
+  using eonc::JobCancelled;
   using eonc::Matter;
   using eonc::Parameters;
   using eonc::Potential;
+
+  nb::exception<JobCancelled>(m, "JobCancelled", PyExc_RuntimeError);
+
+  nb::class_<CancelToken>(m, "CancelToken",
+                          "Shared cooperative cancel flag. request() is "
+                          "observed at the next force or optimizer step.")
+      .def(nb::init<>())
+      .def("request", &CancelToken::request, "Ask running loops to stop.")
+      .def("reset", &CancelToken::reset, "Clear a previous request.")
+      .def("requested", &CancelToken::requested);
 
   nb::class_<Matter>(m, "Matter",
                      "Atomic structure + potential (eOn C++ client core)")
@@ -35,6 +48,10 @@ void bind_matter(nb::module_ &m) {
       .def(nb::init<const Matter &>(), nb::arg("other"), nb::keep_alive<1, 2>(),
            "Copy construct")
       .def("resize", &Matter::resize, nb::arg("n_atoms"))
+      .def("set_cancel_token", &Matter::setCancelToken, nb::arg("token"),
+           "Share a CancelToken. Copies see the same request.")
+      .def("cancel_token", &Matter::cancelToken, nb::rv_policy::copy,
+           "Copy of the token currently attached to this Matter.")
       .def_prop_ro("n_atoms", &Matter::numberOfAtoms)
       .def_prop_ro("n_free", &Matter::numberOfFreeAtoms)
       .def_prop_ro("n_fixed", &Matter::numberOfFixedAtoms)
@@ -42,8 +59,10 @@ void bind_matter(nb::module_ &m) {
       // positions: zero-copy view via public getPositions() (binding-only cast)
       .def_prop_rw(
           "positions",
-          [](Matter &self) {
-            return view_n3(matter_positions_ptr(self), self.numberOfAtoms());
+          [](nb::object self_obj) {
+            auto &self = nb::cast<Matter &>(self_obj);
+            return view_n3_readonly(matter_positions_ptr(self),
+                                    self.numberOfAtoms(), self_obj);
           },
           [](Matter &self, const NpF64 &arr) {
             matter_set_positions_buf(self,
@@ -55,8 +74,9 @@ void bind_matter(nb::module_ &m) {
           "The view keeps this Matter alive but not the buffer: resize(), "
           "con2matter() and convel2matter() reallocate, and a view taken "
           "before one of those is dangling afterwards. Take np.array(...) of "
-          "it to outlive a reallocation; assign through the property (or "
-          "in place) to write.")
+          "it to outlive a reallocation; assign through the property "
+          "(m.positions = arr) to write. The view is not writeable so "
+          "in-place += cannot skip setPositions.")
       .def_prop_ro(
           "positions_free",
           [](const Matter &self) {
@@ -97,32 +117,34 @@ void bind_matter(nb::module_ &m) {
       // forces: zero-copy via public getForces() / getForcesRaw()
       .def_prop_ro(
           "forces",
-          [](Matter &self) {
+          [](nb::object self_obj) {
+            auto &self = nb::cast<Matter &>(self_obj);
             {
               nb::gil_scoped_release release;
               (void)self.getForces(); // ensure force cache
             }
-            return view_n3(matter_forces_ptr(self), self.numberOfAtoms());
+            return view_n3_readonly(matter_forces_ptr(self),
+                                    self.numberOfAtoms(), self_obj);
           },
           nb::rv_policy::reference_internal,
-          "Forces with fixed atoms zeroed (zero-copy view of cache). The view "
-          "aliases Matter's maskedForces cache, which the next force "
-          "evaluation overwrites in place, and resize()/con2matter() "
-          "reallocate it. Take np.array(...) of it to keep a value. Matter "
-          "serialises nothing: on a free-threaded build two threads driving "
-          "one Matter race on this cache.")
+          "Forces with fixed atoms zeroed (read-only view of cache). "
+          "In-place += cannot skip set_forces(). The next force evaluation "
+          "overwrites the cache; resize()/con2matter() reallocate it. "
+          "Take np.array(...) of it to keep a value.")
       .def_prop_ro(
           "forces_raw",
-          [](Matter &self) {
+          [](nb::object self_obj) {
+            auto &self = nb::cast<Matter &>(self_obj);
             {
               nb::gil_scoped_release release;
               (void)self.getForcesRaw();
             }
-            return view_n3(matter_forces_raw_ptr(self), self.numberOfAtoms());
+            return view_n3_readonly(matter_forces_raw_ptr(self),
+                                    self.numberOfAtoms(), self_obj);
           },
           nb::rv_policy::reference_internal,
-          "Forces without the fixed-atom mask (zero-copy view). Same "
-          "invalidation and threading caveats as forces.")
+          "Forces without the fixed-atom mask (read-only view). Same "
+          "invalidation as forces.")
       .def_prop_ro(
           "forces_free",
           [](Matter &self) {

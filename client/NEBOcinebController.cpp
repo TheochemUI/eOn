@@ -21,7 +21,7 @@ namespace eonc::neb {
 
 OCINEBController::Config
 OCINEBController::fromParams(const Parameters &params) {
-  auto &ci = params.neb_options.climbing_image;
+  auto &ci = params.neb_options().climbing_image;
   auto &r = ci.ocineb;
   return Config{
       r.use_mmf,
@@ -30,7 +30,8 @@ OCINEBController::fromParams(const Parameters &params) {
       r.max_steps,
       r.ci_stability_count,
       r.angle_tol,
-      params.neb_options.force_tolerance,
+      params.neb_options().force_tolerance,
+      r.restore_unhelpful,
   };
 }
 
@@ -39,7 +40,8 @@ OCINEBController::OCINEBController(const Config &cfg)
 
 void OCINEBController::initBaseline(double baseline_force) {
   baseline_force_ = baseline_force;
-  current_threshold_ = baseline_force_ * cfg_.trigger_factor;
+  current_threshold_ = std::max(baseline_force_ * cfg_.trigger_factor,
+                                2.0 * cfg_.force_tolerance);
 }
 
 bool OCINEBController::shouldTrigger(double convForce, bool ci_active,
@@ -53,7 +55,7 @@ bool OCINEBController::shouldTrigger(double convForce, bool ci_active,
     return false;
   if (convForce <= cfg_.force_tolerance)
     return false;
-  return (convForce < current_threshold_ || convForce < cfg_.trigger_force);
+  return convForce < current_threshold_;
 }
 
 void OCINEBController::updateStability(long climbingImage) {
@@ -76,8 +78,14 @@ OCINEBController::MMFResult OCINEBController::run(eonc::NudgedElasticBand &neb,
                   convForce, current_threshold_,
                   current_threshold_ / baseline_force_);
 
-  // Save climbing image state before MMF
-  AtomMatrix savedPositions = neb.path[neb.climbingImage]->getPositions();
+  // The dimer moves this image. updateForces() may then hop
+  // climbingImage to a neighbor; band CI force is that neighbor.
+  const long walked = neb.climbingImage;
+  AtomMatrix savedPositions = neb.path[walked]->getPositions();
+  // The saved geometry is evaluated already; a restore puts its forces
+  // back instead of asking the potential again.
+  const AtomMatrix savedForces = neb.path[walked]->getForcesRaw();
+  const double savedEnergy = neb.path[walked]->getPotentialEnergy();
 
   double alignment = 0.0;
   int mmfResult = runDimer(neb, alignment);
@@ -87,29 +95,36 @@ OCINEBController::MMFResult OCINEBController::run(eonc::NudgedElasticBand &neb,
   neb.updateForces();
   double newForce = neb.convergenceForce();
 
-  // Check convergence
-  if (newForce < cfg_.force_tolerance) {
+  // A positive-curvature walk can put the band force under tolerance
+  // while the climbing image sits in a well. Restore that image
+  // before accepting the band.
+  if (convergedClimb(newForce, cfg_.force_tolerance, mmfResult)) {
     QUILL_LOG_DEBUG(log, "NEB converged after MMF. Force: {:.4f}", newForce);
     return {newForce, true, false};
   }
 
-  bool mmfHelped = (newForce < convForce) && mmfResult != -2;
+  const double walkedForce = neb.path[walked]->getForcesFreeV().norm();
+  const bool mmfHelped = walkHelped(walkedForce, convForce, mmfResult);
 
   if (mmfHelped) {
-    updateThresholdSuccess(convForce, newForce);
+    updateThresholdSuccess(convForce, walkedForce);
     QUILL_LOG_DEBUG(log,
-                    "MMF helped (status={}). Force: {:.4f} -> {:.4f} "
-                    "({:.2f}x baseline). New threshold: {:.4f}",
-                    mmfResult, convForce, newForce, newForce / baseline_force_,
+                    "MMF helped (status={}, walked={}, now_ci={}). "
+                    "Walked force: {:.4f} -> {:.4f} ({:.2f}x baseline). "
+                    "Band CI force: {:.4f}. New threshold: {:.4f}",
+                    mmfResult, walked, neb.climbingImage, convForce,
+                    walkedForce, walkedForce / baseline_force_, newForce,
                     current_threshold_);
   } else {
-    // On positive curvature (status=-2), the CI is at a minimum, not a
-    // saddle. Restore to pre-MMF position to prevent catastrophic force
-    // explosion. For other failures (alignment loss, force increase),
-    // let the NEB recover naturally -- the CI position may still be
-    // closer to the saddle than before.
-    if (mmfResult == -2) {
-      neb.path[neb.climbingImage]->setPositions(savedPositions);
+    // Frontiers OCI-NEB (doi:10.3389/fchem.2026.1807063, Algorithm 1)
+    // restores only on positive curvature (status -2). Alignment
+    // failure keeps the walked CI and applies the linear penalty.
+    // restore_unhelpful also restores on alignment reject / force
+    // increase on the walked image. Default false: the paper setting.
+    const bool restore = cfg_.restore_unhelpful || mmfResult == -2;
+    if (restore) {
+      neb.path[walked]->setPositions(savedPositions);
+      neb.path[walked]->setEvaluation(savedForces, savedEnergy);
       neb.movedAfterForceCall = true;
       has_cached_mode_ = false;
       newForce = convForce;
@@ -117,17 +132,18 @@ OCINEBController::MMFResult OCINEBController::run(eonc::NudgedElasticBand &neb,
     updateThresholdBackoff(alignment);
     QUILL_LOG_DEBUG(
         log,
-        "MMF backoff (status={}). Force: {:.4f} -> {:.4f}, "
+        "MMF backoff (status={}, walked={}, now_ci={}). "
+        "Walked force: {:.4f} -> {:.4f}, band CI: {:.4f}, "
         "Alignment:  {:.3f}. {}New threshold: {:.4f} ({:.2f}x baseline)",
-        mmfResult, convForce, newForce, alignment,
-        mmfResult == -2 ? "Restored CI. " : "", current_threshold_,
+        mmfResult, walked, neb.climbingImage, convForce, walkedForce, newForce,
+        alignment, restore ? "Restored CI. " : "", current_threshold_,
         current_threshold_ / baseline_force_);
   }
 
   bool shouldReset =
-      (savedPositions - neb.path[neb.climbingImage]->getPositions()).norm() >
-      neb.params.optimizer_options.max_move *
-          neb.params.neb_options.image_count;
+      (savedPositions - neb.path[walked]->getPositions()).norm() >
+      neb.params.optimizer_options().max_move *
+          neb.params.neb_options().image_count;
 
   if (shouldReset) {
     QUILL_LOG_DEBUG(log, "Resetting optimization history.");
@@ -188,10 +204,22 @@ int OCINEBController::runDimer(eonc::NudgedElasticBand &neb,
   }
 
   AtomMatrix finalModeMatrix = tempMinModeSearch->getEigenvector();
-  VectorXd finalMode = VectorXd::Map(finalModeMatrix.data(), 3 * neb.atoms);
+  VectorXd finalMode =
+      VectorXd::Map(finalModeMatrix.data(), finalModeMatrix.size());
   VectorXd currentTangent =
-      VectorXd::Map(neb.tangent[neb.climbingImage]->data(), 3 * neb.atoms);
-  alignment = std::abs(finalMode.normalized().dot(currentTangent.normalized()));
+      VectorXd::Map(neb.tangent[neb.climbingImage]->data(),
+                    neb.tangent[neb.climbingImage]->size());
+  if (finalMode.size() != currentTangent.size()) {
+    QUILL_LOG_WARNING(log,
+                      "MMF mode size {} != tangent size {}; skip alignment",
+                      finalMode.size(), currentTangent.size());
+    alignment = 0.0;
+  } else if (finalMode.norm() == 0.0 || currentTangent.norm() == 0.0) {
+    alignment = 0.0;
+  } else {
+    alignment =
+        std::abs(finalMode.normalized().dot(currentTangent.normalized()));
+  }
 
   if (minModeStatus == MinModeSaddleSearch::STATUS_GOOD ||
       minModeStatus == MinModeSaddleSearch::STATUS_DIMER_RESTORED_BEST) {
@@ -217,7 +245,8 @@ int OCINEBController::runDimer(eonc::NudgedElasticBand &neb,
 void OCINEBController::updateThresholdSuccess(double convForce,
                                               double newForce) {
   current_threshold_ = newForce * (0.5 + 0.4 * (newForce / convForce));
-  double max_threshold = baseline_force_ * cfg_.trigger_factor;
+  double max_threshold = std::max(baseline_force_ * cfg_.trigger_factor,
+                                  2.0 * cfg_.force_tolerance);
   current_threshold_ = std::min(current_threshold_, max_threshold);
 }
 
@@ -230,8 +259,7 @@ void OCINEBController::updateThresholdBackoff(double alignment) {
   // convergence, but also capped by the trigger_factor envelope so a
   // loose force_tolerance cannot push min_threshold above the cap and
   // starve MMF activation.
-  double min_threshold = std::min(cfg_.force_tolerance * 2.0,
-                                  baseline_force_ * cfg_.trigger_factor);
+  double min_threshold = 2.0 * cfg_.force_tolerance;
   current_threshold_ = std::max(current_threshold_, min_threshold);
 }
 

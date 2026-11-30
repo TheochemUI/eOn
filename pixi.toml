@@ -5,7 +5,7 @@ name = "eOn"
 # NOTE: not every platform has 100% support other than Linux
 # e.g. LAMMPS and NWChem do not have builds for Windows
 platforms = ["linux-64", "osx-64", "osx-arm64", "win-64"]
-version = "3.2.0"
+version = "3.6.0"
 
 [tasks]
 gen-ref = { cmd = "cd scripts/regression && snakemake -c4", description = "Generate SVN regression reference data (default: svn-Jul_01_2024)" }
@@ -14,6 +14,9 @@ ensure_cbindgen = { cmd = "command -v cbindgen > /dev/null || cargo install --ro
 
 [dependencies]
 eigen = ">=3.4,<3.5"
+# client/meson.build prefers an installed nlohmann_json; carry it in the env
+# so CMake does not pick up a host copy and its /usr/include.
+nlohmann_json = ">=3.11,<4"
 # Pin python for torch
 python = ">=3.11.5,<3.13"
 # End manual pins
@@ -33,11 +36,20 @@ pyyaml = "*"
 sccache = "*"
 quill = ">=11.0.2,<12"
 rust = ">=1.88"
+# Direct RGPOT (non-Windows) links rgpot's NWChem/CPMD frontends, which need
+# Cap'n Proto. Windows builds leave that arm off.
+capnproto = ">=1.0,<2"
 
 [pypi-dependencies]
 towncrier = ">=25.8.0, <26"
-readcon = ">=0.14.5"
-vesin = ">=0.5.2, <0.7"
+# 694e808 is readcon-core main. Its Cargo.toml version is 0.17.1.
+# PyPI readcon is still 0.17.0, and readcon-db 0.1.9 is not published.
+# 0.1.8 has rkrdb_extend_trajectory. The string extend soft-skips until 0.1.9.
+readcon = { git = "https://github.com/lode-org/readcon-core.git", rev = "694e808080c49979ee3099afcfa18e5420c40433" }
+readcon-db = ">=0.1.8"
+readcon-ops = { git = "https://github.com/lode-org/readcon-ops.git", rev = "4d7881a3cec5952143b8ec9f859f054c5eddfd6e" }
+vesin = ">=0.6.1, <0.7"
+linkcell = ">=0.3.5, <0.4"
 nanobind = ">=2.4.0, <3"  # pyeonclient (stable ABI / free-threaded); not pybind11
 xxhash = ">=3.4.0, <4"
 # In-tree source, not the PyPI release: the authoring flow in
@@ -63,6 +75,7 @@ nickel = ">=1.9.0,<2"
 gen-gha = { cmd = "bash ci/gha/gen.sh", description = "Export release/prepare/towncrier workflows from ci/gha/*.ncl" }
 gha-drift = { cmd = "bash ci/gha/check-drift.sh", description = "Fail if committed .github/workflows release trio diverges from Nickel" }
 nickel-fmt = { cmd = "bash ci/gha/format.sh", description = "nickel format ci/gha/*.ncl and lib/*.ncl" }
+zizmor = { cmd = "uvx zizmor@1.30.1 .github", description = "Static analysis for GitHub Actions / Dependabot / pre-commit" }
 
 [environments]
 cigen = { features = ["cigen"] }
@@ -96,12 +109,12 @@ platforms = ["linux-64", "osx-arm64", "win-64"]
 
 [feature.metatomic.pypi-dependencies]
 torch = ">=2.10, <2.11"
-metatomic-torch = ">=0.1.15, <0.2"
+metatomic-torch = ">=0.1.17, <0.2"
 metatomic-ase = ">=0.1.1, <0.2"
 metatensor-torch = ">=0.10.0, <0.11"
 # Match rgpot engines: VesinOptions gains skin/n_threads in 0.6 (pass-by-value ABI).
-vesin-torch = ">=0.6.0, <0.7"
-vesin = ">=0.6.0, <0.7"
+vesin-torch = ">=0.6.1, <0.7"
+vesin = ">=0.6.1, <0.7"
 metatrain = ">=2026.3, <2027"
 
 [feature.ams.dependencies]
@@ -124,8 +137,8 @@ ipython = ">=9.3.0,<10"
 # fixtures.
 pytest = ">=8"
 pytest-datadir = ">=1.5"
-# test_pyeonclient_packaging builds a -Dwith_rgpot=true wheel, which turns on
-# rgpot's RPC arm: capnp-rpc.pc and the capnp program are both required there.
+# pyeonclient wheels link the direct RGPOT arm, which turns on rgpot's RPC
+# stack: capnp-rpc.pc and the capnp program are both required there.
 capnproto = ">=1.0,<2"
 
 # sh drives the installed eonclient/eon binaries in tests/test_akmc_pt.py and
@@ -154,6 +167,7 @@ psutil = ">=7.0.0, <8"
 sphinx = ">=7"
 shibuya = "*"
 uv = "*"
+doxygen = ">=1.17,<2"
 
 [feature.docs.target.linux-64.dependencies]
 ira = ">=2"
@@ -175,20 +189,38 @@ sphinxcontrib-spelling = "*"
 autodoc-pydantic = "*"
 sphinx-autodoc2 = "*"
 # Plot stack: 1:1 (s,d) landscapes, full NEB strips, titled min plots (plt-min/plt-neb).
-rgpycrumbs = { version = ">=1.9.9,<2", extras = ["analysis"] }
-chemparseplot = { version = ">=1.9.7,<2", extras = ["neb", "plot"] }
+rgpycrumbs = ">=1.10.4,<2"
+chemparseplot = { version = ">=1.9.17,<2", extras = ["neb", "plot"] }
 adjustText = "*"
 
+[feature.docs.tasks.fetch-doxyyoda]
+description = "Download the doxyYoda 0.2.2 HTML theme"
+cmd = "bash scripts/get_doxyyoda.sh"
+
+[feature.docs.tasks.doxyhtml]
+description = "Standalone doxyYoda C++ API HTML"
+cwd = "docs/source"
+depends-on = ["fetch-doxyyoda"]
+cmd = "doxygen Doxyfile_doxyyoda.cfg"
+
+[feature.docs.tasks.install-doxyhtml]
+description = "Copy doxyYoda HTML into the Sphinx publish tree"
+depends-on = ["doxyhtml"]
+cmd = "test -d docs/build/html && rm -rf docs/build/html/api-cpp && cp -R docs/doxygen-html/html docs/build/html/api-cpp"
+
 [feature.docs.tasks.makedocs]
-cmd = "sphinx-build docs/source docs/build/html"
+description = "Sphinx book plus sibling doxyYoda C++ API"
+depends-on = ["doxyhtml"]
+cmd = """
+if [ -z "${PYENCHANT_LIBRARY_PATH:-}" ] && [ -f "${CONDA_PREFIX}/lib/libenchant-2.so" ]; then
+  export PYENCHANT_LIBRARY_PATH="${CONDA_PREFIX}/lib/libenchant-2.so"
+fi
+sphinx-build docs/source docs/build/html && rm -rf docs/build/html/api-cpp && cp -R docs/doxygen-html/html docs/build/html/api-cpp
+"""
 
 [feature.docs.tasks.srvdocs]
-depends-on = [
-  { task = "makedocs", environment = "docs" },
-]
-cmd = """
-cd docs/build/html && python -m http.server 8234
-"""
+depends-on = [{ task = "makedocs", environment = "docs" }]
+cmd = "cd docs/build/html && python -m http.server 8234"
 
 [feature.release.dependencies]
 
@@ -243,13 +275,9 @@ meson install -C bbdir
 # For exact reproducibility -Dwith_ase_nwchem should be used but it shouldn't matter
 # For debugging set
 # --buildtype debug -Db_sanitize=address
-# To prevent the subproject from leaking into the eOn history, it is easier to
-# simply rsync in since it is ignored at that path anyway
-#
 # -Dwith_metatomic=True -Dpip_metatomic=True \
 # -Dtorch_version=2.7 \
 cmd = """
-rsync -vaz ../gpr_optim subprojects && \
 meson setup bbdir --reconfigure \
       --prefix=$CONDA_PREFIX \
       --libdir=lib --buildtype {{ buildtype }} \
@@ -260,7 +288,7 @@ meson setup bbdir --reconfigure \
       -Dpip_metatomic=True \
       -Dtorch_version=2.10 \
       -Dwith_tests=True \
-      -Dwith_gprd=True
+      -Dwith_gprd=enabled
 """
 args = ["buildtype"]
 depends-on = ["ensure_cbindgen"]

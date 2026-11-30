@@ -1,8 +1,10 @@
 name: Build basic eon
 concurrency:
-  group: ${{ github.workflow }}-${{ github.head_ref || github.run_id }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 on: [push, pull_request]
+permissions:
+  contents: read
 jobs:
   build_eon:
     runs-on: ${{ matrix.os }}
@@ -14,8 +16,24 @@ jobs:
         # fails there (invalid params on 18, or "VS not found" if pinned to 2022).
         os: [ubuntu-22.04, macos-14, windows-2022]
     steps:
-      - uses: actions/checkout@v4
-      - uses: prefix-dev/setup-pixi@v0.9.4
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Activate MSVC before Python builds [windows]
+        if: runner.os == 'Windows'
+        uses: ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756 # v1.13.0
+        with:
+          arch: x64
+          vsversion: "2022"
+      - name: Hide GNU link from rustc [windows]
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $parts = $env:PATH -split ';' | Where-Object { $_ -notmatch '\\Git\\usr\\bin$' }
+          "PATH=$($parts -join ';')" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          # linkcell.hpp rejects MSVC's default C++14. cc-rs reads CXXFLAGS.
+          "CXXFLAGS=/std:c++17 /Zc:__cplusplus /DNOMINMAX" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+      - uses: prefix-dev/setup-pixi@a0af7a228712d6121d37aba47adf55c1332c9c2e # v0.9.4
         with:
           cache: true
           cache-write: true
@@ -34,12 +52,13 @@ jobs:
         if: runner.os != 'Windows'
         shell: pixi run bash -e {0}
         run: |
-          meson setup bbdir --prefix=$CONDA_PREFIX --libdir=lib --buildtype release
+          meson setup bbdir --prefix=$CONDA_PREFIX --libdir=lib --buildtype release \
+            -Dwith_pyeonclient=true
           meson install --skip-subprojects -C bbdir
 
       - name: Activate MSVC (Windows)
         if: runner.os == 'Windows'
-        uses: ilammy/msvc-dev-cmd@v1
+        uses: ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756 # v1.13.0
         with:
           arch: x64
           vsversion: "2022"
@@ -90,7 +109,32 @@ jobs:
         shell: pixi run bash -e {0}
         run: |
           # with_tests defaults true; catch compile/link failures in unit tests.
-          meson test -C bbdir --print-errorlogs
+          meson test -C bbdir --suite eon --print-errorlogs
+
+      - name: Run rgpot potential tests [linux]
+        if: runner.os == 'Linux'
+        shell: pixi run bash -e {0}
+        run: |
+          # Fake engines stand in for libnwchemc / libcpmdc. The cpmdc fake
+          # uses the capnp header generated during the eonclient build.
+          cc -shared -fPIC -O2 \
+            -I subprojects/rgpot/CppCore/rgpot/NWChemPot \
+            subprojects/rgpot/CppCore/tests/nwchemc_fake_engine.c \
+            -o libnwchemc_fake_engine.so
+          # The default pixi env holds capnproto; a bare c++ does not search
+          # its prefix unless the env's compiler flags are active.
+          c++ -shared -fPIC -O2 \
+            -I subprojects/rgpot/CppCore \
+            -I subprojects/rgpot/CppCore/rgpot/CPMDPot \
+            -I bbdir/subprojects/rgpot/CppCore \
+            -I "$CONDA_PREFIX/include" \
+            subprojects/rgpot/CppCore/tests/cpmdc_fake_engine.cc \
+            -L "$CONDA_PREFIX/lib" -Wl,-rpath,"$CONDA_PREFIX/lib" \
+            -lcapnp -lkj \
+            -o libcpmdc_fake_engine.so
+          export NWCHEMC_LIBRARY=$PWD/libnwchemc_fake_engine.so
+          export CPMDC_LIBRARY=$PWD/libcpmdc_fake_engine.so
+          meson test -C bbdir --suite rgpot --print-errorlogs
 
       - name: Run Catch2 unit tests [windows]
         if: runner.os == 'Windows'
@@ -159,7 +203,7 @@ jobs:
           unset LDFLAGS CFLAGS CXXFLAGS FCFLAGS || true
           export CC=cl CXX=cl
           export AR=lib
-          meson test -C bbdir --print-errorlogs
+          meson test -C bbdir --suite eon --print-errorlogs
 
       - name: Run Python tests
         if: runner.os != 'Windows'

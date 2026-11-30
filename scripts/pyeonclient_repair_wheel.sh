@@ -24,6 +24,11 @@ is_system_lib() {
     libgfortran.so*|libquadmath.so*) return 0 ;;
     libz.so*|libbz2.so*|liblzma.so*|libzstd.so*) return 0 ;;
     libpython*.so*) return 0 ;;
+    # Pip-provided extras. Vendoring torch/CUDA inflates the wheel and
+    # still misses libtorch.so (only libtorch_cpu.so is on disk).
+    libtorch*.so*|libc10*.so*|libshm.so*) return 0 ;;
+    libmetatensor*.so*|libmetatomic*.so*) return 0 ;;
+    libcudart*.so*|libcupti*.so*|libcublas*.so*|libcudnn*.so*|libnvJitLink*.so*|libnvrtc*.so*) return 0 ;;
     *) return 1 ;;
   esac
 }
@@ -55,9 +60,39 @@ repair_one() {
   while IFS= read -r found; do
     [[ -z "$found" ]] && continue
     search="${search}:$(dirname "$found")"
-  done < <(find "${PYEONCLIENT_BUILD_ROOT:-$PWD}" /project \
-    \( -name 'libreadcon_core.so' -o -name 'libreadcon_core.so.*' \) \
-    2>/dev/null | head -20)
+  done < <(
+    find "$work" "${PYEONCLIENT_BUILD_ROOT:-$PWD}" /project \
+      \( -name 'libreadcon_core.so' -o -name 'libreadcon_core.so.*' \) \
+      2>/dev/null | head -20
+    find "$work" "${PYEONCLIENT_BUILD_ROOT:-$PWD}" /project \
+      \( -name 'librgpot.so' -o -name 'librgpot.so.*' \) \
+      2>/dev/null | head -40
+  )
+  # meson-python build dir still holds wrap librgpot after prefix/lib is
+  # not packed. Seed the vendor dir from those paths and write the SONAME.
+  shopt -s nullglob
+  local seed
+  for seed in \
+      /project/.mesonpy-*/subprojects/rgpot/CppCore/librgpot.so* \
+      "${PYEONCLIENT_BUILD_ROOT:-$PWD}"/.mesonpy-*/subprojects/rgpot/CppCore/librgpot.so*; do
+    [[ -f "$seed" ]] || continue
+    echo "seed-rgpot: $seed"
+    search="${search}:$(dirname "$seed")"
+    local base
+    base="$(basename "$seed")"
+    if [[ ! -f "$libs_dir/$base" ]]; then
+      cp -aL "$seed" "$libs_dir/$base"
+    fi
+    if [[ "$base" == librgpot.so.* ]]; then
+      local ver
+      ver="$(echo "$base" | sed -n 's/^librgpot\.so\.\([0-9][0-9]*\).*/\1/p')"
+      if [[ -n "$ver" && ! -f "$libs_dir/librgpot.so.$ver" ]]; then
+        cp -aL "$seed" "$libs_dir/librgpot.so.$ver"
+        echo "seed-rgpot-soname: librgpot.so.$ver"
+      fi
+    fi
+  done
+  shopt -u nullglob
   export LD_LIBRARY_PATH="$libs_dir:${search}${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 
   # Pull auditwheel / mesonpy lib packs into one dir so a single $ORIGIN rpath
@@ -101,12 +136,33 @@ repair_one() {
               resolved="$d/$needed"
               break
             fi
+            # SONAME librgpot.so.N vs file librgpot.so.N.X.Y
+            local cand
+            cand="$(ls -1 "$d/$needed".[0-9]* 2>/dev/null | head -1 || true)"
+            if [[ -n "$cand" && -f "$cand" ]]; then
+              resolved="$cand"
+              break
+            fi
           done
           unset IFS
         fi
         if [[ -z "${resolved:-}" || ! -f "$resolved" ]]; then
-          # still missing — try find under search roots
-          resolved="$(find ${search//:/ } -maxdepth 2 -name "$needed" 2>/dev/null | head -1 || true)"
+          # still missing — try find under search roots (SONAME or so.N.X.Y)
+          resolved="$(find ${search//:/ } -maxdepth 6 \( -name "$needed" -o -name "${needed}.*" \) 2>/dev/null | head -1 || true)"
+        fi
+        # rgpot 3.7.0's file is librgpot.so.3.7.0 and its SONAME is
+        # librgpot.so.6. A copy named for the project version does not
+        # match the NEEDED entry. Take the file whose SONAME does.
+        if [[ -z "${resolved:-}" || ! -f "$resolved" ]] && [[ "$needed" == librgpot.so.* ]]; then
+          local cand soname
+          while IFS= read -r -d '' cand; do
+            soname="$(readelf -d "$cand" 2>/dev/null | sed -n 's/.*Library soname: \[\(.*\)\]/\1/p' || true)"
+            if [[ "$soname" == "$needed" ]]; then
+              resolved="$cand"
+              break
+            fi
+          done < <(find "$work" "${PYEONCLIENT_BUILD_ROOT:-$PWD}" /project \
+            \( -name 'librgpot.so' -o -name 'librgpot.so.*' \) -print0 2>/dev/null)
         fi
         if [[ -z "${resolved:-}" || ! -f "$resolved" ]]; then
           echo "WARNING: cannot resolve NEEDED $needed (from $(basename "$so"))" >&2
@@ -190,19 +246,38 @@ repair_one() {
     echo "vendor-ok: $ncap capnp libraries in wheel"
   fi
 
-  # Avoid SONAME collisions with pip rgpot (both ship a liblennard_jones.so).
-  # Rename eOn pot libs to libeon_* and rewrite NEEDED across the wheel.
-  local old_soname new_soname so
-  declare -A soname_map=(
-    [liblennard_jones.so]=libeon_lennard_jones.so
-    [liblennard_jones_cluster.so]=libeon_lennard_jones_cluster.so
-  )
+  # The vendored librgpot is the wrap build, without the potentials the pip
+  # rgpot wheel carries (D3Pot and others). Under the shared SONAME
+  # librgpot.so.N the copy loaded first serves both, so `import rgpot` after
+  # `import pyeonclient` failed with an undefined rgpot::D3Pot typeinfo.
+  # pyeonclient bundles librgpot. It does not link the pip rgpot wheel.
+  # The bundled copy takes one private SONAME, libeon_rgpot.so.N, with the
+  # same N the link recorded. rgpot 3.7.0 records librgpot.so.6.
+  local old_soname new_soname so needed
+  declare -A soname_map=()
+  while IFS= read -r -d '' so; do
+    while IFS= read -r needed; do
+      if [[ "$needed" =~ ^librgpot\.so\.([0-9]+)$ ]]; then
+        soname_map["$needed"]="libeon_rgpot.so.${BASH_REMATCH[1]}"
+      fi
+    done < <(needed_libs "$so")
+  done < <(find "$work" -type f \( -name '*.so' -o -name '*.so.*' \) -print0)
+  local src
   for old_soname in "${!soname_map[@]}"; do
     new_soname="${soname_map[$old_soname]}"
+    # meson-python puts librgpot either in the libs dir or next to _core in
+    # the package dir; take it from wherever it is.
+    src=""
     if [[ -f "$libs_dir/$old_soname" ]]; then
-      mv -f "$libs_dir/$old_soname" "$libs_dir/$new_soname"
+      src="$libs_dir/$old_soname"
+    else
+      src="$(find "$work" -type f -name "$old_soname" -print -quit)"
+    fi
+    if [[ -n "$src" ]]; then
+      mv -f "$src" "$libs_dir/$new_soname"
       patchelf --set-soname "$new_soname" "$libs_dir/$new_soname"
-      echo "soname: $old_soname -> $new_soname"
+      patchelf --set-rpath '$ORIGIN' "$libs_dir/$new_soname"
+      echo "soname: ${src#"$work/"} -> ${libs_dir#"$work/"}/$new_soname"
     fi
   done
   while IFS= read -r -d '' so; do
@@ -215,12 +290,50 @@ repair_one() {
     done
   done < <(find "$work" -type f \( -name '*.so' -o -name '*.so.*' \) -print0)
 
-  # Repack with zip (always portable; no wheel.cli dependency)
+  # Copies under the other librgpot names, here or next to _core in the
+  # package directory, are unused once the SONAME is renamed; left in place
+  # they would still carry the colliding SONAME on _core's $ORIGIN RUNPATH.
+  local extra
+  while IFS= read -r -d '' extra; do
+    rm -f "$extra"
+    echo "drop: ${extra#"$work/"}"
+  done < <(find "$work" -type f \( -name 'librgpot.so' -o -name 'librgpot.so.[0-9]*' \) -print0)
+  while IFS= read -r -d '' so; do
+    if needed_libs "$so" | grep -q '^librgpot\.so'; then
+      echo "ERROR: $(basename "$so") still needs a dropped librgpot name" >&2
+      exit 1
+    fi
+  done < <(find "$work" -type f \( -name '*.so' -o -name '*.so.*' \) -print0)
+  # A renamed NEEDED is only safe when the renamed library ships with it.
+  for new_soname in "${soname_map[@]}"; do
+    while IFS= read -r -d '' so; do
+      if needed_libs "$so" | grep -qx "$new_soname" && [[ ! -f "$libs_dir/$new_soname" ]]; then
+        echo "ERROR: $(basename "$so") needs $new_soname but the wheel does not carry it" >&2
+        exit 1
+      fi
+    done < <(find "$work" -type f \( -name '*.so' -o -name '*.so.*' \) -print0)
+  done
+
+  # Repack with zip (always portable; no wheel.cli dependency). RECORD is
+  # rewritten from the files actually present: the rename and drop steps
+  # above change the member list, and auditwheel refuses a wheel whose
+  # RECORD names files that are gone.
   python3 - <<PY
-import zipfile
+import base64, hashlib, zipfile
 from pathlib import Path
 root = Path("$work")
 out = Path("$whl_in")
+records = sorted(root.glob("*.dist-info/RECORD"))
+assert len(records) == 1, records
+record = records[0]
+rows = []
+for p in sorted(root.rglob("*")):
+    if p.is_file() and p != record:
+        data = p.read_bytes()
+        digest = base64.urlsafe_b64encode(hashlib.sha256(data).digest()).rstrip(b"=").decode()
+        rows.append(f"{p.relative_to(root).as_posix()},sha256={digest},{len(data)}")
+rows.append(f"{record.relative_to(root).as_posix()},,")
+record.write_text("\n".join(rows) + "\n")
 # write to temp then replace
 tmp = out.with_suffix(".whl.tmp")
 with zipfile.ZipFile(tmp, "w", compression=zipfile.ZIP_DEFLATED) as z:

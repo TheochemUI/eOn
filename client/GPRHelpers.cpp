@@ -17,69 +17,80 @@
 #include <cstring>
 #include <map>
 #include <set>
+#include <stdexcept>
 #include <unordered_map>
 
+namespace eonc {
+
 gpr::InputParameters
-eonc::helpers::eon_parameters_to_gpr(const Parameters &parameters) {
+helpers::eon_parameters_to_gpr(const Parameters &parameters) {
   gpr::InputParameters p;
   // Problem parameters
-  p.actdist_fro.value = parameters.gpr_dimer_options.active_radius;
-  p.dimer_sep.value = parameters.gpr_dimer_options.dimer_sep;
-  p.method_rot.value = parameters.gpr_dimer_options.rot_opt_method;
-  p.method_trans.value = parameters.gpr_dimer_options.trans_opt_method;
-  p.param_trans.value[0] = parameters.gpr_dimer_options.conv_step;
-  p.param_trans.value[1] = parameters.gpr_dimer_options.max_step;
+  p.actdist_fro.value = parameters.gpr_dimer_options().active_radius;
+  p.dimer_sep.value = parameters.gpr_dimer_options().dimer_sep;
+  p.method_rot.value = parameters.gpr_dimer_options().rot_opt_method;
+  p.method_trans.value = parameters.gpr_dimer_options().trans_opt_method;
+  p.param_trans.value[0] = parameters.gpr_dimer_options().conv_step;
+  p.param_trans.value[1] = parameters.gpr_dimer_options().max_step;
   // Saddle point convergence parameter
-  p.T_dimer.value = parameters.saddle_search_options.converged_force;
-  p.T_anglerot_init.value = parameters.gpr_dimer_options.converged_angle;
+  p.T_dimer.value = parameters.saddle_search_options().converged_force;
+  p.T_anglerot_init.value = parameters.gpr_dimer_options().converged_angle;
   // ---
-  p.initrot_nogp.value = parameters.gpr_dimer_options.init_rot_gp;
-  p.num_iter_initrot.value = parameters.gpr_dimer_options.init_rotations_max;
+  p.initrot_nogp.value = parameters.gpr_dimer_options().init_rot_gp;
+  p.num_iter_initrot.value = parameters.gpr_dimer_options().init_rotations_max;
   // unused except in the capnp for now
-  // p.inittrans_nogp.value = parameters.gpr_dimer_options.init_trans_gp;
-  p.T_anglerot_gp.value = parameters.gpr_dimer_options.relax_conv_angle;
-  p.num_iter_rot_gp.value = parameters.gpr_dimer_options.relax_rotations_max;
-  p.divisor_T_dimer_gp.value = parameters.gpr_dimer_options.divisor_t_dimer_gp;
-  p.disp_max.value = parameters.gpr_dimer_options.midpoint_max_disp;
-  p.ratio_at_limit.value = parameters.gpr_dimer_options.ratio_at_limit;
-  p.num_bigiter.value = parameters.gpr_dimer_options.max_outer_iterations;
-  p.num_iter.value = parameters.gpr_dimer_options.max_inner_iterations;
-  p.islarge_num_iter.value = parameters.gpr_dimer_options.many_iterations;
+  // p.inittrans_nogp.value = parameters.gpr_dimer_options().init_trans_gp;
+  p.T_anglerot_gp.value = parameters.gpr_dimer_options().relax_conv_angle;
+  p.num_iter_rot_gp.value = parameters.gpr_dimer_options().relax_rotations_max;
+  p.divisor_T_dimer_gp.value =
+      parameters.gpr_dimer_options().divisor_t_dimer_gp;
+  p.disp_max.value = parameters.gpr_dimer_options().midpoint_max_disp;
+  p.ratio_at_limit.value = parameters.gpr_dimer_options().ratio_at_limit;
+  p.num_bigiter.value = parameters.gpr_dimer_options().max_outer_iterations;
+  p.num_iter.value = parameters.gpr_dimer_options().max_inner_iterations;
+  p.islarge_num_iter.value = parameters.gpr_dimer_options().many_iterations;
   // GPR Parameters
-  p.gp_sigma2.value = parameters.gpr_dimer_options.gpr_params.sigma2;
-  p.jitter_sigma2.value = parameters.gpr_dimer_options.gpr_params.jitter_sigma2;
-  p.sigma2.value = parameters.gpr_dimer_options.gpr_params.noise_sigma2;
-  p.prior_mu.value = parameters.gpr_dimer_options.gpr_params.prior_mu;
-  p.prior_nu.value = parameters.gpr_dimer_options.gpr_params.prior_nu;
-  p.prior_s2.value = parameters.gpr_dimer_options.gpr_params.prior_sigma2;
+  p.gp_sigma2.value = parameters.gpr_dimer_options().gpr_params.sigma2;
+  p.jitter_sigma2.value =
+      parameters.gpr_dimer_options().gpr_params.jitter_sigma2;
+  p.sigma2.value = parameters.gpr_dimer_options().gpr_params.noise_sigma2;
+  p.prior_mu.value = parameters.gpr_dimer_options().gpr_params.prior_mu;
+  p.prior_nu.value = parameters.gpr_dimer_options().gpr_params.prior_nu;
+  p.prior_s2.value = parameters.gpr_dimer_options().gpr_params.prior_sigma2;
+  // gpr_optim enables the check only when this string equals "true".
+  // A bool assigns as one char, so the flag never turns on.
   p.check_derivative.value =
-      parameters.gpr_dimer_options.opt_params.check_derivatives;
-  p.max_iter.value = parameters.gpr_dimer_options.opt_params.max_iterations;
-  p.tolerance_func.value = parameters.gpr_dimer_options.opt_params.tol_func;
-  p.tolerance_sol.value = parameters.gpr_dimer_options.opt_params.tol_sol;
-  p.lambda_limit.value = parameters.gpr_dimer_options.opt_params.lambda_limit;
-  p.lambda.value = parameters.gpr_dimer_options.opt_params.lambda_init;
+      parameters.gpr_dimer_options().opt_params.check_derivatives ? "true"
+                                                                  : "false";
+  p.max_iter.value = parameters.gpr_dimer_options().opt_params.max_iterations;
+  p.tolerance_func.value = parameters.gpr_dimer_options().opt_params.tol_func;
+  p.tolerance_sol.value = parameters.gpr_dimer_options().opt_params.tol_sol;
+  p.lambda_limit.value = parameters.gpr_dimer_options().opt_params.lambda_limit;
+  p.lambda.value = parameters.gpr_dimer_options().opt_params.lambda_init;
   // Prune
-  p.use_prune.value = parameters.gpr_dimer_options.prune_params.use_prune;
-  p.start_prune_at.value = parameters.gpr_dimer_options.prune_params.begin;
-  p.nprune_vals.value = parameters.gpr_dimer_options.prune_params.n_vals;
-  p.prune_threshold.value = parameters.gpr_dimer_options.prune_params.threshold;
+  p.use_prune.value = parameters.gpr_dimer_options().prune_params.use_prune;
+  p.start_prune_at.value = parameters.gpr_dimer_options().prune_params.begin;
+  p.nprune_vals.value = parameters.gpr_dimer_options().prune_params.n_vals;
+  p.prune_threshold.value =
+      parameters.gpr_dimer_options().prune_params.threshold;
   // Debugging
-  p.report_level.value = parameters.gpr_dimer_options.debug_params.report_level;
-  p.debug_level.value = parameters.gpr_dimer_options.debug_params.debug_level;
-  p.debug_output_dir.value = parameters.gpr_dimer_options.debug_params.out_dir;
+  p.report_level.value =
+      parameters.gpr_dimer_options().debug_params.report_level;
+  p.debug_level.value = parameters.gpr_dimer_options().debug_params.debug_level;
+  p.debug_output_dir.value =
+      parameters.gpr_dimer_options().debug_params.out_dir;
   p.debug_output_file_R.value =
-      parameters.gpr_dimer_options.debug_params.pos_file;
+      parameters.gpr_dimer_options().debug_params.pos_file;
   p.debug_output_file_E.value =
-      parameters.gpr_dimer_options.debug_params.energy_file;
+      parameters.gpr_dimer_options().debug_params.energy_file;
   p.debug_output_file_G.value =
-      parameters.gpr_dimer_options.debug_params.grad_file;
+      parameters.gpr_dimer_options().debug_params.grad_file;
   p.debug_output_file_extension.value =
-      parameters.gpr_dimer_options.debug_params.out_ext;
+      parameters.gpr_dimer_options().debug_params.out_ext;
   p.debug_offset_from_mid_point.value =
-      parameters.gpr_dimer_options.debug_params.offset_mid_point;
-  p.debug_dy.value = parameters.gpr_dimer_options.debug_params.dy;
-  p.debug_dz.value = parameters.gpr_dimer_options.debug_params.dz;
+      parameters.gpr_dimer_options().debug_params.offset_mid_point;
+  p.debug_dy.value = parameters.gpr_dimer_options().debug_params.dy;
+  p.debug_dz.value = parameters.gpr_dimer_options().debug_params.dz;
   return p;
 }
 
@@ -96,8 +107,12 @@ void copyAtomMatrixToCoord(const AtomMatrix &src, gpr::Coord &dst) {
 
 } // namespace
 
-// FIXME: Take in the active / inactive pairs / atomtypes
-gpr::AtomsConfiguration eonc::helpers::eon_matter_to_atmconf(Matter *matter) {
+// gpr_optim pairtype is an n_species × n_species matrix indexed 0..n-1.
+// Matter stores real Z; remap here rather than changing the GPR kernel.
+gpr::AtomsConfiguration helpers::eon_matter_to_atmconf(Matter *matter) {
+  if (!matter) {
+    throw std::invalid_argument("eon_matter_to_atmconf: null Matter");
+  }
   gpr::AtomsConfiguration atoms_config;
   aux::ProblemSetUp problem_setup;
   gpr::Index_t number_of_mov_atoms;
@@ -147,10 +162,7 @@ gpr::AtomsConfiguration eonc::helpers::eon_matter_to_atmconf(Matter *matter) {
     atoms_config.atoms_mov.resize(number_of_mov_atoms);
     atoms_config.atoms_froz_inactive.resize(number_of_fro_atoms);
 
-    //!> Does a horrible to ensure that this is filled correctly. Essentially we
-    //! use the Map of <eOn atomtype, GPR faketype> to generate the fully filled
-    //! vectors for moving and frozen_inactive
-    //! FIXME: We should really just use the eOn atomtype everywhere
+    // Dense GPR types from the Z→0..n-1 map.
     if (atype_to_gprd_atype.size() > 1) {
       int mov_counter = 0;
       int froz_inactive_counter = 0;
@@ -191,18 +203,13 @@ gpr::AtomsConfiguration eonc::helpers::eon_matter_to_atmconf(Matter *matter) {
     //!> End case where we have both nonzero moving and nonzero frozen atoms
   } else {
     if (number_of_mov_atoms == 0) {
-      //!> Sometimes, nothing happens
-      QUILL_LOG_CRITICAL(
-          eonc::log::get(),
-          " You need to have atoms move!!!\nIn stillness there is only "
-          "death\n");
-      std::exit(1);
+      throw std::runtime_error("eon_matter_to_atmconf: no moving atoms");
     }
     //!> Now we will consider the case when everything is moving
     //! Everything is almost exactly the same, only we don't have frozen atoms
     atoms_config.atoms_mov.resize(number_of_mov_atoms);
 
-    //!> FIXME: Same caveats as documented above
+    // Dense GPR types from the Z→0..n-1 map.
     if (atype_to_gprd_atype.size() > 1) {
       int mov_counter = 0;
       for (auto i = 0; i < nAtoms; i++) {
@@ -232,7 +239,7 @@ gpr::AtomsConfiguration eonc::helpers::eon_matter_to_atmconf(Matter *matter) {
   return atoms_config;
 }
 
-gpr::Observation eonc::helpers::eon_matter_to_init_obs(Matter *matter) {
+gpr::Observation helpers::eon_matter_to_init_obs(Matter *matter) {
   gpr::Observation o;
   o.clear();
   copyAtomMatrixToCoord(matter->getPositions(), o.R);
@@ -243,3 +250,5 @@ gpr::Observation eonc::helpers::eon_matter_to_init_obs(Matter *matter) {
   o.E(0, 0) = matter->getPotentialEnergy();
   return o;
 }
+
+} // namespace eonc

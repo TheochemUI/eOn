@@ -3,12 +3,9 @@
 from __future__ import annotations
 
 import importlib
-import runpy
 import subprocess
 import sys
 from pathlib import Path
-
-import pytest
 
 REPO = Path(__file__).resolve().parents[1]
 
@@ -41,6 +38,27 @@ def test_pyproject_console_script_points_at_server():
         if stripped.startswith("eon-server"):
             assert "eon.server:main" in stripped
             assert "eon.main:main" not in stripped
+
+
+def test_import_eon_does_not_load_server():
+    env = dict(**__import__("os").environ)
+    env["PYTHONPATH"] = str(REPO) + (
+        ":" + env["PYTHONPATH"] if env.get("PYTHONPATH") else ""
+    )
+    proc = subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            "import sys, eon; assert 'eon.server' not in sys.modules; "
+            "_ = eon.server; assert 'eon.server' in sys.modules",
+        ],
+        cwd=str(REPO),
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+    assert proc.returncode == 0, proc.stdout + proc.stderr
 
 
 def test_import_eon_server_from_source_tree():

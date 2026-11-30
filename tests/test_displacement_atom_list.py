@@ -1,11 +1,8 @@
 """Tests for the displacement atom list script feature."""
 
 import logging
-import os
 from pathlib import Path
 from unittest import mock
-
-import pytest
 
 from eon import _utils as utl
 
@@ -162,12 +159,13 @@ class TestStateGetDisplacementAtomList:
         state.number = 0
         state.procs = None
         state.proc_repeat_count = None
-        state.procdata_path = os.path.join(state.path, "procdata")
-        state.reactant_path = os.path.join(state.path, "reactant.con")
-        state.proctable_path = os.path.join(state.path, "processtable")
-        state.search_result_path = os.path.join(state.path, "search_results.txt")
-        state.tar_path = os.path.join(state.path, "procdata.tar")
-        state.info = io.ini(os.path.join(state.path, "info"))
+        root = Path(state.path)
+        state.procdata_path = str(root / "procdata")
+        state.reactant_path = str(root / "reactant.con")
+        state.proctable_path = str(root / "processtable")
+        state.search_result_path = str(root / "search_results.txt")
+        state.tar_path = str(root / "procdata.tar")
+        state.info = io.ini(str(root / "info"))
         return state
 
     def test_caches_result(self, tmp_path):
@@ -180,7 +178,9 @@ class TestStateGetDisplacementAtomList:
         config.path_scratch = str(tmp_path / "scratch")
         config.path_root = str(tmp_path)
 
-        with mock.patch("eon._utils.gen_ids_from_con", return_value="0, 2, 4") as mock_gen:
+        with mock.patch(
+            "eon._utils.gen_ids_from_con", return_value="0, 2, 4"
+        ) as mock_gen:
             result1 = state.get_displacement_atom_list(config)
             assert result1 == "0, 2, 4"
             assert mock_gen.call_count == 1
@@ -229,7 +229,7 @@ class TestExplorerAtomListInjection:
 
         state_dir = tmp_path / "state_0"
         state_dir.mkdir(exist_ok=True)
-        info = io.ini(os.path.join(str(state_dir), "info"))
+        info = io.ini(str(Path(state_dir) / "info"))
         if atom_list_str:
             info.set("Saddle Search", "displace_atom_list", atom_list_str)
 
@@ -256,6 +256,7 @@ class TestExplorerAtomListInjection:
             with mock.patch("eon.explorer.communicator.get_communicator"):
                 with mock.patch("eon.explorer.displace.DisplacementManager"):
                     from eon.explorer import MinModeExplorer
+
                     exp = object.__new__(MinModeExplorer)
                     exp.config = config
                     exp.state = state
@@ -268,10 +269,16 @@ class TestExplorerAtomListInjection:
                     # Run the relevant part of __init__ manually
                     # (the injection block + DisplacementManager construction)
                     from eon import _utils as _utl
+
                     if config.displace_atom_kmc_state_script:
-                        atom_list_str = str(state.info.get("Saddle Search", "displace_atom_list", ""))
+                        atom_list_str = str(
+                            state.info.get("Saddle Search", "displace_atom_list", "")
+                        )
                         if atom_list_str:
-                            config.disp_listed_atoms = _utl.parse_atom_list_str(atom_list_str)
+                            config.disp_listed_atoms = _utl.parse_atom_list_str(
+                                atom_list_str
+                            )
+                            config.disp_listed_from_script = True
                             if config.displace_listed_atom_weight == 0.0:
                                 config.displace_listed_atom_weight = 1.0
 
@@ -290,7 +297,10 @@ class TestExplorerAtomListInjection:
         # so nothing should change on config
         if config.displace_atom_kmc_state_script:
             from eon import _utils as _utl
-            atom_list_str = str(state.info.get("Saddle Search", "displace_atom_list", ""))
+
+            atom_list_str = str(
+                state.info.get("Saddle Search", "displace_atom_list", "")
+            )
             if atom_list_str:
                 config.disp_listed_atoms = _utl.parse_atom_list_str(atom_list_str)
                 if config.displace_listed_atom_weight == 0.0:
@@ -307,6 +317,7 @@ class TestExplorerAtomListInjection:
         config.displace_listed_atom_weight = 0.5  # user-set
 
         from eon import _utils as _utl
+
         atom_list_str = str(state.info.get("Saddle Search", "displace_atom_list", ""))
         if atom_list_str:
             config.disp_listed_atoms = _utl.parse_atom_list_str(atom_list_str)

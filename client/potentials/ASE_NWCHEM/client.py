@@ -1,12 +1,17 @@
 from ase.calculators.nwchem import NWChem
 from ase.calculators.socketio import SocketClient
+import os
 import psutil
-import sys
+import shutil
 from pathlib import Path
 
 run_path = Path.cwd() / "runs"  # Where things are run
 scratch_path = Path.cwd() / "nwchem_aux"  # scratch from NWChem
-nwchem_path = "/home/rgoswami/micromamba/envs/eongit/bin/nwchem"
+nwchem_path = (
+    os.environ.get("NWCHEM_COMMAND", "").strip()
+    or shutil.which("nwchem")
+    or "nwchem"
+)
 memory = "2 gb"  # Probably needs no change
 # Multiplicity of the molecule. 1 for singlets, 2 for doublets.
 mult = 1
@@ -42,5 +47,3 @@ client = SocketClient(unixsocket=label)
 # client.calculate(h2, use_stress=False)
 for i, _ in enumerate(client.irun(h2, use_stress=False)):
     print(".")
-    # print(f'step {i}: {h2.get_potential_energy()}')
-    # print(h2.get_forces())

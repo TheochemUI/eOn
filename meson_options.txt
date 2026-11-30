@@ -1,17 +1,27 @@
 # Booleans
 option('with_water', type : 'boolean', value : false)
 option('with_ams', type : 'boolean', value : false)
-option('with_mpi', type : 'boolean', value : false)
-option('with_pybind11', type : 'boolean', value : false, description: '(unused) for python bindings')
-option('with_gprd', type : 'boolean', value : false)
+option('with_mpi', type : 'feature', value : 'disabled',
+       description : 'Link MPI and build the MPI potential')
+# auto: Linux links min_mode_method=gprdimer when subprojects/gpr_optim
+# is present and the subproject configures. A failed fetch leaves the
+# dimer off. enabled stops configuration instead.
+# Place the checkout with
+#   rsync -a ../gpr_optim/ subprojects/gpr_optim/
+# A build directory that still stores true or false rejects the feature
+# default auto. Map it once with
+#   python scripts/migrate_with_gprd_option.py <builddir>
+option('with_gprd', type : 'feature', value : 'auto',
+       description : 'GP dimer (gprdimer). auto enables on Linux when subprojects/gpr_optim configures')
 option('with_vasp', type : 'boolean', value : false)
 option('with_fortran', type : 'boolean', value : true)
 option('with_cuh2', type : 'boolean', value : true)
 option('with_tests', type : 'boolean', value : true)
 option('with_gp_surrogate', type : 'boolean', value : false)
 option('with_catlearn', type : 'boolean', value : false)
-# Native linked libxtb (fat host). Prefer -Dwith_rgpot=true + RGPOT backend=xtb
-# (dlopen libxtb_engine.so) for packaging; leave this false by default.
+# Linked rgpot XTBPot (librgpot built with xtb). Prefer potential=RGPOT
+# backend=xtb (dlopen librgpot_xtb_engine.so) for packaging; leave this
+# false by default.
 option('with_xtb', type : 'boolean', value : false)
 option('with_ase_orca', type : 'boolean', value : false)
 option('with_ase_nwchem', type : 'boolean', value : false)
@@ -19,17 +29,23 @@ option('with_ase', type : 'boolean', value : false)
 option('use_mkl', type: 'boolean', value: false, description: 'Enable Intel MKL support')
 option('gprd_linalg_backend', type: 'combo', choices: ['eigen', 'cusolver', 'kokkos', 'stdpar'], value: 'eigen', description: 'Linear algebra backend for GPR-dimer hot-path operations')
 option('with_metatomic', type : 'boolean', value : false)
-# --- rgpot roles (independent; see docs/source/user_guide/rgpot_integration.md) ---
-# 1) Direct in-process: eOn Potential RGPOT → rgpot NWChemPot/CPMDPot → dlopen engines.
-option('with_rgpot', type : 'boolean', value : false,
-       description : 'Direct in-process rgpot: Potential RGPOT links NWChemPot/CPMDPot and dlopens libnwchemc/libcpmdc (NOT potserv RPC, NOT --serve)')
-# 2) eOn as RPC server: eonclient --serve implements rgpot Potential RPC for any pot.
+# --- rgpot roles (see docs/source/user_guide/rgpot_integration.md) ---
+# Direct in-process RGPOT (NWChemPot/CPMDPot dlopen) is always on except
+# Windows, where those frontends are not built. with_rgpot is kept so
+# existing -Dwith_rgpot=... invocations still configure; its value is ignored.
+option('with_rgpot', type : 'boolean', value : true, deprecated : true,
+       description : 'Ignored. The direct in-process RGPOT arm is always built except on Windows')
+# eOn as RPC server: eonclient --serve implements rgpot Potential RPC for any pot.
 option('with_serve', type : 'boolean', value : false,
        description : 'eOn as rgpot-compatible Cap\'n Proto RPC *server* (eonclient --serve); clients connect TO eOn (NOT RGPOT pot, NOT potserv client)')
 # (RPC *client* to potserv is not an eOn pot type; use rgpot potserv + external client.)
-option('with_parallel_neb', type : 'boolean', value : false, description : 'Enable parallel NEB bead force evaluations (requires TBB)')
+option('with_parallel_neb', type : 'boolean', value : false, description : 'Deprecated, no effect: NEB images use a bounded std::thread pool; nvc++ uses -Dstdpar')
+option('stdpar', type : 'combo', choices : ['none', 'cpu', 'gpu'], value : 'none',
+       description : 'nvc++ std::execution offload for NEB image forces. cpu=-stdpar=multicore, gpu=-stdpar=gpu. Morse and other host potentials stay on the CPU. Not QMCPACK QMC_GPU.')
+option('stdpar_gpu_cc', type : 'string', value : 'cc80,cc90',
+       description : 'nvc++ -gpu= arch list when -Dstdpar=gpu. Default is A100+H100 (Snellius/Elja). Set native to omit the flag.')
 option('native_arch', type : 'boolean', value : false, description : 'Use -march=native for CPU-specific optimizations (not portable)')
-option('fast_math', type : 'boolean', value : false, description : 'Enable -ffast-math (unsafe FP reordering, safe for atomic coords)')
+option('fast_math', type : 'boolean', value : false, description : 'Enable -ffast-math. Gives up bit-identical results across CPUs. When false, floating-point contraction is turned off.')
 option('with_artn', type : 'boolean', value : false, description : 'Enable ARTn saddle search method (requires Fortran + LAPACK)')
 option('artn_libdir', type : 'string', value : '', description : 'Path to libartn.so directory (ARTnResource redeclares the C signatures inline, so no include dir is needed)')
 option('with_ira', type : 'boolean', value : false, description : 'Enable IRA structure comparison (requires Fortran + LAPACK)')
@@ -42,6 +58,10 @@ option('pip_metatomic', type : 'boolean', value : false, description: 'use pip v
 # Python nanobind bindings for client Matter / Parameters / Potential
 option('with_pyeonclient', type : 'boolean', value : false,
        description : 'Build pyeonclient (nanobind only; stable ABI abi3 on 3.12+, free-threaded when Py_GIL_DISABLED)')
+option('with_xtsci', type : 'boolean', value : false,
+       description : 'Enable the opt-in xtsci-optimize ObjectiveFunction backend')
+option('with_rgsaddle', type : 'boolean', value : false,
+       description : 'NEB band and min-mode rotation through rgsaddle')
 # Install eon/ server package + eonclient CLI (disable for pyeonclient-only wheels)
 option('install_eon_server', type : 'boolean', value : true,
        description : 'Install eon Python package and eonclient binary (false for standalone pyeonclient)')

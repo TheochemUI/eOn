@@ -15,9 +15,15 @@
 #include "eon/HelperFunctions.h"
 
 #include <algorithm>
+#include <cctype>
 #include <cmath>
+#include <ranges>
+#include <stdexcept>
 #include <string>
+#include <unordered_set>
 #include <vector>
+
+namespace eonc {
 
 const char Hyperdynamics::NONE[] = "none";
 const char Hyperdynamics::BOND_BOOST[] = "bond_boost";
@@ -25,6 +31,9 @@ const char Hyperdynamics::BOND_BOOST[] = "bond_boost";
 BondBoost::BondBoost(Matter *matt, const Parameters &params)
     : matter{matt},
       parameters{params} {
+  if (!matter) {
+    throw std::invalid_argument("BondBoost: null Matter");
+  }
   nAtoms = matter->numberOfAtoms();
 }
 
@@ -35,62 +44,84 @@ void BondBoost::initialize() {
   nReg = 1;
 
   const std::string &balString =
-      parameters.hyperdynamics_options.boost_atom_list;
-  auto atoms = eonc::helpers::split_string_int(balString, ",");
+      parameters.hyperdynamics_options().boost_atom_list;
+  std::string lowered = balString;
+  std::ranges::transform(lowered, lowered.begin(), [](unsigned char c) {
+    return static_cast<char>(std::tolower(c));
+  });
 
-  if (balString == "all" || atoms.empty()) {
-    QUILL_LOG_DEBUG(log, "boost all atoms that are set free\n");
-    nBAs = matter->numberOfFreeAtoms();
-    nRAs = nAtoms - nBAs;
-    BAList.resize(nBAs);
-    RAList.resize(nRAs);
-    long k = 0;
-    for (long i = 0; i < nAtoms; i++) {
+  BAList.clear();
+  if (lowered.empty() || lowered == "all") {
+    for (long i = 0; i < nAtoms; ++i) {
       if (!matter->getFixed(i)) {
-        BAList[k++] = i;
+        BAList.push_back(i);
       }
     }
   } else {
-    QUILL_LOG_DEBUG(log, "boost the following selected atoms:");
-    for (size_t i = 0; i < atoms.size(); i++) {
-      QUILL_LOG_DEBUG(log, "{} ", atoms[i]);
+    const auto atoms = eonc::helpers::split_string_int(balString, ",");
+    if (atoms.empty()) {
+      throw std::invalid_argument(
+          "hyperdynamics.boost_atom_list must be 'all' or a comma list of "
+          "CON file-order indices");
     }
-    QUILL_LOG_DEBUG(log, "\n");
-    nBAs = static_cast<long>(atoms.size());
-    nRAs = nAtoms - nBAs;
-    BAList.resize(nBAs);
-    RAList.resize(nRAs);
-    for (long i = 0; i < nBAs; i++) {
-      BAList[i] = atoms[i];
+    std::unordered_set<long> seen;
+    for (int raw : atoms) {
+      const long row = matter->mapFileRow(static_cast<long>(raw));
+      if (row < 0 || row >= nAtoms) {
+        throw std::out_of_range(
+            "hyperdynamics.boost_atom_list index out of range");
+      }
+      if (matter->getFixed(row)) {
+        continue;
+      }
+      if (seen.insert(row).second) {
+        BAList.push_back(row);
+      }
     }
+  }
+  if (BAList.empty()) {
+    throw std::runtime_error("BondBoost: no boostable atoms");
   }
 
-  // Build rest-atoms list (atoms not in BAList)
-  long count = 0;
-  for (long i = 0; i < nAtoms; i++) {
-    bool isBoosted = std::any_of(BAList.begin(), BAList.end(),
-                                 [i](long ba) { return ba == i; });
-    if (!isBoosted) {
-      RAList[count++] = i;
+  nBAs = static_cast<long>(BAList.size());
+  const std::unordered_set<long> boosted(BAList.begin(), BAList.end());
+  RAList.clear();
+  RAList.reserve(static_cast<size_t>(nAtoms - nBAs));
+  for (long i = 0; i < nAtoms; ++i) {
+    if (boosted.find(i) == boosted.end()) {
+      RAList.push_back(i);
     }
   }
-  if (count != nRAs) {
-    QUILL_LOG_DEBUG(log, "Error: nRestAtoms does not equal counted number!\n");
-  }
+  nRAs = static_cast<long>(RAList.size());
 
   nTABs = nBAs * (nBAs - 1) / 2 + nBAs * nRAs;
-  TABAList.resize(2 * nTABs);
+  TABAList.assign(static_cast<size_t>(2 * std::max(nTABs, 0L)), 0);
   TABLList.setZero(nTABs, 1);
-  QUILL_LOG_DEBUG(log, "BondBoost Used !\n");
+  QUILL_LOG_DEBUG(log, "BondBoost: {} boost atoms, {} rest, {} tagged bonds",
+                  nBAs, nRAs, nTABs);
 }
 
 long BondBoost::rmdSteps() const {
-  return static_cast<long>(parameters.hyperdynamics_options.rmd_time /
-                           parameters.dynamics_options.time_step);
+  const double dt = parameters.dynamics_options().time_step;
+  if (!(dt > 0.0)) {
+    return 0;
+  }
+  return static_cast<long>(parameters.hyperdynamics_options().rmd_time / dt);
 }
 
 void BondBoost::advance() {
   const long RMDS = rmdSteps();
+  // nReg starts at 1, so a zero sample count never enters the average below
+  // and never divides by RMDS. TABLList would stay the zeros from
+  // initialize(), and BondSelect would keep every tagged pair at length 0.
+  if (RMDS <= 0) {
+    if (nBBs == 0) {
+      TABLList = Rmdsteps();
+      nBBs = BondSelect();
+    }
+    nReg++;
+    return;
+  }
   if (nReg <= RMDS) {
     // Equilibration: sample bond lengths once per MD step.
     Matrix<double, Eigen::Dynamic, 1> TABL_tmp = Rmdsteps();
@@ -109,13 +140,16 @@ void BondBoost::advance() {
 
 double BondBoost::boost() {
   const long RMDS = rmdSteps();
-  if (nReg <= RMDS) {
+  if (RMDS > 0 && nReg <= RMDS) {
     return 0.0;
   }
-  // RMDS == 0 and a caller that never advance()s still has to select bonds
-  // on the first evaluation; SafeHyper / ParallelReplica call advance()
-  // first and reach BondSelect there.
+  // Callers that never advance() still select on the first evaluation.
+  // With no equilibration samples that selection has to measure lengths
+  // first; SafeHyper and ParallelReplica advance() before they get here.
   if (nBBs == 0) {
+    if (RMDS <= 0) {
+      TABLList = Rmdsteps();
+    }
     nBBs = BondSelect();
   }
   Epsr_Q.resize(nBBs);
@@ -128,9 +162,12 @@ double BondBoost::boost() {
 /// Compute bias potential and forces for bond-boost hyperdynamics.
 /// Returns the bias potential energy contribution.
 double BondBoost::Booststeps() {
-  const double QRR = parameters.hyperdynamics_options.qrr;
-  const double PRR = parameters.hyperdynamics_options.prr;
-  const double DVMAX = parameters.hyperdynamics_options.dvmax;
+  const double QRR = parameters.hyperdynamics_options().qrr;
+  const double PRR = parameters.hyperdynamics_options().prr;
+  const double DVMAX = parameters.hyperdynamics_options().dvmax;
+  if (nBBs <= 0 || !(QRR > 0.0)) {
+    return 0.0;
+  }
   const double nBBsD = static_cast<double>(nBBs);
 
   AtomMatrix addForces(nBBs, 3);
@@ -146,7 +183,12 @@ double BondBoost::Booststeps() {
   // Compute strain parameters and find maximum
   double epsrMax = 0.0;
   for (long i = 0; i < nBBs; i++) {
-    Epsr_Q[i] = (CBBLList(i, 0) - EBBLList(i, 0)) / EBBLList(i, 0) / QRR;
+    const double eq = EBBLList(i, 0);
+    if (!(eq > 0.0)) {
+      Epsr_Q[i] = 0.0;
+      continue;
+    }
+    Epsr_Q[i] = (CBBLList(i, 0) - eq) / eq / QRR;
     if (std::abs(Epsr_Q[i]) >= epsrMax) {
       epsrMax = std::abs(Epsr_Q[i]);
     }
@@ -188,11 +230,24 @@ double BondBoost::Booststeps() {
 
     long a1 = BBAList[2 * i];
     long a2 = BBAList[2 * i + 1];
-    double R = CBBLList(i, 0);
+    if (!(EBBLList(i, 0) > 0.0)) {
+      continue;
+    }
+    // distance() minimum-images the whole bond. pdistance minimum-images one
+    // Cartesian axis after zeroing the other two, which is not that vector
+    // when the cell is non-orthogonal.
+    AtomMatrix delta(1, 3);
+    delta.row(0) =
+        matter->getPositions().row(a1) - matter->getPositions().row(a2);
+    delta = matter->pbc(delta);
+    const double R = delta.norm();
+    if (!(R > 0.0)) {
+      continue;
+    }
 
     for (int j = 0; j < 3; j++) {
-      double rij = matter->pdistance(a1, a2, j);
-      double fij = rij / R * dforce;
+      const double rij = delta(0, j);
+      const double fij = rij / R * dforce;
       addForces(i, j) = fij;
       TADF(a1, j) += fij;
       TADF(a2, j) -= fij;
@@ -238,7 +293,7 @@ Matrix<double, Eigen::Dynamic, 1> BondBoost::Rmdsteps() {
 
 /// Select bonds within cutoff distance for boosting.
 long BondBoost::BondSelect() {
-  const double qCutoff = parameters.hyperdynamics_options.qcut;
+  const double qCutoff = parameters.hyperdynamics_options().qcut;
 
   // Count bonds within cutoff
   long nSelected = 0;
@@ -261,3 +316,5 @@ long BondBoost::BondSelect() {
   }
   return nSelected;
 }
+
+} // namespace eonc

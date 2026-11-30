@@ -16,36 +16,44 @@
 #include "eon/DimerRotationDispatch.h"
 #include "eon/HelperFunctions.h"
 #include "eon/LowestEigenmode.h"
+#include "eon/PotCapabilities.h"
 #include "eon/SafeMath.h"
 #include "eon/eonExceptions.hpp"
 
 #include <cmath>
+#include <exception>
 #include <thread>
 
 #include "eon/EonLogger.h"
-using namespace eonc::helpers;
 
-const char ImprovedDimer::OPT_SD[] = "sd";
-const char ImprovedDimer::OPT_CG[] = "cg";
-const char ImprovedDimer::OPT_LBFGS[] = "lbfgs";
+namespace eonc {
 
 ImprovedDimer::ImprovedDimer(std::shared_ptr<Matter> matter,
                              const Parameters &params,
                              std::shared_ptr<Potential> pot)
     : LowestEigenmode(pot, params) {
-  // Each dimer image gets its own potential for lock-free parallel evaluation
-  auto x1Pot = (pot->needsPerImageInstance() && params.main_options.parallel)
-                   ? eonc::helpers::makePotential(params)
-                   : pot;
+  // Each dimer image gets its own potential for lock-free parallel evaluation.
+  // A clone keeps the caller's potential; makePotential rebuilds from the
+  // configuration and is the fallback for backends that cannot clone.
+  std::shared_ptr<Potential> x1Pot = pot;
+  if (pot->needsPerImageInstance() && params.main_options().parallel) {
+    auto cloned = pot->clonePotential();
+    x1Pot = cloned ? cloned
+                   : eonc::helpers::sharePotential(
+                         eonc::helpers::makePotential(params));
+  }
   x0 = std::make_shared<Matter>(pot, params);
   x1 = std::make_shared<Matter>(x1Pot, params);
+  // Matter's copy assignment copies the potential too; keep x1's own
+  // instance so the two images can be evaluated at the same time.
   *x0 = *matter;
   *x1 = *matter;
+  x1->setPotential(x1Pot);
   tau.resize(3 * matter->numberOfAtoms());
   tau.setZero();
   totalForceCalls = 0;
 
-  if (params.dimer_options.opt_method == OPT_CG) {
+  if (params.dimer_options().opt_method == OptType::CG) {
     init_cg = true;
   }
 }
@@ -60,6 +68,42 @@ void ImprovedDimer::setReferenceMode(const VectorXd &ref) {
 
 void ImprovedDimer::clearReferenceMode() { hasFixedReference = false; }
 
+VectorXd ImprovedDimer::dimerDirection(const Matter &matter,
+                                       const AtomMatrix &direction) const {
+  VectorXd t =
+      VectorXd::Map(direction.data(), 3 * matter.numberOfAtoms()).array() *
+      matter.getFreeV().array();
+  if (t.norm() > 1e-10) {
+    eonc::safemath::safe_normalize_inplace(t);
+  } else {
+    t.resize(0);
+  }
+  return t;
+}
+
+void ImprovedDimer::evaluateWithProbe(const std::shared_ptr<Matter> &matter,
+                                      const AtomMatrix &direction) {
+  forward_.reset();
+  if (!matter->needsForceUpdate() || !pot->supportsBatchEvaluation() ||
+      usesAlternativeRotation(params.dimer_options().rotation_backend) ||
+      params.dimer_options().remove_rotation) {
+    return;
+  }
+  const VectorXd t = dimerDirection(*matter, direction);
+  if (t.size() == 0) {
+    return;
+  }
+  // The same expression compute() uses for x1, so the positions agree
+  // bit for bit when compute() runs on this centre and direction.
+  auto fwd = std::make_unique<Matter>(*matter);
+  fwd->setPotential(x1->getPotential());
+  fwd->setPositionsV(matter->getPositionsV() +
+                     params.main_options().finiteDifference * t);
+  Matter *const both[] = {matter.get(), fwd.get()};
+  eonc::evaluateTogether(*pot, both);
+  forward_ = std::move(fwd);
+}
+
 void ImprovedDimer::compute(std::shared_ptr<Matter> matter,
                             AtomMatrix initialDirectionAtomMatrix) {
 
@@ -68,6 +112,8 @@ void ImprovedDimer::compute(std::shared_ptr<Matter> matter,
   tau = initialDirection.array() * matter->getFreeV().array();
   rotationDidConverge = true;
   foundNegativeCurvature = false;
+  // A forward image from evaluateWithProbe() serves this call only.
+  const std::unique_ptr<Matter> forward = std::move(forward_);
   if (tau.norm() > 1e-10) {
     eonc::safemath::safe_normalize_inplace(tau);
   } else {
@@ -86,13 +132,29 @@ void ImprovedDimer::compute(std::shared_ptr<Matter> matter,
   // Reference mode tracking for OCINEB mode-switching prevention
   VectorXd referenceMode = hasFixedReference ? fixedReferenceMode : tau;
 
-  *x0 = *matter;
-  *x1 = *matter;
+  {
+    // Keep x1's per-image potential across the copy (see the constructor).
+    auto x1Pot = x1->getPotential();
+    *x0 = *matter;
+    *x1 = *matter;
+    x1->setPotential(x1Pot);
+  }
   VectorXd x0_r = x0->getPositionsV();
   bestX0Positions = x0_r;
 
-  double delta = params.main_options.finiteDifference;
+  double delta = params.main_options().finiteDifference;
   x1->setPositionsV(x0_r + delta * tau);
+  if (forward && !forward->needsForceUpdate() &&
+      forward->getPositions() == x1->getPositions()) {
+    x1->setEvaluation(forward->getForcesRaw(), forward->getPotentialEnergy());
+  }
+
+  // x0 and x1 in one call when both need one, so two calculator groups
+  // take one each; a cached x0 costs nothing.
+  {
+    Matter *const ends[] = {x0.get(), x1.get()};
+    eonc::evaluateTogether(*pot, ends);
+  }
 
   // If we stepped into a high-energy wall, flip the tangent immediately
   if (x1->getPotentialEnergy() - x0->getPotentialEnergy() > 10.0 * delta) {
@@ -104,7 +166,7 @@ void ImprovedDimer::compute(std::shared_ptr<Matter> matter,
 
   // Optional: LOR / Lanczos / Davidson rotation backends (enum dispatch).
   if (auto alt = runAlternativeRotation(
-          params.dimer_options.rotation_backend, matter, params, pot,
+          params.dimer_options().rotation_backend, matter, params, pot,
           AtomMatrix::Map(tau.data(), matter->numberOfAtoms(), 3),
           static_cast<quill::Logger *>(log))) {
     C_tau = alt->eigenvalue;
@@ -113,25 +175,28 @@ void ImprovedDimer::compute(std::shared_ptr<Matter> matter,
     statsRotations = alt->rotations;
     tau = tau.array() * matter->getFreeV().array();
     eonc::safemath::safe_normalize_inplace(tau);
+    // The rotation moves neither matter nor its copy x0, so both keep
+    // the centre's evaluation; only the forward image follows the mode.
     x0_r = matter->getPositionsV();
-    x0->setPositionsV(x0_r);
     x1->setPositionsV(x0_r + delta * tau);
-    *matter = *x0;
     rotationDidConverge = alt->converged;
     foundNegativeCurvature = (C_tau < 0.0);
     return;
   }
 
-  if (params.dimer_options.opt_method == OPT_LBFGS) {
+  if (params.dimer_options().opt_method == OptType::LBFGS) {
     s.clear();
     y.clear();
     rho.clear();
     init_lbfgs = true;
   }
+  if (params.dimer_options().opt_method == OptType::CG) {
+    init_cg = true;
+  }
 
   VectorXd x1_rp, x1_r, tau_prime, tau_Old, g1_prime;
   double phi_tol =
-      eonc::helpers::pi * (params.dimer_options.converged_angle / 180.0);
+      eonc::helpers::pi * (params.dimer_options().converged_angle / 180.0);
   double phi_prime = 0.0;
   double phi_min = 0.0;
 
@@ -141,12 +206,14 @@ void ImprovedDimer::compute(std::shared_ptr<Matter> matter,
   auto x1p = std::make_shared<Matter>(x1->getPotential(), params);
 
   // Melander, Laasonen, Jonsson, JCTC 11(3), 1055-1062, 2015
-  if (params.dimer_options.remove_rotation) {
-    rotationRemove(AtomMatrix::Map(x0_r.data(), x0->numberOfAtoms(), 3), x1);
+  if (params.dimer_options().remove_rotation) {
+    eonc::geometry::rotationRemove(
+        AtomMatrix::Map(x0_r.data(), x0->numberOfAtoms(), 3), x1);
     x1_r = x1->getPositionsV();
-    tau = x1_r - x0_r;
+    tau = x1->pbcV(x1_r - x0_r);
     eonc::safemath::safe_normalize_inplace(tau);
     x1_r = x0_r + tau * delta;
+    x1->setPositionsV(x1_r);
   }
 
   // Calculate gradients on x0 and x1.
@@ -155,8 +222,11 @@ void ImprovedDimer::compute(std::shared_ptr<Matter> matter,
   // Else fall back to thread-parallel when the potential is thread-safe or
   // wants per-image instances. Otherwise sequential.
   VectorXd g0, g1;
-  bool canParallel =
-      pot->isSharedInstanceThreadSafe() || pot->needsPerImageInstance();
+  // Two threads may share an instance only when it is thread safe; a
+  // per-image potential needs x0 and x1 to hold distinct instances.
+  bool canParallel = eonc::potAllowsSharedInstance(*pot) ||
+                     (pot->needsPerImageInstance() &&
+                      x0->getPotential().get() != x1->getPotential().get());
   if (pot->supportsBatchEvaluation()) {
     long n = x0->numberOfAtoms();
     bool x0dirty = x0->needsForceUpdate();
@@ -191,18 +261,28 @@ void ImprovedDimer::compute(std::shared_ptr<Matter> matter,
     }
     g0 = -x0->getForcesV();
     g1 = -x1->getForcesV();
-  } else if (params.main_options.parallel && canParallel) {
+  } else if (params.main_options().parallel && canParallel) {
     // std::thread instead of std::jthread (Apple Clang libc++). Guard so an
     // exception from the foreground call still joins t0 before rethrow.
-    std::thread t0([&] { g0 = -x0->getForcesV(); });
+    // An exception may not leave a thread function (std::terminate), so t0
+    // hands its error back and the caller rethrows after the join.
+    std::exception_ptr t0Error;
+    std::thread t0([&] {
+      try {
+        g0 = -x0->getForcesV();
+      } catch (...) {
+        t0Error = std::current_exception();
+      }
+    });
     try {
       g1 = -x1->getForcesV();
     } catch (...) {
-      if (t0.joinable())
-        t0.join();
+      t0.join();
       throw;
     }
     t0.join();
+    if (t0Error)
+      std::rethrow_exception(t0Error);
   } else {
     g0 = -x0->getForcesV();
     g1 = -x1->getForcesV();
@@ -225,10 +305,10 @@ void ImprovedDimer::compute(std::shared_ptr<Matter> matter,
     statsTorque = eonc::safemath::safe_div(F_R.norm(), delta * 2.0, 0.0);
 
     // Determine step direction theta via selected optimizer
-    if (params.dimer_options.opt_method == OPT_SD) {
+    if (params.dimer_options().opt_method == OptType::SD) {
       theta = eonc::safemath::safe_normalized(F_R);
 
-    } else if (params.dimer_options.opt_method == OPT_CG) {
+    } else if (params.dimer_options().opt_method == OptType::CG) {
       if (init_cg) {
         init_cg = false;
         gamma = 0.0;
@@ -249,7 +329,7 @@ void ImprovedDimer::compute(std::shared_ptr<Matter> matter,
       eonc::safemath::safe_normalize_inplace(theta);
       F_R_Old = F_R;
 
-    } else if (params.dimer_options.opt_method == OPT_LBFGS) {
+    } else if (params.dimer_options().opt_method == OptType::LBFGS) {
       if (!init_lbfgs) {
         VectorXd s0 = tau - tau_Old;
         s.push_back(s0);
@@ -368,10 +448,10 @@ void ImprovedDimer::compute(std::shared_ptr<Matter> matter,
       x1_r = x0_r + tau * delta;
 
       // Melander, Laasonen, Jonsson, JCTC 11(3), 1055-1062, 2015
-      if (params.dimer_options.remove_rotation) {
+      if (params.dimer_options().remove_rotation) {
         x1->setPositionsV(x1_r);
-        rotationRemove(AtomMatrix::Map(x0_r.data(), x0->numberOfAtoms(), 3),
-                       x1);
+        eonc::geometry::rotationRemove(
+            AtomMatrix::Map(x0_r.data(), x0->numberOfAtoms(), 3), x1);
         x1_r = x1->getPositionsV();
         tau = x1_r - x0_r;
         eonc::safemath::safe_normalize_inplace(tau);
@@ -405,8 +485,8 @@ void ImprovedDimer::compute(std::shared_ptr<Matter> matter,
     }
 
     // Check for mode loss (OCINEB dimer refinement)
-    if (alignment < params.neb_options.climbing_image.ocineb.angle_tol &&
-        params.neb_options.climbing_image.ocineb.use_mmf) {
+    if (alignment < params.neb_options().climbing_image.ocineb.angle_tol &&
+        params.neb_options().climbing_image.ocineb.use_mmf) {
       QUILL_LOG_WARNING(
           log, "Terminating dimer due to lost mode (align {:.3f}).", alignment);
       rotationDidConverge = false;
@@ -415,9 +495,13 @@ void ImprovedDimer::compute(std::shared_ptr<Matter> matter,
         // Restore the best negative curvature state
         C_tau = bestNegativeCurvature;
         tau = bestTau;
-        x0->setPositionsV(bestX0Positions);
+        // The rotation never moves the centre; reassigning it only when it
+        // differs keeps the evaluation the caller already paid for.
+        if (x0->getPositionsV() != bestX0Positions) {
+          x0->setPositionsV(bestX0Positions);
+          *matter = *x0;
+        }
         x1->setPositionsV(bestX0Positions + delta * bestTau);
-        *matter = *x0;
         QUILL_LOG_DEBUG(
             log, "Restored best negative curvature state: C_tau={:.4f}", C_tau);
         throw eonc::DimerModeRestoredException();
@@ -430,7 +514,7 @@ void ImprovedDimer::compute(std::shared_ptr<Matter> matter,
 
   } while (std::abs(phi_prime) > std::abs(phi_tol) &&
            std::abs(phi_min) > std::abs(phi_tol) &&
-           statsRotations < params.dimer_options.rotations_max);
+           statsRotations < params.dimer_options().rotations_max);
 }
 
 double ImprovedDimer::getEigenvalue() { return C_tau; }
@@ -438,3 +522,5 @@ double ImprovedDimer::getEigenvalue() { return C_tau; }
 AtomMatrix ImprovedDimer::getEigenvector() {
   return AtomMatrix::Map(tau.data(), x0->numberOfAtoms(), 3);
 }
+
+} // namespace eonc

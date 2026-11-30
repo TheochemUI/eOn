@@ -13,25 +13,31 @@
 #include "catch2/catch_amalgamated.hpp"
 #include "eon/Matter.h"
 
+#include <span>
+#include <stdexcept>
+
 namespace tests {
 
 static eonc::helpers::test::QuillTestLogger _quill_setup;
 
 TEST_CASE("Potential type identification", "[pot]") {
   Parameters params;
-  params.potential_options.potential = PotType::LJ;
-  auto pot = eonc::helpers::makePotential(PotType::LJ, params);
+  ParametersLoadAccess::potential_options(params).potential = PotType::LJ;
+  auto pot = eonc::helpers::sharePotential(
+      eonc::helpers::makePotential(PotType::LJ, params));
   REQUIRE(pot->getType() == PotType::LJ);
 
-  params.potential_options.potential = PotType::MORSE_PT;
-  auto pot2 = eonc::helpers::makePotential(PotType::MORSE_PT, params);
+  ParametersLoadAccess::potential_options(params).potential = PotType::MORSE_PT;
+  auto pot2 = eonc::helpers::sharePotential(
+      eonc::helpers::makePotential(PotType::MORSE_PT, params));
   REQUIRE(pot2->getType() == PotType::MORSE_PT);
 }
 
 TEST_CASE("LJ potential returns finite energy and forces", "[pot][lj]") {
   Parameters params;
-  params.potential_options.potential = PotType::LJ;
-  auto pot = eonc::helpers::makePotential(params);
+  ParametersLoadAccess::potential_options(params).potential = PotType::LJ;
+  auto pot =
+      eonc::helpers::sharePotential(eonc::helpers::makePotential(params));
   auto matter = std::make_shared<Matter>(pot, params);
   matter->con2matter(std::string("reactant.con"));
 
@@ -45,8 +51,9 @@ TEST_CASE("LJ potential returns finite energy and forces", "[pot][lj]") {
 
 TEST_CASE("Morse potential energy matches SVN", "[pot][morse]") {
   Parameters params;
-  params.potential_options.potential = PotType::MORSE_PT;
-  auto pot = eonc::helpers::makePotential(params);
+  ParametersLoadAccess::potential_options(params).potential = PotType::MORSE_PT;
+  auto pot =
+      eonc::helpers::sharePotential(eonc::helpers::makePotential(params));
   auto matter = std::make_shared<Matter>(pot, params);
   matter->con2matter(std::string("reactant.con"));
 
@@ -60,8 +67,9 @@ TEST_CASE("Morse potential energy matches SVN", "[pot][morse]") {
 TEST_CASE("Morse forces identical from cached and freshly built pair lists",
           "[pot][morse][nlcache]") {
   Parameters params;
-  params.potential_options.potential = PotType::MORSE_PT;
-  auto pot = eonc::helpers::makePotential(params);
+  ParametersLoadAccess::potential_options(params).potential = PotType::MORSE_PT;
+  auto pot =
+      eonc::helpers::sharePotential(eonc::helpers::makePotential(params));
   auto matter = std::make_shared<Matter>(pot, params);
   matter->con2matter(std::string("reactant.con"));
 
@@ -106,13 +114,15 @@ TEST_CASE("Morse forces identical from cached and freshly built pair lists",
 
 TEST_CASE("Different potentials give different energies", "[pot]") {
   Parameters params;
-  params.potential_options.potential = PotType::LJ;
-  auto pot_lj = eonc::helpers::makePotential(params);
+  ParametersLoadAccess::potential_options(params).potential = PotType::LJ;
+  auto pot_lj =
+      eonc::helpers::sharePotential(eonc::helpers::makePotential(params));
   auto m1 = std::make_shared<Matter>(pot_lj, params);
   m1->con2matter(std::string("reactant.con"));
 
-  params.potential_options.potential = PotType::MORSE_PT;
-  auto pot_morse = eonc::helpers::makePotential(params);
+  ParametersLoadAccess::potential_options(params).potential = PotType::MORSE_PT;
+  auto pot_morse =
+      eonc::helpers::sharePotential(eonc::helpers::makePotential(params));
   auto m2 = std::make_shared<Matter>(pot_morse, params);
   m2->con2matter(std::string("reactant.con"));
 
@@ -123,8 +133,10 @@ TEST_CASE("Different potentials give different energies", "[pot]") {
 
 TEST_CASE("LJCluster energy matches SVN", "[pot][ljcluster]") {
   Parameters params;
-  params.potential_options.potential = PotType::LJCLUSTER;
-  auto pot = eonc::helpers::makePotential(params);
+  ParametersLoadAccess::potential_options(params).potential =
+      PotType::LJCLUSTER;
+  auto pot =
+      eonc::helpers::sharePotential(eonc::helpers::makePotential(params));
   auto matter = std::make_shared<Matter>(pot, params);
   matter->con2matter(std::string("reactant.con"));
   // SVN reference: -39.965379
@@ -134,8 +146,9 @@ TEST_CASE("LJCluster energy matches SVN", "[pot][ljcluster]") {
 
 TEST_CASE("EMT potential returns finite energy", "[pot][emt]") {
   Parameters params;
-  params.potential_options.potential = PotType::EMT;
-  auto pot = eonc::helpers::makePotential(params);
+  ParametersLoadAccess::potential_options(params).potential = PotType::EMT;
+  auto pot =
+      eonc::helpers::sharePotential(eonc::helpers::makePotential(params));
   auto matter = std::make_shared<Matter>(pot, params);
   matter->con2matter(std::string("reactant.con"));
   // EMT may not support all element types, but should not crash
@@ -146,59 +159,85 @@ TEST_CASE("EMT potential returns finite energy", "[pot][emt]") {
 
 TEST_CASE("EAM potential can be created", "[pot][eam]") {
   Parameters params;
-  params.potential_options.potential = PotType::EAM_AL;
-  auto pot = eonc::helpers::makePotential(params);
+  ParametersLoadAccess::potential_options(params).potential = PotType::EAM_AL;
+  auto pot =
+      eonc::helpers::sharePotential(eonc::helpers::makePotential(params));
   REQUIRE(pot != nullptr);
   REQUIRE(pot->getType() == PotType::EAM_AL);
+}
+
+TEST_CASE("Potential span force rejects size mismatch", "[pot][span]") {
+  Parameters params;
+  ParametersLoadAccess::potential_options(params).potential = PotType::LJ;
+  auto pot =
+      eonc::helpers::sharePotential(eonc::helpers::makePotential(params));
+  double pos[6] = {};
+  int z[2] = {1, 1};
+  double f[6] = {};
+  double box[9] = {};
+  double energy = 0;
+  REQUIRE_THROWS_AS(pot->force(std::span<const double>(pos, 3),
+                               std::span<const int>(z, 2),
+                               std::span<double>(f, 6), &energy, nullptr,
+                               std::span<const double>(box, 9)),
+                    std::invalid_argument);
 }
 
 TEST_CASE("SW potential can be created and returns finite energy",
           "[pot][sw]") {
   Parameters params;
-  params.potential_options.potential = PotType::SW_SI;
-  auto pot = eonc::helpers::makePotential(params);
+  ParametersLoadAccess::potential_options(params).potential = PotType::SW_SI;
+  auto pot =
+      eonc::helpers::sharePotential(eonc::helpers::makePotential(params));
   REQUIRE(pot != nullptr);
   REQUIRE(pot->getType() == PotType::SW_SI);
 }
 
 TEST_CASE("Tersoff potential can be created", "[pot][tersoff]") {
   Parameters params;
-  params.potential_options.potential = PotType::TERSOFF_SI;
-  auto pot = eonc::helpers::makePotential(params);
+  ParametersLoadAccess::potential_options(params).potential =
+      PotType::TERSOFF_SI;
+  auto pot =
+      eonc::helpers::sharePotential(eonc::helpers::makePotential(params));
   REQUIRE(pot != nullptr);
   REQUIRE(pot->getType() == PotType::TERSOFF_SI);
 }
 
 TEST_CASE("EDIP potential can be created", "[pot][edip]") {
   Parameters params;
-  params.potential_options.potential = PotType::EDIP;
-  auto pot = eonc::helpers::makePotential(params);
+  ParametersLoadAccess::potential_options(params).potential = PotType::EDIP;
+  auto pot =
+      eonc::helpers::sharePotential(eonc::helpers::makePotential(params));
   REQUIRE(pot != nullptr);
   REQUIRE(pot->getType() == PotType::EDIP);
 }
 
 TEST_CASE("Lenosky potential can be created", "[pot][lenosky]") {
   Parameters params;
-  params.potential_options.potential = PotType::LENOSKY_SI;
-  auto pot = eonc::helpers::makePotential(params);
+  ParametersLoadAccess::potential_options(params).potential =
+      PotType::LENOSKY_SI;
+  auto pot =
+      eonc::helpers::sharePotential(eonc::helpers::makePotential(params));
   REQUIRE(pot != nullptr);
   REQUIRE(pot->getType() == PotType::LENOSKY_SI);
 }
 
 TEST_CASE("FeHe potential can be created", "[pot][fehe]") {
   Parameters params;
-  params.potential_options.potential = PotType::FEHE;
-  auto pot = eonc::helpers::makePotential(params);
+  ParametersLoadAccess::potential_options(params).potential = PotType::FEHE;
+  auto pot =
+      eonc::helpers::sharePotential(eonc::helpers::makePotential(params));
   REQUIRE(pot != nullptr);
   REQUIRE(pot->getType() == PotType::FEHE);
 }
 
 TEST_CASE("makePotential returns nullptr for unknown type", "[pot][factory]") {
   Parameters params;
-  params.potential_options.potential = PotType::UNKNOWN;
+  ParametersLoadAccess::potential_options(params).potential = PotType::UNKNOWN;
   // Unknown type should throw or return nullptr
   try {
-    auto pot = eonc::helpers::makePotential(params);
+    auto pot =
+        eonc::helpers::sharePotential(eonc::helpers::makePotential(params));
     // If it doesn't throw, it should be nullptr or a valid fallback
     CHECK(true);
   } catch (...) {

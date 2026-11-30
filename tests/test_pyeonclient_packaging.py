@@ -43,7 +43,7 @@ def test_pyproject_identity_and_extras():
     assert "ase" in opt
     setup = data["tool"]["meson-python"]["args"]["setup"]
     assert "-Dwith_pyeonclient=true" in setup
-    assert "-Dwith_rgpot=true" in setup
+    assert not any("with_rgpot" in a for a in setup)
     assert "-Dwith_metatomic=false" in setup
     assert "-Dinstall_eon_server=false" in setup
     assert "-Db_lto=false" in setup
@@ -64,6 +64,12 @@ def test_build_wheel_script_variants_disambiguated():
     rtext = repair.read_text()
     assert "patchelf" in rtext
     assert "libcapnp" in rtext or "vendor" in rtext
+    # One bundled SONAME, taken from the NEEDED entry. rgpot 3.5.1
+    # records librgpot.so.4. Lennard-Jones is not its own shared object.
+    assert 'soname_map["$needed"]="libeon_rgpot.so.${BASH_REMATCH[1]}"' in rtext
+    assert "[librgpot.so.3]=libeon_rgpot.so.3" not in rtext
+    assert "liblennard_jones.so" not in rtext
+    assert "does not link the pip rgpot wheel" in rtext
     # A host ~/.cargo/config.toml naming an absolute linker reaches the
     # readcon-core wrap through cargo and the conda cc rejects it, so the
     # script exports RUSTFLAGS rather than inheriting the host's.
@@ -77,6 +83,12 @@ def test_workflow_publish_excludes_metatomic_local_version():
     assert "+metatomic" in text
     assert "refusing to publish metatomic" in text or "exclude +metatomic" in text
     assert "Tag metatomic wheels" in text
+    assert "pip rgpot + pyeonclient" in text
+    assert "pyeonclient_joint_import.py" in text
+    probe = (ROOT / "scripts" / "pyeonclient_joint_import.py").read_text()
+    assert "JOINT_IMPORT_OK" in probe
+    assert r"libeon_rgpot\.so\.[0-9]+" in probe
+    assert "rgpot wheel lost the librgpot SONAME" in probe
 
 
 def test_runtime_feature_flags_when_built():
@@ -165,7 +177,7 @@ def test_base_wheel_build_and_import(tmp_path):
             search = os.pathsep.join(
                 p for p in (
                     repair_env.get("PYEONCLIENT_VENDOR_SEARCH_PATHS"),
-                    os.path.join(prefix, "lib"),
+                    str(Path(prefix) / "lib"),
                 ) if p
             )
             repair_env["PYEONCLIENT_VENDOR_SEARCH_PATHS"] = search

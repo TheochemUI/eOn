@@ -19,15 +19,13 @@ namespace eonc {
 
 class PointJob : public Job {
 public:
-  PointJob(std::unique_ptr<Parameters> parameters)
-      : Job(std::move(parameters)) {}
+  PointJob(std::unique_ptr<Parameters> parameters, Runtime &rt)
+      : Job(std::move(parameters), rt, ExclusivePotential{}) {}
   ~PointJob(void) = default;
-  std::vector<std::string> run(void);
+  std::vector<std::string> run(void) override;
 
 private:
   eonc::log::Scoped log;
 };
 
 } // namespace eonc
-
-using eonc::PointJob;

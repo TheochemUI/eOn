@@ -9,15 +9,6 @@
 ** Repo:
 ** https://github.com/TheochemUI/eOn
 */
-/*
- * GPRDimerTest.cpp
- *
- *  Created on: 07 Feb 2021
- *      Author: Rohit Goswami
- *     Company: University of Iceland
- */
-
-#include <algorithm>
 
 #include "GPRDimerTest.h"
 #include "eon/AtomicGPDimer.h"
@@ -27,16 +18,9 @@
 #include "eon/Matter.h"
 #include "eon/MinModeSaddleSearch.h"
 #include "eon/Parameters.h"
+#include "eonc_test_aliases.hpp"
 
 namespace tests {
-
-GPRDimerTest::GPRDimerTest() {
-  // TODO Auto-generated constructor stub
-}
-
-GPRDimerTest::~GPRDimerTest() {
-  // TODO Auto-generated destructor stub
-}
 
 TEST_F(GPRDimerTest, TestMatter) {
   string reactantFilename("pos.con");
@@ -45,7 +29,8 @@ TEST_F(GPRDimerTest, TestMatter) {
   AtomMatrix mode;
   Parameters parameters;
   parameters.load("config.ini");
-  auto pot = eonc::helpers::makePotential(parameters);
+  auto pot =
+      eonc::helpers::sharePotential(eonc::helpers::makePotential(parameters));
   auto initial = std::make_shared<Matter>(pot, parameters);
   auto saddle = std::make_shared<Matter>(pot, parameters);
   initial->con2matter(reactantFilename);

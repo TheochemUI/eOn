@@ -12,15 +12,82 @@
 #include "eon/Matter.h"
 #include "eon/BaseStructures.h"
 #include "eon/BondBoost.h"
+#include "eon/ForceNorm.h"
 #include "eon/GeometryAnalysis.h"
 #include "eon/HelperFunctions.h"
+#include "eon/Parameters.h"
 #include "eon/SurrogatePotential.h"
 
 #include "eon/EonLogger.h"
+#include <cmath>
 #include <memory>
+#include <span>
 #include <stdexcept>
+#include <string>
 
-Matter::Matter(const Matter &matter) { operator=(matter); }
+namespace eonc {
+
+struct Matter::Impl {
+  AtomMatrix positions{AtomMatrix::Zero(0, 3)};
+  AtomMatrix velocities{AtomMatrix::Zero(0, 3)};
+  mutable AtomMatrix forces{AtomMatrix::Zero(0, 3)};
+  AtomMatrix biasForces{AtomMatrix::Zero(0, 3)};
+  VectorXd masses{VectorXd::Zero(0)};
+  VectorXi atomicNrs{VectorXi::Zero(0)};
+  // Nx3; 1.0 if that axis is fixed, 0.0 if free.
+  AtomMatrix isFixed{AtomMatrix::Zero(0, 3)};
+  // Original atom index from .con column 5.
+  Eigen::Matrix<std::int64_t, Eigen::Dynamic, 1> atomIndex;
+  mutable AtomMatrix freeMask;     // Nx3; 1.0 free, 0.0 fixed
+  mutable AtomMatrix maskedForces; // forces with fixed atoms zeroed
+  Matrix3d cell{Matrix3d::Zero()};
+  Matrix3d cellInverse{Matrix3d::Zero()};
+  // Cauchy stress the potential reported with the cached evaluation.
+  Matrix3d stress{Matrix3d::Zero()};
+  bool haveStress{false};
+};
+
+Matter::~Matter() = default;
+
+Matter::Matter(std::shared_ptr<Potential> pot, const Parameters &params)
+    : potential{pot},
+      usePeriodicBoundaries{!(pot && pot->requiresIsolatedMoleculeLayout())},
+      pbcConvention{PbcConvention::Legacy},
+      recomputePotential{true},
+      forceCalls{0},
+      removeNetForce{params.main_options().removeNetForce},
+      structComp{params.structure_comparison_options()},
+      parameters{&params},
+      nAtoms{0},
+      impl_{std::make_unique<Impl>()},
+      biasPotential{nullptr},
+      energyVariance{0.0},
+      potentialEnergy{0.0},
+      surfaceEpoch_{0},
+      cachedHostEpoch_{0},
+      cachedPotEpoch_{0} {}
+
+bool Matter::getWriteConForces() const noexcept {
+  return parameters != nullptr && parameters->main_options().writeConForces;
+}
+
+namespace {
+void checkAtom(long nAtoms, long indexAtom, const char *fn) {
+  if (indexAtom < 0 || indexAtom >= nAtoms) {
+    throw std::out_of_range(std::string(fn) + ": atom index out of range");
+  }
+}
+void checkAxis(int axis, const char *fn) {
+  if (axis < 0 || axis > 2) {
+    throw std::out_of_range(std::string(fn) + ": axis out of range");
+  }
+}
+} // namespace
+
+Matter::Matter(const Matter &matter)
+    : impl_{std::make_unique<Impl>()} {
+  operator=(matter);
+}
 
 const Matter &Matter::operator=(const Matter &matter) {
   if (this == &matter) {
@@ -29,15 +96,18 @@ const Matter &Matter::operator=(const Matter &matter) {
   nAtoms = matter.nAtoms;
   resize(nAtoms);
 
-  positions = matter.positions;
-  forces = matter.forces;
-  masses = matter.masses;
-  atomicNrs = matter.atomicNrs;
-  isFixed = matter.isFixed;
-  atomIndex = matter.atomIndex;
-  cell = matter.cell;
-  cellInverse = matter.cellInverse;
-  velocities = matter.velocities;
+  impl_->positions = matter.impl_->positions;
+  impl_->forces = matter.impl_->forces;
+  impl_->masses = matter.impl_->masses;
+  impl_->atomicNrs = matter.impl_->atomicNrs;
+  impl_->isFixed = matter.impl_->isFixed;
+  impl_->atomIndex = matter.impl_->atomIndex;
+  fileToMatter = matter.fileToMatter;
+  impl_->cell = matter.impl_->cell;
+  impl_->cellInverse = matter.impl_->cellInverse;
+  impl_->stress = matter.impl_->stress;
+  impl_->haveStress = matter.impl_->haveStress;
+  impl_->velocities = matter.impl_->velocities;
 
   removeNetForce = matter.removeNetForce;
   structComp = matter.structComp;
@@ -51,6 +121,9 @@ const Matter &Matter::operator=(const Matter &matter) {
   energyVariance = matter.energyVariance;
   forceCalls = matter.forceCalls;
   recomputePotential = matter.recomputePotential;
+  surfaceEpoch_ = matter.surfaceEpoch_;
+  cachedHostEpoch_ = matter.cachedHostEpoch_;
+  cachedPotEpoch_ = matter.cachedPotEpoch_;
   // Both caches describe the forces this object held before the assignment.
   // resize() above already raises them; state it here alongside the members
   // this function owns.
@@ -65,13 +138,17 @@ const Matter &Matter::operator=(const Matter &matter) {
   biasPotential = nullptr;
 
   headerCon = matter.headerCon;
+  cancel_token_ = matter.cancel_token_;
   // ConFrame is move-only; copy does not retain movie trajectory.
   movie_frames_.clear();
 
   return *this;
 }
 
-Matter::Matter(Matter &&other) noexcept { operator=(std::move(other)); }
+Matter::Matter(Matter &&other) noexcept
+    : impl_{std::make_unique<Impl>()} {
+  operator=(std::move(other));
+}
 
 Matter &Matter::operator=(Matter &&other) noexcept {
   if (this == &other) {
@@ -87,26 +164,33 @@ Matter &Matter::operator=(Matter &&other) noexcept {
   structComp = other.structComp;
   parameters = other.parameters;
   nAtoms = other.nAtoms;
-  positions = std::move(other.positions);
-  velocities = std::move(other.velocities);
-  forces = std::move(other.forces);
-  biasForces = std::move(other.biasForces);
+  impl_->positions = std::move(other.impl_->positions);
+  impl_->velocities = std::move(other.impl_->velocities);
+  impl_->forces = std::move(other.impl_->forces);
+  impl_->biasForces = std::move(other.impl_->biasForces);
   biasPotential = other.biasPotential;
   other.biasPotential = nullptr;
-  masses = std::move(other.masses);
-  atomicNrs = std::move(other.atomicNrs);
-  isFixed = std::move(other.isFixed);
-  atomIndex = std::move(other.atomIndex);
-  freeMask = std::move(other.freeMask);
-  maskedForces = std::move(other.maskedForces);
+  impl_->masses = std::move(other.impl_->masses);
+  impl_->atomicNrs = std::move(other.impl_->atomicNrs);
+  impl_->isFixed = std::move(other.impl_->isFixed);
+  impl_->atomIndex = std::move(other.impl_->atomIndex);
+  fileToMatter = std::move(other.fileToMatter);
+  impl_->freeMask = std::move(other.impl_->freeMask);
+  impl_->maskedForces = std::move(other.impl_->maskedForces);
   freeIndices = std::move(other.freeIndices);
   recomputeFreeMask = other.recomputeFreeMask;
   recomputeMaskedForces = other.recomputeMaskedForces;
-  cell = std::move(other.cell);
-  cellInverse = std::move(other.cellInverse);
+  impl_->cell = std::move(other.impl_->cell);
+  impl_->cellInverse = std::move(other.impl_->cellInverse);
+  impl_->stress = other.impl_->stress;
+  impl_->haveStress = other.impl_->haveStress;
   energyVariance = other.energyVariance;
   movie_frames_ = std::move(other.movie_frames_);
   potentialEnergy = other.potentialEnergy;
+  cancel_token_ = std::move(other.cancel_token_);
+  surfaceEpoch_ = other.surfaceEpoch_;
+  cachedHostEpoch_ = other.cachedHostEpoch_;
+  cachedPotEpoch_ = other.cachedPotEpoch_;
 
   other.nAtoms = 0;
   other.recomputePotential = true;
@@ -115,45 +199,33 @@ Matter &Matter::operator=(Matter &&other) noexcept {
   return *this;
 }
 
-// The == comparison considers identity. This is crucial for process search.
-// bool Matter::operator==(const Matter& matter) {
-//     if(structComp.check_rotation) {
-//         return eonc::helpers::rotationMatch(this, &matter,
-//         structComp.distance_difference);
-//     }else{
-//         return (structComp.distance_difference)
-//         > perAtomNorm(matter);
-//     }
-// }
-
 bool Matter::compare(const Matter &matter, bool indistinguishable) {
   if (nAtoms != matter.numberOfAtoms())
     return false;
   if (structComp.check_rotation && indistinguishable) {
-    return eonc::helpers::sortedR(*this, matter,
-                                  structComp.distance_difference);
+    return eonc::geometry::sortedR(*this, matter,
+                                   structComp.distance_difference);
   } else if (indistinguishable) {
     if (this->numberOfFixedAtoms() == 0 and structComp.remove_translation)
-      eonc::helpers::translationRemove(*this, matter);
-    return eonc::helpers::identical(*this, matter,
-                                    structComp.distance_difference);
+      eonc::geometry::translationRemove(*this, matter);
+    return eonc::geometry::identical(*this, matter,
+                                     structComp.distance_difference);
   } else if (structComp.check_rotation) {
-    return eonc::helpers::rotationMatch(*this, matter,
-                                        structComp.distance_difference);
+    return eonc::geometry::rotationMatch(*this, matter,
+                                         structComp.distance_difference);
   } else {
     if (this->numberOfFixedAtoms() == 0 and structComp.remove_translation)
-      eonc::helpers::translationRemove(*this, matter);
+      eonc::geometry::translationRemove(*this, matter);
     return (structComp.distance_difference) > perAtomNorm(matter);
   }
 }
 
-// bool Matter::operator!=(const Matter& matter) {
-//     return !operator==(matter);
-// }
-
 // Returns the distance to the given matter object.
 double Matter::distanceTo(const Matter &matter) {
-  return pbc(positions - matter.positions).norm();
+  if (matter.numberOfAtoms() != nAtoms) {
+    throw std::invalid_argument("Matter::distanceTo: size mismatch");
+  }
+  return pbc(impl_->positions - matter.impl_->positions).norm();
 }
 
 // Returns the maximum distance between two atoms in the Matter objects.
@@ -162,7 +234,7 @@ double Matter::perAtomNorm(const Matter &matter) {
   double max_distance = 0.0;
 
   if (matter.numberOfAtoms() == nAtoms) {
-    AtomMatrix diff = pbc(positions - matter.positions);
+    AtomMatrix diff = pbc(impl_->positions - matter.impl_->positions);
     for (i = 0; i < nAtoms; i++) {
       max_distance = std::max(diff.row(i).norm(), max_distance);
     }
@@ -174,33 +246,43 @@ void Matter::resize(const long int length) {
   if (length < 0) {
     throw std::invalid_argument("Matter::resize: negative atom count");
   }
+  // Same-N resize still zeros coordinates. Keep .con column-5 ids and
+  // the file-order map so a later matter2con does not stamp 1..N.
+  const bool keepAtomIds =
+      (length == nAtoms && impl_->atomIndex.size() == length &&
+       fileToMatter.size() == static_cast<size_t>(length));
   // Zero is a real size: leaving nAtoms at the old value there sends
   // setMasses and every other nAtoms loop off the end of an empty array.
   nAtoms = length;
-  positions.resize(length, 3);
-  positions.setZero();
+  impl_->positions.resize(length, 3);
+  impl_->positions.setZero();
 
-  velocities.resize(length, 3);
-  velocities.setZero();
+  impl_->velocities.resize(length, 3);
+  impl_->velocities.setZero();
 
-  biasForces.resize(length, 3);
-  biasForces.setZero();
+  impl_->biasForces.resize(length, 3);
+  impl_->biasForces.setZero();
 
-  forces.resize(length, 3);
-  forces.setZero();
+  impl_->forces.resize(length, 3);
+  impl_->forces.setZero();
 
-  masses.resize(length);
-  masses.setZero();
+  impl_->masses.resize(length);
+  impl_->masses.setZero();
 
-  atomicNrs.resize(length);
-  atomicNrs.setZero();
+  impl_->atomicNrs.resize(length);
+  impl_->atomicNrs.setZero();
 
-  isFixed.resize(length, 3);
-  isFixed.setZero();
+  impl_->isFixed.resize(length, 3);
+  impl_->isFixed.setZero();
 
-  atomIndex.resize(length);
-  for (long i = 0; i < length; i++)
-    atomIndex(i) = static_cast<std::int64_t>(i); // default: sequential
+  if (!keepAtomIds) {
+    impl_->atomIndex.resize(length);
+    fileToMatter.resize(static_cast<size_t>(length));
+    for (long i = 0; i < length; i++) {
+      impl_->atomIndex(i) = static_cast<std::int64_t>(i); // default: sequential
+      fileToMatter[static_cast<size_t>(i)] = i;
+    }
+  }
   recomputePotential = true;
   recomputeMaskedForces = true;
   recomputeFreeMask = true;
@@ -208,19 +290,25 @@ void Matter::resize(const long int length) {
 
 long int Matter::numberOfAtoms() const { return (nAtoms); }
 
-Matrix3d Matter::getCell() const { return cell; }
+Matrix3d Matter::getCell() const { return impl_->cell; }
 
 void Matter::setCell(const Matrix3d &newCell) {
-  cell = newCell;
-  cellInverse = cell.inverse();
+  impl_->cell = newCell;
+  impl_->cellInverse = impl_->cell.inverse();
+  recomputePotential = true;
+  recomputeMaskedForces = true;
 }
 
 double Matter::getPosition(long int indexAtom, int axis) const {
-  return positions(indexAtom, axis);
+  checkAtom(nAtoms, indexAtom, "Matter::getPosition");
+  checkAxis(axis, "Matter::getPosition");
+  return impl_->positions(indexAtom, axis);
 }
 
 void Matter::setPosition(long int indexAtom, int axis, double position) {
-  positions(indexAtom, axis) = position;
+  checkAtom(nAtoms, indexAtom, "Matter::setPosition");
+  checkAxis(axis, "Matter::setPosition");
+  impl_->positions(indexAtom, axis) = position;
   if (usePeriodicBoundaries) {
     applyPeriodicBoundary();
   }
@@ -229,29 +317,36 @@ void Matter::setPosition(long int indexAtom, int axis, double position) {
 }
 
 void Matter::setVelocity(long int indexAtom, int axis, double vel) {
-  velocities(indexAtom, axis) = vel;
+  checkAtom(nAtoms, indexAtom, "Matter::setVelocity");
+  checkAxis(axis, "Matter::setVelocity");
+  impl_->velocities(indexAtom, axis) = vel;
 }
 
 // return coordinates of atoms by const reference (zero-copy)
-const AtomMatrix &Matter::getPositions() const { return positions; }
+const AtomMatrix &Matter::getPositions() const { return impl_->positions; }
 // return a modifiable copy of positions
-AtomMatrix Matter::getPositionsCopy() const { return positions; }
+AtomMatrix Matter::getPositionsCopy() const { return impl_->positions; }
 
 VectorXd Matter::getPositionsV() const {
-  return VectorXd::Map(positions.data(), 3 * numberOfAtoms());
+  return VectorXd::Map(impl_->positions.data(), 3 * numberOfAtoms());
 }
 
 AtomMatrix Matter::getPositionsFree() const {
   getFree(); // ensure freeIndices is up to date
   AtomMatrix ret(static_cast<long>(freeIndices.size()), 3);
   for (size_t j = 0; j < freeIndices.size(); j++) {
-    ret.row(static_cast<long>(j)) = positions.row(freeIndices[j]);
+    ret.row(static_cast<long>(j)) = impl_->positions.row(freeIndices[j]);
   }
   return ret;
 }
 
 VectorXi Matter::getAtomicNrsFree() const {
-  return this->atomicNrs.array() * getFreeV().cast<int>().array();
+  getFree();
+  VectorXi ret(static_cast<Eigen::Index>(freeIndices.size()));
+  for (size_t j = 0; j < freeIndices.size(); j++) {
+    ret[static_cast<Eigen::Index>(j)] = impl_->atomicNrs[freeIndices[j]];
+  }
+  return ret;
 }
 
 bool Matter::relax(bool quiet, bool writeMovie, bool checkpoint,
@@ -271,7 +366,10 @@ VectorXd Matter::getPositionsFreeV() const {
 
 // update Matter with the new positions of the free atoms given in array 'pos'
 void Matter::setPositions(const AtomMatrix &pos) {
-  positions = pos;
+  if (pos.rows() != nAtoms) {
+    throw std::invalid_argument("Matter::setPositions: row count mismatch");
+  }
+  impl_->positions = pos;
   if (usePeriodicBoundaries) {
     applyPeriodicBoundary();
   }
@@ -287,7 +385,7 @@ void Matter::setPositionsV(const VectorXd &pos) {
 void Matter::setPositionsFree(const AtomMatrix &pos) {
   getFree(); // ensure freeIndices is up to date
   for (size_t j = 0; j < freeIndices.size(); j++) {
-    positions.row(freeIndices[j]) = pos.row(static_cast<long>(j));
+    impl_->positions.row(freeIndices[j]) = pos.row(static_cast<long>(j));
   }
   // Optimizers write free-atom coords only (TIP4P/SPCE and any PBC pot).
   // Match setPositions: wrap the full configuration when PBC is on (#171).
@@ -308,15 +406,23 @@ AtomMatrix Matter::getBiasForces() {
     // schedule once per step via BondBoost::advance().
     biasPotential->boost();
   }
-  return biasForces.array() * getFree().array();
+  return impl_->biasForces.array() * getFree().array();
 }
 
 void Matter::setBiasPotential(BondBoost *bondBoost) {
   biasPotential = bondBoost;
 }
 
+BondBoost *Matter::getBiasPotential() const { return biasPotential; }
+
+void Matter::assignKeepingBias(const Matter &other) {
+  BondBoost *keep = biasPotential;
+  *this = other;
+  biasPotential = keep;
+}
+
 void Matter::setBiasForces(const AtomMatrix &bf) {
-  biasForces = bf.array() * getFree().array();
+  impl_->biasForces = bf.array() * getFree().array();
 }
 // Return forces with fixed atoms zeroed (cached).
 // Note: not thread-safe. Concurrent reads on the same Matter instance
@@ -326,15 +432,15 @@ const AtomMatrix &Matter::getForces() const {
   if (recomputeMaskedForces) {
     // Use the cached freeMask (Nx3, 1.0 for free / 0.0 for fixed) to zero
     // fixed-atom forces in a single vectorized Eigen operation.
-    maskedForces = forces.array() * getFree().array();
+    impl_->maskedForces = impl_->forces.array() * getFree().array();
     recomputeMaskedForces = false;
   }
-  return maskedForces;
+  return impl_->maskedForces;
 }
 
 const AtomMatrix &Matter::getForcesRaw() const {
   computePotential();
-  return forces;
+  return impl_->forces;
 }
 
 VectorXd Matter::getForcesV() const {
@@ -358,15 +464,22 @@ VectorXd Matter::getForcesFreeV() const {
 
 // return distance between the atoms with index1 and index2
 double Matter::distance(long index1, long index2) const {
-  return pbc(positions.row(index1) - positions.row(index2)).norm();
+  checkAtom(nAtoms, index1, "Matter::distance");
+  checkAtom(nAtoms, index2, "Matter::distance");
+  return pbc(impl_->positions.row(index1) - impl_->positions.row(index2))
+      .norm();
 }
 
 // return projected distance between the atoms with index1 and index2 on asix
 // (0-x,1-y,2-z)
 double Matter::pdistance(long index1, long index2, int axis) const {
+  checkAtom(nAtoms, index1, "Matter::pdistance");
+  checkAtom(nAtoms, index2, "Matter::pdistance");
+  checkAxis(axis, "Matter::pdistance");
   Matrix<double, 1, 3> ret;
   ret.setZero();
-  ret(0, axis) = positions(index1, axis) - positions(index2, axis);
+  ret(0, axis) =
+      impl_->positions(index1, axis) - impl_->positions(index2, axis);
   ret = pbc(ret);
   return ret(0, axis);
 }
@@ -374,74 +487,87 @@ double Matter::pdistance(long index1, long index2, int axis) const {
 // return the distance atom with index has moved between the current Matter
 // object and the Matter object passed as argument
 double Matter::distance(const Matter &matter, long index) const {
-  return pbc(positions.row(index) - matter.getPositions().row(index)).norm();
+  checkAtom(nAtoms, index, "Matter::distance");
+  checkAtom(matter.nAtoms, index, "Matter::distance");
+  return pbc(impl_->positions.row(index) - matter.getPositions().row(index))
+      .norm();
 }
 
-double Matter::getMass(long int indexAtom) const { return (masses[indexAtom]); }
+double Matter::getMass(long int indexAtom) const {
+  checkAtom(nAtoms, indexAtom, "Matter::getMass");
+  return (impl_->masses[indexAtom]);
+}
 
 void Matter::setMass(long int indexAtom, double mass) {
-  masses[indexAtom] = mass;
+  checkAtom(nAtoms, indexAtom, "Matter::setMass");
+  impl_->masses[indexAtom] = mass;
 }
 
 void Matter::setMasses(const VectorXd &massesIn) {
-  for (int i = 0; i < nAtoms; i++) {
-    masses[i] = massesIn[i];
+  if (massesIn.size() != nAtoms) {
+    throw std::invalid_argument("Matter::setMasses: size mismatch");
   }
+  impl_->masses = massesIn;
 }
 
 long Matter::getAtomicNr(long int indexAtom) const {
-  return (atomicNrs[indexAtom]);
+  return (impl_->atomicNrs[indexAtom]);
 }
 
 void Matter::setAtomicNr(long int indexAtom, long atomicNr) {
-  atomicNrs[indexAtom] = atomicNr;
+  impl_->atomicNrs[indexAtom] = atomicNr;
   recomputePotential = true;
   recomputeMaskedForces = true;
 }
 
 int Matter::getFixed(long int indexAtom) const {
-  return (isFixed(indexAtom, 0) > 0.5 && isFixed(indexAtom, 1) > 0.5 &&
-          isFixed(indexAtom, 2) > 0.5)
+  checkAtom(nAtoms, indexAtom, "Matter::getFixed");
+  return (impl_->isFixed(indexAtom, 0) > 0.5 &&
+          impl_->isFixed(indexAtom, 1) > 0.5 &&
+          impl_->isFixed(indexAtom, 2) > 0.5)
              ? 1
              : 0;
 }
 
 int Matter::getFixed(long int indexAtom, int axis) const {
-  return isFixed(indexAtom, axis) > 0.5 ? 1 : 0;
+  checkAtom(nAtoms, indexAtom, "Matter::getFixed");
+  checkAxis(axis, "Matter::getFixed");
+  return impl_->isFixed(indexAtom, axis) > 0.5 ? 1 : 0;
 }
 
 std::array<bool, 3> Matter::getFixedMask(long int indexAtom) const {
-  return {isFixed(indexAtom, 0) > 0.5, isFixed(indexAtom, 1) > 0.5,
-          isFixed(indexAtom, 2) > 0.5};
+  checkAtom(nAtoms, indexAtom, "Matter::getFixedMask");
+  return {impl_->isFixed(indexAtom, 0) > 0.5,
+          impl_->isFixed(indexAtom, 1) > 0.5,
+          impl_->isFixed(indexAtom, 2) > 0.5};
 }
 
 void Matter::setFixed(long int indexAtom, int isFixed_passed) {
+  checkAtom(nAtoms, indexAtom, "Matter::setFixed");
   const double v = isFixed_passed ? 1.0 : 0.0;
-  isFixed(indexAtom, 0) = v;
-  isFixed(indexAtom, 1) = v;
-  isFixed(indexAtom, 2) = v;
+  impl_->isFixed(indexAtom, 0) = v;
+  impl_->isFixed(indexAtom, 1) = v;
+  impl_->isFixed(indexAtom, 2) = v;
   recomputeFreeMask = true;
   recomputeMaskedForces = true;
 }
 
 void Matter::setFixed(long int indexAtom, int axis, int isFixed_passed) {
-  isFixed(indexAtom, axis) = isFixed_passed ? 1.0 : 0.0;
+  checkAtom(nAtoms, indexAtom, "Matter::setFixed");
+  checkAxis(axis, "Matter::setFixed");
+  impl_->isFixed(indexAtom, axis) = isFixed_passed ? 1.0 : 0.0;
   recomputeFreeMask = true;
   recomputeMaskedForces = true;
 }
 
 void Matter::setFixedMask(long int indexAtom, std::array<bool, 3> mask) {
-  isFixed(indexAtom, 0) = mask[0] ? 1.0 : 0.0;
-  isFixed(indexAtom, 1) = mask[1] ? 1.0 : 0.0;
-  isFixed(indexAtom, 2) = mask[2] ? 1.0 : 0.0;
+  checkAtom(nAtoms, indexAtom, "Matter::setFixedMask");
+  impl_->isFixed(indexAtom, 0) = mask[0] ? 1.0 : 0.0;
+  impl_->isFixed(indexAtom, 1) = mask[1] ? 1.0 : 0.0;
+  impl_->isFixed(indexAtom, 2) = mask[2] ? 1.0 : 0.0;
   recomputeFreeMask = true;
   recomputeMaskedForces = true;
 }
-
-// void Matter::setPotentialEnergy(double epot_input)
-//{
-//	potentialEnergy=epot_input;
-// }
 
 double Matter::getPotentialEnergy() const {
   if (nAtoms > 0) {
@@ -453,9 +579,9 @@ double Matter::getPotentialEnergy() const {
 
 double Matter::getKineticEnergy() const {
   // 0.5 * sum(mass_i * |v_i,free|^2); a constrained axis does not contribute.
-  AtomMatrix vfree = velocities.array() * getFree().array();
+  AtomMatrix vfree = impl_->velocities.array() * getFree().array();
   Eigen::VectorXd speed2 = vfree.rowwise().squaredNorm();
-  return 0.5 * (masses.array() * speed2.array()).sum();
+  return 0.5 * (impl_->masses.array() * speed2.array()).sum();
 }
 
 double Matter::getMechanicalEnergy() const {
@@ -495,8 +621,27 @@ void Matter::assertIsolatedMoleculeLayoutSafe() const {
   }
 }
 
+bool Matter::epochDirty() const {
+  const unsigned long long pe = potential ? potential->surfaceEpoch() : 0ULL;
+  return cachedHostEpoch_ != surfaceEpoch_ || cachedPotEpoch_ != pe;
+}
+
+void Matter::stampSurfaceEpoch() const {
+  cachedHostEpoch_ = surfaceEpoch_;
+  cachedPotEpoch_ = potential ? potential->surfaceEpoch() : 0ULL;
+}
+
+void Matter::setSurfaceEpoch(unsigned long long epoch) {
+  if (epoch != surfaceEpoch_) {
+    surfaceEpoch_ = epoch;
+    recomputePotential = true;
+    recomputeMaskedForces = true;
+  }
+}
+
 void Matter::computePotential() const {
-  if (recomputePotential) {
+  cancel_token_.poll("force");
+  if (recomputePotential || epochDirty()) {
     if (!potential) {
       throw std::runtime_error(
           "Matter::computePotential called without a potential");
@@ -507,12 +652,13 @@ void Matter::computePotential() const {
       auto surrogatePotential =
           static_cast<SurrogatePotential *>(potential.get());
       auto [freePE, freeForces, vari] = surrogatePotential->get_ef_var(
-          this->getPositionsFree(), this->getAtomicNrsFree(), cell);
+          this->getPositionsFree(), this->getAtomicNrsFree(), impl_->cell);
       this->potentialEnergy = freePE;
       this->energyVariance = vari;
+      impl_->haveStress = false;
       for (long idx{0}, jdx{0}; idx < nAtoms; idx++) {
         if (!getFixed(idx)) {
-          forces.row(idx) = freeForces.row(jdx);
+          impl_->forces.row(idx) = freeForces.row(jdx);
           jdx++;
         }
       }
@@ -520,18 +666,38 @@ void Matter::computePotential() const {
       // Hot path: call force() directly into member storage.
       // No intermediate allocation, no tuple, no copy.
       double var{0};
-      potential->force(nAtoms, positions.data(), atomicNrs.data(),
-                       forces.data(), &potentialEnergy, &var, cell.data());
+      potential->setFixedMask(nAtoms, impl_->isFixed.data());
+      const auto n = static_cast<size_t>(nAtoms);
+      // Isolated molecules still store a box for I/O. Pots that infer PBC
+      // from a non-zero cell (GFN2) must see a zero box here.
+      const Matrix3d force_cell =
+          (usePeriodicBoundaries || potential->forwardsStoredCell())
+              ? impl_->cell
+              : Matrix3d::Zero();
+      potential->force(std::span<const double>(impl_->positions.data(), n * 3),
+                       std::span<const int>(impl_->atomicNrs.data(), n),
+                       std::span<double>(impl_->forces.data(), n * 3),
+                       &potentialEnergy, &var,
+                       std::span<const double>(force_cell.data(), 9));
+      this->energyVariance = var;
       potential->forceCallCounter++;
       PotRegistry::get().on_force_call(potential->getType());
+      captureStress();
+    }
+    if (!std::isfinite(potentialEnergy) || !impl_->forces.allFinite()) {
+      throw std::runtime_error(
+          "Potential returned non-finite energy or forces");
     }
     forceCalls = forceCalls + 1;
     recomputePotential = false;
+    stampSurfaceEpoch();
 
-    if (isFixed.maxCoeff() < 0.5 && removeNetForce) {
-      Vector3d tempForce = forces.colwise().sum() / nAtoms;
+    // One free atom: subtracting the mean force is identically zero,
+    // and NEB would then report immediate GOOD.
+    if (impl_->isFixed.maxCoeff() < 0.5 && removeNetForce && nAtoms > 1) {
+      Vector3d tempForce = impl_->forces.colwise().sum() / nAtoms;
       for (long int i = 0; i < nAtoms; i++) {
-        forces.row(i) -= tempForce.transpose();
+        impl_->forces.row(i) -= tempForce.transpose();
       }
     }
   }
@@ -544,53 +710,54 @@ void Matter::applyPeriodicBoundary() {
   assertIsolatedMoleculeLayoutSafe();
   // Unset / singular cell (default after Matter construct is Zero) — do not
   // wipe coordinates; callers set the cell before wrapping makes sense.
-  if (std::abs(cell.determinant()) < 1e-30) {
+  if (std::abs(impl_->cell.determinant()) < 1e-30) {
     return;
   }
-  positions =
-      eonc::pbc::applyPositions(positions, cell, cellInverse, pbcConvention);
+  impl_->positions = eonc::pbc::applyPositions(
+      impl_->positions, impl_->cell, impl_->cellInverse, pbcConvention);
+}
+
+double Matter::maxFreeAtomForce(const AtomMatrix &rows) const {
+  if (rows.rows() != nAtoms) {
+    throw std::invalid_argument(
+        "Matter::maxFreeAtomForce: row count does not match atom count");
+  }
+  return maxFreeAtomForceNorm(rows.data(), impl_->isFixed.data(), nAtoms);
 }
 
 double Matter::maxForce() const {
   // Ensures that the forces are up to date
   computePotential();
-
-  const AtomMatrix &f = getForces();
-  double maxForce = 0.0;
-  for (int i = 0; i < nAtoms; i++) {
-    if (getFixed(i)) {
-      continue;
-    }
-    maxForce = std::max(f.row(i).norm(), maxForce);
-  }
-  return maxForce;
+  return maxFreeAtomForce(getForces());
 }
 
-VectorXi Matter::getAtomicNrs() const { return this->atomicNrs; }
+VectorXi Matter::getAtomicNrs() const { return this->impl_->atomicNrs; }
 
 void Matter::setAtomicNrs(const VectorXi &atmnrs) {
   if (atmnrs.size() != this->nAtoms) {
     throw std::invalid_argument(
         "Vector of atomic numbers not equal to the number of atoms");
   } else {
-    this->atomicNrs = atmnrs;
+    this->impl_->atomicNrs = atmnrs;
+    recomputePotential = true;
+    recomputeMaskedForces = true;
   }
 }
 
 AtomMatrix Matter::getFree() const {
   if (recomputeFreeMask) {
-    freeMask.resize(nAtoms, 3);
-    freeMask = 1.0 - isFixed.array();
+    impl_->freeMask.resize(nAtoms, 3);
+    impl_->freeMask = 1.0 - impl_->isFixed.array();
     freeIndices.clear();
     freeIndices.reserve(static_cast<size_t>(nAtoms));
     for (long i = 0; i < nAtoms; i++) {
-      if (freeMask.row(i).sum() > 0.5) {
+      if (impl_->freeMask.row(i).sum() > 0.5) {
         freeIndices.push_back(static_cast<int>(i));
       }
     }
     recomputeFreeMask = false;
   }
-  return freeMask;
+  return impl_->freeMask;
 }
 
 VectorXd Matter::getFreeV() const {
@@ -598,29 +765,35 @@ VectorXd Matter::getFreeV() const {
 }
 
 AtomMatrix Matter::getVelocities() const {
-  return velocities.array() * getFree().array();
+  return impl_->velocities.array() * getFree().array();
 }
 
 void Matter::setVelocities(const AtomMatrix &v) {
-  velocities = v.array() * getFree().array();
+  impl_->velocities = v.array() * getFree().array();
 }
 
 void Matter::setForces(const AtomMatrix &f) {
-  forces = f.array() * getFree().array();
+  impl_->forces = f.array() * getFree().array();
+  impl_->maskedForces = impl_->forces;
+  impl_->haveStress = false;
+  recomputeMaskedForces = false;
+  recomputePotential = false;
 }
 
 AtomMatrix Matter::getAccelerations() {
   AtomMatrix totF = getForces() + getBiasForces();
   AtomMatrix ret = totF.array() * getFree().array();
   // Single reciprocal mass computation, replicated across 3 columns
-  auto invMass = masses.array().inverse();
+  auto invMass = impl_->masses.array().inverse();
   ret.col(0).array() *= invMass;
   ret.col(1).array() *= invMass;
   ret.col(2).array() *= invMass;
   return ret;
 }
 
-Matrix<double, Eigen::Dynamic, 1> Matter::getMasses() const { return masses; }
+Matrix<double, Eigen::Dynamic, 1> Matter::getMasses() const {
+  return impl_->masses;
+}
 
 void Matter::setPotential(std::shared_ptr<Potential> pot) {
   this->potential = pot;
@@ -643,15 +816,18 @@ void Matter::setPotential(std::shared_ptr<Potential> pot) {
 void Matter::setComputedPotential(double energy, double variance) {
   potentialEnergy = energy;
   energyVariance = variance;
+  // A batch leaves at most the last system's stress on the potential.
+  impl_->haveStress = false;
   recomputePotential = false;
+  stampSurfaceEpoch();
   recomputeMaskedForces = true;
   forceCalls++;
 
   // Apply the same net force removal as computePotential()
-  if (isFixed.maxCoeff() < 0.5 && removeNetForce) {
-    Vector3d tempForce = forces.colwise().sum() / nAtoms;
+  if (impl_->isFixed.maxCoeff() < 0.5 && removeNetForce && nAtoms > 1) {
+    Vector3d tempForce = impl_->forces.colwise().sum() / nAtoms;
     for (long int i = 0; i < nAtoms; i++) {
-      forces.row(i) -= tempForce.transpose();
+      impl_->forces.row(i) -= tempForce.transpose();
     }
   }
 }
@@ -660,12 +836,140 @@ size_t Matter::getPotentialCalls() const {
   return this->potential->forceCallCounter;
 }
 
-double Matter::getEnergyVariance() const { return this->energyVariance; }
+double Matter::getEnergyVariance() const {
+  if (nAtoms > 0) {
+    computePotential();
+  }
+  return this->energyVariance;
+}
 
-// Eigen::VectorXd Matter::getForceVariance() {
-//   return this->variance.segment(1, numberOfFreeAtoms() * 3);
-// }
+void Matter::captureStress() const {
+  impl_->haveStress = false;
+  if (!potential->computesStress()) {
+    return;
+  }
+  // A potential instance holds the stress of its own last call. With
+  // [Main] parallel on, a thread-safe shared instance can serve another
+  // image between that call and this read, so it is not read here.
+  const bool threads = parameters && parameters->main_options().parallel;
+  if (threads && potential->isSharedInstanceThreadSafe() &&
+      !potential->needsPerImageInstance()) {
+    return;
+  }
+  try {
+    impl_->stress = potential->cauchyStress();
+    impl_->haveStress = impl_->stress.allFinite();
+  } catch (const std::logic_error &) {
+    impl_->haveStress = false;
+  }
+}
 
-// double Matter::getMaxVariance() { return this->variance.maxCoeff(); }
+Matrix3d Matter::cauchyStress() {
+  if (!potential || !potential->computesStress()) {
+    throw std::logic_error(
+        "Matter::cauchyStress requires a potential that reports stress");
+  }
+  // The stress that came with the cached evaluation describes this image.
+  if (!recomputePotential && impl_->haveStress) {
+    return impl_->stress;
+  }
+  recomputePotential = true;
+  computePotential();
+  Matrix3d sigma = potential->cauchyStress();
+  if (!sigma.allFinite()) {
+    throw std::runtime_error("Potential returned a non-finite stress tensor");
+  }
+  return sigma;
+}
 
 std::shared_ptr<Potential> Matter::getPotential() { return this->potential; }
+
+AtomMatrix Matter::pbc(const AtomMatrix &diff) const {
+  if (!usePeriodicBoundaries) {
+    return diff;
+  }
+  return eonc::pbc::apply(diff, impl_->cell, impl_->cellInverse);
+}
+
+VectorXd Matter::pbcV(const VectorXd &diff) const {
+  if (!usePeriodicBoundaries) {
+    return diff;
+  }
+  return eonc::pbc::applyV(diff, impl_->cell, impl_->cellInverse);
+}
+
+double *Matter::forcesData() { return impl_->forces.data(); }
+
+std::int64_t Matter::getAtomIndex(long int atom) const {
+  return impl_->atomIndex(atom);
+}
+
+void Matter::setAtomIndex(long int atom, std::int64_t index) {
+  impl_->atomIndex(atom) = index;
+}
+
+void Matter::restoreFileForces(const AtomMatrix &fileForces, bool trustEnergy,
+                               double energy) {
+  impl_->forces = fileForces;
+  impl_->haveStress = false;
+  recomputeMaskedForces = true;
+  if (trustEnergy) {
+    potentialEnergy = energy;
+    energyVariance = 0.0;
+    recomputePotential = false;
+  } else {
+    recomputePotential = true;
+  }
+}
+
+void evaluateTogether(Potential &pot, std::span<Matter *const> systems) {
+  std::vector<Matter *> dirty;
+  for (Matter *m : systems) {
+    if (m != nullptr && m->needsForceUpdate()) {
+      dirty.push_back(m);
+    }
+  }
+  if (dirty.empty()) {
+    return;
+  }
+  if (dirty.size() == 1 || !pot.supportsBatchEvaluation()) {
+    for (Matter *m : dirty) {
+      m->getForcesRaw();
+    }
+    return;
+  }
+  const long n = dirty.size();
+  const long atoms = dirty.front()->numberOfAtoms();
+  std::vector<VectorXi> nrs(n);
+  std::vector<Matrix3d> boxes(n);
+  std::vector<const double *> posPtr, boxPtr;
+  std::vector<const int *> nrsPtr;
+  std::vector<double *> frcPtr;
+  for (long j = 0; j < n; ++j) {
+    Matter *m = dirty[j];
+    if (m->numberOfAtoms() != atoms) {
+      throw std::invalid_argument(
+          "evaluateTogether: systems differ in atom count");
+    }
+    nrs[j] = m->getAtomicNrs();
+    // A non-periodic system hands the potential a zero box, as
+    // computePotential does. A host that owns the cell still sees it.
+    boxes[j] = (m->getPeriodic() || pot.forwardsStoredCell())
+                   ? m->getCell()
+                   : Matrix3d::Zero().eval();
+  }
+  for (long j = 0; j < n; ++j) {
+    posPtr.push_back(dirty[j]->getPositions().data());
+    nrsPtr.push_back(nrs[j].data());
+    frcPtr.push_back(dirty[j]->forcesData());
+    boxPtr.push_back(boxes[j].data());
+  }
+  std::vector<double> energies(n), variances(n);
+  pot.forceBatch(n, atoms, posPtr.data(), nrsPtr.data(), frcPtr.data(),
+                 energies.data(), variances.data(), boxPtr.data());
+  for (long j = 0; j < n; ++j) {
+    dirty[j]->setComputedPotential(energies[j], variances[j]);
+  }
+}
+
+} // namespace eonc

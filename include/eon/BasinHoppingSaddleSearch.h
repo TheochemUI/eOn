@@ -26,18 +26,39 @@ public:
                            std::shared_ptr<Potential> potPassed,
                            const Parameters &parametersPassed)
       : SaddleSearchMethod(potPassed, parametersPassed),
-        reactant{std::make_shared<Matter>(*reactant)},
-        saddle{displacement} {
+        reactant{std::make_shared<Matter>(*reactant)}, saddle{displacement} {
     eigenvector.resize(reactant->numberOfAtoms(), 3);
     eigenvector.setZero();
   }
   ~BasinHoppingSaddleSearch() = default;
 
+  // Minimum-image (next - prev) / 2. setPositions wraps into the cell, so a
+  // raw central difference is a box-length jump when a bead crosses a face.
+  [[nodiscard]] static AtomMatrix
+  initialDimerDirection(const Matter &image, const AtomMatrix &prev,
+                        const AtomMatrix &next) {
+    return image.pbc(next - prev) / 2.0;
+  }
+
   int run(void);
+  /// Quenched Metropolis weight for energy change `de`.
+  /// Divides by `kB * temperature` only for an uphill hop when both are
+  /// positive. Non-positive temperature or `kB` refuses that hop.
+  static double metropolisProbability(double de, double kB, double temperature);
   double getEigenvalue();
   AtomMatrix getEigenvector();
-  std::string_view describeStatus(int status) const override {
-    return MinModeSaddleSearch::statusMessage(status);
+
+  /// Highest-energy interior bead. Interiors are indices 1..numImages.
+  /// Returns 0 when numImages < 1 so the caller does not read path[-1].
+  [[nodiscard]] static int
+  highestEnergyInteriorImage(const std::vector<std::shared_ptr<Matter>> &path,
+                             long numImages);
+  std::string_view describeStatus(int code) const override {
+    // Code 1 is the Metropolis rejection, not MinMode STATUS_INIT.
+    if (code == 1) {
+      return "Basin hop rejected";
+    }
+    return MinModeSaddleSearch::statusMessage(code);
   }
   int getStatus() const override { return status; }
 
@@ -55,5 +76,3 @@ private:
 };
 
 } // namespace eonc
-
-using eonc::BasinHoppingSaddleSearch;

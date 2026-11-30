@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-from pathlib import Path
-
 import numpy as np
 import pytest
 
@@ -22,6 +20,30 @@ def test_make_job_minimization():
     params.quiet = True
     job = pyec.make_job(params)
     assert job.get_type() == pyec.JobType.Minimization
+
+
+def test_session_make_job_and_summary(tmp_path):
+    """Session + make_job keep_alive: Job holds Session; summary uses session.pots."""
+    import gc
+    import weakref
+
+    params = pyec.Parameters()
+    params.job = pyec.JobType.Minimization
+    params.potential = pyec.PotType.LJ
+    params.quiet = True
+    session = pyec.Session()
+    wr = weakref.ref(session)
+    job = pyec.make_job(params, session)
+    assert job.get_type() == pyec.JobType.Minimization
+    del session
+    gc.collect()
+    assert wr() is not None
+    out = tmp_path / "_potcalls.json"
+    path = wr().write_potcall_summary(str(out))
+    assert path == str(out)
+    assert out.is_file()
+    del job
+    gc.collect()
 
 
 def test_client_steps_are_bound():

@@ -15,6 +15,9 @@
 #include "eon/MobileAtoms.h"
 #include "eon/Parameters.h"
 #include "eon/Potential.h"
+#ifdef WITH_GPRD
+#include "eon/AtomicGPDimer.h"
+#endif
 
 #include <nanobind/nanobind.h>
 #include <nanobind/stl/optional.h>
@@ -65,8 +68,9 @@ eonc::Parameters route_minmode_params(eonc::Parameters params,
   if (want_gp) {
 #ifndef WITH_GPRD
     throw std::runtime_error(
-        "Dimer(accelerant=\"gp\") requires build with -Dwith_gprd=true "
-        "(WITH_GPRD); this extension has built_with_gprd()==False");
+        "Dimer(accelerant=\"gp\") requires -Dwith_gprd=enabled "
+        "(rsync -a ../gpr_optim/ subprojects/gpr_optim/); "
+        "this extension has built_with_gprd()==False");
 #else
     // GP accelerant is always the improved-dimer + GP stack (AtomicGPDimer).
     if (method != "improved" && method != "dimer" && !method.empty()) {
@@ -77,27 +81,27 @@ eonc::Parameters route_minmode_params(eonc::Parameters params,
           "\"). Use DimerSpec / method=\"improved\" — not classic/lanczos/"
           "davidson.");
     }
-    params.saddle_search_options.minmode_method =
+    ParametersLoadAccess::saddle_search_options(params).minmode_method =
         eonc::LowestEigenmode::MINMODE_GPRDIMER;
-    params.dimer_options.improved = true;
+    ParametersLoadAccess::dimer_options(params).improved = true;
     return params;
 #endif
   }
 
   if (method == "classic") {
-    params.saddle_search_options.minmode_method =
+    ParametersLoadAccess::saddle_search_options(params).minmode_method =
         eonc::LowestEigenmode::MINMODE_DIMER;
-    params.dimer_options.improved = false;
+    ParametersLoadAccess::dimer_options(params).improved = false;
   } else if (method == "improved" || method == "dimer" || method.empty()) {
     // Default and "dimer" synonym: improved dimer
-    params.saddle_search_options.minmode_method =
+    ParametersLoadAccess::saddle_search_options(params).minmode_method =
         eonc::LowestEigenmode::MINMODE_DIMER;
-    params.dimer_options.improved = true;
+    ParametersLoadAccess::dimer_options(params).improved = true;
   } else if (method == "lanczos") {
-    params.saddle_search_options.minmode_method =
+    ParametersLoadAccess::saddle_search_options(params).minmode_method =
         eonc::LowestEigenmode::MINMODE_LANCZOS;
   } else if (method == "davidson") {
-    params.saddle_search_options.minmode_method =
+    ParametersLoadAccess::saddle_search_options(params).minmode_method =
         eonc::LowestEigenmode::MINMODE_DAVIDSON;
   } else {
     throw std::runtime_error(
@@ -146,35 +150,17 @@ struct PyDimer {
     return matrix_to_numpy(eonc::eigenmodeGetEigenvector(*strategy));
   }
 
-  long total_force_calls() const {
-    return std::visit([](const auto &impl) { return impl.totalForceCalls; },
-                      *strategy);
-  }
+  long total_force_calls() const { return strategy->totalForceCalls; }
 
-  long total_iterations() const {
-    return std::visit([](const auto &impl) { return impl.totalIterations; },
-                      *strategy);
-  }
+  long total_iterations() const { return strategy->totalIterations; }
 
-  double stats_torque() const {
-    return std::visit([](const auto &impl) { return impl.statsTorque; },
-                      *strategy);
-  }
+  double stats_torque() const { return strategy->statsTorque; }
 
-  double stats_curvature() const {
-    return std::visit([](const auto &impl) { return impl.statsCurvature; },
-                      *strategy);
-  }
+  double stats_curvature() const { return strategy->statsCurvature; }
 
-  double stats_angle() const {
-    return std::visit([](const auto &impl) { return impl.statsAngle; },
-                      *strategy);
-  }
+  double stats_angle() const { return strategy->statsAngle; }
 
-  long stats_rotations() const {
-    return std::visit([](const auto &impl) { return impl.statsRotations; },
-                      *strategy);
-  }
+  long stats_rotations() const { return strategy->statsRotations; }
 };
 
 template <typename Class>
@@ -235,7 +221,8 @@ void bind_eigenmode(nb::module_ &m) {
         return false;
 #endif
       },
-      "True if compiled with -Dwith_gprd=true (AtomicGPDimer / GP accelerant)");
+      "True if compiled with the GP dimer (-Dwith_gprd=enabled, or auto when "
+      "gpr_optim configures; AtomicGPDimer / GP accelerant)");
 
   // --- Chemist entry: Dimer(method="improved", accelerant=None|"gp") ---
   nb::class_<PyDimer>(

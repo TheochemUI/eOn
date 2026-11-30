@@ -11,7 +11,9 @@
 */
 #ifdef _WIN32
 #define WIN32_LEAN_AND_MEAN
+#endif
 #include "eon/EonLogger.h"
+#ifdef _WIN32
 #include <windows.h>
 #endif
 
@@ -21,10 +23,16 @@
 #include "eon/EpiCenters.h"
 #include "eon/HelperFunctions.h"
 #include "eon/Job.h"
+#include "eon/JobResult.h"
 #include "eon/Parameters.h"
-#include "eon/PotRegistry.h"
 #include "eon/Potential.h"
+#include "eon/Runtime.h"
 #include "version.h"
+#ifdef WITH_XTSCI
+#include <xts.h>
+#endif
+#include <algorithm>
+#include <cctype>
 #include <cstdlib>
 #include <exception>
 #include <format>
@@ -39,19 +47,12 @@
 #include <filesystem>
 
 #ifdef EONMPI
+#include "eon/ParametersMpi.h"
 #include <Python.h>
 #include <cstdlib>
 #include <fcntl.h>
 #include <mpi.h>
 #include <sstream>
-#endif
-
-#if defined WITH_ASE_ORCA || EMBED_PYTHON || WITH_ASE_NWCHEM
-#include "eon/PyGuard.h"
-#endif
-
-#ifdef EONMPIBGP
-#include <libgen.h>
 #endif
 
 // Includes for FPE trapping
@@ -130,72 +131,42 @@ void printSystemInfo() {
 }
 
 static int eonClientMain(int argc, char **argv) {
-  // --- Start Logging setup
-  // Configure backend for optimal performance (see BackendOptions.h)
-  quill::BackendOptions backend_options;
-  // Use 10us sleep for balanced performance (10x faster than 100us default)
-  backend_options.sleep_duration = std::chrono::microseconds{10};
-  // Larger initial buffer avoids reallocs in NEB (43 LOG calls/iter)
-  backend_options.transit_event_buffer_initial_capacity = 2048;
-  // eOn is single-threaded; SPSC queue guarantees ordering, no grace needed
-  backend_options.log_timestamp_ordering_grace_period =
-      std::chrono::microseconds{0};
-  // Flush more frequently for better responsiveness
-  backend_options.sink_min_flush_interval = std::chrono::milliseconds{100};
-  // Disable per-string printable char scan (eOn logs numeric data only)
-  backend_options.check_printable_char = {};
-  quill::Backend::start(backend_options);
-  auto console_sink =
-      quill::Frontend::create_or_get_sink<quill::ConsoleSink>("console");
-  auto file_sink = quill::Frontend::create_or_get_sink<quill::FileSink>(
-      "client_quill.log",
-      []() {
-        quill::FileSinkConfig cfg;
-        cfg.set_open_mode('w');
-        return cfg;
-      }(),
-      quill::FileEventNotifier{});
-  auto *logger = quill::Frontend::create_or_get_logger(
-      "combi", {std::move(console_sink), std::move(file_sink)},
-      quill::PatternFormatterOptions{"%(message)"},
-      quill::ClockSourceType::System);
-  logger->set_log_level(quill::LogLevel::TraceL3);
-  // Traceback logger
-  auto trace_csink =
-      quill::Frontend::create_or_get_sink<quill::ConsoleSink>("trace_console");
-  auto trace_fsink = quill::Frontend::create_or_get_sink<quill::FileSink>(
-      "client_traceback.log",
-      []() {
-        quill::FileSinkConfig cfg;
-        cfg.set_open_mode('w');
-        return cfg;
-      }(),
-      quill::FileEventNotifier{});
-  quill::Frontend::create_or_get_logger(
-      "_traceback", {std::move(trace_csink), std::move(trace_fsink)},
-      quill::PatternFormatterOptions{
-          " [%(log_level)] [%(source_location)] [%(caller_function)] \n "
-          "%(message)\n[end %(log_level)]"},
-      quill::ClockSourceType::System);
-  //--- End logging setup
-  Parameters parameters;
+  eonc::Parameters parameters;
 
-#if defined WITH_ASE_ORCA || EMBED_PYTHON || WITH_ASE_NWCHEM
-  eonc::ensure_interpreter();
+  // Help, version, and one-shot argv jobs must not pay logger setup first.
+  // commandLine starts the backend only after the flag parse commits to work.
+  // In an MPI build only a rank an eOn server launched (EON_SERVER_PATH set,
+  // EON_CLIENT_STANDALONE unset) skips the parse: the server passes it no
+  // flags. A standalone or hand-started MPI client reads its flags like the
+  // serial client; rgpot initialises MPI if a calculator group needs it.
+#ifdef EONMPI
+  const bool serverRank = getenv("EON_CLIENT_STANDALONE") == nullptr &&
+                          getenv("EON_SERVER_PATH") != nullptr;
+#else
+  const bool serverRank = false;
 #endif
+  if (argc > 1 && !serverRank) {
+    eonc::commandLine(argc, argv);
+    quill::Backend::stop();
+    return 0;
+  }
+
+  // Quill backend, file sinks, and the combi logger. Deferred until a job
+  // path actually runs so process start is not dominated by the log thread.
+  auto *logger = eonc::log::init_client();
+  if (!logger) {
+    logger = eonc::log::get();
+  }
+  // File sinks open relative to this directory. MPI jobs chdir later.
+  const auto logHome = std::filesystem::current_path();
 
 #ifdef EONMPI
-  bool client_standalone = false;
-  if (getenv("EON_CLIENT_STANDALONE") != nullptr) {
-    client_standalone = true;
-  }
+  // The same rule as the flag parse above: only a rank an eOn server
+  // launched (EON_SERVER_PATH set, EON_CLIENT_STANDALONE unset) runs as a
+  // server-driven client. Any other MPI client runs config.ini standalone.
+  const bool client_standalone = !serverRank;
   int number_of_clients;
   if (!client_standalone) {
-    if (getenv("EON_SERVER_PATH") == nullptr) {
-      QUILL_LOG_ERROR(logger, "error: must set the env var EON_SERVER_PATH");
-      logger->flush_log();
-      return 1;
-    }
     if (getenv("EON_NUMBER_OF_CLIENTS") == nullptr) {
       QUILL_LOG_ERROR(logger,
                       "error: must set the env var EON_NUMBER_OF_CLIENTS");
@@ -224,8 +195,8 @@ static int eonClientMain(int argc, char **argv) {
     error = parameters.load(config_file);
   } else {
     QUILL_LOG_INFO(logger, "Loading parameter file {}",
-                   parameters.main_options.iniFilename);
-    error = parameters.load(parameters.main_options.iniFilename);
+                   parameters.main_options().iniFilename);
+    error = parameters.load(parameters.main_options().iniFilename);
   }
   if (error) {
     QUILL_LOG_ERROR(logger, "problem loading parameter file");
@@ -233,7 +204,7 @@ static int eonClientMain(int argc, char **argv) {
     MPI_Abort(MPI_COMM_WORLD, 1);
   }
 
-  // XXX: Barrier for gpaw-python
+  // All ranks must have loaded Parameters before the process-type Allgather.
   MPI_Barrier(MPI_COMM_WORLD);
 
   int irank;
@@ -280,7 +251,16 @@ static int eonClientMain(int argc, char **argv) {
   }
   clients = number_of_clients;
 
-  if (parameters.potential_options.potential == PotType::MPI) {
+  if (parameters.potential_options().potential == eonc::PotType::MPI) {
+    if (potentials == 0 || potentials % clients != 0) {
+      QUILL_LOG_ERROR(logger,
+                      "the MPI potential needs a nonzero number of potential "
+                      "ranks divisible by EON_NUMBER_OF_CLIENTS ({} potential "
+                      "ranks, {} clients)",
+                      potentials, clients);
+      logger->flush_log();
+      MPI_Abort(MPI_COMM_WORLD, 1);
+    }
     std::vector<int> potential_ranks(potentials);
     int j;
     for (i = 0, j = 0; i < isize; i++) {
@@ -302,13 +282,13 @@ static int eonClientMain(int argc, char **argv) {
     }
 
     if (my_client_number < number_of_clients) {
-      parameters.potential_options.MPIPotentialRank =
-          potential_ranks[my_client_number * potential_group_size];
+      parameters.set_mpi_potential_rank(
+          potential_ranks[my_client_number * potential_group_size]);
     }
   }
 
   // LAMMPS MPI communicator setup (runtime check, not compile-time)
-  if (parameters.potential_options.potential == PotType::LAMMPS) {
+  if (parameters.potential_options().potential == eonc::PotType::LAMMPS) {
     for (i = 0; i < static_cast<int>(client_ranks.size()); i++) {
       MPI_Group world_group, new_group;
       MPI_Comm_group(MPI_COMM_WORLD, &world_group);
@@ -317,7 +297,7 @@ static int eonClientMain(int argc, char **argv) {
       MPI_Comm new_comm;
       MPI_Comm_create(MPI_COMM_WORLD, new_group, &new_comm);
       if (new_comm != MPI_COMM_NULL) {
-        parameters.potential_options.MPIClientComm = new_comm;
+        eonc::setMpiClientComm(parameters, new_comm);
       }
       QUILL_LOG_INFO(logger, "creating group with ranks: {}", r);
     }
@@ -352,24 +332,18 @@ static int eonClientMain(int argc, char **argv) {
   }
 #endif
 
-#ifndef EONMPI
-  if (argc > 1) {
-    eonc::commandLine(argc, argv);
-    return 0;
-  }
-#endif
-
   eonc::enableFPE(); // from ExceptionsEON.h
 
-  auto start_time = std::chrono::steady_clock::now();
-
 #ifdef EONMPI
-  // XXX: When do we stop? The server should probably tell everyone when to
-  // stop.
+  // Server sends a path starting with STOPCAR to end this loop.
   char logfilename[1024];
   snprintf(logfilename, 1024, "eonclient_%i.log", my_client_number);
 
   auto orig_path = std::filesystem::current_path();
+  // In client/server mode a failed job is logged and its directory handed
+  // back without results.dat; the server skips it and this rank stays in
+  // the pool. A standalone rank still exits with the error.
+  const bool keepServing = !client_standalone;
   while (true) {
     std::filesystem::current_path(orig_path);
     std::string path(1024, '\0');
@@ -396,29 +370,48 @@ static int eonClientMain(int argc, char **argv) {
       }
       QUILL_LOG_INFO(logger, "client: rank: {} chdir to {}", irank, path);
 
-      try {
-        std::filesystem::current_path(path.c_str());
-      } catch (const std::filesystem::filesystem_error &e) {
-        QUILL_LOG_ERROR(logger, "error: chdir: {}", e.what());
+      if (const auto chdirError =
+              eonc::helpers::enterJobDirectory(path.c_str())) {
+        QUILL_LOG_ERROR(logger, "error: chdir: {}", *chdirError);
+        logger->flush_log();
+        MPI_Send(&path[0], 1024, MPI_CHAR, server_rank, 0, MPI_COMM_WORLD);
+        continue;
       }
     }
+#else
+  constexpr bool keepServing = false;
 #endif
+    // Flushes the logs into the job directory so a failed job still shows
+    // its error to whoever reads the returned directory.
+    auto stageFailedJobLogs = [&] {
+      logger->flush_log();
+      if (auto *trace =
+              quill::Frontend::get_logger(std::string{"_traceback"})) {
+        trace->flush_log();
+      }
+      for (const std::string_view logName :
+           {std::string_view{"client_quill.log"},
+            std::string_view{"client_traceback.log"}}) {
+        eonc::helpers::stageReturnLog(logHome.string(), logName);
+      }
+    };
 
     printSystemInfo();
 
-    // XXX(rg): Be more gentle here
     bool bundlingEnabled = false;
-    int bundleSize = -1; // eonc::getBundleSize();
-    if (bundleSize == 0) {
-      bundleSize = 1;
-    } else if (bundleSize == -1) {
-      // Not using bundling
+    int bundleSize = eonc::getBundleSize();
+    if (bundleSize <= 0) {
       bundleSize = 1;
       bundlingEnabled = false;
+    } else {
+      bundlingEnabled = true;
     }
 
     std::vector<std::string> bundledFilenames;
     for (int i = 0; i < bundleSize; i++) {
+      // This job only. A clock above the bundle or MPI loop also counts
+      // earlier jobs and the idle wait between them.
+      const auto start_time = std::chrono::steady_clock::now();
       if (bundleSize > 1)
         QUILL_LOG_INFO(logger, "Beginning Job {} of {}", i + 1, bundleSize);
       std::vector<std::string> unbundledFilenames;
@@ -429,26 +422,34 @@ static int eonClientMain(int argc, char **argv) {
       // check to see if parameters file exists before loading
       int error = 0;
       std::string config_file =
-          eonc::helpers::getRelevantFile(parameters.main_options.iniFilename);
+          eonc::helpers::getRelevantFile(parameters.main_options().iniFilename);
       QUILL_LOG_INFO(logger, "Loading parameter file {}", config_file);
       error = parameters.load(config_file);
 
       if (error) {
         QUILL_LOG_ERROR(logger, "problem loading parameter file, stopping");
         logger->flush_log();
-        exit(1);
-        abort();
+        if (keepServing) {
+          stageFailedJobLogs();
+          continue;
+        }
+        return 1;
       }
 
       // Determine what type of job we are running according to the parameters
       // file.
-      auto job =
-          eonc::helpers::makeJob(std::make_unique<Parameters>(parameters));
+      eonc::Runtime rt;
+      auto job = eonc::helpers::makeJob(
+          std::make_unique<eonc::Parameters>(parameters), rt);
       if (job == nullptr) {
         QUILL_LOG_ERROR(logger, "error: Unknown job: {}",
-                        std::string{magic_enum::enum_name<JobType>(
-                            parameters.main_options.job)});
+                        std::string{magic_enum::enum_name<eonc::JobType>(
+                            parameters.main_options().job)});
         logger->flush_log();
+        if (keepServing) {
+          stageFailedJobLogs();
+          continue;
+        }
         return 1;
       }
 
@@ -458,28 +459,26 @@ static int eonClientMain(int argc, char **argv) {
       } catch (int e) {
         QUILL_LOG_CRITICAL(logger, "[ERROR] job exited on error {}", e);
         logger->flush_log();
+        if (keepServing) {
+          stageFailedJobLogs();
+          continue;
+        }
+        return EXIT_FAILURE;
       } catch (const std::exception &e) {
         QUILL_LOG_CRITICAL(logger, "[ERROR] unhandled exception: {}", e.what());
         logger->flush_log();
         std::cerr << "[ERROR] unhandled exception: " << e.what() << "\n";
+        if (keepServing) {
+          stageFailedJobLogs();
+          continue;
+        }
         return EXIT_FAILURE;
       }
 
-      job.reset(); // Force Potential destruction so PotRegistry records entries
-      PotRegistry::get().write_summary();
+      job->releasePotential();
+      rt.pots().write_summary();
+      job.reset();
       filenames.push_back(std::string("_potcalls.json"));
-      filenames.push_back(std::string("client_quill.log"));
-      filenames.push_back(std::string("client_traceback.log"));
-
-      {
-        std::ofstream manifest("return_files.dat");
-        if (manifest) {
-          for (const auto &fn : filenames) {
-            manifest << fn << "\n";
-          }
-        }
-        filenames.push_back(std::string("return_files.dat"));
-      }
 
       // Finalize Timing Information
       auto end_time = std::chrono::steady_clock::now();
@@ -502,8 +501,61 @@ static int eonClientMain(int argc, char **argv) {
         result_file << std::format("{:.12e} user_time\n", utime);
         result_file << std::format("{:.12e} system_time\n", stime);
 #endif
+        eonc::JobResultProvenance provenance;
+        provenance.backend = std::string(
+            magic_enum::enum_name(parameters.optimizer_options().method));
+        std::ranges::transform(
+            provenance.backend, provenance.backend.begin(),
+            [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+        provenance.engine_version = VERSION;
+        provenance.engine_build_identity = GIT_HASH;
+        provenance.rgpot_name = std::string(
+            magic_enum::enum_name(parameters.potential_options().potential));
+        std::ranges::transform(
+            provenance.rgpot_name, provenance.rgpot_name.begin(),
+            [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+#ifdef WITH_RGPOT
+        provenance.rgpot_version =
+            std::string(eonc::JobResultProvenance::rgpot_pin);
+#endif
+#ifdef WITH_XTSCI
+        if (parameters.optimizer_options().method == eonc::OptType::XTSCI) {
+          provenance.xtsci = true;
+          const auto stamp = xts_abi_stamp();
+          provenance.xts_abi_major = stamp.abi_major;
+          provenance.xts_abi_minor = stamp.abi_minor;
+          provenance.xts_abi_layout = stamp.layout_revision;
+        }
+#endif
+        result_file << provenance.text();
       } else {
         QUILL_LOG_ERROR(logger, "Failed to write timing to results.dat");
+      }
+      result_file.close();
+
+      logger->flush_log();
+      if (auto *trace =
+              quill::Frontend::get_logger(std::string{"_traceback"})) {
+        trace->flush_log();
+      }
+      // Quill opens these before an MPI job chdir. Copy them into the job
+      // directory so return_files.dat does not name a missing log.
+      constexpr std::string_view jobLogs[] = {"client_quill.log",
+                                              "client_traceback.log"};
+      for (const std::string_view logName : jobLogs) {
+        if (eonc::helpers::stageReturnLog(logHome.string(), logName)) {
+          filenames.push_back(std::string{logName});
+        }
+      }
+
+      {
+        std::ofstream manifest("return_files.dat");
+        if (manifest) {
+          for (const auto &fn : filenames) {
+            manifest << fn << "\n";
+          }
+        }
+        filenames.push_back(std::string("return_files.dat"));
       }
 
       if (bundlingEnabled) {
@@ -522,7 +574,9 @@ static int eonClientMain(int argc, char **argv) {
       MPI_Request eon_rq;
       MPI_Isend(&path[0], 1024, MPI_CHAR, server_rank, 0, MPI_COMM_WORLD,
                 &eon_rq);
-      MPI_Request_free(&eon_rq);
+      // path is destroyed at the end of this iteration. Request_free does
+      // not complete the send, so the buffer stays live until Wait returns.
+      MPI_Wait(&eon_rq, MPI_STATUS_IGNORE);
     }
 
     // End of MPI while loop

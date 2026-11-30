@@ -15,6 +15,7 @@
 #include "LowestEigenmode.h"
 #include "Matter.h"
 #include "Parameters.h"
+#include <memory>
 #include <vector>
 
 namespace eonc {
@@ -27,23 +28,22 @@ private:
   // For use when called as part of the NEB-MMF
   VectorXd fixedReferenceMode;
   bool hasFixedReference = false;
+  // Forward image evaluated together with its centre by
+  // evaluateWithProbe(); compute() takes it when the coordinates match.
+  std::unique_ptr<Matter> forward_;
+  // The unit dimer direction compute() builds from an initial direction.
+  VectorXd dimerDirection(const Matter &matter,
+                          const AtomMatrix &direction) const;
 
 public:
-  // Optimization for the dimer
-  //    static const string OPT_SD;
-  //    static const string OPT_CG;
-  //    static const string OPT_LBFGS;
-  static const char OPT_SD[];
-  static const char OPT_CG[];
-  static const char OPT_LBFGS[];
-
   ImprovedDimer(std::shared_ptr<Matter> matter, const Parameters &params,
                 std::shared_ptr<Potential> pot);
   ~ImprovedDimer() = default;
 
-  void compute(std::shared_ptr<Matter> matter, AtomMatrix initialDirection);
-  double getEigenvalue();
-  AtomMatrix getEigenvector();
+  void compute(std::shared_ptr<Matter> matter,
+               AtomMatrix initialDirection) override;
+  double getEigenvalue() override;
+  AtomMatrix getEigenvector() override;
 
   std::shared_ptr<Matter> x0; // Center image
   std::shared_ptr<Matter> x1; // Forward image
@@ -51,6 +51,9 @@ public:
   VectorXd theta;             // Dimer rotation direction
   VectorXd F_R;               // Dimer rotational force
   double C_tau{0.0};          // Curvature along tau
+  /// The probe is the forward image x0 + delta tau.
+  void evaluateWithProbe(const std::shared_ptr<Matter> &matter,
+                         const AtomMatrix &direction) override;
   // For use when called as part of the NEB-MMF
   void setReferenceMode(const VectorXd &ref);
   void clearReferenceMode();
@@ -73,5 +76,3 @@ public:
 };
 
 } // namespace eonc
-
-using eonc::ImprovedDimer;

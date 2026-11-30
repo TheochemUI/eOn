@@ -1,8 +1,6 @@
-// Time eOn linked XTBPot (ship) on water GFN2 — same geometry as rgpot bench.
+// Time linked rgpot XTBPot on water GFN2 — same geometry as rgpot bench.
 #include "eon/Parameters.h"
 #include "eon/Potential.h"
-#include "eon/potentials/XTBPot/XTBPot.h"
-
 #include <chrono>
 #include <cstdlib>
 #include <fstream>
@@ -13,6 +11,7 @@
 
 using SteadyClock = std::chrono::steady_clock;
 using eonc::Parameters;
+using eonc::ParametersLoadAccess;
 using eonc::PotType;
 
 static const double water_pos[] = {0.00000000, 0.00000000,  0.11779000,
@@ -36,15 +35,16 @@ int main(int argc, char **argv) {
   }
 
   Parameters params;
-  params.potential_options.potential = PotType::XTB;
-  params.xtb_options.paramset = "GFN2xTB";
-  params.xtb_options.acc = 1.0;
-  params.xtb_options.elec_temperature = 300.0;
-  params.xtb_options.maxiter = 250;
-  params.xtb_options.charge = 0.0;
-  params.xtb_options.uhf = 0;
+  ParametersLoadAccess::potential_options(params).potential = PotType::XTB;
+  ParametersLoadAccess::xtb_options(params).paramset = "GFN2xTB";
+  ParametersLoadAccess::xtb_options(params).acc = 1.0;
+  ParametersLoadAccess::xtb_options(params).elec_temperature = 300.0;
+  ParametersLoadAccess::xtb_options(params).maxiter = 250;
+  ParametersLoadAccess::xtb_options(params).charge = 0.0;
+  ParametersLoadAccess::xtb_options(params).uhf = 0;
 
-  auto pot = std::make_shared<XTBPot>(params);
+  auto pot = eonc::helpers::sharePotential(
+      eonc::helpers::makePotential(PotType::XTB, params));
   double energy = 0;
   std::vector<double> forces(9, 0.0);
   auto once = [&] {

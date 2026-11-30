@@ -15,7 +15,12 @@ Eigenmode using only first derivatives.
 An overview may be found in {cite:t}`dm-olsenComparisonMethodsFinding2004`.
 
 The dimer separation is set in the **[Main]** section with the
-`finiteDifference` parameter.
+`finiteDifference` parameter. With `[Main] parallel` left on, an `ext_pot`
+dimer keeps a separate potential, and a separate exchange directory, on
+each image. See <project:ext_pot.md>. On a potential that evaluates
+batches, the moved centre and its forward image go out in one call.
+`remove_rotation` skips that call. A Lanczos, Davidson, or LOR rotation
+skips it too, and leaves the centre evaluation in place.
 
 The method of {cite:t}`dm-melanderRemovingExternalDegrees2015` is also
 implemented for use with gas phase systems.
@@ -25,7 +30,7 @@ There is no point removing rotations for an extended system. Rotation removal ma
 ```
 
 ```{versionadded} 2.5
-The Gaussian Process Regression accelerated dimer in C++ from {cite:t}`dm-goswamiEfficientImplementationGaussian2025a`.
+The Gaussian Process Regression accelerated dimer in C++ from {cite:t}`dm-goswamiEfficientImplementationGaussian2025`.
 ```
 
 ## Rotation backends
@@ -42,7 +47,7 @@ obtained differs.
 | `davidson` | Finite-difference Davidson min-mode | Same role as Lanczos with a different iterative subspace |
 | `lor` | Locally optimal rotation (LOR), Algorithm I | {cite:t}`dm-lengEfficientSoftestMode2013`; at most one new FD force per rotation iteration via Hessian–vector products and force translation of prior H·N / H·F⊥ products |
 
-```{versionadded} TBD
+```{versionadded} 2.17.2
 `rotation_backend` (`classical` \| `lanczos` \| `davidson` \| `lor`). The LOR path
 implements Leng et al. {cite:p}`dm-lengEfficientSoftestMode2013`: 2×2 then 3×3 Ritz
 problems in the rotation subspace, force translation for H·P₃ (linear action of H

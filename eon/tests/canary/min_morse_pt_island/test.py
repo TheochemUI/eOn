@@ -2,12 +2,11 @@
 
 import os
 import sys
+from pathlib import Path
 
-test_path = os.path.split(os.path.realpath(__file__))[0]
-test_name = os.path.basename(test_path)
+test_path = str(Path(__file__).resolve().parent)
+test_name = Path(test_path).name
 
-# this first command will echo the output to stdout as well
-#os.system("../../client/client | tee minimization.txt")
 os.system("../../../../client/client > minimization.txt")
 
 for line in open("minimization.txt"):
@@ -19,9 +18,6 @@ for line in open("minimization.test"):
     if "Final Energy" in line:
         energydata = line.strip().split()
         r = float(energydata[2])
-
-#print "Test energy: ",u
-#print "Ref energy : ",r
 
 rel_err = abs(u-r)/abs(u)
 

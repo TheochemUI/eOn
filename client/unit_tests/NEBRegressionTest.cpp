@@ -17,7 +17,11 @@
 
 #include "TestUtils.hpp"
 #include "catch2/catch_amalgamated.hpp"
+#include "eon/LBFGS.h"
 #include "eon/NudgedElasticBand.h"
+#include "eon/PotRegistry.h"
+
+#include <cmath>
 
 namespace tests {
 
@@ -35,27 +39,27 @@ protected:
         pot{nullptr},
         reactant{nullptr},
         product{nullptr} {
-    params.potential_options.potential = PotType::LJ;
-    pot = eonc::helpers::makePotential(PotType::LJ, params);
+    ParametersLoadAccess::potential_options(params).potential = PotType::LJ;
+    pot = eonc::helpers::sharePotential(
+        eonc::helpers::makePotential(PotType::LJ, params));
     reactant = std::make_shared<Matter>(pot, params);
     product = std::make_shared<Matter>(pot, params);
 
+    // Two LJ13 minima joined by one first-order saddle (barrier 1.00 eV,
+    // saddle at -38.964 eV), so the climbing image has a maximum to reach.
     reactant->con2matter(std::string("reactant.con"));
-    product->con2matter(std::string("reactant.con"));
-    auto pos = product->getPositions();
-    pos(0, 0) += 0.5;
-    pos(0, 1) -= 0.3;
-    pos(0, 2) += 0.2;
-    product->setPositions(pos);
+    product->con2matter(std::string("product.con"));
 
-    params.optimizer_options.max_iterations = 5000;
-    params.optimizer_options.method = OptType::LBFGS;
-    params.optimizer_options.max_move = 0.2;
-    params.neb_options.image_count = 5;
-    params.neb_options.force_tolerance = 0.01;
-    params.neb_options.initialization.method = NEBInit::LINEAR;
-    params.neb_options.endpoints.minimize = false;
-    params.neb_options.climbing_image.enabled = false;
+    // The band reads the NEB's own iteration budget and optimizer.
+    ParametersLoadAccess::neb_options(params).max_iterations = 5000;
+    ParametersLoadAccess::neb_options(params).opt_method = OptType::LBFGS;
+    ParametersLoadAccess::optimizer_options(params).max_move = 0.2;
+    ParametersLoadAccess::neb_options(params).image_count = 5;
+    ParametersLoadAccess::neb_options(params).force_tolerance = 0.01;
+    ParametersLoadAccess::neb_options(params).initialization.method =
+        NEBInit::LINEAR;
+    ParametersLoadAccess::neb_options(params).endpoints.minimize = false;
+    ParametersLoadAccess::neb_options(params).climbing_image.enabled = false;
   }
 };
 
@@ -83,6 +87,128 @@ TEST_CASE_METHOD(NEBRegressionFixture,
 }
 
 TEST_CASE_METHOD(NEBRegressionFixture,
+                 "NEB does not climb below the endpoint energies",
+                 "[neb][regression][climbing_image]") {
+  const bool reverse = GENERATE(false, true);
+  // A high-energy endpoint: the LJ13 reactant with atom 0 pushed 0.5 A
+  // along x (516.0 eV). The linear band rises monotonically towards it, so
+  // its highest interior image (112.4 eV) stays below that endpoint.
+  AtomMatrix pushed = reactant->getPositions();
+  pushed(0, 0) += 0.5;
+  product->setPositions(pushed);
+  if (reverse) {
+    std::swap(reactant, product);
+  }
+  ParametersLoadAccess::neb_options(params).climbing_image.enabled = true;
+  auto neb =
+      std::make_unique<NudgedElasticBand>(reactant, product, params, pot);
+  neb->updateForces();
+
+  const double endpointEnergy =
+      std::max(neb->path.front()->getPotentialEnergy(),
+               neb->path.back()->getPotentialEnergy());
+  REQUIRE(neb->path[neb->maxEnergyImage]->getPotentialEnergy() <
+          endpointEnergy);
+  CHECK(neb->climbingImage == 0);
+
+  std::vector<AtomMatrix> forces;
+  for (long i = 1; i <= neb->numImages; ++i) {
+    forces.push_back(*neb->projectedForce[i]);
+  }
+  neb->updateForces(false);
+  for (long i = 1; i <= neb->numImages; ++i) {
+    CHECK(forces[i - 1].isApprox(*neb->projectedForce[i], 1e-12));
+  }
+}
+
+TEST_CASE_METHOD(
+    NEBRegressionFixture,
+    "NEB clears the climbing image when an endpoint reaches the peak",
+    "[neb][regression][climbing_image]") {
+  ParametersLoadAccess::neb_options(params).climbing_image.enabled = true;
+  product->setPositions(reactant->getPositions());
+  auto neb =
+      std::make_unique<NudgedElasticBand>(reactant, product, params, pot);
+  neb->path[2]->con2matter(std::string("product.con"));
+  neb->updateForces();
+
+  REQUIRE(neb->maxEnergyImage == 2);
+  REQUIRE(neb->path[2]->getPotentialEnergy() >
+          neb->path.front()->getPotentialEnergy());
+  REQUIRE(neb->climbingImage == 2);
+
+  neb->path.back()->setPositions(neb->path[2]->getPositions());
+  neb->updateForces();
+  CHECK(neb->climbingImage == 0);
+}
+
+TEST_CASE_METHOD(NEBRegressionFixture,
+                 "Zoom NEB reports the barrier from the original reactant",
+                 "[neb][regression][zoom]") {
+  // The neb_lj13 pair: reactant -39.965352 eV, and an eonclient process
+  // search put the saddle at -38.963676 eV, a barrier of 1.001676 eV.
+  auto &neb_opts = ParametersLoadAccess::neb_options(params);
+  neb_opts.climbing_image.enabled = true;
+  neb_opts.climbing_image.trigger_force = 1e10;
+  neb_opts.climbing_image.trigger_factor = 1.0;
+  neb_opts.zoom.enabled = true;
+  neb_opts.zoom.activation_threshold = 1.0;
+  neb_opts.zoom.stability_count = 2;
+  const double reactantE = reactant->getPotentialEnergy();
+
+  auto neb =
+      std::make_unique<NudgedElasticBand>(reactant, product, params, pot);
+  REQUIRE(neb->compute() == NudgedElasticBand::NEBStatus::GOOD);
+
+  // Zoom moved the band's first image off the reactant.
+  REQUIRE(std::abs(neb->path.front()->getPotentialEnergy() - reactantE) > 1e-3);
+  REQUIRE(neb->reactantEnergy == Catch::Approx(reactantE).margin(1e-12));
+  const double barrier = neb->path[neb->maxEnergyImage]->getPotentialEnergy() -
+                         neb->reactantEnergy;
+  REQUIRE(barrier == Catch::Approx(1.001676).margin(5e-3));
+}
+
+TEST_CASE_METHOD(NEBRegressionFixture,
+                 "NEB L-BFGS scaling does not probe projected curvature",
+                 "[neb][regression][lbfgs]") {
+  ParametersLoadAccess::optimizer_options(params).lbfgs.auto_scale = true;
+  auto neb =
+      std::make_unique<NudgedElasticBand>(reactant, product, params, pot);
+  auto objective = std::make_shared<NEBObjectiveFunction>(neb.get(), params);
+  objective->getGradient();
+  LBFGS optimizer(objective, params);
+
+  const auto before = eonc::PotRegistry::get().total_force_calls();
+  optimizer.step(params.optimizer_options().max_move);
+  const auto calls = eonc::PotRegistry::get().total_force_calls() - before;
+
+  REQUIRE(calls == static_cast<size_t>(neb->numImages));
+  REQUIRE(params.optimizer_options().lbfgs.auto_scale);
+}
+
+TEST_CASE_METHOD(NEBRegressionFixture,
+                 "NEB L-BFGS converges with fixed unrelaxed endpoints",
+                 "[neb][regression][lbfgs]") {
+  product->con2matter(std::string("product.con"));
+  ParametersLoadAccess::neb_options(params).image_count = 3;
+  ParametersLoadAccess::neb_options(params).spring.constant = 5.0;
+  ParametersLoadAccess::neb_options(params).max_iterations = 200;
+  ParametersLoadAccess::neb_options(params).climbing_image.enabled = true;
+  ParametersLoadAccess::optimizer_options(params).max_iterations = 200;
+  const AtomMatrix initial = reactant->getPositions();
+  const AtomMatrix final = product->getPositions();
+  REQUIRE(params.optimizer_options().lbfgs.auto_scale);
+
+  auto neb =
+      std::make_unique<NudgedElasticBand>(reactant, product, params, pot);
+  REQUIRE(neb->compute() == NudgedElasticBand::NEBStatus::GOOD);
+  CHECK(neb->convergenceForce() < params.neb_options().force_tolerance);
+  CHECK(neb->path.front()->getPositions().isApprox(initial, 0.0));
+  CHECK(neb->path.back()->getPositions().isApprox(final, 0.0));
+  CHECK(params.optimizer_options().lbfgs.auto_scale);
+}
+
+TEST_CASE_METHOD(NEBRegressionFixture,
                  "NEB convergence produces stable barrier height",
                  "[neb][regression]") {
   auto neb =
@@ -104,16 +230,17 @@ TEST_CASE_METHOD(NEBRegressionFixture,
   REQUIRE(std::isfinite(maxBarrier));
 
   // The converged force must be below tolerance
-  REQUIRE(neb->convergenceForce() < params.neb_options.force_tolerance);
+  REQUIRE(neb->convergenceForce() <
+          ParametersLoadAccess::neb_options(params).force_tolerance);
 }
 
 TEST_CASE_METHOD(NEBRegressionFixture,
                  "Energy-weighted springs produce different path than uniform",
                  "[neb][regression]") {
   // Uniform springs
-  params.neb_options.spring.weighting.enabled = false;
-  params.neb_options.spring.constant = 5.0;
-  params.neb_options.force_tolerance = 0.05;
+  ParametersLoadAccess::neb_options(params).spring.weighting.enabled = false;
+  ParametersLoadAccess::neb_options(params).spring.constant = 5.0;
+  ParametersLoadAccess::neb_options(params).force_tolerance = 0.05;
   auto neb_uniform =
       std::make_unique<NudgedElasticBand>(reactant, product, params, pot);
   neb_uniform->compute();
@@ -121,9 +248,9 @@ TEST_CASE_METHOD(NEBRegressionFixture,
       neb_uniform->path[neb_uniform->maxEnergyImage]->getPotentialEnergy();
 
   // Weighted springs
-  params.neb_options.spring.weighting.enabled = true;
-  params.neb_options.spring.weighting.k_min = 1.0;
-  params.neb_options.spring.weighting.k_max = 10.0;
+  ParametersLoadAccess::neb_options(params).spring.weighting.enabled = true;
+  ParametersLoadAccess::neb_options(params).spring.weighting.k_min = 1.0;
+  ParametersLoadAccess::neb_options(params).spring.weighting.k_max = 10.0;
   auto neb_weighted =
       std::make_unique<NudgedElasticBand>(reactant, product, params, pot);
   neb_weighted->compute();
@@ -144,8 +271,8 @@ TEST_CASE_METHOD(NEBRegressionFixture,
                  "Climbing image finds higher barrier than plain NEB",
                  "[neb][regression]") {
   // Plain NEB
-  params.neb_options.climbing_image.enabled = false;
-  params.neb_options.force_tolerance = 0.05;
+  ParametersLoadAccess::neb_options(params).climbing_image.enabled = false;
+  ParametersLoadAccess::neb_options(params).force_tolerance = 0.05;
   auto neb_plain =
       std::make_unique<NudgedElasticBand>(reactant, product, params, pot);
   neb_plain->compute();
@@ -153,9 +280,10 @@ TEST_CASE_METHOD(NEBRegressionFixture,
       neb_plain->path[neb_plain->maxEnergyImage]->getPotentialEnergy();
 
   // CI-NEB
-  params.neb_options.climbing_image.enabled = true;
-  params.neb_options.climbing_image.trigger_force = 1e10; // immediate
-  params.neb_options.climbing_image.trigger_factor = 1.0;
+  ParametersLoadAccess::neb_options(params).climbing_image.enabled = true;
+  ParametersLoadAccess::neb_options(params).climbing_image.trigger_force =
+      1e10; // immediate
+  ParametersLoadAccess::neb_options(params).climbing_image.trigger_factor = 1.0;
   auto neb_ci =
       std::make_unique<NudgedElasticBand>(reactant, product, params, pot);
   neb_ci->compute();
@@ -207,11 +335,11 @@ TEST_CASE_METHOD(NEBRegressionFixture,
 TEST_CASE_METHOD(NEBRegressionFixture,
                  "Parallel NEB produces identical results to sequential",
                  "[neb][regression][parallel]") {
-  params.neb_options.climbing_image.enabled = false;
-  params.neb_options.force_tolerance = 0.05;
+  ParametersLoadAccess::neb_options(params).climbing_image.enabled = false;
+  ParametersLoadAccess::neb_options(params).force_tolerance = 0.05;
 
   // Run with parallel disabled
-  params.main_options.parallel = false;
+  ParametersLoadAccess::main_options(params).parallel = false;
   auto neb_seq =
       std::make_unique<NudgedElasticBand>(reactant, product, params, pot);
   auto status_seq = neb_seq->compute();
@@ -221,7 +349,7 @@ TEST_CASE_METHOD(NEBRegressionFixture,
   double F_seq = neb_seq->convergenceForce();
 
   // Run with parallel enabled
-  params.main_options.parallel = true;
+  ParametersLoadAccess::main_options(params).parallel = true;
   auto neb_par =
       std::make_unique<NudgedElasticBand>(reactant, product, params, pot);
   auto status_par = neb_par->compute();

@@ -22,17 +22,17 @@ namespace eonc {
 
 class GlobalOptimizationJob : public Job {
 public:
-  GlobalOptimizationJob(std::unique_ptr<Parameters> parameters)
-      : Job(std::move(parameters)),
+  GlobalOptimizationJob(std::unique_ptr<Parameters> parameters, Runtime &rt)
+      : Job(std::move(parameters), rt),
         nlmin{0},
         ediff{1.E-1},
         ekin{5.E-2},
-        beta1{params.global_optimization_options.beta},
-        beta2{params.global_optimization_options.beta},
-        beta3{1. / params.global_optimization_options.beta},
-        alpha1{1. / params.global_optimization_options.alpha},
-        alpha2{params.global_optimization_options.alpha},
-        mdmin{params.global_optimization_options.mdmin},
+        beta1{params.global_optimization_options().beta},
+        beta2{params.global_optimization_options().beta},
+        beta3{1. / params.global_optimization_options().beta},
+        alpha1{1. / params.global_optimization_options().alpha},
+        alpha2{params.global_optimization_options().alpha},
+        mdmin{params.global_optimization_options().mdmin},
         fcallsMove{0},
         firstStep{true},
         fcallsRelax{0},
@@ -70,8 +70,6 @@ private:
   bool firstStep;
   std::vector<double> earr;
   std::string escapeResult;
-  // std::string moveFeedbackMethod;
-  // std::string decisionMethod;
   std::string decisionResult;
   std::string hoppingResult;
   std::ofstream monfile;
@@ -80,5 +78,3 @@ private:
 };
 
 } // namespace eonc
-
-using eonc::GlobalOptimizationJob;

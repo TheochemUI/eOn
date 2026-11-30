@@ -5,17 +5,32 @@ import shutil
 import logging
 logger = logging.getLogger('communicator')
 
-from time import sleep, time
+from time import sleep
 from subprocess import Popen, PIPE
-import tarfile
 from io import StringIO
 import pickle as pickle
-import glob
 import re
-import numpy
-import sys
+import numpy as np
+
+from pathlib import Path
 
 from eon.config import ConfigClass # Typing
+
+def bundled_job_name(bundle_dirname, slot):
+    """Job id for slot *slot* inside a bundle named after the first job.
+
+    Bundles live in a directory named ``{state}_{first_wuid}``. Jobs in
+    the chunk are consecutive wuids, so slot *n* is ``first_wuid + n``.
+    """
+    parts = str(bundle_dirname).split("_", 1)
+    if len(parts) != 2:
+        return str(bundle_dirname)
+    state, first = parts
+    try:
+        return f"{state}_{int(first) + int(slot)}"
+    except ValueError:
+        return str(bundle_dirname)
+
 
 def tryint(s):
     try:
@@ -114,22 +129,20 @@ _HARVEST_EXTENSIONS = (".con", ".dat", ".json", ".log")
 
 def read_return_files_manifest(jobpath):
     """Return the filenames listed in return_files.dat, or None if absent."""
-    manifest = os.path.join(jobpath, RETURN_FILES_MANIFEST)
-    if not os.path.isfile(manifest):
+    manifest = Path(jobpath) / RETURN_FILES_MANIFEST
+    if not manifest.is_file():
         return None
     names = []
-    with open(manifest, "r") as f:
-        for line in f:
-            name = line.strip()
-            if not name or name.startswith("#"):
-                continue
-            names.append(os.path.basename(name))
+    for line in manifest.read_text().splitlines():
+        name = line.strip()
+        if not name or name.startswith("#"):
+            continue
+        names.append(Path(name).name)
     return names
 
 
 def _read_result_file(path):
-    with open(path, "r") as f:
-        return StringIO(f.read())
+    return StringIO(Path(path).read_text())
 
 
 def harvest_job_files(jobpath):
@@ -141,11 +154,11 @@ def harvest_job_files(jobpath):
     """
     listed = read_return_files_manifest(jobpath)
     files = {}
+    root = Path(jobpath)
     if listed is None:
-        for filename in glob.glob(os.path.join(jobpath, "*.*")):
-            if filename.endswith(_HARVEST_EXTENSIONS):
-                fname = os.path.basename(filename)
-                files[fname] = _read_result_file(filename)
+        for filename in root.glob("*.*"):
+            if filename.suffix in _HARVEST_EXTENSIONS:
+                files[filename.name] = _read_result_file(filename)
         return files
     wanted = list(listed)
     if "results.dat" not in wanted:
@@ -155,8 +168,8 @@ def harvest_job_files(jobpath):
         if fname in seen:
             continue
         seen.add(fname)
-        path = os.path.join(jobpath, fname)
-        if not os.path.isfile(path):
+        path = root / fname
+        if not path.is_file():
             logger.warning(
                 "returnFiles lists %s but it is missing under %s",
                 fname,
@@ -172,10 +185,10 @@ class Communicator:
         if config is None:
             raise TypeError("Communicator requires a ConfigClass instance")
         self.config = config
-        if not os.path.isdir(scratchpath):
-            # should probably log this event
-            os.makedirs(scratchpath)
-        self.scratchpath = scratchpath
+        scratch = Path(scratchpath)
+        if not scratch.is_dir():
+            scratch.mkdir(parents=True)
+        self.scratchpath = str(scratch)
         self.bundle_size = bundle_size
 
     def submit_jobs(self, data, invariants):
@@ -189,6 +202,20 @@ class Communicator:
     def get_queue_size(self):
         '''Returns the number of items waiting to run in the queue.'''
         raise NotImplementedError()
+
+    def queued_search_count(self):
+        """Searches waiting, using the bundle size this communicator was built with.
+
+        ``get_queue_size`` counts bundles. Multiplying by the live config
+        ``comm_job_bundle_size`` is wrong if that value changed after
+        construction.
+        """
+        return self.get_queue_size() * self.bundle_size
+
+    def in_progress_search_count(self):
+        """Searches running, using this communicator's bundle size."""
+        nprog = getattr(self, "get_number_in_progress", lambda: 0)()
+        return nprog * self.bundle_size
 
     def cancel_state(self, statenumber):
         '''Returns the number of workunits that were canceled.'''
@@ -219,12 +246,12 @@ class Communicator:
 
         '''
         # These are the files in the result directory that we keep.
-        jobpaths = [ os.path.join(resultpath,d) for d in os.listdir(resultpath)
-                    if os.path.isdir(os.path.join(resultpath,d)) ]
+        result_root = Path(resultpath)
+        jobpaths = [str(p) for p in result_root.iterdir() if p.is_dir()]
 
         regex = re.compile(r"(\w+)_(\d+)(\.\w+)")
         for jobpath in jobpaths:
-            basename, dirname = os.path.split(jobpath)
+            dirname = Path(jobpath).name
             if not keep_result(dirname):
                 continue
             # Need to figure out how many jobs were bundled together
@@ -239,7 +266,10 @@ class Communicator:
                 #                     "Check its output for errors." % jobpath)
                 continue
 
-            results = [{'name': dirname} for i in range(bundle_size)]
+            results = [
+                {'name': bundled_job_name(dirname, i)}
+                for i in range(bundle_size)
+            ]
 
             if not is_bundle:
                 # Only a single task inside this job, no need to unbundle.
@@ -248,13 +278,13 @@ class Communicator:
                 results[0]['number'] = 0
             else:
                 # Several tasks bundled inside this job, we need to unbundle.
-                filenames = glob.glob(os.path.join(jobpath,"*_[0-9]*.*"))
+                filenames = list(Path(jobpath).glob("*_[0-9]*.*"))
                 for filename in filenames:
-                    if not filename.endswith(_HARVEST_EXTENSIONS):
+                    if filename.suffix not in _HARVEST_EXTENSIONS:
                         continue
 
                     # parse filename
-                    rootname, fname = os.path.split(filename)
+                    fname = filename.name
                     match = regex.match(fname)
                     if not match:
                         continue
@@ -264,9 +294,7 @@ class Communicator:
 
                     # Load data into stringIO object (should we just return filehandles?)
                     try:
-                        f = open(filename,'r')
-                        filedata = StringIO(f.read())
-                        f.close()
+                        filedata = StringIO(filename.read_text())
                     except (IOError, OSError):
                         logger.exception("Failed to read file %s" % filename)
                         continue
@@ -275,33 +303,38 @@ class Communicator:
                     results[index][key] = filedata
                     results[index]['number'] = index
 
-            # XXX: UGLY: We need a way to check if there are no results.
-            if not any([ filename.startswith('results') for filename in list(results[0].keys())]):
-                logger.warning("Failed to find a result.dat file for %s",results[0]['name'])
-                results = []
-            yield results
+            kept = []
+            for slot in results:
+                if any(str(k).startswith('results') for k in slot):
+                    kept.append(slot)
+                else:
+                    logger.warning("Failed to find a results.dat file for %s slot %s",
+                                   slot.get('name'), slot.get('number'))
+            yield kept
 
     def make_bundles(self, data, invariants):
         '''This method is a generator that bundles together multiple jobs into a single job.
            Example usage:
                for jobpath in self.make_bundles(data, invariants):
                    do_stuff()'''
+        from eon import fileio as io
+
+        pot_invariants = io.load_potfiles(getattr(self.config, "path_pot", "") or "")
+        merged = dict(pot_invariants)
+        if invariants:
+            merged.update(invariants)
+        invariants = merged
 
         # Split jobpaths in to lists of size self.bundle_size.
         chunks = [ data[i:i+self.bundle_size] for i in range(0, len(data), self.bundle_size) ]
         for chunk in chunks:
-            # create the bundle's directory
+            job_path = Path(self.scratchpath) / chunk[0]["id"]
+            job_path.mkdir()
 
-            job_path = os.path.join(self.scratchpath, chunk[0]['id'])
-            os.mkdir(job_path)
-
-            for filename in list(invariants.keys()):
-                f = open(os.path.join(job_path, filename), 'w')
-                file_contents, file_permissions = invariants[filename]
-#                f.write(invariants[filename].getvalue())
-                f.write(file_contents.getvalue())
-                f.close()
-                os.chmod(os.path.join(job_path, filename), file_permissions)
+            for filename, (file_contents, file_permissions) in invariants.items():
+                dest = job_path / filename
+                dest.write_text(file_contents.getvalue())
+                dest.chmod(file_permissions)
 
             # Concatenate all of the displacement and modes together.
             n = 0
@@ -314,13 +347,11 @@ class Communicator:
                         filename = basename
                     else:
                         filename = "%s_%d.%s" % (splitname[0], n, splitname[1])
-                    f = open(os.path.join(job_path, filename), 'w')
-                    f.write(job[basename].getvalue())
-                    f.close()
+                    (job_path / filename).write_text(job[basename].getvalue())
                 n += 1
 
             # Returns the jobpath to the new bigger workunit.
-            yield job_path
+            yield str(job_path)
 
 
 class MPI(Communicator):
@@ -332,18 +363,16 @@ class MPI(Communicator):
         self.client_ranks = [ int(r) for r in os.environ['EON_CLIENT_RANKS'].split(os.pathsep) ]
         self.config.comm_job_buffer_size = len(self.client_ranks)
 
-        self.resume_jobs = []
-        if os.path.isdir(self.scratchpath):
-            self.resume_jobs = [ d for d in os.listdir(self.scratchpath) if os.path.isdir(os.path.join(self.scratchpath,d)) ]
+        scratch = Path(self.scratchpath)
+        self.resume_jobs = [p.name for p in scratch.iterdir() if p.is_dir()] if scratch.is_dir() else []
         logger.info("Found %i jobs to resume in %s", len(self.resume_jobs), self.scratchpath)
 
     def submit_jobs(self, data, invariants):
         ready_ranks = self.get_ready_ranks()
         for jobpath in self.make_bundles(data, invariants):
             rank = ready_ranks.pop()
-            tmp = numpy.empty(1, dtype='i')
+            tmp = np.empty(1, dtype='i')
             self.comm.Recv(tmp, source=rank, tag=1)
-            #buf = array('c', jobpath+'\0')
             buf = array('b')
             bufval = jobpath+'\0'
             buf.frombytes(bufval.encode())
@@ -359,10 +388,9 @@ class MPI(Communicator):
             jobdir = self.resume_jobs.pop()
             rank = ready_ranks.pop()
 
-            jobpath = os.path.join(self.scratchpath,jobdir)
-            tmp = numpy.empty(1, dtype='i')
+            jobpath = str(Path(self.scratchpath) / jobdir)
+            tmp = np.empty(1, dtype='i')
             self.comm.Recv(tmp, source=rank, tag=1)
-            #buf = array('c', jobpath+'\0')
             buf = array('b')
             bufval = jobpath+'\0'
             buf.frombytes(bufval.encode())
@@ -373,7 +401,6 @@ class MPI(Communicator):
         for rank in self.client_ranks:
             ready = self.comm.Iprobe(rank, tag=1)
             if ready:
-                # logger.info("Rank %i is ready" % rank)
                 ready_ranks.append(rank)
         return ready_ranks
 
@@ -387,32 +414,29 @@ class MPI(Communicator):
 
     def get_results(self, resultspath, keep_result):
 
-        print("into get_results")
         '''Moves work from scratchpath to results path.'''
-#        from mpi4py.MPI import ANY_SOURCE, Status
         import mpi4py.MPI as MPI
-        print("after import")
 
         status = MPI.Status()
         while self.comm.Iprobe(source=MPI.ANY_SOURCE, tag=0, status=status):
-            #buf = array('c', '\0'*1024)
-            buf = numpy.array(['\0']*1024, dtype="S1")
+            buf = np.array(['\0']*1024, dtype="S1")
             self.comm.Recv([buf, MPI.CHARACTER], source=status.source, tag=0)
-            #print("after Recv")
-            #print("buf: ",buf)
-            strterm = numpy.where(buf == b'\0')
+            strterm = np.where(buf == b'\0')
             strindex = strterm[0][0]
-            #jobdir = buf[:buf.index('\0')].tostring()
-            jobdir = buf[:strindex].tostring()
-            #print("jobdir: ",jobdir.decode())
-            jobdir = os.path.split(jobdir)[1].decode()
-            #print("jobdir: ",jobdir)
+            jobdir = buf[:strindex].tobytes()
+            jobdir = Path(jobdir.decode()).name
+            if not (Path(self.scratchpath) / jobdir).is_dir():
+                logger.error("Client returned %s, which is not in %s; skipping",
+                             jobdir, self.scratchpath)
+                continue
 
             if self.config.debug_keep_all_results:
-                shutil.copytree(os.path.join(self.scratchpath,jobdir),
-                                os.path.join(self.config.path_root, self.config.debug_results_path, jobdir))
-            dest_dir = os.path.join(resultspath, jobdir)
-            shutil.move(os.path.join(self.scratchpath,jobdir), dest_dir)
+                shutil.copytree(
+                    Path(self.scratchpath) / jobdir,
+                    Path(self.config.path_root) / self.config.debug_results_path / jobdir,
+                )
+            dest_dir = Path(resultspath) / jobdir
+            shutil.move(str(Path(self.scratchpath) / jobdir), str(dest_dir))
         for bundle in self.unbundle(resultspath, keep_result):
             for result in bundle:
                 yield result
@@ -421,9 +445,41 @@ class MPI(Communicator):
     def get_number_in_progress(self):
         return int(os.environ['EON_NUMBER_OF_CLIENTS'])
 
+    def stop_clients(self):
+        """Send STOPCAR to every ready client rank (ClientEON exits on that path)."""
+        n = 0
+        for rank in self.client_ranks:
+            if not self.comm.Iprobe(rank, tag=1):
+                continue
+            tmp = np.empty(1, dtype='i')
+            self.comm.Recv(tmp, source=rank, tag=1)
+            buf = array('b')
+            buf.frombytes(b'STOPCAR\0')
+            self.comm.Send(buf, rank)
+            n += 1
+        return n
+
     def cancel_state(self, state):
-        #XXX: how to support this...
+        # Work already handed to a client cannot be recalled over this
+        # protocol; its result carries the old state number and the explorer's
+        # keep_result filter discards it. Stopping the clients here would
+        # leave the run without workers for the next state.
         return 0
+
+
+def client_environment(base=None):
+    """Environment for an eonclient the server starts outside an MPI launcher.
+
+    An eonclient built with MPI (rgpot calculator groups) loads libmpi, and
+    with it UCX, in every run. UCX patches the memory functions as the
+    library loads, which on conda's OpenMPI costs about 0.4 s per process
+    against 0.02 s for the job itself. A client the Local communicator
+    starts is one process with no MPI peers, so the memory events are of no
+    use to it. An explicit UCX_MEM_EVENTS from the user wins.
+    """
+    env = dict(os.environ if base is None else base)
+    env.setdefault("UCX_MEM_EVENTS", "no")
+    return env
 
 
 class Local(Communicator):
@@ -434,17 +490,16 @@ class Local(Communicator):
         self.ncpus = ncpus
 
         # path to the client
-        if os.sep in client or '/' in client:
-            self.client = os.path.abspath(client)
-            if not os.path.isfile(self.client):
+        client_path = Path(client)
+        if os.sep in client or "/" in client:
+            self.client = str(client_path.resolve())
+            if not Path(self.client).is_file():
                 logger.error("Can't find client: %s", client)
                 raise CommunicatorError("Can't find client binary: %s"%client)
         else:
             import shutil
-            # is the client in the local directory?
-            if os.path.isfile(client):
-                self.client = os.path.abspath(client)
-            # is the client in the path?
+            if client_path.is_file():
+                self.client = str(client_path.resolve())
             elif shutil.which(client) is not None:
                 self.client = shutil.which(client)
             else:
@@ -458,34 +513,41 @@ class Local(Communicator):
         atexit.register(self.cleanup)
 
     def cleanup(self):
-        '''Kills the running eonclients.'''
+        '''Kills the running eonclients and everything they started.'''
+        import signal
         for job in self.joblist:
             p = job[0]
+            if p.poll() is not None:
+                continue
             try:
-                p.kill()
+                if os.name == 'posix':
+                    os.killpg(p.pid, signal.SIGKILL)
+                else:
+                    p.kill()
             except OSError:
                 pass
 
     def get_results(self, resultspath, keep_result):
         '''Moves work from scratchpath to results path.'''
-        jobdirs = [ d for d in os.listdir(self.scratchpath)
-                    if os.path.isdir(os.path.join(self.scratchpath,d)) ]
+        scratch = Path(self.scratchpath)
+        jobdirs = [p.name for p in scratch.iterdir() if p.is_dir()]
 
         for jobdir in jobdirs:
             if self.config.debug_keep_all_results:
-                shutil.copytree(os.path.join(self.scratchpath,jobdir), os.path.join(self.config.path_root, self.config.debug_results_path,jobdir))
-            dest_dir = os.path.join(resultspath, jobdir)
-            shutil.move(os.path.join(self.scratchpath,jobdir), dest_dir)
+                shutil.copytree(
+                    scratch / jobdir,
+                    Path(self.config.path_root) / self.config.debug_results_path / jobdir,
+                )
+            dest_dir = Path(resultspath) / jobdir
+            shutil.move(str(scratch / jobdir), str(dest_dir))
         for bundle in self.unbundle(resultspath, keep_result):
             for result in bundle:
                 yield result
 
         # Clean out scratch directory
-        for name in os.listdir(self.scratchpath):
-            path_name = os.path.join(self.scratchpath, name)
-            if not os.path.isdir(path_name):
-                continue
-            shutil.rmtree(path_name)
+        for path_name in scratch.iterdir():
+            if path_name.is_dir():
+                shutil.rmtree(path_name)
 
     def check_job(self, job):
         p, jobpath = job[0], job[1]
@@ -505,10 +567,9 @@ class Local(Communicator):
             errmsg = "job failed: %s (return code %s)" % (jobpath, rc)
             saw_output = False
             for name in ("stderr.dat", "stdout.dat"):
-                path = os.path.join(jobpath, name)
+                path = Path(jobpath) / name
                 try:
-                    with open(path) as f:
-                        text = f.read().strip()
+                    text = path.read_text().strip()
                 except OSError:
                     text = ""
                 if text:
@@ -535,9 +596,13 @@ class Local(Communicator):
             # (~64 KiB on Linux): the child blocks in anon_pipe_write while
             # the parent only polls p.poll() and never reads the pipe until
             # after exit. FPE floods and long client diagnostics both hit this.
-            fstdout = open(os.path.join(jobpath, "stdout.dat"), 'w')
-            fstderr = open(os.path.join(jobpath, "stderr.dat"), 'w')
-            p = Popen(self.client, cwd=jobpath, stdout=fstdout, stderr=fstderr)
+            fstdout = open(Path(jobpath) / "stdout.dat", 'w')
+            fstderr = open(Path(jobpath) / "stderr.dat", 'w')
+            # A session of its own lets cleanup() reach every process the
+            # client starts (ExtPot wrappers, srun, mpirun), not just the client.
+            p = Popen(self.client, cwd=jobpath, stdout=fstdout, stderr=fstderr,
+                      env=client_environment(),
+                      start_new_session=(os.name == 'posix'))
             self.joblist.append((p, jobpath, fstdout, fstderr))
 
             while len(self.joblist) == self.ncpus:
@@ -574,16 +639,16 @@ class Script(Communicator):
                  queued_jobs_cmd, cancel_job_cmd, submit_job_cmd, config: ConfigClass = None):
         Communicator.__init__(self, scratch_path, bundle_size, config=config)
 
-        self.queued_jobs_cmd = os.path.join(scripts_path, queued_jobs_cmd)
-        self.cancel_job_cmd = os.path.join(scripts_path, cancel_job_cmd)
-        self.submit_job_cmd = os.path.join(scripts_path, submit_job_cmd)
-        self.job_id_path = os.path.join(scratch_path, "script_job_ids")
+        scripts = Path(scripts_path)
+        self.queued_jobs_cmd = str(scripts / queued_jobs_cmd)
+        self.cancel_job_cmd = str(scripts / cancel_job_cmd)
+        self.submit_job_cmd = str(scripts / submit_job_cmd)
+        self.job_id_path = str(Path(scratch_path) / "script_job_ids")
 
         self.name_prefix = name_prefix
 
         # read in job ids
         try:
-#            f = open(self.job_id_path, "r")
             f = open(self.job_id_path, "rb")
             self.jobids = pickle.load(f)
             f.close()
@@ -592,7 +657,6 @@ class Script(Communicator):
             pass
 
     def save_jobids(self):
-#        f = open(self.job_id_path, "w")
         f = open(self.job_id_path, "wb")
         pickle.dump(self.jobids, f)
         f.close()
@@ -604,24 +668,30 @@ class Script(Communicator):
         # job dirs needs to map
         queued_jobs = self.get_queued_jobs()
 
-        finished_jobids = set(self.jobids.keys()) - set(self.get_queued_jobs())
+        finished_jobids = set(self.jobids.keys()) - set(queued_jobs)
 
         finished_eonids = []
         for jobid in finished_jobids:
             finished_eonids.append(int(self.jobids.pop(jobid)))
 
-        jobdirs = [ d for d in os.listdir(self.scratchpath)
-                    if os.path.isdir(os.path.join(self.scratchpath,d))
-                    if int(d.rsplit('_', 1)[-1]) in finished_eonids ]
+        scratch = Path(self.scratchpath)
+        jobdirs = [
+            p.name
+            for p in scratch.iterdir()
+            if p.is_dir() and int(p.name.rsplit("_", 1)[-1]) in finished_eonids
+        ]
 
         #try to return jobs in order
         sort_nicely(jobdirs)
 
         for jobdir in jobdirs:
             if self.config.debug_keep_all_results:
-                shutil.copytree(os.path.join(self.scratchpath,jobdir), os.path.join(self.config.path_root, self.config.debug_results_path,jobdir))
-            dest_dir = os.path.join(resultspath, jobdir)
-            shutil.move(os.path.join(self.scratchpath,jobdir), dest_dir)
+                shutil.copytree(
+                    scratch / jobdir,
+                    Path(self.config.path_root) / self.config.debug_results_path / jobdir,
+                )
+            dest_dir = Path(resultspath) / jobdir
+            shutil.move(str(scratch / jobdir), str(dest_dir))
 
         for bundle in self.unbundle(resultspath, keep_result):
             for result in bundle:
@@ -637,12 +707,11 @@ class Script(Communicator):
             # submit_job.sh jobname jobpath
             # should return a jobid
             # need to associate this jobid with our jobid
-            jobpath = os.path.realpath(jobpath)
-            jobname = "%s_%s" % (self.name_prefix, os.path.basename(jobpath))
+            jobpath = str(Path(jobpath).resolve())
+            jobname = "%s_%s" % (self.name_prefix, Path(jobpath).name)
             eon_jobid = jobname.rsplit('_',1)[-1]
 
             cmd = "%s %s %s" % (self.submit_job_cmd, jobname, jobpath)
-#            status, output = commands.getstatusoutput(cmd)
             p = Popen([self.submit_job_cmd,jobname,jobpath], stdout=PIPE, stderr=PIPE)
             output, error = p.communicate()
             output = output.decode()
@@ -653,35 +722,37 @@ class Script(Communicator):
             jobid = int(output.strip())
             self.jobids[jobid] = eon_jobid
 
-            # XXX: It is probably slow to save after EVERY job submission,
-            #      but is slow better than losing jobs?
+            # Persist after each submit so a crash does not lose job ids.
             self.save_jobids()
 
     def cancel_state(self, state):
-        # cancel_job.sh jobid
-        if len(list(self.jobids.keys())) == 0:
-            return 0
-        for job_id in list(self.jobids.keys()):
-            cmd = "%s %i" % (self.cancel_job_cmd, job_id)
-            job_id_string = "%s" % (job_id)
-#            status, output = commands.getstatusoutput(cmd)
-            p = Popen([self.cancel_job_cmd, job_id_string], stdout=PIPE, stderr=PIPE)
-            output, error = p.communicate()
-            output = output.decode()
-            error = error.decode()
-            status = p.returncode
-            self.check_command(status, output, cmd)
+        '''Cancel the jobs still in the queue and drop their directories.
 
-            if status != 0:
-                logger.warn("Job cancel failed with error: %s" % output)
-        self.jobids = {}
+        Jobs that already left the queue keep their ids and directories, so
+        the next get_results() harvests them; the explorer's keep_result
+        filter then decides whether they still count. A cancel that fails
+        (the job finished in between) is logged, not fatal. Returns the
+        number of jobs cancelled.
+        '''
+        queued = self.get_queued_jobs()
+        cancelled = 0
+        scratch = Path(self.scratchpath)
+        for job_id in queued:
+            p = Popen([self.cancel_job_cmd, str(job_id)], stdout=PIPE, stderr=PIPE)
+            output, error = p.communicate()
+            if p.returncode != 0:
+                logger.warning("cancel_job for %s failed (exit %i): %s", job_id,
+                               p.returncode, (output + error).decode().strip())
+                continue
+            eon_jobid = self.jobids.pop(job_id)
+            for path in scratch.iterdir():
+                if path.is_dir() and path.name.rsplit("_", 1)[-1] == str(eon_jobid):
+                    shutil.rmtree(path)
+            cancelled += 1
         self.save_jobids()
-        shutil.rmtree(self.config.path_scratch)
-        os.makedirs(self.config.path_scratch)
-        return len(list(self.jobids.keys()))
+        return cancelled
 
     def get_queued_jobs(self):
-#        status, output = commands.getstatusoutput(self.queued_jobs_cmd)
         p = Popen([self.queued_jobs_cmd,''], stdout=PIPE, stderr=PIPE)
         output, error = p.communicate()
         output = output.decode()

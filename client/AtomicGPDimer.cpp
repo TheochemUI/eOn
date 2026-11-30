@@ -18,10 +18,13 @@
 #include <cassert>
 #include <cmath>
 #include <cstring>
+#include <stdexcept>
 
 #include "subprojects/gpr_optim/gpr/AtomicDimer.h"
 #include "subprojects/gpr_optim/gpr/auxiliary/ProblemSetUp.h"
 #include "subprojects/gpr_optim/structures/Structures.h"
+
+namespace eonc {
 
 namespace {
 
@@ -44,24 +47,40 @@ AtomicGPDimer::AtomicGPDimer(std::shared_ptr<Matter> matter,
                              const Parameters &params,
                              std::shared_ptr<Potential> pot)
     : LowestEigenmode(pot, params) {
+  if (!matter) {
+    throw std::invalid_argument("AtomicGPDimer: null Matter");
+  }
   matterCenter = std::make_shared<Matter>(pot, params);
   *matterCenter = *matter;
   p = eonc::helpers::eon_parameters_to_gpr(params);
-  const Matrix3d cell = matter->getCell();
+  // XTBPot treats a non-zero box as periodic. Matter::computePotential sends
+  // a zero box when periodic boundaries are off; the GP force box must match.
+  const Matrix3d cell =
+      matter->getPeriodic() ? matter->getCell() : Matrix3d::Zero();
   for (int i = 0; i < 9; i++) {
     p.cell_dimensions.value[i] = cell.data()[i];
   }
 }
 
+Matrix3d AtomicGPDimer::forceBox() const {
+  Matrix3d box = Matrix3d::Zero();
+  for (int i = 0; i < 9; ++i) {
+    box.data()[i] = p.cell_dimensions.value[i];
+  }
+  return box;
+}
+
 void AtomicGPDimer::compute(std::shared_ptr<Matter> matter,
                             AtomMatrix initialDirectionAtomMatrix) {
+  // Saddle search moves this Matter after the solver is constructed.
+  *matterCenter = *matter;
   atoms_config = eonc::helpers::eon_matter_to_atmconf(matter.get());
-  copyAtomMatrixToCoord(matterCenter->getPositionsFree(), R_init);
+  copyAtomMatrixToCoord(matter->getPositionsFree(), R_init);
   init_middle_point.clear();
   init_middle_point.R = R_init;
   init_observations.clear();
   problem_setup.activateFrozenAtoms(
-      R_init, params.gpr_dimer_options.active_radius, atoms_config);
+      R_init, params.gpr_dimer_options().active_radius, atoms_config);
   AtomMatrix freeOrient(matterCenter->numberOfFreeAtoms(), 3);
   int j = 0;
   for (int i = 0; i < matterCenter->numberOfAtoms(); i++) {
@@ -77,16 +96,19 @@ void AtomicGPDimer::compute(std::shared_ptr<Matter> matter,
   atomic_dimer.initialize(p, init_observations, init_middle_point, orient_init,
                           atoms_config);
 
-  auto potential = eonc::helpers::makePotential(params);
+  auto potential =
+      eonc::helpers::sharePotential(eonc::helpers::makePotential(params));
   pot::PotentialWrapper wrapper(
       [&potential](long N, const double *R, const int *atomicNrs, double *F,
                    double *U, double *variance, const double *box) {
         potential->force(N, R, atomicNrs, F, U, variance, box);
       });
-  eonc::FPEHandler fpeh;
-  fpeh.eat_fpe();
-  atomic_dimer.execute(wrapper);
-  fpeh.restore_fpe();
+  // Restore traps if execute throws. The saddle-search catch must not
+  // leave later force calls running with traps still masked.
+  {
+    eonc::FPEGuard fpe;
+    atomic_dimer.execute(wrapper);
+  }
   // Forcefully set the right positions
   matter->setPositionsFreeV(atomic_dimer.getFinalCoordOfMidPoint());
   this->totalIterations = atomic_dimer.getIterations();
@@ -101,6 +123,23 @@ double AtomicGPDimer::getEigenvalue() {
 
 AtomMatrix AtomicGPDimer::getEigenvector() {
   const gpr::Coord &orient = atomic_dimer.getFinalOrientation();
-  long nFree = matterCenter->numberOfFreeAtoms();
-  return Eigen::Map<const AtomMatrix>(orient.data(), nFree, 3);
+  const long nFree = matterCenter->numberOfFreeAtoms();
+  const long nAtoms = matterCenter->numberOfAtoms();
+  if (nFree <= 0 || orient.size() != 3 * nFree) {
+    return AtomMatrix::Zero(nAtoms, 3);
+  }
+  AtomMatrix freeMode = Eigen::Map<const AtomMatrix>(orient.data(), nFree, 3);
+  if (nFree == nAtoms) {
+    return freeMode;
+  }
+  AtomMatrix full = AtomMatrix::Zero(nAtoms, 3);
+  long k = 0;
+  for (long i = 0; i < nAtoms; ++i) {
+    if (!matterCenter->getFixed(i)) {
+      full.row(i) = freeMode.row(k++);
+    }
+  }
+  return full;
 }
+
+} // namespace eonc

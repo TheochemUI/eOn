@@ -58,8 +58,10 @@ MODEL_INI_SECTION: dict[str, str] = {
     "DebugConfig": "Debug",
     "KDBConfig": "KDB",
     "RecyclingConfig": "Recycling",
+    "AmselConfig": "amsel",
     "CoarseGrainingConfig": "Coarse Graining",
     "HessianConfig": "Hessian",
+    "InstantonConfig": "Instanton",
     "ServeConfig": "Serve",
     "RefineConfig": "Refine",
     "Metatomic": "Metatomic",
@@ -67,6 +69,7 @@ MODEL_INI_SECTION: dict[str, str] = {
     "ZBLPot": "ZBLPot",
     "SocketNWChemPot": "SocketNWChemPot",
     "RgpotPot": "RgpotPot",
+    "Cpmd": "cpmd",
     "ASE_NWCHEM": "ASE_NWCHEM",
     "ASE_ORCA": "ASE_ORCA",
     "LBFGSConfig": "LBFGS",
@@ -74,6 +77,7 @@ MODEL_INI_SECTION: dict[str, str] = {
     "FIREConfig": "FIRE",
     "QuickMinConfig": "QuickMin",
     "SDConfig": "SD",
+    "XtsciConfig": "Xtsci",
     "GPRDimerConfig": "GPR Dimer",
     "BGSDConfig": "BGSD",
     "DistributedReplicaConfig": "Distributed Replica",
@@ -216,8 +220,12 @@ def hydrate_ini(
 
 
 def allowed_keys(section: str) -> set[str]:
-    """Known option names for a covered L0 section (snake + flat aliases)."""
-    keys = {f["snake"] for f in _scalar_fields(section)}
+    """Known option names: snakes, ini_order aliases, and Optimizer flats."""
+    keys: set[str] = set()
+    for f in _scalar_fields(section):
+        keys.add(f["snake"])
+        for name in f.get("ini_order") or []:
+            keys.add(name)
     cat = load_catalog()
     if section == "Optimizer":
         for a in cat.get("flat_aliases", []):

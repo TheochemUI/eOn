@@ -11,9 +11,15 @@
 */
 
 #include "eon/Dimer.h"
+#ifdef WITH_GPRD
+// Before TestUtils.hpp: that header does `using namespace eonc`, and the
+// GP headers call ::log. After the using-directive, log is also eonc::log.
+#include "eon/AtomicGPDimer.h"
+#endif
 #include "TestUtils.hpp"
 #include "catch2/catch_amalgamated.hpp"
 #include "eon/Davidson.h"
+#include "eon/Dimer.h"
 #include "eon/DimerRotationDispatch.h"
 #include "eon/EigenmodeStrategy.h"
 #include "eon/ImprovedDimer.h"
@@ -23,9 +29,15 @@
 #include "eon/MinModeSaddleSearch.h"
 #include "eon/MobileAtoms.h"
 #include "eon/Parameters.h"
+#ifdef WITH_RGSADDLE
+#include "eon/XtsciMinMode.h"
+#include <rgsaddle.h>
+#endif
 
 #include <algorithm>
 #include <cmath>
+#include <limits>
+#include <stdexcept>
 
 namespace tests {
 
@@ -51,15 +63,16 @@ protected:
       : params{},
         pot{nullptr},
         matter{nullptr} {
-    params.potential_options.potential = PotType::LJ;
-    params.optimizer_options.method = OptType::CG;
-    params.optimizer_options.converged_force = 0.001;
-    params.dimer_options.converged_angle = 0.01;
-    params.dimer_options.max_iterations = 50;
-    params.saddle_search_options.minmode_method =
+    ParametersLoadAccess::potential_options(params).potential = PotType::LJ;
+    ParametersLoadAccess::optimizer_options(params).method = OptType::CG;
+    ParametersLoadAccess::optimizer_options(params).converged_force = 0.001;
+    ParametersLoadAccess::dimer_options(params).converged_angle = 0.01;
+    ParametersLoadAccess::dimer_options(params).max_iterations = 50;
+    ParametersLoadAccess::saddle_search_options(params).minmode_method =
         LowestEigenmode::MINMODE_DIMER;
 
-    pot = eonc::helpers::makePotential(PotType::LJ, params);
+    pot = eonc::helpers::sharePotential(
+        eonc::helpers::makePotential(PotType::LJ, params));
     matter = std::make_shared<Matter>(pot, params);
     matter->con2matter(std::string("reactant.con"));
 
@@ -78,7 +91,7 @@ protected:
 TEST_CASE_METHOD(DimerFixture,
                  "Classic Dimer computes eigenvalue on displaced cluster",
                  "[dimer][eigenmode]") {
-  params.dimer_options.improved = false;
+  ParametersLoadAccess::dimer_options(params).improved = false;
   auto dimer = std::make_unique<Dimer>(matter, params, pot);
   dimer->compute(matter, mode);
 
@@ -87,11 +100,44 @@ TEST_CASE_METHOD(DimerFixture,
   REQUIRE(eigenvalue < 0.0);
 }
 
+TEST_CASE_METHOD(DimerFixture,
+                 "Classic Dimer keeps the accepted orientation at convergence",
+                 "[dimer][eigenmode]") {
+  ParametersLoadAccess::dimer_options(params).improved = false;
+  ParametersLoadAccess::dimer_options(params).remove_rotation = false;
+  // torque_min above any rotational force accepts on the first check,
+  // before a finite-difference probe can move the mode.
+  ParametersLoadAccess::dimer_options(params).torque_min = 1.0e9;
+
+  auto dimer = std::make_unique<Dimer>(matter, params, pot);
+  dimer->compute(matter, mode);
+
+  const AtomMatrix got = dimer->getEigenvector();
+  AtomMatrix expected = mode;
+  for (long i = 0; i < matter->numberOfAtoms(); ++i) {
+    if (matter->getFixed(i)) {
+      expected.row(i).setZero();
+    }
+  }
+  const double gotNorm = got.norm();
+  const double expectedNorm = expected.norm();
+  REQUIRE(std::isfinite(dimer->getEigenvalue()));
+  REQUIRE(gotNorm > 0.0);
+  REQUIRE(expectedNorm > 0.0);
+  const double cosang = std::clamp((got.array() * expected.array()).sum() /
+                                       (gotNorm * expectedNorm),
+                                   -1.0, 1.0);
+  // rotation_angle is the probe that used to survive convergence. The
+  // accepted seed must sit well inside that angle.
+  const double probe = params.dimer_options().rotation_angle;
+  REQUIRE(std::acos(cosang) < probe * 0.01);
+}
+
 // --- ImprovedDimer tests ---
 
 TEST_CASE_METHOD(DimerFixture, "ImprovedDimer computes negative eigenvalue",
                  "[dimer][eigenmode][improved]") {
-  params.dimer_options.improved = true;
+  ParametersLoadAccess::dimer_options(params).improved = true;
   auto dimer = std::make_unique<ImprovedDimer>(matter, params, pot);
   dimer->compute(matter, mode);
 
@@ -104,7 +150,7 @@ TEST_CASE_METHOD(DimerFixture, "ImprovedDimer computes negative eigenvalue",
 
 TEST_CASE_METHOD(DimerFixture, "Lanczos computes negative eigenvalue",
                  "[lanczos][eigenmode]") {
-  params.saddle_search_options.minmode_method =
+  ParametersLoadAccess::saddle_search_options(params).minmode_method =
       LowestEigenmode::MINMODE_LANCZOS;
   auto lanczos = std::make_unique<Lanczos>(matter, params, pot);
   lanczos->compute(matter, mode);
@@ -116,7 +162,7 @@ TEST_CASE_METHOD(DimerFixture, "Lanczos computes negative eigenvalue",
 
 TEST_CASE_METHOD(DimerFixture, "Davidson computes negative eigenvalue",
                  "[davidson][eigenmode]") {
-  params.saddle_search_options.minmode_method =
+  ParametersLoadAccess::saddle_search_options(params).minmode_method =
       LowestEigenmode::MINMODE_DAVIDSON;
   auto davidson = std::make_unique<Davidson>(matter, params, pot);
   davidson->compute(matter, mode);
@@ -128,13 +174,13 @@ TEST_CASE_METHOD(DimerFixture, "Davidson computes negative eigenvalue",
 
 TEST_CASE_METHOD(DimerFixture, "Davidson and Lanczos agree on lowest mode sign",
                  "[davidson][lanczos][eigenmode]") {
-  params.saddle_search_options.minmode_method =
+  ParametersLoadAccess::saddle_search_options(params).minmode_method =
       LowestEigenmode::MINMODE_LANCZOS;
   Lanczos lanczos(matter, params, pot);
   lanczos.compute(matter, mode);
   const double ewL = lanczos.getEigenvalue();
 
-  params.saddle_search_options.minmode_method =
+  ParametersLoadAccess::saddle_search_options(params).minmode_method =
       LowestEigenmode::MINMODE_DAVIDSON;
   Davidson davidson(matter, params, pot);
   davidson.compute(matter, mode);
@@ -156,54 +202,107 @@ TEST_CASE_METHOD(DimerFixture, "Davidson and Lanczos agree on lowest mode sign",
 TEST_CASE_METHOD(DimerFixture,
                  "buildEigenmodeStrategy returns ImprovedDimer by default",
                  "[eigenmode][strategy]") {
-  params.dimer_options.improved = true;
-  params.saddle_search_options.minmode_method = LowestEigenmode::MINMODE_DIMER;
+  ParametersLoadAccess::dimer_options(params).improved = true;
+  ParametersLoadAccess::saddle_search_options(params).minmode_method =
+      LowestEigenmode::MINMODE_DIMER;
 
   auto strategy = eonc::buildEigenmodeStrategy(matter, params, pot);
   REQUIRE(strategy != nullptr);
-  REQUIRE(std::holds_alternative<ImprovedDimer>(*strategy));
+  REQUIRE(dynamic_cast<ImprovedDimer *>(strategy.get()) != nullptr);
 }
 
 TEST_CASE_METHOD(DimerFixture,
                  "buildEigenmodeStrategy returns Dimer when improved=false",
                  "[eigenmode][strategy]") {
-  params.dimer_options.improved = false;
-  params.saddle_search_options.minmode_method = LowestEigenmode::MINMODE_DIMER;
+  ParametersLoadAccess::dimer_options(params).improved = false;
+  ParametersLoadAccess::saddle_search_options(params).minmode_method =
+      LowestEigenmode::MINMODE_DIMER;
 
   auto strategy = eonc::buildEigenmodeStrategy(matter, params, pot);
   REQUIRE(strategy != nullptr);
-  REQUIRE(std::holds_alternative<Dimer>(*strategy));
+  REQUIRE(dynamic_cast<Dimer *>(strategy.get()) != nullptr);
 }
 
 TEST_CASE_METHOD(DimerFixture, "buildEigenmodeStrategy returns Lanczos variant",
                  "[eigenmode][strategy]") {
-  params.saddle_search_options.minmode_method =
+  ParametersLoadAccess::saddle_search_options(params).minmode_method =
       LowestEigenmode::MINMODE_LANCZOS;
 
   auto strategy = eonc::buildEigenmodeStrategy(matter, params, pot);
   REQUIRE(strategy != nullptr);
-  REQUIRE(std::holds_alternative<Lanczos>(*strategy));
+  REQUIRE(dynamic_cast<Lanczos *>(strategy.get()) != nullptr);
 }
 
 TEST_CASE_METHOD(DimerFixture,
                  "buildEigenmodeStrategy returns Davidson variant",
                  "[eigenmode][strategy][davidson]") {
-  params.saddle_search_options.minmode_method =
+  ParametersLoadAccess::saddle_search_options(params).minmode_method =
       LowestEigenmode::MINMODE_DAVIDSON;
 
   auto strategy = eonc::buildEigenmodeStrategy(matter, params, pot);
   REQUIRE(strategy != nullptr);
-  REQUIRE(std::holds_alternative<Davidson>(*strategy));
+  REQUIRE(dynamic_cast<Davidson *>(strategy.get()) != nullptr);
 }
 
 #ifndef WITH_GPRD
 TEST_CASE_METHOD(DimerFixture,
                  "gprdimer does not silently become ImprovedDimer",
                  "[eigenmode][strategy][gprdimer]") {
-  params.saddle_search_options.minmode_method =
+  ParametersLoadAccess::saddle_search_options(params).minmode_method =
       LowestEigenmode::MINMODE_GPRDIMER;
   REQUIRE_THROWS_WITH(eonc::buildEigenmodeStrategy(matter, params, pot),
                       Catch::Matchers::ContainsSubstring("with_gprd"));
+}
+#else
+TEST_CASE_METHOD(DimerFixture, "gprdimer constructs AtomicGPDimer in place",
+                 "[eigenmode][strategy][gprdimer][m9q]") {
+  ParametersLoadAccess::saddle_search_options(params).minmode_method =
+      LowestEigenmode::MINMODE_GPRDIMER;
+  auto strategy = eonc::buildEigenmodeStrategy(matter, params, pot);
+  REQUIRE(strategy != nullptr);
+  REQUIRE(dynamic_cast<AtomicGPDimer *>(strategy.get()) != nullptr);
+}
+
+TEST_CASE_METHOD(DimerFixture, "GP dimer searches the Matter passed to compute",
+                 "[eigenmode][gprdimer][geometry]") {
+  // One phase so the written geometry stays next to the seed. This is not
+  // a convergence check, and the product iteration caps are unchanged.
+  ParametersLoadAccess::gpr_dimer_options(params).max_outer_iterations = 1;
+  ParametersLoadAccess::gpr_dimer_options(params).max_inner_iterations = 1;
+  ParametersLoadAccess::gpr_dimer_options(params).init_rotations_max = 1;
+  ParametersLoadAccess::gpr_dimer_options(params).opt_params.max_iterations =
+      20;
+  ParametersLoadAccess::gpr_dimer_options(params).debug_params.debug_level = 0;
+  ParametersLoadAccess::gpr_dimer_options(params).debug_params.report_level = 0;
+
+  const AtomMatrix builtAt = matter->getPositions();
+  auto dimer = std::make_unique<AtomicGPDimer>(matter, params, pot);
+
+  AtomMatrix shifted = builtAt;
+  shifted.col(0).array() += 6.0;
+  matter->setPositions(shifted);
+
+  dimer->compute(matter, mode);
+
+  const AtomMatrix after = matter->getPositions();
+  const double toShifted = (after - shifted).norm();
+  const double toBuilt = (after - builtAt).norm();
+  REQUIRE(dimer->totalForceCalls > 0);
+  REQUIRE(toShifted < toBuilt);
+  REQUIRE(std::isfinite(dimer->getEigenvalue()));
+}
+
+TEST_CASE_METHOD(DimerFixture, "gprdimer force box follows Matter periodicity",
+                 "[eigenmode][strategy][gprdimer]") {
+  const Matrix3d cell = Matrix3d::Identity() * 18.0;
+  matter->setCell(cell);
+  matter->setPeriodic(false);
+  AtomicGPDimer isolated(matter, params, pot);
+  REQUIRE(isolated.forceBox().cwiseAbs().maxCoeff() == 0.0);
+
+  matter->setPeriodic(true);
+  AtomicGPDimer periodic(matter, params, pot);
+  REQUIRE(periodic.forceBox().isApprox(cell, 1e-15));
 }
 #endif
 
@@ -212,8 +311,9 @@ TEST_CASE_METHOD(DimerFixture,
 TEST_CASE_METHOD(DimerFixture,
                  "asImprovedDimer returns non-null for ImprovedDimer variant",
                  "[eigenmode][strategy]") {
-  params.dimer_options.improved = true;
-  params.saddle_search_options.minmode_method = LowestEigenmode::MINMODE_DIMER;
+  ParametersLoadAccess::dimer_options(params).improved = true;
+  ParametersLoadAccess::saddle_search_options(params).minmode_method =
+      LowestEigenmode::MINMODE_DIMER;
 
   auto strategy = eonc::buildEigenmodeStrategy(matter, params, pot);
   auto *ptr = eonc::asImprovedDimer(*strategy);
@@ -223,8 +323,9 @@ TEST_CASE_METHOD(DimerFixture,
 TEST_CASE_METHOD(DimerFixture,
                  "asImprovedDimer returns null for classic Dimer variant",
                  "[eigenmode][strategy]") {
-  params.dimer_options.improved = false;
-  params.saddle_search_options.minmode_method = LowestEigenmode::MINMODE_DIMER;
+  ParametersLoadAccess::dimer_options(params).improved = false;
+  ParametersLoadAccess::saddle_search_options(params).minmode_method =
+      LowestEigenmode::MINMODE_DIMER;
 
   auto strategy = eonc::buildEigenmodeStrategy(matter, params, pot);
   auto *ptr = eonc::asImprovedDimer(*strategy);
@@ -236,8 +337,9 @@ TEST_CASE_METHOD(DimerFixture,
 TEST_CASE_METHOD(DimerFixture,
                  "eigenmodeCompute dispatches correctly via variant",
                  "[eigenmode][strategy]") {
-  params.dimer_options.improved = true;
-  params.saddle_search_options.minmode_method = LowestEigenmode::MINMODE_DIMER;
+  ParametersLoadAccess::dimer_options(params).improved = true;
+  ParametersLoadAccess::saddle_search_options(params).minmode_method =
+      LowestEigenmode::MINMODE_DIMER;
 
   auto strategy = eonc::buildEigenmodeStrategy(matter, params, pot);
   eonc::eigenmodeCompute(*strategy, matter, mode);
@@ -265,15 +367,16 @@ protected:
       : params{},
         pot{nullptr},
         matter{nullptr} {
-    params.potential_options.potential = PotType::LJ;
-    params.optimizer_options.method = OptType::CG;
-    params.optimizer_options.converged_force = 0.001;
-    params.dimer_options.converged_angle = 0.01;
-    params.dimer_options.max_iterations = 50;
-    params.saddle_search_options.minmode_method =
+    ParametersLoadAccess::potential_options(params).potential = PotType::LJ;
+    ParametersLoadAccess::optimizer_options(params).method = OptType::CG;
+    ParametersLoadAccess::optimizer_options(params).converged_force = 0.001;
+    ParametersLoadAccess::dimer_options(params).converged_angle = 0.01;
+    ParametersLoadAccess::dimer_options(params).max_iterations = 50;
+    ParametersLoadAccess::saddle_search_options(params).minmode_method =
         LowestEigenmode::MINMODE_DIMER;
 
-    pot = eonc::helpers::makePotential(PotType::LJ, params);
+    pot = eonc::helpers::sharePotential(
+        eonc::helpers::makePotential(PotType::LJ, params));
     matter = std::make_shared<Matter>(pot, params);
     matter->con2matter(std::string("reactant.con"));
 
@@ -295,7 +398,7 @@ protected:
 TEST_CASE_METHOD(DimerFixedAtomFixture,
                  "ImprovedDimer forces on fixed atoms are zero",
                  "[dimer][fixed_atoms]") {
-  params.dimer_options.improved = true;
+  ParametersLoadAccess::dimer_options(params).improved = true;
   auto dimer = std::make_unique<ImprovedDimer>(matter, params, pot);
   dimer->compute(matter, mode);
 
@@ -311,7 +414,7 @@ TEST_CASE_METHOD(DimerFixedAtomFixture,
 TEST_CASE_METHOD(DimerFixedAtomFixture,
                  "Dimer eigenvalue is finite with fixed atoms",
                  "[dimer][fixed_atoms]") {
-  params.dimer_options.improved = true;
+  ParametersLoadAccess::dimer_options(params).improved = true;
   auto dimer = std::make_unique<ImprovedDimer>(matter, params, pot);
   dimer->compute(matter, mode);
 
@@ -323,10 +426,11 @@ TEST_CASE_METHOD(DimerFixedAtomFixture,
 
 TEST_CASE_METHOD(DimerFixture, "LOR rotation finds finite lowest curvature",
                  "[dimer][lor][eigenmode]") {
-  params.dimer_options.improved = true;
-  params.dimer_options.rotation_backend = DimerRotationBackend::LOR;
-  params.dimer_options.max_iterations = 20;
-  params.dimer_options.rotations_max = 20;
+  ParametersLoadAccess::dimer_options(params).improved = true;
+  ParametersLoadAccess::dimer_options(params).rotation_backend =
+      DimerRotationBackend::LOR;
+  ParametersLoadAccess::dimer_options(params).max_iterations = 20;
+  ParametersLoadAccess::dimer_options(params).rotations_max = 20;
   // Deterministic seed into a soft basin (random mode can be mostly positive).
   AtomMatrix seed = AtomMatrix::Zero(matter->numberOfAtoms(), 3);
   seed(0, 0) = 1.0;
@@ -345,13 +449,14 @@ TEST_CASE_METHOD(DimerFixture, "LOR rotation finds finite lowest curvature",
 TEST_CASE_METHOD(DimerFixture,
                  "LOR curvature history is non-increasing within tolerance",
                  "[dimer][lor][eigenmode]") {
-  params.dimer_options.improved = true;
-  params.dimer_options.max_iterations = 20;
-  params.dimer_options.rotations_max = 20;
+  ParametersLoadAccess::dimer_options(params).improved = true;
+  ParametersLoadAccess::dimer_options(params).max_iterations = 20;
+  ParametersLoadAccess::dimer_options(params).rotations_max = 20;
   // Start from Lanczos softest mode so LOR operates in a negative-C basin.
   Lanczos lanczos(matter, params, pot);
   lanczos.compute(matter, mode);
-  params.dimer_options.rotation_backend = DimerRotationBackend::LOR;
+  ParametersLoadAccess::dimer_options(params).rotation_backend =
+      DimerRotationBackend::LOR;
   LORRotation lor(matter, params, pot);
   lor.compute(matter, lanczos.getEigenvector());
 
@@ -373,16 +478,17 @@ TEST_CASE_METHOD(
     DimerFixture,
     "LOR mode agrees with classical ImprovedDimer (sign-insensitive)",
     "[dimer][lor][eigenmode]") {
-  params.dimer_options.improved = true;
-  params.dimer_options.max_iterations = 50;
-  params.dimer_options.rotations_max = 30;
+  ParametersLoadAccess::dimer_options(params).improved = true;
+  ParametersLoadAccess::dimer_options(params).max_iterations = 50;
+  ParametersLoadAccess::dimer_options(params).rotations_max = 30;
 
   // Shared deterministic seed (not Lanczos output — avoids self-agreement).
   AtomMatrix seed = AtomMatrix::Zero(matter->numberOfAtoms(), 3);
   seed(0, 0) = 1.0;
   seed.normalize();
 
-  params.dimer_options.rotation_backend = DimerRotationBackend::Classical;
+  ParametersLoadAccess::dimer_options(params).rotation_backend =
+      DimerRotationBackend::Classical;
   ImprovedDimer classical(matter, params, pot);
   classical.compute(matter, seed);
   AtomMatrix mClass = classical.getEigenvector();
@@ -391,7 +497,8 @@ TEST_CASE_METHOD(
   lanczos.compute(matter, seed);
   AtomMatrix mLanc = lanczos.getEigenvector();
 
-  params.dimer_options.rotation_backend = DimerRotationBackend::LOR;
+  ParametersLoadAccess::dimer_options(params).rotation_backend =
+      DimerRotationBackend::LOR;
   LORRotation lor(matter, params, pot);
   lor.compute(matter, seed);
   AtomMatrix mLor = lor.getEigenvector();
@@ -425,9 +532,10 @@ TEST_CASE_METHOD(
 TEST_CASE_METHOD(DimerFixture,
                  "ImprovedDimer rotation_backend=lor is live path",
                  "[dimer][lor][eigenmode]") {
-  params.dimer_options.improved = true;
-  params.dimer_options.rotation_backend = DimerRotationBackend::LOR;
-  params.dimer_options.rotations_max = 20;
+  ParametersLoadAccess::dimer_options(params).improved = true;
+  ParametersLoadAccess::dimer_options(params).rotation_backend =
+      DimerRotationBackend::LOR;
+  ParametersLoadAccess::dimer_options(params).rotations_max = 20;
   ImprovedDimer dimer(matter, params, pot);
   dimer.compute(matter, mode);
   REQUIRE(std::isfinite(dimer.getEigenvalue()));
@@ -438,16 +546,18 @@ TEST_CASE_METHOD(DimerFixture,
 TEST_CASE_METHOD(DimerFixture,
                  "rotation_backend lanczos/davidson report force calls",
                  "[dimer][lor][force_calls]") {
-  params.dimer_options.improved = true;
-  params.dimer_options.rotations_max = 20;
+  ParametersLoadAccess::dimer_options(params).improved = true;
+  ParametersLoadAccess::dimer_options(params).rotations_max = 20;
 
-  params.dimer_options.rotation_backend = DimerRotationBackend::Lanczos;
+  ParametersLoadAccess::dimer_options(params).rotation_backend =
+      DimerRotationBackend::Lanczos;
   ImprovedDimer dimL(matter, params, pot);
   dimL.compute(matter, mode);
   REQUIRE(dimL.totalForceCalls > 0);
   REQUIRE(std::isfinite(dimL.getEigenvalue()));
 
-  params.dimer_options.rotation_backend = DimerRotationBackend::Davidson;
+  ParametersLoadAccess::dimer_options(params).rotation_backend =
+      DimerRotationBackend::Davidson;
   ImprovedDimer dimD(matter, params, pot);
   dimD.compute(matter, mode);
   REQUIRE(dimD.totalForceCalls > 0);
@@ -462,20 +572,42 @@ TEST_CASE_METHOD(DimerFixture,
   REQUIRE(dav.totalForceCalls > 0);
 }
 
+TEST_CASE_METHOD(DimerFixture,
+                 "an alternative rotation keeps the centre's evaluation",
+                 "[dimer][lor][force_calls]") {
+  ParametersLoadAccess::dimer_options(params).improved = true;
+  ParametersLoadAccess::dimer_options(params).rotations_max = 20;
+  for (auto backend :
+       {DimerRotationBackend::Lanczos, DimerRotationBackend::Davidson,
+        DimerRotationBackend::LOR}) {
+    ParametersLoadAccess::dimer_options(params).rotation_backend = backend;
+    (void)matter->getForces();
+    REQUIRE_FALSE(matter->needsForceUpdate());
+    const double e0 = matter->getPotentialEnergy();
+    ImprovedDimer dimer(matter, params, pot);
+    dimer.compute(matter, mode);
+    // The rotation moves only its displaced images; the centre keeps its
+    // forces, so the optimizer's next read is no potential call.
+    REQUIRE_FALSE(matter->needsForceUpdate());
+    REQUIRE(matter->getPotentialEnergy() == e0);
+  }
+}
+
 TEST_CASE_METHOD(DimerFixture, "LOR residual convergence flag via dispatch",
                  "[dimer][lor][convergence]") {
-  params.dimer_options.improved = true;
-  params.dimer_options.rotation_backend = DimerRotationBackend::LOR;
+  ParametersLoadAccess::dimer_options(params).improved = true;
+  ParametersLoadAccess::dimer_options(params).rotation_backend =
+      DimerRotationBackend::LOR;
   // Impossible residual with minimal budget → not convergedOnResidual.
-  params.dimer_options.lor_residual_tol = 1e-15;
-  params.dimer_options.rotations_max = 2;
+  ParametersLoadAccess::dimer_options(params).lor_residual_tol = 1e-15;
+  ParametersLoadAccess::dimer_options(params).rotations_max = 2;
   ImprovedDimer tight(matter, params, pot);
   tight.compute(matter, mode);
   REQUIRE_FALSE(tight.rotationDidConverge);
 
   // Loose residual → converges on residual when budget allows.
-  params.dimer_options.lor_residual_tol = 10.0;
-  params.dimer_options.rotations_max = 20;
+  ParametersLoadAccess::dimer_options(params).lor_residual_tol = 10.0;
+  ParametersLoadAccess::dimer_options(params).rotations_max = 20;
   ImprovedDimer loose(matter, params, pot);
   loose.compute(matter, mode);
   REQUIRE(loose.rotationDidConverge);
@@ -484,7 +616,8 @@ TEST_CASE_METHOD(DimerFixture, "LOR residual convergence flag via dispatch",
 
 TEST_CASE_METHOD(DimerFixture, "classical rotation_backend skips alt dispatch",
                  "[dimer][lor][dispatch]") {
-  params.dimer_options.rotation_backend = DimerRotationBackend::Classical;
+  ParametersLoadAccess::dimer_options(params).rotation_backend =
+      DimerRotationBackend::Classical;
   auto none = eonc::runAlternativeRotation(DimerRotationBackend::Classical,
                                            matter, params, pot, mode);
   REQUIRE_FALSE(none.has_value());
@@ -492,9 +625,10 @@ TEST_CASE_METHOD(DimerFixture, "classical rotation_backend skips alt dispatch",
 
 TEST_CASE_METHOD(DimerFixture, "non-improved Dimer uses LOR rotation_backend",
                  "[dimer][lor][eigenmode]") {
-  params.dimer_options.improved = false;
-  params.dimer_options.rotation_backend = DimerRotationBackend::LOR;
-  params.dimer_options.rotations_max = 20;
+  ParametersLoadAccess::dimer_options(params).improved = false;
+  ParametersLoadAccess::dimer_options(params).rotation_backend =
+      DimerRotationBackend::LOR;
+  ParametersLoadAccess::dimer_options(params).rotations_max = 20;
   Dimer dimer(matter, params, pot);
   dimer.compute(matter, mode);
   REQUIRE(std::isfinite(dimer.getEigenvalue()));
@@ -579,8 +713,8 @@ TEST_CASE_METHOD(DimerFixture,
   REQUIRE(matter->numberOfFreeAtoms() == matter->numberOfAtoms());
   REQUIRE(matter->numberOfFreeAtoms() > 3);
 
-  params.lanczos_options.max_iterations = 30;
-  params.lanczos_options.tolerance = 1e-4;
+  ParametersLoadAccess::lanczos_options(params).max_iterations = 30;
+  ParametersLoadAccess::lanczos_options(params).tolerance = 1e-4;
   Lanczos lanczos(matter, params, pot);
   AtomMatrix dir = AtomMatrix::Zero(matter->numberOfAtoms(), 3);
   dir(0, 0) = 1.0;
@@ -608,10 +742,10 @@ TEST_CASE_METHOD(DimerFixture,
                  "Davidson active subset matches Lanczos free-default sign",
                  "[davidson][mobile][eigenmode]") {
   // Default path (phva_atoms All) still finds negative curvature on fixture.
-  params.lanczos_options.phva_atoms = "All";
-  params.davidson_options.phva_atoms = "All";
-  params.lanczos_options.max_iterations = 30;
-  params.davidson_options.max_iterations = 30;
+  ParametersLoadAccess::lanczos_options(params).phva_atoms = "All";
+  ParametersLoadAccess::davidson_options(params).phva_atoms = "All";
+  ParametersLoadAccess::lanczos_options(params).max_iterations = 30;
+  ParametersLoadAccess::davidson_options(params).max_iterations = 30;
 
   Lanczos lanczos(matter, params, pot);
   lanczos.compute(matter, mode);
@@ -627,8 +761,8 @@ TEST_CASE_METHOD(
     "Lanczos phva_atoms param restricts without changing free mask",
     "[lanczos][mobile][eigenmode]") {
   const long nFreeBefore = matter->numberOfFreeAtoms();
-  params.lanczos_options.phva_atoms = "0,1,2";
-  params.lanczos_options.max_iterations = 30;
+  ParametersLoadAccess::lanczos_options(params).phva_atoms = "0,1,2";
+  ParametersLoadAccess::lanczos_options(params).max_iterations = 30;
   Lanczos lanczos(matter, params, pot);
   AtomMatrix dir = AtomMatrix::Zero(matter->numberOfAtoms(), 3);
   dir(0, 0) = 1.0;
@@ -642,8 +776,8 @@ TEST_CASE_METHOD(
 
 TEST_CASE_METHOD(DimerFixture, "Lanczos All equals explicit free list",
                  "[lanczos][mobile][eigenmode]") {
-  params.lanczos_options.max_iterations = 25;
-  params.lanczos_options.tolerance = 1e-3;
+  ParametersLoadAccess::lanczos_options(params).max_iterations = 25;
+  ParametersLoadAccess::lanczos_options(params).tolerance = 1e-3;
   VectorXi free = eonc::freeAtomIndices(matter.get());
 
   Lanczos a(matter, params, pot);
@@ -667,5 +801,306 @@ TEST_CASE_METHOD(DimerFixture, "Lanczos All equals explicit free list",
   REQUIRE(std::fabs(dot) / (std::sqrt(na * nb) + 1e-30) ==
           Catch::Approx(1.0).margin(1e-5));
 }
+
+namespace {
+
+// Batch pot so classic Dimer takes forceBatch rather than getForces.
+struct BatchForcePot final : Potential {
+  bool nonfinite{false};
+
+  explicit BatchForcePot(bool nonfiniteIn)
+      : Potential(PotType::LJ),
+        nonfinite(nonfiniteIn) {}
+
+  void force(long nAtoms, const double * /*positions*/,
+             const int * /*atomicNrs*/, double *forces, double *energy,
+             double *variance, const double * /*box*/) override {
+    *energy = 0.0;
+    if (variance != nullptr) {
+      *variance = 0.0;
+    }
+    for (long i = 0; i < nAtoms * 3; ++i) {
+      forces[i] = 0.0;
+    }
+  }
+
+  [[nodiscard]] bool supportsBatchEvaluation() const noexcept override {
+    return true;
+  }
+
+  void forceBatch(long nSystems, long nAtoms,
+                  const double *const * /*positions*/,
+                  const int *const * /*atomicNrs*/, double *const *forces,
+                  double *energies, double *variances,
+                  const double *const * /*boxes*/) override {
+    const double value =
+        nonfinite ? std::numeric_limits<double>::quiet_NaN() : 0.0;
+    for (long s = 0; s < nSystems; ++s) {
+      energies[s] = value;
+      if (variances != nullptr) {
+        variances[s] = 0.0;
+      }
+      for (long i = 0; i < nAtoms * 3; ++i) {
+        forces[s][i] = value;
+      }
+    }
+  }
+};
+
+} // namespace
+
+TEST_CASE_METHOD(DimerFixture, "Classic dimer accepts finite batch forces",
+                 "[dimer][eigenmode][batch]") {
+  ParametersLoadAccess::dimer_options(params).improved = false;
+  auto batch = std::make_shared<BatchForcePot>(false);
+  Dimer dimer(matter, params, batch);
+  REQUIRE_NOTHROW(dimer.compute(matter, mode));
+  REQUIRE(std::isfinite(dimer.getEigenvalue()));
+  REQUIRE(dimer.getEigenvalue() == Catch::Approx(0.0).margin(1e-12));
+}
+
+TEST_CASE_METHOD(DimerFixture,
+                 "Classic dimer rotation rejects non-finite batch forces",
+                 "[dimer][eigenmode][batch]") {
+  ParametersLoadAccess::dimer_options(params).improved = false;
+  auto batch = std::make_shared<BatchForcePot>(true);
+  Dimer dimer(matter, params, batch);
+  // Both images are dirty, so this is the two-system forceBatch path.
+  REQUIRE_THROWS_AS(dimer.compute(matter, mode), std::runtime_error);
+  REQUIRE_THROWS_WITH(
+      Dimer(matter, params, batch).compute(matter, mode),
+      Catch::Matchers::ContainsSubstring("non-finite batch forces"));
+}
+
+TEST_CASE_METHOD(
+    DimerFixture,
+    "Classic dimer rotation rejects a non-finite single-image batch",
+    "[dimer][eigenmode][batch]") {
+  ParametersLoadAccess::dimer_options(params).improved = false;
+  // Mark the center clean so only the displaced image is evaluated.
+  REQUIRE_NOTHROW(matter->getForces());
+  REQUIRE_FALSE(matter->needsForceUpdate());
+  auto batch = std::make_shared<BatchForcePot>(true);
+  Dimer dimer(matter, params, batch);
+  REQUIRE_THROWS_WITH(
+      dimer.compute(matter, mode),
+      Catch::Matchers::ContainsSubstring("non-finite batch forces"));
+}
+
+// Quadratic one-atom potential: energy Hessian is diag(-10, 0.1, 5).
+class DiagonalHessian final : public Potential {
+public:
+  DiagonalHessian()
+      : Potential(PotType::UNKNOWN) {}
+
+  void force(long nAtoms, const double *positions, const int *atomicNrs,
+             double *forces, double *energy, double *variance,
+             const double *box) override {
+    (void)atomicNrs;
+    (void)box;
+    const double curvature[3] = {-10.0, 0.1, 5.0};
+    double e = 0.0;
+    for (long a = 0; a < nAtoms; ++a) {
+      for (int c = 0; c < 3; ++c) {
+        const double x = positions[3 * a + c];
+        forces[3 * a + c] = -curvature[c] * x;
+        e += 0.5 * curvature[c] * x * x;
+      }
+    }
+    if (energy != nullptr) {
+      *energy = e;
+    }
+    if (variance != nullptr) {
+      *variance = 0.0;
+    }
+  }
+};
+
+TEST_CASE("Lanczos keeps the closed Krylov Ritz pair", "[lanczos][eigenmode]") {
+  Parameters params;
+  auto pot = std::make_shared<DiagonalHessian>();
+  auto matter = std::make_shared<Matter>(pot, params);
+  matter->resize(1);
+  matter->setAtomicNr(0, 1);
+  matter->setMass(0, 1.0);
+  matter->setPeriodic(false);
+  matter->setCell(Matrix3d::Identity() * 20.0);
+  matter->setPositions(AtomMatrix::Zero(1, 3));
+
+  AtomMatrix seed(1, 3);
+  seed << 1.0, 1.0, 1.0;
+  seed /= std::sqrt(3.0);
+
+  Lanczos lanczos(matter, params, pot);
+  lanczos.compute(matter, seed);
+
+  // Full space is invariant. The lowest curvature is the x curvature, not
+  // the two-vector Ritz value from the previous iteration.
+  REQUIRE(lanczos.getEigenvalue() == Catch::Approx(-10.0).margin(1e-6));
+  const AtomMatrix ev = lanczos.getEigenvector();
+  REQUIRE(ev.rows() == 1);
+  REQUIRE(std::fabs(ev(0, 0)) == Catch::Approx(1.0).margin(1e-6));
+  REQUIRE(std::fabs(ev(0, 1)) == Catch::Approx(0.0).margin(1e-6));
+  REQUIRE(std::fabs(ev(0, 2)) == Catch::Approx(0.0).margin(1e-6));
+}
+
+namespace {
+
+// LJ through the batch interface, counting how many potential rounds
+// (single calls or batches) and how many systems a search asks for.
+struct CountingBatchLJ final : Potential {
+  std::shared_ptr<Potential> inner;
+  long rounds{0};
+  long systems{0};
+  long largestBatch{0};
+  bool batching{true};
+
+  explicit CountingBatchLJ(const Parameters &p, bool batchEvaluation = true)
+      : Potential(PotType::LJ),
+        inner{eonc::helpers::sharePotential(
+            eonc::helpers::makePotential(PotType::LJ, p))},
+        batching{batchEvaluation} {}
+
+  using Potential::force;
+  void force(long nAtoms, const double *positions, const int *atomicNrs,
+             double *forces, double *energy, double *variance,
+             const double *box) override {
+    rounds++;
+    systems++;
+    largestBatch = std::max(largestBatch, 1L);
+    inner->force(nAtoms, positions, atomicNrs, forces, energy, variance, box);
+  }
+
+  [[nodiscard]] bool supportsBatchEvaluation() const noexcept override {
+    return batching;
+  }
+
+  void forceBatch(long nSystems, long nAtoms, const double *const *positions,
+                  const int *const *atomicNrs, double *const *forces,
+                  double *energies, double *variances,
+                  const double *const *boxes) override {
+    rounds++;
+    systems += nSystems;
+    largestBatch = std::max(largestBatch, nSystems);
+    for (long s = 0; s < nSystems; ++s) {
+      double var = 0.0;
+      inner->force(nAtoms, positions[s], atomicNrs[s], forces[s], &energies[s],
+                   &var, boxes[s]);
+      if (variances != nullptr) {
+        variances[s] = var;
+      }
+      forceCallCounter++;
+    }
+  }
+};
+
+} // namespace
+
+TEST_CASE_METHOD(DimerFixture,
+                 "a batching potential takes a min-mode centre with its "
+                 "first displaced image",
+                 "[dimer][lanczos][minmode][batch]") {
+  const auto method =
+      GENERATE(as<std::string>{}, LowestEigenmode::MINMODE_DIMER,
+               LowestEigenmode::MINMODE_LANCZOS);
+  CAPTURE(method);
+  ParametersLoadAccess::saddle_search_options(params).minmode_method = method;
+  ParametersLoadAccess::dimer_options(params).improved = true;
+  ParametersLoadAccess::dimer_options(params).rotations_max = 4;
+  ParametersLoadAccess::optimizer_options(params).max_move = 0.05;
+  const long steps = 6;
+  const AtomMatrix seed = softModeSeed(matter->numberOfAtoms());
+
+  // Lazy reference: every evaluation is its own potential call. The same
+  // wrapper counts them, because rgpot LJ hands a search its own instance
+  // per thread and the fixture potential would miss those calls.
+  auto serialPot = std::make_shared<CountingBatchLJ>(params, false);
+  auto serialMatter = std::make_shared<Matter>(*matter);
+  serialMatter->setPotential(serialPot);
+  const double serialE0 = serialMatter->getPotentialEnergy();
+  serialPot->rounds = 0;
+  MinModeSaddleSearch serial(serialMatter, seed, serialE0, params, serialPot);
+  serial.run(steps);
+  const long serialCalls = serialPot->rounds;
+
+  auto batchPot = std::make_shared<CountingBatchLJ>(params);
+  auto batchMatter = std::make_shared<Matter>(*matter);
+  batchMatter->setPotential(batchPot);
+  const double e0 = batchMatter->getPotentialEnergy();
+  batchPot->rounds = 0;
+  batchPot->systems = 0;
+  MinModeSaddleSearch batched(batchMatter, seed, e0, params, batchPot);
+  batched.run(steps);
+
+  // The same search: identical evaluations in a different grouping.
+  REQUIRE(batched.iteration == serial.iteration);
+  REQUIRE(batchMatter->getPositions().isApprox(serialMatter->getPositions(),
+                                               1e-12));
+  REQUIRE(batched.getEigenvalue() ==
+          Catch::Approx(serial.getEigenvalue()).margin(1e-10));
+  // Centre and first displaced image share a batch once per step, so there
+  // are fewer rounds than serial calls; at most the last image is spare.
+  REQUIRE(batchPot->largestBatch == 2);
+  REQUIRE(batchPot->rounds < serialCalls);
+  REQUIRE(batchPot->systems <= serialCalls + 1);
+}
+
+#ifdef WITH_RGSADDLE
+TEST_CASE_METHOD(DimerFixture, "XtsciMinMode returns a finite curvature",
+                 "[dimer][eigenmode][rgsaddle]") {
+  ParametersLoadAccess::saddle_search_options(params).minmode_method =
+      LowestEigenmode::MINMODE_XTSCI;
+  ParametersLoadAccess::optimizer_options(params).xtsci.method = "fire";
+  auto modeSolver = std::make_unique<XtsciMinMode>(matter, params, pot);
+  const auto before = matter->getPositions();
+  modeSolver->compute(matter, mode);
+  REQUIRE(std::isfinite(modeSolver->getEigenvalue()));
+  REQUIRE(modeSolver->getEigenvector().rows() == matter->numberOfAtoms());
+  // Rotation does not climb. The host saddle search owns the step.
+  REQUIRE(before.isApprox(matter->getPositions(), 0.0));
+}
+
+#if RGSADDLE_ABI_MINOR >= 5
+TEST_CASE_METHOD(DimerFixture, "XtsciMinMode keeps its session across a search",
+                 "[dimer][eigenmode][rgsaddle][force_calls]") {
+  ParametersLoadAccess::saddle_search_options(params).minmode_method =
+      LowestEigenmode::MINMODE_XTSCI;
+  ParametersLoadAccess::optimizer_options(params).xtsci.method = "fire";
+  // The fixture's 0.01 degree converged angle rotates to the cap every
+  // time; the default 5 degrees lets a mode that holds stop early.
+  ParametersLoadAccess::dimer_options(params).converged_angle = 5.0;
+  (void)matter->getForces();
+  XtsciMinMode modeSolver(matter, params, pot);
+  modeSolver.compute(matter, mode);
+  const long first = modeSolver.totalForceCalls;
+  // The refreshed mode seeds the next estimate at the same point, so a
+  // mode that still holds costs far fewer probes than the cold start.
+  modeSolver.compute(matter, modeSolver.getEigenvector());
+  const long second = modeSolver.totalForceCalls - first;
+  CAPTURE(first, second);
+  REQUIRE(first > 0);
+  REQUIRE(second < first);
+  REQUIRE(second <= 2);
+  REQUIRE(std::isfinite(modeSolver.getEigenvalue()));
+}
+#endif
+
+TEST_CASE_METHOD(DimerFixture, "XtsciMinMode keeps the centre's evaluation",
+                 "[dimer][eigenmode][rgsaddle][force_calls]") {
+  ParametersLoadAccess::saddle_search_options(params).minmode_method =
+      LowestEigenmode::MINMODE_XTSCI;
+  ParametersLoadAccess::optimizer_options(params).xtsci.method = "fire";
+  const double e0 = matter->getPotentialEnergy();
+  const size_t before = pot->forceCallCounter;
+  XtsciMinMode modeSolver(matter, params, pot);
+  modeSolver.compute(matter, mode);
+  // The centre is read from its cache and the probes run on a copy, so
+  // the host centre is still evaluated and no call went to it.
+  REQUIRE_FALSE(matter->needsForceUpdate());
+  REQUIRE(matter->getPotentialEnergy() == e0);
+  REQUIRE(modeSolver.totalForceCalls ==
+          static_cast<long>(pot->forceCallCounter - before));
+}
+#endif
 
 } /* namespace tests */

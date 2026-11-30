@@ -1,26 +1,66 @@
 // Isolated TU: rgpot only (no eOn Potential.h) — avoids Cap'n Proto Potential
 // clash.
+// on_exit is a glibc extension. -std=c++20 hides it unless this is set
+// before the libc headers.
+#ifndef _GNU_SOURCE
+#define _GNU_SOURCE
+#endif
 #include "eon/potentials/Rgpot/RGPotEngine.h"
+#include "eon/potentials/Rgpot/CpmdMessage.h"
 
+#include <algorithm>
 #include <array>
 #include <cctype>
 #include <cstdint>
+#include <cstdio>
 #include <cstdlib>
+#include <cstring>
+#include <fstream>
+#include <mutex>
 #include <stdexcept>
+#include <string>
 #include <tuple>
 #include <vector>
 
-#include <capnp/message.h>
+#if !defined(_WIN32)
+#include <dlfcn.h>
+#endif
+#include "eon/potentials/Rgpot/RgpotGroupMpi.h"
 
+#include <capnp/message.h>
+#include <capnp/serialize.h>
+
+#include "eon/potentials/Rgpot/GenericEngineLoader.h"
 #include "eon/potentials/Rgpot/MetatomicEngineLoader.h"
 #include "eon/potentials/Rgpot/XTBEngineLoader.h"
 #include "rgpot/CPMDPot/CPMDPot.hpp"
+#include "rgpot/CalculatorGroup.hpp"
+#include "rgpot/EAMTable/EAMTablePot.hpp"
 #include "rgpot/NWChemPot/NWChemPot.hpp"
 #include "rgpot/rpc/Potentials.capnp.h"
 
 using rgpot::types::AtomMatrix;
 
 namespace {
+
+// Serialized Cap'n Proto message (standard segment framing, word-aligned) as
+// written by `capnp encode` or messageToFlatArray.
+std::vector<::capnp::word> read_params_file(const std::string &path) {
+  std::ifstream in(path, std::ios::binary | std::ios::ate);
+  if (!in)
+    throw std::runtime_error("RGPOT: cannot open params_path: " + path);
+  const std::streamsize bytes = in.tellg();
+  if (bytes <= 0 || (static_cast<size_t>(bytes) % sizeof(::capnp::word)) != 0)
+    throw std::runtime_error(
+        "RGPOT: params_path is not a capnp flat message: " + path);
+  std::vector<::capnp::word> words(static_cast<size_t>(bytes) /
+                                   sizeof(::capnp::word));
+  in.seekg(0);
+  in.read(reinterpret_cast<char *>(words.data()), bytes);
+  if (!in)
+    throw std::runtime_error("RGPOT: short read on params_path: " + path);
+  return words;
+}
 
 std::string to_lower(std::string s) {
   for (char &c : s)
@@ -66,15 +106,147 @@ int xtb_method_from_paramset(const std::string &paramset) {
       paramset + "')");
 }
 
+// Ranks mpirun assigned. 1 when this process was not started under mpirun,
+// so a one-process test does not call MPI_Init.
+int mpi_world_hint() {
+  const char *s = std::getenv("OMPI_COMM_WORLD_SIZE");
+  if (s == nullptr || s[0] == '\0')
+    s = std::getenv("PMI_SIZE");
+  if (s == nullptr || s[0] == '\0')
+    return 1;
+  return std::atoi(s);
+}
+
+void pin_cpmd_library(const std::string &path) {
+#if !defined(_WIN32)
+  // A later dlclose must not run Fortran destructors. The mapping stays
+  // until process exit, and the grouped exit path does not run them.
+  const char *name = path.empty() ? "libcpmdc.so" : path.c_str();
+  dlopen(name, RTLD_NOW | RTLD_NOLOAD | RTLD_GLOBAL | RTLD_NODELETE);
+#else
+  (void)path;
+#endif
+}
+
+// librgpot_pot_mpi, the MPI half of the calculator groups, or nullptr.
+// Loaded on first use only, so a process started without an MPI launcher
+// never maps libmpi. Search: EON_RGPOT_MPI_LIBRARY, the file next to this
+// library, then the linker path.
+const EonRgpotGroupMpi *group_mpi() {
+#if defined(__linux__)
+  static const EonRgpotGroupMpi *api = [] {
+    std::vector<std::string> candidates;
+    if (const char *e = std::getenv("EON_RGPOT_MPI_LIBRARY"); e && *e)
+      candidates.emplace_back(e);
+    Dl_info info{};
+    if (dladdr(reinterpret_cast<void *>(&group_mpi), &info) != 0 &&
+        info.dli_fname != nullptr) {
+      std::string self(info.dli_fname);
+      const auto slash = self.rfind('/');
+      if (slash != std::string::npos)
+        candidates.push_back(self.substr(0, slash + 1) + "librgpot_pot_mpi.so");
+    }
+    candidates.emplace_back("librgpot_pot_mpi.so");
+    for (const auto &path : candidates) {
+      void *h = dlopen(path.c_str(), RTLD_NOW | RTLD_GLOBAL);
+      if (h == nullptr)
+        continue;
+      using Entry = const EonRgpotGroupMpi *(*)();
+      auto entry = reinterpret_cast<Entry>(dlsym(h, "eon_rgpot_group_mpi_v1"));
+      const EonRgpotGroupMpi *table = entry ? entry() : nullptr;
+      if (table != nullptr && table->version == EON_RGPOT_GROUP_MPI_VERSION)
+        return table;
+    }
+    return static_cast<const EonRgpotGroupMpi *>(nullptr);
+  }();
+  return api;
+#else
+  return nullptr;
+#endif
+}
+
+// Every rank calls this when started under an MPI launcher. False when any
+// rank failed; message is then the lowest failing rank's text.
+bool agree_construction(std::string &message) {
+  const EonRgpotGroupMpi *api = group_mpi();
+  if (api == nullptr)
+    return message.empty();
+  std::array<char, 4096> shared{};
+  if (api->agree(message.c_str(), shared.data(), shared.size()) != 0)
+    return true;
+  message.assign(shared.data());
+  return false;
+}
+
 } // namespace
 
+namespace eon {
+::CPMDParams::Builder fillCpmdParams(::capnp::MallocMessageBuilder &msg,
+                                     const RGPotEngineOptions &opt) {
+  ::CPMDParams::Builder params = msg.initRoot<::CPMDParams>();
+  if (!opt.params_path.empty()) {
+    const auto words = read_params_file(opt.params_path);
+    ::capnp::FlatArrayMessageReader reader(
+        kj::arrayPtr(words.data(), words.size()));
+    msg.setRoot(reader.getRoot<::CPMDParams>());
+    params = msg.getRoot<::CPMDParams>();
+  } else {
+    params.setFunctional(opt.functional);
+    params.setCutOffRy(opt.cutoff_ry);
+    params.setCharge(opt.charge);
+    params.setMultiplicity(opt.multiplicity);
+    if (!opt.title.empty())
+      params.setTitle(opt.title);
+    if (opt.memory_mb > 0)
+      params.setMemoryMb(static_cast<uint32_t>(opt.memory_mb));
+  }
+  if (!opt.engine_path.empty())
+    params.setEnginePath(opt.engine_path);
+  else if (!opt.engine_library.empty())
+    params.setEnginePath(opt.engine_library);
+  if (!opt.engine_root.empty())
+    params.setCpmdRoot(opt.engine_root);
+  if (!opt.scratch_dir.empty())
+    params.setScratchDir(opt.scratch_dir);
+  if (!opt.permanent_dir.empty())
+    params.setPermanentDir(opt.permanent_dir);
+
+  std::string block = opt.input_block;
+  if (block.empty()) {
+    if (const char *env = std::getenv("RGPOT_CPMD_INPUT_BLOCK"))
+      block = env;
+  }
+  if (!block.empty()) {
+    std::vector<std::string> kept;
+    {
+      auto existing = params.getInputBlocks();
+      kept.reserve(existing.size());
+      for (auto text : existing)
+        kept.emplace_back(text.cStr());
+    }
+    auto blocks = params.initInputBlocks(kept.size() + 1);
+    for (std::size_t i = 0; i < kept.size(); ++i)
+      blocks.set(i, kept[i]);
+    blocks.set(kept.size(), block);
+  }
+  return params;
+}
+} // namespace eon
+
 struct RGPotEngine::Impl {
-  enum class Backend { Nwchemc, Cpmdc, Metatomic, Xtb };
+  enum class Backend { Nwchemc, Cpmdc, Eam, Metatomic, Uma, Xtb };
   Backend backend{Backend::Nwchemc};
   std::unique_ptr<rgpot::NWChemPot> nwchem;
   std::unique_ptr<rgpot::CPMDPot> cpmd;
+  std::unique_ptr<rgpot::EAMTablePot> eam;
   std::unique_ptr<MetatomicEngineLoader> metatomic;
+  std::unique_ptr<GenericEngineLoader> uma;
   std::unique_ptr<XTBEngineLoader> xtb;
+  // Calculator groups (cpmdc, ranks_per_image > 0). One group when off.
+  int groups{1};
+  int group{0};
+  int world{1};
+  bool module_down{false};
 };
 
 RGPotEngine::RGPotEngine(const RGPotEngineOptions &opt)
@@ -130,29 +302,80 @@ RGPotEngine::RGPotEngine(const RGPotEngineOptions &opt)
              backend_ == "cpmdpot") {
     backend_ = "cpmdc";
     impl_->backend = Impl::Backend::Cpmdc;
-    ::capnp::MallocMessageBuilder msg;
-    auto params = msg.initRoot<::CPMDParams>();
-    params.setFunctional(opt.functional);
-    params.setCutOffRy(opt.cutoff_ry);
-    params.setCharge(opt.charge);
-    params.setMultiplicity(opt.multiplicity);
-    if (!opt.engine_path.empty())
-      params.setEnginePath(opt.engine_path);
-    else if (!opt.engine_library.empty())
-      params.setEnginePath(opt.engine_library);
-    if (!opt.engine_root.empty())
-      params.setCpmdRoot(opt.engine_root);
-    if (!opt.title.empty())
-      params.setTitle(opt.title);
-    if (opt.memory_mb > 0)
-      params.setMemoryMb(static_cast<uint32_t>(opt.memory_mb));
-    if (!opt.scratch_dir.empty())
-      params.setScratchDir(opt.scratch_dir);
-    impl_->cpmd = std::make_unique<rgpot::CPMDPot>(params.asReader());
-    if (!impl_->cpmd->available())
+    std::string local_error;
+    try {
+      ::capnp::MallocMessageBuilder msg;
+      ::CPMDParams::Builder params = eon::fillCpmdParams(msg, opt);
+      impl_->cpmd = std::make_unique<rgpot::CPMDPot>(params.asReader());
+      pin_cpmd_library(opt.engine_path.empty() ? opt.engine_library
+                                               : opt.engine_path);
+      if (!impl_->cpmd->available())
+        throw std::runtime_error(
+            "RGPOT(cpmdc): engine not available (set CPMDC_LIBRARY / "
+            "RGPOT_CPMDC_ENGINE or [RgpotPot] engine_path)");
+    } catch (const std::exception &ex) {
+      local_error = ex.what();
+    }
+    // Several ranks: agree before MPI_Comm_split. One rank that cannot
+    // read params_path must not leave the others inside the split.
+    if (mpi_world_hint() <= 1 && !local_error.empty())
+      throw std::runtime_error(local_error);
+    // rgpot reports MPI only once MPI_Init has run, and agree_construction
+    // is what initialises it, so the agreement keys on the launch size.
+    if (mpi_world_hint() > 1 && !agree_construction(local_error)) {
+      armGroupedExit();
       throw std::runtime_error(
-          "RGPOT(cpmdc): engine not available (set CPMDC_LIBRARY / "
-          "RGPOT_CPMDC_ENGINE or [RgpotPot] engine_path)");
+          local_error.empty()
+              ? std::string(
+                    "RGPOT(cpmdc): a rank failed before the calculator split")
+              : local_error);
+    }
+    if (!local_error.empty())
+      throw std::runtime_error(local_error);
+    if (::rgpot::calculatorsUseMpi()) {
+      // Collective on MPI_COMM_WORLD, before the first force: the engine
+      // installs the group communicator ahead of CPMD's mp_start.
+      // ranks_per_image = 0 is one calculator on the whole world.
+      const rgpot::CalculatorGroup g =
+          ::rgpot::bindCalculators(opt.ranks_per_image);
+      ::rgpot::finalizeMpiAtExit();
+      if (mpi_world_hint() > 1)
+        armGroupedExit();
+      if (g.index < 0)
+        throw std::runtime_error(
+            "RGPOT(cpmdc): ranks_per_image=" +
+            std::to_string(opt.ranks_per_image) +
+            " does not divide the MPI world into calculator groups");
+      impl_->groups = ::rgpot::calculatorCount();
+      impl_->group = g.index;
+      impl_->world = ::rgpot::calculatorWorldSize();
+    } else if (opt.ranks_per_image > 0) {
+      throw std::runtime_error(
+          "RGPOT(cpmdc): ranks_per_image needs rgpot built with MPI "
+          "(-Drgpot:with_mpi=enabled)");
+    }
+  } else if (backend_ == "eam" || backend_ == "eamtable") {
+    backend_ = "eam";
+    impl_->backend = Impl::Backend::Eam;
+    if (opt.table_path.empty())
+      throw std::runtime_error(
+          "RGPOT(eam): [RgpotPot] table_path is empty or missing; set it to "
+          "the EAM table file");
+    rgpot::EAMTableConfig config;
+    config.path = opt.table_path;
+    config.skin = opt.neighbor_skin;
+    const std::string format = to_lower(opt.table_format);
+    if (format == "funcfl" || format == "eam")
+      config.format = rgpot::EAMTableFormat::Funcfl;
+    else if (format == "setfl" || format == "eam/alloy" || format == "alloy")
+      config.format = rgpot::EAMTableFormat::Setfl;
+    else if (format == "fs" || format == "eam/fs" ||
+             format == "finnis-sinclair")
+      config.format = rgpot::EAMTableFormat::FinnisSinclair;
+    else
+      throw std::runtime_error("RGPOT(eam): unknown table format '" +
+                               opt.table_format + "'");
+    impl_->eam = std::make_unique<rgpot::EAMTablePot>(config);
   } else if (backend_ == "metatomic" || backend_ == "mta" ||
              backend_ == "metatomicpot") {
     backend_ = "metatomic";
@@ -171,7 +394,33 @@ RGPotEngine::RGPotEngine(const RGPotEngineOptions &opt)
     if (!impl_->metatomic->available())
       throw std::runtime_error(
           "RGPOT(metatomic): engine not available (set RGPOT_METATOMIC_ENGINE "
-          "or [RgpotPot] engine_path to libmetatomic_engine.so)");
+          "or [RgpotPot] engine_path to librgpot_metatomic_engine.so)");
+  } else if (backend_ == "uma" || backend_ == "omol" || backend_ == "umapot") {
+    backend_ = "uma";
+    impl_->backend = Impl::Backend::Uma;
+    GenericEngineOptions gopt;
+    gopt.library = "libuma_engine.so";
+    gopt.env_var = "RGPOT_UMA_ENGINE";
+    gopt.engine_path =
+        !opt.engine_path.empty() ? opt.engine_path : opt.engine_library;
+    gopt.tag = "uma";
+    {
+      ::capnp::MallocMessageBuilder msg;
+      auto params = msg.initRoot<::UmaParams>();
+      params.setModelPath(opt.model_path);
+      params.setTaskName(opt.task_name);
+      params.setDevice(opt.device);
+      params.setCharge(opt.charge);
+      params.setSpin(opt.multiplicity);
+      const auto words = ::capnp::messageToFlatArray(msg);
+      const auto bytes = words.asBytes();
+      gopt.config.assign(bytes.begin(), bytes.end());
+    }
+    impl_->uma = std::make_unique<GenericEngineLoader>(gopt);
+    if (!impl_->uma->available())
+      throw std::runtime_error(
+          "RGPOT(uma): engine not available (set RGPOT_UMA_ENGINE or "
+          "[RgpotPot] engine_path to libuma_engine.so)");
   } else if (backend_ == "xtb" || backend_ == "xtbpot" || backend_ == "gfn" ||
              backend_ == "gfnxtb") {
     backend_ = "xtb";
@@ -189,14 +438,110 @@ RGPotEngine::RGPotEngine(const RGPotEngineOptions &opt)
     if (!impl_->xtb->available())
       throw std::runtime_error(
           "RGPOT(xtb): engine not available (set RGPOT_XTB_ENGINE or "
-          "[RgpotPot] engine_path to libxtb_engine.so)");
+          "[RgpotPot] engine_path to librgpot_xtb_engine.so)");
   } else {
-    throw std::runtime_error("RGPOT: unknown backend '" + opt.backend +
-                             "' (expected nwchemc, cpmdc, metatomic, or xtb)");
+    throw std::runtime_error(
+        "RGPOT: unknown backend '" + opt.backend +
+        "' (expected nwchemc, cpmdc, eam, metatomic, uma, or xtb)");
   }
 }
 
 RGPotEngine::~RGPotEngine() = default;
+
+int RGPotEngine::calculatorGroups() const noexcept {
+  return impl_ ? impl_->groups : 1;
+}
+
+int RGPotEngine::calculatorIndex() const noexcept {
+  return impl_ ? impl_->group : 0;
+}
+
+int RGPotEngine::calculatorWorld() const noexcept {
+  return impl_ ? impl_->world : 1;
+}
+
+int RGPotEngine::worldRank() const noexcept {
+  if (!impl_ || impl_->world <= 1)
+    return 0;
+  const rgpot::CalculatorGroup &g = ::rgpot::thisCalculator();
+  return g.index * g.ranks + g.rank_in_group;
+}
+
+void RGPotEngine::finalizeMpiAtExit() const {
+  if (impl_ && impl_->world > 1)
+    ::rgpot::finalizeMpiAtExit();
+}
+
+bool RGPotEngine::mpiAbortRequested() noexcept {
+  return ::rgpot::mpiAbortRequested();
+}
+
+void RGPotEngine::armGroupedExit() const {
+#if defined(__linux__)
+  if (mpi_world_hint() <= 1)
+    return;
+  const EonRgpotGroupMpi *api = group_mpi();
+  if (api == nullptr)
+    return;
+  static std::once_flag once;
+  std::call_once(once, [api] { ::on_exit(api->hard_exit, nullptr); });
+#else
+  (void)this;
+#endif
+}
+
+void RGPotEngine::shutdownModule() noexcept {
+  if (!impl_ || impl_->module_down)
+    return;
+  impl_->module_down = true;
+#if !defined(_WIN32)
+  if (auto *fin =
+          reinterpret_cast<void (*)()>(dlsym(RTLD_DEFAULT, "cpmdc_finalize")))
+    fin();
+  pin_cpmd_library({});
+#endif
+}
+
+void RGPotEngine::broadcastFromDriver(void *data, std::size_t bytes) const {
+  if (!impl_ || impl_->world <= 1 || bytes == 0)
+    return;
+  // World rank 0 is the first rank of calculator 0.
+  if (::rgpot::shareFromCalculator(0, data, bytes) == 0)
+    throw std::runtime_error("RGPOT: could not broadcast from the driver rank");
+}
+
+bool RGPotEngine::shareResult(int owner, long N, double *F, double *U, bool ok,
+                              std::string &error) const {
+  if (!impl_ || impl_->world <= 1) {
+    (void)error;
+    return ok;
+  }
+  // Slot 0 carries the owner's status, so a failed evaluation reaches
+  // every rank through the same broadcast as a good one.
+  std::vector<double> buf(static_cast<size_t>(3 * N + 2));
+  if (owner == impl_->group) {
+    buf[0] = ok ? 1.0 : 0.0;
+    buf[1] = *U;
+    std::copy(F, F + 3 * N, buf.begin() + 2);
+  }
+  if (::rgpot::shareFromCalculator(owner, buf.data(),
+                                   buf.size() * sizeof(double)) == 0)
+    throw std::runtime_error("RGPOT: could not share a calculator result");
+  *U = buf[1];
+  std::copy(buf.begin() + 2, buf.end(), F);
+  // The owner's engine text travels with the status. Other ranks hold an
+  // empty string until this broadcast.
+  std::array<char, 512> msg{};
+  if (owner == impl_->group && !error.empty()) {
+    const auto n = std::min(error.size(), msg.size() - 1);
+    std::memcpy(msg.data(), error.data(), n);
+  }
+  if (::rgpot::shareFromCalculator(owner, msg.data(), msg.size()) == 0)
+    throw std::runtime_error("RGPOT: could not share a calculator error");
+  if (msg[0] != '\0')
+    error.assign(msg.data());
+  return buf[0] == 1.0;
+}
 
 bool RGPotEngine::available() const {
   if (!impl_)
@@ -205,15 +550,58 @@ bool RGPotEngine::available() const {
     return impl_->nwchem->available();
   if (impl_->backend == Impl::Backend::Cpmdc && impl_->cpmd)
     return impl_->cpmd->available();
+  if (impl_->backend == Impl::Backend::Eam && impl_->eam)
+    return true;
   if (impl_->backend == Impl::Backend::Metatomic && impl_->metatomic)
     return impl_->metatomic->available();
+  if (impl_->backend == Impl::Backend::Uma && impl_->uma)
+    return impl_->uma->available();
   if (impl_->backend == Impl::Backend::Xtb && impl_->xtb)
     return impl_->xtb->available();
   return false;
 }
 
+namespace {
+// rgpot gained per-key orbitals after 3.4.0; an older rgpot has neither
+// call, and its CPMD session keeps one stored copy.
+template <class Pot> void select_orbitals(Pot &pot, std::int64_t key) {
+  if constexpr (requires { pot.selectOrbitals(key); })
+    pot.selectOrbitals(key);
+}
+
+template <class Pot> bool keeps_orbitals_per_key(const Pot &pot) {
+  if constexpr (requires { pot.keepsOrbitalsPerKey(); })
+    return pot.keepsOrbitalsPerKey();
+  else
+    return false;
+}
+} // namespace
+
+void RGPotEngine::selectOrbitals(std::int64_t key) const {
+  if (impl_ && impl_->backend == Impl::Backend::Cpmdc && impl_->cpmd)
+    select_orbitals(*impl_->cpmd, key);
+}
+
+bool RGPotEngine::keepsOrbitalsPerKey() const {
+  return impl_ && impl_->backend == Impl::Backend::Cpmdc && impl_->cpmd &&
+         keeps_orbitals_per_key(*impl_->cpmd);
+}
+
 void RGPotEngine::force(long N, const double *R, const int *atomicNrs,
                         double *F, double *U, const double *box) const {
+  forceEngine(N, R, atomicNrs, F, U, box);
+  // Set on one rank by the multi-rank failure test. The text is the
+  // engine error that rank has to deliver to rank 0. It is raised after
+  // the engine call, where an engine error surfaces, so the rank has
+  // already taken part in every collective the engine runs.
+  if (const char *fail = std::getenv("RGPOT_FORCE_FAIL")) {
+    if (fail[0] != '\0')
+      throw std::runtime_error(fail);
+  }
+}
+
+void RGPotEngine::forceEngine(long N, const double *R, const int *atomicNrs,
+                              double *F, double *U, const double *box) const {
   if (N <= 0)
     throw std::runtime_error("RGPotEngine::force called with N <= 0");
 
@@ -231,6 +619,19 @@ void RGPotEngine::force(long N, const double *R, const int *atomicNrs,
     impl_->metatomic->force(N, R, atomicNrs, F, U, nullptr, box);
     return;
   }
+  if (impl_->backend == Impl::Backend::Uma) {
+    // A molecular .con may omit the cell. A 25 A diagonal stands in, so
+    // a singular box does not reach the neighbor list.
+    const bool got_cell = box && box[0] > 0.0 && box[4] > 0.0 && box[8] > 0.0;
+    std::array<double, 9> cell_sub{};
+    const double *effective_box = box;
+    if (!got_cell) {
+      cell_sub[0] = cell_sub[4] = cell_sub[8] = 25.0;
+      effective_box = cell_sub.data();
+    }
+    impl_->uma->force(N, R, atomicNrs, F, U, nullptr, effective_box);
+    return;
+  }
   if (impl_->backend == Impl::Backend::Xtb) {
     impl_->xtb->force(N, R, atomicNrs, F, U, nullptr, box);
     return;
@@ -240,6 +641,8 @@ void RGPotEngine::force(long N, const double *R, const int *atomicNrs,
   std::tuple<double, AtomMatrix, double> result;
   if (impl_->backend == Impl::Backend::Nwchemc)
     result = (*impl_->nwchem)(positions, atmtypes, cell);
+  else if (impl_->backend == Impl::Backend::Eam)
+    result = (*impl_->eam)(positions, atmtypes, cell);
   else
     result = (*impl_->cpmd)(positions, atmtypes, cell);
 

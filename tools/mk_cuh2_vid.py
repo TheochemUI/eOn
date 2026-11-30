@@ -1,15 +1,9 @@
 from pypotlib.systems import cu_slab_h2 as cuh2slab
 import ase
 import ase.io
-from ase.mep import NEB, NEBTools
-from ase.optimize import BFGS, MDMin, FIRE, LBFGS
 import matplotlib.pyplot as plt
 import torch
 
-import itertools as it
-import copy
-import os
-import sys
 import subprocess
 from pathlib import Path
 import configparser
@@ -39,8 +33,6 @@ true_e_dat = cuh2slab.plt_data(
     h2slab_range=cuh2slab.PltRange(low=-0.05, high=5),
     n_points=cuh2slab.PlotPoints(x_npt=40, y_npt=40)
 )
-
-# print([x.energy for x in true_e_dat.pltpts])
 
 def plot_band(_index, _band, _k, _method="eOn", _opt="QM", _ci="False"):
     plot_last = [ASE_MoveCoordTrain().transform(x) for x in _band]

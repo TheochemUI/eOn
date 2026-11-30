@@ -31,7 +31,7 @@ Thorsten Schnabel, Jadran Vrabec , Hans Hasse, Institut fur Technische
 Thermodynamik und Thermische Verfahrenstechnik, Universitat Stuttgart, D-70550
 Stuttgart, Germany, http://www.itt.uni-stuttgart.de/~schnabel/CR.pdf.
 */
-using namespace forcefields;
+namespace forcefields {
 
 /** Non bond interaction cutoff.
 When the distance between two molecules is over getCutoff(), van der Waals and
@@ -74,7 +74,7 @@ distance is getCutoff();
 double PotentialBase::getSwitchingWidth() const { return switchingWidth_; }
 
 void PotentialBase::setSwitchingWidth(double width) { switchingWidth_ = width; }
-// @}
+/// @}
 
 /** Minimum image representation.
 @return Minimum image representation of @a r. The value returned is @f$
@@ -95,9 +95,9 @@ double PotentialBase::applyPeriodicity0(double r, double const period) {
 }
 
 /** Minimum image representation.
-@return Minimum image representation of @a r. The value returned is @f$
-\frac{-period}{2} \le r \le \frac{period}{2} @f$.
-@param[in] r      Three-dimension vector.
+Writes the minimum image of @a r in place. Each component satisfies @f$
+\frac{-period}{2} \le r_i \le \frac{period}{2} @f$.
+@param[in,out] r      Three-dimension vector.
 @param[in] periods      Three-dimension vector containing periods along each of
 the axes.
 */
@@ -526,10 +526,10 @@ void PotentialBase::switching(double const r1[], double const r2[], double f1[],
 }
 
 /** Minimum image representation.
-@return Minimum image representation of @a r. The value returned is @f$
-\frac{-period}{2} \le r \le \frac{period}{2} @f$. The periods should be set with
-setPeriodicity();
-@param[in] r      Three-dimension vector.
+Writes the minimum image of @a r in place. Each component satisfies @f$
+\frac{-period}{2} \le r_i \le \frac{period}{2} @f$. The periods should be set
+with setPeriodicity();
+@param[in,out] r      Three-dimension vector.
 @see setPeriodicity().*/
 void PotentialBase::applyPeriodicity1(double r[]) {
   applyPeriodicity0(r, periods_);
@@ -668,7 +668,9 @@ void PotentialBase::computePt(int const nAtoms, double positions[],
                            // some functions to work.
   for (int i = nAtoms - 1; i > 0; --i) {
     for (int j = i - 1; j >= 0; --j) {
-      if (not fixed[i] and not fixed[j]) {
+      // A fixed neighbor still exerts a force on a movable atom. Skip only
+      // a pair in which both atoms are fixed.
+      if (not fixed[i] or not fixed[j]) {
         lennardJonesWithCutoff(r[i], r[j], f[i], f[j], energy, EPSILON_PT,
                                SIGMA_PT);
       };
@@ -683,6 +685,7 @@ Lennard-Jones parameters for platinum.
 const double PotentialBase::EPSILON_PT = 0.68165797577788501; // eV
 const double PotentialBase::SIGMA_PT = 2.54;                  // Angstrom
 /// @}
+} // namespace forcefields
 /*
  const double PotentialBase::ONE_OVER_4_PI_EPSILON0 =
  unit_system::ONE_OVER_4_PI_EPSILON0; const double

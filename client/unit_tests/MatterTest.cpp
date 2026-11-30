@@ -12,23 +12,58 @@
 #include "eon/Matter.h"
 #include "TestUtils.hpp"
 #include "catch2/catch_amalgamated.hpp"
+#include "eon/ForceNorm.h"
+#include "eon/MonteCarlo.h"
+#include "eon/OHTSTJob.h"
 #include "eon/Parameters.h"
+#include "eon/Potential.h"
+#include "eon/Prefactor.h"
+#include <algorithm>
+#include <cmath>
+#include <filesystem>
+#include <limits>
 #include <memory>
+#include <stdexcept>
+#include <vector>
 
 using namespace Catch::Matchers;
+using eonc::Potential;
 
 namespace tests {
 
 static eonc::helpers::test::QuillTestLogger _quill_setup;
 
 // Helper to create an LJ Matter loaded from reactant.con (13-atom H cluster)
+// Matter keeps a pointer to the Parameters it was built with, so those
+// Parameters live as long as the Matter; the caller gets a copy.
 static std::pair<std::shared_ptr<Matter>, Parameters> makeLJCluster() {
-  Parameters params;
-  params.potential_options.potential = PotType::LJ;
-  auto pot = eonc::helpers::makePotential(PotType::LJ, params);
-  auto m = std::make_shared<Matter>(pot, params);
+  auto params = std::make_shared<Parameters>();
+  ParametersLoadAccess::potential_options(*params).potential = PotType::LJ;
+  auto pot = eonc::helpers::sharePotential(
+      eonc::helpers::makePotential(PotType::LJ, *params));
+  std::shared_ptr<Matter> m(new Matter(std::move(pot), *params),
+                            [params](Matter *owned) { delete owned; });
   m->con2matter(std::string("reactant.con"));
-  return {m, params};
+  return {m, *params};
+}
+
+TEST_CASE("Matter takes exclusive Potential ownership", "[MatterTest]") {
+  Parameters params;
+  ParametersLoadAccess::potential_options(params).potential = PotType::LJ;
+  auto owned = eonc::helpers::makePotential(PotType::LJ, params);
+  Potential *raw = owned.get();
+  REQUIRE(raw != nullptr);
+  Matter a(std::move(owned), params);
+  REQUIRE(owned == nullptr);
+  // use_count includes the temporary returned by getPotential().
+  REQUIRE(a.getPotential().get() == raw);
+  REQUIRE(a.getPotential().use_count() == 2);
+  {
+    Matter b(a);
+    REQUIRE(b.getPotential().get() == raw);
+    REQUIRE(a.getPotential().use_count() == 3);
+  }
+  REQUIRE(a.getPotential().use_count() == 2);
 }
 
 TEST_CASE("TestCell", "[MatterTest]") {
@@ -60,6 +95,94 @@ TEST_CASE("SetGetAtomicNrs", "[MatterTest]") {
   }
 }
 
+TEST_CASE("surface epoch busts energy cache at identical positions",
+          "[MatterTest][epoch]") {
+  auto [m1, params] = makeLJCluster();
+
+  const double e1 = m1->getPotentialEnergy();
+  const long c1 = m1->getForceCalls();
+  REQUIRE(std::isfinite(e1));
+  const double e2 = m1->getPotentialEnergy();
+  REQUIRE(m1->getForceCalls() == c1);
+  REQUIRE(e2 == e1);
+
+  m1->setSurfaceEpoch(1);
+  REQUIRE(m1->needsForceUpdate());
+  const double e3 = m1->getPotentialEnergy();
+  REQUIRE(m1->getForceCalls() == c1 + 1);
+  REQUIRE(e3 == e1);
+  REQUIRE_FALSE(m1->needsForceUpdate());
+
+  m1->setSurfaceEpoch(1);
+  REQUIRE(m1->getForceCalls() == c1 + 1);
+}
+
+class EpochBumpPot : public Potential {
+public:
+  EpochBumpPot()
+      : Potential(PotType::UNKNOWN) {}
+  void force(long nAtoms, const double *, const int *, double *forces,
+             double *energy, double *variance, const double *) override {
+    *energy = 1.0 + static_cast<double>(epoch_);
+    if (variance) {
+      *variance = 10.0 + static_cast<double>(epoch_);
+    }
+    if (forces) {
+      std::fill(forces, forces + 3 * nAtoms, 0.0);
+    }
+  }
+  [[nodiscard]] unsigned long long surfaceEpoch() const noexcept override {
+    return epoch_;
+  }
+  void bump() { ++epoch_; }
+
+private:
+  unsigned long long epoch_{0};
+};
+
+TEST_CASE("potential surfaceEpoch busts Matter cache at identical positions",
+          "[MatterTest][epoch]") {
+  Parameters params;
+  auto pot = std::make_shared<EpochBumpPot>();
+  Matter m(pot, params);
+  m.resize(1);
+  m.setAtomicNrs(Eigen::VectorXi::Constant(1, 1));
+  AtomMatrix pos = AtomMatrix::Zero(1, 3);
+  m.setPositions(pos);
+
+  const double e1 = m.getPotentialEnergy();
+  const long c1 = m.getForceCalls();
+  REQUIRE(e1 == 1.0);
+  REQUIRE(m.getPotentialEnergy() == e1);
+  REQUIRE(m.getForceCalls() == c1);
+
+  pot->bump();
+  REQUIRE(m.needsForceUpdate());
+  REQUIRE(m.getPotentialEnergy() == 2.0);
+  REQUIRE(m.getForceCalls() == c1 + 1);
+}
+
+TEST_CASE("potential surfaceEpoch busts Matter variance cache",
+          "[MatterTest][epoch][variance]") {
+  Parameters params;
+  auto pot = std::make_shared<EpochBumpPot>();
+  Matter m(pot, params);
+  m.resize(1);
+  m.setAtomicNrs(Eigen::VectorXi::Constant(1, 1));
+  m.setPositions(AtomMatrix::Zero(1, 3));
+
+  const double v1 = m.getEnergyVariance();
+  const long c1 = m.getForceCalls();
+  REQUIRE(v1 == 10.0);
+  REQUIRE(m.getEnergyVariance() == v1);
+  REQUIRE(m.getForceCalls() == c1);
+
+  pot->bump();
+  REQUIRE(m.needsForceUpdate());
+  REQUIRE(m.getEnergyVariance() == 11.0);
+  REQUIRE(m.getForceCalls() == c1 + 1);
+}
+
 TEST_CASE("SetPotential changes energy", "[MatterTest]") {
   auto [m1, params] = makeLJCluster();
 
@@ -67,8 +190,9 @@ TEST_CASE("SetPotential changes energy", "[MatterTest]") {
   REQUIRE(std::isfinite(e_lj));
   REQUIRE(e_lj < 0.0); // LJ cluster has negative binding energy
 
-  params.potential_options.potential = PotType::MORSE_PT;
-  auto pot_morse = eonc::helpers::makePotential(PotType::MORSE_PT, params);
+  ParametersLoadAccess::potential_options(params).potential = PotType::MORSE_PT;
+  auto pot_morse = eonc::helpers::sharePotential(
+      eonc::helpers::makePotential(PotType::MORSE_PT, params));
   REQUIRE(m1->getPotential() != pot_morse);
   m1->setPotential(pot_morse);
 
@@ -109,6 +233,91 @@ TEST_CASE("Copy constructor preserves positions, cell, and atomic numbers",
   REQUIRE(m2.getAtomicNrs() == m1->getAtomicNrs());
 }
 
+TEST_CASE("pbc is identity when periodic is off", "[MatterTest][acc]") {
+  Parameters params;
+  ParametersLoadAccess::potential_options(params).potential = PotType::LJ;
+  auto pot = eonc::helpers::sharePotential(
+      eonc::helpers::makePotential(PotType::LJ, params));
+  Matter m(pot, params);
+  m.resize(2);
+  m.setAtomicNr(0, 1);
+  m.setAtomicNr(1, 1);
+  m.setCell(Matrix3d::Identity() * 20.0);
+  m.setPeriodic(false);
+  AtomMatrix d(2, 3);
+  d << 15.0, 0.0, 0.0, -15.0, 0.0, 0.0;
+  AtomMatrix wrapped = m.pbc(d);
+  REQUIRE(wrapped.isApprox(d, 1e-12));
+}
+
+TEST_CASE("OH-TST symmetry products share rigid-drift removal",
+          "[MatterTest][ohtst]") {
+  Parameters params;
+  ParametersLoadAccess::potential_options(params).potential = PotType::LJ;
+  auto pot = eonc::helpers::sharePotential(
+      eonc::helpers::makePotential(PotType::LJ, params));
+  Matter m(pot, params);
+  m.resize(3);
+  m.setAtomicNr(0, 1);
+  m.setAtomicNr(1, 1);
+  m.setAtomicNr(2, 1);
+  m.setCell(Matrix3d::Identity() * 10.0);
+  m.setPeriodic(true);
+
+  // One minimum-image pass folds the atom past the half-cell and leaves
+  // a rigid drift. The fixed point is the localized hop with that drift gone.
+  AtomMatrix hopped(3, 3);
+  hopped << 4.0, 0.0, 0.0, 4.0, 0.0, 0.0, 6.0, 0.0, 0.0;
+  const AtomMatrix once = m.pbc(hopped);
+  const Eigen::RowVector3d onceCom = once.colwise().sum() / 3.0;
+  REQUIRE(onceCom.norm() > 1.0);
+
+  Eigen::RowVector3d total = Eigen::RowVector3d::Zero();
+  const AtomMatrix aligned = minImageRemoveRigidDrift(m, hopped, &total);
+  const Eigen::RowVector3d com = aligned.colwise().sum() / 3.0;
+  REQUIRE(com.norm() < 1e-12);
+  REQUIRE_FALSE(aligned.isApprox(once, 1e-8));
+  AtomMatrix expect(3, 3);
+  expect << -2.0 / 3.0, 0.0, 0.0, -2.0 / 3.0, 0.0, 0.0, 4.0 / 3.0, 0.0, 0.0;
+  REQUIRE(aligned.isApprox(expect, 1e-12));
+
+  AtomMatrix rigid = AtomMatrix::Zero(3, 3);
+  rigid.rowwise() += Eigen::RowVector3d(2.0, 0.0, 0.0);
+  const AtomMatrix rigidAligned = minImageRemoveRigidDrift(m, rigid, nullptr);
+  REQUIRE(rigidAligned.norm() < 1e-12);
+  REQUIRE(m.pbc(rigid).norm() > 1.0);
+}
+
+TEST_CASE("removeNetForce is skipped for a single free atom",
+          "[MatterTest][zjri]") {
+  Parameters params;
+  ParametersLoadAccess::potential_options(params).potential = PotType::LJ;
+  ParametersLoadAccess::main_options(params).removeNetForce = true;
+  auto pot = eonc::helpers::sharePotential(
+      eonc::helpers::makePotential(PotType::LJ, params));
+  Matter one(pot, params);
+  one.resize(1);
+  one.setAtomicNr(0, 18);
+  AtomMatrix p1(1, 3);
+  p1 << 0.1, 0.0, 0.0;
+  one.setPositions(p1);
+  one.setPeriodic(false);
+  REQUIRE_NOTHROW(one.getForces());
+  REQUIRE(std::isfinite(one.getForces().norm()));
+
+  Matter pair(pot, params);
+  pair.resize(2);
+  pair.setAtomicNr(0, 18);
+  pair.setAtomicNr(1, 18);
+  AtomMatrix p2(2, 3);
+  p2 << 0.0, 0.0, 0.0, 2.5, 0.0, 0.0;
+  pair.setPositions(p2);
+  pair.setPeriodic(false);
+  AtomMatrix Fp = pair.getForces();
+  REQUIRE(Fp.row(0).norm() > 0.0);
+  REQUIRE(Fp.row(1).norm() > 0.0);
+}
+
 TEST_CASE("setPositions marks forces stale", "[MatterTest][force_cache]") {
   auto [m1, params] = makeLJCluster();
 
@@ -136,6 +345,17 @@ TEST_CASE("getFree respects per-axis constraints", "[MatterTest][fixed]") {
   REQUIRE(m1->getFixed(0) == 0);
   REQUIRE(m1->getFixed(0, 0) == 1);
   REQUIRE(m1->getFixed(0, 1) == 0);
+}
+
+TEST_CASE("setForces persist until positions change", "[MatterTest][hfa4]") {
+  auto [m1, params] = makeLJCluster();
+  (void)m1->getPotentialEnergy();
+  AtomMatrix inj = m1->getForces();
+  inj.setConstant(0.123);
+  m1->setForces(inj);
+  AtomMatrix got = m1->getForces();
+  const AtomMatrix expect = inj.array() * m1->getFree().array();
+  REQUIRE((got - expect).cwiseAbs().maxCoeff() < 1e-12);
 }
 
 TEST_CASE("getForces zeroes fixed atoms", "[MatterTest][forces]") {
@@ -224,7 +444,7 @@ struct IsolatedMoleculePot final : Potential {
 TEST_CASE("isolated molecule pot hard-fails if PBC re-enabled (#188)",
           "[MatterTest][pbc][molecular]") {
   Parameters params;
-  params.potential_options.potential = PotType::LJ;
+  ParametersLoadAccess::potential_options(params).potential = PotType::LJ;
   auto pot = std::make_shared<IsolatedMoleculePot>();
   Matter m(pot, params);
   // Constructor turns PBC off for isolated-molecule pots.
@@ -234,6 +454,55 @@ TEST_CASE("isolated molecule pot hard-fails if PBC re-enabled (#188)",
   // Re-enabling PBC must hard-fail (would tear non-centered molecules).
   m.setPeriodic(true);
   REQUIRE_THROWS_AS(m.getPotentialEnergy(), std::runtime_error);
+}
+
+TEST_CASE("PBC wrap matches floor and fmod on a wide matrix",
+          "[MatterTest][pbc][simd]") {
+  Parameters params;
+  ParametersLoadAccess::potential_options(params).potential = PotType::LJ;
+  auto pot = eonc::helpers::sharePotential(
+      eonc::helpers::makePotential(PotType::LJ, params));
+  Matter m(pot, params);
+  constexpr long n = 67;
+  m.resize(n);
+  VectorXi z = VectorXi::Ones(n);
+  m.setAtomicNrs(z);
+  Matrix3d cell = Matrix3d::Zero();
+  cell(0, 0) = 4.0;
+  cell(1, 1) = 5.0;
+  cell(2, 2) = 6.0;
+  cell(1, 0) = 0.4;
+  m.setCell(cell);
+  m.setPeriodic(true);
+
+  AtomMatrix diff(n, 3);
+  for (long i = 0; i < n; ++i) {
+    for (int axis = 0; axis < 3; ++axis) {
+      const double x = static_cast<double>((i * 3 + axis) % 17) - 8.5;
+      diff(i, axis) = x + 0.125 * static_cast<double>((i + axis) % 5);
+    }
+  }
+  // Half-bin edges and a value more than one cell negative.
+  diff(0, 0) = 0.5 * cell(0, 0);
+  diff(1, 1) = -0.5 * cell(1, 1);
+  diff(2, 2) = -2.3 * cell(2, 2);
+
+  const Matrix3d inv = cell.inverse();
+  AtomMatrix frac = diff * inv;
+  frac.array() -= (frac.array() + 0.5).floor();
+  const AtomMatrix expect = frac * cell;
+  REQUIRE(m.pbc(diff).isApprox(expect, 1e-12));
+
+  m.setPbcConvention(eonc::PbcConvention::Legacy);
+  m.setPositions(diff);
+  AtomMatrix legacy_expect = diff * inv;
+  for (long i = 0; i < n; ++i) {
+    for (int axis = 0; axis < 3; ++axis) {
+      legacy_expect(i, axis) = std::fmod(legacy_expect(i, axis) + 1.0, 1.0);
+    }
+  }
+  legacy_expect = legacy_expect * cell;
+  REQUIRE(m.getPositions().isApprox(legacy_expect, 1e-12));
 }
 
 TEST_CASE("MinimumImage PBC centers fractional coords",
@@ -326,12 +595,13 @@ TEST_CASE("getKineticEnergy returns finite value", "[MatterTest]") {
 
 TEST_CASE("relax converges LJ cluster", "[MatterTest][relax]") {
   Parameters params;
-  params.potential_options.potential = PotType::LJ;
-  params.optimizer_options.method = OptType::LBFGS;
-  params.optimizer_options.converged_force = 0.001;
-  params.optimizer_options.max_iterations = 50;
-  params.optimizer_options.max_move = 0.2;
-  auto pot = eonc::helpers::makePotential(PotType::LJ, params);
+  ParametersLoadAccess::potential_options(params).potential = PotType::LJ;
+  ParametersLoadAccess::optimizer_options(params).method = OptType::LBFGS;
+  ParametersLoadAccess::optimizer_options(params).converged_force = 0.001;
+  ParametersLoadAccess::optimizer_options(params).max_iterations = 50;
+  ParametersLoadAccess::optimizer_options(params).max_move = 0.2;
+  auto pot = eonc::helpers::sharePotential(
+      eonc::helpers::makePotential(PotType::LJ, params));
   auto m1 = std::make_shared<Matter>(pot, params);
   m1->con2matter(std::string("reactant.con"));
 
@@ -347,6 +617,168 @@ TEST_CASE("relax converges LJ cluster", "[MatterTest][relax]") {
   REQUIRE(E_after <= E_before);
   // SVN reference: -39.965352 for relaxed LJ cluster
   REQUIRE(E_after == Catch::Approx(-39.965352).epsilon(1e-4));
+}
+
+TEST_CASE("setMasses and distanceTo reject size mismatch", "[MatterTest]") {
+  auto [m1, params] = makeLJCluster();
+  VectorXd shortMasses(2);
+  shortMasses.setConstant(1.0);
+  REQUIRE_THROWS_AS(m1->setMasses(shortMasses), std::invalid_argument);
+
+  auto pot = eonc::helpers::sharePotential(
+      eonc::helpers::makePotential(PotType::LJ, params));
+  auto m2 = std::make_shared<Matter>(pot, params);
+  m2->resize(2);
+  REQUIRE_THROWS_AS(m1->distanceTo(*m2), std::invalid_argument);
+}
+
+TEST_CASE("getAtomicNrsFree matches free atom count", "[MatterTest]") {
+  auto [m1, params] = makeLJCluster();
+  m1->setFixed(0, true);
+  auto zfree = m1->getAtomicNrsFree();
+  REQUIRE(zfree.size() == m1->numberOfFreeAtoms());
+  REQUIRE(zfree.size() == m1->numberOfAtoms() - 1);
+}
+
+TEST_CASE("MonteCarlo uses caller args and leaves fixed atoms still",
+          "[MatterTest][montecarlo]") {
+  auto [m1, params] = makeLJCluster();
+  m1->setFixed(0, true);
+  const AtomMatrix before = m1->getPositions();
+  const auto cwd = std::filesystem::current_path();
+  const auto tmp = std::filesystem::temp_directory_path() / "eon_mc_test";
+  std::filesystem::create_directories(tmp);
+  std::filesystem::current_path(tmp);
+  MonteCarlo mc(m1, params);
+  mc.run(8, 50.0, 1e-9);
+  std::filesystem::current_path(cwd);
+  std::filesystem::remove_all(tmp);
+  const AtomMatrix after = m1->getPositions();
+  REQUIRE((after.row(0) - before.row(0)).norm() ==
+          Catch::Approx(0.0).margin(1e-15));
+  REQUIRE((after - before).norm() < 1e-6);
+}
+
+TEST_CASE("same-size resize keeps atom ids", "[MatterTest][mtxr]") {
+  auto [m1, params] = makeLJCluster();
+  const long n = m1->numberOfAtoms();
+  for (long i = 0; i < n; ++i) {
+    m1->setAtomIndex(i, 700 + i);
+  }
+  m1->resize(n);
+  for (long i = 0; i < n; ++i) {
+    REQUIRE(m1->getAtomIndex(i) == 700 + i);
+  }
+}
+
+TEST_CASE("movedAtomsPct skips atoms fixed in min1",
+          "[MatterTest][prefactor]") {
+  auto [min1, params] = makeLJCluster();
+  auto pot = min1->getPotential();
+  auto saddle = std::make_shared<Matter>(pot, params);
+  *saddle = *min1;
+  auto min2 = std::make_shared<Matter>(pot, params);
+  *min2 = *min1;
+  min1->setFixed(0, true);
+  saddle->setFixed(0, true);
+  min2->setFixed(0, true);
+  AtomMatrix pos = saddle->getPositions();
+  pos.row(1) += AtomMatrix::Constant(1, 3, 0.4).row(0);
+  saddle->setPositions(pos);
+  ParametersLoadAccess::prefactor_options(params).filter_fraction = 1.0;
+  ParametersLoadAccess::prefactor_options(params).within_radius = 0.0;
+  VectorXi moved = eonc::Prefactor::movedAtomsPct(params, min1.get(),
+                                                  saddle.get(), min2.get());
+  for (int i = 0; i < moved.size(); ++i) {
+    REQUIRE(moved[i] != 0);
+  }
+}
+
+TEST_CASE("maxFreeAtomForceNorm masks fully fixed atoms",
+          "[MatterTest][maxForce][highway]") {
+  const long lengths[] = {0, 1, 2, 3, 4, 5, 7, 8, 13, 17, 31, 32, 33};
+  for (long n : lengths) {
+    std::vector<double> forces(static_cast<size_t>(3 * std::max(n, 0L)), 0.0);
+    std::vector<double> fixed(forces.size(), 0.0);
+    double expect = 0.0;
+    for (long i = 0; i < n; ++i) {
+      const double x = 0.1 * static_cast<double>((i * 3) % 7) - 0.2;
+      const double y = 0.05 * static_cast<double>(i % 5);
+      const double z = (i % 4 == 0) ? -0.3 : 0.15;
+      forces[static_cast<size_t>(3 * i)] = x;
+      forces[static_cast<size_t>(3 * i + 1)] = y;
+      forces[static_cast<size_t>(3 * i + 2)] = z;
+      if (i % 5 == 0) {
+        fixed[static_cast<size_t>(3 * i)] = 1.0;
+        fixed[static_cast<size_t>(3 * i + 1)] = 1.0;
+        fixed[static_cast<size_t>(3 * i + 2)] = 1.0;
+      } else if (i % 5 == 1) {
+        fixed[static_cast<size_t>(3 * i)] = 1.0;
+      }
+      if (i % 5 == 0) {
+        continue;
+      }
+      expect = std::max(expect, std::sqrt((x * x + y * y) + z * z));
+    }
+    const double *fdata = forces.empty() ? nullptr : forces.data();
+    const double *mdata = fixed.empty() ? nullptr : fixed.data();
+    const double got = eonc::maxFreeAtomForceNorm(fdata, mdata, n);
+    REQUIRE(got == Catch::Approx(expect).margin(1e-12));
+    const double unmasked = eonc::maxFreeAtomForceNorm(fdata, nullptr, n);
+    if (n > 0) {
+      REQUIRE(unmasked + 1e-15 >= got);
+    } else {
+      REQUIRE(unmasked == Catch::Approx(0.0).margin(0.0));
+    }
+  }
+}
+
+TEST_CASE("maxFreeAtomForceNorm returns NaN from any free atom",
+          "[MatterTest][maxForce][highway]") {
+  const double nan = std::numeric_limits<double>::quiet_NaN();
+  const long lengths[] = {1, 2, 3, 4, 5, 7, 8, 13, 17, 31, 32, 33};
+  for (long n : lengths) {
+    // Every position, so each SIMD lane and the scalar tail see the NaN.
+    for (long bad = 0; bad < n; ++bad) {
+      std::vector<double> forces(static_cast<size_t>(3 * n), 0.25);
+      std::vector<double> fixed(forces.size(), 0.0);
+      forces[static_cast<size_t>(3 * bad + 1)] = nan;
+      REQUIRE(
+          std::isnan(eonc::maxFreeAtomForceNorm(forces.data(), nullptr, n)));
+      REQUIRE(std::isnan(
+          eonc::maxFreeAtomForceNorm(forces.data(), fixed.data(), n)));
+      // A NaN on a fully fixed atom is masked like any other value.
+      fixed[static_cast<size_t>(3 * bad)] = 1.0;
+      fixed[static_cast<size_t>(3 * bad + 1)] = 1.0;
+      fixed[static_cast<size_t>(3 * bad + 2)] = 1.0;
+      const double masked =
+          eonc::maxFreeAtomForceNorm(forces.data(), fixed.data(), n);
+      REQUIRE_FALSE(std::isnan(masked));
+    }
+  }
+}
+
+TEST_CASE("maxForce skips fully fixed atoms and keeps partial atoms",
+          "[MatterTest][maxForce]") {
+  auto [m1, params] = makeLJCluster();
+  const long n = m1->numberOfAtoms();
+  REQUIRE(n >= 3);
+  AtomMatrix inj = AtomMatrix::Zero(n, 3);
+  inj.row(0) << 9.0, 0.0, 0.0;
+  inj.row(1) << 3.0, 4.0, 0.0;
+  inj.row(2) << 0.0, 3.0, 4.0;
+  m1->setFixed(0, true);
+  m1->setFixedMask(1, {true, false, true});
+  m1->setForces(inj);
+  // Atom 0 is fully fixed. Atom 1 keeps only the free y component (4).
+  // Atom 2 is free with norm 5.
+  REQUIRE(m1->maxForce() == Catch::Approx(5.0).margin(1e-12));
+  AtomMatrix raw = AtomMatrix::Zero(n, 3);
+  raw.row(0) << 8.0, 0.0, 0.0;
+  raw.row(2) << 0.0, 0.0, 1.0;
+  REQUIRE(m1->maxFreeAtomForce(raw) == Catch::Approx(1.0).margin(1e-12));
+  AtomMatrix bad(n + 1, 3);
+  REQUIRE_THROWS_AS(m1->maxFreeAtomForce(bad), std::invalid_argument);
 }
 
 } /* namespace tests */

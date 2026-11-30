@@ -10,35 +10,47 @@
 ** https://github.com/TheochemUI/eOn
 */
 #include "eon/BasinHoppingSaddleSearch.h"
-#include "eon/Dimer.h"
-#include "eon/ImprovedDimer.h"
-#include "eon/Lanczos.h"
-#include "eon/LowestEigenmode.h"
 #include "eon/MinModeSaddleSearch.h"
 #include "eon/NudgedElasticBand.h"
 #include <cmath>
-#include <cstdio>
+#include <cstddef>
+
+namespace eonc {
+
+int BasinHoppingSaddleSearch::highestEnergyInteriorImage(
+    const std::vector<std::shared_ptr<Matter>> &path, long numImages) {
+  double emax = -1e100;
+  int highest = 0;
+  for (long i = 1; i <= numImages; i++) {
+    double etest = path[static_cast<size_t>(i)]->getPotentialEnergy();
+    QUILL_LOG_DEBUG(eonc::log::get(), "i: {} Etest: {:.1f}", i, etest);
+    if (etest > emax) {
+      emax = etest;
+      highest = static_cast<int>(i);
+    }
+  }
+  return highest;
+}
 
 int BasinHoppingSaddleSearch::run() {
   // minimize "saddle"
   saddle->relax(false, true, false, "displacementmin");
   product = std::make_shared<Matter>(pot, params);
   *product = *saddle;
-  // accept or reject based on boltzman
-  // exp(-de/(kB*params.main_options.temperature))
+  // Metropolis on the quenched energies: exp(-de/(kB*T)).
+  // Divide only for an uphill hop at positive temperature. T <= 0 rejects
+  // that hop (zero-temperature limit) and must not trap or flip the sign.
   double eproduct, ereactant, de;
   eproduct = product->getPotentialEnergy();
   ereactant = reactant->getPotentialEnergy();
   de = eproduct - ereactant;
-  double kB = params.constants.kB;
-  double Temperature = params.main_options.temperature;
-  double arg = -de / (kB * Temperature);
-  double p = std::exp(arg);
-  double r = eonc::helpers::random();
-  if (ereactant < eproduct) {
-    if (r > p) { // reject
-      return 1;
-    }
+  double kB = params.constants().kB;
+  double Temperature = params.main_options().temperature;
+  double p = metropolisProbability(de, kB, Temperature);
+  double r = eonc::rng::random();
+  if (de > 0.0 && r > p) { // reject
+    status = 1;
+    return status;
   }
   // NEB reactant to minimized "saddle"
   NudgedElasticBand neb(reactant, product, params, pot);
@@ -46,39 +58,57 @@ int BasinHoppingSaddleSearch::run() {
           neb.path[0]->matter2con("neb_initial_band.con", false))) {
     QUILL_LOG_WARNING(log, "Failed to write neb_initial_band.con");
   }
-  for (int j = 1; j < neb.numImages; j++) {
-    if (!eonc::io::io_ok(neb.path[j]->matter2con("neb_initial_band", true))) {
+  // Reactant is frame 0. Interiors are 1..numImages, including the last.
+  for (int j = 1; j <= neb.numImages; j++) {
+    if (!eonc::io::io_ok(
+            neb.path[j]->matter2con("neb_initial_band.con", true))) {
       QUILL_LOG_WARNING(log, "Failed to append neb_initial_band frame");
     }
   }
   neb.compute();
-  // pick the maximum energy image along the band
-  double Emax = -1e100;
-  int HighestImage = 0;
-
-  for (int i = 1; i < neb.numImages; i++) {
-    double Etest = neb.path[i]->getPotentialEnergy();
-    QUILL_LOG_DEBUG(log, "i: {} Etest: {:.1f}", i, Etest);
-    if (Etest > Emax) {
-      Emax = Etest;
-      HighestImage = i;
-    }
+  // Interior images only. Endpoints are fixed, and a band with no interior
+  // image has no highest image; one image already has both neighbours.
+  if (neb.numImages < 1) {
+    QUILL_LOG_WARNING(log, "No interior NEB image for basin hopping");
+    status = MinModeSaddleSearch::STATUS_BAD_NO_BARRIER;
+    return status;
+  }
+  int HighestImage = highestEnergyInteriorImage(neb.path, neb.numImages);
+  if (HighestImage < 1) {
+    QUILL_LOG_WARNING(log, "No interior NEB image for basin hopping");
+    status = MinModeSaddleSearch::STATUS_BAD_NO_BARRIER;
+    return status;
   }
   // do dimer
   // Calculate initial direction
   AtomMatrix r_1 = neb.path[HighestImage - 1]->getPositions();
-  AtomMatrix r_2 = neb.path[HighestImage]->getPositions();
   AtomMatrix r_3 = neb.path[HighestImage + 1]->getPositions();
-  AtomMatrix direction = (r_3 - r_1) / 2;
+  AtomMatrix direction =
+      initialDimerDirection(*neb.path[HighestImage], r_1, r_3);
   MinModeSaddleSearch dim(neb.path[HighestImage], direction.normalized(),
                           ereactant, params, pot);
-  dim.run();
+  // ProcessSearchJob treats STATUS_GOOD as a saddle. The climb's own
+  // status is that decision; discarding it records a failed climb as found.
+  status = dim.run();
   *saddle = *neb.path[HighestImage];
   eigenvalue = dim.getEigenvalue();
   eigenvector = dim.getEigenvector();
-  return 0;
+  return status;
+}
+
+double BasinHoppingSaddleSearch::metropolisProbability(double de, double kB,
+                                                       double temperature) {
+  if (!(de > 0.0)) {
+    return 1.0;
+  }
+  if (!(temperature > 0.0) || !(kB > 0.0)) {
+    return 0.0;
+  }
+  return std::exp(-de / (kB * temperature));
 }
 
 double BasinHoppingSaddleSearch::getEigenvalue() { return eigenvalue; }
 
 AtomMatrix BasinHoppingSaddleSearch::getEigenvector() { return eigenvector; }
+
+} // namespace eonc

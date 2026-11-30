@@ -15,9 +15,6 @@
 #include "Job.h"
 #include "Parameters.h"
 
-#ifdef WITH_CATLEARN
-#include "potentials/CatLearnPot/CatLearnPot.h"
-#endif
 #include "PyGuard.h"
 #include <format>
 #include <pybind11/eigen.h>
@@ -28,8 +25,8 @@ namespace eonc {
 
 class GPSurrogateJob : public Job {
 public:
-  GPSurrogateJob(std::unique_ptr<Parameters> parameters)
-      : Job(std::move(parameters)) {
+  GPSurrogateJob(std::unique_ptr<Parameters> parameters, Runtime &rt)
+      : Job(std::move(parameters), rt) {
     eonc::ensure_interpreter();
 #ifndef NDEBUG
     py::module_ sys_mod = py::module_::import("sys");
@@ -85,5 +82,3 @@ void addVectorRow(MatrixXd &data, const Eigen::VectorXd &newrow);
 } // namespace helpers::eigen
 
 } // namespace eonc
-
-using eonc::GPSurrogateJob;

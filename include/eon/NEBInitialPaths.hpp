@@ -1,13 +1,28 @@
 #pragma once
 #include "Matter.h"
 #include <filesystem>
+#include <format>
 #include <memory>
 #include <span>
+#include <stdexcept>
+#include <string_view>
 
 namespace eonc {
 
 namespace helpers::neb_paths {
 namespace fs = std::filesystem;
+
+/// Abort before Eigen subtracts two position matrices of different size.
+inline void requireSameAtomCount(const Matter &a, const Matter &b,
+                                 std::string_view what) {
+  if (a.numberOfAtoms() == b.numberOfAtoms()) {
+    return;
+  }
+  throw std::invalid_argument(std::format(
+      "NEB: {} do not have the same number of atoms ({} vs {})", what,
+      a.numberOfAtoms(), b.numberOfAtoms()));
+}
+
 std::vector<Matter> linearPath(const Matter &initImg, const Matter &finalImg,
                                const size_t nimgs);
 
@@ -64,6 +79,12 @@ std::vector<Matter> idppCollectivePath(const Matter &initImg,
 std::vector<Matter> sidppPath(const Matter &initImg, const Matter &finalImg,
                               size_t target_nimgs, const Parameters &params,
                               bool use_zbl = false);
+
+/// Adjacent images closer than min_sep (RMSD, PBC) are a collapsed path.
+/// SIDPP + resample can emit bit-identical intermediates; those starve
+/// climbing_image_converged_only.
+void ensureDistinctAdjacentImages(const std::vector<Matter> &path,
+                                  double min_sep);
 
 // Helper to insert an image linearly between two others
 Matter interpolateImage(const Matter &A, const Matter &B, double fraction);

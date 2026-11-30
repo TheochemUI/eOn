@@ -187,3 +187,21 @@ py.install_sources(
     pure: false,
     subdir: 'pyeonclient',
 )
+
+# Wrap librgpot is not in the meson-python RECORD if we only copy it from
+# an install script into prefix/lib. custom_target+install ships the
+# SONAME next to _core.so so the wheel dlopens it.
+if not _rgpot_pkg.found()
+    # kCxxSoversion. rgpot 3.7.0 is 6 (librgpot.so.6). The project
+    # version is 3.7.0, so the filename major is not the SONAME.
+    _rgpot_sover = _rgpot_proj.get_variable('rgpot_cxx_soversion')
+    _rgpot_for_py = custom_target(
+        'librgpot-soname-for-pyeonclient',
+        input: _rgpot_proj.get_variable('rgpot'),
+        output: 'librgpot.so.' + _rgpot_sover,
+        command: [find_program('cp'), '-aL', '@INPUT@', '@OUTPUT@'],
+        install: true,
+        install_dir: py.get_install_dir() / 'pyeonclient',
+        build_by_default: true,
+    )
+endif

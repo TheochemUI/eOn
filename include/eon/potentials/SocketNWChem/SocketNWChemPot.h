@@ -24,9 +24,9 @@
  * the `driver socket` directive). This class manages a persistent connection to
  * NWChem. Supports both TCP/IP and UNIX domain sockets.
  */
-class SocketNWChemPot : public Potential {
+class SocketNWChemPot : public eonc::Potential {
 public:
-  explicit SocketNWChemPot(const Parameters &p);
+  explicit SocketNWChemPot(const eonc::Parameters &p);
   ~SocketNWChemPot() override;
 
   /**
@@ -64,11 +64,25 @@ public:
     return true;
   }
   [[nodiscard]] bool isThreadSafe() const noexcept override { return false; }
+  /// One listening socket and one NWChem client. A second instance would
+  /// bind the same path, so per-image copies are not independent.
+  [[nodiscard]] bool needsPerImageInstance() const noexcept override {
+    return false;
+  }
+
+  [[nodiscard]] bool computesStress() const noexcept override {
+    return haveStress_;
+  }
+
+  [[nodiscard]] Matrix3d cauchyStress() const override { return stress_; }
 
 private:
   // --- Private Methods ---
   void setup_server();
   void accept_connection();
+  void drop_connection();
+  void forceOnce(long N, const double *R, const int *atomicNrs, double *F,
+                 double *U, double *variance, const double *box);
   void send_header(const char *msg);
   void recv_header(char *buffer);
   void send_exact(const void *buffer, size_t n_bytes);
@@ -88,13 +102,16 @@ private:
   bool make_template_input;
 
   // Socket state
-  int listen_fd; // Socket for listening
-  int conn_fd;   // Socket for the active connection
-  bool is_connected;
+  int listen_fd{-1};
+  int conn_fd{-1};
+  bool is_connected{false};
 
   // --- Constants for i-PI protocol and unit conversions ---
   static constexpr int MSG_LEN = 12;
   // From ASE units, values for eV and Angstrom
   static constexpr double BOHR_IN_ANGSTROM = 0.529177210903;
   static constexpr double HARTREE_IN_EV = 27.211386245988;
+
+  Matrix3d stress_{Matrix3d::Zero()};
+  bool haveStress_{false};
 };

@@ -6,6 +6,7 @@ ira_gitinfo.h
 **/ira_gitinfo.h
 eon/version.py
 .asv/
+.cargo/
 /docs/source/apidocs/
 # /
 /*.tmp
@@ -170,6 +171,8 @@ instance/
 
 # Sphinx documentation
 docs/_build/
+/docs/doxyYoda/
+/docs/doxygen-html/
 
 # PyBuilder
 target/
@@ -609,6 +612,11 @@ Temporary Items
 !/subprojects/*.wrap
 !/subprojects/packagefiles/
 !/subprojects/packagefiles/**
+# A local gpr_optim checkout builds the GP dimer and stays untracked.
+# These wraps stay untracked too.
+/subprojects/gpr_optim.wrap
+/subprojects/rgmin.wrap
+/subprojects/anneal.wrap
 
 # Meson Directories
 meson-logs

@@ -14,8 +14,10 @@
 
 #include <cmath>
 
+namespace eonc {
+
 Eigen::VectorXd ConjugateGradients::getStep() {
-  double a = std::fabs(m_force.dot(m_forceOld));
+  double a = std::abs(m_force.dot(m_forceOld));
   double b = m_forceOld.squaredNorm();
   double gamma = 0.0;
   if (a < 0.5 * b) {
@@ -80,13 +82,15 @@ int ConjugateGradients::line_search(double a_maxMove) {
   int line_i = 0;
   do {
     // Determine curvature from last step (Secant method)
-    curvature = std::fabs(eonc::safemath::safe_div(
+    curvature = std::abs(eonc::safemath::safe_div(
         projectedForceBeforeStep - projectedForce, stepSize, 0.0));
-    stepSize = eonc::safemath::safe_div(projectedForce, curvature, a_maxMove);
+    // A negative max move is a length (bowl breakout), not a backward step.
+    const double maxMove = std::fabs(a_maxMove);
+    stepSize = eonc::safemath::safe_div(projectedForce, curvature, maxMove);
 
-    if (a_maxMove < std::fabs(stepSize)) {
+    if (maxMove < std::fabs(stepSize)) {
       // first part get the sign of stepSize
-      stepSize = ((stepSize > 0) - (stepSize < 0)) * a_maxMove;
+      stepSize = ((stepSize > 0) - (stepSize < 0)) * maxMove;
     }
 
     forceBeforeStep = m_force;
@@ -102,7 +106,7 @@ int ConjugateGradients::line_search(double a_maxMove) {
     // Line search considered converged based in the ratio between the projected
     // force and the norm of the true force
   } while (m_optConfig.opts.cg.line_converged <
-               std::fabs(projectedForce) /
+               std::abs(projectedForce) /
                    (std::sqrt(m_force.dot(m_force) +
                               m_optConfig.opts.cg.line_converged)) &&
            line_i < m_optConfig.opts.cg.line_search_max_iter);
@@ -146,11 +150,11 @@ int ConjugateGradients::single_step(double a_maxMove) {
   if (!m_optConfig.opts.cg.no_overshooting) {
     if (m_optConfig.bowlBreakout) {
       // max displacement is based on system not single atom
-      pos += eonc::helpers::maxMotionAppliedV(stepSize * m_directionNorm,
-                                              a_maxMove);
+      pos += eonc::geometry::maxMotionAppliedV(stepSize * m_directionNorm,
+                                               a_maxMove);
     } else {
-      pos += eonc::helpers::maxAtomMotionAppliedV(stepSize * m_directionNorm,
-                                                  a_maxMove);
+      pos += eonc::geometry::maxAtomMotionAppliedV(stepSize * m_directionNorm,
+                                                   a_maxMove);
     }
     m_objf->setPositions(pos);
   } else {
@@ -159,8 +163,8 @@ int ConjugateGradients::single_step(double a_maxMove) {
     double passedMinimum = -1.;
     double forceChange = 0.;
     while (passedMinimum < 0.0 &&
-           0.1 * std::fabs(projectedForce1) < std::fabs(projectedForce2)) {
-      posStep = pos + eonc::helpers::maxAtomMotionAppliedV(
+           0.1 * std::abs(projectedForce1) < std::abs(projectedForce2)) {
+      posStep = pos + eonc::geometry::maxAtomMotionAppliedV(
                           stepSize * m_directionNorm, a_maxMove);
       m_objf->setPositions(posStep);
       forceAfterStep = -m_objf->getGradient(true);
@@ -168,7 +172,7 @@ int ConjugateGradients::single_step(double a_maxMove) {
 
       passedMinimum = projectedForce1 * projectedForce2;
       if (passedMinimum < 0.0 &&
-          0.1 * std::fabs(projectedForce1) < std::fabs(projectedForce2)) {
+          0.1 * std::abs(projectedForce1) < std::abs(projectedForce2)) {
         forceChange = (projectedForce1 - projectedForce2);
         stepSize = eonc::safemath::safe_div(projectedForce1, forceChange, 0.0) *
                    stepSize;
@@ -191,9 +195,11 @@ int ConjugateGradients::single_step(double a_maxMove) {
 
 int ConjugateGradients::run(size_t a_maxIterations, double a_maxMove) {
   size_t iterations = 0;
-  while (!m_objf->isConverged() && iterations <= a_maxIterations) {
+  while (!m_objf->isConverged() && iterations < a_maxIterations) {
     step(a_maxMove);
     iterations++;
   }
   return m_objf->isConverged() ? 1 : 0;
 }
+
+} // namespace eonc

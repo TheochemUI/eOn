@@ -3,9 +3,7 @@ from __future__ import annotations
 
 import ast
 import hashlib
-import json
 import re
-import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -23,6 +21,18 @@ GENERATED = [
     REPO / "eon" / "_params_ssot_catalog.py",
     REPO / "include" / "eon" / "generated" / "ParametersSSOTDefaults.h",
     REPO / "include" / "eon" / "generated" / "ParametersSSOTFieldIndex.inc",
+    REPO / "include" / "eon" / "generated" / "ParametersSSOTIni.inc",
+    REPO / "include" / "eon" / "generated" / "ParametersSSOTJson.inc",
+    REPO / "include" / "eon" / "generated" / "ParametersSSOTApply.inc",
+    (
+        REPO
+        / "packages"
+        / "eon-schema"
+        / "src"
+        / "eon_schema"
+        / "ssot"
+        / "eon_params_catalog.json"
+    ),
 ]
 
 
@@ -89,7 +99,14 @@ def test_python_defaults_main_temperature():
 
 @pytest.mark.parametrize(
     "section",
-    ["Main", "Potential", "Optimizer", "Structure Comparison", "Process Search"],
+    [
+        "Main",
+        "Potential",
+        "Optimizer",
+        "Structure Comparison",
+        "Process Search",
+        "RgpotPot",
+    ],
 )
 def test_parity_yaml_keys_subset_of_ssot(section):
     from eon import params_ssot
@@ -103,26 +120,42 @@ def test_parity_yaml_keys_subset_of_ssot(section):
 
 @pytest.mark.parametrize(
     "section",
-    ["Main", "Potential", "Optimizer", "Structure Comparison", "Process Search"],
+    [
+        "Main",
+        "Potential",
+        "Optimizer",
+        "Structure Comparison",
+        "Process Search",
+        "RgpotPot",
+    ],
 )
 def test_parity_yaml_defaults_match_ssot(section):
     from eon import params_ssot
 
     opts = _load_yaml_options(section)
     expected = params_ssot.yaml_default_map(section)
+    by_snake = {f["snake"]: f for f in params_ssot.scalar_fields(section)}
     for key, exp in expected.items():
+        src = key
         if key not in opts:
-            # client-only keys may be absent from server config.yaml
-            if section == "Main" and key in {
+            order = (by_snake.get(key) or {}).get("ini_order") or []
+            alias = next(
+                (name for name in order if name != key and name in opts),
+                None,
+            )
+            if alias is not None:
+                # First present ini_order spelling stands in for the snake.
+                src = alias
+            elif section == "Main" and key in {
                 "parallel",
                 "ini_filename",
                 "con_filename",
             }:
                 continue
-            if section == "Potential" and key in {"potentials_path"}:
+            elif section == "Potential" and key in {"potentials_path"}:
                 continue
             # Optimizer nested scalars without flat alias only live nested
-            if section == "Optimizer" and key in {
+            elif section == "Optimizer" and key in {
                 "memory",
                 "inverse_curvature",
                 "max_inverse_curvature",
@@ -140,13 +173,46 @@ def test_parity_yaml_defaults_match_ssot(section):
                 "two_point",
             }:
                 continue
-            pytest.fail(f"yaml [{section}] missing SSoT key {key}")
-        if key not in opts:
-            continue
-        got = params_ssot.normalize_yaml_default(opts[key])
+            else:
+                pytest.fail(f"yaml [{section}] missing SSoT key {key}")
+        got = params_ssot.normalize_yaml_default(opts[src])
         assert got == exp or (isinstance(exp, float) and float(got) == float(exp)), (
-            f"yaml [{section}].{key} default {got!r} != SSoT {exp!r}"
+            f"yaml [{section}].{src} default {got!r} != SSoT {exp!r}"
         )
+
+
+def test_rgpot_model_fields_are_catalog_keys():
+    """RgpotPot pydantic names are snakes or ini_order spellings."""
+    from eon import params_ssot
+
+    model_fields = _pydantic_model_fields(SCHEMA_MODELS, "RgpotPot")
+    allowed: set[str] = set()
+    for field in params_ssot.scalar_fields("RgpotPot"):
+        allowed.add(field["snake"])
+        for name in field.get("ini_order") or []:
+            allowed.add(name)
+    extra = model_fields - allowed
+    assert not extra, f"RgpotPot fields not in SSoT snakes or ini_order: {extra}"
+
+
+def test_rgpot_ini_is_projected():
+    ini = (REPO / "include" / "eon" / "generated" / "ParametersSSOTIni.inc").read_text()
+    assert "project_ssot_ini" in ini
+    assert 'ini.Get("cpmd"' in ini
+    assert "static_cast<double>(o.charge)" in ini
+
+    cpp = (REPO / "client" / "ParametersINI.cpp").read_text()
+    assert '#include "eon/generated/ParametersSSOTIni.inc"' in cpp
+    assert "project_ssot_ini(ini, params)" in cpp
+    assert "cpmd_cut_off_ry" not in cpp
+
+    js = (REPO / "client" / "ParametersJSON.cpp").read_text()
+    assert "ParametersSSOTJson.inc" in js
+    assert "project_ssot_json_write" in js
+    assert "project_ssot_json_read" in js
+
+    ssot = (REPO / "client" / "ParametersSSOT.cpp").read_text()
+    assert "ParametersSSOTApply.inc" in ssot
 
 
 def test_parity_main_fields_in_schema_py():
@@ -215,8 +281,8 @@ def test_parity_parameters_h_main_members():
     """Parameters.h main_options_t members map into SSoT Main snakes."""
     from eon import params_ssot
 
-    text = (REPO / "include" / "eon" / "Parameters.h").read_text()
-    m = re.search(r"struct main_options_t \{(.*?)\}\s*main_options;", text, re.S)
+    text = (REPO / "include" / "eon" / "ParametersOptions.h").read_text()
+    m = re.search(r"struct main_options_t \{(.*?)\};", text, re.S)
     assert m, "main_options_t not found"
     body = m.group(1)
     # C++ members: Type name{default}; or Type name;
@@ -326,6 +392,11 @@ _NESTED_OPT_MODELS = {
         "alias_prefix": "sd_",
         "ssot_section": "Optimizer.SD",
     },
+    "XtsciConfig": {
+        "fields_from_flat_aliases": True,
+        "alias_prefix": "xtsci_",
+        "ssot_section": "Optimizer.Xtsci",
+    },
 }
 
 
@@ -404,7 +475,7 @@ def test_parity_nested_optimizer_model_defaults_match_ssot():
                 nested_defs = params_ssot.defaults_for(meta["ssot_section"])
                 # strip known prefixes
                 bare = fname
-                for pref in ("lbfgs_", "cg_", "qm_", "sd_"):
+                for pref in ("lbfgs_", "cg_", "qm_", "sd_", "xtsci_"):
                     if bare.startswith(pref):
                         bare = bare[len(pref):]
                         break
@@ -422,3 +493,156 @@ def test_parity_nested_optimizer_model_defaults_match_ssot():
             assert fdefault == exp or (
                 isinstance(exp, float) and float(fdefault) == float(exp)
             ), f"{model_name}.{fname} default {fdefault!r} != SSoT {exp!r}"
+
+
+_XTSCI_METHODS = (
+    "lbfgs",
+    "bfgs",
+    "sr1",
+    "sr2",
+    "newton",
+    "rfo",
+    "steepest",
+    "adam",
+    "pso",
+    "polak_ribiere",
+    "fletcher_reeves",
+    "hestenes_stiefel",
+    "dai_yuan",
+    "conjugate_descent",
+    "hager_zhang",
+    "liu_storey",
+    "fr_pr",
+    "fire",
+    "bb",
+    "dogleg",
+    "fire2",
+)
+
+
+def test_xtsci_engine_method_catalog():
+    """[Xtsci] method is the engine-local solver list, not a third L-BFGS knob."""
+    from eon_schema.config import XtsciConfig
+    from pydantic import ValidationError
+
+    assert XtsciConfig().method == "lbfgs"
+    assert XtsciConfig().qn_step == "lbfgs"
+    assert XtsciConfig().precon == "none"
+    assert XtsciConfig().accept == "none"
+    assert XtsciConfig().highs is False
+    assert XtsciConfig(highs=True).highs is True
+    assert XtsciConfig().manifold == "euclidean"
+    for token in (
+        "euclidean",
+        "rigid_quotient",
+        "mw_rigid",
+        "sphere",
+        "so3",
+        "stiefel",
+        "se3",
+    ):
+        assert XtsciConfig(manifold=token).manifold == token
+    for token in _XTSCI_METHODS:
+        assert XtsciConfig(method=token).method == token
+    for token in ("lbfgs", "newton", "rfo"):
+        assert XtsciConfig(qn_step=token).qn_step == token
+    for token in (
+        "none",
+        "pair",
+        "pair_abs",
+        "pair_full",
+        "exp",
+        "c1",
+        "lindh",
+        "lindh_full",
+        "fischer",
+        "schlegel",
+        "swart",
+    ):
+        assert XtsciConfig(precon=token).precon == token
+    for token in ("none", "energy", "nonmonotone"):
+        assert XtsciConfig(accept=token).accept == token
+    try:
+        XtsciConfig(method="not_a_solver")
+    except ValidationError:
+        pass
+    else:
+        raise AssertionError("XtsciConfig accepted an unknown method")
+    try:
+        XtsciConfig(qn_step="not_a_step")
+    except ValidationError:
+        pass
+    else:
+        raise AssertionError("XtsciConfig accepted an unknown qn_step")
+    try:
+        XtsciConfig(precon="not_a_precon")
+    except ValidationError:
+        pass
+    else:
+        raise AssertionError("XtsciConfig accepted an unknown precon")
+    try:
+        XtsciConfig(accept="not_an_accept")
+    except ValidationError:
+        pass
+    else:
+        raise AssertionError("XtsciConfig accepted an unknown accept")
+    try:
+        XtsciConfig(manifold="not_a_manifold")
+    except ValidationError:
+        pass
+    else:
+        raise AssertionError("XtsciConfig accepted an unknown manifold")
+
+    full = yaml.load(
+        (REPO / "eon" / "config.yaml").read_text(), Loader=yaml.BaseLoader
+    )
+    assert set(full["Xtsci"]["options"]["method"]["values"]) == set(_XTSCI_METHODS)
+    assert set(full["Optimizer"]["options"]["xtsci_method"]["values"]) == set(
+        _XTSCI_METHODS
+    )
+    assert set(full["Xtsci"]["options"]["qn_step"]["values"]) == {
+        "lbfgs",
+        "newton",
+        "rfo",
+    }
+    assert set(full["Xtsci"]["options"]["precon"]["values"]) == {
+        "none",
+        "pair",
+        "pair_abs",
+        "pair_full",
+        "exp",
+        "c1",
+        "lindh",
+        "lindh_full",
+        "fischer",
+        "schlegel",
+        "swart",
+    }
+    assert set(full["Optimizer"]["options"]["xtsci_qn_step"]["values"]) == {
+        "lbfgs",
+        "newton",
+        "rfo",
+    }
+    assert set(full["Optimizer"]["options"]["xtsci_precon"]["values"]) == {
+        "none",
+        "pair",
+        "pair_abs",
+        "pair_full",
+        "exp",
+        "c1",
+        "lindh",
+        "lindh_full",
+        "fischer",
+        "schlegel",
+        "swart",
+    }
+    assert set(full["Xtsci"]["options"]["accept"]["values"]) == {
+        "none",
+        "energy",
+        "nonmonotone",
+    }
+    assert set(full["Optimizer"]["options"]["xtsci_accept"]["values"]) == {
+        "none",
+        "energy",
+        "nonmonotone",
+    }

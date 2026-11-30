@@ -79,8 +79,17 @@ struct ConFrameMetadata {
   std::vector<ConMetadataValue> scalars;
   std::vector<ConMetadataText> strings;
   std::optional<std::string> raw_json;
+  /// Per-atom displacement, row-major N x 3 in Angstrom (a normal mode, a
+  /// dimer direction). Written as the readcon displacements section when
+  /// not empty.
+  std::vector<double> displacements;
+  /// Per-atom root-mean-square spread of the position distribution about
+  /// the written coordinates, row-major N x 3 in Angstrom (a ring-polymer
+  /// centroid's beads, a path-integral trajectory). Written as the readcon
+  /// spreads section when not empty.
+  std::vector<double> spreads;
   /// When set, this write includes or omits force sections regardless of
-  /// Parameters.main_options.writeConForces or the process-wide flag.
+  /// Parameters.main_options().writeConForces or the process-wide flag.
   std::optional<bool> write_con_forces;
 };
 
@@ -142,8 +151,10 @@ void resetConAppendState();
 /**
  * Write one extended-XYZ frame: Lattice= cell and 17-digit coordinates.
  *
- * `append` concatenates another frame. A target whose last frame has a
- * different atom count yields InvalidArgument and is left unchanged.
+ * `append` concatenates another frame. A tail that does not end in a
+ * newline gets one before the next atom count, so the frames stay
+ * separate. A target whose last frame has a different atom count yields
+ * InvalidArgument and is left unchanged.
  * Chemfiles in readcon is ingress (XYZ/PDB/GRO into ConFrame), not
  * XYZ egress, so this writer emits the Lattice= comment ASE and
  * chemfiles already read.
@@ -165,7 +176,8 @@ matterToConFrame(Matter &m, const ConFrameMetadata *metadata = nullptr);
  * Build NEB band ConFrames without writing (clone builder path of
  * writeNebPath). Empty vector on invalid input.
  *
- * @param path length must equal metadata_per_image (endpoints included)
+ * @param path images, endpoints included
+ * @param metadata_per_image one record per image; length must equal path
  */
 [[nodiscard]] std::vector<readcon::ConFrame>
 buildNebPathFrames(const std::vector<std::shared_ptr<Matter>> &path,
@@ -187,6 +199,7 @@ writeConFrames(std::string filename,
  * NEB band invariant); heterogeneous multi-frame movies should not use this.
  * Avoids re-reading the output file per image (legacy append path).
  *
+ * @param filename output path
  * @param path length must be numImages+2 (endpoints included)
  * @param metadata_per_image length must equal path.size()
  */

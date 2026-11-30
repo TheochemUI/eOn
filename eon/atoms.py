@@ -8,13 +8,14 @@ Storage and I/O
 Geometry kernels
     PBC, neighbor lists (vesin), and process-atom selection live under
     :mod:`eon.geometry`. This module re-exports them for compatibility and
-    keeps structure-matching / CNA helpers plus the element table.
+    keeps CNA helpers plus a radius/color overlay. ``identical`` matches
+    one partner per atom. Rotational matches and crystal space groups go
+    through ``readcon_ops``.
 """
-import numpy
 import logging
-logger = logging.getLogger("atoms")
 
-from eon.structure import Atoms, Structure  # noqa: F401
+import numpy as np
+
 from eon.geometry import (  # noqa: F401
     box_to_length_angle,
     brute_neighbor_list,
@@ -23,11 +24,84 @@ from eon.geometry import (  # noqa: F401
     least_coordinated,
     length_angle_to_box,
     neighbor_list,
+    neighbor_list_pairs,
     neighbor_list_vectors,
     pbc,
     per_atom_norm,
     per_atom_norm_gen,
 )
+from eon.structure import Atoms, Structure  # noqa: F401
+
+logger = logging.getLogger("atoms")
+
+
+def _readcon_z_helpers():
+    """readcon>=0.14.9 exports symbol_to_atomic_number / atomic_number_to_symbol."""
+    import readcon
+
+    to_z = getattr(readcon, "symbol_to_atomic_number", None) or getattr(
+        readcon, "symbol_to_z", None
+    )
+    to_sym = getattr(readcon, "atomic_number_to_symbol", None) or getattr(
+        readcon, "z_to_symbol", None
+    )
+    if to_z is None or to_sym is None:
+        ver = getattr(readcon, "__version__", "unknown")
+        raise ImportError(
+            f"readcon {ver} has no symbol/Z helpers; need readcon>=0.14.9"
+        )
+    return to_z, to_sym
+
+
+def atomic_number(symbol_or_z):
+    """Z for a symbol. Integers pass through. Symbol lookup is readcon."""
+    if isinstance(symbol_or_z, (int, np.integer)):
+        return int(symbol_or_z)
+    if symbol_or_z in {"Xx", "X"}:
+        return 0
+    to_z, _ = _readcon_z_helpers()
+    z = int(to_z(symbol_or_z))
+    if z > 0:
+        return z
+    raise KeyError(f"unknown element {symbol_or_z!r}")
+
+
+def symbol_for_z(z):
+    """Chemical symbol for Z. Lookup is readcon; Z=0 is the unknown placeholder."""
+    z = int(z)
+    if z == 0:
+        return "Xx"
+    _, to_sym = _readcon_z_helpers()
+    symbol = to_sym(z)
+    if symbol and symbol not in {"X", "Xx"}:
+        return str(symbol)
+    raise KeyError(f"unknown Z {z!r}")
+
+
+def _bind_minimage_wrap_many():
+    """readcon_ops distances call Cell.wrap_many.
+
+    The pinned minimage build exposes displacement and not wrap_many.
+    One row uses the same origin displacement the geometry kernel uses
+    when wrap_many is absent. A Cell that already defines the method
+    keeps it. minimage is optional: without it there is nothing to bind,
+    and the readcon_ops callers below are the only users of the method.
+    """
+    try:
+        import minimage
+    except ImportError:
+        return
+
+    if hasattr(minimage.Cell, "wrap_many"):
+        return
+
+    def wrap_many(self, diffs):
+        rows = np.atleast_2d(np.asarray(diffs, dtype=float))
+        zero = [0.0, 0.0, 0.0]
+        return [self.displacement(zero, row.tolist()) for row in rows]
+
+    minimage.Cell.wrap_many = wrap_many
+
 
 # --- structure comparison / CNA (unchanged algorithms) ---
 
@@ -52,35 +126,91 @@ def identical(atoms1, atoms2, epsilon_r):
                 )
                 return False
     box = atoms1.box
-    ibox = numpy.linalg.inv(box)
+    ibox = np.linalg.inv(box)
 
-    mismatch = []
-    pan = per_atom_norm(atoms1.r - atoms2.r, box, ibox)
-    for i in range(len(pan)):
-        if pan[i] > epsilon_r:
-            mismatch.append(i)
-        elif atoms1.names[i] != atoms2.names[i]:
-            return False
+    n = len(atoms1)
+    names1 = np.asarray(atoms1.names)
+    names2 = np.asarray(atoms2.names)
+    same = (per_atom_norm(atoms1.r - atoms2.r, box, ibox) <= epsilon_r) & (
+        names1 == names2
+    )
+    # The identity map is one-to-one, so it settles the common case.
+    if same.all():
+        return True
 
-    for i in mismatch:
-        pan = per_atom_norm(atoms1.r - atoms2.r[i], box, ibox)
-        minpan = 1e300
-        minj = 0
-        for j in range(len(pan)):
-            if i == j:
+    # Start from the same-index pairs that match and augment only from the
+    # atoms that do not. An augmenting path may still reassign a same-index
+    # pair, so a crossed match that is one-to-one is found (Berge).
+    # Candidates are computed for the atoms a path visits, closest first.
+    candidates = {}
+
+    def _candidates(i):
+        cand = candidates.get(i)
+        if cand is None:
+            pan = per_atom_norm(atoms1.r - atoms2.r[i], box, ibox)
+            ok = np.flatnonzero((pan <= epsilon_r) & (names1 == names2[i]))
+            cand = ok[np.argsort(pan[ok], kind="stable")].tolist()
+            candidates[i] = cand
+        return cand
+
+    # partner[j] is the atoms2 index matched to atoms1 atom j.
+    partner = [-1] * n
+    for i in np.flatnonzero(same):
+        partner[int(i)] = int(i)
+
+    def _augment(root):
+        # Iterative depth-first search, so a long path cannot reach the
+        # recursion limit.
+        seen = set()
+        frames = [[root, 0]]
+        path = []
+        while frames:
+            i, k = frames[-1]
+            cand = _candidates(i)
+            if k >= len(cand):
+                frames.pop()
+                if path:
+                    path.pop()
                 continue
-            if pan[j] < minpan:
-                minpan = pan[j]
-                minj = j
-        if not (minpan < epsilon_r and atoms1.names[minj] == atoms2.names[i]):
+            frames[-1][1] = k + 1
+            j = cand[k]
+            if j in seen:
+                continue
+            seen.add(j)
+            path.append(j)
+            if partner[j] == -1:
+                for (fi, _), fj in zip(frames, path):
+                    partner[fj] = fi
+                return True
+            frames.append([partner[j], 0])
+        return False
+
+    for i in np.flatnonzero(~same):
+        if not _candidates(int(i)) or not _augment(int(i)):
             return False
     return True
 
 
+def remove_net_translation(a, b):
+    """Copy of ``a`` shifted by its mean minimum-image displacement onto ``b``.
+
+    Mirrors the client's ``geometry::translationRemove``: with no fixed atoms
+    a periodic system can drift as a whole during a saddle search, and the
+    drifted copy is the same configuration.
+    """
+    shifted = a.copy()
+    shifted.r = a.r + np.mean(pbc(b.r - a.r, a.box), axis=0)
+    return shifted
+
+
 def match(a, b, eps_r, neighbor_cutoff, indistinguishable,
-          check_rotation=False, use_identical=False):
+          check_rotation=False, use_identical=False, remove_translation=False):
     if len(a) != len(b):
         return False
+    # Same rule as Matter::compare: translation is removed only when the
+    # first structure has no fixed atoms, and not for the rotation checks.
+    if remove_translation and not check_rotation and not a.fixed_mask().any():
+        a = remove_net_translation(a, b)
 
     if check_rotation:
         if indistinguishable and use_identical:
@@ -92,141 +222,80 @@ def match(a, b, eps_r, neighbor_cutoff, indistinguishable,
             return identical(a, b, eps_r)
         else:
             diff = pbc(a.r - b.r, a.box)
-            return numpy.max(numpy.sum(diff**2.0, axis=1)) < eps_r**2.0
-            #return max(per_atom_norm(a.r-b.r, a.box))<eps_r
+            return np.max(np.sum(diff**2.0, axis=1)) < eps_r**2.0
 
 
 def point_energy_match(file_a, energy_a, file_b, energy_b, eps_e, eps_r,
-                       neighbor_cutoff, check_rotation=False, use_identical=False):
+                       neighbor_cutoff, check_rotation=False, use_identical=False,
+                       remove_translation=False):
     import eon.fileio as io
     if abs(energy_a - energy_b) > eps_e:
         return False
     a = io.loadcon(file_a)
     b = io.loadcon(file_b)
-    if match(a, b, eps_r, neighbor_cutoff, False,
-             check_rotation=check_rotation, use_identical=use_identical):
+    if match(a, b, eps_r, neighbor_cutoff, use_identical,
+             check_rotation=check_rotation, use_identical=use_identical,
+             remove_translation=remove_translation):
         return True
+    return False
+
 
 def points_energies_match(file_a, energy_a, files_b, energies_b, eps_e, eps_r,
-                          neighbor_cutoff, check_rotation=False, use_identical=False):
+                          neighbor_cutoff, check_rotation=False, use_identical=False,
+                          remove_translation=False):
     for i in range(len(files_b)):
         if point_energy_match(file_a, energy_a, files_b[i], energies_b[i],
                               eps_e, eps_r, neighbor_cutoff,
                               check_rotation=check_rotation,
-                              use_identical=use_identical):
+                              use_identical=use_identical,
+                              remove_translation=remove_translation):
             return i
     return None
+
+
+def crystal_spacegroup(structure, symprec=1e-5):
+    """International symbol, number, and Hall number for a periodic crystal.
+
+    One international number covers several settings. ``hall_number`` names
+    the setting. This is not the cluster match. Iterative Rotations and
+    Assignments answers that question.
+    """
+    _bind_minimage_wrap_many()
+    from readcon_ops import spacegroup
+
+    return spacegroup(structure, atomic_number, symprec=symprec)
 
 
 def rot_match(a, b, eps_r):
     if not (a.free.all() and b.free.all()):
         logger.warning("Comparing structures with frozen atoms with rotational matching; check_rotation may be set incorrectly")
+    if len(a) == 0:
+        return len(b) == 0
+    _bind_minimage_wrap_many()
+    from readcon_ops import rotational_match
+
+    judged = rotational_match(a, b, eps_r, atomic_number=atomic_number)
+    if judged is None:
+        return _rot_match_kabsch(a, b, eps_r)
+    return judged
+
+
+def _rot_match_kabsch(a, b, eps_r):
     acm = sum(a.r)/len(a)
     bcm = sum(b.r)/len(b)
 
     # SVD algorithm ("Least-Squares Fitting of Two 3-D Point Sets" by Arun, Huang, and Blostein)
     ta_r = a.r - acm
     tb_r = b.r - bcm
-    H = numpy.dot(ta_r.transpose() , tb_r)
-    U, S, V = numpy.linalg.svd(H)
-    R = numpy.dot(U, V)
-    if numpy.linalg.det(R) < 0:
+    H = np.dot(ta_r.transpose() , tb_r)
+    U, S, V = np.linalg.svd(H)
+    R = np.dot(U, V)
+    if np.linalg.det(R) < 0:
         V[2] *= -1
-        R = numpy.dot(U, V)
-    ta_r = numpy.dot(ta_r, R)
-    dist = max(numpy.linalg.norm(ta_r - tb_r, axis=1))
+        R = np.dot(U, V)
+    ta_r = np.dot(ta_r, R)
+    dist = max(np.linalg.norm(ta_r - tb_r, axis=1))
     return dist < eps_r
-
-    ''' Quaternion algorithm
-    ta = a.copy()
-    tb = b.copy()
-    ta.r -= acm
-    tb.r -= bcm
-
-    #Horn, J. Opt. Soc. Am. A, 1987
-    m = numpy.dot(tb.r.transpose(), ta.r)
-    sxx = m[0][0]
-    sxy = m[0][1]
-    sxz = m[0][2]
-    syx = m[1][0]
-    syy = m[1][1]
-    syz = m[1][2]
-    szx = m[2][0]
-    szy = m[2][1]
-    szz = m[2][2]
-
-    n = numpy.zeros((4,4))
-    n[0][1] = syz-szy
-    n[0][2] = szx-sxz
-    n[0][3] = sxy-syx
-
-    n[1][2] = sxy+syx
-    n[1][3] = szx+sxz
-
-    n[2][3] = syz + szy
-
-    n += n.transpose()
-
-    n[0][0] = sxx + syy + szz
-    n[1][1] = sxx-syy-szz
-    n[2][2] = -sxx + syy -szz
-    n[3][3] = -sxx -syy + szz
-
-    w,v = numpy.linalg.eig(n)
-    maxw = 0
-    maxv = 0
-    for i in range(len(w)):
-        if w[i] > maxw:
-            maxw = w[i]
-            maxv = v[:,i]
-
-    R = numpy.zeros((3,3))
-
-    aa = maxv[0]**2
-    bb = maxv[1]**2
-    cc = maxv[2]**2
-    dd = maxv[3]**2
-    ab = maxv[0]*maxv[1]
-    ac = maxv[0]*maxv[2]
-    ad = maxv[0]*maxv[3]
-    bc = maxv[1]*maxv[2]
-    bd = maxv[1]*maxv[3]
-    cd = maxv[2]*maxv[3]
-
-    R[0][0] = aa + bb - cc - dd
-    R[0][1] = 2*(bc-ad)
-    R[0][2] = 2*(bd+ac)
-    R[1][0] = 2*(bc+ad)
-    R[1][1] = aa - bb + cc - dd
-    R[1][2] = 2*(cd-ab)
-    R[2][0] = 2*(bd-ac)
-    R[2][1] = 2*(cd+ab)
-    R[2][2] = aa - bb - cc + dd
-    tb.r = numpy.dot(tb.r, R.transpose())
-
-    dist = max(per_atom_norm(ta.r - tb.r, ta.box))
-    return dist < config.comp_eps_r
-    '''
-
-    ### This gives the RMSD faster, but does not give the optimial rotation
-    ### this could be amended by solving for the eigenvector corresponding to the largest eigenvalue
-    ### Theobald, Acta Crystallographica A, 2005
-    #
-    ##could be faster if done explicitly
-    #c0 = numpy.linalg.det(k)
-    #c1 = -8*numpy.linalg.det(m)
-    #c2 = -2*numpy.trace(numpy.dot(m.transpose(), m))
-
-    #ga = numpy.trace(numpy.dot(ta.r.transpose(), ta.r))
-    #gb = numpy.trace(numpy.dot(tb.r.transpose(), tb.r))
-    #
-    #lold = 0.0
-    #l = (ga + gb)/2.0
-    #while abs(lold - l) > 0.00001:
-    #    lold = l
-    #    l -= (l**4 + c2*l**2 + c1*l + c0)/(4*l**3 + 2*c2*l + c1)
-    #rmsd = sqrt((ga + gb - 2*l)/len(a))
-    #return rmsd < config.comp_rot_rmsd
 
 
 def rotm(axis, theta):
@@ -239,118 +308,138 @@ def rotm(axis, theta):
     u2 = u*u
     v2 = v*v
     w2 = w*w
-    ct = cos(theta)
-    st = sin(theta)
-    mag = numpy.linalg.norm(axis)
+    ct = np.cos(theta)
+    st = np.sin(theta)
+    mag = np.linalg.norm(axis)
     if (mag*mag == 0 or theta == 0.0):
-        return numpy.identity(3)
-    return numpy.array([
+        return np.identity(3)
+    return np.array([
         [u2 +(v2 +w2)*ct, u*v*(1-ct)-w*mag*st, u*w*(1-ct)+v*mag*st],
         [u*v*(1-ct)+w*mag*st, v2 +(u2 +w2)*ct, v*w*(1-ct)-u*mag*st],
         [u*w*(1-ct)-v*mag*st, v*w*(1-ct)+u*mag*st, w2 +(v2 +u2)*ct]
         ])/(mag*mag)
 
 
-def cna(p, cutoff, brute=False):
-    """ Returns a list of cna numbers for all atoms in p
-        Inspired by the CNA code provided by Asap (wiki.fysik.dtu.dk/asap)"""
-    can_values = numpy.zeros(len(p))
-    nr_FCC = numpy.zeros(len(p))
-    nr_HCP = numpy.zeros(len(p))
-    nl = neighbor_list(p, cutoff, brute)
+# Same labels as eonc::EpiCenters::cna (client/EpiCenters.cpp).
+CNA_FCC = 0
+CNA_HCP = 1
+CNA_OTHER = 2
 
-    # loops over all the atoms
-    for a2 in range(len(p)):
-        nl_a2 = nl[a2]
-        # loops over the atoms neighboring a2
-        for n2 in range(len(nl_a2)):
-            a1 = nl_a2[n2];
-            if a1 < a2:
-                common = []
-                nl_a1 = nl[a1]
-                # loops over the atoms neighboring a1
-                for n1 in range(len(nl_a1)):
-                    a3 = nl_a1[n1]
-                    # checks if atom a_3 is a common neighbor to a1 and a2
-                    for m2 in range(len(nl_a2)):
-                        if a3 == nl_a2[m2]:
-                            common.append(a3)
-                # determines the connectivity of common neighbors
-                if len(common) == 4:
-                    bonds_nr = 0
-                    bonds_sum = 0
-                    for j2 in range(1,4):
-                        nl_j2 = nl[common[j2]]
-                        for j1 in range(j2):
-                            for n in range(len(nl_j2)):
-                                if common[j1] == nl_j2[n]:
-                                    bonds_nr += 1
-                                    bonds_sum += j1 + j2
 
-                    if bonds_nr == 2:
-                        if bonds_sum == 6:
-                            nr_FCC[a1] += 1
-                            nr_FCC[a2] += 1
-                        else:
-                            nr_HCP[a1] += 1
-                            nr_HCP[a2] += 1
+def _adjacency_from_pairs(n, i, j):
+    """Unique-index adjacency from vesin pair arrays.
 
-    # 2: fcc (421), 1: hcp (422), 0: other
-    for i in range(len(p)):
+    Each row is increasing atom index, matching ``EpiCenters.cpp`` insertion
+    order so the CNA bond-sum still distinguishes 421 (fcc) from 422 (hcp).
+    """
+    i = np.asarray(i, dtype=np.int64)
+    j = np.asarray(j, dtype=np.int64)
+    mask = i != j
+    i, j = i[mask], j[mask]
+    nl = [[] for _ in range(n)]
+    if i.size == 0:
+        return nl
+    packed = np.unique(i * np.int64(n) + j)
+    for a, b in zip((packed // n).tolist(), (packed % n).tolist()):
+        nl[int(a)].append(int(b))
+    return nl
+
+
+def _neighbor_lists(p, cutoff):
+    """CNA adjacency from :func:`eon.geometry.neighbor_list_pairs`."""
+    i, j, _s = neighbor_list_pairs(p, cutoff)
+    return _adjacency_from_pairs(len(p), i, j)
+
+
+def _neighbor_sets(nl):
+    """Per-atom neighbor sets for O(1) membership; list order stays on *nl*."""
+    return [set(nbs) for nbs in nl]
+
+
+def _common_neighbors_ordered(nl_a1, nbs_a2):
+    """Common neighbors of a1 and a2, in a1 neighbor-list order.
+
+    Bond-sum (FCC 421 vs HCP 422) depends on that order, so this must not
+    be an unordered set intersection.
+    """
+    return [a3 for a3 in nl_a1 if a3 in nbs_a2]
+
+
+def _common_bond_stats(nl_sets, common):
+    bonds_nr = 0
+    bonds_sum = 0
+    for j2 in range(1, len(common)):
+        nbs = nl_sets[common[j2]]
+        for j1 in range(j2):
+            if common[j1] in nbs:
+                bonds_nr += 1
+                bonds_sum += j1 + j2
+    return bonds_nr, bonds_sum
+
+
+def cna(p, cutoff):
+    """Common-neighbor labels for every atom in *p*.
+
+    Labels match the C++ client (``EpiCenters::cna``): 0 fcc (421), 1 hcp
+    (422), 2 other. Inspired by the CNA code provided by Asap
+    (wiki.fysik.dtu.dk/asap).
+    """
+    n = len(p)
+    can_values = np.full(n, CNA_OTHER, dtype=int)
+    nr_FCC = np.zeros(n, dtype=int)
+    nr_HCP = np.zeros(n, dtype=int)
+    nl = _neighbor_lists(p, cutoff)
+    nl_sets = _neighbor_sets(nl)
+
+    for a2 in range(n):
+        nbs_a2 = nl_sets[a2]
+        for a1 in nl[a2]:
+            if a1 >= a2:
+                continue
+            common = _common_neighbors_ordered(nl[a1], nbs_a2)
+            if len(common) != 4:
+                continue
+            bonds_nr, bonds_sum = _common_bond_stats(nl_sets, common)
+            if bonds_nr == 2:
+                if bonds_sum == 6:
+                    nr_FCC[a1] += 1
+                    nr_FCC[a2] += 1
+                else:
+                    nr_HCP[a1] += 1
+                    nr_HCP[a2] += 1
+
+    for i in range(n):
         if len(nl[i]) == 12:
             if nr_FCC[i] == 12:
-                can_values[i] = 2
-            elif (nr_FCC[i] == 6) and (nr_HCP[i] == 6):
-                can_values[i] = 1
+                can_values[i] = CNA_FCC
+            elif nr_FCC[i] == 6 and nr_HCP[i] == 6:
+                can_values[i] = CNA_HCP
     return can_values
 
-def not_HCP_or_FCC(p, cutoff, brute=False):
-    """ Returns a list of indices for the atoms with cna = 0 """
-    not_cna = []
-    cna_numbers = cna(p, cutoff, brute)
-    for i in range(len(cna_numbers)):
-        if cna_numbers[i] == 0:
-            not_cna.append(i)
-    return not_cna
+def not_HCP_or_FCC(p, cutoff):
+    """Indices of atoms that are neither fcc nor hcp (CNA other)."""
+    cna_numbers = cna(p, cutoff)
+    return [i for i, label in enumerate(cna_numbers) if label == CNA_OTHER]
 
 
-# ### TShacked start
-def cnat(p, cutoff, brute=False):
+def cnat(p, cutoff):
     """ Returns a list of cna numbers for all atoms in p
         Inspired by the CNA code provided by Asap (wiki.fysik.dtu.dk/asap)"""
-    can_values = numpy.zeros(len(p))
-    nr_5 = numpy.zeros(len(p))
-    nr_6 = numpy.zeros(len(p))
-    nl = neighbor_list(p, cutoff, brute)
+    can_values = np.zeros(len(p))
+    nr_5 = np.zeros(len(p))
+    nr_6 = np.zeros(len(p))
+    nl = _neighbor_lists(p, cutoff)
+    nl_sets = _neighbor_sets(nl)
 
     # loops over all the atoms
     for a2 in range(len(p)):
-        nl_a2 = nl[a2]
-        # loops over the atoms neighboring a2
-        for n2 in range(len(nl_a2)):
-            a1 = nl_a2[n2];
+        nbs_a2 = nl_sets[a2]
+        for a1 in nl[a2]:
             if a1 < a2:
-                common = []
-                nl_a1 = nl[a1]
-                # loops over the atoms neighboring a1
-                for n1 in range(len(nl_a1)):
-                    a3 = nl_a1[n1]
-                    # checks if atom a_3 is a common neighbor to a1 and a2
-                    for m2 in range(len(nl_a2)):
-                        if a3 == nl_a2[m2]:
-                            common.append(a3)
+                common = _common_neighbors_ordered(nl[a1], nbs_a2)
                 # determines the connectivity of common neighbors
-                #print a2, n2, len(common)
                 if len(common) in [5,6]:
-                    bonds_nr = 0
-                    bonds_sum = 0
-                    for j2 in range(1,len(common)):
-                        nl_j2 = nl[common[j2]]
-                        for j1 in range(j2):
-                            for n in range(len(nl_j2)):
-                                if common[j1] == nl_j2[n]:
-                                    bonds_nr += 1
-                                    bonds_sum += j1 + j2
+                    bonds_nr, bonds_sum = _common_bond_stats(nl_sets, common)
 
                     if bonds_nr == 5 and len(common) == 5:
                         nr_5[a1] += 1
@@ -375,7 +464,7 @@ def cnat(p, cutoff, brute=False):
                 can_values[i] = 5
     return can_values
 
-def cnar(p, cutoff, brute=False):
+def cnar(p, cutoff):
     """ Returns a list of cna numbers for all atoms in p
         Inspired by the CNA code provided by Asap (wiki.fysik.dtu.dk/asap)"""
     # not compatible with older python versions
@@ -386,37 +475,19 @@ def cnar(p, cutoff, brute=False):
     for i in range(len(p)):
         cna[i] = {}
 
-    nl = neighbor_list(p, cutoff, brute)
+    nl = _neighbor_lists(p, cutoff)
+    nl_sets = _neighbor_sets(nl)
 
     def codeString(j,k,l):
         return "%d,%d,%d" % (j,k,l)
 
     # loops over all the atoms
     for a2 in range(len(p)):
-        nl_a2 = nl[a2]
-        # loops over the atoms neighboring a2
-        for n2 in range(len(nl_a2)):
-            a1 = nl_a2[n2];
+        nbs_a2 = nl_sets[a2]
+        for a1 in nl[a2]:
             if a1 < a2: # prevent double counting?
-                common = []
-                nl_a1 = nl[a1]
-                # loops over the atoms neighboring a1
-                for n1 in range(len(nl_a1)):
-                    a3 = nl_a1[n1]
-                    # checks if atom a_3 is a common neighbor to a1 and a2
-                    for m2 in range(len(nl_a2)):
-                        if a3 == nl_a2[m2]:
-                            common.append(a3)
-                # determines the connectivity of common neighbors
-                bonds_nr = 0
-                bonds_sum = 0
-                for j2 in range(1,len(common)):
-                    nl_j2 = nl[common[j2]]
-                    for j1 in range(j2):
-                        for n in range(len(nl_j2)):
-                            if common[j1] == nl_j2[n]:
-                                bonds_nr += 1
-                                bonds_sum += j1 + j2
+                common = _common_neighbors_ordered(nl[a1], nbs_a2)
+                bonds_nr, bonds_sum = _common_bond_stats(nl_sets, common)
                 code = codeString(len(common), bonds_nr, bonds_sum)
                 if not code in cna[a1]:
                     cna[a1][code] = 0
@@ -428,130 +499,92 @@ def cnar(p, cutoff, brute=False):
     return cna
 
 
-def not_TCP(p, cutoff, brute=False):
+def not_TCP(p, cutoff):
     """ Returns a list of indices for the atoms with cna = 0 """
     not_cna = []
-    cna_numbers = cnat(p, cutoff, brute)
+    cna_numbers = cnat(p, cutoff)
     for i in range(len(cna_numbers)):
         if cna_numbers[i] == 0 or cna_numbers[i] == 5:
             not_cna.append(i)
     return not_cna
 
-def not_TCP_or_BCC(p, cutoff, brute=False):
+def not_TCP_or_BCC(p, cutoff):
     """ Returns a list of indices for the atoms with cna = 0 """
     not_cna = []
-    cna_numbers = cnat(p, cutoff, brute)
+    cna_numbers = cnat(p, cutoff)
     for i in range(len(cna_numbers)):
         if cna_numbers[i] == 0:
             not_cna.append(i)
     return not_cna
 
 
-import sys
-sys.setrecursionlimit(10000)
-def get_mappings(a, b, eps_r, neighbor_cutoff, mappings = None):
-    """ A recursive depth-first search for a complete set of mappings from atoms
-        in configuration a to atoms in configuration b. Do not use the mappings
-        argument, this is only used internally for recursion.
+def get_mappings(a, b, eps_r, neighbor_cutoff, mappings=None):
+    """Depth-first search for a complete atom mapping from a onto b.
 
-        Returns None if no mapping was found, or a dictionary mapping atom
-        indices a to atom indices b.
-
-        Note: If a and b are mirror images, this function will still return a
-        mapping from a to b, even though it may not be possible to align them
-        through translation and rotation. """
-    # If this is the top-level user call, create and loop through top-level
-    # mappings.
+    Returns None if no mapping was found, or a dict mapping a indices to b
+    indices. Mirror images still map; this does not test proper rotation.
+    """
     if mappings is None:
-        # Find the least common coordination number in b.
-        bCoordinations = coordination_numbers(b, neighbor_cutoff)
-        bCoordinationsCounts = {}
-        for coordination in bCoordinations:
-            if coordination in bCoordinationsCounts:
-                bCoordinationsCounts[coordination] += 1
-            else:
-                bCoordinationsCounts[coordination] = 1
-        bLeastCommonCoordination = list(bCoordinationsCounts.keys())[0]
-        for coordination in list(bCoordinationsCounts.keys()):
-            if bCoordinationsCounts[coordination] < bCoordinationsCounts[bLeastCommonCoordination]:
-                bLeastCommonCoordination = coordination
-        # Find one atom in a with the least common coordination number in b.
-        # If it does not exist, return None.
-        aCoordinations = coordination_numbers(a, neighbor_cutoff)
+        b_coord = coordination_numbers(b, neighbor_cutoff)
+        counts = {}
+        for c in b_coord:
+            counts[c] = counts.get(c, 0) + 1
+        least = min(counts, key=counts.get)
+        a_coord = coordination_numbers(a, neighbor_cutoff)
         try:
-            aAtom = aCoordinations.index(bLeastCommonCoordination)
+            a_atom = list(a_coord).index(least)
         except ValueError:
             return None
-        # Create a mapping from the atom chosen from a to each of the atoms with
-        # the least common coordination number in b, and recurse.
-        for i in range(len(bCoordinations)):
-            if bCoordinations[i] == bLeastCommonCoordination:
-                # Make sure the element types are the same.
-                if a.names[aAtom] != b.names[i]:
-                    continue
-                mappings = get_mappings(a, b, eps_r, neighbor_cutoff, {aAtom:i})
-                # If the result is not none, then we found a successful mapping.
-                if mappings is not None:
-                    return mappings
-        # There were no mappings.
+        for i, c in enumerate(b_coord):
+            if c != least or a.names[a_atom] != b.names[i]:
+                continue
+            found = get_mappings(a, b, eps_r, neighbor_cutoff, {a_atom: i})
+            if found is not None:
+                return found
         return None
 
-    # This is a recursed invocation of this function.
-    else:
-        # Find an atom from a that has not yet been mapped.
-        unmappedA = 0
-        while unmappedA < len(a):
-            if unmappedA not in list(mappings.keys()):
-                break
-            unmappedA += 1
-        # Calculate the distances from unmappedA to all mapped a atoms.
-        distances = {}
-        for i in list(mappings.keys()):
-            distances[i] = numpy.linalg.norm(pbc(a.r[unmappedA] - a.r[i], a.box))
-        # Loop over each unmapped b atom. Compare the distances between it and
-        # the mapped b atoms to the corresponding distances between unmappedA
-        # and the mapped atoms. If everything is similar, create a new mapping
-        # and recurse.
-        for bAtom in range(len(b)):
-            if bAtom not in list(mappings.values()):
-                for aAtom in distances:
-                    # Break if type check fails.
-                    if b.names[bAtom] != a.names[unmappedA]:
-                        break
-                    # Break if distance check fails
-                    bDist = numpy.linalg.norm(pbc(b.r[bAtom] - b.r[mappings[aAtom]], b.box))
-                    if abs(distances[aAtom] - bDist) > eps_r:
-                        break
-                else:
-                    # All distances were good, so create a new mapping.
-                    newMappings = mappings.copy()
-                    newMappings[unmappedA] = bAtom
-                    # If this is now a complete mapping from a to b, return it.
-                    if len(newMappings) == len(a):
-                        return newMappings
-                    # Otherwise, recurse.
-                    newMappings = get_mappings(a, b, eps_r, neighbor_cutoff, newMappings)
-                    # Pass any successful mapping up the recursion chain.
-                    if newMappings is not None:
-                        return newMappings
-        # There were no mappings.
-        return None
+    n = len(a)
+    mapped_a = mappings
+    mapped_b = set(mapped_a.values())
+    unmapped_a = next((i for i in range(n) if i not in mapped_a), n)
+    mapped_idx = list(mapped_a.keys())
+    diffs = pbc(a.r[unmapped_a] - a.r[mapped_idx], a.box)
+    dists = np.linalg.norm(np.atleast_2d(diffs), axis=1)
+    b_of_mapped = [mapped_a[i] for i in mapped_idx]
+    want_name = a.names[unmapped_a]
+    for b_atom in range(len(b)):
+        if b_atom in mapped_b or b.names[b_atom] != want_name:
+            continue
+        b_diffs = pbc(b.r[b_atom] - b.r[b_of_mapped], b.box)
+        b_dists = np.linalg.norm(np.atleast_2d(b_diffs), axis=1)
+        if np.max(np.abs(dists - b_dists)) > eps_r:
+            continue
+        new_map = mapped_a.copy()
+        new_map[unmapped_a] = b_atom
+        if len(new_map) == n:
+            return new_map
+        found = get_mappings(a, b, eps_r, neighbor_cutoff, new_map)
+        if found is not None:
+            return found
+    return None
 
 def get_rotation_matrix(axis, theta):
-    axis = axis / numpy.linalg.norm(axis)
+    axis = axis / np.linalg.norm(axis)
     t = theta
-    T = 1.0 - cos(t)
+    ct = np.cos(t)
+    st = np.sin(t)
+    T = 1.0 - ct
     rx, ry, rz = axis
-    rotmat = numpy.zeros((3, 3))
-    rotmat[0][0] = T*rx*rx + cos(t)
-    rotmat[0][1] = T*ry*rx + rz*sin(t)
-    rotmat[0][2] = T*rz*rx - ry*sin(t)
-    rotmat[1][0] = T*rx*ry - rz*sin(t)
-    rotmat[1][1] = T*ry*ry + cos(t)
-    rotmat[1][2] = T*rz*ry + rx*sin(t)
-    rotmat[2][0] = T*rx*rz + ry*sin(t)
-    rotmat[2][1] = T*ry*rz - rx*sin(t)
-    rotmat[2][2] = T*rz*rz + cos(t)
+    rotmat = np.zeros((3, 3))
+    rotmat[0][0] = T*rx*rx + ct
+    rotmat[0][1] = T*ry*rx + rz*st
+    rotmat[0][2] = T*rz*rx - ry*st
+    rotmat[1][0] = T*rx*ry - rz*st
+    rotmat[1][1] = T*ry*ry + ct
+    rotmat[1][2] = T*rz*ry + rx*st
+    rotmat[2][0] = T*rx*rz + ry*st
+    rotmat[2][1] = T*ry*rz - rx*st
+    rotmat[2][2] = T*rz*rz + ct
     return rotmat
 
 def rotate(r, axis, center, angle):
@@ -561,9 +594,15 @@ def rotate(r, axis, center, angle):
     rotmat = get_rotation_matrix(axis, angle)
     center = center.copy()
     new_r -= center
-    new_r = numpy.dot(new_r, rotmat)
+    new_r = np.dot(new_r, rotmat)
     new_r += center
     return new_r
+
+
+def _bond_perpendicular(point, origin, axis):
+    """Component of point-origin perpendicular to a unit axis."""
+    relative = point - origin
+    return relative - np.dot(relative, axis) * axis
 
 
 def internal_motion(a, b):
@@ -571,140 +610,303 @@ def internal_motion(a, b):
     entirely internal - no rotation or translation, in the form of a new atoms
     object. """
     b = b.copy()
-    b.r -= a.r[0] - b.r[0]
-    a0a1 = (a.r[1] - a.r[0]) / numpy.linalg.norm(a.r[1] - a.r[0])
-    b0b1 = (b.r[1] - b.r[0]) / numpy.linalg.norm(b.r[1] - b.r[0])
-    axis1 = numpy.cross(b0b1, a0a1) / numpy.linalg.norm(numpy.cross(b0b1, a0a1))
-    theta1 = acos((a0a1*b0b1).sum())
-    b.r = rotate(b.r, axis1, a.r[0], theta1)
-    axis2 = (a.r[2] - a.r[0]) / numpy.linalg.norm(a.r[2] - a.r[0])
-    va = a.r[2] - ((a.r[2] - a.r[0]) * axis2).sum() * axis2
-    va = va / numpy.linalg.norm(va)
-    vb = b.r[2] - ((b.r[2] - a.r[0]) * axis2).sum() * axis2
-    vb = vb / numpy.linalg.norm(vb)
-    theta2 = acos((va * vb).sum())
-    b.r = rotate(b.r, axis2, a.r[0], theta2)
+    b.r += a.r[0] - b.r[0]
+    a0a1 = (a.r[1] - a.r[0]) / np.linalg.norm(a.r[1] - a.r[0])
+    b0b1 = (b.r[1] - b.r[0]) / np.linalg.norm(b.r[1] - b.r[0])
+    cross1 = np.cross(b0b1, a0a1)
+    norm1 = np.linalg.norm(cross1)
+    dot1 = float(np.clip(np.dot(a0a1, b0b1), -1.0, 1.0))
+    if norm1 > 1e-12:
+        b.r = rotate(b.r, cross1 / norm1, a.r[0], np.arccos(dot1))
+    elif dot1 < 0.0:
+        # Antiparallel bonds have a zero cross product. A half turn about any
+        # perpendicular maps the bond onto the reference; atom 2 fixes the rest.
+        helper = (
+            np.array([1.0, 0.0, 0.0])
+            if abs(float(a0a1[0])) < 0.9
+            else np.array([0.0, 1.0, 0.0])
+        )
+        axis_pi = np.cross(a0a1, helper)
+        axis_pi = axis_pi / np.linalg.norm(axis_pi)
+        b.r = rotate(b.r, axis_pi, a.r[0], np.pi)
+    va = _bond_perpendicular(a.r[2], a.r[0], a0a1)
+    vb = _bond_perpendicular(b.r[2], a.r[0], a0a1)
+    nva = np.linalg.norm(va)
+    nvb = np.linalg.norm(vb)
+    if nva > 1e-12 and nvb > 1e-12:
+        theta2 = np.arctan2(
+            np.dot(a0a1, np.cross(vb, va)), np.dot(va, vb)
+        )
+        b.r = rotate(b.r, a0a1, a.r[0], theta2)
     return b
 
 
-elements = {}
-numElements = 119
-elements[  0] = elements[ 'Xx'] = {'symbol':  'Xx', 'name':       'unknown', 'mass':   1.00000000, 'radius':  1.0000, 'color': [1.000, 0.078, 0.576], 'number': 0}
-elements[  1] = elements[  'H'] = {'symbol':   'H', 'name':      'hydrogen', 'mass':   1.00794000, 'radius':  0.3100, 'color': [1.000, 1.000, 1.000], 'number': 1}
-elements[  2] = elements[ 'He'] = {'symbol':  'He', 'name':        'helium', 'mass':   4.00260200, 'radius':  0.2800, 'color': [0.851, 1.000, 1.000], 'number': 2}
-elements[  3] = elements[ 'Li'] = {'symbol':  'Li', 'name':       'lithium', 'mass':   6.94100000, 'radius':  1.2800, 'color': [0.800, 0.502, 1.000], 'number': 3}
-elements[  4] = elements[ 'Be'] = {'symbol':  'Be', 'name':     'beryllium', 'mass':   9.01218200, 'radius':  0.9600, 'color': [0.761, 1.000, 0.000], 'number': 4}
-elements[  5] = elements[  'B'] = {'symbol':   'B', 'name':         'boron', 'mass':  10.81100000, 'radius':  0.8400, 'color': [1.000, 0.710, 0.710], 'number': 5}
-elements[  6] = elements[  'C'] = {'symbol':   'C', 'name':        'carbon', 'mass':  12.01070000, 'radius':  0.7300, 'color': [0.565, 0.565, 0.565], 'number': 6}
-elements[  7] = elements[  'N'] = {'symbol':   'N', 'name':      'nitrogen', 'mass':  14.00670000, 'radius':  0.7100, 'color': [0.188, 0.314, 0.973], 'number': 7}
-elements[  8] = elements[  'O'] = {'symbol':   'O', 'name':        'oxygen', 'mass':  15.99940000, 'radius':  0.6600, 'color': [1.000, 0.051, 0.051], 'number': 8}
-elements[  9] = elements[  'F'] = {'symbol':   'F', 'name':      'fluorine', 'mass':  18.99840320, 'radius':  0.5700, 'color': [0.565, 0.878, 0.314], 'number': 9}
-elements[ 10] = elements[ 'Ne'] = {'symbol':  'Ne', 'name':          'neon', 'mass':  20.17970000, 'radius':  0.5800, 'color': [0.702, 0.890, 0.961], 'number': 10}
-elements[ 11] = elements[ 'Na'] = {'symbol':  'Na', 'name':        'sodium', 'mass':  22.98976928, 'radius':  1.6600, 'color': [0.671, 0.361, 0.949], 'number': 11}
-elements[ 12] = elements[ 'Mg'] = {'symbol':  'Mg', 'name':     'magnesium', 'mass':  24.30500000, 'radius':  1.4100, 'color': [0.541, 1.000, 0.000], 'number': 12}
-elements[ 13] = elements[ 'Al'] = {'symbol':  'Al', 'name':      'aluminum', 'mass':  26.98153860, 'radius':  1.2100, 'color': [0.749, 0.651, 0.651], 'number': 13}
-elements[ 14] = elements[ 'Si'] = {'symbol':  'Si', 'name':       'silicon', 'mass':  28.08550000, 'radius':  1.1100, 'color': [0.941, 0.784, 0.627], 'number': 14}
-elements[ 15] = elements[  'P'] = {'symbol':   'P', 'name':    'phosphorus', 'mass':  30.97376200, 'radius':  1.0700, 'color': [1.000, 0.502, 0.000], 'number': 15}
-elements[ 16] = elements[  'S'] = {'symbol':   'S', 'name':        'sulfur', 'mass':  32.06500000, 'radius':  1.0500, 'color': [1.000, 1.000, 0.188], 'number': 16}
-elements[ 17] = elements[ 'Cl'] = {'symbol':  'Cl', 'name':      'chlorine', 'mass':  35.45300000, 'radius':  1.0200, 'color': [0.122, 0.941, 0.122], 'number': 17}
-elements[ 18] = elements[ 'Ar'] = {'symbol':  'Ar', 'name':         'argon', 'mass':  39.94800000, 'radius':  1.0600, 'color': [0.502, 0.820, 0.890], 'number': 18}
-elements[ 19] = elements[  'K'] = {'symbol':   'K', 'name':     'potassium', 'mass':  39.09830000, 'radius':  2.0300, 'color': [0.561, 0.251, 0.831], 'number': 19}
-elements[ 20] = elements[ 'Ca'] = {'symbol':  'Ca', 'name':       'calcium', 'mass':  40.07800000, 'radius':  1.7600, 'color': [0.239, 1.000, 0.000], 'number': 20}
-elements[ 21] = elements[ 'Sc'] = {'symbol':  'Sc', 'name':      'scandium', 'mass':  44.95591200, 'radius':  1.7000, 'color': [0.902, 0.902, 0.902], 'number': 21}
-elements[ 22] = elements[ 'Ti'] = {'symbol':  'Ti', 'name':      'titanium', 'mass':  47.86700000, 'radius':  1.6000, 'color': [0.749, 0.761, 0.780], 'number': 22}
-elements[ 23] = elements[  'V'] = {'symbol':   'V', 'name':      'vanadium', 'mass':  50.94150000, 'radius':  1.5300, 'color': [0.651, 0.651, 0.671], 'number': 23}
-elements[ 24] = elements[ 'Cr'] = {'symbol':  'Cr', 'name':      'chromium', 'mass':  51.99610000, 'radius':  1.3900, 'color': [0.541, 0.600, 0.780], 'number': 24}
-elements[ 25] = elements[ 'Mn'] = {'symbol':  'Mn', 'name':     'manganese', 'mass':  54.93804500, 'radius':  1.3900, 'color': [0.611, 0.478, 0.780], 'number': 25}
-elements[ 26] = elements[ 'Fe'] = {'symbol':  'Fe', 'name':          'iron', 'mass':  55.84500000, 'radius':  1.3200, 'color': [0.878, 0.400, 0.200], 'number': 26}
-elements[ 27] = elements[ 'Co'] = {'symbol':  'Co', 'name':        'cobalt', 'mass':  58.93319500, 'radius':  1.2600, 'color': [0.941, 0.565, 0.627], 'number': 27}
-elements[ 28] = elements[ 'Ni'] = {'symbol':  'Ni', 'name':        'nickel', 'mass':  58.69340000, 'radius':  1.2400, 'color': [0.314, 0.816, 0.314], 'number': 28}
-elements[ 29] = elements[ 'Cu'] = {'symbol':  'Cu', 'name':        'copper', 'mass':  63.54600000, 'radius':  1.3200, 'color': [0.784, 0.502, 0.200], 'number': 29}
-elements[ 30] = elements[ 'Zn'] = {'symbol':  'Zn', 'name':          'zinc', 'mass':  65.38000000, 'radius':  1.2200, 'color': [0.490, 0.502, 0.690], 'number': 30}
-elements[ 31] = elements[ 'Ga'] = {'symbol':  'Ga', 'name':       'gallium', 'mass':  69.72300000, 'radius':  1.2200, 'color': [0.761, 0.561, 0.561], 'number': 31}
-elements[ 32] = elements[ 'Ge'] = {'symbol':  'Ge', 'name':     'germanium', 'mass':  72.64000000, 'radius':  1.2000, 'color': [0.400, 0.561, 0.561], 'number': 32}
-elements[ 33] = elements[ 'As'] = {'symbol':  'As', 'name':       'arsenic', 'mass':  74.92160000, 'radius':  1.1900, 'color': [0.741, 0.502, 0.890], 'number': 33}
-elements[ 34] = elements[ 'Se'] = {'symbol':  'Se', 'name':      'selenium', 'mass':  78.96000000, 'radius':  1.2000, 'color': [1.000, 0.631, 0.000], 'number': 34}
-elements[ 35] = elements[ 'Br'] = {'symbol':  'Br', 'name':       'bromine', 'mass':  79.90400000, 'radius':  1.2000, 'color': [0.651, 0.161, 0.161], 'number': 35}
-elements[ 36] = elements[ 'Kr'] = {'symbol':  'Kr', 'name':       'krypton', 'mass':  83.79800000, 'radius':  1.1600, 'color': [0.361, 0.722, 0.820], 'number': 36}
-elements[ 37] = elements[ 'Rb'] = {'symbol':  'Rb', 'name':      'rubidium', 'mass':  85.46780000, 'radius':  2.2000, 'color': [0.439, 0.180, 0.690], 'number': 37}
-elements[ 38] = elements[ 'Sr'] = {'symbol':  'Sr', 'name':     'strontium', 'mass':  87.62000000, 'radius':  1.9500, 'color': [0.000, 1.000, 0.000], 'number': 38}
-elements[ 39] = elements[  'Y'] = {'symbol':   'Y', 'name':       'yttrium', 'mass':  88.90585000, 'radius':  1.9000, 'color': [0.580, 1.000, 1.000], 'number': 39}
-elements[ 40] = elements[ 'Zr'] = {'symbol':  'Zr', 'name':     'zirconium', 'mass':  91.22400000, 'radius':  1.7500, 'color': [0.580, 0.878, 0.878], 'number': 40}
-elements[ 41] = elements[ 'Nb'] = {'symbol':  'Nb', 'name':       'niobium', 'mass':  92.90638000, 'radius':  1.6400, 'color': [0.451, 0.761, 0.788], 'number': 41}
-elements[ 42] = elements[ 'Mo'] = {'symbol':  'Mo', 'name':    'molybdenum', 'mass':  95.96000000, 'radius':  1.5400, 'color': [0.329, 0.710, 0.710], 'number': 42}
-elements[ 43] = elements[ 'Tc'] = {'symbol':  'Tc', 'name':    'technetium', 'mass':  98.00000000, 'radius':  1.4700, 'color': [0.231, 0.620, 0.620], 'number': 43}
-elements[ 44] = elements[ 'Ru'] = {'symbol':  'Ru', 'name':     'ruthenium', 'mass': 101.07000000, 'radius':  1.4600, 'color': [0.141, 0.561, 0.561], 'number': 44}
-elements[ 45] = elements[ 'Rh'] = {'symbol':  'Rh', 'name':       'rhodium', 'mass': 102.90550000, 'radius':  1.4200, 'color': [0.039, 0.490, 0.549], 'number': 45}
-elements[ 46] = elements[ 'Pd'] = {'symbol':  'Pd', 'name':     'palladium', 'mass': 106.42000000, 'radius':  1.3900, 'color': [0.000, 0.412, 0.522], 'number': 46}
-elements[ 47] = elements[ 'Ag'] = {'symbol':  'Ag', 'name':        'silver', 'mass': 107.86820000, 'radius':  1.4500, 'color': [0.753, 0.753, 0.753], 'number': 47}
-elements[ 48] = elements[ 'Cd'] = {'symbol':  'Cd', 'name':       'cadmium', 'mass': 112.41100000, 'radius':  1.4400, 'color': [1.000, 0.851, 0.561], 'number': 48}
-elements[ 49] = elements[ 'In'] = {'symbol':  'In', 'name':        'indium', 'mass': 114.81800000, 'radius':  1.4200, 'color': [0.651, 0.459, 0.451], 'number': 49}
-elements[ 50] = elements[ 'Sn'] = {'symbol':  'Sn', 'name':           'tin', 'mass': 118.71000000, 'radius':  1.3900, 'color': [0.400, 0.502, 0.502], 'number': 50}
-elements[ 51] = elements[ 'Sb'] = {'symbol':  'Sb', 'name':      'antimony', 'mass': 121.76000000, 'radius':  1.3900, 'color': [0.620, 0.388, 0.710], 'number': 51}
-elements[ 52] = elements[ 'Te'] = {'symbol':  'Te', 'name':     'tellurium', 'mass': 127.60000000, 'radius':  1.3800, 'color': [0.831, 0.478, 0.000], 'number': 52}
-elements[ 53] = elements[  'I'] = {'symbol':   'I', 'name':        'iodine', 'mass': 126.90470000, 'radius':  1.3900, 'color': [0.580, 0.000, 0.580], 'number': 53}
-elements[ 54] = elements[ 'Xe'] = {'symbol':  'Xe', 'name':         'xenon', 'mass': 131.29300000, 'radius':  1.4000, 'color': [0.259, 0.620, 0.690], 'number': 54}
-elements[ 55] = elements[ 'Cs'] = {'symbol':  'Cs', 'name':        'cesium', 'mass': 132.90545190, 'radius':  2.4400, 'color': [0.341, 0.090, 0.561], 'number': 55}
-elements[ 56] = elements[ 'Ba'] = {'symbol':  'Ba', 'name':        'barium', 'mass': 137.32700000, 'radius':  2.1500, 'color': [0.000, 0.788, 0.000], 'number': 56}
-elements[ 57] = elements[ 'La'] = {'symbol':  'La', 'name':     'lanthanum', 'mass': 138.90547000, 'radius':  2.0700, 'color': [0.439, 0.831, 1.000], 'number': 57}
-elements[ 58] = elements[ 'Ce'] = {'symbol':  'Ce', 'name':        'cerium', 'mass': 140.11600000, 'radius':  2.0400, 'color': [1.000, 1.000, 0.780], 'number': 58}
-elements[ 59] = elements[ 'Pr'] = {'symbol':  'Pr', 'name':  'praseodymium', 'mass': 140.90765000, 'radius':  2.0300, 'color': [0.851, 1.000, 0.780], 'number': 59}
-elements[ 60] = elements[ 'Nd'] = {'symbol':  'Nd', 'name':     'neodymium', 'mass': 144.24200000, 'radius':  2.0100, 'color': [0.780, 1.000, 0.780], 'number': 60}
-elements[ 61] = elements[ 'Pm'] = {'symbol':  'Pm', 'name':    'promethium', 'mass': 145.00000000, 'radius':  1.9900, 'color': [0.639, 1.000, 0.780], 'number': 61}
-elements[ 62] = elements[ 'Sm'] = {'symbol':  'Sm', 'name':      'samarium', 'mass': 150.36000000, 'radius':  1.9800, 'color': [0.561, 1.000, 0.780], 'number': 62}
-elements[ 63] = elements[ 'Eu'] = {'symbol':  'Eu', 'name':      'europium', 'mass': 151.96400000, 'radius':  1.9800, 'color': [0.380, 1.000, 0.780], 'number': 63}
-elements[ 64] = elements[ 'Gd'] = {'symbol':  'Gd', 'name':    'gadolinium', 'mass': 157.25000000, 'radius':  1.9600, 'color': [0.271, 1.000, 0.780], 'number': 64}
-elements[ 65] = elements[ 'Tb'] = {'symbol':  'Tb', 'name':       'terbium', 'mass': 158.92535000, 'radius':  1.9400, 'color': [0.189, 1.000, 0.780], 'number': 65}
-elements[ 66] = elements[ 'Dy'] = {'symbol':  'Dy', 'name':    'dysprosium', 'mass': 162.50000000, 'radius':  1.9200, 'color': [0.122, 1.000, 0.780], 'number': 66}
-elements[ 67] = elements[ 'Ho'] = {'symbol':  'Ho', 'name':       'holmium', 'mass': 164.93032000, 'radius':  1.9200, 'color': [0.000, 1.000, 0.612], 'number': 67}
-elements[ 68] = elements[ 'Er'] = {'symbol':  'Er', 'name':        'erbium', 'mass': 167.25900000, 'radius':  1.8900, 'color': [0.000, 0.902, 0.459], 'number': 68}
-elements[ 69] = elements[ 'Tm'] = {'symbol':  'Tm', 'name':       'thulium', 'mass': 168.93421000, 'radius':  1.9000, 'color': [0.000, 0.831, 0.322], 'number': 69}
-elements[ 70] = elements[ 'Yb'] = {'symbol':  'Yb', 'name':     'ytterbium', 'mass': 173.05400000, 'radius':  1.8700, 'color': [0.000, 0.749, 0.220], 'number': 70}
-elements[ 71] = elements[ 'Lu'] = {'symbol':  'Lu', 'name':      'lutetium', 'mass': 174.96680000, 'radius':  1.8700, 'color': [0.000, 0.671, 0.141], 'number': 71}
-elements[ 72] = elements[ 'Hf'] = {'symbol':  'Hf', 'name':       'hafnium', 'mass': 178.49000000, 'radius':  1.7500, 'color': [0.302, 0.761, 1.000], 'number': 72}
-elements[ 73] = elements[ 'Ta'] = {'symbol':  'Ta', 'name':      'tantalum', 'mass': 180.94788000, 'radius':  1.7000, 'color': [0.302, 0.651, 1.000], 'number': 73}
-elements[ 74] = elements[  'W'] = {'symbol':   'W', 'name':      'tungsten', 'mass': 183.84000000, 'radius':  1.6200, 'color': [0.129, 0.580, 0.839], 'number': 74}
-elements[ 75] = elements[ 'Re'] = {'symbol':  'Re', 'name':       'rhenium', 'mass': 186.20700000, 'radius':  1.5100, 'color': [0.149, 0.490, 0.671], 'number': 75}
-elements[ 76] = elements[ 'Os'] = {'symbol':  'Os', 'name':        'osmium', 'mass': 190.23000000, 'radius':  1.4400, 'color': [0.149, 0.400, 0.588], 'number': 76}
-elements[ 77] = elements[ 'Ir'] = {'symbol':  'Ir', 'name':       'iridium', 'mass': 192.21700000, 'radius':  1.4100, 'color': [0.090, 0.329, 0.529], 'number': 77}
-elements[ 78] = elements[ 'Pt'] = {'symbol':  'Pt', 'name':      'platinum', 'mass': 195.08400000, 'radius':  1.3600, 'color': [0.816, 0.816, 0.878], 'number': 78}
-elements[ 79] = elements[ 'Au'] = {'symbol':  'Au', 'name':          'gold', 'mass': 196.96656900, 'radius':  1.3600, 'color': [1.000, 0.820, 0.137], 'number': 79}
-elements[ 80] = elements[ 'Hg'] = {'symbol':  'Hg', 'name':       'mercury', 'mass': 200.59000000, 'radius':  1.3200, 'color': [0.722, 0.722, 0.816], 'number': 80}
-elements[ 81] = elements[ 'Tl'] = {'symbol':  'Tl', 'name':      'thallium', 'mass': 204.38330000, 'radius':  1.4500, 'color': [0.651, 0.329, 0.302], 'number': 81}
-elements[ 82] = elements[ 'Pb'] = {'symbol':  'Pb', 'name':          'lead', 'mass': 207.20000000, 'radius':  1.4600, 'color': [0.341, 0.349, 0.380], 'number': 82}
-elements[ 83] = elements[ 'Bi'] = {'symbol':  'Bi', 'name':       'bismuth', 'mass': 208.98040000, 'radius':  1.4800, 'color': [0.620, 0.310, 0.710], 'number': 83}
-elements[ 84] = elements[ 'Po'] = {'symbol':  'Po', 'name':      'polonium', 'mass': 210.00000000, 'radius':  1.4000, 'color': [0.671, 0.361, 0.000], 'number': 84}
-elements[ 85] = elements[ 'At'] = {'symbol':  'At', 'name':      'astatine', 'mass': 210.00000000, 'radius':  1.5000, 'color': [0.459, 0.310, 0.271], 'number': 85}
-elements[ 86] = elements[ 'Rn'] = {'symbol':  'Rn', 'name':         'radon', 'mass': 222.00000000, 'radius':  1.5000, 'color': [0.259, 0.510, 0.588], 'number': 86}
-elements[ 87] = elements[ 'Fr'] = {'symbol':  'Fr', 'name':      'francium', 'mass': 223.00000000, 'radius':  2.6000, 'color': [0.259, 0.000, 0.400], 'number': 87}
-elements[ 88] = elements[ 'Ra'] = {'symbol':  'Ra', 'name':        'radium', 'mass': 226.00000000, 'radius':  2.2100, 'color': [0.000, 0.490, 0.000], 'number': 88}
-elements[ 89] = elements[ 'Ac'] = {'symbol':  'Ac', 'name':      'actinium', 'mass': 227.00000000, 'radius':  2.1500, 'color': [0.439, 0.671, 0.980], 'number': 89}
-elements[ 90] = elements[ 'Th'] = {'symbol':  'Th', 'name':       'thorium', 'mass': 232.03806000, 'radius':  2.0600, 'color': [0.000, 0.729, 1.000], 'number': 90}
-elements[ 91] = elements[ 'Pa'] = {'symbol':  'Pa', 'name':  'protactinium', 'mass': 231.03588000, 'radius':  2.0000, 'color': [0.000, 0.631, 1.000], 'number': 91}
-elements[ 92] = elements[  'U'] = {'symbol':   'U', 'name':       'uranium', 'mass': 238.02891000, 'radius':  1.9600, 'color': [0.000, 0.561, 1.000], 'number': 92}
-elements[ 93] = elements[ 'Np'] = {'symbol':  'Np', 'name':     'neptunium', 'mass': 237.00000000, 'radius':  1.9000, 'color': [0.000, 0.502, 1.000], 'number': 93}
-elements[ 94] = elements[ 'Pu'] = {'symbol':  'Pu', 'name':     'plutonium', 'mass': 244.00000000, 'radius':  1.8700, 'color': [0.000, 0.420, 1.000], 'number': 94}
-elements[ 95] = elements[ 'Am'] = {'symbol':  'Am', 'name':     'americium', 'mass': 243.00000000, 'radius':  1.8000, 'color': [0.329, 0.361, 0.949], 'number': 95}
-elements[ 96] = elements[ 'Cm'] = {'symbol':  'Cm', 'name':        'curium', 'mass': 247.00000000, 'radius':  1.6900, 'color': [0.471, 0.361, 0.890], 'number': 96}
-elements[ 97] = elements[ 'Bk'] = {'symbol':  'Bk', 'name':     'berkelium', 'mass': 247.00000000, 'radius':  1.6600, 'color': [0.541, 0.310, 0.890], 'number': 97}
-elements[ 98] = elements[ 'Cf'] = {'symbol':  'Cf', 'name':   'californium', 'mass': 251.00000000, 'radius':  1.6800, 'color': [0.631, 0.212, 0.831], 'number': 98}
-elements[ 99] = elements[ 'Es'] = {'symbol':  'Es', 'name':   'einsteinium', 'mass': 252.00000000, 'radius':  1.6500, 'color': [0.702, 0.122, 0.831], 'number': 99}
-elements[100] = elements[ 'Fm'] = {'symbol':  'Fm', 'name':       'fermium', 'mass': 257.00000000, 'radius':  1.6700, 'color': [0.702, 0.122, 0.729], 'number': 100}
-elements[101] = elements[ 'Md'] = {'symbol':  'Md', 'name':   'mendelevium', 'mass': 258.00000000, 'radius':  1.7300, 'color': [0.702, 0.051, 0.651], 'number': 101}
-elements[102] = elements[ 'No'] = {'symbol':  'No', 'name':      'nobelium', 'mass': 259.00000000, 'radius':  1.7600, 'color': [0.741, 0.051, 0.529], 'number': 102}
-elements[103] = elements[ 'Lr'] = {'symbol':  'Lr', 'name':    'lawrencium', 'mass': 266.00000000, 'radius':  1.6100, 'color': [0.780, 0.000, 0.400], 'number': 103}
-elements[104] = elements[ 'Rf'] = {'symbol':  'Rf', 'name': 'rutherfordium', 'mass': 267.00000000, 'radius':  1.5700, 'color': [0.800, 0.000, 0.349], 'number': 104}
-elements[105] = elements[ 'Db'] = {'symbol':  'Db', 'name':       'dubnium', 'mass': 268.00000000, 'radius':  1.4900, 'color': [0.820, 0.000, 0.310], 'number': 105}
-elements[106] = elements[ 'Sg'] = {'symbol':  'Sg', 'name':    'seaborgium', 'mass': 269.00000000, 'radius':  1.4300, 'color': [0.851, 0.000, 0.271], 'number': 106}
-elements[107] = elements[ 'Bh'] = {'symbol':  'Bh', 'name':       'bohrium', 'mass': 270.00000000, 'radius':  1.4100, 'color': [0.878, 0.000, 0.220], 'number': 107}
-elements[108] = elements[ 'Hs'] = {'symbol':  'Hs', 'name':       'hassium', 'mass': 270.00000000, 'radius':  1.3400, 'color': [0.902, 0.000, 0.180], 'number': 108}
-elements[109] = elements[ 'Mt'] = {'symbol':  'Mt', 'name':    'meitnerium', 'mass': 278.00000000, 'radius':  1.2900, 'color': [0.922, 0.000, 0.149], 'number': 109}
-elements[110] = elements[ 'Ds'] = {'symbol':  'Ds', 'name':  'darmstadtium', 'mass': 281.00000000, 'radius':  1.2800, 'color': [0.922, 0.000, 0.149], 'number': 110}
-elements[111] = elements[ 'Rg'] = {'symbol':  'Rg', 'name':   'roentgenium', 'mass': 282.00000000, 'radius':  1.2100, 'color': [0.922, 0.000, 0.149], 'number': 111}
-elements[112] = elements[ 'Cn'] = {'symbol':  'Cn', 'name':   'copernicium', 'mass': 285.00000000, 'radius':  1.2200, 'color': [0.922, 0.000, 0.149], 'number': 112}
-elements[113] = elements[ 'Nh'] = {'symbol':  'Nh', 'name':      'nihonium', 'mass': 286.00000000, 'radius':  1.3600, 'color': [0.922, 0.000, 0.149], 'number': 113}
-elements[114] = elements[ 'Fl'] = {'symbol':  'Fl', 'name':     'flerovium', 'mass': 289.00000000, 'radius':  1.4300, 'color': [0.922, 0.000, 0.149], 'number': 114}
-elements[115] = elements[ 'Mc'] = {'symbol':  'Mc', 'name':     'moscovium', 'mass': 290.00000000, 'radius':  1.5800, 'color': [0.922, 0.000, 0.149], 'number': 115}
-elements[116] = elements[ 'Lv'] = {'symbol':  'Lv', 'name':   'livermorium', 'mass': 293.00000000, 'radius':  1.6600, 'color': [0.922, 0.000, 0.149], 'number': 116}
-elements[117] = elements[ 'Ts'] = {'symbol':  'Ts', 'name':    'tennessine', 'mass': 294.00000000, 'radius':  1.5600, 'color': [0.922, 0.000, 0.149], 'number': 117}
-elements[118] = elements[ 'Og'] = {'symbol':  'Og', 'name':     'oganesson', 'mass': 294.00000000, 'radius':  1.5700, 'color': [0.922, 0.000, 0.149], 'number': 118}
+# Presentation overlay keyed by Z. Symbol / name / mass live in readcon.
+_RADIUS = (
+    1.0000,  # 0
+    0.3100,  # 1
+    0.2800,  # 2
+    1.2800,  # 3
+    0.9600,  # 4
+    0.8400,  # 5
+    0.7300,  # 6
+    0.7100,  # 7
+    0.6600,  # 8
+    0.5700,  # 9
+    0.5800,  # 10
+    1.6600,  # 11
+    1.4100,  # 12
+    1.2100,  # 13
+    1.1100,  # 14
+    1.0700,  # 15
+    1.0500,  # 16
+    1.0200,  # 17
+    1.0600,  # 18
+    2.0300,  # 19
+    1.7600,  # 20
+    1.7000,  # 21
+    1.6000,  # 22
+    1.5300,  # 23
+    1.3900,  # 24
+    1.3900,  # 25
+    1.3200,  # 26
+    1.2600,  # 27
+    1.2400,  # 28
+    1.3200,  # 29
+    1.2200,  # 30
+    1.2200,  # 31
+    1.2000,  # 32
+    1.1900,  # 33
+    1.2000,  # 34
+    1.2000,  # 35
+    1.1600,  # 36
+    2.2000,  # 37
+    1.9500,  # 38
+    1.9000,  # 39
+    1.7500,  # 40
+    1.6400,  # 41
+    1.5400,  # 42
+    1.4700,  # 43
+    1.4600,  # 44
+    1.4200,  # 45
+    1.3900,  # 46
+    1.4500,  # 47
+    1.4400,  # 48
+    1.4200,  # 49
+    1.3900,  # 50
+    1.3900,  # 51
+    1.3800,  # 52
+    1.3900,  # 53
+    1.4000,  # 54
+    2.4400,  # 55
+    2.1500,  # 56
+    2.0700,  # 57
+    2.0400,  # 58
+    2.0300,  # 59
+    2.0100,  # 60
+    1.9900,  # 61
+    1.9800,  # 62
+    1.9800,  # 63
+    1.9600,  # 64
+    1.9400,  # 65
+    1.9200,  # 66
+    1.9200,  # 67
+    1.8900,  # 68
+    1.9000,  # 69
+    1.8700,  # 70
+    1.8700,  # 71
+    1.7500,  # 72
+    1.7000,  # 73
+    1.6200,  # 74
+    1.5100,  # 75
+    1.4400,  # 76
+    1.4100,  # 77
+    1.3600,  # 78
+    1.3600,  # 79
+    1.3200,  # 80
+    1.4500,  # 81
+    1.4600,  # 82
+    1.4800,  # 83
+    1.4000,  # 84
+    1.5000,  # 85
+    1.5000,  # 86
+    2.6000,  # 87
+    2.2100,  # 88
+    2.1500,  # 89
+    2.0600,  # 90
+    2.0000,  # 91
+    1.9600,  # 92
+    1.9000,  # 93
+    1.8700,  # 94
+    1.8000,  # 95
+    1.6900,  # 96
+    1.6600,  # 97
+    1.6800,  # 98
+    1.6500,  # 99
+    1.6700,  # 100
+    1.7300,  # 101
+    1.7600,  # 102
+    1.6100,  # 103
+    1.5700,  # 104
+    1.4900,  # 105
+    1.4300,  # 106
+    1.4100,  # 107
+    1.3400,  # 108
+    1.2900,  # 109
+    1.2800,  # 110
+    1.2100,  # 111
+    1.2200,  # 112
+    1.3600,  # 113
+    1.4300,  # 114
+    1.5800,  # 115
+    1.6600,  # 116
+    1.5600,  # 117
+    1.5700,  # 118
+)
+_COLOR = (
+    (1.000, 0.078, 0.576),  # 0
+    (1.000, 1.000, 1.000),  # 1
+    (0.851, 1.000, 1.000),  # 2
+    (0.800, 0.502, 1.000),  # 3
+    (0.761, 1.000, 0.000),  # 4
+    (1.000, 0.710, 0.710),  # 5
+    (0.565, 0.565, 0.565),  # 6
+    (0.188, 0.314, 0.973),  # 7
+    (1.000, 0.051, 0.051),  # 8
+    (0.565, 0.878, 0.314),  # 9
+    (0.702, 0.890, 0.961),  # 10
+    (0.671, 0.361, 0.949),  # 11
+    (0.541, 1.000, 0.000),  # 12
+    (0.749, 0.651, 0.651),  # 13
+    (0.941, 0.784, 0.627),  # 14
+    (1.000, 0.502, 0.000),  # 15
+    (1.000, 1.000, 0.188),  # 16
+    (0.122, 0.941, 0.122),  # 17
+    (0.502, 0.820, 0.890),  # 18
+    (0.561, 0.251, 0.831),  # 19
+    (0.239, 1.000, 0.000),  # 20
+    (0.902, 0.902, 0.902),  # 21
+    (0.749, 0.761, 0.780),  # 22
+    (0.651, 0.651, 0.671),  # 23
+    (0.541, 0.600, 0.780),  # 24
+    (0.611, 0.478, 0.780),  # 25
+    (0.878, 0.400, 0.200),  # 26
+    (0.941, 0.565, 0.627),  # 27
+    (0.314, 0.816, 0.314),  # 28
+    (0.784, 0.502, 0.200),  # 29
+    (0.490, 0.502, 0.690),  # 30
+    (0.761, 0.561, 0.561),  # 31
+    (0.400, 0.561, 0.561),  # 32
+    (0.741, 0.502, 0.890),  # 33
+    (1.000, 0.631, 0.000),  # 34
+    (0.651, 0.161, 0.161),  # 35
+    (0.361, 0.722, 0.820),  # 36
+    (0.439, 0.180, 0.690),  # 37
+    (0.000, 1.000, 0.000),  # 38
+    (0.580, 1.000, 1.000),  # 39
+    (0.580, 0.878, 0.878),  # 40
+    (0.451, 0.761, 0.788),  # 41
+    (0.329, 0.710, 0.710),  # 42
+    (0.231, 0.620, 0.620),  # 43
+    (0.141, 0.561, 0.561),  # 44
+    (0.039, 0.490, 0.549),  # 45
+    (0.000, 0.412, 0.522),  # 46
+    (0.753, 0.753, 0.753),  # 47
+    (1.000, 0.851, 0.561),  # 48
+    (0.651, 0.459, 0.451),  # 49
+    (0.400, 0.502, 0.502),  # 50
+    (0.620, 0.388, 0.710),  # 51
+    (0.831, 0.478, 0.000),  # 52
+    (0.580, 0.000, 0.580),  # 53
+    (0.259, 0.620, 0.690),  # 54
+    (0.341, 0.090, 0.561),  # 55
+    (0.000, 0.788, 0.000),  # 56
+    (0.439, 0.831, 1.000),  # 57
+    (1.000, 1.000, 0.780),  # 58
+    (0.851, 1.000, 0.780),  # 59
+    (0.780, 1.000, 0.780),  # 60
+    (0.639, 1.000, 0.780),  # 61
+    (0.561, 1.000, 0.780),  # 62
+    (0.380, 1.000, 0.780),  # 63
+    (0.271, 1.000, 0.780),  # 64
+    (0.189, 1.000, 0.780),  # 65
+    (0.122, 1.000, 0.780),  # 66
+    (0.000, 1.000, 0.612),  # 67
+    (0.000, 0.902, 0.459),  # 68
+    (0.000, 0.831, 0.322),  # 69
+    (0.000, 0.749, 0.220),  # 70
+    (0.000, 0.671, 0.141),  # 71
+    (0.302, 0.761, 1.000),  # 72
+    (0.302, 0.651, 1.000),  # 73
+    (0.129, 0.580, 0.839),  # 74
+    (0.149, 0.490, 0.671),  # 75
+    (0.149, 0.400, 0.588),  # 76
+    (0.090, 0.329, 0.529),  # 77
+    (0.816, 0.816, 0.878),  # 78
+    (1.000, 0.820, 0.137),  # 79
+    (0.722, 0.722, 0.816),  # 80
+    (0.651, 0.329, 0.302),  # 81
+    (0.341, 0.349, 0.380),  # 82
+    (0.620, 0.310, 0.710),  # 83
+    (0.671, 0.361, 0.000),  # 84
+    (0.459, 0.310, 0.271),  # 85
+    (0.259, 0.510, 0.588),  # 86
+    (0.259, 0.000, 0.400),  # 87
+    (0.000, 0.490, 0.000),  # 88
+    (0.439, 0.671, 0.980),  # 89
+    (0.000, 0.729, 1.000),  # 90
+    (0.000, 0.631, 1.000),  # 91
+    (0.000, 0.561, 1.000),  # 92
+    (0.000, 0.502, 1.000),  # 93
+    (0.000, 0.420, 1.000),  # 94
+    (0.329, 0.361, 0.949),  # 95
+    (0.471, 0.361, 0.890),  # 96
+    (0.541, 0.310, 0.890),  # 97
+    (0.631, 0.212, 0.831),  # 98
+    (0.702, 0.122, 0.831),  # 99
+    (0.702, 0.122, 0.729),  # 100
+    (0.702, 0.051, 0.651),  # 101
+    (0.741, 0.051, 0.529),  # 102
+    (0.780, 0.000, 0.400),  # 103
+    (0.800, 0.000, 0.349),  # 104
+    (0.820, 0.000, 0.310),  # 105
+    (0.851, 0.000, 0.271),  # 106
+    (0.878, 0.000, 0.220),  # 107
+    (0.902, 0.000, 0.180),  # 108
+    (0.922, 0.000, 0.149),  # 109
+    (0.922, 0.000, 0.149),  # 110
+    (0.922, 0.000, 0.149),  # 111
+    (0.922, 0.000, 0.149),  # 112
+    (0.922, 0.000, 0.149),  # 113
+    (0.922, 0.000, 0.149),  # 114
+    (0.922, 0.000, 0.149),  # 115
+    (0.922, 0.000, 0.149),  # 116
+    (0.922, 0.000, 0.149),  # 117
+    (0.922, 0.000, 0.149),  # 118
+)
+numElements = len(_RADIUS)
+
+
+class _ElementStyle:
+    """Radius/color by Z; ``elements[symbol]`` resolves Z through readcon."""
+
+    def __getitem__(self, key):
+        z = key if isinstance(key, int) else atomic_number(key)
+        if z < 0 or z >= len(_RADIUS):
+            z = 0
+        return {
+            "radius": _RADIUS[z],
+            "color": list(_COLOR[z]),
+            "number": z,
+            "symbol": symbol_for_z(z),
+        }
+
+    def __contains__(self, key):
+        try:
+            self[key]
+            return True
+        except Exception:
+            return False
+
+
+elements = _ElementStyle()

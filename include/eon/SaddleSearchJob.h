@@ -29,7 +29,7 @@ namespace eonc {
  * energy surface
  *
  * The saddle seach job implements a ref MinModeSaddleSearch, as well as an \ref
- * Optimizer "optimizer". A saddle search is initiated by making a local
+ * eonc::Optimizer "optimizer". A saddle search is initiated by making a local
  * displacement of atoms from their position at the minimum of the current
  * state. It can either be run using the ref Dimer or the ref Lanczos min-mode
  * method.
@@ -46,17 +46,21 @@ class SaddleSearchJob : public Job {
 public:
   //! Saddle Search job constructor
   /*!
-   * \param *params defined by the config.init file
+   * \param parameters defined by the config.init file
+   * \param rt process runtime
    */
-  SaddleSearchJob(std::unique_ptr<Parameters> parameters)
-      : Job(std::move(parameters)),
+  SaddleSearchJob(std::unique_ptr<Parameters> parameters, Runtime &rt)
+      : Job(std::move(parameters), rt),
         fCallsSaddle{0} {}
   //! Saddle Search Job Deconstructor
   ~SaddleSearchJob(void) = default;
   //! Kicks off the Saddle Search
-  std::vector<std::string> run(void);
+  std::vector<std::string> run(void) override;
+  /// In-process entry: seed reactant Matter, no pos.con.
+  std::shared_ptr<Matter> runFromMatter(std::shared_ptr<Matter> seed);
 
 private:
+  std::shared_ptr<Matter> runPrepared(const AtomMatrix &mode);
   //! Runs the correct saddle search; also checks if the run was successful
   int doSaddleSearch();
   //! Logs the run status and makes sure the run was successful
@@ -83,5 +87,3 @@ private:
 };
 
 } // namespace eonc
-
-using eonc::SaddleSearchJob;

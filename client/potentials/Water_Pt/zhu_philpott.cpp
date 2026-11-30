@@ -29,7 +29,7 @@ class SpceCcl).\n The potential uses Kong's rules to combine the Lennard-Jones
 parameters of platinum with oxygen and hydrogen. A @ref combinationReview
 "review of combination rules" including Kong's rule can be find on the web.\n
 The system of unit used by the class is (eV, Angstrom, fs, e).
-@section references References
+@section zhu_philpott_references References
 @anchor zhu1994
 Interaction of water with metal surfaces, S.-B. Zhu and M.R. Philpott J. Chem.
 Phys. (1994) vol. 100, No 9,  p. 6961.\n
@@ -60,22 +60,22 @@ adds the values, otherwise it is simply marked as output.
 #define DEBUG_LEVEL_RETURN(x)
 #endif
 
-using namespace forcefields;
+namespace forcefields {
 
 template <class P>
 ZhuPhilpott<P>::ZhuPhilpott()
     : SpceCcl() {
   nPlatinum_ = 0;
-  positions_ = 0;
-  forces_ = 0;
+  positions_.clear();
+  forces_.clear();
 }
 
 template <class P>
 ZhuPhilpott<P>::ZhuPhilpott(double cutoff, double switchingWidth)
     : SpceCcl(cutoff, switchingWidth) {
   nPlatinum_ = 0;
-  positions_ = 0;
-  forces_ = 0;
+  positions_.clear();
+  forces_.clear();
 }
 
 template <class P> ZhuPhilpott<P>::ZhuPhilpott(ZhuPhilpott const &zhuPhilpott) {
@@ -539,3 +539,4 @@ void ZhuPhilpott<P>::coulombFull(Water &w1, Water &w2, double &U,
   // interactions between O1, O2
   coulomb(w1.ro_, w2.ro_, w1.fo_, w2.fo_, U, 4.0 * qq2overEr);
 }
+} // namespace forcefields

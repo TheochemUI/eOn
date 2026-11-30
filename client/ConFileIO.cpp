@@ -10,6 +10,7 @@
 ** https://github.com/TheochemUI/eOn
 */
 #include "eon/ConFileIO.h"
+#include "ReadconDbMirror.h"
 #include "eon/Eigen.h"
 #include "eon/EonLogger.h"
 #include "eon/HelperFunctions.h"
@@ -35,10 +36,12 @@
 
 namespace {
 
+using Matter = eonc::Matter;
 namespace fs = std::filesystem;
 
-constexpr uint8_t kConPrecision = 17;
-constexpr uint8_t kConvelPrecision = 6;
+// Pinned spelling of the eOn natural time unit. The 0.17 writer keeps
+// this byte for byte and rejects a velocity frame that omits it.
+constexpr const char *kNaturalTimeUnit = "(amu*angstrom^2/eV)^0.5";
 
 std::string strip_nl(const std::string &s) {
   std::string str(s);
@@ -118,12 +121,11 @@ void apply_frame_metadata(readcon::ConFrameBuilder &builder,
 }
 
 eonc::io::IoStatus write_frames(const fs::path &path,
-                                const std::vector<readcon::ConFrame> &frames,
-                                uint8_t precision) {
+                                const std::vector<readcon::ConFrame> &frames) {
   try {
     const auto compression =
         readcon::ConFrameWriter::compression_from_extension(path);
-    readcon::ConFrameWriter writer(path, compression, precision);
+    readcon::ConFrameWriter writer(path, compression);
     writer.extend(frames);
     return eonc::io::IoStatus::Ok;
   } catch (const std::exception &e) {
@@ -309,7 +311,7 @@ bool ends_with_newline(const fs::path &path) {
 /// keeps the file complete and parseable after every call.
 eonc::io::IoStatus append_frames(const fs::path &path,
                                  const std::vector<readcon::ConFrame> &frames,
-                                 uint8_t precision) {
+                                 std::string *serialized) {
   static std::atomic<uint64_t> scratch_counter{0};
   const auto scratch =
       path.parent_path() /
@@ -320,7 +322,7 @@ eonc::io::IoStatus append_frames(const fs::path &path,
   try {
     {
       readcon::ConFrameWriter writer(
-          scratch, readcon::ConFrameWriter::Compression::None, precision);
+          scratch, readcon::ConFrameWriter::Compression::None);
       writer.extend(frames);
     }
     std::ifstream in(scratch, std::ios::binary | std::ios::ate);
@@ -345,6 +347,9 @@ eonc::io::IoStatus append_frames(const fs::path &path,
   }
   std::error_code ec;
   fs::remove(scratch, ec);
+  if (serialized != nullptr) {
+    *serialized = bytes;
+  }
 
   std::ofstream out(path, std::ios::binary | std::ios::app);
   if (!out) {
@@ -367,7 +372,7 @@ eonc::io::IoStatus append_frames(const fs::path &path,
 
 /// Seed a builder with identity fields (symbol/fixed/mass/id) and cell headers.
 /// Geometry filled via positions_data() / set_*_from_flat.
-readcon::ConFrameBuilder seed_builder(Matter &m,
+readcon::ConFrameBuilder seed_builder(eonc::Matter &m,
                                       const std::array<std::string, 2> &prebox,
                                       const std::array<std::string, 2> &postbox,
                                       const std::vector<uint64_t> &atom_ids) {
@@ -380,10 +385,25 @@ readcon::ConFrameBuilder seed_builder(Matter &m,
   if (atom_ids.size() != static_cast<size_t>(n)) {
     throw std::invalid_argument("seed_builder: atom_ids size mismatch");
   }
+  // CON line 9 stores one mass per symbol. Later atoms of that symbol
+  // take the first mass. A collapse is logged so a mixed-mass input is
+  // visible, and build() does not fail with MassMismatch.
+  std::unordered_map<std::string, double> first_mass;
   for (long i = 0; i < n; ++i) {
+    const std::string symbol = symbol_for_z(m.getAtomicNr(i));
+    const double mass = m.getMass(i);
+    double use = mass;
+    const auto found = first_mass.find(symbol);
+    if (found == first_mass.end()) {
+      first_mass.emplace(symbol, mass);
+    } else if (found->second != mass) {
+      EONC_LOG_INFO("Collapsed mass of {} atom {} from {} to {}", symbol, i,
+                    mass, found->second);
+      use = found->second;
+    }
     const auto mask = m.getFixedMask(i);
-    builder.add_atom(symbol_for_z(m.getAtomicNr(i)), 0.0, 0.0, 0.0, mask,
-                     atom_ids[static_cast<size_t>(i)], m.getMass(i));
+    builder.add_atom(symbol, 0.0, 0.0, 0.0, mask,
+                     atom_ids[static_cast<size_t>(i)], use);
   }
   return builder;
 }
@@ -421,6 +441,19 @@ void apply_geometry(readcon::ConFrameBuilder &builder, Matter &m,
   // ASE-class readers reject frames that carry them.
   if (should_write_forces(m, metadata) && !m.needsForceUpdate()) {
     builder.set_forces_from_flat(flat_row_major(m.getForcesRaw()));
+  }
+
+  if (metadata != nullptr && !metadata->displacements.empty()) {
+    if (metadata->displacements.size() != static_cast<size_t>(3 * n)) {
+      throw std::invalid_argument("displacements size is not 3 x atoms");
+    }
+    builder.set_displacements_from_flat(metadata->displacements);
+  }
+  if (metadata != nullptr && !metadata->spreads.empty()) {
+    if (metadata->spreads.size() != static_cast<size_t>(3 * n)) {
+      throw std::invalid_argument("spreads size is not 3 x atoms");
+    }
+    builder.set_spreads_from_flat(metadata->spreads);
   }
 
   if (with_velocities) {
@@ -466,6 +499,14 @@ readcon::ConFrame frame_from_matter(Matter &m,
       auto_meta.energy = m.getPotentialEnergy();
       meta_ptr = &auto_meta;
     }
+  }
+  if (with_velocities) {
+    // set_metadata_json replaces the map, so this runs before energy and
+    // the other keys. The C++ header has no set_units wrapper.
+    builder.set_metadata_json(
+        std::string(
+            R"({"units":{"energy":"eV","length":"angstrom","mass":"amu","time":")") +
+        kNaturalTimeUnit + "\"}}");
   }
   apply_frame_metadata(builder, meta_ptr);
   apply_geometry(builder, m, with_velocities, meta_ptr);
@@ -591,10 +632,16 @@ IoStatus matter2con(Matter &m, std::string filename, bool append,
     return IoStatus::InvalidArgument;
   }
 
-  const auto status = concatenate ? append_frames(path, frames, kConPrecision)
-                                  : write_frames(path, frames, kConPrecision);
+  std::string appended;
+  const auto status = concatenate ? append_frames(path, frames, &appended)
+                                  : write_frames(path, frames);
   if (io_ok(status)) {
     remember_stamp(key, path);
+    if (concatenate) {
+      note_corpus_append(path.string(), appended);
+    } else {
+      mirror_con_corpus(path.string());
+    }
   } else {
     append_stamps().erase(key);
   }
@@ -605,7 +652,11 @@ IoStatus con2matter(Matter &m, std::string filename) {
   filename = ensure_extension(std::move(filename), ".con");
   try {
     auto frame = readcon::read_first_frame(filename);
-    return con2matter(m, frame, nullptr);
+    const IoStatus status = con2matter(m, frame, nullptr);
+    if (io_ok(status)) {
+      mirror_con_corpus(filename);
+    }
+    return status;
   } catch (const std::exception &e) {
     EONC_LOG_ERROR("Failed to read {}: {}", filename, e.what());
     return IoStatus::ReadError;
@@ -667,6 +718,11 @@ IoStatus con2matter(Matter &m, const readcon::ConFrame &frame,
     // Undo the species grouping the .con format imposes, so an index into
     // Matter addresses the same atom as the matching row of mode.dat.
     const std::vector<size_t> order = matter_order(atoms);
+    std::vector<long> file_to_matter(static_cast<size_t>(n));
+    for (Eigen::Index i = 0; i < n; ++i) {
+      file_to_matter[order[static_cast<size_t>(i)]] = static_cast<long>(i);
+    }
+    m.setFileToMatter(std::move(file_to_matter));
 
     AtomMatrix positions = AtomMatrix::Zero(n, 3);
     AtomMatrix forces = AtomMatrix::Zero(n, 3);
@@ -721,15 +777,9 @@ IoStatus con2matter(Matter &m, const readcon::ConFrame &frame,
     // mark clean without setComputedPotential's net-force adjustment on zeros.
     const bool has_force_section = any_force || frame.has_forces();
     if (meta.energy && has_force_section) {
-      m.forces = forces;
-      m.potentialEnergy = *meta.energy;
-      m.energyVariance = 0.0;
-      m.recomputePotential = false;
-      m.recomputeMaskedForces = true;
+      m.restoreFileForces(forces, true, *meta.energy);
     } else if (has_force_section) {
-      m.forces = forces;
-      m.recomputePotential = true;
-      m.recomputeMaskedForces = true;
+      m.restoreFileForces(forces, false, 0.0);
     } else {
       // Classic geometry-only files: always recompute pot (main-era behavior).
       m.recomputePotential = true;
@@ -748,22 +798,32 @@ IoStatus matter2convel(Matter &m, std::string filename) {
 
   m.applyPeriodicBoundaryIfEnabled();
 
+  std::vector<readcon::ConFrame> frames;
   try {
-    auto frame = frame_from_matter(m, nullptr, /*with_velocities=*/true);
-    std::vector<readcon::ConFrame> frames;
-    frames.push_back(std::move(frame));
-    return write_frames(filename, frames, kConvelPrecision);
+    frames.push_back(frame_from_matter(m, nullptr, /*with_velocities=*/true));
   } catch (const std::exception &e) {
-    EONC_LOG_ERROR("Failed to write convel {}: {}", filename, e.what());
-    return IoStatus::WriteError;
+    // InvalidUnits from a velocity frame with a bad units object lands
+    // here, with the geometry writers' InvalidArgument catch.
+    EONC_LOG_ERROR("Failed to build convel {}: {}", filename, e.what());
+    return IoStatus::InvalidArgument;
   }
+
+  const IoStatus status = write_frames(filename, frames);
+  if (io_ok(status)) {
+    mirror_con_corpus(filename);
+  }
+  return status;
 }
 
 IoStatus convel2matter(Matter &m, std::string filename) {
   filename = ensure_extension(std::move(filename), ".convel");
   try {
     auto frame = readcon::read_first_frame(filename);
-    return con2matter(m, frame, nullptr);
+    const IoStatus status = con2matter(m, frame, nullptr);
+    if (io_ok(status)) {
+      mirror_con_corpus(filename);
+    }
+    return status;
   } catch (const std::exception &e) {
     EONC_LOG_ERROR("Failed to read convel {}: {}", filename, e.what());
     return IoStatus::ReadError;
@@ -801,6 +861,12 @@ IoStatus matter2xyz(Matter &m, std::string filename, bool append) {
   if (!out) {
     EONC_LOG_ERROR("matter2xyz: cannot open {}", filename);
     return IoStatus::OpenError;
+  }
+
+  // A frame header must start its own line. eOn's own frames end in a
+  // newline; a hand-written or foreign tail may not.
+  if (append && !ends_with_newline(filename)) {
+    out.put('\n');
   }
 
   const Matrix3d cell = m.getCell();
@@ -927,9 +993,10 @@ IoStatus writeConFrames(std::string filename,
   const fs::path path(filename);
   const std::lock_guard<std::mutex> guard(append_mutex());
   const auto key = append_key(path);
-  const auto status = write_frames(path, frames, kConPrecision);
+  const auto status = write_frames(path, frames);
   if (io_ok(status)) {
     remember_stamp(key, path);
+    mirror_con_corpus(path.string());
   } else {
     append_stamps().erase(key);
   }

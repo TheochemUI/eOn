@@ -17,12 +17,10 @@ namespace eonc {
 
 class HessianJob : public Job {
 public:
-  HessianJob(std::unique_ptr<Parameters> parameters)
-      : Job(std::move(parameters)) {}
+  HessianJob(std::unique_ptr<Parameters> parameters, Runtime &rt)
+      : Job(std::move(parameters), rt) {}
   ~HessianJob(void) = default;
-  std::vector<std::string> run(void);
+  std::vector<std::string> run(void) override;
 };
 
 } // namespace eonc
-
-using eonc::HessianJob;

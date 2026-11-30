@@ -15,10 +15,15 @@
 #include "eon/EigenmodeStrategy.h"
 #include "eon/MinModeSaddleSearch.h"
 #include "eon/NudgedElasticBand.h"
+#include "eon/SafeMath.h"
 
+#include <algorithm>
 #include <cmath>
 #include <filesystem>
 #include <limits>
+#include <stdexcept>
+
+namespace eonc {
 
 int DynamicsSaddleSearch::run() {
   std::vector<std::shared_ptr<Matter>> mdSnapshots;
@@ -38,13 +43,16 @@ int DynamicsSaddleSearch::run() {
   Dynamics dyn(saddle.get(), params);
   QUILL_LOG_DEBUG(
       log, "Initializing velocities from Maxwell-Boltzmann distribution");
-  dyn.setTemperature(params.saddle_search_options.dynamics.temperature);
+  dyn.setTemperature(params.saddle_search_options().dynamics.temperature);
   dyn.setThermalVelocity();
 
-  int dephaseSteps =
-      static_cast<int>(std::floor(params.parallel_replica_options.dephase_time /
-                                      params.dynamics_options.time_step +
-                                  0.5));
+  const double dt = params.dynamics_options().time_step;
+  if (!(dt > 0.0)) {
+    throw std::invalid_argument(
+        "DynamicsSaddleSearch: time_step must be positive");
+  }
+  int dephaseSteps = static_cast<int>(
+      std::floor(params.parallel_replica_options().dephase_time / dt + 0.5));
 
   while (true) {
 
@@ -75,41 +83,67 @@ int DynamicsSaddleSearch::run() {
   }
 
   BondBoost bondBoost(saddle.get(), params);
-  if (params.hyperdynamics_options.bias_potential ==
+  // setBiasPotential does not own this object. Clear it before bondBoost
+  // leaves the stack, including on the early returns below.
+  struct BiasGuard {
+    Matter *matter{nullptr};
+    ~BiasGuard() {
+      if (matter == nullptr) {
+        return;
+      }
+      matter->setBiasPotential(nullptr);
+      matter->setBiasForces(AtomMatrix::Zero(matter->numberOfAtoms(), 3));
+    }
+  } biasGuard;
+  if (params.hyperdynamics_options().bias_potential ==
       Hyperdynamics::BOND_BOOST) {
     QUILL_LOG_DEBUG(log, "Initializing Bond Boost");
     bondBoost.initialize();
+    saddle->setBiasPotential(&bondBoost);
+    biasGuard.matter = saddle.get();
   }
 
   int checkInterval = static_cast<int>(
-      params.saddle_search_options.dynamics.state_check_interval /
-          params.dynamics_options.time_step +
+      params.saddle_search_options().dynamics.state_check_interval /
+          params.dynamics_options().time_step +
       0.5);
+  // A zero or sub-step interval floors to 0. step % 0 is undefined, and a
+  // state check shorter than one dynamics step still has to run.
+  if (checkInterval < 1) {
+    checkInterval = 1;
+  }
   int recordInterval =
-      static_cast<int>(params.saddle_search_options.dynamics.record_interval /
-                           params.dynamics_options.time_step +
+      static_cast<int>(params.saddle_search_options().dynamics.record_interval /
+                           params.dynamics_options().time_step +
                        0.5);
 
-  if (params.debug_options.write_movies) {
+  if (params.debug_options().write_movies) {
     if (!eonc::io::io_ok(saddle->matter2con("dynamics", false))) {
       QUILL_LOG_WARNING(log, "Failed to write dynamics movie header");
     }
   }
 
-  for (int step = 1; step <= params.dynamics_options.steps; step++) {
+  for (int step = 1; step <= params.dynamics_options().steps; step++) {
+    if (params.hyperdynamics_options().bias_potential ==
+        Hyperdynamics::BOND_BOOST) {
+      // oneStep() calls getAccelerations(), and therefore boost(), more
+      // than once. Advance the rmd_time counter once per MD step.
+      bondBoost.advance();
+    }
     dyn.oneStep(step);
 
     if (recordInterval != 0 && step % recordInterval == 0) {
-      QUILL_LOG_DEBUG(
-          log, "recording configuration at step {} time {:.3f}", step,
-          step * params.dynamics_options.time_step * params.constants.timeUnit);
+      QUILL_LOG_DEBUG(log, "recording configuration at step {} time {:.3f}",
+                      step,
+                      step * params.dynamics_options().time_step *
+                          params.constants().timeUnit);
       // BUG FIX: was sharing ownership with saddle instead of copying
       auto snapshot = std::make_shared<Matter>(*saddle);
       mdSnapshots.push_back(snapshot);
-      mdTimes.push_back(step * params.dynamics_options.time_step);
+      mdTimes.push_back(step * params.dynamics_options().time_step);
     }
 
-    if (params.debug_options.write_movies) {
+    if (params.debug_options().write_movies) {
       if (!eonc::io::io_ok(saddle->matter2con("dynamics", true))) {
         QUILL_LOG_WARNING(log, "Failed to append dynamics movie frame");
       }
@@ -123,22 +157,39 @@ int DynamicsSaddleSearch::run() {
 
       if (!product->compare(*reactant)) {
         QUILL_LOG_DEBUG(log, "Found new state");
-        int image = refineTransition(mdSnapshots, product);
-        *saddle = *mdSnapshots[image];
-        QUILL_LOG_DEBUG(log, "Found transition at snapshot image {}", image);
-        for (int ii = 0; ii < static_cast<int>(mdTimes.size()); ii++) {
-          QUILL_LOG_DEBUG(log, "MDTimes[{}] = {:.3f}", ii,
-                          mdTimes[ii] * params.constants.timeUnit);
+        // A record interval that rounds to 0 stores nothing. refineTransition
+        // then has no frame, and subscript 0 is outside the vector.
+        int image = -1;
+        if (!mdSnapshots.empty()) {
+          image = refineTransition(mdSnapshots, product);
         }
-        // Subtract half the record interval to avoid systematic bias
-        time = mdTimes[image] -
-               params.saddle_search_options.dynamics.record_interval / 2.0;
+        if (image < 0 || static_cast<size_t>(image) >= mdSnapshots.size() ||
+            static_cast<size_t>(image) >= mdTimes.size()) {
+          QUILL_LOG_DEBUG(log,
+                          "No MD snapshots; using the detecting configuration");
+          time = step * params.dynamics_options().time_step;
+        } else {
+          *saddle = *mdSnapshots[static_cast<size_t>(image)];
+          QUILL_LOG_DEBUG(log, "Found transition at snapshot image {}", image);
+          for (int ii = 0; ii < static_cast<int>(mdTimes.size()); ii++) {
+            QUILL_LOG_DEBUG(log, "MDTimes[{}] = {:.3f}", ii,
+                            mdTimes[ii] * params.constants().timeUnit);
+          }
+          // Subtract half the record interval to avoid systematic bias
+          time = mdTimes[static_cast<size_t>(image)] -
+                 params.saddle_search_options().dynamics.record_interval / 2.0;
+          // Half a record interval before the leaving frame is the unbiased
+          // crossing, and it must not fall before the preceding reactant frame.
+          if (image > 0 && time < mdTimes[static_cast<size_t>(image - 1)]) {
+            time = mdTimes[static_cast<size_t>(image - 1)];
+          }
+        }
         QUILL_LOG_DEBUG(log, "Transition time {:.2f} fs",
-                        time * params.constants.timeUnit);
+                        time * params.constants().timeUnit);
 
         NudgedElasticBand neb(reactant, product, params, pot);
 
-        if (!params.saddle_search_options.dynamics.linear_interpolation) {
+        if (!params.saddle_search_options().dynamics.linear_interpolation) {
           QUILL_LOG_DEBUG(
               log, "Interpolating initial band through MD transition state");
           AtomMatrix reactantToSaddle =
@@ -190,7 +241,7 @@ int DynamicsSaddleSearch::run() {
         }
 
         AtomMatrix mode;
-        if (params.neb_options.max_iterations > 0) {
+        if (params.neb_options().max_iterations > 0) {
           auto minModeMethod =
               eonc::buildEigenmodeStrategy(saddle, params, pot);
 
@@ -200,7 +251,7 @@ int DynamicsSaddleSearch::run() {
           int jExt = 0;
           for (jExt = 0; jExt < neb.numExtrema; jExt++) {
             if (neb.extremumCurvature[jExt] <
-                params.saddle_search_options.dynamics.max_init_curvature) {
+                params.saddle_search_options().dynamics.max_init_curvature) {
               extremumImage =
                   static_cast<int>(std::floor(neb.extremumPosition[jExt]));
               *saddle = *neb.path[extremumImage];
@@ -213,7 +264,7 @@ int DynamicsSaddleSearch::run() {
                                    saddle->getPositions());
               mode = saddle->pbc(neb.path[extremumImage + 1]->getPositions() -
                                  saddle->getPositions());
-              mode.normalize();
+              eonc::safemath::safe_normalize_inplace(mode);
               eonc::eigenmodeCompute(*minModeMethod, saddle, mode);
               double ev = eonc::eigenmodeGetEigenvalue(*minModeMethod);
               QUILL_LOG_DEBUG(log, "extrema #{} has eigenvalue {:.8f}",
@@ -241,7 +292,7 @@ int DynamicsSaddleSearch::run() {
             saddle->setPositions(interpDist * bandDir + saddle->getPositions());
             mode = saddle->pbc(neb.path[extremumImage + 1]->getPositions() -
                                saddle->getPositions());
-            mode.normalize();
+            eonc::safemath::safe_normalize_inplace(mode);
           } else {
             QUILL_LOG_DEBUG(
                 log, "no maxima found, using max energy non-endpoint image");
@@ -253,7 +304,7 @@ int DynamicsSaddleSearch::run() {
                 *saddle = *neb.path[img];
                 mode = saddle->pbc(neb.path[img + 1]->getPositions() -
                                    saddle->getPositions());
-                mode.normalize();
+                eonc::safemath::safe_normalize_inplace(mode);
               }
             }
             if (maxEnergy <= reactant->getPotentialEnergy()) {
@@ -262,7 +313,27 @@ int DynamicsSaddleSearch::run() {
             }
           }
         } else {
+          // No NEB iterations: the middle image of the initial band is the
+          // guess, and the dimer still needs an n-atom tangent. An empty
+          // mode replaces the dimer direction and then indexes every atom.
           neb.maxEnergyImage = neb.numImages / 2 + 1;
+          const int img = static_cast<int>(neb.maxEnergyImage);
+          const int last = static_cast<int>(neb.path.size()) - 1;
+          const int from = std::clamp(img, 0, last);
+          const int to = std::clamp(img + 1, 0, last);
+          // With linear_interpolation the band does not pass through the MD
+          // snapshot, so start from the image the tangent belongs to.
+          *saddle = *neb.path[from];
+          mode = saddle->pbc(neb.path[to]->getPositions() -
+                             neb.path[from]->getPositions());
+          if (mode.norm() > 0.0) {
+            mode.normalize();
+          } else {
+            mode = AtomMatrix::Zero(saddle->numberOfAtoms(), 3);
+            if (mode.rows() > 0) {
+              mode(0, 0) = 1.0;
+            }
+          }
         }
 
         QUILL_LOG_DEBUG(
@@ -298,7 +369,7 @@ int DynamicsSaddleSearch::run() {
   }
 
   mdSnapshots.clear();
-  time = params.dynamics_options.steps * params.dynamics_options.time_step;
+  time = params.dynamics_options().steps * params.dynamics_options().time_step;
   return MinModeSaddleSearch::STATUS_BAD_MD_TRAJECTORY_TOO_SHORT;
 }
 
@@ -308,8 +379,9 @@ int DynamicsSaddleSearch::refineTransition(
     std::shared_ptr<Matter> prod) {
   int lo = 0;
   int hi = static_cast<int>(snapshots.size()) - 1;
-  if (hi == 0) {
-    return 0;
+  // One frame is index 0. Zero frames yield -1, which is not a subscript.
+  if (hi <= 0) {
+    return hi;
   }
 
   QUILL_LOG_DEBUG(log, "refining transition time");
@@ -331,9 +403,16 @@ int DynamicsSaddleSearch::refineTransition(
     }
   }
 
-  return (lo + hi) / 2;
+  // Adjacent brackets make (lo + hi) / 2 equal lo, the snapshot that
+  // still minimizes to the reactant. The transition is the higher index.
+  if (hi < 0) {
+    return 0;
+  }
+  return hi;
 }
 
 double DynamicsSaddleSearch::getEigenvalue() { return eigenvalue; }
 
 AtomMatrix DynamicsSaddleSearch::getEigenvector() { return eigenvector; }
+
+} // namespace eonc

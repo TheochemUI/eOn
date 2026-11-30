@@ -10,14 +10,22 @@
 ** https://github.com/TheochemUI/eOn
 */
 #include "eon/EonLogger.h"
+#include <cctype>
 #include <csignal>
 #include <ctime>
 #include <limits>
+#include <memory>
+#include <span>
+#include <stdexcept>
+#include <string>
 #include <utility>
+#include <vector>
 
 #include "eon/HelperFunctions.h"
 #include "eon/Parameters.h"
 #include "eon/Potential.h"
+#include "eon/Runtime.h"
+
 #ifdef WITH_CATLEARN
 #include "eon/potentials/CatLearnPot/CatLearnPot.h"
 #endif
@@ -35,6 +43,16 @@
 #include "rgpot/LennardJones/LJPot.hpp"
 #include "rgpot/Morse/MorsePot.hpp"
 #include "rgpot/ZBL/ZBLPot.hpp"
+#ifdef RGPOT_HAS_DFTD3
+#include "rgpot/D3Pot/D3Pot.hpp"
+#endif
+#ifdef RGPOT_HAS_DFTD4
+#include "rgpot/D4Pot/D4Pot.hpp"
+#endif
+#ifdef RGPOT_HAS_EXPR
+#include "rgpot/ExprPot/ExprPot.hpp"
+#endif
+#include "rgpot/MOPACPot/MOPACPot.hpp"
 #include "rgpot/fortran/FortranPots.hpp"
 #ifndef IS_WINDOWS
 #include "eon/potentials/SocketNWChem/SocketNWChemPot.h"
@@ -56,10 +74,6 @@
 #endif
 
 #include "eon/potentials/LAMMPS/LAMMPSPot.h"
-
-// TODO: This should be guarded by WITH_FORTRAN as well
-#ifdef CUH2_POT
-#endif
 
 #ifndef _WIN32
 #ifdef WITH_VASP
@@ -94,47 +108,164 @@
 // Should respect Fortran availability
 
 #ifdef WITH_XTB
-#include "eon/potentials/XTBPot/XTBPot.h"
+#include "rgpot/XTBPot/XTBPot.hpp"
 #endif
 
+#include <cmath>
 #include <limits>
+#include <stdexcept>
 
-std::tuple<double, AtomMatrix> Potential::get_ef(const AtomMatrix &pos,
-                                                 const VectorXi &atmnrs,
-                                                 const Matrix3d &box) {
+std::tuple<double, AtomMatrix> eonc::Potential::get_ef(const AtomMatrix &pos,
+                                                       const VectorXi &atmnrs,
+                                                       const Matrix3d &box) {
   double energy{std::numeric_limits<double>::infinity()};
   long nAtoms = static_cast<long>(pos.rows());
   AtomMatrix forces{MatrixXd::Zero(nAtoms, 3)};
   double var{0}; // no variance for true potentials
-  this->force(nAtoms, pos.data(), atmnrs.data(), forces.data(), &energy, &var,
-              box.data());
+  const auto n = static_cast<size_t>(nAtoms);
+  this->force(std::span<const double>(pos.data(), n * 3),
+              std::span<const int>(atmnrs.data(), n),
+              std::span<double>(forces.data(), n * 3), &energy, &var,
+              std::span<const double>(box.data(), 9));
   forceCallCounter++;
-  PotRegistry::get().on_force_call(ptype);
+  registry_.on_force_call(ptype);
+  if (!std::isfinite(energy) || !forces.allFinite()) {
+    throw std::runtime_error("Potential::get_ef: non-finite energy or forces");
+  }
 
   return std::make_tuple(energy, forces);
 }
 
 namespace eonc::helpers {
-std::shared_ptr<Potential> makePotential(const Parameters &params) {
-  // Inject config-file path before any potential constructor runs
-  PluginLoader::instance().add_config_paths(
-      params.potential_options.potentialsPath);
-  return makePotential(params.potential_options.potential, params);
+namespace {
+
+std::string lower_copy(std::string s) {
+  for (char &c : s) {
+    c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+  }
+  return s;
 }
-std::shared_ptr<Potential> makePotential(PotType ptype,
+
+#ifdef RGPOT_HAS_EXPR
+#ifdef RGPOT_HAS_DFTD3
+rgpot::D3Damping d3_damping_from_params(const Parameters &params) {
+  rgpot::D3Damping damp = rgpot::D3Damping::BJ;
+  if (lower_copy(params.dftd_options().d3_damping) == "zero") {
+    damp = rgpot::D3Damping::Zero;
+  }
+  return damp;
+}
+#endif
+
+std::unique_ptr<rgpot::PotentialBase> make_expr_term(const std::string &raw,
+                                                     const Parameters &params) {
+  const std::string name = lower_copy(raw);
+  if (name == "lj") {
+    return std::make_unique<rgpot::LJPot>(rgpot::LJConfig{});
+  }
+  if (name == "ljcluster") {
+    return std::make_unique<rgpot::LJClusterPot>(rgpot::LJClusterConfig{});
+  }
+  if (name == "morse" || name == "morse_pt") {
+    return std::make_unique<rgpot::MorsePot>(rgpot::MorseConfig{});
+  }
+  if (name == "zbl") {
+    return std::make_unique<rgpot::ZBLPot>(rgpot::ZBLConfig{
+        .cut_inner = params.zbl_options().cut_inner,
+        .cut_global = params.zbl_options().cut_global,
+    });
+  }
+#ifdef RGPOT_HAS_DFTD3
+  if (name == "d3" || name == "dftd3") {
+    return std::make_unique<rgpot::D3Pot>(rgpot::D3Config{
+        .damping = d3_damping_from_params(params),
+        .functional = params.dftd_options().functional,
+        .atm = params.dftd_options().atm,
+    });
+  }
+#endif
+#ifdef RGPOT_HAS_DFTD4
+  if (name == "d4" || name == "dftd4") {
+    return std::make_unique<rgpot::D4Pot>(rgpot::D4Config{
+        .functional = params.dftd_options().functional,
+        .charge = params.dftd_options().d4_charge,
+        .atm = params.dftd_options().atm,
+    });
+  }
+#endif
+  if (name == "mopac") {
+    return std::make_unique<rgpot::MOPACPot>(rgpot::MOPACPot::Config{
+        .charge = params.mopac_options().charge,
+        .spin = params.mopac_options().spin,
+        .model = params.mopac_options().model,
+        .engine_path = params.mopac_options().engine_path,
+    });
+  }
+  throw std::runtime_error(
+      "ExprPot unknown term '" + raw +
+      "' (lj, ljcluster, morse, zbl, d3/dftd3, d4/dftd4, mopac)");
+}
+
+std::vector<rgpot::ExprPot::Term> parse_expr_terms(const Parameters &params) {
+  std::vector<rgpot::ExprPot::Term> terms;
+  std::string buf = params.expr_options().terms;
+  std::string token;
+  auto flush = [&]() {
+    while (!token.empty() &&
+           std::isspace(static_cast<unsigned char>(token.front()))) {
+      token.erase(token.begin());
+    }
+    while (!token.empty() &&
+           std::isspace(static_cast<unsigned char>(token.back()))) {
+      token.pop_back();
+    }
+    if (!token.empty()) {
+      terms.emplace_back(token, make_expr_term(token, params));
+      token.clear();
+    }
+  };
+  for (char c : buf) {
+    if (c == ',') {
+      flush();
+    } else {
+      token.push_back(c);
+    }
+  }
+  flush();
+  if (terms.empty()) {
+    throw std::runtime_error(
+        "ExprPot needs [ExprPot] terms (comma-separated names used in "
+        "expression)");
+  }
+  return terms;
+}
+#endif
+
+} // namespace
+
+std::unique_ptr<Potential> makePotential(const Parameters &params) {
+  return makePotential(params.potential_options().potential, params);
+}
+std::unique_ptr<Potential>
+makePotential(PotType ptype, const Parameters &params, Runtime &runtime) {
+  PotentialConstructionScope scope(runtime.pots());
+  runtime.plugins().add_config_paths(params.potential_options().potentialsPath);
+  return makePotential(ptype, params);
+}
+std::unique_ptr<Potential> makePotential(PotType ptype,
                                          const Parameters &params) {
   // Inject config-file path before any potential constructor runs.
   // Called on every code path including Job::Job which uses this overload.
   PluginLoader::instance().add_config_paths(
-      params.potential_options.potentialsPath);
+      params.potential_options().potentialsPath);
   switch (ptype) {
   // TODO: Every potential must know their own type
   case PotType::EMT: {
-    return (std::make_shared<EffectiveMediumTheory>(params));
+    return (std::make_unique<EffectiveMediumTheory>(params));
     break;
   }
   case PotType::EXT_POT: {
-    return (std::make_shared<ExtPot>(params));
+    return (std::make_unique<ExtPot>(params));
     break;
   }
   case PotType::LJ: {
@@ -159,16 +290,16 @@ std::shared_ptr<Potential> makePotential(PotType ptype,
 #endif
 #ifdef WITH_WATER
   case PotType::TIP4P: {
-    return (std::make_shared<Tip4p>(params));
+    return (std::make_unique<Tip4p>(params));
     break;
   }
   case PotType::SPCE: {
-    return (std::make_shared<SpceCcl>(params));
+    return (std::make_unique<SpceCcl>(params));
     break;
   }
 #ifdef WITH_FORTRAN
   case PotType::TIP4P_PT: {
-    return (std::make_shared<Tip4p_Pt>(params));
+    return (std::make_unique<Tip4p_Pt>(params));
     break;
   }
   case PotType::TIP4P_H: {
@@ -209,66 +340,118 @@ std::shared_ptr<Potential> makePotential(PotType ptype,
 #ifndef _WIN32
 #ifdef WITH_VASP
   case PotType::VASP: {
-    return (std::make_shared<VASP>(params));
+    return (std::make_unique<VASP>(params));
     break;
   }
 #endif
 #endif
   case PotType::LAMMPS: {
-    return std::make_shared<LAMMPSPot>(params);
+    return std::make_unique<LAMMPSPot>(params);
   }
 #ifdef EONMPI
   case PotType::MPI: {
-    return (std::make_shared<MPIPot>(params));
+    return (std::make_unique<MPIPot>(params));
     break;
   }
 #endif
 #ifdef EMBED_PYTHON
 #ifdef WITH_ASE_POT
   case PotType::ASE_POT: {
-    return (std::make_shared<ASE>(params));
+    return (std::make_unique<ASE>(params));
     break;
   }
 #endif
 #endif
 #ifdef WITH_AMS
   case PotType::AMS: {
-    return (std::make_shared<AMS>(params));
+    return (std::make_unique<AMS>(params));
     break;
   }
   case PotType::AMS_IO: {
-    return (std::make_shared<AMS_IO>(params));
+    return (std::make_unique<AMS_IO>(params));
     break;
   }
 #endif
 #ifdef WITH_CATLEARN
   case PotType::CatLearn: {
-    return (std::make_shared<CatLearnPot>(params));
+    return (std::make_unique<CatLearnPot>(params));
     break;
   }
 #endif
 // TODO: Handle Fortran interaction
 #ifdef WITH_XTB
   case PotType::XTB: {
-    return (std::make_shared<XTBPot>(params));
+    const auto &o = params.xtb_options();
+    rgpot::GFNMethod method = rgpot::GFNMethod::GFN2xTB;
+    if (o.paramset == "GFNFF") {
+      method = rgpot::GFNMethod::GFNFF;
+    } else if (o.paramset == "GFN0xTB") {
+      method = rgpot::GFNMethod::GFN0xTB;
+    } else if (o.paramset == "GFN1xTB") {
+      method = rgpot::GFNMethod::GFN1xTB;
+    } else if (o.paramset == "GFN2xTB") {
+      method = rgpot::GFNMethod::GFN2xTB;
+    } else {
+      throw std::runtime_error(
+          "Parameter set for XTB must be one of GFNFF, GFN0xTB, GFN1xTB or "
+          "GFN2xTB.\n");
+    }
+    return makeRgpot<rgpot::XTBPot>(
+        PotType::XTB, params,
+        rgpot::XTBConfig{
+            .method = method,
+            .accuracy = o.acc,
+            .electronic_temperature = o.elec_temperature,
+            .max_iterations = static_cast<int>(o.maxiter),
+            .charge = o.charge,
+            .uhf = o.uhf,
+        });
     break;
   }
 #endif
 #ifdef WITH_ASE_ORCA
   case PotType::ASE_ORCA: {
-    return (std::make_shared<ASEOrcaPot>(params));
+    return (std::make_unique<ASEOrcaPot>(params));
     break;
   }
 #endif
 #ifdef WITH_ASE_NWCHEM
   case PotType::ASE_NWCHEM: {
-    return (std::make_shared<ASENwchemPot>(params));
+    return (std::make_unique<ASENwchemPot>(params));
     break;
   }
 #endif
 #ifdef WITH_METATOMIC
   case PotType::METATOMIC: {
-    return (std::make_shared<MetatomicPotential>(params));
+    return (std::make_unique<MetatomicPotential>(params));
+    break;
+  }
+#endif
+#ifdef RGPOT_HAS_DFTD3
+  case PotType::DFTD3: {
+    rgpot::D3Damping damp = rgpot::D3Damping::BJ;
+    std::string dname = params.dftd_options().d3_damping;
+    for (char &c : dname) {
+      c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+    }
+    if (dname == "zero") {
+      damp = rgpot::D3Damping::Zero;
+    }
+    return makeRgpot<rgpot::D3Pot>(
+        PotType::DFTD3, params,
+        rgpot::D3Config{.damping = damp,
+                        .functional = params.dftd_options().functional,
+                        .atm = params.dftd_options().atm});
+    break;
+  }
+#endif
+#ifdef RGPOT_HAS_DFTD4
+  case PotType::DFTD4: {
+    return makeRgpot<rgpot::D4Pot>(
+        PotType::DFTD4, params,
+        rgpot::D4Config{.functional = params.dftd_options().functional,
+                        .charge = params.dftd_options().d4_charge,
+                        .atm = params.dftd_options().atm});
     break;
   }
 #endif
@@ -276,20 +459,44 @@ std::shared_ptr<Potential> makePotential(PotType ptype,
     return makeRgpot<rgpot::ZBLPot>(
         PotType::ZBL, params,
         rgpot::ZBLConfig{
-            .cut_inner = params.zbl_options.cut_inner,
-            .cut_global = params.zbl_options.cut_global,
+            .cut_inner = params.zbl_options().cut_inner,
+            .cut_global = params.zbl_options().cut_global,
         });
     break;
   }
 #ifndef IS_WINDOWS
   case PotType::SocketNWChem: {
-    return (std::make_shared<SocketNWChemPot>(params));
+    return (std::make_unique<SocketNWChemPot>(params));
     break;
   }
 #endif
 #ifdef WITH_RGPOT
   case PotType::RGPOT: {
-    return (std::make_shared<RgpotPot>(params));
+    return (std::make_unique<RgpotPot>(params));
+    break;
+  }
+#endif
+  case PotType::MOPAC: {
+    return makeRgpot<rgpot::MOPACPot>(
+        PotType::MOPAC, params,
+        rgpot::MOPACPot::Config{
+            .charge = params.mopac_options().charge,
+            .spin = params.mopac_options().spin,
+            .model = params.mopac_options().model,
+            .engine_path = params.mopac_options().engine_path,
+        });
+    break;
+  }
+#ifdef RGPOT_HAS_EXPR
+  case PotType::EXPR: {
+    if (params.expr_options().expression.empty()) {
+      throw std::runtime_error(
+          "ExprPot needs [ExprPot] expression, e.g. 0.5*lj + d3");
+    }
+    rgpot::ExprPot expr(params.expr_options().expression,
+                        parse_expr_terms(params));
+    return std::make_unique<RgpotAdapter<rgpot::ExprPot>>(PotType::EXPR, params,
+                                                          std::move(expr));
     break;
   }
 #endif

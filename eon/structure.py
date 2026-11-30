@@ -10,12 +10,15 @@ aselite-era mini-Atoms type without requiring ASE.
 
 from __future__ import annotations
 
-from typing import List, Optional, Sequence, Union
+import logging
+from typing import List, Sequence
 
 import numpy as np
 import readcon
 
 from eon.geometry.cell import box_to_length_angle, length_angle_to_box
+
+logger = logging.getLogger("eon.structure")
 
 
 def coerce_free(value, n: int) -> np.ndarray:
@@ -69,6 +72,30 @@ def structure_order(atom_ids: np.ndarray) -> np.ndarray:
     return np.argsort(ids, kind="stable")
 
 
+def file_rows_to_structure_rows(
+    atom_ids: np.ndarray, file_rows: Sequence[int]
+) -> List[int]:
+    """Map CON file-order rows onto :class:`Structure` rows.
+
+    ``from_conframe`` argsorts unique ``atom_id``s. ``displace_atom_list``
+    is applied after that sort. A movable-first AV file then lists row 0
+    as free while Structure row 0 is the smallest id (often a frozen
+    buffer atom).
+    """
+    order = structure_order(atom_ids)
+    n = int(np.asarray(atom_ids).shape[0])
+    file_to_struct = np.empty(n, dtype=np.int64)
+    file_to_struct[order] = np.arange(n, dtype=np.int64)
+    out: List[int] = []
+    for raw in file_rows:
+        r = int(raw)
+        if 0 <= r < n:
+            out.append(int(file_to_struct[r]))
+        else:
+            out.append(r)
+    return out
+
+
 class Structure:
     """Mutable atomic configuration (numpy-backed).
 
@@ -97,7 +124,19 @@ class Structure:
         scratch; whatever the file carried for one read off disk.
     """
 
-    __slots__ = ("r", "_free", "box", "names", "mass", "atom_ids")
+    __slots__ = (
+        "r",
+        "_free",
+        "box",
+        "names",
+        "mass",
+        "atom_ids",
+        "file_to_struct",
+        "periodic",
+        "forces",
+        "velocities",
+        "con_energy",
+    )
 
     def __init__(self, n_atoms: int = 0):
         self.r = np.zeros((n_atoms, 3), dtype=float)
@@ -106,6 +145,11 @@ class Structure:
         self.names: List[str] = [""] * n_atoms
         self.mass = np.zeros(n_atoms, dtype=float)
         self.atom_ids = np.arange(1, n_atoms + 1, dtype=np.uint64)
+        self.file_to_struct = np.arange(n_atoms, dtype=np.int64)
+        self.periodic = np.ones(3, dtype=bool)
+        self.forces = None
+        self.velocities = None
+        self.con_energy = None
 
     @property
     def free(self) -> np.ndarray:
@@ -114,6 +158,15 @@ class Structure:
     @free.setter
     def free(self, value) -> None:
         self._free = coerce_free(value, len(self))
+
+    @property
+    def pbc(self) -> np.ndarray:
+        """ASE-style alias of :attr:`periodic`."""
+        return self.periodic
+
+    @pbc.setter
+    def pbc(self, value) -> None:
+        self.periodic = np.asarray(value, dtype=bool)
 
     def __len__(self) -> int:
         return int(self.r.shape[0])
@@ -126,6 +179,19 @@ class Structure:
         p.names = list(self.names)
         p.mass = self.mass.copy()
         p.atom_ids = self.atom_ids.copy()
+        p.file_to_struct = self.file_to_struct.copy()
+        p.periodic = np.array(self.periodic, dtype=bool, copy=True)
+        p.forces = (
+            None
+            if self.forces is None
+            else np.array(self.forces, dtype=float, copy=True)
+        )
+        p.velocities = (
+            None
+            if self.velocities is None
+            else np.array(self.velocities, dtype=float, copy=True)
+        )
+        p.con_energy = self.con_energy
         return p
 
     def ids_or_sequential(self) -> np.ndarray:
@@ -137,7 +203,7 @@ class Structure:
         """
         n = len(self)
         ids = np.asarray(self.atom_ids, dtype=np.uint64).reshape(-1)
-        if ids.shape[0] == n:
+        if ids.shape[0] == n and ids.size > 0 and np.unique(ids).size == n:
             return ids
         return np.arange(1, n + 1, dtype=np.uint64)
 
@@ -155,7 +221,7 @@ class Structure:
     def fixed_mask(self) -> np.ndarray:
         return ~self.free_mask()
 
-    def append(self, r, free, name, mass, atom_id: Optional[int] = None) -> None:
+    def append(self, r, free, name, mass, atom_id: int | None = None) -> None:
         """Add one atom at the end.
 
         An atom_id of None takes one past the largest in use, keeping the ids
@@ -194,16 +260,10 @@ class Structure:
         boxlengths = np.asarray(list(frame.cell), dtype=float)
         boxangles = np.asarray(list(frame.angles), dtype=float)
         p.box = length_angle_to_box(boxlengths, boxangles)
-        # Prefer bulk coords when available
-        try:
-            coords = np.asarray(frame.coords_array(), dtype=float)
-            if coords.shape == (n, 3):
-                p.r = coords.copy()
-            else:
-                raise ValueError("coords shape")
-        except Exception:
-            for i, atom in enumerate(frame.atoms):
-                p.r[i] = [atom.x, atom.y, atom.z]
+        coords = np.asarray(frame.xyz, dtype=float)
+        if coords.shape != (n, 3):
+            raise ValueError(f"xyz shape {coords.shape} is not {(n, 3)}")
+        p.r = np.array(coords, dtype=float, copy=True)
         try:
             ids = np.asarray(frame.atom_ids_array(), dtype=np.uint64)
             if ids.shape != (n,):
@@ -222,18 +282,47 @@ class Structure:
             else:
                 p._free[i] = tuple(0.0 if flag else 1.0 for flag in fixed)
         order = structure_order(p.atom_ids)
+        file_to_struct = np.empty(n, dtype=np.int64)
+        file_to_struct[order] = np.arange(n, dtype=np.int64)
+        p.file_to_struct = file_to_struct
         if not np.array_equal(order, np.arange(n)):
             p.r = p.r[order]
             p.free = p.free[order]
             p.mass = p.mass[order]
             p.atom_ids = p.atom_ids[order]
             p.names = [p.names[j] for j in order]
+
+        def _section(attrs: tuple[str, str, str]) -> np.ndarray | None:
+            rows = []
+            present = False
+            for atom in frame.atoms:
+                vals = [getattr(atom, name) for name in attrs]
+                if any(val is not None for val in vals):
+                    present = True
+                rows.append([0.0 if val is None else float(val) for val in vals])
+            if not present:
+                return None
+            arr = np.array(rows, dtype=float)
+            if not np.array_equal(order, np.arange(n)):
+                arr = arr[order]
+            return arr
+
+        p.forces = _section(("fx", "fy", "fz"))
+        p.velocities = _section(("vx", "vy", "vz"))
+        meta = getattr(frame, "metadata", None)
+        if meta is not None:
+            try:
+                energy = meta["energy"]
+            except Exception:
+                energy = None
+            if energy is not None:
+                p.con_energy = float(energy)
         return p
 
     def to_conframe(
         self,
-        prebox_header: Optional[Sequence[str]] = None,
-        postbox_header: Optional[Sequence[str]] = None,
+        prebox_header: Sequence[str] | None = None,
+        postbox_header: Sequence[str] | None = None,
     ) -> "readcon.ConFrame":
         """Convert to a readcon ConFrame for writing.
 
@@ -243,21 +332,50 @@ class Structure:
         """
         lengths, angles = box_to_length_angle(self.box)
         atom_ids = self.ids_or_sequential()
+        forces = getattr(self, "forces", None)
+        velocities = getattr(self, "velocities", None)
+        first_mass: dict[str, float] = {}
         atom_list = []
         for i in range(len(self)):
             fixed = [bool(self._free[i, a] < 0.5) for a in range(3)]
+            symbol = self.names[i]
+            mass = float(self.mass[i])
+            seen = first_mass.get(symbol)
+            if seen is None:
+                first_mass[symbol] = mass
+            elif seen != mass:
+                logger.info(
+                    "Collapsed mass of %s atom %s from %s to %s",
+                    symbol,
+                    i,
+                    mass,
+                    seen,
+                )
+                mass = seen
+            kwargs = {}
+            if forces is not None:
+                row = np.asarray(forces[i], dtype=float).reshape(3)
+                kwargs["fx"] = float(row[0])
+                kwargs["fy"] = float(row[1])
+                kwargs["fz"] = float(row[2])
+            if velocities is not None:
+                row = np.asarray(velocities[i], dtype=float).reshape(3)
+                kwargs["vx"] = float(row[0])
+                kwargs["vy"] = float(row[1])
+                kwargs["vz"] = float(row[2])
             atom_list.append(
                 readcon.Atom(
-                    symbol=self.names[i],
+                    symbol=symbol,
                     x=float(self.r[i][0]),
                     y=float(self.r[i][1]),
                     z=float(self.r[i][2]),
                     fixed=fixed,
                     atom_id=int(atom_ids[i]),
-                    mass=float(self.mass[i]),
+                    mass=mass,
+                    **kwargs,
                 )
             )
-        return readcon.ConFrame(
+        frame = readcon.ConFrame(
             cell=list(lengths),
             angles=list(angles),
             atoms=atom_list,
@@ -266,6 +384,10 @@ class Structure:
             else ["Generated by eOn", ""],
             postbox_header=list(postbox_header) if postbox_header is not None else None,
         )
+        energy = getattr(self, "con_energy", None)
+        if energy is not None:
+            frame.set_energy(float(energy))
+        return frame
 
 
 # Back-compat name used throughout the server

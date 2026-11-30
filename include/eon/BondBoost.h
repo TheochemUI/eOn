@@ -26,9 +26,9 @@ class BondBoost {
 
 public:
   /** Constructor to be used when a structure is minimized.
-  @param[in]   *matter        Pointer to the Matter object to be relaxed.
-  @param[in]   parameters     Reference to the Parameter object containing the
-  runtime parameters.*/
+  @param matt Pointer to the Matter object to be relaxed.
+  @param params Reference to the Parameter object containing the runtime
+  parameters.*/
   BondBoost(Matter *matt, const Parameters &params);
   ~BondBoost(); ///< Destructor.
 
@@ -71,13 +71,8 @@ private:
 
 class Hyperdynamics {
 public:
-  //            static const string NONE;
-  //            static const string BOND_BOOST;
   static const char NONE[];
   static const char BOND_BOOST[];
 };
 
 } // namespace eonc
-
-using eonc::BondBoost;
-using eonc::Hyperdynamics;

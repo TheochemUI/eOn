@@ -10,6 +10,7 @@ Import paths (equivalent)::
     from eon.schema import MainConfig, Config  # re-export in eon-akmc
 
 L2 request models (``DimerSpec``, ``NebSpec``) stay under ``eon_schema.api``.
+config.ini JSON Schema is ``eon_schema.config.jsonschema``.
 """
 
 from __future__ import annotations
@@ -29,6 +30,7 @@ from eon_schema.config.models import (  # noqa: F401
     ZBLPot,
     SocketNWChemPot,
     RgpotPot,
+    Cpmd,
     Metatomic,
     ASE_NWCHEM,
     ASE_ORCA,
@@ -38,6 +40,7 @@ from eon_schema.config.models import (  # noqa: F401
     SaddleSearchConfig,
     KDBConfig,
     RecyclingConfig,
+    AmselConfig,
     CoarseGrainingConfig,
     OptimizerConfig,
     QuickMinConfig,
@@ -45,6 +48,7 @@ from eon_schema.config.models import (  # noqa: F401
     LBFGSConfig,
     CGConfig,
     SDConfig,
+    XtsciConfig,
     RefineConfig,
     ServeConfig,
     DebugConfig,
@@ -56,6 +60,7 @@ from eon_schema.config.models import (  # noqa: F401
     IRAConfig,
     BGSDConfig,
     HessianConfig,
+    InstantonConfig,
     DynamicsConfig,
     ParallelReplicaConfig,
     HyperdynamicsConfig,
@@ -78,6 +83,7 @@ __all__ = [
     "ZBLPot",
     "SocketNWChemPot",
     "RgpotPot",
+    "Cpmd",
     "Metatomic",
     "ASE_NWCHEM",
     "ASE_ORCA",
@@ -87,6 +93,7 @@ __all__ = [
     "SaddleSearchConfig",
     "KDBConfig",
     "RecyclingConfig",
+    "AmselConfig",
     "CoarseGrainingConfig",
     "OptimizerConfig",
     "QuickMinConfig",
@@ -94,6 +101,7 @@ __all__ = [
     "LBFGSConfig",
     "CGConfig",
     "SDConfig",
+    "XtsciConfig",
     "RefineConfig",
     "ServeConfig",
     "DebugConfig",
@@ -105,6 +113,7 @@ __all__ = [
     "IRAConfig",
     "BGSDConfig",
     "HessianConfig",
+    "InstantonConfig",
     "DynamicsConfig",
     "ParallelReplicaConfig",
     "HyperdynamicsConfig",

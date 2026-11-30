@@ -15,22 +15,24 @@
 #include "subprojects/gpr_optim/gpr/ml/GaussianProcessRegression.h"
 
 /** Template to use if user want to provide potential. */
-class GPRPotential : public Potential {
+class GPRPotential : public eonc::Potential {
 
 private:
-  gpr::GaussianProcessRegression *gpr_model;
+  gpr::GaussianProcessRegression *gpr_model{nullptr};
 
 public:
   // Functions
   // constructor and destructor
-  GPRPotential(const Parameters &p);
+  GPRPotential(const eonc::Parameters &p);
 
   void registerGPRObject(gpr::GaussianProcessRegression *_gpr_model);
 
   // To satisfy interface
-  void initialize(void);
-  void cleanMemory(void);
+  void initialize();
+  void cleanMemory();
 
   void force(long N, const double *R, const int *atomicNrs, double *F,
-             double *U, double *variance, const double *box);
+             double *U, double *variance, const double *box) override;
+  /// The registered model is shared mutable state.
+  [[nodiscard]] bool isThreadSafe() const noexcept override { return false; }
 };

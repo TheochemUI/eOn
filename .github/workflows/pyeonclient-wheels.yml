@@ -101,8 +101,9 @@ jobs:
             # meson needs torch/metatensor modules in the *build* env
             build_frontend: "build;args: --no-isolation"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
+          persist-credentials: false
           fetch-depth: 0
           submodules: false
 
@@ -147,11 +148,9 @@ jobs:
           fi
           if [[ "${{ matrix.variant }}" == "metatomic" ]]; then
             CFG+="setup-args=-Dwith_metatomic=true"$'\n'
-            CFG+="setup-args=-Dwith_rgpot=true"$'\n'
             CFG+="setup-args=-Dpip_metatomic=true"$'\n'
           else
             CFG+="setup-args=-Dwith_metatomic=false"$'\n'
-            CFG+="setup-args=-Dwith_rgpot=true"$'\n'
           fi
           {
             echo "CIBW_CONFIG_SETTINGS<<EOF"
@@ -165,7 +164,7 @@ jobs:
           echo "variant=${{ matrix.variant }}"
 
       # v3.2.1: 3.14 (+ freethreading) default; 3.13t via enable=cpython-freethreading
-      - uses: pypa/cibuildwheel@v3.2.1
+      - uses: pypa/cibuildwheel@9c00cb4f6b517705a3794b22395aedc36257242c # v3.2.1
         if: steps.gate.outputs.skip != 'true'
         env:
           CIBW_BUILD: ${{ matrix.cibw_build }}
@@ -185,7 +184,7 @@ jobs:
           CIBW_BEFORE_BUILD: |
             set -euo pipefail
             export LD_LIBRARY_PATH=/usr/local/lib64:/usr/local/lib:${LD_LIBRARY_PATH:-}
-            pip install -U pip nanobind meson ninja meson-python auditwheel
+            pip install -U pip 'nanobind>=2.4,<3' meson ninja meson-python auditwheel
             pip install --only-binary=:all: numpy || pip install numpy
             if [[ "${{ matrix.variant }}" == "metatomic" ]]; then
               # Must be visible to the build Python (no-isolation frontend).
@@ -200,14 +199,21 @@ jobs:
               echo "TORCH_LIB=${TORCH_LIB}"
               ls "${TORCH_LIB}"/libc10* "${TORCH_LIB}"/libtorch* 2>/dev/null | head
             fi
+          # The private-SONAME step first (it renames librgpot and rewrites
+          # RECORD), then auditwheel, which vendors the Fortran, OpenMP and
+          # Cap'n Proto runtimes and sets the manylinux tag. A failed repair
+          # fails the build: a copied linux_x86_64 wheel cannot be uploaded
+          # and does not import without the build host's libraries. Torch and
+          # metatomic stay outside the wheel; pip provides them.
           CIBW_REPAIR_WHEEL_COMMAND_LINUX: >
-            bash -c 'export LD_LIBRARY_PATH=/usr/local/lib64:/usr/local/lib:${LD_LIBRARY_PATH:-};
-            auditwheel repair -w {dest_dir} {wheel} 2>/dev/null
-            || cp -f {wheel} {dest_dir}/;
-            bash scripts/pyeonclient_repair_wheel.sh {dest_dir}/pyeonclient-*.whl'
-          CIBW_TEST_REQUIRES: pytest numpy
-          CIBW_TEST_COMMAND: |
-            python -c "import pyeonclient as p, pathlib, subprocess; print(p.__version__, 'mta', p.built_with_metatomic(), 'rgpot', p.built_with_rgpot()); assert p.built_with_rgpot(); core=next(pathlib.Path(p.__file__).parent.glob('_core*.so')); out=subprocess.check_output(['readelf','-d',str(core)],text=True); assert 'libtorch' not in out or p.built_with_metatomic(); print('NEEDED_OK'); assert hasattr(p.NudgedElasticBand, 'path_frames')"
+            bash -c 'set -euo pipefail;
+            export LD_LIBRARY_PATH=/usr/local/lib64:/usr/local/lib:${LD_LIBRARY_PATH:-};
+            bash scripts/pyeonclient_repair_wheel.sh {wheel};
+            auditwheel repair -w {dest_dir} {wheel}
+            --exclude "libtorch*.so*" --exclude "libc10*.so*" --exclude "libshm.so*"
+            --exclude "libmetatensor*.so*" --exclude "libmetatomic*.so*"'
+          CIBW_TEST_REQUIRES: ${{ matrix.variant == 'metatomic' && 'pytest numpy torch>=2.7 metatensor metatensor-torch metatomic-torch vesin' || 'pytest numpy' }}
+          CIBW_TEST_COMMAND: bash {project}/scripts/pyeonclient_cibw_test.sh
 
       - name: Tag metatomic wheels with local version (never collide with base)
         if: steps.gate.outputs.skip != 'true' && matrix.variant == 'metatomic'
@@ -222,7 +228,7 @@ jobs:
           mv wheelhouse-tagged/* wheelhouse/
           ls -la wheelhouse/
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: steps.gate.outputs.skip != 'true'
         with:
           name: pyeonclient-${{ matrix.name }}
@@ -232,10 +238,11 @@ jobs:
   sdist:
     runs-on: ubuntu-22.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
+          persist-credentials: false
           fetch-depth: 0
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: "3.12"
       - name: Activate pyeonclient pyproject
@@ -254,17 +261,44 @@ jobs:
           echo "PKG_CONFIG_PATH=$PKG_CONFIG_PATH" >> "$GITHUB_ENV"
           echo "CMAKE_PREFIX_PATH=/usr/local" >> "$GITHUB_ENV"
       - run: |
-          python -m pip install -U pip build nanobind numpy meson ninja meson-python
+          python -m pip install -U pip build 'nanobind>=2.4,<3' numpy meson ninja meson-python
           # sdist configures the project; quill/capnp must resolve
           python -m build --sdist
           ls -la dist/
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: pyeonclient-sdist
           path: dist/*.tar.gz
 
+  joint-import:
+    name: pip rgpot + pyeonclient
+    needs: build
+    if: always() && needs.build.result != 'cancelled'
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: pyeonclient-abi3-manylinux
+          path: wheelhouse
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.12"
+      - name: Install both wheels and import them
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y binutils libgfortran5
+          python -m pip install -U pip
+          whl=$(find wheelhouse -name 'pyeonclient-*.whl' ! -name '*+metatomic*' | head -1)
+          test -n "${whl}"
+          python -m pip install "rgpot>=3.7.0" "${whl}" numpy readcon
+          python scripts/pyeonclient_joint_import.py
+
   publish:
-    needs: [build, sdist]
+    needs: [build, sdist, joint-import]
     if: >-
       github.event_name == 'push' && startsWith(github.ref, 'refs/tags/pyeonclient-v')
       || (github.event_name == 'workflow_dispatch' && inputs.publish)
@@ -276,7 +310,7 @@ jobs:
       contents: read
       id-token: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           path: dist
           merge-multiple: true
@@ -296,10 +330,25 @@ jobs:
             ls upload | sort | uniq -d
             exit 1
           fi
+      # skip-existing below lets a re-run pass over files it already uploaded,
+      # which also turns a missed version bump into a silent no-op that leaves
+      # the old wheels in place. A version the index already has is refused.
+      - name: Refuse a version the index already has
+        env:
+          INDEX_JSON: ${{ (github.event_name == 'workflow_dispatch' && inputs.target == 'testpypi') && 'https://test.pypi.org/pypi' || 'https://pypi.org/pypi' }}
+        run: |
+          set -euo pipefail
+          version=$(ls upload/*.tar.gz | sed -E 's#.*/pyeonclient-(.*)\.tar\.gz#\1#')
+          echo "publishing pyeonclient ${version} to ${INDEX_JSON}"
+          code=$(curl -s -o /dev/null -w '%{http_code}' "${INDEX_JSON}/pyeonclient/${version}/json")
+          if [[ "$code" == "200" ]]; then
+            echo "pyeonclient ${version} is already on the index; bump pyproject-pyeonclient.toml" >&2
+            exit 1
+          fi
       # A tag publishes to PyPI; a manual run defaults to TestPyPI so the
       # upload can be rehearsed before the irreversible one.
       - name: Publish
-        uses: pypa/gh-action-pypi-publish@release/v1
+        uses: pypa/gh-action-pypi-publish@dc37677b2e1c63e2034f94d8a5b11f265b73ba33 # v1.14.2
         with:
           packages-dir: upload/
           repository-url: ${{ (github.event_name == 'workflow_dispatch' && inputs.target == 'testpypi') && 'https://test.pypi.org/legacy/' || '' }}

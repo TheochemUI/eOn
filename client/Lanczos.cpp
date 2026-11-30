@@ -21,32 +21,86 @@
 
 #include "eon/Lanczos.h"
 #include "eon/EonLogger.h"
+#include "eon/FiniteDifference.h"
 #include "eon/HelperFunctions.h"
 #include "eon/MobileAtoms.h"
 #include "eon/Potential.h"
 #include "eon/SafeMath.h"
 
+#include <algorithm>
 #include <cmath>
 #include <memory>
+#include <optional>
+
+namespace eonc {
 
 Lanczos::Lanczos(std::shared_ptr<Matter> matter, const Parameters &params,
                  std::shared_ptr<Potential> pot)
-    : LowestEigenmode(pot, params) {
+    : LowestEigenmode(pot, params),
+      lowestEw{0.0} {
   lowestEv.resize(matter->numberOfAtoms(), 3);
   lowestEv.setZero();
-  lowestEw = 0.0;
 }
 
 void Lanczos::compute(std::shared_ptr<Matter> matter, AtomMatrix direction) {
   const VectorXi mobile =
-      resolveMobileAtoms(matter.get(), params.lanczos_options.phva_atoms);
+      resolveMobileAtoms(matter.get(), params.lanczos_options().phva_atoms);
   compute(std::move(matter), std::move(direction), mobile);
+}
+
+namespace {
+// The one-sided product's scheme, as compute() picks it.
+bool oneSidedProduct(const Parameters &params) {
+  return parseFdScheme(params.hessian_options().fd_scheme) != FdScheme::Fourth;
+}
+
+// Coordinates of the displaced image for the first Krylov vector, built
+// with the same expressions compute() uses, so the two agree bit for bit.
+std::optional<AtomMatrix> firstProbe(const Matter &centre,
+                                     const AtomMatrix &direction,
+                                     const VectorXi &mobile, double dr) {
+  const VectorXd r = packMobileRows(direction, mobile);
+  const double beta = r.norm();
+  if (mobile.size() == 0 || beta < eonc::safemath::eps) {
+    return std::nullopt;
+  }
+  const VectorXd v = r / beta;
+  const AtomMatrix pos0 = centre.getPositions();
+  AtomMatrix pos = pos0;
+  unpackMobileRows(packMobileRows(pos0, mobile) + (1.0 * dr) * v, mobile, pos);
+  return pos;
+}
+} // namespace
+
+void Lanczos::evaluateWithProbe(const std::shared_ptr<Matter> &centre,
+                                const AtomMatrix &direction) {
+  probe_.reset();
+  if (!centre->needsForceUpdate() || !pot->supportsBatchEvaluation() ||
+      !oneSidedProduct(params)) {
+    return;
+  }
+  const VectorXi mobile = resolveMobileAtoms(
+      centre.get(),
+      resolveMobileAtoms(centre.get(), params.lanczos_options().phva_atoms));
+  const auto pos = firstProbe(*centre, direction, mobile,
+                              params.main_options().finiteDifference);
+  if (!pos) {
+    return;
+  }
+  auto probe = std::make_unique<Matter>(*centre);
+  probe->setPositions(*pos);
+  Matter *const both[] = {centre.get(), probe.get()};
+  eonc::evaluateTogether(*pot, both);
+  probe_ = std::move(probe);
 }
 
 void Lanczos::compute(std::shared_ptr<Matter> matter, AtomMatrix direction,
                       const VectorXi &mobileIn) {
   totalForceCalls = 0;
   statsRotations = 0;
+  // A probe from evaluateWithProbe() serves this call's first product only.
+  std::unique_ptr<Matter> probe = std::move(probe_);
+  long probeCalls = 0;
   lowestEv.resize(matter->numberOfAtoms(), 3);
   lowestEv.setZero();
 
@@ -57,7 +111,7 @@ void Lanczos::compute(std::shared_ptr<Matter> matter, AtomMatrix direction,
     return;
   }
 
-  const long maxIters = params.lanczos_options.max_iterations;
+  const long maxIters = std::max(1L, params.lanczos_options().max_iterations);
   MatrixXd T(size, maxIters), Q(size, maxIters);
   T.setZero();
   VectorXd u(size), r = packMobileRows(direction, mobile);
@@ -68,7 +122,12 @@ void Lanczos::compute(std::shared_ptr<Matter> matter, AtomMatrix direction,
     return;
   }
   double ew = 0, ewOld = 0, ewAbsRelErr;
-  const double dr = params.main_options.finiteDifference;
+  const double dr = params.main_options().finiteDifference;
+  const FdScheme requested = parseFdScheme(params.hessian_options().fd_scheme);
+  // Fourth-order is the only scheme that changes the matrix-free product.
+  // one_sided and central keep the forward difference used by min-mode.
+  const FdScheme hvpScheme =
+      requested == FdScheme::Fourth ? FdScheme::Fourth : FdScheme::OneSided;
   VectorXd evEst, evT, evOldEst;
 
   auto tmpMatter = std::make_unique<Matter>(*matter);
@@ -77,10 +136,24 @@ void Lanczos::compute(std::shared_ptr<Matter> matter, AtomMatrix direction,
   const VectorXd force0 = mobileForces(tmpMatter.get(), mobile);
 
   auto applyH = [&](const VectorXd &v) -> VectorXd {
-    AtomMatrix pos = pos0;
-    unpackMobileRows(packMobileRows(pos0, mobile) + dr * v, mobile, pos);
-    tmpMatter->setPositions(pos);
-    return -(mobileForces(tmpMatter.get(), mobile) - force0) / dr;
+    auto at = [&](double scale) -> VectorXd {
+      AtomMatrix pos = pos0;
+      unpackMobileRows(packMobileRows(pos0, mobile) + (scale * dr) * v, mobile,
+                       pos);
+      tmpMatter->setPositions(pos);
+      // Compared after setPositions, which wraps into the cell as the
+      // probe's own setPositions did.
+      if (probe && !probe->needsForceUpdate() &&
+          probe->getPositions() == tmpMatter->getPositions()) {
+        const VectorXd f = mobileForces(probe.get(), mobile);
+        probe.reset();
+        probeCalls++;
+        return f;
+      }
+      probe.reset();
+      return mobileForces(tmpMatter.get(), mobile);
+    };
+    return fdHessianVector(hvpScheme, dr, force0, at);
   };
 
   for (int i = 0; i < size; i++) {
@@ -104,15 +177,10 @@ void Lanczos::compute(std::shared_ptr<Matter> matter, AtomMatrix direction,
     }
 
     beta = r.norm();
+    // A vanished residual closes this Krylov block. Take the Ritz pair from
+    // the current T; breaking first keeps the previous subspace.
+    const bool krylovClosed = beta <= 1e-10 * std::fabs(alpha);
 
-    if (beta <= 1e-10 * std::fabs(alpha)) {
-      if (i == 0) {
-        ew = alpha;
-        evEst = Q.col(0);
-      }
-      QUILL_LOG_ERROR(log, "[ILanczos] ERROR: linear dependence");
-      break;
-    }
     if (i >= 1) {
       Eigen::SelfAdjointEigenSolver<MatrixXd> es(T.block(0, 0, i + 1, i + 1));
       ew = es.eigenvalues()(0);
@@ -122,7 +190,7 @@ void Lanczos::compute(std::shared_ptr<Matter> matter, AtomMatrix direction,
       ewOld = ew;
 
       evEst = Q.block(0, 0, size, i + 1) * evT;
-      evEst.normalize();
+      eonc::safemath::safe_normalize_inplace(evEst);
       statsAngle = eonc::safemath::safe_acos(std::fabs(evEst.dot(evOldEst))) *
                    (180 / eonc::helpers::pi);
       statsTorque = ewAbsRelErr;
@@ -132,9 +200,13 @@ void Lanczos::compute(std::shared_ptr<Matter> matter, AtomMatrix direction,
                      "{:10.6f} {:7.3f} {:5} n_mobile={}",
                      "----", "----", "----", "----", ew, ewAbsRelErr,
                      statsAngle, i, mobile.size());
-      if (ewAbsRelErr < params.lanczos_options.tolerance) {
+      if (krylovClosed) {
+        QUILL_LOG_ERROR(log, "[ILanczos] ERROR: linear dependence");
+        break;
+      }
+      if (ewAbsRelErr < params.lanczos_options().tolerance) {
         QUILL_LOG_INFO(log, "[ILanczos] Tolerance reached: {}",
-                       params.lanczos_options.tolerance);
+                       params.lanczos_options().tolerance);
         break;
       }
     } else {
@@ -142,29 +214,33 @@ void Lanczos::compute(std::shared_ptr<Matter> matter, AtomMatrix direction,
       ewOld = ew;
       evEst = Q.col(0);
       evOldEst = Q.col(0);
-      if (lowestEw != 0.0 && params.lanczos_options.quit_early) {
+      if (krylovClosed) {
+        QUILL_LOG_ERROR(log, "[ILanczos] ERROR: linear dependence");
+        break;
+      }
+      if (lowestEw != 0.0 && params.lanczos_options().quit_early) {
         double Cprev = lowestEw;
         double Cnew = u.dot(Q.col(i));
         ewAbsRelErr = eonc::safemath::safe_div(std::fabs(Cnew - Cprev),
                                                std::fabs(Cprev), 1.0);
-        if (ewAbsRelErr <= params.lanczos_options.tolerance) {
+        if (ewAbsRelErr <= params.lanczos_options().tolerance) {
           statsAngle = 0.0;
           statsTorque = ewAbsRelErr;
           QUILL_LOG_INFO(log, "[ILanczos] Tolerance reached: {}",
-                         params.lanczos_options.tolerance);
+                         params.lanczos_options().tolerance);
           break;
         }
       }
     }
 
-    if (i >= params.lanczos_options.max_iterations - 1) {
+    if (i >= params.lanczos_options().max_iterations - 1) {
       QUILL_LOG_ERROR(log, "[ILanczos] Max iterations");
       break;
     }
   }
 
   lowestEw = ew;
-  totalForceCalls = tmpMatter->getForceCalls() - forceCallsStart;
+  totalForceCalls = tmpMatter->getForceCalls() - forceCallsStart + probeCalls;
 
   lowestEv.setZero();
   if (evEst.size() == size) {
@@ -175,3 +251,5 @@ void Lanczos::compute(std::shared_ptr<Matter> matter, AtomMatrix direction,
 double Lanczos::getEigenvalue() { return lowestEw; }
 
 AtomMatrix Lanczos::getEigenvector() { return lowestEv; }
+
+} // namespace eonc

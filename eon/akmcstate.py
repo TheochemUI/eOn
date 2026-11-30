@@ -2,18 +2,19 @@
 """ The state module. """
 
 import ast
-import os
-import math
 import configparser
 import logging
-logger = logging.getLogger('state')
+import math
+from pathlib import Path
 
-import numpy
+logger = logging.getLogger("state")
 
-from eon.config import ConfigClass # Typing
-from eon import atoms
+import numpy as np
+
+from eon import atoms, state
 from eon import fileio as io
-from eon import state
+from eon.config import ConfigClass  # Typing
+
 
 class AKMCState(state.State):
     ID, ENERGY, PREFACTOR, PRODUCT, PRODUCT_ENERGY, PRODUCT_PREFACTOR, BARRIER, RATE, REPEATS = list(range(9))
@@ -43,7 +44,7 @@ class AKMCState(state.State):
         state.State.__init__(self,statepath, statenumber,statelist, previous_state_num,
                              reactant_path, self.config)
 
-        self.bad_procdata_path = os.path.join(self.path, "badprocdata")
+        self.bad_procdata_path = str(Path(self.path) / "badprocdata")
 
         self.con_cache = {}
 
@@ -63,7 +64,7 @@ class AKMCState(state.State):
                 p2 = io.loadcon(self.proc_saddle_path(id))
                 self.con_cache[id] = p2
 
-            if atoms.match(p1, p2, self.config.comp_eps_r, self.config.comp_neighbor_cutoff, False, check_rotation=self.config.comp_check_rotation, use_identical=self.config.comp_use_identical):
+            if atoms.match(p1, p2, self.config.comp_eps_r, self.config.comp_neighbor_cutoff, False, check_rotation=self.config.comp_check_rotation, use_identical=self.config.comp_use_identical, remove_translation=self.config.comp_remove_translation):
                 return id
         return None
 
@@ -160,12 +161,6 @@ class AKMCState(state.State):
             with io.atomic_write(path) as f:
                 f.writelines(result[key].getvalue())
 
-        # Set maximum rate, if defined
-#        forward_rate = resultdata["prefactor_reactant_to_product"] * math.exp(-barrier / self.statelist.kT)
-#        if self.config.akmc_max_rate > 0 and cur_rate > self.config.akmc_max_rate:
-#            # print "max rate exceeded: ", cur_rate
-#            forward_rate = self.config.akmc_max_rate
-
         # Set equilibrium rate, if defined
         forward_rate = resultdata["prefactor_reactant_to_product"] * math.exp(-barrier / self.statelist.kT)
         reverse_barrier = barrier - (resultdata["potential_energy_product"] - reactant_energy)
@@ -174,14 +169,12 @@ class AKMCState(state.State):
         eq_rate_flag = False
         if self.config.akmc_eq_rate > 0 and forward_rate > self.config.akmc_eq_rate and reverse_rate > self.config.akmc_eq_rate:
             eq_rate_flag = True
-            #print "eq_rate exceeded, forward:", forward_rate, " reverse: ", reverse_rate
             if forward_rate < reverse_rate:
                 forward_eq_rate = self.config.akmc_eq_rate
                 reverse_eq_rate = self.config.akmc_eq_rate * (reverse_rate / forward_rate)
             else:
                 forward_eq_rate = self.config.akmc_eq_rate * (forward_rate / reverse_rate)
                 reverse_eq_rate = self.config.akmc_eq_rate
-            #print "new eq forward rate:", forward_eq_rate, " reverse: ", reverse_eq_rate
 
         # Append this barrier to the process table (in memory and on disk).
         self.append_process_table(id =                id,
@@ -192,7 +185,6 @@ class AKMCState(state.State):
                                   product_prefactor = resultdata["prefactor_product_to_reactant"],
                                   barrier =           barrier,
                                   rate =              resultdata["prefactor_reactant_to_product"] * math.exp(-barrier / self.statelist.kT),
-                                  # rate =              forward_rate,
                                   repeats =           0)
 
         # If equilibrium rate, change the forward rate as well (persist so a
@@ -205,11 +197,20 @@ class AKMCState(state.State):
         if result['type'] == "random" or result['type'] == "dynamics":
             self.inc_proc_random_count(id)
 
+        # Store the process as soon as it is registered. Confidence stays
+        # at 0 until a repeat, and the next search of this reactant needs
+        # the row before that.
+        if getattr(self.config, "kdb_on", False):
+            from eon import process_catalog
+            try:
+                process_catalog.insert(self, id, self.config)
+            except Exception:
+                logger.exception("process catalog insert failed for process %s", id)
+
         # This was a unique process, so return the id.
         return id
 
     def append_search_result(self, result, comment, superbasin):
-        #try:
         f = open(self.search_result_path, 'a')
         resultdata = result['results']
 
@@ -230,8 +231,7 @@ class AKMCState(state.State):
                  resultdata["force_calls_prefactors"],
                  comment))
         f.close()
-        #except:
-        #    logger.warning("Failed to append search result.")
+        self.info.set("MetaData", "searches", self.get_number_of_searches() + 1)
 
     def get_ratetable(self, superbasin=None):
         """ Loads the process table if it has not been loaded and generates a rate table
@@ -295,7 +295,6 @@ class AKMCState(state.State):
 
         """
         # Possibly disable superbasin feature.
-        #if not self.config.sb_superbasin_confidence:
         try:
             if not self.config.sb_superbasin_confidence:
                 superbasin = None
@@ -304,7 +303,7 @@ class AKMCState(state.State):
 
         # Checking to see if all recycling jobs are complete
         if self.config.recycling_on and self.config.disp_moved_only:
-            job_table_path = os.path.join(self.config.path_root, "jobs.tbl")
+            job_table_path = str(Path(self.config.path_root) / "jobs.tbl")
             job_table = io.Table(job_table_path)
             if any([ t == 'recycling' for t in job_table.get_column('type') ]):
                 return 0.0
@@ -358,17 +357,16 @@ class AKMCState(state.State):
             if n < 10: return 0.0
 
             # probabilities
-            ps = numpy.array(list(repeats.values()),dtype=float)
+            ps = np.array(list(repeats.values()),dtype=float)
             ps /= sum(ps)
 
-            C = numpy.zeros(m)
+            C = np.zeros(m)
             for i in range(n):
                 C += (1.0-C)*ps
 
             return sum(C)/float(m)
 
         elif self.config.akmc_confidence_scheme == 'dynamics':
-            #print("into dynamics confidence")
             # filter out recycled saddles if displace_moved_only is true
             dyn_saddles = set()
             if self.config.disp_moved_only:
@@ -396,20 +394,19 @@ class AKMCState(state.State):
             total_rate_found = 0.0
             T1 = self.config.main_temperature
             for T2, T2_time in list(self.get_time_by_temp().items()):
-                #print("out of get_time_by_temp")
                 if T2_time == 0.0:
                     continue
 
                 # rates are at T1
-                rates = numpy.array([ p[1] for p in rt ])
-                prefactors = numpy.array([ p[2] for p in rt ])
+                rates = np.array([ p[1] for p in rt ])
+                prefactors = np.array([ p[2] for p in rt ])
                 if len(rates) == 0: return 0.0
 
                 # extrapolate to T2
                 rates_md = prefactors*(rates/prefactors)**(T1/T2)
 
                 time = T2_time*1e-15
-                C = 1.0-numpy.exp(-time*rates_md)
+                C = 1.0-np.exp(-time*rates_md)
                 total_rate_found = sum(rates)
 
                 # Chill confidence
@@ -615,7 +612,6 @@ class AKMCState(state.State):
         return self.info.get("MetaData", "time", 0.0)
 
     def get_time_by_temp(self):
-        #print("into get_time_by_temp")
         try:
             return dict([int(temp), float(time)] for temp, time in self.info.items("SearchTime"))
         except configparser.NoSectionError:
@@ -625,23 +621,20 @@ class AKMCState(state.State):
             # to avoid endless recursion if the exception is raised
             # again).
             self.increment_time(0.0, self.config.saddle_dynamics_temperature)
-            #try:
-            #    print(self.info.items('SearchTime', raw=True))
-            #except Exception as e:
-            #    print("exception: " + str(e))
             return dict([int(temp), float(time)] for temp, time in self.info.items("SearchTime", raw=True))
 
     def get_number_of_searches(self):
-        # TODO: this is inefficient!
-        f = open(self.search_result_path)
-        try:
-            n = 0
-            f.readline()
-            f.readline()
-            for line in f:
-                n += 1
-        finally:
-            f.close()
+        n = self.info.get("MetaData", "searches", None)
+        if n is not None:
+            return int(n)
+        n = 0
+        if Path(self.search_result_path).is_file():
+            with Path(self.search_result_path).open() as f:
+                f.readline()
+                f.readline()
+                for line in f:
+                    n += 1
+        self.info.set("MetaData", "searches", n)
         return n
 
     def get_total_saddle_count(self):
@@ -655,7 +648,6 @@ class AKMCState(state.State):
 
     def register_bad_saddle(self, result, store=False, superbasin=None):
         """ Registers a bad saddle. """
-        #print ("bad saddle ",result["results"]["termination_reason"])
         result_state_code = ["Good",
                              "Init",
                              "Saddle Search No Convex Region",
@@ -686,14 +678,13 @@ class AKMCState(state.State):
                 self.increment_time(result['results']['simulation_time'], result['results']['md_temperature'])
 
         if store:
-            if not os.path.isdir(self.bad_procdata_path):
-                os.mkdir(self.bad_procdata_path)
+            Path(self.bad_procdata_path).mkdir(exist_ok=True)
             for name, key in (("reactant_%d.con", 'reactant.con'),
                               ("product_%d.con", 'product.con'),
                               ("mode_%d.dat", 'mode.dat'),
                               ("results_%d.dat", 'results.dat'),
                               ("saddle_%d.con", 'saddle.con')):
-                path = os.path.join(self.bad_procdata_path, name % result['wuid'])
+                path = str(Path(self.bad_procdata_path) / (name % result['wuid']))
                 with io.atomic_write(path) as f:
                     f.writelines(result[key].getvalue())
 
@@ -711,9 +702,9 @@ class AKMCState(state.State):
 
     # Utility functions for compiling procdata paths, whether the files exist or not.
     def proc_saddle_path(self, id):
-        return os.path.join(self.procdata_path, "saddle_%d.con" % id)
+        return str(Path(self.procdata_path) / ("saddle_%d.con" % id))
     def proc_mode_path(self, id):
-        return os.path.join(self.procdata_path, "mode_%d.dat" % id)
+        return str(Path(self.procdata_path) / ("mode_%d.dat" % id))
 
 
 # Lambert-W function: http://keithbriggs.info/software/LambertW.py

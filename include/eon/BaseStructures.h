@@ -67,7 +67,11 @@ enum class PotType {
   METATOMIC,
   ZBL,
   SocketNWChem,
-  RGPOT
+  RGPOT,
+  DFTD3,
+  DFTD4,
+  EXPR,
+  MOPAC
 };
 
 enum class JobType {
@@ -92,7 +96,8 @@ enum class JobType {
   Monte_Carlo,
   Test,
   GP_Surrogate,
-  OH_TST
+  OH_TST,
+  Instanton
 };
 
 enum class OptType {
@@ -103,7 +108,8 @@ enum class OptType {
   CG,
   LBFGS,
   FIRE,
-  SD
+  SD,
+  XTSCI
 };
 
 enum class NEBInit { LINEAR, IDPP, IDPP_COLLECTIVE, SIDPP, SIDPP_ZBL, FILE };
@@ -121,11 +127,3 @@ enum class DimerRotationBackend {
 };
 
 } // namespace eonc
-
-// Backward-compat aliases during migration
-using eonc::DimerRotationBackend;
-using eonc::JobType;
-using eonc::NEBInit;
-using eonc::OptType;
-using eonc::PotType;
-using eonc::RunStatus;

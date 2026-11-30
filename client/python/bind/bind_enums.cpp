@@ -68,7 +68,11 @@ void bind_enums(nb::module_ &m) {
       .value("METATOMIC", eonc::PotType::METATOMIC)
       .value("ZBL", eonc::PotType::ZBL)
       .value("SocketNWChem", eonc::PotType::SocketNWChem)
-      .value("RGPOT", eonc::PotType::RGPOT);
+      .value("RGPOT", eonc::PotType::RGPOT)
+      .value("DFTD3", eonc::PotType::DFTD3)
+      .value("DFTD4", eonc::PotType::DFTD4)
+      .value("EXPR", eonc::PotType::EXPR)
+      .value("MOPAC", eonc::PotType::MOPAC);
 
   m.def(
       "pot_type_from_name",
@@ -105,7 +109,9 @@ void bind_enums(nb::module_ &m) {
       .value("Structure_Comparison", eonc::JobType::Structure_Comparison)
       .value("Monte_Carlo", eonc::JobType::Monte_Carlo)
       .value("Test", eonc::JobType::Test)
-      .value("GP_Surrogate", eonc::JobType::GP_Surrogate);
+      .value("GP_Surrogate", eonc::JobType::GP_Surrogate)
+      .value("OH_TST", eonc::JobType::OH_TST)
+      .value("Instanton", eonc::JobType::Instanton);
 
   m.def(
       "job_type_from_name",
@@ -129,7 +135,11 @@ void bind_enums(nb::module_ &m) {
       .value("CG", eonc::OptType::CG)
       .value("LBFGS", eonc::OptType::LBFGS)
       .value("FIRE", eonc::OptType::FIRE)
-      .value("SD", eonc::OptType::SD);
+      .value("SD", eonc::OptType::SD)
+#ifdef WITH_XTSCI
+      .value("XTSCI", eonc::OptType::XTSCI)
+#endif
+      ;
 
   nb::enum_<eonc::NEBInit>(m, "NEBInit")
       .value("LINEAR", eonc::NEBInit::LINEAR)

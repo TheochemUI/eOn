@@ -57,6 +57,13 @@ public:
 
   NudgedElasticBand::NEBStatus compute(void);
   NudgedElasticBand::NEBStatus getStatus() { return this->status; };
+  /// Iteration count from the last compute(). Zero before compute() runs.
+  [[nodiscard]] long lastIteration() const noexcept { return iteration_; }
+  [[nodiscard]] bool solidState() const noexcept { return solidState_; }
+  [[nodiscard]] double solidJacobian() const noexcept { return solidJacobian_; }
+  [[nodiscard]] const Matrix3d &cellForce(long image) const {
+    return projectedCellForce.at(static_cast<size_t>(image));
+  }
   void updateForces(bool ci_active);
   void updateForces(void) { updateForces(ci_enabled_); }
   void setCIEnabled(bool enabled) { ci_enabled_ = enabled; }
@@ -73,6 +80,9 @@ public:
 
   int atoms{0};
   long numImages{0}, climbingImage{0}, numExtrema{0};
+  // Reactant energy at construction. Zoom moves path[0] to the start of its
+  // window, so reported energies are measured from this value instead.
+  double reactantEnergy{0.0};
   std::vector<std::shared_ptr<Matter>> path; // NEB images
   std::vector<std::shared_ptr<AtomMatrix>> tangent;
   std::vector<std::shared_ptr<AtomMatrix>> projectedForce;
@@ -96,19 +106,24 @@ private:
   Parameters params;
   std::shared_ptr<Potential> pot;
   NEBStatus status;
+  long iteration_{0};
   eonc::log::Scoped log;
 
   // Cached strategies (constant across iterations)
   neb::TangentStrategy tangentStrat_;
   neb::ProjectionStrategy projectionStrat_;
+  bool solidState_{false};
+  double solidJacobian_{1.0};
+  std::vector<Matrix3d> projectedCellForce;
+  void prepareSolidState();
+  void projectSolidState(bool ci_active);
 };
 
 class NEBObjectiveFunction : public ObjectiveFunction {
 public:
   NEBObjectiveFunction(NudgedElasticBand *nebPassed,
                        const Parameters &parametersPassed)
-      : ObjectiveFunction(parametersPassed),
-        neb{nebPassed} {}
+      : ObjectiveFunction(parametersPassed), neb{nebPassed} {}
   // This is the odd one out, doesn't take a Matter so we null it
 
   ~NEBObjectiveFunction(void) {};
@@ -122,6 +137,10 @@ public:
   bool isUncertain();
   double getConvergence();
   VectorXd difference(const VectorXd &a, const VectorXd &b);
+  // One mass per free atom on each interior image, in band order.
+  VectorXd getMasses() const override;
+  // The band residual rotates with its tangent and is not a PES gradient.
+  bool supportsFiniteDifferenceCurvature() const override { return false; }
   NudgedElasticBand::NEBStatus status;
 
 private:
@@ -129,6 +148,3 @@ private:
 };
 
 } // namespace eonc
-
-using eonc::NEBObjectiveFunction;
-using eonc::NudgedElasticBand;

@@ -37,16 +37,21 @@ call — the same engines the binary uses.
 | Opaque batch | `make_job` + `Job.run` | any `JobType` via factory |
 
 `make_job(params)` still constructs every `JobType` the C++ factory supports
-(process search, dynamics, basin hopping, TAD, …) for workdir-oriented runs.
-Prefer the Matter-first classes for Matter-in / Matter-out work.
+(process search, dynamics, basin hopping, TAD, …) for one-shot workdir runs
+that own a Runtime. Prefer `Session` plus `make_job(params, session)` so
+tallies land on `session.write_potcall_summary()`. Prefer the Matter-first
+classes for Matter-in / Matter-out work.
 
 ## Install
 
 ```{code-block} bash
 pip install pyeonclient
 pip install 'pyeonclient[ase]'
-pip install 'rgpot>=2.5.2'   # multi-ABI engines for Metatomic via RGPOT
+pip install 'pyeonclient[metatomic]'
+pip install 'rgpot>=3.7.0'   # multi-ABI engines for Metatomic via RGPOT
 ```
+
+The `metatomic` extra does not define `WITH_METATOMIC` and does not pass `-Dwith_metatomic`.
 
 Typed Dimer/NEB specs come from the shared **[eon-schema](project:../devdocs/eon-schema.md)**
 package (`pip install 'pyeonclient[models]'` → `eon-schema>=0.2`). Job-config
@@ -135,7 +140,7 @@ print(ok, matter.potential_energy, matter.max_force)
 
 ```{code-block} python
 params.dimer_rotations_max = 10
-params.dimer_opt_method = "cg"            # cg | lbfgs | sd
+params.dimer_opt_method = pyec.OptType.CG  # CG | LBFGS | SD
 
 direction = np.random.default_rng(0).normal(size=matter.positions.shape)
 # Default method is "improved"
@@ -276,9 +281,11 @@ as a workdir-oriented job:
 
 ```{code-block} python
 params.job = pyec.JobType.Saddle_Search     # or Process_Search, Dynamics, …
-job = pyec.make_job(params)                 # reads cwd files like eonclient
+session = pyec.Session()
+job = pyec.make_job(params, session)        # reads cwd files like eonclient
 files = job.run()
-pyec.write_potcall_summary()
+del job
+session.write_potcall_summary()
 ```
 
 Use this for process search, dynamics, basin hopping, TAD, parallel replica,

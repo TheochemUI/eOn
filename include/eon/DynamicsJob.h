@@ -19,13 +19,10 @@ namespace eonc {
 class DynamicsJob : public Job {
 
 public:
-  DynamicsJob(std::unique_ptr<Parameters> parameters)
-      : Job(std::move(parameters)) {}
+  DynamicsJob(std::unique_ptr<Parameters> parameters, Runtime &rt)
+      : Job(std::move(parameters), rt) {}
   ~DynamicsJob(void) = default;
-  std::vector<std::string> run(void);
-  std::vector<std::string> returnFiles;
+  std::vector<std::string> run(void) override;
 };
 
 } // namespace eonc
-
-using eonc::DynamicsJob;

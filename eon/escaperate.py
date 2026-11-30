@@ -6,12 +6,12 @@ from io import StringIO
 import logging
 import logging.handlers
 logger = logging.getLogger('pr')
-import numpy
-numpy.seterr(divide="raise", over="raise", under="print", invalid="raise")
+import numpy as np
+np.seterr(divide="raise", over="raise", under="print", invalid="raise")
 import optparse
-import os
 import shutil
 import sys
+from pathlib import Path
 
 from eon import version
 from eon.config import ConfigClass
@@ -26,7 +26,7 @@ def parallelreplica(config: ConfigClass = None):
         raise TypeError("parallelreplica requires a ConfigClass instance")
     logger.info('Eon version: %s', version)
     # First of all, does the root directory even exist?
-    if not os.path.isdir(config.path_root):
+    if not Path(config.path_root).is_dir():
         logger.critical("Root directory does not exist")
         sys.exit(1)
 
@@ -54,11 +54,9 @@ def parallelreplica(config: ConfigClass = None):
 
     wuid = make_searches(comm, current_state, wuid, config)
 
-    # Write out metadata. XXX:ugly
-    metafile = os.path.join(config.path_results, 'info.txt')
     parser = configparser.RawConfigParser()
     write_pr_metadata(parser, current_state.number, time, wuid)
-    parser.write(open(metafile, 'w'))
+    io.write_info_txt(config, parser)
     io.save_prng_state(io.prng_state_path(config))
 
 def step(current_time, current_state, states, transition, config: ConfigClass = None):
@@ -66,7 +64,7 @@ def step(current_time, current_state, states, transition, config: ConfigClass = 
         raise TypeError("step requires a ConfigClass instance")
     next_state = states.get_product_state(current_state.number, transition['process_id'])
     next_state.zero_time()
-    dynamics = io.Dynamics(os.path.join(config.path_results, "dynamics.txt"))
+    dynamics = io.Dynamics(str(Path(config.path_results) / "dynamics.txt"))
     proc = current_state.get_process(transition['process_id'])
     dynamics.append(current_state.number, transition['process_id'],
                     next_state.number, transition['time'], transition['time']+current_time, 0, 0, current_state.get_energy())
@@ -81,18 +79,17 @@ def step(current_time, current_state, states, transition, config: ConfigClass = 
 def get_statelist(config: ConfigClass = None):
     if config is None:
         raise TypeError("get_statelist requires a ConfigClass instance")
-    initial_state_path = os.path.join(config.path_root, 'pos.con')
+    initial_state_path = str(Path(config.path_root) / "pos.con")
     return prstatelist.PRStateList(initial_state_path, config=config)
 
 def get_pr_metadata(config: ConfigClass = None):
     if config is None:
         raise TypeError("get_pr_metadata requires a ConfigClass instance")
-    if not os.path.isdir(config.path_results):
-        os.makedirs(config.path_results)
-    metafile = os.path.join(config.path_results, 'info.txt')
+    Path(config.path_results).mkdir(parents=True, exist_ok=True)
+    metafile = io.info_txt_path(config)
     parser = configparser.ConfigParser()
-    if os.path.isfile(metafile):
-        parser.read(metafile)
+    if Path(metafile).is_file():
+        parser.read(str(metafile))
         try:
             start_state_num = parser.getint("Simulation Information",'current_state')
         except:
@@ -122,16 +119,16 @@ def write_pr_metadata(parser, current_state_num, time, wuid):
 
 def end_state_table_path(config, state_number):
     """Escape-rate table for one reactant state, under ConfigClass.path_states."""
-    return os.path.join(config.path_states, str(state_number), "end_state_table")
+    return str(Path(config.path_states) / str(state_number) / "end_state_table")
 
 
 def load_end_state_table(path):
     """Read the end-state table. The file is opened for reading from the start."""
     rows = []
-    if not os.path.isfile(path):
+    p = Path(path)
+    if not p.is_file():
         return rows
-    with open(path, "r") as f:
-        lines = f.readlines()
+    lines = p.read_text().splitlines()
     for line in lines[1:]:
         parts = line.split()
         if len(parts) < 4:
@@ -149,9 +146,9 @@ def load_end_state_table(path):
 
 
 def save_end_state_table(path, rows):
-    parent = os.path.dirname(path)
-    if parent:
-        os.makedirs(parent, exist_ok=True)
+    parent = Path(path).parent
+    if parent != Path("."):
+        parent.mkdir(parents=True, exist_ok=True)
     with io.atomic_write(path) as g:
         g.write("state       views         rate        time        process_id\n")
         for row in rows:
@@ -178,7 +175,7 @@ def find_matching_process(product, state, config):
         return None
     for pid in state.procs:
         ppath = state.proc_product_path(pid)
-        if not os.path.isfile(ppath):
+        if not Path(ppath).is_file():
             continue
         product2 = io.loadcon(ppath)
         if atoms.match(
@@ -189,6 +186,9 @@ def find_matching_process(product, state, config):
             True,
             check_rotation=config.comp_check_rotation,
             use_identical=config.comp_use_identical,
+            # A config-like object without the option compares positions
+            # as they are, without removing a rigid translation.
+            remove_translation=getattr(config, "comp_remove_translation", False),
         ):
             return pid
     return None
@@ -250,8 +250,7 @@ def make_searches(comm, current_state, wuid, config: ConfigClass = None):
     if config is None:
         raise TypeError("make_searches requires a ConfigClass instance")
     reactant = current_state.get_reactant()
-    #XXX:what if the user changes the bundle size?
-    num_in_buffer = comm.get_queue_size()*config.comm_job_bundle_size
+    num_in_buffer = comm.queued_search_count()
     logger.info("Queue contains %i searches" % num_in_buffer)
     num_to_make = max(config.comm_job_buffer_size - num_in_buffer, 0)
     logger.info("Making %i searches" % num_to_make)
@@ -266,11 +265,6 @@ def make_searches(comm, current_state, wuid, config: ConfigClass = None):
     reactIO = StringIO()
     io.savecon(reactIO, reactant)
 
-    # Merge potential files into invariants
-    #XXX: Should this be in our "science" maybe the communicator should
-    #     handle this.
-    invariants = dict(invariants, **io.load_potfiles(config.path_pot))
-
     searches = []
     for i in range(num_to_make):
         search = {}
@@ -279,7 +273,7 @@ def make_searches(comm, current_state, wuid, config: ConfigClass = None):
         ini_changes = [
                         ('Main', 'job', 'parallel_replica'),
                         ('Main', 'random_seed',
-                            str(int(numpy.random.random()*10**9))),
+                            str(int(np.random.random()*10**9))),
                       ]
         search['config.ini'] = io.modify_config(config.config_path, ini_changes)
         searches.append(search)
@@ -293,9 +287,10 @@ def register_results(comm, current_state, states, config: ConfigClass = None):
     if config is None:
         raise TypeError("register_results requires a ConfigClass instance")
     logger.info("Registering results")
-    if os.path.isdir(config.path_jobs_in):
-        shutil.rmtree(config.path_jobs_in)
-    os.makedirs(config.path_jobs_in)
+    jobs_in = Path(config.path_jobs_in)
+    if jobs_in.is_dir():
+        shutil.rmtree(jobs_in)
+    jobs_in.mkdir(parents=True)
     # Function used by communicator to determine whether to discard a result
     def keep_result(name):
         return True
@@ -347,17 +342,7 @@ def main(config: ConfigClass = None):
 
     if len(args) > 1:
         print("takes only one positional argument")
-    sys.argv = sys.argv[0:1]
-    if len(args) == 1:
-        sys.argv += args
-    if len(sys.argv) > 1:
-        config.init(sys.argv[-1])
-    else:
-        config.init()
-    # set options.path_root to be where the config file is if given as an arg
-    if config.path_root.strip() == '.' and len(args) == 1:
-        config.path_root = os.path.abspath(os.path.dirname(args[0]))
-        os.chdir(config.path_root)
+    config.init_from_cli(args)
 
     if config.comm_job_bundle_size != 1:
         print("error: Parallel Replica only supports a bundle size of 1")
@@ -372,28 +357,28 @@ def main(config: ConfigClass = None):
             rmdirs = [config.path_jobs_out, config.path_jobs_in, config.path_states,
                     config.path_scratch]
             if config.debug_keep_all_results:
-                rmdirs.append(os.path.join(config.path_root, "old_searches"))
+                rmdirs.append(Path(config.path_root) / "old_searches")
             for i in rmdirs:
-                if os.path.isdir(i):
-                    shutil.rmtree(i)
-                    #XXX: ugly way to remove all empty directories containing this one
-                    os.mkdir(i)
-                    os.removedirs(i)
+                if Path(i).is_dir():
+                    io.remove_tree_and_empty_parents(i)
 
-            dynamics_path = os.path.join(config.path_results, "dynamics.txt")
-            info_path = os.path.join(config.path_results, "info.txt")
-            log_path = os.path.join(config.path_results, "pr.log")
-            prng_path = io.prng_state_path(config)
-            for i in [info_path, dynamics_path, log_path, prng_path]:
-                if os.path.isfile(i):
-                    os.remove(i)
+            results = Path(config.path_results)
+            for i in [
+                io.info_txt_path(config),
+                results / "dynamics.txt",
+                results / "pr.log",
+                io.prng_state_path(config),
+            ]:
+                p = Path(i)
+                if p.is_file():
+                    p.unlink()
 
             print("Reset")
         sys.exit(0)
 
     # setup logging
     logging.basicConfig(level=logging.DEBUG,
-            filename=os.path.join(config.path_results, "pr.log"),
+            filename=str(Path(config.path_results) / "pr.log"),
             format="%(asctime)s %(levelname)s:%(name)s: %(message)s",
             datefmt="%F %T")
     logging.raiseExceptions = False
@@ -406,7 +391,7 @@ def main(config: ConfigClass = None):
         console.setFormatter(formatter)
         rootlogger.addHandler(console)
 
-    lock = locking.LockFile(os.path.join(config.path_results, "lockfile"))
+    lock = locking.LockFile(str(Path(config.path_results) / "lockfile"))
 
     if lock.aquirelock():
         if config.comm_type == 'mpi':

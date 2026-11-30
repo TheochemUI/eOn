@@ -10,22 +10,26 @@
 ** https://github.com/TheochemUI/eOn
 */
 #pragma once
+#include "CancelToken.h"
 #include "ConFileIO.h"
 #include "Eigen.h"
 #include "EonLogger.h"
-#include "Parameters.h"
+#include "PbcSimd.h"
 #include "Potential.h"
+#include "StructureComparisonOptions.h"
 #include "SurrogatePotential.h"
 #include <array>
-#include <cmath>
 #include <cstdint>
 #include <memory>
+#include <span>
 #include <string>
+#include <utility>
 #include <vector>
 
 // This is a forward declaration of BondBoost to avoid a circular dependency.
 namespace eonc {
 class BondBoost;
+class Parameters;
 
 // Position / difference MIC conventions (issue #176). Legacy matches historical
 // applyPeriodicBoundary (fmod to [0,1) fractional). MinimumImage matches the
@@ -41,11 +45,10 @@ namespace pbc {
 // Minimum-image on a difference vector (fractional in [-0.5, 0.5)).
 inline AtomMatrix apply(const AtomMatrix &diff, const Matrix3d &cell,
                         const Matrix3d &cellInverse) {
-  // Transform to fractional coordinates, wrap to [-0.5, 0.5), transform back.
-  // Uses floor(x + 0.5) instead of double-fmod: single x86 vroundsd instruction
-  // vs expensive fmod library call. Vectorized via Eigen .array() operations.
+  // Fractional coordinates, minimum-image wrap to [-0.5, 0.5), back to
+  // Cartesian. x - floor(x + 0.5), Highway when the build has it.
   AtomMatrix frac = diff * cellInverse;
-  frac.array() -= (frac.array() + 0.5).floor();
+  wrapMinimumImage(frac.data(), static_cast<size_t>(frac.size()));
   return frac * cell;
 }
 
@@ -54,11 +57,8 @@ inline AtomMatrix apply(const AtomMatrix &diff, const Matrix3d &cell,
 inline AtomMatrix applyLegacy(const AtomMatrix &coords, const Matrix3d &cell,
                               const Matrix3d &cellInverse) {
   AtomMatrix frac = coords * cellInverse;
-  for (int i = 0; i < frac.rows(); i++) {
-    for (int j = 0; j < 3; j++) {
-      frac(i, j) = std::fmod(frac(i, j) + 1.0, 1.0);
-    }
-  }
+  // Same values as fmod(x + 1, 1): (x + 1) - trunc(x + 1).
+  wrapLegacyUnit(frac.data(), static_cast<size_t>(frac.size()));
   return frac * cell;
 }
 
@@ -91,31 +91,12 @@ inline VectorXd applyV(const VectorXd &diffVector, const Matrix3d &cell,
 
 class Matter {
 public:
-  ~Matter() = default;
-  Matter(std::shared_ptr<Potential> pot, const Parameters &params)
-      : potential{pot},
-        // Isolated molecular QM (NWChem/ORCA) must start with PBC off (#188).
-        usePeriodicBoundaries{!(pot && pot->requiresIsolatedMoleculeLayout())},
-        pbcConvention{PbcConvention::Legacy},
-        recomputePotential{true},
-        forceCalls{0},
-        removeNetForce{params.main_options.removeNetForce},
-        structComp{params.structure_comparison_options},
-        parameters{&params},
-        nAtoms{0},
-        positions{MatrixXd::Zero(0, 3)},
-        velocities{MatrixXd::Zero(0, 3)},
-        forces{MatrixXd::Zero(0, 3)},
-        biasForces{MatrixXd::Zero(0, 3)},
-        biasPotential{nullptr},
-        masses{Eigen::VectorXd::Zero(0)},
-        atomicNrs{Eigen::VectorXi::Zero(0)},
-        isFixed{AtomMatrix::Zero(0, 3)},
-        cell{Matrix3d::Zero()},
-        cellInverse{Matrix3d::Zero()},
-        energyVariance{0.0},
-        potentialEnergy{0.0} {} // the number of atoms shall be set later
-  // using resize()
+  ~Matter();
+  Matter(std::shared_ptr<Potential> pot, const Parameters &params);
+  /// Exclusive handoff. A later copy shares this instance; it does not clone
+  /// it.
+  Matter(std::unique_ptr<Potential> pot, const Parameters &params)
+      : Matter(std::shared_ptr<Potential>(std::move(pot)), params) {}
   Matter(const Matter &matter);                  // create a copy of matter
   const Matter &operator=(const Matter &matter); // copy the matter object
   /// Move: transfers retained movie ConFrames (move-only). User copy
@@ -160,12 +141,8 @@ public:
     return std::move(movie_frames_);
   }
 
-  AtomMatrix pbc(const AtomMatrix &diff) const {
-    return eonc::pbc::apply(diff, cell, cellInverse);
-  }
-  VectorXd pbcV(const VectorXd &diff) const {
-    return eonc::pbc::applyV(diff, cell, cellInverse);
-  }
+  AtomMatrix pbc(const AtomMatrix &diff) const;
+  VectorXd pbcV(const VectorXd &diff) const;
 
   size_t getPotentialCalls() const;
   const AtomMatrix &getPositions() const; // return coordinates of atoms
@@ -187,6 +164,11 @@ public:
   void setVelocities(const AtomMatrix &v);
   void setBiasForces(const AtomMatrix &bf);
   void setBiasPotential(BondBoost *bondBoost);
+  /// The bias potential added to this Matter's forces, or nullptr.
+  BondBoost *getBiasPotential() const;
+  /// Copy another structure in and keep this Matter's own bias potential.
+  /// operator= clears the bias pointer, because it names the source's boost.
+  void assignKeepingBias(const Matter &other);
   void setForces(const AtomMatrix &f);
   AtomMatrix getAccelerations();
 
@@ -227,13 +209,32 @@ public:
   void setFixedMask(long int atom, std::array<bool, 3> mask);
   double getEnergyVariance() const;
   double getPotentialEnergy() const;
+  /// Cauchy stress in eV/Angstrom^3. Recomputes the potential so the tensor
+  /// belongs to this image. The potential must report stress.
+  Matrix3d cauchyStress();
 
-  /// Whether forces need recomputation (positions changed since last eval).
-  [[nodiscard]] bool needsForceUpdate() const { return recomputePotential; }
+  /// Whether forces need recomputation (positions or surface epoch changed).
+  [[nodiscard]] bool needsForceUpdate() const {
+    return recomputePotential || epochDirty();
+  }
+
+  /// Host surface generation. A GP refit increments this; identical
+  /// positions then miss the energy and variance caches. Combined with
+  /// Potential::surfaceEpoch() as the other half of the cache key.
+  void setSurfaceEpoch(unsigned long long epoch);
+  [[nodiscard]] unsigned long long getSurfaceEpoch() const noexcept {
+    return surfaceEpoch_;
+  }
 
   /// Mutable access to force storage for batched potential evaluation.
   /// Caller must also call setComputedPotential() after writing forces.
-  double *forcesData() { return forces.data(); }
+  double *forcesData();
+  /// Puts a known evaluation back after a position reset: the forces and
+  /// energy of a geometry this object held before, so no potential call
+  /// follows. Fixed-atom masking applies on read as for any evaluation.
+  void setEvaluation(const AtomMatrix &forces, double energy) {
+    restoreFileForces(forces, true, energy);
+  }
 
   /// Set energy/variance from external batched evaluation and mark forces
   /// as up-to-date (recomputePotential = false).
@@ -257,10 +258,12 @@ public:
 
   double maxForce(void) const;
 
-  /// Parameters.main_options.writeConForces for this Matter, if bound.
-  [[nodiscard]] bool getWriteConForces() const noexcept {
-    return parameters != nullptr && parameters->main_options.writeConForces;
-  }
+  /// Max per-atom Euclidean norm of `rows`. Atoms fixed on every axis are
+  /// ignored. `rows` must have one row per atom.
+  [[nodiscard]] double maxFreeAtomForce(const AtomMatrix &rows) const;
+
+  /// Parameters.main_options().writeConForces for this Matter, if bound.
+  [[nodiscard]] bool getWriteConForces() const noexcept;
 
   // I/O delegates to eonc::io free functions (IoStatus for bindings).
   [[nodiscard]] io::IoStatus writeTibble(std::string filename) {
@@ -297,12 +300,20 @@ public:
   /// .con column-5 index (pre-grouping); public for I/O / bindings.
   /// Held 64-bit wide: readcon carries the column as a uint64_t, and a
   /// 32-bit slot drops the high half of any id past 2^31.
-  [[nodiscard]] std::int64_t getAtomIndex(long int atom) const {
-    return atomIndex(atom);
+  [[nodiscard]] std::int64_t getAtomIndex(long int atom) const;
+  void setAtomIndex(long int atom, std::int64_t index);
+
+  /// Map a CON file-order row onto the Matter row after matter_order.
+  /// Identity when the Matter was not loaded from a .con, or the ids
+  /// were already ascending.
+  [[nodiscard]] long mapFileRow(long file_row) const {
+    if (file_row < 0 || file_row >= nAtoms ||
+        fileToMatter.size() != static_cast<size_t>(nAtoms)) {
+      return file_row;
+    }
+    return fileToMatter[static_cast<size_t>(file_row)];
   }
-  void setAtomIndex(long int atom, std::int64_t index) {
-    atomIndex(atom) = index;
-  }
+  void setFileToMatter(std::vector<long> map) { fileToMatter = std::move(map); }
 
   /// CON header lines (indices 0..4); public for I/O / bindings.
   [[nodiscard]] const std::array<std::string, 5> &getHeaderCon() const {
@@ -323,6 +334,10 @@ public:
     recomputePotential = true;
     recomputeMaskedForces = true;
   }
+
+  void setCancelToken(CancelToken token) { cancel_token_ = std::move(token); }
+  [[nodiscard]] const CancelToken &cancelToken() const { return cancel_token_; }
+  void pollCancel(const char *site) const { cancel_token_.poll(site); }
   /// Apply MIC wrap when periodic boundaries are enabled (I/O path).
   void applyPeriodicBoundaryIfEnabled() {
     if (usePeriodicBoundaries) {
@@ -353,39 +368,45 @@ private:
   // CON file header lines (indices 0-4 map to old headerCon1,2,4,5,6)
   std::array<std::string, 5> headerCon;
 
+  [[nodiscard]] bool epochDirty() const;
+  void stampSurfaceEpoch() const;
   void computePotential() const;
+  void captureStress() const;
   void applyPeriodicBoundary();
   void applyPeriodicBoundary(double &component, int axis);
   void applyPeriodicBoundary(AtomMatrix &diff);
 
   // Narrowed from Parameters: only fields Matter actually reads
   bool removeNetForce{true};
-  Parameters::structure_comparison_options_t structComp;
+  StructureComparisonOptions structComp;
   // Full Parameters pointer retained solely for relax() delegation
   const Parameters *parameters;
   long nAtoms;
-  AtomMatrix positions;
-  AtomMatrix velocities;
-  mutable AtomMatrix forces;
-  AtomMatrix biasForces;
+  /// Eigen matrices (positions, forces, cell, masks, masses). Incomplete
+  /// here so this header does not embed their layout in Matter.
+  struct Impl;
+  std::unique_ptr<Impl> impl_;
   BondBoost *biasPotential{nullptr};
-  VectorXd masses;
-  VectorXi atomicNrs;
-  AtomMatrix isFixed; // Nx3; 1.0 if that axis is fixed, 0.0 if free
-  Eigen::Matrix<std::int64_t, Eigen::Dynamic, 1>
-      atomIndex; // original atom index from .con column 5
-  mutable AtomMatrix freeMask; // cached Nx3 mask (1.0 for free, 0.0 for fixed)
-  mutable AtomMatrix maskedForces;      // cached forces with fixed atoms zeroed
+  std::vector<long> fileToMatter; // CON file row -> Matter row
+  /// Write .con forces without the fixed-atom mask setForces applies.
+  void restoreFileForces(const AtomMatrix &fileForces, bool trustEnergy,
+                         double energy);
   mutable std::vector<int> freeIndices; // cached indices of free atoms
   mutable bool recomputeFreeMask{true};
   mutable bool recomputeMaskedForces{true};
-  Matrix3d cell;
-  Matrix3d cellInverse;
   mutable double energyVariance;
   std::vector<readcon::ConFrame> movie_frames_;
   mutable double potentialEnergy;
+  unsigned long long surfaceEpoch_{0};
+  mutable unsigned long long cachedHostEpoch_{0};
+  mutable unsigned long long cachedPotEpoch_{0};
+  CancelToken cancel_token_;
 };
 
-} // namespace eonc
+/// Evaluates every system that needs a force update. With a potential
+/// that batches, the dirty systems go through forceBatch in one call, so
+/// calculator groups take them together; otherwise each computes on its
+/// own. Systems that are current are left alone.
+void evaluateTogether(Potential &pot, std::span<Matter *const> systems);
 
-using eonc::Matter;
+} // namespace eonc

@@ -68,6 +68,29 @@ double OHTSTJob::gaussDraw() {
   return r * std::cos(2.0 * helpers::pi * u2);
 }
 
+AtomMatrix minImageRemoveRigidDrift(const Matter &reference, AtomMatrix diff,
+                                    Eigen::RowVector3d *totalDrift) {
+  // AV-embedded frames ride the defect (drift = one hop vector, a/2<011>
+  // observed). Atoms near a cell boundary min-image inconsistently until
+  // that drift is gone, so min-image and de-drift iterate to a fixed point.
+  // The residual is the localized reaction coordinate.
+  Eigen::RowVector3d total = Eigen::RowVector3d::Zero();
+  for (int pass = 0; pass < 6; ++pass) {
+    diff = reference.pbc(diff);
+    const Eigen::RowVector3d drift =
+        diff.colwise().sum() / static_cast<double>(diff.rows());
+    diff.rowwise() -= drift;
+    total += drift;
+    if (drift.norm() < 1e-6) {
+      break;
+    }
+  }
+  if (totalDrift != nullptr) {
+    *totalDrift = total;
+  }
+  return diff;
+}
+
 void OHTSTJob::drawThermalVelocities(VectorXd &vel, const VectorXd *normal) {
   for (long k = 0; k < vel.size(); ++k) {
     vel[k] = std::sqrt(m_kbt / m_masses3N[k]) * gaussDraw();
@@ -83,7 +106,8 @@ bool OHTSTJob::symmetryReflect(const VectorXd &xR, VectorXd &x, VectorXd &v,
     return false;
   }
   // Eq 15: distance from the configuration to each half-line
-  // l_i = { R + t p_i, t >= 0 }.
+  // l_i = { R + t p_i, t >= 0 }. For t < 0 the closest point is the
+  // reactant endpoint, not the foot on the infinite line.
   const VectorXd rel = x - xR;
   const double rel2 = rel.squaredNorm();
   double dPrimary = 0.0;
@@ -91,7 +115,7 @@ bool OHTSTJob::symmetryReflect(const VectorXd &xR, VectorXd &x, VectorXd &v,
   double dMin = 0.0;
   for (size_t i = 0; i < m_symDirs.size(); ++i) {
     const double proj = rel.dot(m_symDirs[i]);
-    const double d2 = std::max(0.0, rel2 - proj * proj);
+    const double d2 = (proj < 0.0) ? rel2 : std::max(0.0, rel2 - proj * proj);
     const double d = std::sqrt(d2);
     if (i == 0) {
       dPrimary = d;
@@ -122,15 +146,17 @@ bool OHTSTJob::symmetryReflect(const VectorXd &xR, VectorXd &x, VectorXd &v,
   return true;
 }
 
-OHTSTJob::PlaneAverages OHTSTJob::samplePlane(Matter &matter,
+OHTSTJob::PlaneAverages OHTSTJob::samplePlane(Matter &matter, VectorXd &x,
                                               const VectorXd &gamma,
                                               const VectorXd &normal) {
-  const long equilSteps = params.oh_tst_options.equil_steps;
-  const long sampleSteps = params.oh_tst_options.sample_steps;
-  const double alphaRot = params.oh_tst_options.alpha_rot;
+  const long equilSteps = params.oh_tst_options().equil_steps;
+  const long sampleSteps = params.oh_tst_options().sample_steps;
+  const double alphaRot = params.oh_tst_options().alpha_rot;
 
-  // Constrain the current geometry exactly onto the plane.
-  VectorXd x = matter.getPositionsFreeV();
+  // Constrain the unwrapped free coordinates onto the plane. Matter
+  // stores the periodic image: a coordinate just outside the cell comes
+  // back from getPositionsFreeV shifted by a lattice vector, and
+  // projecting that image lands on a different 3N point.
   x -= normal * normal.dot(x - gamma);
   matter.setPositionsFreeV(x);
 
@@ -141,13 +167,13 @@ OHTSTJob::PlaneAverages OHTSTJob::samplePlane(Matter &matter,
   // Verlet step (the auxiliary momenta start fresh per sampling
   // block); velocities re-project onto the plane after every kick.
   std::unique_ptr<GleThermostat> gle;
-  if (params.oh_tst_options.thermostat == "gle") {
+  if (params.oh_tst_options().thermostat == "gle") {
     const MatrixXd a =
-        GleThermostat::loadDriftMatrix(params.oh_tst_options.gle_a_file);
+        GleThermostat::loadDriftMatrix(params.oh_tst_options().gle_a_file);
     gle = std::make_unique<GleThermostat>(a, m_kbt, 0.5 * m_dt, x.size());
     if (!gle->valid()) {
       EONC_LOG_CRITICAL("OH-TST gle thermostat unusable (gle_a_file = {})",
-                        params.oh_tst_options.gle_a_file);
+                        params.oh_tst_options().gle_a_file);
       throw std::runtime_error("oh_tst: gle thermostat unusable");
     }
   }
@@ -224,15 +250,15 @@ double OHTSTJob::reactantQRatio(Matter &matter, const VectorXd &gammaR,
   // 1 / |(r_{i+1} - r_i).n|. The trajectory is unconstrained,
   // thermostatted, and stays in the reactant basin by construction
   // (it starts there and the barrier is >> kT).
-  const long steps = params.oh_tst_options.reactant_md_steps;
-  const long equilSteps = params.oh_tst_options.equil_steps;
+  const long steps = params.oh_tst_options().reactant_md_steps;
+  const long equilSteps = params.oh_tst_options().equil_steps;
   VectorXd x = matter.getPositionsFreeV();
   VectorXd v(x.size());
   drawThermalVelocities(v, nullptr);
   std::unique_ptr<GleThermostat> gle;
-  if (params.oh_tst_options.thermostat == "gle") {
+  if (params.oh_tst_options().thermostat == "gle") {
     const MatrixXd a =
-        GleThermostat::loadDriftMatrix(params.oh_tst_options.gle_a_file);
+        GleThermostat::loadDriftMatrix(params.oh_tst_options().gle_a_file);
     gle = std::make_unique<GleThermostat>(a, m_kbt, 0.5 * m_dt, x.size());
     if (!gle->valid()) {
       throw std::runtime_error("oh_tst: gle thermostat unusable");
@@ -282,32 +308,32 @@ std::vector<std::string> OHTSTJob::run(void) {
   auto reactant = std::make_shared<Matter>(pot, params);
   auto product = std::make_shared<Matter>(pot, params);
   if (!eonc::io::io_ok(
-          reactant->con2matter(params.oh_tst_options.reactant_filename))) {
+          reactant->con2matter(params.oh_tst_options().reactant_filename))) {
     EONC_LOG_CRITICAL("OH-TST failed to load {}",
-                      params.oh_tst_options.reactant_filename);
+                      params.oh_tst_options().reactant_filename);
     throw std::runtime_error("oh_tst: failed to load reactant");
   }
   if (!eonc::io::io_ok(
-          product->con2matter(params.oh_tst_options.product_filename))) {
+          product->con2matter(params.oh_tst_options().product_filename))) {
     EONC_LOG_CRITICAL("OH-TST failed to load {}",
-                      params.oh_tst_options.product_filename);
+                      params.oh_tst_options().product_filename);
     throw std::runtime_error("oh_tst: failed to load product");
   }
 
-  const double temperature = params.main_options.temperature;
-  EONC_LOG_INFO("[oh_tst] thermostat = {}{}", params.oh_tst_options.thermostat,
-                params.oh_tst_options.thermostat == "gle"
-                    ? std::string(" (drift: ") +
-                          params.oh_tst_options.gle_a_file + ")"
-                    : std::string());
-  m_kbt = params.constants.kB * temperature;
-  m_dt = params.oh_tst_options.time_step / params.constants.timeUnit;
-  m_seedState = (params.main_options.randomSeed > 0)
-                    ? params.main_options.randomSeed
+  const double temperature = params.main_options().temperature;
+  EONC_LOG_INFO(
+      "[oh_tst] thermostat = {}{}", params.oh_tst_options().thermostat,
+      params.oh_tst_options().thermostat == "gle"
+          ? std::string(" (drift: ") + params.oh_tst_options().gle_a_file + ")"
+          : std::string());
+  m_kbt = params.constants().kB * temperature;
+  m_dt = params.oh_tst_options().time_step / params.constants().timeUnit;
+  m_seedState = (params.main_options().randomSeed > 0)
+                    ? params.main_options().randomSeed
                     : 12345;
   // Per-step collision probability from the Andersen collision period.
-  const double tcol =
-      params.thermostat_options.andersen_tcol_input / params.constants.timeUnit;
+  const double tcol = params.thermostat_options().andersen_tcol_input /
+                      params.constants().timeUnit;
   m_andersenProb = (tcol > 0.0) ? std::min(1.0, m_dt / tcol) : 0.1;
 
   // Free-DOF mass vector (amu per coordinate).
@@ -329,22 +355,8 @@ std::vector<std::string> OHTSTJob::run(void) {
   VectorXd diff = product->getPositionsFreeV() - xR;
   {
     AtomMatrix d(AtomMatrix::Map(diff.data(), diff.size() / 3, 3));
-    // Rigid-translation alignment under PBC: AV-embedded state frames
-    // ride the defect (drift = one hop vector, a/2<011> observed), so
-    // atoms near cell boundaries min-image inconsistently until the
-    // drift is gone. Iterate min-image -> de-drift to the fixed point;
-    // the converged residual is the localized reaction coordinate.
     Eigen::RowVector3d total_drift = Eigen::RowVector3d::Zero();
-    for (int pass = 0; pass < 6; ++pass) {
-      d = reactant->pbc(d);
-      const Eigen::RowVector3d drift =
-          d.colwise().sum() / static_cast<double>(d.rows());
-      d.rowwise() -= drift;
-      total_drift += drift;
-      if (drift.norm() < 1e-6) {
-        break;
-      }
-    }
+    d = minImageRemoveRigidDrift(*reactant, std::move(d), &total_drift);
     EONC_LOG_INFO("[oh_tst] rigid drift removed: ({:.4f}, {:.4f}, "
                   "{:.4f}) A per atom",
                   total_drift[0], total_drift[1], total_drift[2]);
@@ -370,8 +382,8 @@ std::vector<std::string> OHTSTJob::run(void) {
   m_symXR = xR;
   m_symDirs.clear();
   m_symDirs.push_back(u);
-  if (!params.oh_tst_options.symmetry_products.empty()) {
-    std::string rest = params.oh_tst_options.symmetry_products;
+  if (!params.oh_tst_options().symmetry_products.empty()) {
+    std::string rest = params.oh_tst_options().symmetry_products;
     while (!rest.empty()) {
       const auto comma = rest.find(',');
       std::string fname = rest.substr(0, comma);
@@ -386,7 +398,7 @@ std::vector<std::string> OHTSTJob::run(void) {
       }
       VectorXd d = other.getPositionsFreeV() - xR;
       AtomMatrix dm(AtomMatrix::Map(d.data(), d.size() / 3, 3));
-      dm = reactant->pbc(dm);
+      dm = minImageRemoveRigidDrift(*reactant, std::move(dm), nullptr);
       d = VectorXd::Map(dm.data(), d.size());
       const double dn = d.norm();
       if (dn > 1e-8) {
@@ -401,17 +413,20 @@ std::vector<std::string> OHTSTJob::run(void) {
   // Plane state: progression coordinate s, normal n, their conjugate
   // velocities, and the previous-iteration driving forces for the
   // two-force velocity Verlet updates (Eqs 6-7 and 9-10).
-  double s = params.oh_tst_options.s_init * guideLen;
+  double s = params.oh_tst_options().s_init * guideLen;
   double vS = 0.0;
   VectorXd n = u;
   VectorXd omega = VectorXd::Zero(n.size());
-  const double mS = params.oh_tst_options.plane_mass;
-  const double dtPlane = params.oh_tst_options.plane_time_step;
-  const double dsMax = params.oh_tst_options.ds_max;
-  const double dThetaMax = params.oh_tst_options.dtheta_max;
-  const double fTol = params.oh_tst_options.force_tol;
+  const double mS = params.oh_tst_options().plane_mass;
+  const double dtPlane = params.oh_tst_options().plane_time_step;
+  const double dsMax = params.oh_tst_options().ds_max;
+  const double dThetaMax = params.oh_tst_options().dtheta_max;
+  const double fTol = params.oh_tst_options().force_tol;
 
   Matter walker(*reactant);
+  // Carry the unwrapped free coordinates. The next plane must not reload
+  // them after setPositionsFreeV has wrapped the configuration.
+  VectorXd xFree = walker.getPositionsFreeV();
 
   // Reversible-work accumulators and the previous plane's averages
   // for the trapezoid rules of Eqs 18-19.
@@ -434,10 +449,15 @@ std::vector<std::string> OHTSTJob::run(void) {
     EONC_LOG_ERROR("[oh_tst] cannot open oh_tst_progression.dat");
   }
 
-  const bool scanMode = params.oh_tst_options.pmf_scan;
-  const long nScan = std::max(2L, params.oh_tst_options.scan_planes);
-  const double dsScan = scanMode ? (guideLen / (double)(nScan - 1)) : 0.0;
-  const long nPlanes = scanMode ? nScan : params.oh_tst_options.max_planes;
+  const bool scanMode = params.oh_tst_options().pmf_scan;
+  const long nScan = std::max(2L, params.oh_tst_options().scan_planes);
+  const long nPlanes = scanMode ? nScan : params.oh_tst_options().max_planes;
+  // Adaptive runs start at s_init, off the force-free reactant. A PMF
+  // scan is a uniform reactant->product grid, so plane 0 is s = 0.
+  if (scanMode) {
+    s = pmfScanS(0, nScan, guideLen);
+    sBest = s;
+  }
   long plane = 0;
   bool converged = false;
   // Sec IIC guideline refinement: after the translational force first
@@ -450,8 +470,11 @@ std::vector<std::string> OHTSTJob::run(void) {
   VectorXd gDir = u;
   long rotOnlySteps = 0;
   for (; plane < nPlanes; ++plane) {
+    if (scanMode) {
+      s = pmfScanS(plane, nScan, guideLen);
+    }
     const VectorXd gamma = gOrigin + s * gDir;
-    PlaneAverages avg = samplePlane(walker, gamma, n);
+    PlaneAverages avg = samplePlane(walker, xFree, gamma, n);
 
     // Driving forces: translation climbs against <F.n> (Eq 5 with the
     // reversed-force convention); the normal is driven along
@@ -462,11 +485,6 @@ std::vector<std::string> OHTSTJob::run(void) {
 
     if (plane == 0) {
       sideSign = (avg.fn < 0.0) ? -1 : 1;
-    } else if (!guidelineMoving && ((avg.fn < 0.0) ? -1 : 1) != sideSign) {
-      guidelineMoving = true;
-      EONC_LOG_DEBUG("[oh_tst] plane {}: translational force changed "
-                     "sign; guideline now follows <r> along the normal",
-                     plane);
     }
 
     // Reversible work (Eqs 18-19), trapezoid between consecutive
@@ -489,6 +507,16 @@ std::vector<std::string> OHTSTJob::run(void) {
     }
 
     const double aTotal = aTrans + aRot;
+    // The basin bottom is force-free. A sign change moves the guideline
+    // only after the reversible work has passed two kT.
+    if (plane != 0 && !guidelineMoving &&
+        ((avg.fn < 0.0) ? -1 : 1) != sideSign &&
+        reversibleWorkPastRidge(aTotal, m_kbt)) {
+      guidelineMoving = true;
+      EONC_LOG_DEBUG("[oh_tst] plane {}: translational force changed "
+                     "sign; guideline now follows <r> along the normal",
+                     plane);
+    }
     if (aTotal > aBest) {
       aBest = aTotal;
       sBest = s;
@@ -508,11 +536,11 @@ std::vector<std::string> OHTSTJob::run(void) {
     // means the endpoints were not minimized (static relaxation
     // forces leak into <F.n>) or the plane is chasing a drifting
     // ensemble; 300 planes of that is pure waste.
-    if (aTotal > params.oh_tst_options.max_delta_a) {
+    if (aTotal > params.oh_tst_options().max_delta_a) {
       EONC_LOG_CRITICAL(
           "[oh_tst] accumulated work {:.2f} eV exceeds max_delta_a "
           "{:.2f} eV at plane {} -- endpoints likely unminimized",
-          aTotal, params.oh_tst_options.max_delta_a, plane);
+          aTotal, params.oh_tst_options().max_delta_a, plane);
       throw std::runtime_error("oh_tst: diverging reversible work");
     }
     // A stationary plane only counts as the variational maximum
@@ -522,7 +550,7 @@ std::vector<std::string> OHTSTJob::run(void) {
     // work is the cheapest evidence of a ridge.
     if (!scanMode && plane > 2 && aTotal > 2.0 * m_kbt &&
         std::fabs(avg.fn) < fTol &&
-        gRot.norm() * params.oh_tst_options.alpha_rot < fTol) {
+        gRot.norm() * params.oh_tst_options().alpha_rot < fTol) {
       converged = true;
       // The converged plane is the optimal one even if sampling noise
       // put an earlier plane marginally higher.
@@ -547,11 +575,10 @@ std::vector<std::string> OHTSTJob::run(void) {
       gSPrev = gS;
       gRotPrev = gRot;
       havePrev = true;
-      s = (double)(plane + 1) * dsScan;
+      s = pmfScanS(plane + 1, nScan, guideLen);
       const VectorXd gammaNext = xR + s * u;
-      VectorXd xStart = walker.getPositionsFreeV();
-      xStart -= u * (u.dot(xStart - gammaNext));
-      walker.setPositionsFreeV(xStart);
+      xFree -= u * (u.dot(xFree - gammaNext));
+      walker.setPositionsFreeV(xFree);
       continue;
     }
     // Damped two-force Verlet on s (Eqs 6-7): the velocity is zeroed
@@ -564,7 +591,7 @@ std::vector<std::string> OHTSTJob::run(void) {
     // translates again.
     const bool rotationOnly =
         guidelineMoving &&
-        gRot.norm() * params.oh_tst_options.alpha_rot > 5.0 * fTol &&
+        gRot.norm() * params.oh_tst_options().alpha_rot > 5.0 * fTol &&
         rotOnlySteps < 10;
     if (rotationOnly) {
       ++rotOnlySteps;
@@ -645,9 +672,9 @@ std::vector<std::string> OHTSTJob::run(void) {
     } else {
       gammaNew = gOrigin + sNew * gDir;
     }
-    VectorXd xStart = gammaNew + armNew;
-    xStart -= n * n.dot(xStart - gammaNew);
-    walker.setPositionsFreeV(xStart);
+    xFree = gammaNew + armNew;
+    xFree -= n * n.dot(xFree - gammaNew);
+    walker.setPositionsFreeV(xFree);
 
     fnPrev = avg.fn;
     nPrev = nOld;
@@ -674,6 +701,11 @@ std::vector<std::string> OHTSTJob::run(void) {
   if (scanMode && plane >= nPlanes)
     converged = true;
 
+  // `break` leaves `plane` at the 0-based index of the plane just
+  // sampled. A finished loop leaves it at nPlanes. planes_used is
+  // the number of planes sampled in either case.
+  const long planesUsed = (plane < nPlanes) ? plane + 1 : plane;
+
   // Direction-dependent effective mass (Eq 24) and the one-sided
   // thermal flux factor sqrt(kBT / 2 pi mu) (Eq 23).
   const double mu = (m_masses3N.array() * nBest.array().square()).sum();
@@ -682,12 +714,14 @@ std::vector<std::string> OHTSTJob::run(void) {
   // Q^ZR/Q^R at the FIRST plane of the progression (Z^R), whose
   // reversible work to the optimal plane is what aBest measures.
   Matter rWalker(*reactant);
-  const VectorXd gammaR = xR + (params.oh_tst_options.s_init * guideLen) * u;
+  const double sFirst = scanMode ? pmfScanS(0, nScan, guideLen)
+                                 : params.oh_tst_options().s_init * guideLen;
+  const VectorXd gammaR = xR + sFirst * u;
   const double qRatio = reactantQRatio(rWalker, gammaR, u);
 
   // Rate in internal units (1/internal-time), then SI.
   const double kInternal = vFlux * qRatio * std::exp(-aBest / m_kbt);
-  const double kSI = kInternal / (params.constants.timeUnit * 1.0e-15);
+  const double kSI = kInternal / (params.constants().timeUnit * 1.0e-15);
 
   std::vector<std::string> returnFiles;
   std::ofstream out("results.dat");
@@ -697,7 +731,7 @@ std::vector<std::string> OHTSTJob::run(void) {
   }
   out << "oh_tst job_type\n";
   out << std::format("{} converged\n", converged ? 1 : 0);
-  out << std::format("{} planes_used\n", plane);
+  out << std::format("{} planes_used\n", planesUsed);
   out << std::format("{:.8f} free_energy_barrier_eV\n", aBest);
   out << std::format("{:.8f} delta_a_trans_eV\n", aTrans);
   out << std::format("{:.8f} delta_a_rot_eV\n", aRot);
@@ -719,7 +753,7 @@ std::vector<std::string> OHTSTJob::run(void) {
   }
   EONC_LOG_INFO("[oh_tst] {} after {} planes: A = {:.4f} eV at s/L = {:.4f}, "
                 "k = {:.4e} 1/s at {:.1f} K",
-                converged ? "converged" : "max planes", plane, aBest,
+                converged ? "converged" : "max planes", planesUsed, aBest,
                 sBest / guideLen, kSI, temperature);
   return returnFiles;
 }

@@ -11,12 +11,46 @@
  */
 #include "eon/ARTnSaddleSearch.h"
 #include "eon/Eigen.h"
+#include "eon/libs/ARTn/ARTnResource.h"
 
 #include <cstdlib>
+#include <exception>
 #include <filesystem>
 #include <limits>
 #include <sstream>
+#include <string>
+
 namespace eonc {
+namespace {
+
+// False when any comma-separated token is blank or not a whole integer.
+// An empty string has no tokens and is not a parse error.
+bool parse_nperp_limitation(const std::string &text, std::vector<int> &out) {
+  out.clear();
+  std::istringstream ss(text);
+  std::string token;
+  while (std::getline(ss, token, ',')) {
+    const auto begin = token.find_first_not_of(" \t\r\n");
+    if (begin == std::string::npos) {
+      return false;
+    }
+    const auto end = token.find_last_not_of(" \t\r\n");
+    const std::string trimmed = token.substr(begin, end - begin + 1);
+    try {
+      std::size_t consumed = 0;
+      const int value = std::stoi(trimmed, &consumed);
+      if (consumed != trimmed.size()) {
+        return false;
+      }
+      out.push_back(value);
+    } catch (const std::exception &) {
+      return false;
+    }
+  }
+  return true;
+}
+
+} // namespace
 
 ARTnSaddleSearch::ARTnSaddleSearch(std::shared_ptr<Matter> matterPassed,
                                    std::shared_ptr<Potential> potPassed,
@@ -40,7 +74,15 @@ ARTnSaddleSearch::~ARTnSaddleSearch() {
 
 int ARTnSaddleSearch::run() {
 #ifdef WITH_ARTN
-  auto &res = get_artn_resource();
+  return run(get_artn_resource());
+#else
+  QUILL_LOG_ERROR(log, "ARTn support not compiled");
+  status = STATUS_BAD_ARTN_ERROR;
+  return status;
+#endif
+}
+
+int ARTnSaddleSearch::run(IARTnResource &res) {
   const int nat = matter->numberOfAtoms();
 
   if (mode.rows() != nat || mode.cols() != 3) {
@@ -60,7 +102,7 @@ int ARTnSaddleSearch::run() {
   Eigen::Map<AtomMatrixF> disp_map(displacement.data(), 3, nat);
   Eigen::Map<AtomMatrixF> mode_map(mode.data(), 3, nat);
 
-  const double push_step = params.artn_options.push_step_size;
+  const double push_step = params.artn_options().push_step_size;
   const double mode_norm = mode.norm();
   AtomMatrixF mode_fort;
   if (mode_norm > 1e-10) {
@@ -70,13 +112,11 @@ int ARTnSaddleSearch::run() {
   }
   int dim_mode[2] = {3, nat};
 
-  // 1. Library Initialization, Configuration, and Initial Push (Locked)
-  //    Held as a single critical section so concurrent ARTn searches in
-  //    the same process cannot interleave create(), set_param(), setup,
-  //    or push_init calls on pARTn's non-thread-safe global state.
+  // Hold library_mutex from create() through destroy(). pARTn keeps one
+  // process-global Fortran search; releasing the mutex between artn_step
+  // calls lets another run artn_create or artn_step and corrupt it.
+  std::lock_guard<std::mutex> lock(res.library_mutex);
   {
-    std::lock_guard<std::mutex> lock(res.library_mutex);
-
     try {
       res.require_loaded();
     } catch (const std::exception &e) {
@@ -97,7 +137,7 @@ int ARTnSaddleSearch::run() {
     }
 
     // Set parameters from eOn config
-    double push_step = params.artn_options.push_step_size;
+    double push_step = params.artn_options().push_step_size;
     int result_push =
         res.get_set_param_fn()("push_step_size", 0, &size0, &push_step);
     if (result_push != 0) {
@@ -105,7 +145,7 @@ int ARTnSaddleSearch::run() {
                       result_push);
     }
 
-    double force_thr = params.artn_options.force_threshold;
+    double force_thr = params.artn_options().force_threshold;
     int result_force =
         res.get_set_param_fn()("forc_thr", 0, &size0, &force_thr);
     if (result_force != 0) {
@@ -118,7 +158,7 @@ int ARTnSaddleSearch::run() {
     // an empty eOn config leaves pARTn reading no file at all. If the user
     // does set a path, surface a missing file before setup_artn runs so the
     // failure names the file instead of hiding inside pARTn's ERR_FILE code.
-    const std::string &filin = params.artn_options.filin;
+    const std::string &filin = params.artn_options().filin;
     if (!filin.empty()) {
       if (!std::filesystem::exists(filin)) {
         QUILL_LOG_ERROR(log, "artn_options.filin '{}' does not exist", filin);
@@ -147,8 +187,8 @@ int ARTnSaddleSearch::run() {
     // the displacement direction via push_init); >0 = push that many steps.
     // -1 sentinel means "leave pARTn's own default in place", so we only
     // call set_param when the user asked for a specific value.
-    if (params.artn_options.ninit >= 0) {
-      int ninit = params.artn_options.ninit;
+    if (params.artn_options().ninit >= 0) {
+      int ninit = params.artn_options().ninit;
       int result_ninit = res.get_set_param_fn()("ninit", 0, &size0, &ninit);
       if (result_ninit != 0) {
         QUILL_LOG_ERROR(log, "set_param(ninit) failed with code {}",
@@ -159,13 +199,20 @@ int ARTnSaddleSearch::run() {
     // nperp_limitation: controls perp-relax steps per Lanczos cycle.
     // pARTn defaults are tuned for exploration from minimum. For refinement
     // near a saddle, -1 (unlimited) or 20-30 (for ML potentials) is better.
-    if (params.artn_options.nperp_limitation != "default") {
-      // Parse comma-separated integers into a vector
+    if (params.artn_options().nperp_limitation != "default") {
+      // Parse comma-separated integers into a vector. std::stoi throws on a
+      // blank or non-integer token; that must not escape run() after
+      // artn_create, or artn_destroy is skipped.
       std::vector<int> nperp_vals;
-      std::istringstream ss(params.artn_options.nperp_limitation);
-      std::string token;
-      while (std::getline(ss, token, ',')) {
-        nperp_vals.push_back(std::stoi(token));
+      if (!parse_nperp_limitation(params.artn_options().nperp_limitation,
+                                  nperp_vals)) {
+        QUILL_LOG_ERROR(log,
+                        "artn_options.nperp_limitation '{}' is not a "
+                        "comma-separated integer list",
+                        params.artn_options().nperp_limitation);
+        res.get_destroy_fn()();
+        status = STATUS_BAD_ARTN_ERROR;
+        return status;
       }
       if (!nperp_vals.empty()) {
         int nperp_size = static_cast<int>(nperp_vals.size());
@@ -180,14 +227,14 @@ int ARTnSaddleSearch::run() {
 
     // lanczos_min_size: minimum Lanczos iterations before convergence check.
     // Default 3 for exploration; 1 for refinement near a saddle.
-    if (params.artn_options.lanczos_min_size >= 0) {
-      int lms = params.artn_options.lanczos_min_size;
+    if (params.artn_options().lanczos_min_size >= 0) {
+      int lms = params.artn_options().lanczos_min_size;
       res.get_set_param_fn()("lanczos_min_size", 0, &size0, &lms);
     }
 
     // nsmooth: number of smooth interpolation steps. 0 disables.
-    if (params.artn_options.nsmooth >= 0) {
-      int ns = params.artn_options.nsmooth;
+    if (params.artn_options().nsmooth >= 0) {
+      int ns = params.artn_options().nsmooth;
       res.get_set_param_fn()("nsmooth", 0, &size0, &ns);
     }
 
@@ -197,8 +244,8 @@ int ARTnSaddleSearch::run() {
     // clusters where the eigenvalue can flip positive transiently before
     // the saddle direction stabilizes. eOn's default of 3 (Parameters.h)
     // gives Lanczos a few random-restart chances before giving up.
-    if (params.artn_options.nnewchance >= 0) {
-      int nnc = params.artn_options.nnewchance;
+    if (params.artn_options().nnewchance >= 0) {
+      int nnc = params.artn_options().nnewchance;
       res.get_set_param_fn()("nnewchance", 0, &size0, &nnc);
     }
 
@@ -224,9 +271,9 @@ int ARTnSaddleSearch::run() {
                           result);
       }
     }
-  }
+  } // setup only; library_mutex stays held until destroy
 
-  // Per-atom metadata for the Fortran step (no pARTn state, unlocked).
+  // Per-atom metadata for the Fortran step (no pARTn state).
   std::vector<int> ityp(nat);
   std::vector<int> if_pos(3 * nat, 1); // all atoms free by default
   double box_f[9];
@@ -239,40 +286,32 @@ int ARTnSaddleSearch::run() {
     ityp[i] = matter->getAtomicNr(i);
   }
 
-  // Convert box to column-major 3x3 - copy to array
+  // pARTn reads lattice vectors as columns. Copy rows, do not transpose.
   Matrix3d cell = matter->getCell();
-  for (int i = 0; i < 3; i++)
-    for (int j = 0; j < 3; j++)
-      box_f[j * 3 + i] = cell(i, j);
+  lattice_rows_to_fortran_box(cell, box_f);
 
-  int maxIter = params.artn_options.max_iterations;
+  int maxIter = params.artn_options().max_iterations;
 
   // while-loop (not for) so `iteration` reports the index of the converged
   // step rather than one past it: on convergence during step k, we break
   // before the increment and the post-loop value is k, matching log output.
   iteration = 0;
   while (iteration < maxIter && !lconv) {
-    // 2. Parallel PES Evaluation (UNLOCKED)
-    // Concurrent ARTn searches in the same process would share the same
-    // PES call, so the potential evaluation itself is not serialized here.
+    // The potential call does not touch pARTn, but it stays inside the
+    // library lock. Releasing the mutex here would let another search
+    // artn_step on the same Fortran state before this one continues.
     double energy = matter->getPotentialEnergy();
     forces = matter->getForces(); // Returns RowMajor Nx3
     this->forcecalls++;
 
-    // 3. ARTn State Update (LOCKED)
-    // Serialize only the interaction with the non-thread-safe backend.
-    //
     // Perf note (artn-plugin >= 9dab2053): the inner Lanczos eigenvector
     // reconstruction now uses intrinsic matmul on a reshaped Vmat slice,
     // which allocates a temporary [3*nat, ilanc] array per Lanczos iteration.
     // Negligible at our sizes (small molecules, ilanc < O(20)); revisit if
     // we ever drive artn against large supercell DFT.
-    {
-      std::unique_lock<std::mutex> lock(res.library_mutex);
-      res.get_artn_step_fn()(nat, energy, force_map.data(), ityp.data(),
-                             pos_map.data(), box_f, if_pos.data(),
-                             disp_map.data(), &lconv);
-    }
+    res.get_artn_step_fn()(nat, energy, force_map.data(), ityp.data(),
+                           pos_map.data(), box_f, if_pos.data(),
+                           disp_map.data(), &lconv);
 
     if (!lconv) {
       // Apply displacement and update Matter (PES-specific, typically
@@ -283,10 +322,8 @@ int ARTnSaddleSearch::run() {
     }
   }
 
-  // 4. Data Retrieval (LOCKED)
+  // 4. Data Retrieval (lock still held)
   if (lconv) {
-    std::lock_guard<std::mutex> lock(res.library_mutex);
-
     // pARTn exposes a dedicated C get_error() that returns both the error
     // code and a c_malloc'd message pointer (see m_artn_error.f90 in
     // artn-plugin). Prefer it when available; fall back to the has_error
@@ -344,15 +381,20 @@ int ARTnSaddleSearch::run() {
       double *tau_sad_ptr = nullptr;
       int result_tau_sad = res.get_get_data_fn()(
           "tau_sad", reinterpret_cast<void **>(&tau_sad_ptr));
-      if (result_tau_sad == 0 && tau_sad_ptr) {
-        matter->setPositions(eonc::from_fortran_layout_vector(
-            std::vector<double>(tau_sad_ptr, tau_sad_ptr + 3 * nat), nat));
-        std::free(tau_sad_ptr);
-      } else {
+      // has_sad without coordinates leaves Matter on the pre-convergence
+      // geometry. Callers treat STATUS_GOOD as the saddle, so that is an error.
+      if (result_tau_sad != 0 || tau_sad_ptr == nullptr) {
         QUILL_LOG_WARNING(
             log, "Failed to retrieve tau_sad (result={}, ptr_valid={})",
             result_tau_sad, tau_sad_ptr != nullptr);
+        std::free(tau_sad_ptr);
+        status = STATUS_BAD_ARTN_ERROR;
+        res.get_destroy_fn()();
+        return status;
       }
+      matter->setPositions(eonc::from_fortran_layout_vector(
+          std::vector<double>(tau_sad_ptr, tau_sad_ptr + 3 * nat), nat));
+      std::free(tau_sad_ptr);
 
       // Retrieve eigenvalue
       double *eigval_ptr = nullptr;
@@ -410,18 +452,9 @@ int ARTnSaddleSearch::run() {
                     iteration);
   status = STATUS_BAD_MAX_ITERATIONS;
 
-  // Clean up in all cases
-  {
-    std::lock_guard<std::mutex> lock(res.library_mutex);
-    res.get_destroy_fn()();
-  }
+  // Clean up in all cases. The library lock is still held.
+  res.get_destroy_fn()();
   return status;
-
-#else
-  QUILL_LOG_ERROR(log, "ARTn support not compiled");
-  status = STATUS_BAD_ARTN_ERROR;
-  return status;
-#endif
 }
 
 double ARTnSaddleSearch::getEigenvalue() {

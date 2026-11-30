@@ -1,15 +1,17 @@
 from ase.calculators.nwchem import NWChem
 from ase.calculators.socketio import *
 import os
-import copy
 import psutil
+import shutil
 import sys
 from pathlib import Path
 
 run_path = Path.cwd() / "runs"  # Where things are run
 scratch_path = Path.cwd() / "nwchem_aux"  # scratch from NWChem
 nwchem_path = (
-    "/home/rgoswami/Git/Github/TheochemUI/nwchem_and_more/nwchem/bin/LINUX64/nwchem "
+    os.environ.get("NWCHEM_COMMAND", "").strip()
+    or shutil.which("nwchem")
+    or "nwchem"
 )
 memory = "2 gb"  # Probably needs no change
 # Multiplicity of the molecule. 1 for singlets, 2 for doublets.
@@ -42,14 +44,11 @@ from ase.build import molecule
 
 h2 = molecule("H2")
 # h2.calc = nwchem
-# print(h2.get_potential_energy())
 # nwcalc = SocketIOCalculator(nwchem, unixsocket=label, log=sys.stdout)
 # # Perform calculations based on your needs
 # h2.calc=nwcalc
 # energy = h2.get_potential_energy()
 # forces = h2.get_forces()
-# print(f"Energy: {energy:.6f} eV")
-# print(f"Forces:\n{forces}")
 # nwcalc.close()
 with SocketIOCalculator(launch_client=nwchem, unixsocket=label, log=sys.stdout) as nwcalc:
     h2.calc = nwcalc

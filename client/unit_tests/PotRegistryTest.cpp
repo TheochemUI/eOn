@@ -12,6 +12,7 @@
 
 #include "eon/PotRegistry.h"
 #include "catch2/catch_amalgamated.hpp"
+#include "eon/Parameters.h"
 #include "eon/Potential.h"
 #include <fstream>
 #include <memory>
@@ -23,6 +24,8 @@ class DummyPotential : public Potential {
 public:
   DummyPotential(PotType pt, const Parameters &p)
       : Potential(pt, p) {}
+  DummyPotential(PotType pt, IPotRegistry &registry)
+      : Potential(pt, registry) {}
 
   void force(long nAtoms, const double *positions, const int *atomicNrs,
              double *forces, double *energy, double *variance,
@@ -40,12 +43,45 @@ TEST_CASE("PotRegistry get returns a stable process-lifetime instance",
   REQUIRE(&a == &b);
 }
 
+TEST_CASE("Dummy Potential against a local registry does not touch get() "
+          "counters",
+          "[PotRegistry][inject]") {
+  auto &proc = PotRegistry::get();
+  const auto alive_before = proc.type_alive(PotType::LJ);
+  const auto type_force_before = proc.type_force_calls(PotType::LJ);
+  const auto total_before = proc.total_force_calls();
+
+  PotRegistry local;
+  {
+    DummyPotential pot(PotType::LJ, local);
+    REQUIRE(local.type_alive(PotType::LJ) == 1);
+    REQUIRE(proc.type_alive(PotType::LJ) == alive_before);
+
+    AtomMatrix pos(2, 3);
+    pos << 0.0, 0.0, 0.0, 1.5, 0.0, 0.0;
+    VectorXi atmnrs(2);
+    atmnrs << 79, 79;
+    Matrix3d box = Matrix3d::Identity() * 10.0;
+    pot.get_ef(pos, atmnrs, box);
+
+    REQUIRE(pot.forceCallCounter == 1);
+    REQUIRE(local.type_force_calls(PotType::LJ) == 1);
+    REQUIRE(local.total_force_calls() == 1);
+    REQUIRE(proc.type_force_calls(PotType::LJ) == type_force_before);
+    REQUIRE(proc.total_force_calls() == total_before);
+  }
+  REQUIRE(local.type_alive(PotType::LJ) == 0);
+  REQUIRE(proc.type_alive(PotType::LJ) == alive_before);
+  REQUIRE(proc.type_force_calls(PotType::LJ) == type_force_before);
+  REQUIRE(proc.total_force_calls() == total_before);
+}
+
 TEST_CASE("PotRegistry tracks creation and destruction",
           "[PotRegistry][lifecycle]") {
   PotRegistry::get().reset();
 
   Parameters params;
-  params.potential_options.potential = PotType::LJ;
+  ParametersLoadAccess::potential_options(params).potential = PotType::LJ;
 
   SECTION("on_created increments alive and created counts") {
     REQUIRE(PotRegistry::get().type_alive(PotType::LJ) == 0);
@@ -73,7 +109,7 @@ TEST_CASE("PotRegistry tracks force calls", "[PotRegistry][force_calls]") {
   PotRegistry::get().reset();
 
   Parameters params;
-  params.potential_options.potential = PotType::LJ;
+  ParametersLoadAccess::potential_options(params).potential = PotType::LJ;
 
   SECTION("on_force_call increments per-type and total counters") {
     DummyPotential pot(PotType::LJ, params);
@@ -138,7 +174,7 @@ TEST_CASE("PotRegistry reset clears all state", "[PotRegistry][reset]") {
   PotRegistry::get().reset();
 
   Parameters params;
-  params.potential_options.potential = PotType::EMT;
+  ParametersLoadAccess::potential_options(params).potential = PotType::EMT;
 
   // Create some state
   PotRegistry::get().on_force_call(PotType::EMT);
@@ -162,7 +198,7 @@ TEST_CASE("PotRegistry write_summary produces valid JSON",
   PotRegistry::get().reset();
 
   Parameters params;
-  params.potential_options.potential = PotType::LJ;
+  ParametersLoadAccess::potential_options(params).potential = PotType::LJ;
 
   // Create and destroy a potential, calling get_ef to register force calls
   {
@@ -227,7 +263,7 @@ TEST_CASE("PotRegistry instance records capture correct force_calls",
   PotRegistry::get().reset();
 
   Parameters params;
-  params.potential_options.potential = PotType::LJ;
+  ParametersLoadAccess::potential_options(params).potential = PotType::LJ;
 
   // Instance with 5 force calls
   {

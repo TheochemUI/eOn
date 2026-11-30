@@ -69,11 +69,22 @@ server:
 
 - `random` — uniform random atom
 - `last_atom` — the last atom in the configuration
-- `min_coordinated` — the atom with the fewest neighbours
-- `not_fcc_or_hcp` — an atom whose local structure is neither FCC nor HCP
-- `listed_atoms` — an atom from `displace_atom_list` (parsed from the INI
-  config; no server displacement file needed)
+- `least_coordinated` — the atom with the fewest neighbours
+- `not_fcc_hcp_coordinated` — an atom whose local structure is neither FCC nor HCP
+- `listed_atoms` — pick via `listedAtomEpiCenter` from `displace_atom_list`
+  (CON file-order, remapped; lone `-1` is every free atom) and apply a
+  `displace_radius` / `displace_magnitude` kick. No server displacement
+  file needed. `random`, `last_atom`, and `least_coordinated` use the
+  same client helper.
 - `load` — read a displacement vector from a file written by the server
+
+## Basin hopping
+
+`method = basin_hopping` quenches the hop, builds a band, and starts a
+dimer on the highest interior image. The dimer direction is the
+minimum-image `(next - prev) / 2`. A bead that has crossed a periodic
+face takes the short step. The acceptance test is on the
+[basin hopping](project:basin_hopping.md) page.
 
 ## Configuration
 
@@ -87,6 +98,19 @@ server:
 ```{eval-rst}
 .. autopydantic_model:: eon.schema.SaddleSearchConfig
 ```
+
+## Gaussian process dimer
+
+`min_mode_method = gprdimer` runs the Gaussian process dimer of
+{cite:t}`ss-goswamiEfficientImplementationGaussian2025`, with the adaptive
+pruning of {cite:t}`ss-goswamiAdaptivePruningIncreased2025b` under `use_prune`.
+It builds from a
+`gpr_optim` checkout in `subprojects/gpr_optim`, for example
+`rsync -a ../gpr_optim/ subprojects/gpr_optim/`. Under `-Dwith_gprd=auto`
+(the default) a Linux build links that checkout when it is there and leaves
+the dimer off when it is not. `-Dwith_gprd=enabled` stops configuration
+instead. `-Dwith_gprd=disabled` omits the method. The install page has the same `rsync` next to the
+default `meson setup`.
 
 ## Output
 

@@ -17,14 +17,17 @@
 #include <stdexcept>
 #include <string>
 
+#include "eon/BaseStructures.h"
 #include "eon/BasinHoppingJob.h"
 #include "eon/Dynamics.h"
 #include "eon/HelperFunctions.h"
+#include "eon/JobResult.h"
 #include "eon/ObjectiveFunction.h"
 #include "eon/Optimizer.h"
+#include "eon/PotRegistry.h"
 #include "eon/Potential.h"
 
-using namespace eonc::helpers;
+namespace eonc {
 
 std::vector<std::string> BasinHoppingJob::run() {
   bool swapMove;
@@ -32,12 +35,15 @@ std::vector<std::string> BasinHoppingJob::run() {
   jump_count = 0; // count of jump movies
   swap_count = 0; // count of swap moves
   disp_count = 0; // count of displacement moves
+  // Quench tail may not run when stop_energy breaks first.
+  int quench_displacements = 0;
   int consecutive_rejected_trials = 0;
   double totalAccept = 0.0;
   std::unique_ptr<Matter> minTrial = std::make_unique<Matter>(pot, params);
   std::unique_ptr<Matter> swapTrial = std::make_unique<Matter>(pot, params);
 
-  std::string conFilename = getRelevantFile(params.main_options.conFilename);
+  std::string conFilename =
+      eonc::helpers::getRelevantFile(params.main_options().conFilename);
   if (!eonc::io::io_ok(current->con2matter(conFilename))) {
     QUILL_LOG_CRITICAL(log, "Failed to load {}", conFilename);
     throw std::runtime_error("failed to load " + conFilename);
@@ -46,7 +52,7 @@ std::vector<std::string> BasinHoppingJob::run() {
   // Sanity Check
   std::vector<long> Elements;
   Elements = getElements(current.get());
-  if (params.basin_hopping_options.swap_probability > 0 &&
+  if (params.basin_hopping_options().swap_probability > 0 &&
       Elements.size() == 1) {
     log = eonc::log::traceback();
     QUILL_LOG_CRITICAL(log,
@@ -57,23 +63,24 @@ std::vector<std::string> BasinHoppingJob::run() {
   }
 
   double randomProb =
-      params.basin_hopping_options.initial_random_structure_probability;
+      params.basin_hopping_options().initial_random_structure_probability;
   if (randomProb > 0.0) {
     QUILL_LOG_DEBUG(log, "generating random structure with probability {:.4f}",
                     randomProb);
   }
-  double u = eonc::helpers::random();
-  if (u < params.basin_hopping_options.initial_random_structure_probability) {
+  double u = eonc::rng::random();
+  if (u < params.basin_hopping_options().initial_random_structure_probability) {
     AtomMatrix randomPositions = current->getPositionsFree();
     for (int i = 0; i < current->numberOfFreeAtoms(); i++) {
       for (int j = 0; j < 3; j++) {
-        randomPositions(i, j) = eonc::helpers::random();
+        randomPositions(i, j) = eonc::rng::random();
       }
     }
     randomPositions *= current->getCell();
     current->setPositionsFree(randomPositions);
 
-    pushApart(current, params.basin_hopping_options.push_apart_distance);
+    eonc::geometry::pushApart(
+        current, params.basin_hopping_options().push_apart_distance);
   }
 
   *trial = *current;
@@ -86,9 +93,8 @@ std::vector<std::string> BasinHoppingJob::run() {
 
   auto minimumEnergyStructure = std::make_shared<Matter>(pot, params);
   *minimumEnergyStructure = *current;
-  int nsteps = params.basin_hopping_options.steps +
-               params.basin_hopping_options.quenching_steps;
-  long totalfc;
+  int nsteps = params.basin_hopping_options().steps +
+               params.basin_hopping_options().quenching_steps;
 
   QUILL_LOG_DEBUG(
       log, "[Basin Hopping] {:4s} {:12s} {:12s} {:12s} {:4s} {:5s} {:5s}",
@@ -98,13 +104,14 @@ std::vector<std::string> BasinHoppingJob::run() {
       "----", "-------", "-----", "----------", "--", "--", "--");
 
   int recentAccept = 0;
-  double curDisplacement = params.basin_hopping_options.displacement;
+  double curDisplacement = params.basin_hopping_options().displacement;
 
   for (int step = 0; step < nsteps; step++) {
 
     // Swap or displace
-    if (randomDouble(1.0) < params.basin_hopping_options.swap_probability &&
-        step < params.basin_hopping_options.steps) {
+    if (eonc::rng::randomDouble(1.0) <
+            params.basin_hopping_options().swap_probability &&
+        step < params.basin_hopping_options().steps) {
       *swapTrial = *current;
       randomSwap(swapTrial.get());
       swapMove = true;
@@ -112,51 +119,52 @@ std::vector<std::string> BasinHoppingJob::run() {
     } else {
       AtomMatrix displacement;
       displacement = displaceRandom(curDisplacement);
+      if (step >= params.basin_hopping_options().steps) {
+        quench_displacements++;
+      }
 
       trial->setPositions(current->getPositions() + displacement);
       swapMove = false;
-      pushApart(trial, params.basin_hopping_options.push_apart_distance);
+      eonc::geometry::pushApart(
+          trial, params.basin_hopping_options().push_apart_distance);
 
       *minTrial = *trial;
     }
 
-    if (params.debug_options.write_movies) {
+    if (params.debug_options().write_movies) {
       if (!eonc::io::io_ok(trial->matter2con("trials", true))) {
         QUILL_LOG_WARNING(log, "Failed to append trials movie frame");
       }
     }
 
-    // Potential::fcalls = 0;
     minTrial->relax(true);
-    // int minfcalls = Potential::fcalls;
 
     double deltaE = minTrial->getPotentialEnergy() - currentEnergy;
     double p = 0.0;
-    if (step >= params.basin_hopping_options.steps) {
+    if (step >= params.basin_hopping_options().steps) {
       if (deltaE <= 0.0) {
         p = 1.0;
       }
     } else {
-      if (deltaE <= 0.0) {
-        p = 1.0;
-      } else {
-        p = std::exp(-deltaE /
-                     (params.main_options.temperature * 8.6173324e-5));
-      }
+      // Divide only for an uphill hop at positive temperature.
+      p = metropolisProbability(deltaE, params.constants().kB,
+                                params.main_options().temperature);
     }
 
     bool accepted = false;
-    if (randomDouble(1.0) < p) {
+    if (eonc::rng::randomDouble(1.0) < p) {
       accepted = true;
-      if (params.basin_hopping_options.significant_structure) {
+      if (params.basin_hopping_options().significant_structure) {
         *current = *minTrial;
+      } else if (swapMove) {
+        *current = *swapTrial;
       } else {
         *current = *trial;
       }
       if (swapMove) {
         swap_accept += 1;
       }
-      if (step < params.basin_hopping_options.steps) {
+      if (step < params.basin_hopping_options().steps) {
         totalAccept += 1;
         recentAccept += 1;
       }
@@ -171,16 +179,17 @@ std::vector<std::string> BasinHoppingJob::run() {
         }
       }
 
-      if (params.basin_hopping_options.write_unique) {
+      if (params.basin_hopping_options().write_unique) {
         bool newStructure = true;
         for (unsigned int i = 0; i < uniqueEnergies.size(); i++) {
           // if minTrial has a different energy or a different structure
           // it is new, otherwise it is old
           if (std::fabs(currentEnergy - uniqueEnergies[i]) <
-              params.structure_comparison_options.energy_difference) {
-            if (current->compare(*uniqueStructures[i],
-                                 params.structure_comparison_options
-                                     .indistinguishable_atoms)) {
+              params.structure_comparison_options().energy_difference) {
+            Matter probe = *current;
+            if (probe.compare(*uniqueStructures[i],
+                              params.structure_comparison_options()
+                                  .indistinguishable_atoms)) {
               newStructure = false;
             }
           }
@@ -214,66 +223,53 @@ std::vector<std::string> BasinHoppingJob::run() {
       consecutive_rejected_trials++;
     }
 
-    if (params.debug_options.write_movies) {
+    if (params.debug_options().write_movies) {
       if (!eonc::io::io_ok(minTrial->matter2con("movie", true))) {
         QUILL_LOG_WARNING(log, "Failed to append basin-hopping movie frame");
       }
     }
 
-    // totalfc = Potential::fcallsTotal;
-    char acceptReject[2];
-    acceptReject[1] = '\0';
-    if (accepted) {
-      acceptReject[0] = 'A';
-    } else {
-      acceptReject[0] = 'R';
-    }
-    // QUILL_LOG_DEBUG(log, "[Basin Hopping] %5i %12.3f %12.3f %12.3f %4i
-    // %5.3f %5.3f %1s\n",
-    //        step+1, currentEnergy, minTrial->getPotentialEnergy(),
-    //        minimumEnergy, minfcalls, totalAccept/((double)step+1),
-    //        curDisplacement, acceptReject);
-    // fprintf(pFile, "%6i %9ld %12.4e %12.4e\n",step+1,totalfc,currentEnergy,
-    // minTrial->getPotentialEnergy());
-
-    if (minimumEnergy < params.basin_hopping_options.stop_energy) {
+    if (minimumEnergy < params.basin_hopping_options().stop_energy) {
       break;
     }
 
-    if (consecutive_rejected_trials == params.basin_hopping_options.jump_max &&
-        step < params.basin_hopping_options.steps) {
+    if (consecutive_rejected_trials ==
+            params.basin_hopping_options().jump_max &&
+        step < params.basin_hopping_options().steps) {
       consecutive_rejected_trials = 0;
       AtomMatrix jump;
-      for (int j = 0; j < params.basin_hopping_options.jump_steps; j++) {
+      for (int j = 0; j < params.basin_hopping_options().jump_steps; j++) {
         jump_count++;
         jump = displaceRandom(curDisplacement);
         current->setPositions(current->getPositions() + jump);
-        if (params.basin_hopping_options.significant_structure) {
-          pushApart(current, params.basin_hopping_options.push_apart_distance);
+        // Only a minimized jump is a basin. The raw geometry must not become
+        // the Metropolis reference or the stored global minimum.
+        if (params.basin_hopping_options().significant_structure) {
+          eonc::geometry::pushApart(
+              current, params.basin_hopping_options().push_apart_distance);
           current->relax(true);
-        }
-        currentEnergy = current->getPotentialEnergy();
-        if (currentEnergy < minimumEnergy) {
-          minimumEnergy = currentEnergy;
-          *minimumEnergyStructure = *current;
+          currentEnergy = current->getPotentialEnergy();
+          if (currentEnergy < minimumEnergy) {
+            minimumEnergy = currentEnergy;
+            *minimumEnergyStructure = *current;
+          }
         }
       }
     }
 
-    int nadjust = params.basin_hopping_options.adjust_period;
-    double adjustFraction = params.basin_hopping_options.adjust_fraction;
-    if ((step + 1) % nadjust == 0 &&
-        params.basin_hopping_options.adjust_displacement) {
+    int nadjust = params.basin_hopping_options().adjust_period;
+    double adjustFraction = params.basin_hopping_options().adjust_fraction;
+    // A zero period is not an interval; the modulo would divide by zero.
+    if (nadjust != 0 && (step + 1) % nadjust == 0 &&
+        params.basin_hopping_options().adjust_displacement) {
       double recentRatio =
           static_cast<double>(recentAccept) / static_cast<double>(nadjust);
-      if (recentRatio > params.basin_hopping_options.target_ratio) {
+      if (recentRatio > params.basin_hopping_options().target_ratio) {
         curDisplacement *= 1.0 + adjustFraction;
       } else {
         curDisplacement *= 1.0 - adjustFraction;
       }
 
-      // QUILL_LOG_DEBUG(log, "recentRatio %.3f md: %.3f\n", recentRatio,
-      // curDisplacement);
       recentAccept = 0;
     }
   }
@@ -281,42 +277,34 @@ std::vector<std::string> BasinHoppingJob::run() {
 
   std::string resultsFilename("results.dat");
 
-  if (params.debug_options.write_movies) {
+  if (params.debug_options().write_movies) {
     std::string movieFilename("movie.con");
     returnFiles.push_back(movieFilename);
   }
 
   {
-    std::ofstream out(resultsFilename, std::ios::binary);
-    if (!out) {
-      QUILL_LOG_CRITICAL(log, "Failed to open {}", resultsFilename);
-      throw std::runtime_error("failed to open " + resultsFilename);
-    }
-    out << std::format("{} termination_reason\n", 0);
-    out << "GOOD termination_reason_text\n";
-    out << "basin_hopping job_type\n";
-    out << std::format("{:.12e} minimum_energy\n", minimumEnergy);
-    out << std::format("{} random_seed\n", params.main_options.randomSeed);
-    const double nsteps_ratio = params.basin_hopping_options.steps;
-    out << std::format("{:.3f} acceptance_ratio\n",
-                       nsteps_ratio ? totalAccept / nsteps_ratio : 0.0);
-    if (params.basin_hopping_options.swap_probability > 0) {
-      out << std::format(
-          "{:.3f} swap_acceptance_ratio\n",
+    auto env = JobResultEnvelope::fromMinimization(
+        RunStatus::GOOD, params.potential_options().potential,
+        PotRegistry::get().total_force_calls(), true, minimumEnergy);
+    env.job_type = "basin_hopping";
+    env.random_seed = params.main_options().randomSeed;
+    env.extras.emplace_back("minimum_energy", minimumEnergy);
+    const double nsteps_ratio = params.basin_hopping_options().steps;
+    env.extras.emplace_back("acceptance_ratio",
+                            nsteps_ratio ? totalAccept / nsteps_ratio : 0.0);
+    if (params.basin_hopping_options().swap_probability > 0) {
+      env.extras.emplace_back(
+          "swap_acceptance_ratio",
           swap_count ? swap_accept / static_cast<double>(swap_count) : 0.0);
     }
-    out << std::format("{} total_normal_displacement_steps\n",
-                       disp_count - jump_count -
-                           params.basin_hopping_options.quenching_steps);
-    out << std::format("{} total_jump_steps\n", jump_count);
-    out << std::format("{} total_swap_steps\n", swap_count);
-    out << std::format("{} total_force_calls\n",
-                       PotRegistry::get().total_force_calls());
-    out.close();
-    if (!out) {
-      QUILL_LOG_CRITICAL(log, "Failed to write {}", resultsFilename);
-      throw std::runtime_error("failed to write " + resultsFilename);
-    }
+    env.extras.emplace_back(
+        "total_normal_displacement_steps",
+        static_cast<double>(disp_count - jump_count - quench_displacements));
+    env.extras.emplace_back("total_jump_steps",
+                            static_cast<double>(jump_count));
+    env.extras.emplace_back("total_swap_steps",
+                            static_cast<double>(swap_count));
+    env.writeResultsDat(resultsFilename);
     returnFiles.push_back(resultsFilename);
   }
 
@@ -331,6 +319,17 @@ std::vector<std::string> BasinHoppingJob::run() {
   return returnFiles;
 }
 
+double BasinHoppingJob::metropolisProbability(double de, double kB,
+                                              double temperature) {
+  if (!(de > 0.0)) {
+    return 1.0;
+  }
+  if (!(temperature > 0.0) || !(kB > 0.0)) {
+    return 0.0;
+  }
+  return std::exp(-de / (kB * temperature));
+}
+
 AtomMatrix BasinHoppingJob::displaceRandom(double curDisplacement) {
   disp_count++;
   // Create a random displacement
@@ -338,10 +337,14 @@ AtomMatrix BasinHoppingJob::displaceRandom(double curDisplacement) {
   displacement.resize(trial->numberOfAtoms(), 3);
   displacement.setZero();
   VectorXd distvec = calculateDistanceFromCenter(current.get());
+  // Coincident atoms share a zero radius. Dividing by it writes NaN and
+  // the hop cannot leave the center. Those atoms are the outer shell, so
+  // the step stays the unscaled displacement.
+  const double radius = distvec.size() > 0 ? distvec.maxCoeff() : 0.0;
   int num = trial->numberOfAtoms();
   int m = 0;
-  if (params.basin_hopping_options.single_atom_displace) {
-    m = randomInt(0, trial->numberOfAtoms() - 1);
+  if (params.basin_hopping_options().single_atom_displace) {
+    m = eonc::rng::randomInt(0, trial->numberOfAtoms() - 1);
     num = m + 1;
   }
 
@@ -350,40 +353,44 @@ AtomMatrix BasinHoppingJob::displaceRandom(double curDisplacement) {
     double disp = 0.0; // displacement size, possibly scaled
 
     if (!trial->getFixed(i)) {
-      if (params.basin_hopping_options.displacement_algorithm == "standard") {
+      const std::string &algorithm =
+          params.basin_hopping_options().displacement_algorithm;
+      if (algorithm == "standard") {
         disp = curDisplacement;
       }
       // scale displacement linearly with the particle radius
-      else if (params.basin_hopping_options.displacement_algorithm ==
-               "linear") {
-        double Cs = curDisplacement / distvec.maxCoeff();
-        disp = Cs * dist;
+      else if (algorithm == "linear") {
+        disp =
+            radius == 0.0 ? curDisplacement : curDisplacement * (dist / radius);
       }
       // scale displacement quadratically with the particle radius
-      else if (params.basin_hopping_options.displacement_algorithm ==
-               "quadratic") {
-        double Cq = curDisplacement / (distvec.maxCoeff() * distvec.maxCoeff());
-        disp = Cq * dist * dist;
+      else if (algorithm == "quadratic") {
+        if (radius == 0.0) {
+          disp = curDisplacement;
+        } else {
+          const double scale = dist / radius;
+          disp = curDisplacement * scale * scale;
+        }
       } else {
         log = eonc::log::traceback();
         QUILL_LOG_CRITICAL(log, "Unknown displacement_algorithm\n");
         throw std::invalid_argument(
             std::format("[Basin Hopping] unknown displacement_algorithm: {}",
-                        params.basin_hopping_options.displacement_algorithm));
+                        params.basin_hopping_options().displacement_algorithm));
       }
       for (int j = 0; j < 3; j++) {
-        if (params.basin_hopping_options.displacement_distribution ==
+        if (params.basin_hopping_options().displacement_distribution ==
             "uniform") {
-          displacement(i, j) = randomDouble(2 * disp) - disp;
-        } else if (params.basin_hopping_options.displacement_distribution ==
+          displacement(i, j) = eonc::rng::randomDouble(2 * disp) - disp;
+        } else if (params.basin_hopping_options().displacement_distribution ==
                    "gaussian") {
-          displacement(i, j) = gaussRandom(0.0, disp);
+          displacement(i, j) = eonc::rng::gaussRandom(0.0, disp);
         } else {
           log = eonc::log::traceback();
           QUILL_LOG_CRITICAL(log, "Unknown displacement_distribution\n");
           throw std::invalid_argument(std::format(
               "[Basin Hopping] unknown displacement_distribution: {}",
-              params.basin_hopping_options.displacement_distribution));
+              params.basin_hopping_options().displacement_distribution));
         }
       }
     }
@@ -398,24 +405,34 @@ void BasinHoppingJob::randomSwap(Matter *matter) {
 
   long ela;
   long elb;
-  long ia = randomInt(0, Elements.size() - 1);
+  long ia = eonc::rng::randomInt(0, Elements.size() - 1);
   ela = Elements.at(ia);
   Elements.erase(Elements.begin() + ia);
 
-  long ib = randomInt(0, Elements.size() - 1);
+  long ib = eonc::rng::randomInt(0, Elements.size() - 1);
   elb = Elements.at(ib);
 
   int changera = 0;
   int changerb = 0;
 
-  changera = randomInt(0, matter->numberOfAtoms() - 1);
-  while (matter->getAtomicNr(changera) != ela) {
-    changera = randomInt(0, matter->numberOfAtoms() - 1);
+  changera = eonc::rng::randomInt(0, matter->numberOfAtoms() - 1);
+  int guard = 0;
+  while ((matter->getAtomicNr(changera) != ela || matter->getFixed(changera)) &&
+         guard < 10000) {
+    changera = eonc::rng::randomInt(0, matter->numberOfAtoms() - 1);
+    guard++;
   }
-
-  changerb = randomInt(0, matter->numberOfAtoms() - 1);
-  while (matter->getAtomicNr(changerb) != elb) {
-    changerb = randomInt(0, matter->numberOfAtoms() - 1);
+  changerb = eonc::rng::randomInt(0, matter->numberOfAtoms() - 1);
+  guard = 0;
+  while ((matter->getAtomicNr(changerb) != elb || matter->getFixed(changerb) ||
+          changerb == changera) &&
+         guard < 10000) {
+    changerb = eonc::rng::randomInt(0, matter->numberOfAtoms() - 1);
+    guard++;
+  }
+  if (matter->getAtomicNr(changera) != ela || matter->getFixed(changera) ||
+      matter->getAtomicNr(changerb) != elb || matter->getFixed(changerb)) {
+    return;
   }
 
   double posax = matter->getPosition(changera, 0);
@@ -432,18 +449,22 @@ void BasinHoppingJob::randomSwap(Matter *matter) {
 }
 
 std::vector<long> BasinHoppingJob::getElements(Matter *matter) {
-  std::array<int, 118> allElements{};
+  // Z is 0..118. A 118-slot table stores 118 one past the end.
+  constexpr int kElementSlots = 119;
+  std::array<int, kElementSlots> allElements{};
   std::vector<long> elements;
 
   for (long y = 0; y < matter->numberOfAtoms(); ++y) {
     if (!matter->getFixed(y)) {
-      const int index = matter->getAtomicNr(y);
-      allElements[index] = 1;
+      const long z = matter->getAtomicNr(y);
+      if (z >= 0 && z < kElementSlots) {
+        allElements[static_cast<size_t>(z)] = 1;
+      }
     }
   }
 
-  for (int i = 0; i < 118; ++i) {
-    if (allElements[i] != 0) {
+  for (int i = 0; i < kElementSlots; ++i) {
+    if (allElements[static_cast<size_t>(i)] != 0) {
       elements.push_back(i);
     }
   }
@@ -467,3 +488,5 @@ VectorXd BasinHoppingJob::calculateDistanceFromCenter(Matter *matter) {
 
   return dist;
 }
+
+} // namespace eonc

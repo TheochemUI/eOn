@@ -1,10 +1,26 @@
 import ast
 import configparser
-import numpy
-import os.path
+import os
 import sys
-import string
+from pathlib import Path
+
+import numpy as np
 import yaml
+
+
+def canonical_listed_value(raw, values):
+    """Return the listed spelling.
+
+    An exact entry wins. Otherwise the first entry with the same casefold
+    matches. None when nothing matches.
+    """
+    if raw in values:
+        return raw
+    folded = raw.casefold()
+    for token in values:
+        if token.casefold() == folded:
+            return token
+    return None
 
 
 class ConfigSection:
@@ -24,19 +40,19 @@ class ConfigClass:
         self.init_done = False
         self.format = []
 
-        yaml_file = open(os.path.join(os.path.dirname(__file__), 'config.yaml'))
-        y = yaml.load(yaml_file, Loader=yaml.BaseLoader)
-#        y = yaml.load(yaml_file)
-        yaml_file.close()
+        y = yaml.load(
+            (Path(__file__).parent / "config.yaml").read_text(),
+            Loader=yaml.BaseLoader,
+        )
 
-        for sectionName in y:
-            section = ConfigSection(sectionName)
-            for key in y[sectionName]['options']:
-                kattr = y[sectionName]['options'][key]
-                ck = ConfigKey(key, kattr['kind'], kattr['default'])
+        for section_name in y:
+            section = ConfigSection(section_name)
+            for key in y[section_name]['options']:
+                key_attr = y[section_name]['options'][key]
+                ck = ConfigKey(key, key_attr['kind'], key_attr['default'])
                 section.keys.append(ck)
-                if 'values' in kattr:
-                    for value in kattr['values']:
+                if 'values' in key_attr:
+                    for value in key_attr['values']:
                         ck.values.append(value)
             self.format.append(section)
 
@@ -54,15 +70,16 @@ class ConfigClass:
 
         gave_config = True
         if config_file != "":
-            if os.path.isfile(config_file):
-                parser.read(config_file)
-                self.config_path = os.path.abspath(config_file)
+            config_path = Path(config_file)
+            if config_path.is_file():
+                parser.read(str(config_path))
+                self.config_path = str(config_path.resolve())
             else:
                 print("Specified configuration file %s does not exist" % config_file, sys.stderr)
                 sys.exit(2)
-        elif os.path.isfile('config.ini'):
-            parser.read('config.ini')
-            self.config_path = os.path.abspath('config.ini')
+        elif Path("config.ini").is_file():
+            parser.read("config.ini")
+            self.config_path = str(Path("config.ini").resolve())
             gave_config = False
         else:
             print("You must provide a configuration file either by providing its name as a command line argument or by placing a config.ini in the current directory", sys.stderr)
@@ -127,10 +144,17 @@ class ConfigClass:
                                         sys.stderr.write('option "%s" of section "%s" should be boolean\n' %(o,psection))
                                 elif k.kind == "string" and len(k.values) !=0:
                                     values = k.values
-                                    if parser.get(psection,k.name) not in values:
+                                    raw = parser.get(psection, k.name)
+                                    if k.name == "potential":
+                                        chosen = canonical_listed_value(raw, values)
+                                    else:
+                                        chosen = raw if raw in values else None
+                                    if chosen is None:
                                         Vnames = ", ".join(k.values)
                                         config_error = True
-                                        sys.stderr.write('option "%s" should be one of: %s\n' %(parser.get(psection,k.name),Vnames))
+                                        sys.stderr.write('option "%s" should be one of: %s\n' %(raw, Vnames))
+                                    elif chosen != raw:
+                                        parser.set(psection, k.name, chosen)
 
         if config_error:
             sys.stderr.write("aborting: could not parse config.ini\n")
@@ -142,12 +166,6 @@ class ConfigClass:
         self.main_checkpoint = parser.getboolean('Main', 'checkpoint')
 
         self.main_random_seed = parser.getint('Main', 'random_seed')
-
-#       try:
-#           self.main_random_seed = parser.getint('Main', 'random_seed')
-#           numpy.random.seed(self.main_random_seed)
-#       except:
-#           self.main_random_seed = None
 
         # Structure Comparison options
         self.comp_eps_e = parser.getfloat('Structure Comparison', 'energy_difference')
@@ -194,7 +212,7 @@ class ConfigClass:
 
         # Rye-requested check
         # Should we have some kind of sanity-check module/function somewhere?
-        if not gave_config and not os.path.samefile(self.path_root, os.getcwd()):
+        if not gave_config and not Path(self.path_root).samefile(Path.cwd()):
             res = input("The config.ini file in the current directory does not point to the current directory. Are you sure you want to continue? (y/N) ").lower()
             if len(res)>0 and res[0] == 'y':
                 pass
@@ -204,10 +222,10 @@ class ConfigClass:
         if int(self.main_random_seed) >= 0:
             from eon import fileio as io
             prng_path = io.prng_state_path(self)
-            if os.path.isfile(prng_path):
+            if Path(prng_path).is_file():
                 io.get_prng_state(prng_path)
             else:
-                numpy.random.seed(self.main_random_seed)
+                np.random.seed(self.main_random_seed)
         else:
             self.main_random_seed = None
 
@@ -264,6 +282,9 @@ class ConfigClass:
         self.void_bias_fraction = parser.getfloat('Saddle Search', 'void_bias_fraction')
         self.disp_max_coord = parser.getint('Saddle Search', 'displace_max_coordination')
         self.random_mode = parser.getboolean('Saddle Search', 'random_mode')
+        # Static INI lists are original .con file-order. Explorer flips this
+        # when injecting displace_atom_kmc_state_script Structure-row output.
+        self.disp_listed_from_script = False
         if self.displace_listed_atom_weight != 0.0:
             self.disp_listed_atoms = [ int(c.lstrip()) for c in parser.get('Saddle Search', 'displace_atom_list').split(',') ]
             if self.disp_listed_atoms == ['None']:
@@ -283,9 +304,9 @@ class ConfigClass:
         self.kdb_path = parser.get('Paths', 'kdb')
         self.kdb_nodupes = parser.getboolean('KDB', 'remove_duplicates')
         self.kdb_name = parser.get('KDB', 'kdb_name')
-        self.kdb_nf = parser.get('KDB', 'kdb_nf')
-        self.kdb_dc = parser.get('KDB', 'kdb_dc')
-        self.kdb_mac = parser.get('KDB', 'kdb_mac')
+        self.kdb_nf = float(parser.get('KDB', 'kdb_nf'))
+        self.kdb_dc = float(parser.get('KDB', 'kdb_dc'))
+        self.kdb_mac = float(parser.get('KDB', 'kdb_mac'))
 
         # Recycling
         self.recycling_on = parser.getboolean('Recycling', 'use_recycling')
@@ -338,6 +359,10 @@ class ConfigClass:
             self.amsel_cv_threshold = parser.getfloat('amsel', 'cv_threshold')
         except Exception:
             self.amsel_cv_threshold = 10.0
+        try:
+            self.amsel_on_error = parser.get('amsel', 'on_error')
+        except Exception:
+            self.amsel_on_error = "fallback_single"
         # Back-compat aliases used by Superbasin.step getattr
         self.sb_amsel_discover_decide = self.amsel_discover_decide
         self.sb_amsel_e_min_init = self.amsel_e_min_init
@@ -359,7 +384,8 @@ class ConfigClass:
         # Debug options
         self.debug_interactive_shell = parser.getboolean('Debug', 'interactive_shell')
         if self.debug_interactive_shell:
-            import signal, code
+            import code
+            import signal
             if hasattr(signal, 'SIGQUIT'):
                 signal.signal(signal.SIGQUIT, lambda signum, frame: code.interact(local=locals()))
         self.debug_keep_bad_saddles = parser.getboolean('Debug', 'keep_bad_saddles')
@@ -374,7 +400,22 @@ class ConfigClass:
 
         del parser
 
+    def init_from_cli(self, args):
+        """Load config from the first positional path, or config.ini in CWD.
+
+        Does not rewrite sys.argv. If path_root is still '.', it becomes
+        the directory that contains the given config file.
+        """
+        if args:
+            cfg = Path(args[0])
+            self.init(str(cfg))
+            if str(self.path_root).strip() == ".":
+                self.path_root = str(cfg.resolve().parent)
+                os.chdir(self.path_root)
+        else:
+            self.init()
+
 # Process-edge default instance for CLI / ``python -m eon`` only.
-# Library code must take ConfigClass via parameter injection (see epic eOn-gmhl).
+# Library code must take ConfigClass via parameter injection.
 # Prefer: cfg = ConfigClass(); cfg.init(path); runner(cfg)
 config = ConfigClass()

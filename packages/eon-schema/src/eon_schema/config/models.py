@@ -9,18 +9,19 @@ field names must match schema/eon_params.capnp (Cap'n Proto L0 SSoT).
 Parity is enforced by tests/test_params_ssot.py.
 """
 
+import math
+import random
+from pathlib import Path
+from typing import Any, Optional, Union, get_args
+
 from pydantic import (
     BaseModel,
-    Field,
-    validator,
-    model_validator,
     ConfigDict,
+    Field,
+    model_validator,
+    validator,
 )
-from typing import Optional, Any, Union
 from typing_extensions import Literal
-import math
-import os
-import random
 
 
 class MainConfig(BaseModel):
@@ -36,6 +37,7 @@ class MainConfig(BaseModel):
         "global_optimization",
         "gp_surrogate",
         "hessian",
+        "instanton",
         "minimization",
         "monte_carlo",
         "molecular_dynamics",
@@ -342,19 +344,26 @@ class PathsConfig(BaseModel):
     @model_validator(mode="before")
     def set_default_paths(cls, values: dict[str, Any]) -> dict[str, Any]:
         main_directory = values.get("main_directory", "./")
+        root = Path(main_directory)
+
+        def _dir(*parts: str) -> str:
+            p = root.joinpath(*parts)
+            s = str(p)
+            return s if s.endswith(("/", "\\")) else s + "/"
+
         defaults = {
-            "jobs_out": os.path.join(main_directory, "jobs", "out", ""),
-            "jobs_in": os.path.join(main_directory, "jobs", "in", ""),
-            "incomplete": os.path.join(main_directory, "jobs", "incomplete", ""),
-            "states": os.path.join(main_directory, "states", ""),
+            "jobs_out": _dir("jobs", "out"),
+            "jobs_in": _dir("jobs", "in"),
+            "incomplete": _dir("jobs", "incomplete"),
+            "states": _dir("states"),
             "results": main_directory,
-            "potential_files": os.path.join(main_directory, "potfiles"),
-            "bh_minima": os.path.join(main_directory, "minima"),
-            "kdb_scratch": os.path.join(main_directory, "kdbscratch", ""),
-            "kdb": os.path.join(main_directory, "kdb", ""),
-            "superbasins": os.path.join(main_directory, "superbasins", ""),
-            "superbasin_recycling": os.path.join(main_directory, "SB_recycling"),
-            "scratch": os.path.join(main_directory, "jobs", "scratch", ""),
+            "potential_files": str(root / "potfiles"),
+            "bh_minima": str(root / "minima"),
+            "kdb_scratch": _dir("kdbscratch"),
+            "kdb": _dir("kdb"),
+            "superbasins": _dir("superbasins"),
+            "superbasin_recycling": str(root / "SB_recycling"),
+            "scratch": _dir("jobs", "scratch"),
         }
         for field, default in defaults.items():
             if values.get(field) is None:
@@ -547,15 +556,18 @@ class PotentialConfig(BaseModel):
     )
     potential: Literal[
         "ams",
+        "ase_pot",
         "ams_io",
-        # ase_nwcem is the historical misspelling; both spellings are accepted.
-        "ase_nwcem",
         "ase_nwchem",
         "ase_orca",
+        "catlearn",
         "cuh2",
+        "dftd3",
+        "dftd4",
         "eam_al",
         "edip",
         "emt",
+        "expr",
         "ext_pot",
         "fehe",
         "gpr",
@@ -564,10 +576,12 @@ class PotentialConfig(BaseModel):
         "lj",
         "ljcluster",
         "metatomic",
+        "mopac",
         "morse_pt",
         "mpi",
         "rgpot",
-        "socket_nwchem",
+        "socketnwchem",
+        "SocketNWChem",
         "spce",
         "sw_si",
         "tersoff_si",
@@ -580,7 +594,10 @@ class PotentialConfig(BaseModel):
         "zbl",
     ] = Field(
         default="lj",
-        description="Type of potential to execute.",
+        description=(
+            "Type of potential to execute. A known name matches in any "
+            "case. An exact listed spelling wins."
+        ),
     )
     """
     Options:
@@ -590,8 +607,12 @@ class PotentialConfig(BaseModel):
      - ``ase_orca``: ASE interface for ORCA quantum chemistry package.
      - ``cuh2``: Potential for copper hydride systems.
      - ``eam_al``: Embedded atom method parameterized for aluminum.
+     - ``dftd3``: Grimme DFT-D3 via rgpot 3.1 s-dftd3 (``[D3Pot]``).
+     - ``dftd4``: Grimme DFT-D4 via rgpot 3.1 dftd4 (``[D4Pot]``).
      - ``edip``: Environment-Dependent Interatomic Potential, for carbon.
      - ``emt``: Effective medium theory, for metals.
+     - ``expr``: rgpot ExprPot algebra over named terms (``[ExprPot]``
+       expression and comma-separated terms: lj, morse, zbl, d3, d4).
      - ``ext_pot``: External potential with system call interface.
      - ``fehe``: Potential for iron-hydrogen systems.
      - ``gpr``: Gaussian process regression potential.
@@ -599,6 +620,7 @@ class PotentialConfig(BaseModel):
      - ``lenosky_si``: Lenosky potential, for silicon.
      - ``lj``: Lennard-Jones potential in reduced units (served by rgpot).
      - ``ljcluster``: Lennard-Jones cluster potential (served by rgpot).
+     - ``mopac``: rgpot 3.2 MOPACPot (libmopacc, default AM1; ``[MOPACPot]``).
      - ``morse_pt``: Morse potential for platinum (served by rgpot).
      - ``mpi``: Communicate with an MPI process to calculate energy and forces.
      - ``rgpot``: In-process rgpot backends (NWChem / CPMD / metatomic / xTB via dlopen).
@@ -613,10 +635,31 @@ class PotentialConfig(BaseModel):
      - ``xtb``: Extended Tight Binding model.
      - ``zbl``: Ziegler-Biersack-Littmark screened nuclear repulsion (served by rgpot).
     """
+    emt_rasmussen: Optional[bool] = Field(
+        default=False,
+        description="Use the Rasmussen EMT parameterization.",
+    )
+    potentials_path: Optional[str] = Field(
+        default=None,
+        description="Directory of extra potential data files.",
+    )
     log_potential: Optional[bool] = Field(
         default=None,
         description="If true, write timing information about each force call to client.log.",
     )
+
+    @validator("potential", pre=True)
+    def canonicalize_potential(cls, value):
+        if not isinstance(value, str):
+            return value
+        allowed = get_args(cls.__annotations__["potential"])
+        if value in allowed:
+            return value
+        folded = value.casefold()
+        for token in allowed:
+            if token.casefold() == folded:
+                return token
+        return value
 
     @validator("log_potential", always=True)
     def set_log_potential(cls, v, values):
@@ -688,14 +731,66 @@ class SocketNWChemPot(BaseModel):
     )
 
 
+class Cpmd(BaseModel):
+    """Scalar CPMD message used when ``[RgpotPot] params_path`` is empty.
+
+    ``cutOffRy`` is the cutoff key. The C++ reader also accepts ``cutoff_ry``
+    and ``cpmd_cut_off_ry``, and ``cpmd_functional`` for ``functional``.
+    The aliases are accepted on input and never written by ``model_dump``,
+    so a written file carries one cutoff key. A ``params_path`` file owns
+    these fields, and ``input_block`` is still appended to that file's
+    blocks.
+    """
+
+    model_config = ConfigDict(use_attribute_docstrings=True)
+
+    functional: str = Field(
+        default="BLYP",
+        description="XC functional. Overrides [RgpotPot] functional.",
+    )
+    cpmd_functional: str = Field(
+        default="BLYP",
+        exclude=True,
+        description="Alias of functional, read when functional is absent.",
+    )
+    cutOffRy: float = Field(
+        default=70.0,
+        description="Plane-wave cutoff in Rydberg. Overrides [RgpotPot] cutoff_ry.",
+    )
+    cutoff_ry: float = Field(
+        default=70.0,
+        exclude=True,
+        description="Alias of cutOffRy, read when cutOffRy is absent.",
+    )
+    cpmd_cut_off_ry: float = Field(
+        default=70.0,
+        exclude=True,
+        description="Alias of cutOffRy, read when cutOffRy and cutoff_ry are absent.",
+    )
+    charge: int = Field(default=0, description="Total charge.")
+    multiplicity: int = Field(default=1, description="Spin multiplicity (2S+1).")
+    title: str = Field(default="", description="Comment header in the rendered deck.")
+    memory_mb: int = Field(
+        default=0,
+        description="Engine memory limit in MB. 0 uses the engine default.",
+    )
+    input_block: str = Field(
+        default="",
+        description=(
+            "CPMD &SECTION text appended to inputBlocks. Sections loaded"
+            " from params_path stay."
+        ),
+    )
+
+
 class RgpotPot(BaseModel):
     model_config = ConfigDict(use_attribute_docstrings=True)
 
     backend: str = Field(
         default="nwchemc",
         description=(
-            "rgpot backend: 'nwchemc', 'cpmdc', 'metatomic', or 'xtb' "
-            "(aliases: nwchem/cpmd/mta/gfn). metatomic/xtb dlopen "
+            "rgpot backend: 'nwchemc', 'cpmdc', 'eam', 'metatomic', or 'xtb' "
+            "(aliases: nwchem/cpmd/eamtable/mta/gfn). metatomic/xtb dlopen "
             "libmetatomic_engine.so / libxtb_engine.so for packaging."
         ),
     )
@@ -705,14 +800,35 @@ class RgpotPot(BaseModel):
     theory: str = Field(
         default="scf", description="Theory level for the NWChem backend."
     )
-    scf_type: str = Field(
-        default="rhf", description="SCF type for the NWChem backend."
-    )
+    scf_type: str = Field(default="rhf", description="SCF type for the NWChem backend.")
     functional: str = Field(
-        default="BLYP", description="XC functional for the CPMD backend."
+        default="BLYP",
+        description=(
+            "XC functional for the CPMD backend. [cpmd] functional overrides"
+            " this key when params_path is empty."
+        ),
+    )
+    cpmd_functional: str = Field(
+        default="BLYP",
+        exclude=True,
+        description="Alias of functional, read when functional is absent.",
     )
     cutoff_ry: float = Field(
-        default=70.0, description="Plane-wave cutoff (Ry) for the CPMD backend."
+        default=70.0,
+        description=(
+            "Plane-wave cutoff (Ry) for the CPMD backend. [cpmd] cutOffRy"
+            " overrides this key when params_path is empty."
+        ),
+    )
+    cutOffRy: float = Field(
+        default=70.0,
+        exclude=True,
+        description="Alias of cutoff_ry that wins over it when both are set.",
+    )
+    cpmd_cut_off_ry: float = Field(
+        default=70.0,
+        exclude=True,
+        description="Alias of cutoff_ry, read when cutOffRy and cutoff_ry are absent.",
     )
     charge: int = Field(default=0, description="Total charge.")
     multiplicity: int = Field(default=1, description="Spin multiplicity.")
@@ -729,6 +845,32 @@ class RgpotPot(BaseModel):
     )
     model_path: str = Field(
         default="", description="Metatomic model path when backend=metatomic."
+    )
+    task_name: str = Field(
+        default="omol",
+        description="UMA task head when backend=uma.",
+    )
+    table_path: str = Field(
+        default="",
+        description=(
+            "Path to a DYNAMO EAM table (LAMMPS funcfl, setfl, or eam/fs "
+            "layout) when backend=eam."
+        ),
+    )
+    table_format: str = Field(
+        default="setfl",
+        description=(
+            "Table layout when backend=eam: 'funcfl' (alias eam), 'setfl' "
+            "(aliases eam/alloy, alloy), or 'fs' (aliases eam/fs, "
+            "finnis-sinclair)."
+        ),
+    )
+    neighbor_skin: float = Field(
+        default=1.0,
+        description=(
+            "Verlet skin of the EAM pair list in Angstrom when backend=eam. "
+            "It changes when the list is rebuilt, not the result."
+        ),
     )
     device: str = Field(
         default="cpu", description="Metatomic device when backend=metatomic."
@@ -757,9 +899,7 @@ class RgpotPot(BaseModel):
         default="GFN2xTB",
         description="XTB paramset when backend=xtb.",
     )
-    accuracy: float = Field(
-        default=1.0, description="XTB accuracy when backend=xtb."
-    )
+    accuracy: float = Field(default=1.0, description="XTB accuracy when backend=xtb.")
     electronic_temperature: float = Field(
         default=300.0,
         description="XTB electronic temperature (K) when backend=xtb.",
@@ -767,8 +907,10 @@ class RgpotPot(BaseModel):
     max_iterations: int = Field(
         default=250, description="XTB max iterations when backend=xtb."
     )
-    uhf: int = Field(
-        default=0, description="XTB unpaired electrons when backend=xtb."
+    uhf: int = Field(default=0, description="XTB unpaired electrons when backend=xtb.")
+    xtb_charge: float = Field(
+        default=0.0,
+        description=("XTB total charge when backend=xtb. An omitted key uses charge."),
     )
     engine_root: str = Field(
         default="", description="Engine installation root (NWCHEM_ROOT / CPMD_ROOT)."
@@ -780,7 +922,34 @@ class RgpotPot(BaseModel):
     scratch_dir: str = Field(default="", description="Engine scratch directory.")
     input_block: str = Field(
         default="",
-        description="Verbatim input block appended to the generated engine input.",
+        description=(
+            "Verbatim input block. For NWChem this is inputBlocks. For CPMD,"
+            " [cpmd] input_block overrides this key and the text is appended"
+            " to the message inputBlocks."
+        ),
+    )
+    permanent_dir: str = Field(
+        default="",
+        description="CPMD FILEPATH directory for RESTART files (backend=cpmdc).",
+    )
+    params_path: str = Field(
+        default="",
+        description=(
+            "Path to a Cap'n Proto CPMDParams message. The file owns the"
+            " CPMD method, including inputSections and inputBlocks, and the"
+            " scalar keys are not written over it. input_block is appended"
+            " to inputBlocks. engine_path, engine_root, scratch_dir, and"
+            " permanent_dir still place the run."
+        ),
+    )
+    ranks_per_image: int = Field(
+        default=0,
+        description=(
+            "Ranks per CPMD calculator group. The MPI world is split into"
+            " groups of this size, with one CPMD session per group. Rank 0"
+            " drives eOn and the other ranks serve force requests. 0 is one"
+            " group of all ranks."
+        ),
     )
 
 
@@ -888,6 +1057,12 @@ class ASE_NWCHEM(BaseModel):
     scf_maxiter: int = Field(
         default=200, description="Maximum number of SCF iterations for NWChem."
     )
+    basis: str = Field(
+        default="3-21G", description="NWChem basis set passed to the ASE calculator."
+    )
+    memory: str = Field(
+        default="2 gb", description="NWChem memory string passed to the ASE calculator."
+    )
 
 
 class ASE_ORCA(BaseModel):
@@ -986,16 +1161,18 @@ class SaddleSearchConfig(BaseModel):
         the initial push when present.
     """
     min_mode_method: Literal[
-        "dimer", "lanczos", "davidson", "gprdimer", "artn"
+        "dimer", "lanczos", "davidson", "gprdimer", "artn", "xtsci"
     ] = Field(default="dimer", description="Min-mode method to use.")
     """
     Options:
      - ``dimer``: Use the dimer min-mode method from :cite:t:`ss-henkelmanDimerMethodFinding1999`
      - ``lanczos``: Use the Lanczos min-mode method from :cite:t:`ss-malekDynamicsLennardJonesClusters2000`
      - ``davidson``: Davidson Ritz subspace with FD Hessian-vector products (alternative to dimer rotation).
-     - ``gprdimer``: Use the GP accelerated dimer method.
+     - ``gprdimer``: GP dimer. The Linux default is ``-Dwith_gprd=auto``, which links ``subprojects/gpr_optim`` when that subproject configures. A failed fetch leaves the dimer off.
      - ``artn``: Use ARTn as a drop-in for min-mode search. eOn's displacement
        seeds the initial mode; ARTn takes over from the displaced structure.
+     - ``xtsci``: Rotate the lowest mode in a rgsaddle session. Needs
+       ``-Dwith_rgsaddle=true``. The saddle search still climbs.
      """
     disp_at_random: int = Field(
         default=1,
@@ -1053,18 +1230,24 @@ class SaddleSearchConfig(BaseModel):
         default=0.0,
         description="Relative probability to displace with an epicenter listed in displace_atom_list.",
     )
-    displace_atom_list: Union[str, list[int]] = Field(
+    displace_atom_list: Union[str, list[int], int] = Field(
         default="0",
-        description="0-based atom indices to use as displacement epicenters, separated by commas. "
-        "Example: 10, 20, -1 would be atoms 10, 20, and the last atom. "
-        "When displace_atom_kmc_state_script is set, this list is populated dynamically "
-        "per AKMC state from the script's output.",
+        description="CON file-order rows (the order atoms appear in the .con) used as "
+        "displacement epicenters, comma-separated. After load, Structure/Matter "
+        "sort unique atom_ids; the list is remapped through that sort. "
+        'Lone -1 (int, [-1], or "-1") means every free atom. A mixed list '
+        "does not treat -1 as the last atom or as a wrap. Example: 0, 1, 2 "
+        "is the first three file rows. When displace_atom_kmc_state_script is "
+        "set, the script prints Structure-row indices of the temp .con "
+        "(atom_id order); those are not remapped as original file-order.",
     )
     displace_atom_kmc_state_script: str = Field(
         default="",
         description="Path to a Python script that determines which atoms to displace. "
-        "The script receives the path to a .con file as its sole positional argument "
-        "and must print a comma-separated list of 0-based atom indices to stdout. "
+        "The script receives a temp .con written by savecon(Structure) (atom_id / "
+        "Structure order) and must print a comma-separated list of 0-based Structure-row "
+        "indices of that file to stdout. Those indices are not remapped as original "
+        "user .con file-order. "
         "It is executed once per new AKMC state; the result is cached in state.info. "
         "The path can be relative (resolved against the eOn root directory) or absolute. "
         "See the displacement scripts tutorial for worked examples.",
@@ -1107,8 +1290,7 @@ class SaddleSearchConfig(BaseModel):
         description="When the maximum force (in eV/A) on any one atom is smaller than this value, the structure is considered converged onto a saddle point.",
     )
     max_iterations: int = Field(
-        default=1000,
-        description="The maximum number of translation steps to be taken."
+        default=1000, description="The maximum number of translation steps to be taken."
     )
     nonlocal_count_abort: int = Field(
         default=0,
@@ -1132,7 +1314,8 @@ class SaddleSearchConfig(BaseModel):
         "'last_atom': the last atom in the configuration. "
         "'least_coordinated': the atom with the fewest neighbours. "
         "'not_fcc_hcp_coordinated': an atom whose local structure is neither FCC nor HCP. "
-        "'listed_atoms': an atom from displace_atom_list (parsed from config, no server displacement file needed). "
+        "'listed_atoms': pick a free atom from displace_atom_list and apply "
+        "a client-side radius/magnitude displacement (no server displacement file). "
         "'load': read a displacement vector from a file written by the server.",
     )
     stdev_translation: float = Field(
@@ -1239,6 +1422,7 @@ class SaddleSearchConfig(BaseModel):
         description="The minimum number of active atoms for confining the positive region of the PES, undocumented.",
     )
 
+
 class KDBConfig(BaseModel):
     model_config = ConfigDict(use_attribute_docstrings=True)
 
@@ -1251,11 +1435,37 @@ class KDBConfig(BaseModel):
         default=False,
         description="KDB will not make duplicate suggestions. This can slow KDB querying, so it may be best to use this only for slow potentials (DFT, etc.).",
     )
-    kdb_name: str = "kdb.db"
-    # TODO(rg): These are in config.yaml, not sure what they do..
-    kdb_nf: float = 0.2
-    kdb_dc: float = 0.3
-    kdb_mac: float = 0.7
+    kdb_name: str = Field(
+        default="kdb.db",
+        description=(
+            "Unused name kept so old ini files still parse. "
+            "The catalog directory is Paths.kdb."
+        ),
+    )
+    kdb_nf: float = Field(
+        default=0.2,
+        description=(
+            "Neighbor fudge, a fraction. The match tolerance is "
+            "kdb_dc * (1 + kdb_nf) angstroms."
+        ),
+    )
+    kdb_dc: float = Field(
+        default=0.3,
+        description=(
+            "Distance cutoff in angstroms. A stored reactant whose atoms "
+            "sit farther than kdb_dc * (1 + kdb_nf) from the current state "
+            "is not a match."
+        ),
+    )
+    kdb_mac: float = Field(
+        default=0.7,
+        description=(
+            "Minimum absolute cosine between the stored mode and the "
+            "reactant-to-saddle displacement. At or above this value the "
+            "refine uses the stored mode. Below it, the refine uses the "
+            "reactant-to-saddle vector."
+        ),
+    )
 
 
 class RecyclingConfig(BaseModel):
@@ -1291,6 +1501,59 @@ class RecyclingConfig(BaseModel):
     use_sb_recycling: bool = Field(
         default=False, description="Turn superbasin recycling on and off."
     )
+
+
+class AmselConfig(BaseModel):
+    """``[amsel]`` keys. Field names and defaults match ``eon/config.yaml``."""
+
+    model_config = ConfigDict(use_attribute_docstrings=True)
+
+    discover_decide: bool = Field(
+        default=False,
+        description="Call amsel discover_decide on the current state's process table at each KMC step, without waiting for the repeat-count confidence.",
+    )
+    """
+    Independent of :any:`eon.schema.CoarseGrainingConfig.use_mcamc`.
+    The repeat-count confidence scheme does not hold this step. A barrier
+    strictly below ``e_min_init`` is an in-basin edge. A barrier at or
+    above ``e_min_init`` is an exit. A table with no faster edge still
+    leaves: the transient set is the entry state. The exit time and the
+    exit channel come from the mean-rate method (MRM) or from
+    first-passage-time analysis (FPTA). Those kernels are the ``amsel``
+    package. When that package is absent the log line is
+    ``amsel discover_decide status=unavailable`` and no step is taken
+    until the confidence threshold is met. A product column of -1 is still
+    an exit: the absorbing label is a 32-bit id, and the hop creates the
+    product state from the process id.
+    """
+    e_min_init: float = Field(
+        default=0.5,
+        description="Initial transition-state cutoff in eV. A barrier strictly below this cutoff stays inside the basin.",
+    )
+    e_min_step: float = Field(
+        default=0.05,
+        description="Step, in eV, by which discover_decide lowers the cutoff when it retightens the basin.",
+    )
+    e_min_floor: float = Field(
+        default=0.05,
+        description="Lowest transition-state cutoff, in eV, that discover_decide will use.",
+    )
+    cv_threshold: float = Field(
+        default=10.0,
+        description="Largest coefficient of variation for which a basin is accepted.",
+    )
+    on_error: Literal["fallback_single", "unavailable_mcamc", "raise"] = Field(
+        default="fallback_single",
+        description="Result of a failed amsel call.",
+    )
+    """
+    ``fallback_single`` returns status ``fallback_single`` with
+    ``available`` true, and the step is ordinary KMC.
+    ``unavailable_mcamc`` returns status ``unavailable`` with
+    ``available`` false. ``raise`` re-raises the exception.
+    ``unavailable`` with ``available`` true is not a status this model
+    names.
+    """
 
 
 class CoarseGrainingConfig(BaseModel):
@@ -1419,7 +1682,7 @@ class CoarseGrainingConfig(BaseModel):
 class OptimizerConfig(BaseModel):
     model_config = ConfigDict(use_attribute_docstrings=True)
 
-    opt_method: Literal["box", "cg", "qm", "lbfgs", "fire"] = Field(
+    opt_method: Literal["box", "cg", "qm", "lbfgs", "fire", "sd", "xtsci"] = Field(
         default="cg",
         description="The optimization method to use.",
     )
@@ -1430,14 +1693,17 @@ class OptimizerConfig(BaseModel):
       - ``qm``: Quickmin
       - ``lbfgs``: Limited Memory Broyden-Fletcher-Goldfarb-Shanno QuasiNewton optimizer
       - ``fire``: Fast inertial relaxation engine
+      - ``sd``: Steepest descent
+      - ``xtsci``: xtsci-optimize engine. Pick the solver with ``[Xtsci] method``. Needs ``-Dwith_xtsci=true``.
     """
-    convergence_metric: Literal["norm", "max_atom", "max_component"] = Field(
+    convergence_metric: Literal["norm", "rms", "max_atom", "max_component"] = Field(
         default="norm",
         description="The metric to use to determine when an optimization is complete.",
     )
     """
     Options:
-      - ``norm``: The norm of the entire force vector
+      - ``norm``: Euclidean ``||F||_2`` of the free-atom force vector (default)
+      - ``rms``: ``||F||_2 / sqrt(3 N_free)``, OPTIM MYLBFGS RMS. Opt-in.
       - ``max_atom``: The maximum force on any non-frozen atom
       - ``max_component``: The maximum force on any non-frozen degree of freedom
     """
@@ -1504,6 +1770,212 @@ class LBFGSConfig(BaseModel):
     lbfgs_distance_reset: bool = Field(
         default=True, description="If true, reset the LBFGS distance."
     )
+    lbfgs_curvature: Literal["reset", "skip", "damped", "cautious"] = Field(
+        default="reset",
+        description="How to treat a pair with insufficient curvature.",
+    )
+    """
+    Options:
+      - ``reset``: wipe L-BFGS memory (ASE-style default)
+      - ``skip``: skip that pair when ``s·y < 0.2 sᵀ B0 s``
+      - ``damped``: Powell 1978 damping, ŷ = θy+(1-θ)B0 s
+      - ``cautious``: Li-Fukushima 2001, keep the pair only if
+        ``s·y >= ε ||s||² ||g||^α``
+    """
+    lbfgs_project_rigid: bool = Field(
+        default=False,
+        description="Project translation and rotation out of the L-BFGS force and step. Isolated clusters only.",
+    )
+    lbfgs_secant: Literal["standard", "zhangxu"] = Field(
+        default="standard",
+        description="Secant pair: standard y = g_{k+1}-g_k, or Zhang-Xu modified secant using the two energies.",
+    )
+    lbfgs_precon: Literal[
+        "none",
+        "exp",
+        "c1",
+        "lindh",
+        "lindh_full",
+        "pair",
+        "pair_abs",
+        "pair_full",
+        "fischer",
+        "schlegel",
+        "swart",
+    ] = Field(
+        default="none",
+        description="Two-loop H0 metric. none is H0 I. exp/c1 is Packwood-Kermode (JCP 2016). lindh is the Lindh 1995 stretch model. pair is the Mones 2018 positive-definite pair Hessian of LJ or Morse. pair_full is the signed pair Hessian for Newton/RFO.",
+    )
+    lbfgs_step: Literal["lbfgs", "newton", "rfo"] = Field(
+        default="lbfgs",
+        description="lbfgs is the two-loop direction. newton is Levenberg-shifted H^{-1} g. rfo is Banerjee/Baker rational function optimization.",
+    )
+    lbfgs_h0: Literal["sy_yy", "ss_sy", "adaptive"] = Field(
+        default="sy_yy",
+        description="Initial inverse-Hessian scale: Nocedal-Wright 7.20, Barzilai-Borwein-2, or the smaller of the two.",
+    )
+    lbfgs_accept: Literal["none", "energy", "nonmonotone"] = Field(
+        default="none",
+        description="none takes the two-loop step (ASE / historical eOn). energy refuses a rise. nonmonotone is a Grippo window of the last five values.",
+    )
+    lbfgs_extra_updates: int = Field(
+        default=0,
+        description="Al-Baali extra-updates: reuse the newest pair this many extra times in the two-loop recursion.",
+    )
+    lbfgs_cautious_eps: float = Field(
+        default=1.0e-6,
+        description="Li-Fukushima ε in s·y >= ε ||s||² ||g||^α.",
+    )
+    lbfgs_cautious_alpha: float = Field(
+        default=0.01,
+        description="Li-Fukushima α in s·y >= ε ||s||² ||g||^α.",
+    )
+    lbfgs_precon_A: float = Field(
+        default=3.0,
+        description="Packwood Exp stiffness A in μ exp(-A (r/r_nn - 1)).",
+    )
+    lbfgs_precon_mu: float = Field(
+        default=1.0,
+        description="Packwood pair-preconditioner scale μ.",
+    )
+    lbfgs_precon_rcut: float = Field(
+        default=0.0,
+        description="Pair-preconditioner cutoff. 0 means 2 r_nn.",
+    )
+
+
+class XtsciConfig(BaseModel):
+    model_config = ConfigDict(use_attribute_docstrings=True)
+
+    method: Literal[
+        "lbfgs",
+        "bfgs",
+        "sr1",
+        "sr2",
+        "newton",
+        "rfo",
+        "steepest",
+        "adam",
+        "pso",
+        "polak_ribiere",
+        "fletcher_reeves",
+        "hestenes_stiefel",
+        "dai_yuan",
+        "conjugate_descent",
+        "hager_zhang",
+        "liu_storey",
+        "fr_pr",
+        "fire",
+        "bb",
+        "dogleg",
+        "fire2",
+    ] = Field(
+        default="lbfgs",
+        description="Solver inside the xtsci-optimize engine (opt_method = xtsci).",
+    )
+    """
+    ``opt_method = xtsci`` selects the engine. This field selects the
+    method the engine runs. Tokens match ``xts_method_t``.
+
+    Quasi-Newton:
+      - ``lbfgs``: two-loop L-BFGS (Nocedal-Wright 7.4)
+      - ``bfgs``: dense inverse-BFGS
+      - ``sr1``: inverse SR1
+      - ``sr2``: SR2 Hessian update
+
+    Hessian (pair Hessian from eOn, ``xts_minimize_hess``):
+      - ``newton``: Levenberg-shifted Newton
+      - ``rfo``: Banerjee / Baker rational function optimization
+
+    First-order:
+      - ``steepest``: ``d = -g``
+      - ``adam``: Kingma-Ba Adam with a line search
+      - ``pso``: particle swarm
+      - ``fire``: Bitzek FIRE (one fused force per geometry)
+      - ``fire2``: Guénolé FIRE 2.0
+      - ``bb``: Barzilai-Borwein spectral step
+
+    Trust-region Hessian (pair Hessian from eOn):
+      - ``dogleg``: Powell dogleg on the host pair matrix
+
+    Nonlinear CG (conjugacy is the method token):
+      - ``polak_ribiere``, ``fletcher_reeves``, ``hestenes_stiefel``,
+        ``dai_yuan``, ``conjugate_descent``, ``hager_zhang``,
+        ``liu_storey``, ``fr_pr``
+    """
+
+    qn_step: Literal["lbfgs", "newton", "rfo"] = Field(
+        default="lbfgs",
+        description="How an L-BFGS session uses a host Hessian (xts_qn_step_t).",
+    )
+    r"""
+    Only used when ``method = lbfgs``. ``lbfgs`` is two-loop with
+    optional ``precon`` as \(H_0 = P^{-1}\). ``newton`` / ``rfo`` take
+    that same host matrix as the step (eOn rematch).
+    """
+
+    precon: Literal[
+        "none",
+        "pair",
+        "pair_abs",
+        "pair_full",
+        "exp",
+        "c1",
+        "lindh",
+        "lindh_full",
+        "fischer",
+        "schlegel",
+        "swart",
+    ] = Field(
+        default="none",
+        description="Host pair / model Hessian kind. Built in eOn, not in xtsci.",
+    )
+    """
+    ``pair`` is the Mones PSD clip. ``pair_full`` keeps signed
+    curvature. ``lindh_full`` / ``fischer`` / ``schlegel`` / ``swart``
+    are Cartesian model Hessians (B^T k B). The matrix is assembled
+    in eOn and passed through ``xts_solver_step_hess``.
+    """
+
+    accept: Literal["none", "energy", "nonmonotone"] = Field(
+        default="none",
+        description="How the session takes a proposed step (xts_accept_t).",
+    )
+    """
+    ``none`` takes the maxmove-clipped step (one oracle). ``energy``
+    refuses a rise. ``nonmonotone`` is the Grippo window of five.
+    """
+
+    highs: bool = Field(
+        default=False,
+        description="HiGHS feasible-set step (xts_solver_set_highs).",
+    )
+    """
+    When true, xtsci asks HiGHS for the step: Newton QP on the host
+    pair Hessian if one is passed, otherwise two-loop plus boxes.
+    Needs ``--features highs`` on the xtsci-optimize build.
+    """
+
+    manifold: Literal[
+        "euclidean",
+        "rigid_quotient",
+        "mw_rigid",
+        "sphere",
+        "so3",
+        "stiefel",
+        "se3",
+    ] = Field(
+        default="euclidean",
+        description="Embedded manifold (xts_manifold_t).",
+    )
+    """
+    Euclidean is the default. Isolated molecules use
+    ``rigid_quotient`` (Sella Cartesian \(R^{3N}/SE(3)\)) or
+    ``mw_rigid`` (Page-McIver / Sella IRC Eckart). ``sphere`` is
+    \(S^{n-1}\), ``so3`` a row-major 9-vector, ``stiefel`` is
+    \(\mathrm{St}(n,1)\), ``se3`` is rotation then translation
+    (length 12).
+    """
 
 
 class CGConfig(BaseModel):
@@ -1700,6 +2172,36 @@ class NudgedElasticBandConfig(BaseModel):
     spring: float = Field(
         default=5.0, description="The spring constant, in eV/Ang^2 between the images."
     )
+    solid_state: bool = Field(
+        default=False,
+        description="Relax the lattice vectors of each interior image with the atoms.",
+    )
+    """
+    The cell of each interior image moves with the atoms. The cell stays
+    lower triangular: the first lattice vector lies on x and the second lies
+    in the xy plane, so the band cannot rotate as a rigid body. Atomic
+    displacements and cell strain share one Jacobian
+    (doi:10.1063/1.3684549). Periodic boundaries are required. A potential
+    that does not report the stress tensor is differentiated on the cell.
+    ``ci_mmf``, ``zoom_neb``, ``onsager_machlup``, ``neb_doubly_nudged``,
+    and ``neb_elastic_band`` are refused, and ``initializer`` must be
+    ``linear`` or ``file``.
+    """
+    solid_state_weight: float = Field(
+        default=1.0,
+        description=(
+            "Multiplier on the cell block of the solid-state Jacobian "
+            "(doi:10.1063/1.3684549). 1 weights a cell strain like an atomic move."
+        ),
+    )
+    solid_state_pressure: float = Field(
+        default=0.0,
+        description=(
+            "External hydrostatic pressure in eV/Angstrom^3 on the solid-state "
+            "band. Positive pressure favors a smaller cell. 0 keeps the "
+            "potential-energy band."
+        ),
+    )
     climbing_image_method: bool = Field(
         default=True, description="Indicates if the climbing image method is used."
     )
@@ -1717,7 +2219,18 @@ class NudgedElasticBandConfig(BaseModel):
     )
     neb_climbing_image_converged_only: bool = Field(
         default=True,
-        description="Indicates if only the climbing image converged is used.",
+        description=(
+            "If true, NEB convergence compares the climbing image to the force "
+            "tolerance, but only after the rest of the band is within "
+            "climbing_image_band_slack times that tolerance."
+        ),
+    )
+    neb_climbing_image_band_slack: float = Field(
+        default=10.0,
+        description=(
+            "When climbing_image_converged_only is true, reject convergence if "
+            "any non-CI image exceeds this multiple of the force tolerance."
+        ),
     )
     neb_doubly_nudged: bool = Field(
         default=False, description="Indicates if the doubly nudged method is used."
@@ -1816,7 +2329,7 @@ class NudgedElasticBandConfig(BaseModel):
         default=0.33, description="The step size for adding new images in S-IDPP."
     )
     minimize_endpoints: bool = Field(
-        default=True,
+        default=False,
         description="Minimize the reactant and product before the NEB.",
     )
     minimize_endpoints_for_ipath: bool = Field(
@@ -1847,6 +2360,16 @@ class NudgedElasticBandConfig(BaseModel):
         default=0.8,
         description="Alignment threshold w.r.t NEB mode.",
     )
+    ci_mmf_restore_unhelpful: bool = Field(
+        default=False,
+        description=(
+            "Restore the walked image after an alignment reject or force "
+            "increase on that image. A CI-index hop after a downhill dimer "
+            "step is not a force increase. False is the Frontiers OCI-NEB "
+            "protocol (doi:10.3389/fchem.2026.1807063, Algorithm 1): restore "
+            "only on positive curvature."
+        ),
+    )
     setup_mmf_peaks: bool = Field(
         default=True,
         description="Generate modes and peak configurations.",
@@ -1854,6 +2377,46 @@ class NudgedElasticBandConfig(BaseModel):
     mmf_peak_tolerance: float = Field(
         default=0.05,
         description="Generate modes and peak configurations.",
+    )
+    zoom_neb: bool = Field(
+        default=False,
+        description=(
+            "After the climbing image is stable, pack every image onto a "
+            "window around it and continue the band, including OCINEB."
+        ),
+    )
+    zoom_alpha: float = Field(
+        default=0.5,
+        description=(
+            "Auto window keeps images above this fraction of the barrier "
+            "height, measured from the lower endpoint."
+        ),
+    )
+    zoom_offset: int = Field(
+        default=1,
+        description="Manual window half-width in images on each side of the climbing image.",
+    )
+    zoom_mode: Literal["auto", "manual"] = Field(
+        default="auto",
+        description="auto uses zoom_alpha; manual uses zoom_offset.",
+    )
+    zoom_after: float = Field(
+        default=0.0,
+        description=(
+            "Band force that arms Zoom-NEB. 0 uses ten times converged_force."
+        ),
+    )
+    zoom_interpolation: Literal["cubic", "linear"] = Field(
+        default="cubic",
+        description="Arc-length interpolation used to pack images into the window.",
+    )
+    zoom_ci_stability: int = Field(
+        default=5,
+        description="Iterations the climbing-image index must stay fixed before zoom.",
+    )
+    zoom_max_iterations: int = Field(
+        default=0,
+        description="Iterations allowed after zoom. 0 keeps the band iteration cap.",
     )
 
 
@@ -2000,6 +2563,229 @@ class HessianConfig(BaseModel):
     zero_freq_value: float = Field(
         default=1e-6, description="The value assigned to zero frequencies."
     )
+    write_modes: bool = Field(
+        default=True,
+        description=(
+            "Write every normal mode to modes.con: the Cartesian mode as a"
+            " displacements section, with its eigenvalue, hbar omega and"
+            " wavenumber as frame metadata."
+        ),
+    )
+
+
+class InstantonConfig(BaseModel):
+    model_config = ConfigDict(use_attribute_docstrings=True)
+
+    mode: Literal["splitting", "rate"] = Field(
+        default="splitting",
+        description=(
+            "splitting: the tunnelling splitting between two minima. rate:"
+            " the thermal rate out of the reactant through the saddle: the"
+            " ring below the crossover temperature, and the parabolic"
+            " barrier factor above it."
+        ),
+    )
+    reactant_filename: str = Field(
+        default="reactant.con", description="The first minimum."
+    )
+    product_filename: str = Field(
+        default="product.con", description="The second minimum."
+    )
+    initial_path: str = Field(
+        default="",
+        description=(
+            "A multi-frame con file (neb.con) to start the path from; empty"
+            " starts from the straight line between the minima."
+        ),
+    )
+    beads: int = Field(
+        default=256,
+        ge=4,
+        description=(
+            "Beads on the path. The splitting uses this many segments between"
+            " the minima; the rate uses this many on the closed ring."
+        ),
+    )
+    beta_hbar_omega: float = Field(
+        default=30.0,
+        gt=0.0,
+        description=(
+            "Imaginary time the path spans, in units of 1 / omega of the"
+            " stiffer minimum along the line between them."
+        ),
+    )
+    max_iterations: int = Field(
+        default=5000, description="Steps of the ring search."
+    )
+    force_tolerance: float = Field(
+        default=1e-3,
+        description="Largest bead residual at convergence, eV / (amu^0.5 Angstrom).",
+    )
+    hessian_stride: int = Field(
+        default=1,
+        ge=1,
+        description=(
+            "Finite-difference Hessians on every stride-th bead, linear in"
+            " between; 1 takes one on every bead."
+        ),
+    )
+    saddle_filename: str = Field(
+        default="saddle.con",
+        description="Mode rate: the first-order saddle out of the reactant.",
+    )
+    temperature: float = Field(
+        default=0.0,
+        ge=0.0,
+        description=(
+            "Mode rate: T in K. Below the crossover the job optimises the"
+            " ring. Above it the job writes the parabolic barrier factor."
+            " 0 leaves it unset, and mode rate then refuses to run unless"
+            " temperatures is set."
+        ),
+    )
+    temperatures: str = Field(
+        default="",
+        description=(
+            "Mode rate: comma-separated temperatures in K. The highest is"
+            " searched first and each ring starts the next. Empty uses"
+            " temperature."
+        ),
+    )
+    half_ring: bool = Field(
+        default=True,
+        description=(
+            "Mode rate: an even bead count evaluates the potential from"
+            " one turning point to the other and copies it onto the other"
+            " half. An odd count evaluates every bead."
+        ),
+    )
+    initial_hessians: Literal["saddle", "finite_difference"] = Field(
+        default="saddle",
+        description=(
+            "Mode rate: where the bead Hessian blocks start. saddle copies the"
+            " saddle Hessian to every bead at no force calls; finite_difference"
+            " takes 2 f gradient calls per bead first."
+        ),
+    )
+    energy_shift: float = Field(
+        default=0.0,
+        description="Subtracted from every bead potential, in eV.",
+    )
+    bead_ladder: bool = Field(
+        default=False,
+        description=(
+            "Mode rate: start at a quarter of the beads and double up to"
+            " the requested count. Off searches that count directly."
+        ),
+    )
+    hessian_final: str = Field(
+        default="recomputed",
+        description=(
+            "Mode rate: recomputed takes a Hessian on every stride-th bead."
+        ),
+    )
+    springs: Literal["trotter", "eco"] = Field(
+        default="trotter",
+        description=(
+            "Ring-polymer springs. eco is refused: the instanton uses"
+            " Trotter springs."
+        ),
+    )
+    pi_planes: int = Field(
+        default=0,
+        ge=0,
+        description=(
+            "Mode rate: planes for path-integral quantum TST after the"
+            " instanton, from behind the reactant to the saddle. 0 leaves it"
+            " off; otherwise at least 2."
+        ),
+    )
+    pi_beads: int = Field(
+        default=16, ge=1, description="Beads of each plane's ring."
+    )
+    pi_equilibration_steps: int = Field(
+        default=500, ge=0, description="Equilibration steps per plane."
+    )
+    pi_sampling_steps: int = Field(
+        default=2000,
+        ge=20,
+        description=(
+            "Production steps per plane, split into ten blocks for the"
+            " standard error."
+        ),
+    )
+    pi_time_step: float = Field(
+        default=0.5, gt=0.0, description="Ring time step, in femtoseconds."
+    )
+    pi_thermostat: Literal["pile", "piglet"] = Field(
+        default="pile",
+        description=(
+            "pile, or piglet with the normal-mode GLE matrices in"
+            " pi_gle_file."
+        ),
+    )
+    pi_gle_file: str = Field(
+        default="",
+        description="GLE matrices for piglet, in the [Dynamics] path_gle_file format.",
+    )
+    pi_pile_tau: float = Field(
+        default=100.0,
+        gt=0.0,
+        description="Centroid Langevin damping time, in femtoseconds.",
+    )
+    pi_pile_scale: float = Field(
+        default=1.0,
+        gt=0.0,
+        description=(
+            "Scales the critical PILE damping of the internal modes; below"
+            " the crossover 0.5 samples the soft modes at the barrier faster."
+        ),
+    )
+    pi_seed: int = Field(
+        default=1, ge=0, description="Seed for the plane sampling."
+    )
+    pi_direction: Literal["mode", "line"] = Field(
+        default="mode",
+        description=(
+            "Plane normal: the saddle's unstable mode, or the mass-weighted"
+            " reactant-to-saddle line. mode falls back to line when the mode"
+            " is more than 60 degrees off the line."
+        ),
+    )
+    pi_reactant_extent: float = Field(
+        default=0.5,
+        ge=0.0,
+        description=(
+            "The first plane sits this fraction of the reactant-to-saddle"
+            " distance behind the reactant."
+        ),
+    )
+    pi_recrossing_parents: int = Field(
+        default=0,
+        ge=0,
+        description=(
+            "Parent configurations on the top plane for the ring-polymer MD"
+            " transmission factor kappa. 0 leaves it off; otherwise at"
+            " least 2."
+        ),
+    )
+    pi_recrossing_children: int = Field(
+        default=20,
+        ge=1,
+        description=(
+            "Momentum draws per parent, each run forward and reversed."
+        ),
+    )
+    pi_recrossing_time: float = Field(
+        default=100.0,
+        gt=0.0,
+        description="Length of each child trajectory, in femtoseconds.",
+    )
+    pi_recrossing_spacing: int = Field(
+        default=50,
+        ge=1,
+        description="Thermostatted plane steps between parents.",
+    )
 
 
 class DynamicsConfig(BaseModel):
@@ -2012,7 +2798,9 @@ class DynamicsConfig(BaseModel):
         default=1000.0,
         description="Total MD time, in femtoseconds.",
     )
-    thermostat: Literal["none", "andersen", "langevin", "nose_hoover"] = Field(
+    thermostat: Literal[
+        "none", "andersen", "langevin", "nose_hoover", "pile", "piglet"
+    ] = Field(
         default="none", description="Thermostat to use for the dynamics simulation."
     )
     """
@@ -2021,7 +2809,52 @@ class DynamicsConfig(BaseModel):
     - ``andersen``: Andersen thermostat with the Verlet algorithm.
     - ``langevin``: Langevin thermostat with the Verlet algorithm.
     - ``nose_hoover``: Nosé-Hoover thermostat with the Verlet algorithm.
+    - ``pile``: path-integral Langevin equation on the ring-polymer normal modes.
+    - ``piglet``: normal-mode GLE on the internal modes, Langevin on the centroid.
     """
+    path_beads: int = Field(
+        default=8,
+        ge=1,
+        description="Beads in a pile or piglet trajectory.",
+    )
+    path_springs: Literal["trotter", "eco"] = Field(
+        default="trotter",
+        description=(
+            "Trotter ring-polymer springs, or economised springs."
+            " eco is refused with piglet."
+        ),
+    )
+    path_eco_omega_max: float = Field(
+        default=0.0,
+        ge=0.0,
+        description=(
+            "Highest physical frequency, in internal frequency units,"
+            " reproduced by economised springs."
+        ),
+    )
+    path_gle_file: str = Field(
+        default="",
+        description=(
+            "Normal-mode GLE matrices for piglet. The file starts with"
+            " the mode count and the matrix dimension, then each mode's"
+            " drift matrix and covariance."
+        ),
+    )
+    path_pile_tau: float = Field(
+        default=100.0,
+        gt=0.0,
+        description="Centroid Langevin damping time, in femtoseconds.",
+    )
+    path_pile_scale: float = Field(
+        default=1.0,
+        gt=0.0,
+        description="Scales the critical damping of the internal PILE modes.",
+    )
+    path_seed: int = Field(
+        default=1,
+        ge=0,
+        description="Seed for the path-integral random numbers.",
+    )
     andersen_collision_period: float = Field(
         default=100.0,
         description="The collision period (in fs) for the Andersen thermostat.",
@@ -2199,6 +3032,7 @@ class Config(BaseModel):
     lanczos: LanczosConfig
     davidson: DavidsonConfig
     hessian: HessianConfig
+    instanton: InstantonConfig = Field(default_factory=InstantonConfig)
     communicator: CommunicatorConfig
     process_search: ProcessSearchConfig
     prefactor: PrefactorConfig
@@ -2211,6 +3045,7 @@ class Config(BaseModel):
     hyperdyn: HyperdynamicsConfig
     recycling: RecyclingConfig
     coarse_graining: CoarseGrainingConfig
+    amsel: AmselConfig = Field(default_factory=AmselConfig)
     optimizer: OptimizerConfig
     distributed_replica: DistributedReplicaConfig
     gprdimer: GPRDimerConfig

@@ -3,10 +3,12 @@
 #include "eon/IDPPObjectiveFunction.hpp"
 #include "eon/Optimizer.h"
 #include "eon/Parameters.h"
+#include <cmath>
 #include <filesystem>
 #include <fstream>
 #include <memory>
 #include <span>
+#include <stdexcept>
 #include <vector>
 
 #include "eon/EonLogger.h"
@@ -17,23 +19,25 @@ namespace eonc::helpers::neb_paths {
 // Forward declaration of ZBL setup helper to keep code clean
 std::shared_ptr<Potential> createZBLPotential() {
   auto zbl_params = Parameters{};
-  zbl_params.potential_options.potential = PotType::ZBL;
+  ParametersLoadAccess::potential_options(zbl_params).potential = PotType::ZBL;
   // Strong short-range repulsion
-  zbl_params.zbl_options.cut_inner = 0.5;
+  ParametersLoadAccess::zbl_options(zbl_params).cut_inner = 0.5;
   // Cutoff sufficient to push overlapping atoms apart
-  zbl_params.zbl_options.cut_global = 3.0;
-  return eonc::helpers::makePotential(PotType::ZBL, zbl_params);
+  ParametersLoadAccess::zbl_options(zbl_params).cut_global = 3.0;
+  return eonc::helpers::sharePotential(
+      eonc::helpers::makePotential(PotType::ZBL, zbl_params));
 }
 
 std::vector<Matter> linearPath(const Matter &initImg, const Matter &finalImg,
                                const size_t nimgs) {
+  requireSameAtomCount(initImg, finalImg, "reactant and product");
   std::vector<Matter> all_images_on_path(nimgs + 2, initImg);
   all_images_on_path.front() = Matter(initImg);
   all_images_on_path.back() = Matter(finalImg);
   AtomMatrix posInitial = all_images_on_path.front().getPositions();
   AtomMatrix posFinal = all_images_on_path.back().getPositions();
   AtomMatrix imageSep = initImg.pbc(posFinal - posInitial) / (nimgs + 1);
-  // Only the ones which are not the front and back
+  imageSep = imageSep.array() * initImg.getFree().array();
   for (auto it{std::next(all_images_on_path.begin())};
        it != std::prev(all_images_on_path.end()); ++it) {
     *it = Matter(initImg);
@@ -59,6 +63,9 @@ std::vector<Matter> filePathInit(const std::vector<fs::path> &fsrcs,
     if (!eonc::io::io_ok(img.con2matter(filePath.string()))) {
       throw std::runtime_error("failed to load NEB path frame: " +
                                filePath.string());
+    }
+    if (!all_images_on_path.empty()) {
+      requireSameAtomCount(all_images_on_path.front(), img, "path images");
     }
     all_images_on_path.push_back(img);
   }
@@ -137,12 +144,12 @@ std::vector<Matter> idppPath(const Matter &initImg, const Matter &finalImg,
     // Create an Optimizer
     // Defaults to taking the same one as optimizer
     auto idpp_optim = eonc::helpers::create::mkOptim(
-        idpp_objf, params.neb_options.opt_method, params);
+        idpp_objf, params.neb_options().opt_method, params);
 
     // Run the optimization
     int status =
-        idpp_optim->run(params.neb_options.initialization.max_iterations,
-                        params.neb_options.initialization.max_move);
+        idpp_optim->run(params.neb_options().initialization.max_iterations,
+                        params.neb_options().initialization.max_move);
 
     // Log progress
     double residual = idpp_objf->getConvergence();
@@ -151,8 +158,7 @@ std::vector<Matter> idppPath(const Matter &initImg, const Matter &finalImg,
                     nimgs, xi, residual);
 
     // Explicitly sync positions back to the path vector just to be safe
-    path[i].setPositions(AtomMatrix::Map(idpp_objf->getPositions().data(),
-                                         path[i].numberOfAtoms(), 3));
+    path[i].setPositionsFreeV(idpp_objf->getPositions());
   }
 
   QUILL_LOG_INFO(log, "IDPP path generation complete.");
@@ -181,14 +187,14 @@ std::vector<Matter> idppCollectivePath(const Matter &initImg,
   }
 
   auto optim = eonc::helpers::create::mkOptim(
-      idpp_objf, params.neb_options.initialization.opt_method, params);
+      idpp_objf, params.neb_options().initialization.opt_method, params);
 
-  int maxSteps = params.neb_options.initialization.max_iterations;
+  int maxSteps = params.neb_options().initialization.max_iterations;
   int currentStep = 0;
   int checkInterval = 40;
 
   while (currentStep < maxSteps) {
-    optim->run(checkInterval, params.optimizer_options.max_move);
+    optim->run(checkInterval, params.optimizer_options().max_move);
     currentStep += checkInterval;
 
     if (idpp_objf->isConverged()) {
@@ -208,11 +214,12 @@ std::vector<Matter> idppCollectivePath(const Matter &initImg,
 
 // Helper to insert an image linearly between two others
 Matter interpolateImage(const Matter &A, const Matter &B, double fraction) {
+  requireSameAtomCount(A, B, "path images");
   Matter newImg(A);
   AtomMatrix posA = A.getPositions();
   AtomMatrix posB = B.getPositions();
-  // Use PBC-aware interpolation
   AtomMatrix diff = A.pbc(posB - posA);
+  diff = diff.array() * A.getFree().array();
   newImg.setPositions(posA + fraction * diff);
   return newImg;
 }
@@ -222,7 +229,7 @@ std::vector<Matter> sidppPath(const Matter &initImg, const Matter &finalImg,
                               bool use_zbl) {
 
   auto log = eonc::log::get();
-  const auto &init = params.neb_options.initialization;
+  const auto &init = params.neb_options().initialization;
   QUILL_LOG_INFO(log,
                  "Generating initial path using S-IDPP{} ({} images, "
                  "alpha={:.2f}, frontier_tol={:.4f})...",
@@ -324,7 +331,28 @@ std::vector<Matter> sidppPath(const Matter &initImg, const Matter &finalImg,
   double finalResidual = relaxPath(init.max_iterations);
   QUILL_LOG_INFO(log, "S-IDPP: Final residual: {:.4f}", finalResidual);
 
+  ensureDistinctAdjacentImages(path, 1.0e-6);
   return path;
+}
+
+void ensureDistinctAdjacentImages(const std::vector<Matter> &path,
+                                  double min_sep) {
+  if (path.size() < 2) {
+    return;
+  }
+  if (!(min_sep > 0.0)) {
+    throw std::invalid_argument(
+        "NEB path: min adjacent image separation must be positive");
+  }
+  for (size_t i = 1; i < path.size(); ++i) {
+    const AtomMatrix diff =
+        path[i].pbc(path[i].getPositions() - path[i - 1].getPositions());
+    const double d = diff.norm();
+    if (!(d > min_sep) || !std::isfinite(d)) {
+      throw std::runtime_error(
+          "NEB path: adjacent images are degenerate (SIDPP collapse)");
+    }
+  }
 }
 
 AtomMatrix cubicInterpolate(const AtomMatrix &P0, const AtomMatrix &T0,

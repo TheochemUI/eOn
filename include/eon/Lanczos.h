@@ -17,6 +17,8 @@
 #include "Matter.h"
 #include "Parameters.h"
 
+#include <memory>
+
 namespace eonc {
 
 // Lanczos method to find the lowest curvature mode.
@@ -29,20 +31,26 @@ public:
   Lanczos(std::shared_ptr<Matter> matter, const Parameters &params,
           std::shared_ptr<Potential> pot);
   ~Lanczos() = default;
-  void compute(std::shared_ptr<Matter> matter, AtomMatrix initialDirection);
+  void compute(std::shared_ptr<Matter> matter,
+               AtomMatrix initialDirection) override;
   /// Same as compute(matter, dir) but with an explicit mobile atom list
   /// (intersected with free flags). Eigenvector rows outside the list are 0.
   void compute(std::shared_ptr<Matter> matter, AtomMatrix initialDirection,
                const VectorXi &mobileAtoms);
-  double getEigenvalue();
-  AtomMatrix getEigenvector();
+  double getEigenvalue() override;
+  AtomMatrix getEigenvector() override;
+  /// The probe is the first Krylov product's displaced image, for the
+  /// one-sided product only.
+  void evaluateWithProbe(const std::shared_ptr<Matter> &centre,
+                         const AtomMatrix &direction) override;
 
 private:
+  // Displaced image evaluated together with its centre by
+  // evaluateWithProbe(); the first product of compute() takes it.
+  std::unique_ptr<Matter> probe_;
   AtomMatrix lowestEv;
-  double lowestEw;
+  double lowestEw{0.0};
   eonc::log::Scoped log;
 };
 
 } // namespace eonc
-
-using eonc::Lanczos;

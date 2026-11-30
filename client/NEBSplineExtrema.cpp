@@ -11,6 +11,7 @@
 */
 #include "eon/NEBSplineExtrema.h"
 #include "eon/ConFileIO.h"
+#include "eon/Tunneling.h"
 #include <cmath>
 #include <format>
 #include <fstream>
@@ -22,12 +23,48 @@ namespace eonc::neb {
 
 namespace {
 
+void normalizeOrZero(AtomMatrix &v) {
+  const double n = v.norm();
+  if (n > 1e-10) {
+    v /= n;
+  }
+}
+
+// Stored endpoint tangents are left at zero. The band direction there is the
+// normalized minimum-image step to the neighboring image.
+AtomMatrix
+storedOrEndpointTangent(const std::vector<std::shared_ptr<Matter>> &path,
+                        const std::vector<std::shared_ptr<AtomMatrix>> &tangent,
+                        long numImages, long imageIndex) {
+  AtomMatrix tang;
+  if (imageIndex == 0) {
+    tang = path[0]->pbc(path[1]->getPositions() - path[0]->getPositions());
+    normalizeOrZero(tang);
+    return tang;
+  }
+  if (imageIndex == numImages + 1) {
+    tang = path[numImages]->pbc(path[numImages + 1]->getPositions() -
+                                path[numImages]->getPositions());
+    normalizeOrZero(tang);
+    return tang;
+  }
+  return *tangent[static_cast<size_t>(imageIndex)];
+}
+
+// NaN means path[0]; see pathToConFrames.
+double referenceOrFirst(const std::vector<std::shared_ptr<Matter>> &path,
+                        double referenceEnergy) {
+  return std::isnan(referenceEnergy) ? path[0]->getPotentialEnergy()
+                                     : referenceEnergy;
+}
+
 eonc::io::ConFrameMetadata neb_frame_metadata(
     const std::vector<std::shared_ptr<Matter>> &path,
     const std::vector<std::shared_ptr<AtomMatrix>> &tangent,
     const std::vector<std::shared_ptr<EigenmodeStrategy>> &eigenmode_solvers,
     long numImages, bool estimateEigenvalues, long imageIndex,
-    double reactionCoordinate, std::optional<size_t> bandIndex) {
+    double reactionCoordinate, std::optional<size_t> bandIndex,
+    double referenceEnergy) {
   AtomMatrix tang;
   if (imageIndex == 0) {
     tang = path[0]->pbc(path[1]->getPositions() - path[0]->getPositions());
@@ -37,9 +74,9 @@ eonc::io::ConFrameMetadata neb_frame_metadata(
   } else {
     tang = *tangent[imageIndex];
   }
-  tang.normalize();
+  normalizeOrZero(tang);
 
-  const double reference_energy = path[0]->getPotentialEnergy();
+  const double reference_energy = referenceOrFirst(path, referenceEnergy);
   const double absolute_energy = path[imageIndex]->getPotentialEnergy();
   const double relative_energy = absolute_energy - reference_energy;
   const double parallel_force = matDot(path[imageIndex]->getForces(), tang);
@@ -88,7 +125,7 @@ findSplineExtrema(const std::vector<std::shared_ptr<Matter>> &path,
     if (i == 0) {
       tangentEndpoint =
           path[i]->pbc(path[1]->getPositions() - path[0]->getPositions());
-      tangentEndpoint.normalize();
+      normalizeOrZero(tangentEndpoint);
       F1 = matDot(path[i]->getForces(), tangentEndpoint) * dist;
     } else {
       F1 = matDot(path[i]->getForces(), *tangent[i]) * dist;
@@ -96,7 +133,7 @@ findSplineExtrema(const std::vector<std::shared_ptr<Matter>> &path,
     if (i == numImages) {
       tangentEndpoint = path[i + 1]->pbc(path[numImages + 1]->getPositions() -
                                          path[numImages]->getPositions());
-      tangentEndpoint.normalize();
+      normalizeOrZero(tangentEndpoint);
       F2 = matDot(path[i + 1]->getForces(), tangentEndpoint) * dist;
     } else {
       F2 = matDot(path[i + 1]->getForces(), *tangent[i + 1]) * dist;
@@ -136,9 +173,13 @@ findSplineExtrema(const std::vector<std::shared_ptr<Matter>> &path,
         result.curvatures[result.numExtrema] = 6.0 * d[i] * f + 2 * c[i];
         result.numExtrema++;
       }
-      // Cubic case 2
-      if (d[i] != 0) {
-        f = (-(c[i] - std::sqrt(discriminant)) / (3. * d[i]));
+      // Cubic case 2. A zero cubic coefficient leaves f at the quadratic
+      // root, and a zero discriminant is that same cubic root. Storing
+      // either again doubles one stationary point.
+      if (d[i] != 0 && discriminant != 0.0) {
+        f = -(c[i] - std::sqrt(discriminant)) / (3. * d[i]);
+      } else {
+        f = -1;
       }
       if ((f >= 0) && (f <= 1)) {
         result.positions[result.numExtrema] = i + f;
@@ -163,12 +204,30 @@ findSplineExtrema(const std::vector<std::shared_ptr<Matter>> &path,
   return result;
 }
 
+AtomMatrix
+interpolatedPeakMode(const std::vector<std::shared_ptr<Matter>> &path,
+                     const std::vector<std::shared_ptr<AtomMatrix>> &tangent,
+                     long numImages, double posFraction) {
+  const int nat = path.empty() ? 0 : path[0]->numberOfAtoms();
+  const auto leftIdx = static_cast<long>(std::floor(posFraction));
+  if (path.size() < 2 || leftIdx < 0 || leftIdx >= numImages + 1 ||
+      leftIdx + 1 >= static_cast<long>(path.size())) {
+    return AtomMatrix::Zero(nat, 3);
+  }
+  const double f = posFraction - static_cast<double>(leftIdx);
+  AtomMatrix mode =
+      (1.0 - f) * storedOrEndpointTangent(path, tangent, numImages, leftIdx) +
+      f * storedOrEndpointTangent(path, tangent, numImages, leftIdx + 1);
+  normalizeOrZero(mode);
+  return mode;
+}
+
 void printImageData(
     const std::vector<std::shared_ptr<Matter>> &path,
     const std::vector<std::shared_ptr<AtomMatrix>> &tangent,
     const std::vector<std::shared_ptr<EigenmodeStrategy>> &eigenmode_solvers,
     long numImages, bool estimateEigenvalues, bool writeToFile, size_t idx,
-    eonc::log::Scoped log) {
+    eonc::log::Scoped log, double referenceEnergy) {
 
   double dist, distTotal = 0;
   AtomMatrix tangentStart =
@@ -185,8 +244,8 @@ void printImageData(
                          "energy", "f_para");
   }
 
-  tangentStart.normalize();
-  tangentEnd.normalize();
+  normalizeOrZero(tangentStart);
+  normalizeOrZero(tangentEnd);
 
   std::ofstream fileLogger;
   if (writeToFile) {
@@ -204,7 +263,7 @@ void printImageData(
       fileLogger << header << "\n";
     }
   }
-  const double energy_reactant = path[0]->getPotentialEnergy();
+  const double energy_reactant = referenceOrFirst(path, referenceEnergy);
 
   for (long i = 0; i <= numImages + 1; i++) {
     if (i == 0) {
@@ -252,7 +311,8 @@ std::vector<readcon::ConFrame> pathToConFrames(
     const std::vector<std::shared_ptr<Matter>> &path,
     const std::vector<std::shared_ptr<AtomMatrix>> &tangent,
     const std::vector<std::shared_ptr<EigenmodeStrategy>> &eigenmode_solvers,
-    long numImages, bool estimateEigenvalues, std::optional<size_t> bandIndex) {
+    long numImages, bool estimateEigenvalues, std::optional<size_t> bandIndex,
+    double referenceEnergy) {
   const size_t nframes = static_cast<size_t>(numImages) + 2;
   if (path.size() < nframes) {
     return {};
@@ -262,13 +322,48 @@ std::vector<readcon::ConFrame> pathToConFrames(
   std::vector<eonc::io::ConFrameMetadata> metas;
   metas.reserve(nframes);
 
+  // The mass-weighted arc length rides beside the Cartesian one: it is the
+  // coordinate a tunnelling integral along the band runs over. A structure
+  // without masses leaves it out rather than failing the write.
+  double distMw = 0.0;
+  bool haveMw = true;
   for (long i = 0; i <= numImages + 1; i++) {
     if (i > 0) {
       distTotal += path[i]->distanceTo(*path[i - 1]);
+      if (haveMw) {
+        try {
+          distMw +=
+              eonc::tunneling::massWeightedDistance(*path[i - 1], *path[i]);
+        } catch (const std::invalid_argument &) {
+          haveMw = false;
+        }
+      }
     }
     metas.push_back(neb_frame_metadata(path, tangent, eigenmode_solvers,
                                        numImages, estimateEigenvalues, i,
-                                       distTotal, bandIndex));
+                                       distTotal, bandIndex, referenceEnergy));
+    if (haveMw) {
+      metas.back().scalars.push_back({"reaction_coordinate_mw", distMw});
+    }
+  }
+  // The band's one-dimensional tunnelling estimate goes on its first frame:
+  // the well frequencies, the WKB action and the splitting a two-level-system
+  // screen reads. Left out when an image has no mass or an end well is flat.
+  if (haveMw && !metas.empty()) {
+    try {
+      std::vector<std::shared_ptr<Matter>> ends(
+          path.begin(), path.begin() + static_cast<std::ptrdiff_t>(nframes));
+      const auto split = eonc::tunneling::bandSplitting(
+          ends, referenceOrFirst(path, referenceEnergy));
+      auto &head = metas.front().scalars;
+      head.push_back({"hbar_omega_reactant", split.hwReactant});
+      head.push_back({"hbar_omega_product", split.hwProduct});
+      head.push_back({"tunnel_action", split.action});
+      head.push_back({"tunnel_splitting", split.delta0});
+      head.push_back({"tls_energy", split.tlsEnergy()});
+      head.push_back({"tunnel_deep_wells", split.deepWells ? 1.0 : 0.0});
+    } catch (const std::invalid_argument &) {
+    }
   }
 
   std::vector<std::shared_ptr<Matter>> band(
@@ -281,9 +376,10 @@ eonc::io::IoStatus writePathCon(
     const std::vector<std::shared_ptr<AtomMatrix>> &tangent,
     const std::vector<std::shared_ptr<EigenmodeStrategy>> &eigenmode_solvers,
     long numImages, bool estimateEigenvalues, std::string filename,
-    std::optional<size_t> bandIndex) {
-  auto frames = pathToConFrames(path, tangent, eigenmode_solvers, numImages,
-                                estimateEigenvalues, bandIndex);
+    std::optional<size_t> bandIndex, double referenceEnergy) {
+  auto frames =
+      pathToConFrames(path, tangent, eigenmode_solvers, numImages,
+                      estimateEigenvalues, bandIndex, referenceEnergy);
   if (frames.empty()) {
     return eonc::io::IoStatus::InvalidArgument;
   }

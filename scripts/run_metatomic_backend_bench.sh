@@ -6,7 +6,7 @@
 #   pixi run -e mta-bench mta-backend-bench
 #
 # What this does:
-#   1. meson setup/compile fat pyeonclient (with_metatomic + with_rgpot)
+#   1. meson setup/compile fat pyeonclient (with_metatomic; RGPOT is always linked)
 #   2. meson setup/compile ASE-safe pyeonclient (no C++ metatomic; TORCH_LIBRARY)
 #   3. locate PET-MAD model + geometry under subprojects/gpr_optim/bench_data
 #   4. run scripts/compare_metatomic_backends.py → docs JSON SSoT
@@ -47,15 +47,13 @@ need_cmd ninja
 need_cmd python
 
 ensure_gpr_optim() {
-  if [[ -d "$ROOT/subprojects/gpr_optim/bench_data/petmad" ]]; then
+  if [[ -n "${EON_PET_MAD_MODEL:-}" && -f "${EON_PET_MAD_MODEL}" ]]; then
     return 0
   fi
-  if [[ -d "$ROOT/../gpr_optim" ]]; then
-    log "rsync gpr_optim → subprojects/ (bench data + headers)"
-    rsync -a --delete --exclude .git "$ROOT/../gpr_optim/" "$ROOT/subprojects/gpr_optim/"
+  if [[ -d "$ROOT/subprojects/gpr_optim/bench_data/petmad" || -d "$ROOT/../gpr_optim/bench_data/petmad" ]]; then
     return 0
   fi
-  echo "error: need subprojects/gpr_optim/bench_data/petmad (rsync gpr_optim or set EON_PET_MAD_MODEL)" >&2
+  echo "error: need PET-MAD bench data (set EON_PET_MAD_MODEL, or a gpr_optim checkout beside this repo)" >&2
   exit 2
 }
 
@@ -105,7 +103,6 @@ meson_setup_compile "$BUILD_FAT" \
   -Dwith_metatomic=true \
   -Dpip_metatomic=true \
   -Dtorch_version="$TORCH_VER" \
-  -Dwith_rgpot=true \
   -Dwith_pyeonclient=true \
   -Dwith_tests=false \
   -Dwith_xtb=false
@@ -114,7 +111,6 @@ log "build ASE-safe pyeonclient (no C++ metatomic)"
 meson_setup_compile "$BUILD_ASE" \
   -Dwith_metatomic=false \
   -Dpip_metatomic=false \
-  -Dwith_rgpot=false \
   -Dwith_pyeonclient=true \
   -Dwith_tests=false \
   -Dwith_xtb=false
@@ -140,7 +136,9 @@ if [[ -z "$POS" || ! -f "$POS" ]]; then
 fi
 if [[ -z "$ENGINE" || ! -f "$ENGINE" ]]; then
   for cand in \
+    "$ROOT/$BUILD_FAT/client/librgpot_metatomic_engine.so" \
     "$ROOT/$BUILD_FAT/client/libmetatomic_engine.so" \
+    "$ROOT/bbdir/client/librgpot_metatomic_engine.so" \
     "$ROOT/bbdir/client/libmetatomic_engine.so"; do
     if [[ -f "$cand" ]]; then ENGINE="$cand"; break; fi
   done
@@ -155,7 +153,7 @@ if [[ -z "$POS" || ! -f "$POS" ]]; then
   exit 2
 fi
 if [[ -z "$ENGINE" || ! -f "$ENGINE" ]]; then
-  echo "error: libmetatomic_engine.so not found under $BUILD_FAT" >&2
+  echo "error: librgpot_metatomic_engine.so not found under $BUILD_FAT" >&2
   exit 2
 fi
 

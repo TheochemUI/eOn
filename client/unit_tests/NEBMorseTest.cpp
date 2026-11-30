@@ -12,9 +12,21 @@
 
 #include "TestUtils.hpp"
 #include "catch2/catch_amalgamated.hpp"
+#include "eon/ConFileIO.h"
+#include "eon/IDPPObjectiveFunction.hpp"
+#include "eon/NEBInitialPaths.hpp"
+#include "eon/NEBOcinebController.h"
+#include "eon/NEBSplineExtrema.h"
 #include "eon/NudgedElasticBand.h"
+#include "eon/PotCapabilities.h"
 #include "eon/PotRegistry.h"
+#include "eon/Potential.h"
+#include "eon/api.h"
+#include <algorithm>
+#include <cmath>
+#include <filesystem>
 #include <fstream>
+#include <stdexcept>
 #include <thread>
 #include <vector>
 
@@ -36,8 +48,9 @@ protected:
         pot{nullptr},
         reactant{nullptr},
         product{nullptr} {
-    params.potential_options.potential = PotType::LJ;
-    pot = eonc::helpers::makePotential(PotType::LJ, params);
+    ParametersLoadAccess::potential_options(params).potential = PotType::LJ;
+    pot = eonc::helpers::sharePotential(
+        eonc::helpers::makePotential(PotType::LJ, params));
     reactant = std::make_shared<Matter>(pot, params);
     product = std::make_shared<Matter>(pot, params);
 
@@ -50,14 +63,15 @@ protected:
     pos(0, 2) += 0.2;
     product->setPositions(pos);
 
-    params.optimizer_options.max_iterations = 500;
-    params.optimizer_options.method = OptType::LBFGS;
-    params.optimizer_options.max_move = 0.2;
-    params.neb_options.image_count = 5;
-    params.neb_options.force_tolerance = 0.01;
-    params.neb_options.initialization.method = NEBInit::LINEAR;
-    params.neb_options.endpoints.minimize = false;
-    params.neb_options.climbing_image.enabled = false;
+    ParametersLoadAccess::optimizer_options(params).max_iterations = 500;
+    ParametersLoadAccess::optimizer_options(params).method = OptType::LBFGS;
+    ParametersLoadAccess::optimizer_options(params).max_move = 0.2;
+    ParametersLoadAccess::neb_options(params).image_count = 5;
+    ParametersLoadAccess::neb_options(params).force_tolerance = 0.01;
+    ParametersLoadAccess::neb_options(params).initialization.method =
+        NEBInit::LINEAR;
+    ParametersLoadAccess::neb_options(params).endpoints.minimize = false;
+    ParametersLoadAccess::neb_options(params).climbing_image.enabled = false;
   }
 
   auto makeNEB() {
@@ -66,6 +80,34 @@ protected:
 };
 
 // --- Construction tests ---
+
+TEST_CASE_METHOD(NEBLJFixture, "NEB path constructor rejects a short path",
+                 "[neb][construction][lk6g]") {
+  std::vector<Matter> shortPath{*reactant, *product};
+  REQUIRE_THROWS_AS(NudgedElasticBand(shortPath, params, pot),
+                    std::invalid_argument);
+}
+
+TEST_CASE_METHOD(NEBLJFixture, "NEB restarts from copied Matter images",
+                 "[neb][construction]") {
+  auto neb = makeNEB();
+  std::vector<Matter> previous;
+  previous.reserve(neb->path.size());
+  for (const auto &image : neb->path) {
+    REQUIRE(image);
+    previous.push_back(*image);
+  }
+  ParametersLoadAccess::neb_options(params).climbing_image.enabled = false;
+  auto restarted =
+      std::make_unique<NudgedElasticBand>(std::move(previous), params, pot);
+  REQUIRE(restarted->numImages == 5);
+  REQUIRE(restarted->path.size() ==
+          static_cast<size_t>(restarted->numImages + 2));
+  for (size_t i = 0; i < neb->path.size(); ++i) {
+    REQUIRE(restarted->path[i]->getPositions().isApprox(
+        neb->path[i]->getPositions(), 1e-10));
+  }
+}
 
 TEST_CASE_METHOD(NEBLJFixture, "NEB construction and basic state",
                  "[neb][construction]") {
@@ -79,6 +121,18 @@ TEST_CASE_METHOD(NEBLJFixture, "NEB construction and basic state",
   REQUIRE(neb->projectedForce.size() == neb->path.size());
 }
 
+TEST_CASE_METHOD(NEBLJFixture,
+                 "NEB rejects reactant/product atom count mismatch",
+                 "[neb][construction][issue540]") {
+  REQUIRE(product->numberOfAtoms() > 1);
+  product->resize(product->numberOfAtoms() - 1);
+  REQUIRE_THROWS_WITH(makeNEB(), Catch::Matchers::ContainsSubstring(
+                                     "do not have the same number of atoms"));
+  REQUIRE_THROWS_AS(
+      eonc::helpers::neb_paths::linearPath(*reactant, *product, 5),
+      std::invalid_argument);
+}
+
 TEST_CASE_METHOD(NEBLJFixture, "NEB endpoints match input structures",
                  "[neb][construction]") {
   auto neb = makeNEB();
@@ -90,6 +144,65 @@ TEST_CASE_METHOD(NEBLJFixture, "NEB endpoints match input structures",
   auto prodPos = product->getPositions();
   auto lastPos = neb->path[neb->numImages + 1]->getPositions();
   REQUIRE(prodPos.isApprox(lastPos, 1e-10));
+}
+
+TEST_CASE_METHOD(NEBLJFixture, "NEB file init keeps passed endpoints",
+                 "[neb][construction][file_init]") {
+  namespace fs = std::filesystem;
+  const auto dir = fs::temp_directory_path() / "eon-neb-file-init-endpoints";
+  fs::create_directories(dir);
+
+  const long nImages = params.neb_options().image_count;
+  const auto reactPos = reactant->getPositions();
+  const auto prodPos = product->getPositions();
+  std::vector<fs::path> frames;
+  frames.reserve(static_cast<size_t>(nImages + 2));
+  for (long i = 0; i <= nImages + 1; ++i) {
+    const double frac =
+        static_cast<double>(i) / static_cast<double>(nImages + 1);
+    Matter frame(*reactant);
+    frame.setPositions(reactPos + frac * (prodPos - reactPos));
+    const auto framePath = dir / ("frame" + std::to_string(i) + ".con");
+    REQUIRE(eonc::io::io_ok(frame.matter2con(framePath.string())));
+    frames.push_back(framePath);
+  }
+
+  const auto listPath = dir / "initial_path.txt";
+  {
+    std::ofstream list(listPath);
+    REQUIRE(list);
+    for (const auto &framePath : frames) {
+      list << framePath.string() << '\n';
+    }
+  }
+
+  auto shiftedReact = reactant->getPositions();
+  auto shiftedProd = product->getPositions();
+  shiftedReact(0, 0) += 1.25;
+  shiftedProd(0, 0) -= 0.75;
+  reactant->setPositions(shiftedReact);
+  product->setPositions(shiftedProd);
+
+  ParametersLoadAccess::neb_options(params).initialization.method =
+      NEBInit::FILE;
+  ParametersLoadAccess::neb_options(params).initialization.input_path =
+      listPath.string();
+
+  auto neb = makeNEB();
+  REQUIRE(
+      neb->path[0]->getPositions().isApprox(reactant->getPositions(), 1e-10));
+  REQUIRE(neb->path[nImages + 1]->getPositions().isApprox(
+      product->getPositions(), 1e-10));
+
+  Matter fileReact(*reactant);
+  REQUIRE(eonc::io::io_ok(fileReact.con2matter(frames.front().string())));
+  REQUIRE_FALSE(
+      neb->path[0]->getPositions().isApprox(fileReact.getPositions(), 1e-8));
+
+  Matter fileInterior(*reactant);
+  REQUIRE(eonc::io::io_ok(fileInterior.con2matter(frames[1].string())));
+  REQUIRE(neb->path[1]->getPositions().isApprox(fileInterior.getPositions(),
+                                                1e-10));
 }
 
 // --- Linear interpolation tests ---
@@ -138,7 +251,7 @@ TEST_CASE_METHOD(NEBLJFixture, "updateForces computes tangents and forces",
 
 TEST_CASE_METHOD(NEBLJFixture, "convergenceForce norm metric",
                  "[neb][convergenceForce][norm]") {
-  params.optimizer_options.convergence_metric = "norm";
+  ParametersLoadAccess::optimizer_options(params).convergence_metric = "norm";
   auto neb = makeNEB();
   neb->updateForces();
 
@@ -149,7 +262,8 @@ TEST_CASE_METHOD(NEBLJFixture, "convergenceForce norm metric",
 
 TEST_CASE_METHOD(NEBLJFixture, "convergenceForce max_atom metric",
                  "[neb][convergenceForce][max_atom]") {
-  params.optimizer_options.convergence_metric = "max_atom";
+  ParametersLoadAccess::optimizer_options(params).convergence_metric =
+      "max_atom";
   auto neb = makeNEB();
   neb->updateForces();
 
@@ -160,7 +274,8 @@ TEST_CASE_METHOD(NEBLJFixture, "convergenceForce max_atom metric",
 
 TEST_CASE_METHOD(NEBLJFixture, "convergenceForce max_component metric",
                  "[neb][convergenceForce][max_component]") {
-  params.optimizer_options.convergence_metric = "max_component";
+  ParametersLoadAccess::optimizer_options(params).convergence_metric =
+      "max_component";
   auto neb = makeNEB();
   neb->updateForces();
 
@@ -173,8 +288,8 @@ TEST_CASE_METHOD(NEBLJFixture, "convergenceForce max_component metric",
 
 TEST_CASE_METHOD(NEBLJFixture, "Uniform spring forces",
                  "[neb][spring_uniform]") {
-  params.neb_options.spring.weighting.enabled = false;
-  params.neb_options.spring.constant = 5.0;
+  ParametersLoadAccess::neb_options(params).spring.weighting.enabled = false;
+  ParametersLoadAccess::neb_options(params).spring.constant = 5.0;
   auto neb = makeNEB();
   neb->updateForces();
 
@@ -187,9 +302,26 @@ TEST_CASE_METHOD(NEBLJFixture, "Uniform spring forces",
 
 TEST_CASE_METHOD(NEBLJFixture, "Energy-weighted springs differ from uniform",
                  "[neb][spring_energy_weighted]") {
-  params.neb_options.spring.weighting.enabled = false;
-  params.neb_options.spring.constant = 5.0;
+  // Equal spacing below the higher endpoint keeps every weighted spring
+  // at k_min, so the parallel spring matches a uniform band. Put one
+  // atom 0.15 A from a neighbor so that image is above both endpoints.
+  auto lift_interior = [](NudgedElasticBand &neb) {
+    auto pos = neb.path[2]->getPositions();
+    const double dx = pos(1, 0) - pos(0, 0);
+    const double dy = pos(1, 1) - pos(0, 1);
+    const double dz = pos(1, 2) - pos(0, 2);
+    const double n = std::sqrt(dx * dx + dy * dy + dz * dz);
+    const double scale = 1.0 - 0.15 / n;
+    pos(0, 0) += scale * dx;
+    pos(0, 1) += scale * dy;
+    pos(0, 2) += scale * dz;
+    neb.path[2]->setPositions(pos);
+  };
+
+  ParametersLoadAccess::neb_options(params).spring.weighting.enabled = false;
+  ParametersLoadAccess::neb_options(params).spring.constant = 5.0;
   auto neb_uniform = makeNEB();
+  lift_interior(*neb_uniform);
   neb_uniform->updateForces();
 
   std::vector<double> uniform_norms;
@@ -197,11 +329,17 @@ TEST_CASE_METHOD(NEBLJFixture, "Energy-weighted springs differ from uniform",
     uniform_norms.push_back(neb_uniform->projectedForce[i]->norm());
   }
 
-  params.neb_options.spring.weighting.enabled = true;
-  params.neb_options.spring.weighting.k_min = 1.0;
-  params.neb_options.spring.weighting.k_max = 10.0;
+  ParametersLoadAccess::neb_options(params).spring.weighting.enabled = true;
+  ParametersLoadAccess::neb_options(params).spring.weighting.k_min = 1.0;
+  ParametersLoadAccess::neb_options(params).spring.weighting.k_max = 10.0;
   auto neb_weighted = makeNEB();
+  lift_interior(*neb_weighted);
   neb_weighted->updateForces();
+
+  const double higher =
+      std::max(neb_weighted->path.front()->getPotentialEnergy(),
+               neb_weighted->path.back()->getPotentialEnergy());
+  REQUIRE(neb_weighted->path[2]->getPotentialEnergy() > higher);
 
   bool any_differ = false;
   for (long i = 1; i <= neb_weighted->numImages; i++) {
@@ -214,10 +352,26 @@ TEST_CASE_METHOD(NEBLJFixture, "Energy-weighted springs differ from uniform",
   REQUIRE(any_differ);
 }
 
+TEST_CASE_METHOD(NEBLJFixture, "Energy-weighted E_ref is the higher endpoint",
+                 "[neb][spring_energy_weighted]") {
+  const bool reverse = GENERATE(false, true);
+  if (reverse) {
+    std::swap(reactant, product);
+  }
+  ParametersLoadAccess::neb_options(params).spring.weighting.enabled = true;
+  auto neb = makeNEB();
+  neb->updateForces();
+
+  const double e0 = neb->path.front()->getPotentialEnergy();
+  const double e1 = neb->path.back()->getPotentialEnergy();
+  REQUIRE(std::abs(e0 - e1) > 1e-8);
+  REQUIRE_THAT(neb->E_ref, Catch::Matchers::WithinAbs(std::max(e0, e1), 1e-12));
+}
+
 TEST_CASE_METHOD(NEBLJFixture, "Doubly nudged elastic band springs",
                  "[neb][spring_doubly_nudged]") {
-  params.neb_options.spring.doubly_nudged = true;
-  params.neb_options.spring.constant = 5.0;
+  ParametersLoadAccess::neb_options(params).spring.doubly_nudged = true;
+  ParametersLoadAccess::neb_options(params).spring.constant = 5.0;
   auto neb = makeNEB();
   neb->updateForces();
 
@@ -228,7 +382,8 @@ TEST_CASE_METHOD(NEBLJFixture, "Doubly nudged elastic band springs",
 
 TEST_CASE_METHOD(NEBLJFixture, "Old tangent scheme produces valid tangents",
                  "[neb][tangent_old]") {
-  params.neb_options.climbing_image.use_old_tangent = true;
+  ParametersLoadAccess::neb_options(params).climbing_image.use_old_tangent =
+      true;
   auto neb = makeNEB();
   neb->updateForces();
 
@@ -240,8 +395,8 @@ TEST_CASE_METHOD(NEBLJFixture, "Old tangent scheme produces valid tangents",
 
 TEST_CASE_METHOD(NEBLJFixture, "Elastic band spring forces",
                  "[neb][spring_elastic_band]") {
-  params.neb_options.spring.use_elastic_band = true;
-  params.neb_options.spring.constant = 5.0;
+  ParametersLoadAccess::neb_options(params).spring.use_elastic_band = true;
+  ParametersLoadAccess::neb_options(params).spring.constant = 5.0;
   auto neb = makeNEB();
   neb->updateForces();
 
@@ -255,11 +410,11 @@ TEST_CASE_METHOD(NEBLJFixture, "Elastic band spring forces",
 
 TEST_CASE_METHOD(NEBLJFixture, "Climbing image activation",
                  "[neb][climbing_image]") {
-  params.neb_options.climbing_image.enabled = true;
-  params.neb_options.climbing_image.trigger_force = 1e10;
-  params.neb_options.climbing_image.trigger_factor = 1.0;
-  params.optimizer_options.max_iterations = 500;
-  params.neb_options.force_tolerance = 0.05;
+  ParametersLoadAccess::neb_options(params).climbing_image.enabled = true;
+  ParametersLoadAccess::neb_options(params).climbing_image.trigger_force = 1e10;
+  ParametersLoadAccess::neb_options(params).climbing_image.trigger_factor = 1.0;
+  ParametersLoadAccess::optimizer_options(params).max_iterations = 500;
+  ParametersLoadAccess::neb_options(params).force_tolerance = 0.05;
 
   auto neb = makeNEB();
   neb->compute();
@@ -271,15 +426,16 @@ TEST_CASE_METHOD(NEBLJFixture, "Climbing image activation",
 
 TEST_CASE_METHOD(NEBLJFixture, "NEB converges with LJ potential",
                  "[neb][compute]") {
-  params.optimizer_options.max_iterations = 5000;
-  params.neb_options.force_tolerance = 0.05;
+  ParametersLoadAccess::optimizer_options(params).max_iterations = 5000;
+  ParametersLoadAccess::neb_options(params).force_tolerance = 0.05;
 
   auto neb = makeNEB();
   auto status = neb->compute();
 
   REQUIRE(static_cast<int>(status) ==
           static_cast<int>(NudgedElasticBand::NEBStatus::GOOD));
-  REQUIRE(neb->convergenceForce() < params.neb_options.force_tolerance);
+  REQUIRE(neb->convergenceForce() <
+          ParametersLoadAccess::neb_options(params).force_tolerance);
 }
 
 TEST_CASE_METHOD(NEBLJFixture, "NEB respects max iterations",
@@ -291,8 +447,8 @@ TEST_CASE_METHOD(NEBLJFixture, "NEB respects max iterations",
   pos(0, 2) += 2.5;
   product->setPositions(pos);
 
-  params.optimizer_options.max_iterations = 1;
-  params.neb_options.force_tolerance = 1e-15;
+  ParametersLoadAccess::optimizer_options(params).max_iterations = 1;
+  ParametersLoadAccess::neb_options(params).force_tolerance = 1e-15;
 
   auto neb = makeNEB();
   auto status = neb->compute();
@@ -305,8 +461,8 @@ TEST_CASE_METHOD(NEBLJFixture, "NEB respects max iterations",
 
 TEST_CASE_METHOD(NEBLJFixture, "findExtrema identifies extrema",
                  "[neb][findExtrema]") {
-  params.optimizer_options.max_iterations = 5000;
-  params.neb_options.force_tolerance = 0.05;
+  ParametersLoadAccess::optimizer_options(params).max_iterations = 5000;
+  ParametersLoadAccess::neb_options(params).force_tolerance = 0.05;
 
   auto neb = makeNEB();
   auto status = neb->compute();
@@ -375,8 +531,8 @@ TEST_CASE_METHOD(NEBLJFixture, "NEBObjectiveFunction interface",
 
 TEST_CASE_METHOD(NEBLJFixture, "NEB with single image does not crash",
                  "[neb][single_image]") {
-  params.neb_options.image_count = 1;
-  params.optimizer_options.max_iterations = 10;
+  ParametersLoadAccess::neb_options(params).image_count = 1;
+  ParametersLoadAccess::optimizer_options(params).max_iterations = 10;
 
   auto neb = makeNEB();
   REQUIRE(neb->numImages == 1);
@@ -389,17 +545,140 @@ TEST_CASE_METHOD(NEBLJFixture, "NEB with single image does not crash",
 
 // --- Potential thread safety tests ---
 
+TEST_CASE("OCI-NEB shouldTrigger uses 2*ftol not trigger_force", "[neb][awc]") {
+  Parameters p;
+  ParametersLoadAccess::neb_options(p).force_tolerance = 0.01;
+  ParametersLoadAccess::neb_options(p).climbing_image.ocineb.use_mmf = true;
+  ParametersLoadAccess::neb_options(p).climbing_image.ocineb.trigger_factor =
+      0.0;
+  ParametersLoadAccess::neb_options(p).climbing_image.ocineb.trigger_force =
+      100.0;
+  ParametersLoadAccess::neb_options(p)
+      .climbing_image.ocineb.ci_stability_count = 0;
+  auto cfg = eonc::neb::OCINEBController::fromParams(p);
+  eonc::neb::OCINEBController ctl(cfg);
+  ctl.initBaseline(1.0);
+  REQUIRE(ctl.threshold() == Catch::Approx(0.02).margin(1e-12));
+  REQUIRE(ctl.shouldTrigger(0.015, true, 1, 5, 1));
+  REQUIRE_FALSE(ctl.shouldTrigger(0.05, true, 1, 5, 1));
+}
+
+TEST_CASE("NEB match_endpoints is off by default", "[neb][srlq]") {
+  Parameters params;
+  REQUIRE_FALSE(ParametersLoadAccess::neb_options(params).match_endpoints);
+  REQUIRE(ParametersLoadAccess::neb_options(params).match_method == "ira");
+}
+
+TEST_CASE("NEB writes MMF peak seeds by default", "[neb][xr04]") {
+  Parameters params;
+  REQUIRE(ParametersLoadAccess::neb_options(params).mmf_peaks.enabled);
+  REQUIRE(ParametersLoadAccess::neb_options(params).mmf_peaks.tolerance ==
+          Catch::Approx(0.05).margin(1e-12));
+}
+
+TEST_CASE_METHOD(NEBLJFixture,
+                 "peak mode keeps the endpoint tangent on an end interval",
+                 "[neb][mmf]") {
+  ParametersLoadAccess::neb_options(params).image_count = 1;
+  Matter mid(*reactant);
+  auto midPos = mid.getPositions();
+  midPos(0, 0) += 1.0;
+  mid.setPositions(midPos);
+
+  auto neb = std::make_unique<NudgedElasticBand>(
+      std::vector<Matter>{*reactant, mid, *product}, params, pot);
+
+  REQUIRE(neb->tangent[0]->norm() == 0.0);
+  REQUIRE(neb->tangent[neb->numImages + 1]->norm() == 0.0);
+
+  AtomMatrix interior = AtomMatrix::Zero(neb->atoms, 3);
+  interior(0, 1) = 1.0;
+  *neb->tangent[1] = interior;
+
+  AtomMatrix reactantTang = neb->path[0]->pbc(neb->path[1]->getPositions() -
+                                              neb->path[0]->getPositions());
+  reactantTang /= reactantTang.norm();
+  AtomMatrix productTang = neb->path[neb->numImages]->pbc(
+      neb->path[neb->numImages + 1]->getPositions() -
+      neb->path[neb->numImages]->getPositions());
+  productTang /= productTang.norm();
+  REQUIRE(std::abs(matDot(reactantTang, interior)) < 0.5);
+  REQUIRE(std::abs(matDot(productTang, interior)) < 0.99);
+
+  AtomMatrix atStart = eonc::neb::interpolatedPeakMode(neb->path, neb->tangent,
+                                                       neb->numImages, 0.0);
+  REQUIRE_THAT(atStart, eonc::helpers::test::IsApprox(reactantTang, 1e-10));
+  REQUIRE(atStart.allFinite());
+
+  const double f = 0.35;
+  AtomMatrix first = eonc::neb::interpolatedPeakMode(neb->path, neb->tangent,
+                                                     neb->numImages, f);
+  AtomMatrix expectedFirst = (1.0 - f) * reactantTang + f * interior;
+  expectedFirst /= expectedFirst.norm();
+  REQUIRE_THAT(first, eonc::helpers::test::IsApprox(expectedFirst, 1e-10));
+  AtomMatrix dropped = interior;
+  REQUIRE_FALSE(first.isApprox(dropped, 1e-6));
+
+  const double g = 0.4;
+  const double pos = static_cast<double>(neb->numImages) + g;
+  AtomMatrix last = eonc::neb::interpolatedPeakMode(neb->path, neb->tangent,
+                                                    neb->numImages, pos);
+  AtomMatrix expectedLast = (1.0 - g) * interior + g * productTang;
+  expectedLast /= expectedLast.norm();
+  REQUIRE_THAT(last, eonc::helpers::test::IsApprox(expectedLast, 1e-10));
+  REQUIRE_FALSE(last.isApprox(dropped, 1e-6));
+}
+
+namespace {
+
+// Keeps every Potential default: nothing overrides the thread-safety queries.
+struct DefaultReentrancyPot final : Potential {
+  explicit DefaultReentrancyPot(const Parameters &p)
+      : Potential(PotType::LJ, p) {}
+  using Potential::force;
+  void force(long nAtoms, const double *, const int *, double *forces,
+             double *energy, double *, const double *) override {
+    std::fill(forces, forces + 3 * nAtoms, 0.0);
+    *energy = 0.0;
+  }
+};
+
+} // namespace
+
 TEST_CASE("Potential isThreadSafe defaults to true",
           "[potential][thread_safety]") {
   Parameters params;
-  auto pot = eonc::helpers::makePotential(PotType::LJ, params);
+  auto pot = std::make_shared<DefaultReentrancyPot>(params);
   REQUIRE(pot->isThreadSafe() == true);
+  REQUIRE(pot->isSharedInstanceThreadSafe() == true);
+  REQUIRE(eonc::potIsThreadSafe(*pot));
+  REQUIRE(eonc::potAllowsSharedInstance(*pot));
+}
+
+TEST_CASE("rgpot LJ asks for an instance per thread",
+          "[potential][thread_safety]") {
+  Parameters params;
+  auto pot = eonc::helpers::sharePotential(
+      eonc::helpers::makePotential(PotType::LJ, params));
+  REQUIRE(pot->isThreadSafe() == false);
+  REQUIRE(pot->isSharedInstanceThreadSafe() == false);
+  REQUIRE(pot->needsPerImageInstance());
+}
+
+TEST_CASE("Potential thread_safe=false forces serial sharing",
+          "[potential][thread_safety][gjg]") {
+  Parameters params;
+  ParametersLoadAccess::potential_options(params).thread_safe = false;
+  auto pot = std::make_shared<DefaultReentrancyPot>(params);
+  REQUIRE(pot->isThreadSafe() == true);
+  REQUIRE(pot->isSharedInstanceThreadSafe() == false);
 }
 
 TEST_CASE("Potential forceCallCounter is atomic",
           "[potential][thread_safety]") {
   Parameters params;
-  auto pot = eonc::helpers::makePotential(PotType::LJ, params);
+  auto pot = eonc::helpers::sharePotential(
+      eonc::helpers::makePotential(PotType::LJ, params));
   pot->forceCallCounter++;
   REQUIRE(pot->forceCallCounter.load() == 1);
   pot->forceCallCounter.store(42);
@@ -451,7 +730,8 @@ TEST_CASE_METHOD(
 TEST_CASE("Concurrent potential force calls preserve atomic counter",
           "[potential][parallel]") {
   Parameters params;
-  auto pot = eonc::helpers::makePotential(PotType::LJ, params);
+  auto pot = eonc::helpers::sharePotential(
+      eonc::helpers::makePotential(PotType::LJ, params));
 
   AtomMatrix pos(2, 3);
   pos << 0.0, 0.0, 0.0, 1.5, 0.0, 0.0;
@@ -484,8 +764,8 @@ TEST_CASE_METHOD(NEBLJFixture,
                  "NEB produces same result with sequential force evaluation",
                  "[neb][parallel][regression]") {
   // Run NEB to convergence
-  params.optimizer_options.max_iterations = 5000;
-  params.neb_options.force_tolerance = 0.05;
+  ParametersLoadAccess::optimizer_options(params).max_iterations = 5000;
+  ParametersLoadAccess::neb_options(params).force_tolerance = 0.05;
   auto neb = makeNEB();
   auto status = neb->compute();
 
@@ -507,7 +787,8 @@ TEST_CASE("PotRegistry write_summary empty when potential alive",
   PotRegistry::get().reset();
   Parameters params;
 
-  auto live_pot = eonc::helpers::makePotential(PotType::LJ, params);
+  auto live_pot = eonc::helpers::sharePotential(
+      eonc::helpers::makePotential(PotType::LJ, params));
 
   AtomMatrix pos(2, 3);
   pos << 0.0, 0.0, 0.0, 1.5, 0.0, 0.0;
@@ -542,8 +823,9 @@ TEST_CASE("PotRegistry write_summary empty when potential alive",
 
 TEST_CASE_METHOD(NEBLJFixture, "IDPP initialization produces valid path",
                  "[neb][idpp]") {
-  params.neb_options.initialization.method = NEBInit::IDPP;
-  params.neb_options.initialization.max_iterations = 100;
+  ParametersLoadAccess::neb_options(params).initialization.method =
+      NEBInit::IDPP;
+  ParametersLoadAccess::neb_options(params).initialization.max_iterations = 100;
   auto neb = makeNEB();
 
   // IDPP should produce a path different from linear interpolation
@@ -564,12 +846,14 @@ TEST_CASE_METHOD(NEBLJFixture, "IDPP initialization produces valid path",
 TEST_CASE_METHOD(NEBLJFixture, "IDPP path differs from linear interpolation",
                  "[neb][idpp]") {
   // Build linear path
-  params.neb_options.initialization.method = NEBInit::LINEAR;
+  ParametersLoadAccess::neb_options(params).initialization.method =
+      NEBInit::LINEAR;
   auto neb_lin = makeNEB();
 
   // Build IDPP path
-  params.neb_options.initialization.method = NEBInit::IDPP;
-  params.neb_options.initialization.max_iterations = 100;
+  ParametersLoadAccess::neb_options(params).initialization.method =
+      NEBInit::IDPP;
+  ParametersLoadAccess::neb_options(params).initialization.max_iterations = 100;
   auto neb_idpp = makeNEB();
 
   // At least one interior image should differ from linear
@@ -589,9 +873,10 @@ TEST_CASE_METHOD(NEBLJFixture, "IDPP path differs from linear interpolation",
 
 TEST_CASE_METHOD(NEBLJFixture, "NEB with climbing image enabled runs",
                  "[neb][climbing_image]") {
-  params.neb_options.climbing_image.enabled = true;
-  params.neb_options.climbing_image.converged_only = false;
-  params.neb_options.climbing_image.trigger_force = 0.0;
+  ParametersLoadAccess::neb_options(params).climbing_image.enabled = true;
+  ParametersLoadAccess::neb_options(params).climbing_image.converged_only =
+      false;
+  ParametersLoadAccess::neb_options(params).climbing_image.trigger_force = 0.0;
   auto neb = makeNEB();
 
   // Run a few iterations with climbing image
@@ -604,8 +889,8 @@ TEST_CASE_METHOD(NEBLJFixture, "NEB with climbing image enabled runs",
 
 TEST_CASE_METHOD(NEBLJFixture, "NEB compute converges or hits max iterations",
                  "[neb][compute]") {
-  params.optimizer_options.max_iterations = 50;
-  params.neb_options.force_tolerance = 0.01;
+  ParametersLoadAccess::optimizer_options(params).max_iterations = 50;
+  ParametersLoadAccess::neb_options(params).force_tolerance = 0.01;
   auto neb = makeNEB();
 
   auto status = neb->compute();
@@ -614,10 +899,34 @@ TEST_CASE_METHOD(NEBLJFixture, "NEB compute converges or hits max iterations",
            status == NudgedElasticBand::NEBStatus::BAD_MAX_ITERATIONS));
 }
 
+TEST_CASE_METHOD(NEBLJFixture, "converged_only does not ignore a hot band",
+                 "[neb][converged_only][bghy]") {
+  ParametersLoadAccess::neb_options(params).climbing_image.enabled = true;
+  ParametersLoadAccess::neb_options(params).climbing_image.converged_only =
+      true;
+  ParametersLoadAccess::neb_options(params).climbing_image.band_slack = 10.0;
+  ParametersLoadAccess::neb_options(params).force_tolerance = 0.01;
+  auto neb = makeNEB();
+  neb->updateForces();
+  neb->setCIEnabled(true);
+  neb->climbingImage = 1;
+  REQUIRE(neb->convergenceForce() >
+          10.0 * ParametersLoadAccess::neb_options(params).force_tolerance);
+}
+
+TEST_CASE_METHOD(NEBLJFixture, "SIDPP rejects a collapsed adjacent pair",
+                 "[neb][sidpp][bghy]") {
+  std::vector<Matter> path{*reactant, *reactant, *product};
+  REQUIRE_THROWS_AS(
+      eonc::helpers::neb_paths::ensureDistinctAdjacentImages(path, 1e-6),
+      std::runtime_error);
+}
+
 TEST_CASE_METHOD(NEBLJFixture, "SIDPP initialization produces valid path",
                  "[neb][sidpp]") {
-  params.neb_options.initialization.method = NEBInit::SIDPP;
-  params.neb_options.initialization.max_iterations = 50;
+  ParametersLoadAccess::neb_options(params).initialization.method =
+      NEBInit::SIDPP;
+  ParametersLoadAccess::neb_options(params).initialization.max_iterations = 50;
   auto neb = makeNEB();
 
   auto reactPos = neb->path[0]->getPositions();
@@ -632,8 +941,9 @@ TEST_CASE_METHOD(NEBLJFixture, "SIDPP initialization produces valid path",
 
 TEST_CASE_METHOD(NEBLJFixture, "IDPP collective initialization",
                  "[neb][idpp_collective]") {
-  params.neb_options.initialization.method = NEBInit::IDPP_COLLECTIVE;
-  params.neb_options.initialization.max_iterations = 50;
+  ParametersLoadAccess::neb_options(params).initialization.method =
+      NEBInit::IDPP_COLLECTIVE;
+  ParametersLoadAccess::neb_options(params).initialization.max_iterations = 50;
   auto neb = makeNEB();
 
   for (long i = 1; i <= neb->numImages; i++) {
@@ -641,16 +951,56 @@ TEST_CASE_METHOD(NEBLJFixture, "IDPP collective initialization",
   }
 }
 
+TEST_CASE("Collective IDPP lastMaxForce ignores frozen atoms",
+          "[neb][idpp_collective][lyqe]") {
+  Parameters params;
+  ParametersLoadAccess::potential_options(params).potential = PotType::LJ;
+  ParametersLoadAccess::neb_options(params).spring.constant = 0.0;
+  auto pot = eonc::helpers::sharePotential(
+      eonc::helpers::makePotential(PotType::LJ, params));
+
+  auto makeImage = [&](double xFree) {
+    Matter m(pot, params);
+    m.resize(3);
+    m.setAtomicNr(0, 1);
+    m.setAtomicNr(1, 1);
+    m.setAtomicNr(2, 1);
+    AtomMatrix p(3, 3);
+    p << xFree, 0.0, 0.0, -2.0, 0.0, 0.0, 10.0, 0.0, 0.0;
+    m.setPositions(p);
+    m.setCell(Matrix3d::Identity() * 40.0);
+    m.setPeriodic(false);
+    m.setFixed(1, true);
+    m.setFixed(2, true);
+    return m;
+  };
+
+  // Midpoint is not the linear interpolation of the free atom, so the
+  // two frozen neighbours carry large uncancelled pair residuals.
+  Matter reactant = makeImage(0.0);
+  Matter mid = makeImage(0.5);
+  Matter product = makeImage(4.0);
+  std::vector<Matter> path{reactant, mid, product};
+  CollectiveIDPPObjectiveFunction of(path, params);
+  VectorXd g = of.getGradient();
+  REQUIRE(g.size() == 3);
+  REQUIRE(of.getConvergence() ==
+          Catch::Approx(g.lpNorm<Eigen::Infinity>()).margin(1e-12));
+}
+
 TEST_CASE_METHOD(NEBLJFixture, "NEB with OCINEB hybrid dimer",
                  "[neb][ocineb]") {
-  params.neb_options.climbing_image.enabled = true;
-  params.neb_options.climbing_image.converged_only = false;
-  params.neb_options.climbing_image.trigger_force = 0.0;
-  params.neb_options.climbing_image.ocineb.use_mmf = true;
-  params.neb_options.climbing_image.ocineb.trigger_force = 100.0;
-  params.neb_options.climbing_image.ocineb.max_steps = 5;
-  params.optimizer_options.max_iterations = 20;
-  params.neb_options.force_tolerance = 0.1;
+  ParametersLoadAccess::neb_options(params).climbing_image.enabled = true;
+  ParametersLoadAccess::neb_options(params).climbing_image.converged_only =
+      false;
+  ParametersLoadAccess::neb_options(params).climbing_image.trigger_force = 0.0;
+  ParametersLoadAccess::neb_options(params).climbing_image.ocineb.use_mmf =
+      true;
+  ParametersLoadAccess::neb_options(params)
+      .climbing_image.ocineb.trigger_factor = 100.0;
+  ParametersLoadAccess::neb_options(params).climbing_image.ocineb.max_steps = 5;
+  ParametersLoadAccess::optimizer_options(params).max_iterations = 20;
+  ParametersLoadAccess::neb_options(params).force_tolerance = 0.1;
 
   auto neb = makeNEB();
   auto status = neb->compute();
@@ -661,8 +1011,8 @@ TEST_CASE_METHOD(NEBLJFixture, "NEB with OCINEB hybrid dimer",
 
 TEST_CASE_METHOD(NEBLJFixture, "NEB spring switching",
                  "[neb][spring_switching]") {
-  params.neb_options.spring.use_switching = true;
-  params.neb_options.spring.constant = 5.0;
+  ParametersLoadAccess::neb_options(params).spring.use_switching = true;
+  ParametersLoadAccess::neb_options(params).spring.constant = 5.0;
   auto neb = makeNEB();
   neb->updateForces();
 
@@ -673,16 +1023,113 @@ TEST_CASE_METHOD(NEBLJFixture, "NEB spring switching",
 
 TEST_CASE_METHOD(NEBLJFixture, "NEB Onsager-Machlup spring",
                  "[neb][spring_om]") {
-  params.neb_options.spring.om.enabled = true;
-  params.neb_options.spring.om.k_scale = 1.0;
-  params.neb_options.spring.om.k_min = 0.1;
-  params.neb_options.spring.om.k_max = 20.0;
-  params.neb_options.spring.constant = 5.0;
+  ParametersLoadAccess::neb_options(params).spring.om.enabled = true;
+  ParametersLoadAccess::neb_options(params).spring.om.k_scale = 1.0;
+  ParametersLoadAccess::neb_options(params).spring.om.k_min = 0.1;
+  ParametersLoadAccess::neb_options(params).spring.om.k_max = 20.0;
+  ParametersLoadAccess::neb_options(params).spring.constant = 5.0;
   auto neb = makeNEB();
   neb->updateForces();
 
   for (long i = 1; i <= neb->numImages; i++) {
     REQUIRE(neb->projectedForce[i]->allFinite());
+  }
+}
+
+namespace {
+
+// Records the boxes updateForces hands to forceBatch.
+struct BoxRecordingBatchPot final : Potential {
+  std::vector<Matrix3d> seen;
+
+  BoxRecordingBatchPot()
+      : Potential(PotType::LJ) {}
+
+  void force(long nAtoms, const double * /*positions*/,
+             const int * /*atomicNrs*/, double *forces, double *energy,
+             double *variance, const double * /*box*/) override {
+    *energy = 0.0;
+    if (variance != nullptr) {
+      *variance = 0.0;
+    }
+    for (long i = 0; i < nAtoms * 3; ++i) {
+      forces[i] = 0.0;
+    }
+  }
+
+  [[nodiscard]] bool supportsBatchEvaluation() const noexcept override {
+    return true;
+  }
+
+  void forceBatch(long nSystems, long nAtoms,
+                  const double *const * /*positions*/,
+                  const int *const * /*atomicNrs*/, double *const *forces,
+                  double *energies, double *variances,
+                  const double *const *boxes) override {
+    seen.assign(static_cast<size_t>(nSystems), Matrix3d::Zero());
+    for (long s = 0; s < nSystems; ++s) {
+      for (int k = 0; k < 9; ++k) {
+        seen[static_cast<size_t>(s)].data()[k] = boxes[s][k];
+      }
+      energies[s] = 0.0;
+      if (variances != nullptr) {
+        variances[s] = 0.0;
+      }
+      for (long i = 0; i < nAtoms * 3; ++i) {
+        forces[s][i] = 0.0;
+      }
+    }
+  }
+};
+
+} // namespace
+
+TEST_CASE_METHOD(NEBLJFixture,
+                 "batched NEB forces zero the cell when PBC is off",
+                 "[neb][updateForces][batch]") {
+  const Matrix3d cell = Matrix3d::Identity() * 12.0;
+  reactant->setPeriodic(false);
+  product->setPeriodic(false);
+  reactant->setCell(cell);
+  product->setCell(cell);
+  auto batch = std::make_shared<BoxRecordingBatchPot>();
+  reactant->setPotential(batch);
+  product->setPotential(batch);
+  pot = batch;
+
+  auto neb = makeNEB();
+  REQUIRE(neb->numImages > 1);
+  REQUIRE_FALSE(neb->path[1]->getPeriodic());
+  REQUIRE(neb->path[1]->getCell().isApprox(cell, 1e-12));
+  neb->updateForces();
+
+  REQUIRE(batch->seen.size() == static_cast<size_t>(neb->numImages));
+  for (const auto &box : batch->seen) {
+    REQUIRE(box.isZero(0.0));
+  }
+}
+
+TEST_CASE_METHOD(NEBLJFixture,
+                 "batched NEB forces keep the stored cell when PBC is on",
+                 "[neb][updateForces][batch]") {
+  const Matrix3d cell = Matrix3d::Identity() * 12.0;
+  reactant->setPeriodic(true);
+  product->setPeriodic(true);
+  reactant->setCell(cell);
+  product->setCell(cell);
+  auto batch = std::make_shared<BoxRecordingBatchPot>();
+  reactant->setPotential(batch);
+  product->setPotential(batch);
+  pot = batch;
+
+  auto neb = makeNEB();
+  REQUIRE(neb->path[1]->getPeriodic());
+  REQUIRE(neb->path[1]->getCell().isApprox(cell, 1e-12));
+  neb->updateForces();
+
+  REQUIRE(batch->seen.size() == static_cast<size_t>(neb->numImages));
+  for (const auto &box : batch->seen) {
+    REQUIRE(box.isApprox(cell, 1e-12));
   }
 }
 

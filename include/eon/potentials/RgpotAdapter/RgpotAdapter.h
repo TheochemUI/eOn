@@ -10,9 +10,14 @@
 #pragma once
 
 #include <memory>
+#include <stdexcept>
+#include <type_traits>
 #include <vector>
 
+#include "eon/Parameters.h"
 #include "eon/Potential.h"
+#include "eon/potentials/PluginLoader.h"
+#include "eon/potentials/RgpotAdapter/HessianRange.h"
 
 #include "rgpot/ForceStructs.hpp"
 #include "rgpot/pot_caps.hpp"
@@ -24,19 +29,50 @@
 /// row-major 3x3 box — bypassing rgpot's AtomMatrix wrapper and its
 /// optional result cache. Thread-sharing policy derives from the
 /// kernel's capability descriptor instead of per-type lists.
-template <class RPot> class RgpotAdapter final : public Potential {
+template <class RPot> class RgpotAdapter final : public eonc::Potential {
 public:
   /// Kernels construct in place from their config: several hold mutexes
   /// or other immovable state, so the adapter never copies or moves them.
+  /// Production: process-default PluginLoader.
   template <class Cfg>
-  RgpotAdapter(PotType ptype, const Parameters &params, const Cfg &cfg)
-      : Potential(ptype, params),
-        pot_(cfg) {}
+    requires(!std::is_base_of_v<eonc::IPluginLoader, std::remove_cvref_t<Cfg>>)
+  RgpotAdapter(eonc::PotType ptype, const eonc::Parameters &params,
+               const Cfg &cfg)
+      : RgpotAdapter(ptype, params, cfg, eonc::PluginLoader::instance()) {}
+  /// Test seam: injected loader, no process-default search-path mutation.
+  template <class Cfg>
+    requires(!std::is_base_of_v<eonc::IPluginLoader, std::remove_cvref_t<Cfg>>)
+  RgpotAdapter(eonc::PotType ptype, const eonc::Parameters &params,
+               const Cfg &cfg, eonc::IPluginLoader &loader)
+      : eonc::Potential(ptype, params), pot_(cfg), loader_(loader) {
+    finishConstruct(params);
+  }
 
   /// Kernels with no configuration surface default-construct in place.
-  RgpotAdapter(PotType ptype, const Parameters &params)
-      : Potential(ptype, params),
-        pot_() {}
+  RgpotAdapter(eonc::PotType ptype, const eonc::Parameters &params)
+      : eonc::Potential(ptype, params), pot_(),
+        loader_(eonc::PluginLoader::instance()) {
+    finishConstruct(params);
+  }
+  /// Test seam: injected loader, no process-default search-path mutation.
+  RgpotAdapter(eonc::PotType ptype, const eonc::Parameters &params,
+               eonc::IPluginLoader &loader)
+      : eonc::Potential(ptype, params), pot_(), loader_(loader) {
+    finishConstruct(params);
+  }
+
+  /// Take a pre-built kernel (ExprPot and other move-only constructors).
+  RgpotAdapter(eonc::PotType ptype, const eonc::Parameters &params,
+               RPot &&kernel)
+      : RgpotAdapter(ptype, params, std::move(kernel),
+                     eonc::PluginLoader::instance()) {}
+  /// Test seam: injected loader, no process-default search-path mutation.
+  RgpotAdapter(eonc::PotType ptype, const eonc::Parameters &params,
+               RPot &&kernel, eonc::IPluginLoader &loader)
+      : eonc::Potential(ptype, params), pot_(std::move(kernel)),
+        loader_(loader) {
+    finishConstruct(params);
+  }
 
   void force(long N, const double *R, const int *atomicNrs, double *F,
              double *U, double *variance, const double *box) override {
@@ -47,6 +83,20 @@ public:
     if (variance != nullptr) {
       *variance = out.variance;
     }
+    storeStress(out);
+  }
+
+  [[nodiscard]] bool computesStress() const noexcept override {
+    return haveStress_;
+  }
+
+  /// Cauchy stress from the last force() that reported one.
+  /// sigma = (1/V) dE/dε, eV/Angstrom^3.
+  [[nodiscard]] Matrix3d cauchyStress() const override {
+    if (!haveStress_) {
+      throw std::logic_error("rgpot kernel did not return a stress tensor");
+    }
+    return stress_;
   }
 
   /// Reports whether the kernel serves a batch natively. rgpot answers
@@ -83,18 +133,29 @@ public:
     pot_.forceBatchImpl(
         rgpot::ForceBatch{.nSystems = n, .in = in.data(), .out = out.data()});
 
+    haveStress_ = false;
     for (size_t i = 0; i < n; ++i) {
       energies[i] = out[i].energy;
       if (variances != nullptr) {
         variances[i] = out[i].variance;
       }
+      if (out[i].has_stress) {
+        storeStress(out[i]);
+      }
       forceCallCounter++;
-      PotRegistry::get().on_force_call(ptype);
+      eonc::PotRegistry::get().on_force_call(ptype);
     }
   }
 
   [[nodiscard]] bool isThreadSafe() const noexcept override {
     return pot_.caps().reentrancy == rgpot::Reentrancy::SharedInstance;
+  }
+
+  /// Kernels that do not implement periodic boundaries must not have their
+  /// coordinates wrapped. A free cluster with an atom on the cell face is
+  /// torn by that wrap on the first optimizer step.
+  [[nodiscard]] bool requiresIsolatedMoleculeLayout() const noexcept override {
+    return !pot_.caps().periodic;
   }
 
   [[nodiscard]] bool needsPerImageInstance() const noexcept override {
@@ -105,21 +166,57 @@ public:
 
   [[nodiscard]] const RPot &kernel() const noexcept { return pot_; }
 
+  /// Hessian block range from HessianRangeOf<RPot>, not from whether
+  /// the kernel happens to have a cutoff field. 0 leaves coloring off.
+  [[nodiscard]] double hessianRange() const noexcept override {
+    return eonc::acceptedHessianRange(eonc::HessianRangeOf<RPot>::range(pot_));
+  }
+
 private:
+  void finishConstruct(const eonc::Parameters &params) {
+    loader_.add_config_paths(params.potential_options().potentialsPath);
+    validateCaps();
+  }
+
+  void validateCaps() const {
+    const auto caps = pot_.caps();
+    using R = rgpot::Reentrancy;
+    if (caps.reentrancy != R::SharedInstance &&
+        caps.reentrancy != R::PerInstance &&
+        caps.reentrancy != R::ProcessSerial) {
+      throw std::runtime_error("rgpot kernel advertised an unknown reentrancy");
+    }
+  }
+
+  void storeStress(const rgpot::ForceOut &out) {
+    haveStress_ = out.has_stress != 0;
+    if (!haveStress_) {
+      return;
+    }
+    for (int row = 0; row < 3; ++row) {
+      for (int col = 0; col < 3; ++col) {
+        stress_(row, col) = out.stress[row * 3 + col];
+      }
+    }
+  }
+
   RPot pot_;
+  eonc::IPluginLoader &loader_;
+  Matrix3d stress_{Matrix3d::Zero()};
+  bool haveStress_{false};
 };
 
 /// Factory arm helper for kernels whose parameters are fixed tabulated
 /// data with no eOn-side configuration surface.
 template <class RPot>
-std::shared_ptr<Potential> makeRgpotDefault(PotType ptype,
-                                            const Parameters &params) {
-  return std::make_shared<RgpotAdapter<RPot>>(ptype, params);
+std::unique_ptr<eonc::Potential>
+makeRgpotDefault(eonc::PotType ptype, const eonc::Parameters &params) {
+  return std::make_unique<RgpotAdapter<RPot>>(ptype, params);
 }
 
 /// Factory arm helper: construct the kernel from its config and wrap it.
 template <class RPot, class Cfg>
-std::shared_ptr<Potential> makeRgpot(PotType ptype, const Parameters &params,
-                                     const Cfg &cfg) {
-  return std::make_shared<RgpotAdapter<RPot>>(ptype, params, cfg);
+std::unique_ptr<eonc::Potential>
+makeRgpot(eonc::PotType ptype, const eonc::Parameters &params, const Cfg &cfg) {
+  return std::make_unique<RgpotAdapter<RPot>>(ptype, params, cfg);
 }

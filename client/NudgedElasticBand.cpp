@@ -13,6 +13,7 @@
 #include "eon/BaseStructures.h"
 #include "eon/EigenmodeStrategy.h"
 #include "eon/IDPPObjectiveFunction.hpp"
+#include "eon/IRACompare.h"
 #include "eon/NEBForceProjection.h"
 #include "eon/NEBInitialPaths.hpp"
 #include "eon/NEBOcinebController.h"
@@ -20,14 +21,34 @@
 #include "eon/NEBSplineExtrema.h"
 #include "eon/NEBSpringForce.h"
 #include "eon/NEBTangent.h"
+#include "eon/NEBZoom.h"
 #include "eon/Optimizer.h"
+#include "eon/PotCapabilities.h"
+#include "eon/SafeMath.h"
+#include "eon/SolidStateNEB.h"
+#ifdef WITH_RGSADDLE
+#include "eon/XtsciBand.h"
+#endif
 #include "magic_enum/magic_enum.hpp"
 
+#include "ForEachImage.h"
 #include "eon/EonLogger.h"
+#include <cmath>
+#include <exception>
 #include <format>
+#include <memory>
+#include <mutex>
 #include <stdexcept>
 #include <thread>
-using namespace eonc::helpers;
+#ifdef EON_PARALLEL_NEB
+#include <algorithm>
+#include <execution>
+#include <numeric>
+#include <vector>
+#endif
+
+namespace eonc {
+
 namespace fs = std::filesystem;
 
 // Nudged Elastic Band definitions
@@ -38,8 +59,32 @@ NudgedElasticBand::NudgedElasticBand(std::shared_ptr<Matter> initialPassed,
                                      std::shared_ptr<Potential> potPassed)
     : NudgedElasticBand(
           [&]() {
-            auto &init_opt = parametersPassed.neb_options.initialization;
-            const size_t base_count = parametersPassed.neb_options.image_count;
+            auto &init_opt = parametersPassed.neb_options().initialization;
+            const size_t base_count =
+                parametersPassed.neb_options().image_count;
+            if (parametersPassed.neb_options().solid_state.enabled &&
+                init_opt.method != NEBInit::LINEAR &&
+                init_opt.method != NEBInit::FILE) {
+              throw std::invalid_argument(
+                  "solid_state accepts initializer linear or file");
+            }
+            if (parametersPassed.neb_options().match_endpoints) {
+              auto aligned = eonc::IRACompare::alignReactantToProduct(
+                  *initialPassed, *finalPassed, 1.0);
+              auto *log = eonc::log::get();
+              if (aligned.error != 0) {
+                QUILL_LOG_WARNING(
+                    log,
+                    "match_endpoints: IRA align failed (error {}), "
+                    "interpolating the input order",
+                    aligned.error);
+              } else {
+                QUILL_LOG_INFO(log,
+                               "match_endpoints: Hausdorff {:.4f} A after IRA "
+                               "permute+rotate of the reactant",
+                               aligned.hausdorffDistance);
+              }
+            }
 
             // Apply oversampling factor if flag exists
             const size_t relax_count =
@@ -54,6 +99,10 @@ NudgedElasticBand::NudgedElasticBand(std::shared_ptr<Matter> initialPassed,
                   eonc::helpers::neb_paths::readFilePaths(init_opt.input_path);
               path = eonc::helpers::neb_paths::filePathInit(
                   file_paths, *initialPassed, base_count);
+              // filePathInit reloads every frame, including ends the caller
+              // may already have minimized.
+              path.front() = Matter(*initialPassed);
+              path.back() = Matter(*finalPassed);
               break;
             }
             case NEBInit::IDPP:
@@ -107,13 +156,29 @@ NudgedElasticBand::NudgedElasticBand(std::shared_ptr<Matter> initialPassed,
               }
 
               auto optim = eonc::helpers::create::mkOptim(
-                  post_decim_objf, parametersPassed.neb_options.opt_method,
+                  post_decim_objf, parametersPassed.neb_options().opt_method,
                   parametersPassed);
 
               // Run a short optimization
               optim->run(
-                  parametersPassed.neb_options.initialization.max_iterations,
-                  parametersPassed.neb_options.initialization.max_move);
+                  parametersPassed.neb_options().initialization.max_iterations,
+                  parametersPassed.neb_options().initialization.max_move);
+            }
+            if (parametersPassed.neb_options().solid_state.enabled &&
+                init_opt.method == NEBInit::LINEAR) {
+              if (init_opt.oversampling) {
+                throw std::invalid_argument(
+                    "solid_state NEB does not oversample the initial path");
+              }
+              for (Matter &image : path) {
+                eonc::neb::orientSolidStateMatter(image);
+              }
+              eonc::neb::interpolateSolidStateLinear(path);
+            } else if (parametersPassed.neb_options().solid_state.enabled &&
+                       init_opt.method == NEBInit::FILE) {
+              for (Matter &image : path) {
+                eonc::neb::orientSolidStateMatter(image);
+              }
             }
             return path;
           }(),
@@ -123,17 +188,27 @@ NudgedElasticBand::NudgedElasticBand(std::shared_ptr<Matter> initialPassed,
 NudgedElasticBand::NudgedElasticBand(std::vector<Matter> initPath,
                                      const Parameters &parametersPassed,
                                      std::shared_ptr<Potential> potPassed)
-    : ci_enabled_{parametersPassed.neb_options.climbing_image.enabled},
+    : ci_enabled_{parametersPassed.neb_options().climbing_image.enabled},
       params{parametersPassed},
       pot{potPassed},
       E_ref{0.0} {
 
   log = eonc::log::get();
   eonc::helpers::requireKnownConvergenceMetric(
-      params.optimizer_options.convergence_metric, "[Nudged Elastic Band]");
+      params.optimizer_options().convergence_metric, "[Nudged Elastic Band]");
   this->status = NEBStatus::INIT;
-  numImages = params.neb_options.image_count;
+  numImages = params.neb_options().image_count;
+  if (initPath.empty()) {
+    throw std::invalid_argument("NEB: initPath is empty");
+  }
+  if (initPath.size() != static_cast<size_t>(numImages + 2)) {
+    throw std::invalid_argument("NEB: initPath.size() must be image_count + 2");
+  }
   atoms = initPath.front().numberOfAtoms();
+  for (size_t i = 1; i < initPath.size(); ++i) {
+    eonc::helpers::neb_paths::requireSameAtomCount(initPath.front(),
+                                                   initPath[i], "path images");
+  }
 
   // Common initialization logic
   path.resize(numImages + 2);
@@ -146,7 +221,7 @@ NudgedElasticBand::NudgedElasticBand(std::vector<Matter> initPath,
 
   // Create per-image potentials if needed for true parallel force evaluation
   perImagePotentials_ =
-      pot->needsPerImageInstance() && params.main_options.parallel;
+      pot->needsPerImageInstance() && params.main_options().parallel;
   if (perImagePotentials_) {
     QUILL_LOG_INFO(log,
                    "NEB: Creating per-image potential instances for "
@@ -161,7 +236,10 @@ NudgedElasticBand::NudgedElasticBand(std::vector<Matter> initPath,
     // Endpoints (i=0, i=numImages+1) keep the shared pot -- they are only
     // evaluated once during initialization and never in parallel.
     if (perImagePotentials_ && i > 0 && i <= numImages) {
-      path[i]->setPotential(eonc::helpers::makePotential(params));
+      auto cloned = pot->clonePotential();
+      path[i]->setPotential(cloned ? cloned
+                                   : eonc::helpers::sharePotential(
+                                         eonc::helpers::makePotential(params)));
     }
 
     tangent[i] = std::make_shared<AtomMatrix>();
@@ -174,17 +252,27 @@ NudgedElasticBand::NudgedElasticBand(std::vector<Matter> initPath,
 
   // Common final setup
   movedAfterForceCall = true;
-  path[0]->getPotentialEnergy();
-  path[numImages + 1]->getPotentialEnergy();
+  prepareSolidState();
+  // Name images before the endpoint evaluation. The host matches a
+  // system to a band index by the position pointer.
+  if (pot) {
+    pot->bindBand(path);
+  }
+  // Both endpoints in one call, so two calculator groups take one each.
+  {
+    Matter *const ends[] = {path[0].get(), path[numImages + 1].get()};
+    eonc::evaluateTogether(*pot, ends);
+  }
+  reactantEnergy = path[0]->getPotentialEnergy();
   climbingImage = 0;
 
   // Setup springs
-  k_u = params.neb_options.spring.weighting.k_max;
-  k_l = params.neb_options.spring.weighting.k_min;
-  if (params.neb_options.spring.weighting.enabled) {
+  k_u = params.neb_options().spring.weighting.k_max;
+  k_l = params.neb_options().spring.weighting.k_min;
+  if (params.neb_options().spring.weighting.enabled) {
     ksp = k_l;
   } else {
-    ksp = params.neb_options.spring.constant;
+    ksp = params.neb_options().spring.constant;
   }
 
   // Cache strategies that are constant across iterations
@@ -192,7 +280,7 @@ NudgedElasticBand::NudgedElasticBand(std::vector<Matter> initPath,
   projectionStrat_ = eonc::neb::buildProjectionStrategy(params);
 
   // Optional debugging setup
-  if (params.debug_options.estimate_neb_eigenvalues) {
+  if (params.debug_options().estimate_neb_eigenvalues) {
     eigenmode_solvers.resize(numImages + 2);
     for (long i = 0; i <= numImages + 1; i++) {
       eigenmode_solvers[i] =
@@ -202,13 +290,14 @@ NudgedElasticBand::NudgedElasticBand(std::vector<Matter> initPath,
 }
 
 NudgedElasticBand::NEBStatus NudgedElasticBand::compute() {
-  long iteration = 0;
+  iteration_ = 0;
+  long &iteration = iteration_;
   this->status = NEBStatus::RUNNING;
 
   QUILL_LOG_DEBUG(log, "Nudged elastic band calculation started.");
 
-  // Initialize E_ref for energy weighting
-  E_ref = std::min(path[0]->getPotentialEnergy(),
+  // Higher endpoint: springs stay at k_min until an image exceeds it.
+  E_ref = std::max(path[0]->getPotentialEnergy(),
                    path[numImages + 1]->getPotentialEnergy());
 
   updateForces();
@@ -216,26 +305,44 @@ NudgedElasticBand::NEBStatus NudgedElasticBand::compute() {
   auto objf = std::make_shared<NEBObjectiveFunction>(this, params);
 
   bool switched{false};
-  auto optim = eonc::helpers::create::mkOptim(
-      objf, params.neb_options.opt_method, params);
-  std::unique_ptr<Optimizer> refine_optim{nullptr};
-  if (params.optimizer_options.refine.method != OptType::None) {
-    refine_optim = eonc::helpers::create::mkOptim(
-        objf, params.optimizer_options.refine.method, params);
+#ifdef WITH_RGSADDLE
+  std::unique_ptr<XtsciBand> rustBand;
+#endif
+  std::unique_ptr<Optimizer> optim;
+  std::unique_ptr<Optimizer> refine_optim;
+#ifdef WITH_RGSADDLE
+  if (params.neb_options().opt_method == OptType::XTSCI) {
+    rustBand = std::make_unique<XtsciBand>(*this, params);
+  } else
+#endif
+  {
+    optim = eonc::helpers::create::mkOptim(
+        objf, params.neb_options().opt_method, params);
+    if (params.optimizer_options().refine.method != OptType::None) {
+      refine_optim = eonc::helpers::create::mkOptim(
+          objf, params.optimizer_options().refine.method, params);
+    }
   }
-
   // OCINEB controller
   auto ocinebCfg = eonc::neb::OCINEBController::fromParams(params);
   eonc::neb::OCINEBController ocineb(ocinebCfg);
+  bool zoomDone{false};
+  long zoomStable{0};
+  long zoomPrevCI{-1};
+  long zoomAt{-1};
 
   while (this->status != NEBStatus::GOOD) {
-    if (params.debug_options.write_movies &&
-        (iteration % params.debug_options.write_movies_interval == 0)) {
+    if (!path.empty()) {
+      path.front()->pollCancel("neb");
+    }
+    if (params.debug_options().write_movies &&
+        (iteration % params.debug_options().write_movies_interval == 0)) {
       bool append = (iteration != 0);
       if (!eonc::io::io_ok(eonc::neb::writePathCon(
               path, tangent, eigenmode_solvers, numImages,
-              params.debug_options.estimate_neb_eigenvalues,
-              std::format("neb_path_{:03d}.con", iteration), iteration))) {
+              params.debug_options().estimate_neb_eigenvalues,
+              std::format("neb_path_{:03d}.con", iteration), iteration,
+              reactantEnergy))) {
         QUILL_LOG_ERROR(log, "Failed to write NEB path movie for iteration {}",
                         iteration);
       }
@@ -250,15 +357,15 @@ NudgedElasticBand::NEBStatus NudgedElasticBand::compute() {
       } else {
         maxTang = *tangent[maxEnergyImage];
       }
-      maxTang.normalize();
+      eonc::safemath::safe_normalize_inplace(maxTang);
       auto maxImageMetadata = eonc::io::ConFrameMetadata{};
       maxImageMetadata.frame_index = static_cast<uint64_t>(maxEnergyImage);
       maxImageMetadata.energy = path[maxEnergyImage]->getPotentialEnergy();
       maxImageMetadata.neb_bead = static_cast<uint64_t>(maxEnergyImage);
       maxImageMetadata.neb_band = static_cast<uint64_t>(iteration);
       maxImageMetadata.scalars.push_back(
-          {"relative_energy", path[maxEnergyImage]->getPotentialEnergy() -
-                                  path[0]->getPotentialEnergy()});
+          {"relative_energy",
+           path[maxEnergyImage]->getPotentialEnergy() - reactantEnergy});
       maxImageMetadata.scalars.push_back(
           {"parallel_force",
            matDot(path[maxEnergyImage]->getForces(), maxTang)});
@@ -280,7 +387,7 @@ NudgedElasticBand::NEBStatus NudgedElasticBand::compute() {
       ocineb.initBaseline(convForce);
 
       // Log configuration banner
-      auto &ci_opt = params.neb_options.climbing_image;
+      auto &ci_opt = params.neb_options().climbing_image;
       auto &mmf_opt = ci_opt.ocineb;
       auto fmt_trigger = [](double val) -> std::string {
         if (val > 1e100)
@@ -328,7 +435,7 @@ NudgedElasticBand::NEBStatus NudgedElasticBand::compute() {
 
       EONC_LOG_DEBUG("{:>10s} {:>12s} {:>14s} {:>11s} {:>12s}", "iteration",
                      "step size",
-                     params.optimizer_options.convergence_metric_label,
+                     params.optimizer_options().convergence_metric_label,
                      "max image", "max energy");
       QUILL_LOG_DEBUG(
           eonc::log::get(),
@@ -337,14 +444,52 @@ NudgedElasticBand::NEBStatus NudgedElasticBand::compute() {
 
     // CI active when force drops below relative threshold
     bool ci_active =
-        params.neb_options.climbing_image.enabled &&
+        params.neb_options().climbing_image.enabled &&
         (convForce < baseline_force *
-                         params.neb_options.climbing_image.trigger_factor ||
-         convForce < params.neb_options.climbing_image.trigger_force);
+                         params.neb_options().climbing_image.trigger_factor ||
+         convForce < params.neb_options().climbing_image.trigger_force);
+
+    bool zoomedThisStep = false;
+    if (iteration && !zoomDone && params.neb_options().zoom.enabled &&
+        climbingImage > 0 && climbingImage + 1 < path.size()) {
+      if (static_cast<long>(climbingImage) == zoomPrevCI) {
+        ++zoomStable;
+      } else {
+        zoomPrevCI = static_cast<long>(climbingImage);
+        zoomStable = 1;
+      }
+      const auto &zoom = params.neb_options().zoom;
+      const double zoomForce =
+          zoom.activation_threshold > 0.0
+              ? zoom.activation_threshold
+              : 10.0 * params.neb_options().force_tolerance;
+      if (zoomStable >= zoom.stability_count && convForce < zoomForce) {
+        std::vector<double> energy;
+        energy.reserve(path.size());
+        for (const auto &image : path) {
+          energy.push_back(image->getPotentialEnergy());
+        }
+        const auto window =
+            eonc::neb::zoom::selectWindow(energy, climbingImage, zoom);
+        if (eonc::neb::zoom::redistributePath(path, window,
+                                              zoom.interpolation)) {
+          movedAfterForceCall = true;
+          optim = eonc::helpers::create::mkOptim(
+              objf, params.neb_options().opt_method, params);
+          zoomDone = true;
+          zoomedThisStep = true;
+          zoomAt = iteration;
+          QUILL_LOG_INFO(log, "Zoom-NEB: packed the band onto images [{}, {}]",
+                         window.lo, window.hi);
+        }
+      }
+    }
 
     if (iteration) {
-      // MMF triggering via controller
-      if (ocineb.shouldTrigger(convForce, ci_active, climbingImage, numImages,
+      // MMF triggering via controller. Skipped on the zoom step so the
+      // dimer sees the redistributed band, not the pre-zoom geometry.
+      if (!zoomedThisStep &&
+          ocineb.shouldTrigger(convForce, ci_active, climbingImage, numImages,
                                ocineb.stabilityCount())) {
         auto result = ocineb.run(*this, convForce);
 
@@ -357,7 +502,9 @@ NudgedElasticBand::NEBStatus NudgedElasticBand::compute() {
         // images are redistributed). Zero force-call cost; next NEB
         // iteration recomputes all forces anyway.
         bool didResample = false;
-        if (!result.convergedAfterMMF && result.newForce < convForce) {
+        if (!result.convergedAfterMMF && result.newForce < convForce &&
+            path[climbingImage]->getPeriodic() &&
+            path[0]->numberOfAtoms() > 6) {
           eonc::helpers::neb_paths::resamplePathInPlace(
               std::span{path.data(), path.size()});
           movedAfterForceCall = true;
@@ -367,43 +514,78 @@ NudgedElasticBand::NEBStatus NudgedElasticBand::compute() {
         // Reset optimizer AFTER reparameterization so fresh L-BFGS
         // starts from the redistributed positions.
         if (result.shouldResetOptimizer || didResample) {
-          optim = eonc::helpers::create::mkOptim(
-              objf, params.neb_options.opt_method, params);
+#ifdef WITH_RGSADDLE
+          if (rustBand) {
+            rustBand->syncFromPath();
+            rustBand->reset();
+          } else
+#endif
+          {
+            optim = eonc::helpers::create::mkOptim(
+                objf, params.neb_options().opt_method, params);
+          }
         }
       }
 
-      if (iteration >= params.neb_options.max_iterations) {
+      long iterLimit = params.neb_options().max_iterations;
+      if (zoomDone && params.neb_options().zoom.max_iterations > 0 &&
+          zoomAt >= 0) {
+        iterLimit = zoomAt + params.neb_options().zoom.max_iterations;
+      }
+      if (iteration >= iterLimit) {
         status = NEBStatus::BAD_MAX_ITERATIONS;
         break;
+      }
+
+      if (zoomedThisStep) {
+        iteration++;
+        continue;
       }
 
       // Set CI state so updateForces() inside the optimizer step
       // applies the correct force projection.
       setCIEnabled(ci_active);
 
-      auto &activeOptim =
-          (refine_optim &&
-           convForce <= params.optimizer_options.refine.threshold)
-              ? refine_optim
-              : optim;
-      if (refine_optim &&
-          convForce <= params.optimizer_options.refine.threshold && !switched) {
-        switched = true;
-        EONC_LOG_DEBUG("Switched to {}",
-                       magic_enum::enum_name<OptType>(
-                           params.optimizer_options.refine.method));
+#ifdef WITH_RGSADDLE
+      if (rustBand) {
+        rustBand->step(params.optimizer_options().max_move);
+      } else
+#endif
+      {
+        auto &activeOptim =
+            (refine_optim &&
+             convForce <= params.optimizer_options().refine.threshold)
+                ? refine_optim
+                : optim;
+        if (refine_optim &&
+            convForce <= params.optimizer_options().refine.threshold &&
+            !switched) {
+          switched = true;
+          EONC_LOG_DEBUG("Switched to {}",
+                         magic_enum::enum_name<OptType>(
+                             params.optimizer_options().refine.method));
+        }
+        activeOptim->step(params.optimizer_options().max_move);
       }
-      activeOptim->step(params.optimizer_options.max_move);
 
-      setCIEnabled(params.neb_options.climbing_image.enabled);
+      setCIEnabled(params.neb_options().climbing_image.enabled);
     }
 
     iteration++;
 
-    double dE = path[maxEnergyImage]->getPotentialEnergy() -
-                path[0]->getPotentialEnergy();
-    double stepSize = eonc::helpers::maxAtomMotionV(
-        path[0]->pbcV(objf->getPositions() - pos));
+    double dE = path[maxEnergyImage]->getPotentialEnergy() - reactantEnergy;
+    double stepSize = 0.0;
+    if (solidState_) {
+      const VectorXd delta = objf->difference(objf->getPositions(), pos);
+      const long seg = 3L * atoms + 9L;
+      for (long image = 0; image < numImages; ++image) {
+        stepSize = std::max(
+            stepSize, delta.segment(image * seg, seg).cwiseAbs().maxCoeff());
+      }
+    } else {
+      stepSize = eonc::geometry::maxAtomMotionV(
+          path[0]->pbcV(objf->getPositions() - pos));
+    }
     QUILL_LOG_DEBUG(log, "{:>10} {:>12.4e} {:>14.4e} {:>11} {:>12.4}",
                     iteration, stepSize, convergenceForce(), maxEnergyImage,
                     dE);
@@ -433,36 +615,53 @@ NudgedElasticBand::NEBStatus NudgedElasticBand::compute() {
 double NudgedElasticBand::convergenceForce() {
   if (movedAfterForceCall)
     updateForces();
-  double fmax = 0;
 
-  // Determine which images to check for convergence
-  bool ciOnly = params.neb_options.climbing_image.converged_only &&
-                ci_enabled_ && climbingImage != 0;
-  long iStart = ciOnly ? climbingImage : 1;
-  long iEnd = ciOnly ? climbingImage : numImages;
-
-  for (long i = iStart; i <= iEnd; i++) {
-    if (params.optimizer_options.convergence_metric == "norm") {
-      fmax = std::max(fmax, projectedForce[i]->norm());
-    } else if (params.optimizer_options.convergence_metric == "max_atom") {
-      for (int j = 0; j < path[0]->numberOfAtoms(); j++) {
-        if (path[0]->getFixed(j))
-          continue;
-        fmax = std::max(fmax, projectedForce[i]->row(j).norm());
-      }
-    } else if (params.optimizer_options.convergence_metric == "max_component") {
-      fmax = std::max(fmax, projectedForce[i]->maxCoeff());
-    } else {
-      log = eonc::log::traceback();
-      QUILL_LOG_CRITICAL(
-          log, "[Nudged Elastic Band] unknown opt_convergence_metric: {}",
-          params.optimizer_options.convergence_metric);
-      throw std::invalid_argument(
-          std::format("[Nudged Elastic Band] unknown convergence_metric: {}",
-                      params.optimizer_options.convergence_metric));
+  auto imageForce = [&](long i) -> double {
+    const double cellNorm =
+        solidState_ ? projectedCellForce[static_cast<size_t>(i)].norm() : 0.0;
+    if (params.optimizer_options().convergence_metric == "norm") {
+      return std::hypot(projectedForce[i]->norm(), cellNorm);
     }
+    if (params.optimizer_options().convergence_metric == "max_atom") {
+      // Every image shares the reactant constraint mask.
+      return std::max(path[0]->maxFreeAtomForce(*projectedForce[i]), cellNorm);
+    }
+    if (params.optimizer_options().convergence_metric == "max_component") {
+      double component = projectedForce[i]->cwiseAbs().maxCoeff();
+      if (solidState_) {
+        component = std::max(
+            component,
+            projectedCellForce[static_cast<size_t>(i)].cwiseAbs().maxCoeff());
+      }
+      return component;
+    }
+    log = eonc::log::traceback();
+    QUILL_LOG_CRITICAL(
+        log, "[Nudged Elastic Band] unknown opt_convergence_metric: {}",
+        params.optimizer_options().convergence_metric);
+    throw std::invalid_argument(
+        std::format("[Nudged Elastic Band] unknown convergence_metric: {}",
+                    params.optimizer_options().convergence_metric));
+  };
+
+  double bandMax = 0;
+  for (long i = 1; i <= numImages; ++i) {
+    bandMax = std::max(bandMax, imageForce(i));
   }
-  return fmax;
+
+  const bool ciOnly = params.neb_options().climbing_image.converged_only &&
+                      ci_enabled_ && climbingImage != 0;
+  if (!ciOnly) {
+    return bandMax;
+  }
+
+  const double ciForce = imageForce(climbingImage);
+  const double slack = params.neb_options().climbing_image.band_slack;
+  const double tol = params.neb_options().force_tolerance;
+  if (slack > 0.0 && bandMax > slack * tol) {
+    return bandMax;
+  }
+  return ciForce;
 }
 
 // Update the forces, do the projections, and add spring forces
@@ -486,6 +685,9 @@ void NudgedElasticBand::updateForces(bool ci_active) {
     }
 
     if (!dirty.empty()) {
+      if (!path.empty()) {
+        path.front()->pollCancel("neb");
+      }
       auto nDirty = static_cast<long>(dirty.size());
       std::vector<VectorXi> nrsStore;
       std::vector<Matrix3d> boxStore;
@@ -501,7 +703,13 @@ void NudgedElasticBand::updateForces(bool ci_active) {
 
       for (long idx : dirty) {
         nrsStore.push_back(path[idx]->getAtomicNrs());
-        boxStore.push_back(path[idx]->getCell());
+        // Isolated molecules still store a box for I/O. Pots that infer
+        // PBC from a non-zero cell must see a zero box, as
+        // Matter::computePotential does on the endpoints.
+        boxStore.push_back(
+            (path[idx]->getPeriodic() || pot->forwardsStoredCell())
+                ? path[idx]->getCell()
+                : Matrix3d::Zero());
       }
       for (long j = 0; j < nDirty; j++) {
         auto idx = dirty[static_cast<size_t>(j)];
@@ -512,40 +720,59 @@ void NudgedElasticBand::updateForces(bool ci_active) {
       }
 
       std::vector<double> energies(nDirty), variances(nDirty);
-      pot->forceBatch(nDirty, atoms, posVec.data(), nrsVec.data(),
-                      frcVec.data(), energies.data(), variances.data(),
-                      boxVec.data());
+      // Image i is system i - 1 to the potential's router, whether or not
+      // the images before it are dirty.
+      std::vector<long> owners(static_cast<size_t>(nDirty));
+      for (long j = 0; j < nDirty; j++) {
+        owners[static_cast<size_t>(j)] = dirty[static_cast<size_t>(j)] - 1;
+      }
+      pot->forceBatchOwned(nDirty, atoms, posVec.data(), nrsVec.data(),
+                           frcVec.data(), energies.data(), variances.data(),
+                           boxVec.data(), owners.data());
       for (long j = 0; j < nDirty; j++) {
         path[dirty[j]]->setComputedPotential(energies[j], variances[j]);
       }
     }
   } else {
     // Per-image evaluation (sequential or parallel threads)
-    bool canParallel = pot->isSharedInstanceThreadSafe() || perImagePotentials_;
-    if (numImages > 1 && params.main_options.parallel && canParallel) {
-      // std::thread rather than std::jthread -- Apple Clang libc++ lacks the
-      // latter. Wrap launch + join so a throw from any lambda still joins the
-      // remaining threads before we rethrow; otherwise the unjoined std::thread
-      // destructors call std::terminate().
-      std::vector<std::thread> threads;
-      threads.reserve(static_cast<size_t>(numImages));
-      try {
-        for (long i = 1; i <= numImages; i++) {
-          threads.emplace_back([this, i] { path[i]->getForcesRaw(); });
-        }
-        for (auto &t : threads)
-          t.join();
-      } catch (...) {
-        for (auto &t : threads)
-          if (t.joinable())
-            t.join();
-        throw;
+    bool canParallel =
+        eonc::potAllowsSharedInstance(*pot) || perImagePotentials_;
+    if (numImages > 1 && params.main_options().parallel && canParallel) {
+#ifdef EON_PARALLEL_NEB
+      // nvc++ -stdpar=multicore|gpu (meson -Dstdpar=cpu|gpu).
+      std::vector<long> beads(static_cast<size_t>(numImages));
+      std::iota(beads.begin(), beads.end(), 1);
+      std::exception_ptr neb_cancel;
+      std::mutex neb_cancel_mu;
+      std::for_each(std::execution::par, beads.begin(), beads.end(),
+                    [this, &neb_cancel, &neb_cancel_mu](long i) {
+                      try {
+                        path[i]->getForcesRaw();
+                      } catch (const JobCancelled &) {
+                        std::lock_guard<std::mutex> lock(neb_cancel_mu);
+                        if (!neb_cancel) {
+                          neb_cancel = std::current_exception();
+                        }
+                      }
+                    });
+      if (neb_cancel) {
+        std::rethrow_exception(neb_cancel);
       }
+#else
+      eonc::forEachImage(numImages,
+                         [this](long i) { path[i]->getForcesRaw(); });
+#endif
     } else {
       for (long i = 1; i <= numImages; i++) {
         path[i]->getForcesRaw();
       }
     }
+  }
+
+  if (solidState_) {
+    projectSolidState(ci_active);
+    movedAfterForceCall = false;
+    return;
   }
 
   // Find the highest energy non-endpoint image
@@ -559,26 +786,51 @@ void NudgedElasticBand::updateForces(bool ci_active) {
   maxEnergyImage = std::distance(path.begin(), it);
   double maxEnergy = (*it)->getPotentialEnergy();
 
-  // Update E_ref for energy weighting
-  if (params.neb_options.spring.weighting.enabled) {
-    E_ref = std::min(path[0]->getPotentialEnergy(),
+  // Update E_ref for energy weighting. The higher endpoint keeps the
+  // soft spring on the side below that minimum.
+  if (params.neb_options().spring.weighting.enabled) {
+    E_ref = std::max(path[0]->getPotentialEnergy(),
                      path[numImages + 1]->getPotentialEnergy());
   }
 
-  if (!ci_active) {
-    climbingImage = 0;
-  }
+  // Climbing requires an interior peak above both fixed endpoints.
+  // A monotonic path retains the spring force on every interior image.
+  const double endpointEnergy = std::max(path.front()->getPotentialEnergy(),
+                                         path.back()->getPotentialEnergy());
+  const bool climb = ci_active && maxEnergy > endpointEnergy;
+  const long previousCI = static_cast<long>(climbingImage);
+  climbingImage = 0;
 
   // Spring strategy must be rebuilt each iteration (depends on maxEnergy,
   // E_ref). Tangent and projection strategies are cached as members.
   auto spring = eonc::neb::buildSpringStrategy(params, path, numImages, atoms,
                                                maxEnergy, E_ref);
 
-  // Pre-allocate temporaries outside the loop to avoid repeated heap
-  // allocation of Nx3 matrices (each ~8KB for 337 atoms).
-  AtomMatrix posDiffNext(atoms, 3), posDiffPrev(atoms, 3);
+  if (const auto *uniform = std::get_if<eonc::neb::UniformSpring>(&spring)) {
+    ksp = uniform->ksp;
+  }
+  // The climbing image, chosen before the per-image work so that work
+  // writes nothing outside its own image.
+  // Re-picking the highest image every call hops the climber onto a
+  // shoulder, so the current one stays while it is a strict interior
+  // local maximum.
+  long ciTarget = static_cast<long>(maxEnergyImage);
+  if (climb && previousCI > 0 && previousCI <= numImages) {
+    const double eCI = path[previousCI]->getPotentialEnergy();
+    if (eCI > path[previousCI - 1]->getPotentialEnergy() &&
+        eCI > path[previousCI + 1]->getPotentialEnergy()) {
+      ciTarget = previousCI;
+    }
+  }
+  if (climb) {
+    climbingImage = static_cast<size_t>(ciTarget);
+  }
 
-  for (long i = 1; i <= numImages; i++) {
+  // Each image reads its neighbours' positions and energies and writes
+  // only its own tangent and projected force, so with [Main] parallel the
+  // images are projected on the image pool like their forces.
+  auto projectImage = [&](long i) {
+    AtomMatrix posDiffNext(atoms, 3), posDiffPrev(atoms, 3);
     const AtomMatrix &force = path[i]->getForces();
     const AtomMatrix &pos = path[i]->getPositions();
     const AtomMatrix &posPrev = path[i - 1]->getPositions();
@@ -606,7 +858,6 @@ void NudgedElasticBand::updateForces(bool ci_active) {
         [&](auto &s) -> eonc::neb::SpringResult {
           using T = std::decay_t<decltype(s)>;
           if constexpr (std::is_same_v<T, eonc::neb::UniformSpring>) {
-            this->ksp = s.ksp;
             return s.compute(i, *tangent[i], distNext, distPrev, posDiffNext,
                              posDiffPrev, path[i]);
           } else if constexpr (std::is_same_v<T, eonc::neb::WeightedSpring>) {
@@ -618,15 +869,15 @@ void NudgedElasticBand::updateForces(bool ci_active) {
         spring);
 
     // Climbing image or projected force
-    if (ci_active && i == static_cast<long>(maxEnergyImage)) {
-      climbingImage = maxEnergyImage;
+    if (climb && i == ciTarget) {
       // CI force: F - 2*(F.t)*t, plus DNEB correction if active
       AtomMatrix forceDNEB = AtomMatrix::Zero(atoms, 3);
-      if (std::holds_alternative<eonc::neb::DNEB_Projection>(
-              projectionStrat_)) {
+      if (const auto *dnebProj =
+              std::get_if<eonc::neb::DNEB_Projection>(&projectionStrat_)) {
         AtomMatrix fPerp = eonc::neb::forcePerp(force, *tangent[i]);
         forceDNEB = eonc::neb::computeDNEBComponent(springResult.forceSpring,
-                                                    *tangent[i], fPerp);
+                                                    *tangent[i], fPerp,
+                                                    dnebProj->use_switching);
       }
       *projectedForce[i] =
           eonc::neb::climbingImageForce(force, *tangent[i], forceDNEB);
@@ -638,8 +889,26 @@ void NudgedElasticBand::updateForces(bool ci_active) {
                                       projectionStrat_);
     }
 
+    // The spring force acts along the tangent, which has a component on a
+    // fixed atom whenever the endpoints place it differently; a fixed atom
+    // carries no force on the band.
+    if (path[i]->numberOfFreeAtoms() < path[i]->numberOfAtoms()) {
+      for (long j = 0; j < atoms; j++) {
+        if (path[i]->getFixed(j)) {
+          projectedForce[i]->row(j).setZero();
+        }
+      }
+    }
+
     eonc::neb::zeroTranslation(*projectedForce[i], path[i]->numberOfFreeAtoms(),
                                path[i]->numberOfAtoms());
+  };
+  if (numImages > 1 && params.main_options().parallel) {
+    eonc::forEachImage(numImages, projectImage);
+  } else {
+    for (long i = 1; i <= numImages; i++) {
+      projectImage(i);
+    }
   }
 
   movedAfterForceCall = false;
@@ -649,8 +918,8 @@ void NudgedElasticBand::updateForces(bool ci_active) {
 
 void NudgedElasticBand::printImageData(bool writeToFile, size_t idx) {
   eonc::neb::printImageData(path, tangent, eigenmode_solvers, numImages,
-                            params.debug_options.estimate_neb_eigenvalues,
-                            writeToFile, idx, log);
+                            params.debug_options().estimate_neb_eigenvalues,
+                            writeToFile, idx, log, reactantEnergy);
 }
 
 void NudgedElasticBand::findExtrema() {
@@ -665,5 +934,194 @@ std::vector<readcon::ConFrame>
 NudgedElasticBand::pathFrames(std::optional<size_t> bandIndex) {
   return eonc::neb::pathToConFrames(
       path, tangent, eigenmode_solvers, numImages,
-      params.debug_options.estimate_neb_eigenvalues, bandIndex);
+      params.debug_options().estimate_neb_eigenvalues, bandIndex,
+      reactantEnergy);
 }
+
+namespace {
+
+void refuseSolidStateCombination(const Parameters &params) {
+  const auto &neb = params.neb_options();
+  if (!neb.solid_state.enabled) {
+    return;
+  }
+  if (neb.climbing_image.ocineb.use_mmf) {
+    throw std::invalid_argument(
+        "solid_state is set and ci_mmf is true. The min-mode walk does not "
+        "move the cell");
+  }
+  if (neb.zoom.enabled) {
+    throw std::invalid_argument(
+        "solid_state is set and zoom_neb is true. Zoom does not move the cell");
+  }
+  if (neb.spring.om.enabled) {
+    throw std::invalid_argument(
+        "solid_state is set and onsager_machlup is true");
+  }
+  if (neb.spring.doubly_nudged) {
+    throw std::invalid_argument(
+        "solid_state is set and neb_doubly_nudged is true");
+  }
+  if (neb.spring.use_elastic_band) {
+    throw std::invalid_argument(
+        "solid_state is set and neb_elastic_band is true");
+  }
+  const auto method = neb.initialization.method;
+  if (method != NEBInit::LINEAR && method != NEBInit::FILE) {
+    throw std::invalid_argument(
+        "solid_state accepts initializer linear or file");
+  }
+  if (!(neb.solid_state.weight > 0.0)) {
+    throw std::invalid_argument("solid_state_weight must be positive");
+  }
+}
+
+AtomMatrix packJoint(const AtomMatrix &atomic, const Matrix3d &cell) {
+  AtomMatrix packed(atomic.rows() + 3, 3);
+  packed.topRows(atomic.rows()) = atomic;
+  packed.bottomRows(3) = cell;
+  return packed;
+}
+
+double springScale(const eonc::neb::SpringStrategy &spring, long image,
+                   double distNext, double distPrev) {
+  if (const auto *uniform = std::get_if<eonc::neb::UniformSpring>(&spring)) {
+    return uniform->ksp * (distNext - distPrev);
+  }
+  if (const auto *weighted = std::get_if<eonc::neb::WeightedSpring>(&spring)) {
+    return weighted->springConstants[static_cast<size_t>(image)] * distNext -
+           weighted->springConstants[static_cast<size_t>(image - 1)] * distPrev;
+  }
+  throw std::invalid_argument(
+      "solid_state NEB does not use this spring strategy");
+}
+
+} // namespace
+
+void NudgedElasticBand::prepareSolidState() {
+  if (!params.neb_options().solid_state.enabled) {
+    return;
+  }
+  refuseSolidStateCombination(params);
+  for (const auto &image : path) {
+    if (!image->getPeriodic()) {
+      throw std::invalid_argument(
+          "solid_state NEB requires periodic boundaries on every image");
+    }
+    eonc::neb::orientSolidStateMatter(*image);
+  }
+  const double volume0 = std::abs(path.front()->getCell().determinant());
+  const double volume1 = std::abs(path.back()->getCell().determinant());
+  solidJacobian_ =
+      eonc::neb::solidStateJacobian(0.5 * (volume0 + volume1), atoms,
+                                    params.neb_options().solid_state.weight);
+  projectedCellForce.assign(static_cast<size_t>(numImages + 2),
+                            Matrix3d::Zero());
+  solidState_ = true;
+  QUILL_LOG_INFO(log, "Solid-state NEB Jacobian {:.6f} Angstrom",
+                 solidJacobian_);
+}
+
+void NudgedElasticBand::projectSolidState(bool ci_active) {
+  const double pressure = params.neb_options().solid_state.pressure;
+  const Matrix3d external = Matrix3d::Identity() * pressure;
+  std::vector<double> enthalpy(static_cast<size_t>(numImages + 2));
+  for (long i = 0; i <= numImages + 1; ++i) {
+    enthalpy[static_cast<size_t>(i)] =
+        eonc::neb::solidStateEnthalpy(*path[i], *path[0], pressure);
+  }
+
+  long highest = 1;
+  for (long i = 2; i <= numImages; ++i) {
+    if (enthalpy[static_cast<size_t>(i)] >
+        enthalpy[static_cast<size_t>(highest)]) {
+      highest = i;
+    }
+  }
+  maxEnergyImage = static_cast<size_t>(highest);
+  const double endpointEnthalpy = std::max(enthalpy.front(), enthalpy.back());
+  const bool climb =
+      ci_active && enthalpy[static_cast<size_t>(highest)] > endpointEnthalpy;
+  climbingImage = 0;
+
+  if (params.neb_options().spring.weighting.enabled) {
+    E_ref = std::max(path[0]->getPotentialEnergy(),
+                     path[numImages + 1]->getPotentialEnergy());
+  }
+  const double maxEnergy = path[highest]->getPotentialEnergy();
+  auto spring = eonc::neb::buildSpringStrategy(params, path, numImages, atoms,
+                                               maxEnergy, E_ref);
+  if (const auto *uniform = std::get_if<eonc::neb::UniformSpring>(&spring)) {
+    ksp = uniform->ksp;
+  }
+
+  // Without a native stress every image's strained copies go out as one
+  // batch instead of 12 serial calls per image.
+  std::vector<Matrix3d> fdStress;
+  if (!pot->computesStress()) {
+    std::vector<const Matter *> interior;
+    for (long i = 1; i <= numImages; ++i) {
+      interior.push_back(path[i].get());
+    }
+    fdStress = eonc::neb::finiteDifferenceCauchyStresses(interior, 1e-5);
+  }
+
+  for (long i = 1; i <= numImages; ++i) {
+    const double volume = std::abs(path[i]->getCell().determinant());
+    Matrix3d stress = fdStress.empty() ? path[i]->cauchyStress()
+                                       : fdStress[static_cast<size_t>(i - 1)];
+    Matrix3d cellTrue =
+        eonc::neb::cellNebForce(stress, volume, solidJacobian_, external);
+    AtomMatrix atomicTrue = path[i]->getForces();
+    for (long atom = 0; atom < atoms; ++atom) {
+      if (path[i]->getFixed(atom)) {
+        atomicTrue.row(atom).setZero();
+      }
+    }
+
+    const eonc::neb::JointBlock toNext =
+        eonc::neb::jointDisplacement(*path[i], *path[i + 1], solidJacobian_);
+    const eonc::neb::JointBlock toPrev =
+        eonc::neb::jointDisplacement(*path[i - 1], *path[i], solidJacobian_);
+    const AtomMatrix packedNext = packJoint(toNext.atomic, toNext.cell);
+    const AtomMatrix packedPrev = packJoint(toPrev.atomic, toPrev.cell);
+    const double energy = enthalpy[static_cast<size_t>(i)];
+    const double energyPrev = enthalpy[static_cast<size_t>(i - 1)];
+    const double energyNext = enthalpy[static_cast<size_t>(i + 1)];
+    const AtomMatrix packedTangent = std::visit(
+        [&](auto &tangentStrategy) {
+          return tangentStrategy.compute(packedNext, packedPrev, energy,
+                                         energyPrev, energyNext);
+        },
+        tangentStrat_);
+    *tangent[i] = packedTangent.topRows(atoms);
+
+    AtomMatrix packedForce = packJoint(atomicTrue, cellTrue);
+    AtomMatrix total;
+    if (climb && i == highest) {
+      climbingImage = static_cast<size_t>(highest);
+      const double parallel = matDot(packedForce, packedTangent);
+      total = packedForce - 2.0 * parallel * packedTangent;
+    } else {
+      const double parallel = matDot(packedForce, packedTangent);
+      const AtomMatrix perpendicular = packedForce - parallel * packedTangent;
+      const double scale = springScale(spring, i, eonc::neb::jointNorm(toNext),
+                                       eonc::neb::jointNorm(toPrev));
+      total = perpendicular + scale * packedTangent;
+    }
+    *projectedForce[i] = total.topRows(atoms);
+    projectedCellForce[static_cast<size_t>(i)] = total.bottomRows(3);
+    projectedCellForce[static_cast<size_t>(i)](0, 1) = 0.0;
+    projectedCellForce[static_cast<size_t>(i)](0, 2) = 0.0;
+    projectedCellForce[static_cast<size_t>(i)](1, 2) = 0.0;
+    for (long atom = 0; atom < atoms; ++atom) {
+      if (path[i]->getFixed(atom)) {
+        projectedForce[i]->row(atom).setZero();
+      }
+    }
+    eonc::neb::zeroTranslation(*projectedForce[i], path[i]->numberOfFreeAtoms(),
+                               path[i]->numberOfAtoms());
+  }
+}
+
+} // namespace eonc

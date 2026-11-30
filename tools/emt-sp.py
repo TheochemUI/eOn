@@ -5,14 +5,11 @@
 
 import ase
 import gpaw
-import time
 import numpy
-import sys
 from gpaw.mpi import world
-from ase.utils import devnull
 
 def create_gpaw(comm):
-    from gpaw import GPAW, FermiDirac, PoissonSolver, setup_paths
+    from gpaw import GPAW, FermiDirac, setup_paths
     from gpaw import Mixer
     setup_paths.insert(0,'.')
     # gpaw calculator:
@@ -77,7 +74,6 @@ for i in range(world.size):
 my_potential_rank = world.rank-first_potential_rank
 
 my_client_rank = client_ranks[my_potential_rank/potential_group_size]
-print("pot: rank: %i my_client_rank: %i" % (world.rank, my_client_rank))
 
 for i in range(clients):
     s = potential_group_size

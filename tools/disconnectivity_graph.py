@@ -25,9 +25,7 @@ ytick_fontsize = 14.0
 marker_size = 50.0
 """
 
-import sys
 import os
-import re
 import glob
 import ast
 import pandas as pd
@@ -129,8 +127,6 @@ def type_convertion(para, value):
        return ast.literal_eval(value)
 
 def compareStru():
-#    if min1.cords == min2.cords:
-#       return True
     return False
 
 def get_coord(atoms):
@@ -215,7 +211,6 @@ for dir in state_listdir:
        selected_procs = process_table[process_table['productID']>=0]
    for i in range(len(selected_procs['productID'])):
        ps_ID = selected_procs['productID'].iloc[i]
-       #print ps_ID
        if ps_ID >= paras['max_state_n']:
           continue
        try:
@@ -224,8 +219,6 @@ for dir in state_listdir:
        except:
          continue
 print("#of states:",len(db.minima()))
-#for mini in db.minima():
-#   print mini.coords
 Emax = paras['emax']
 if Emax is None:
    Emax = -1e20
@@ -234,7 +227,6 @@ if Emax is None:
          Emax = ts.energy
    print('max ts:', Emax)
 #check the structures with energy larger than check_e
-#print paras['check_structure']
 if paras['check_structure']:
    for ts in db.transition_states():
        if ts.energy > paras['check_e']:
@@ -275,10 +267,7 @@ print('Max # of surface Au:',max_key)
 if paras['draw_symbol']:
    for i in range(len(paras['minima_to_draw'])):
       print(paras['minima_to_draw'][i],paras['symbol'][i],paras['color'][i])
-#      try:
       dg.draw_minima(Au_seg[int(paras['minima_to_draw'][i])],marker=paras['symbol'][i],c='tab:'+paras['color'][i], s=paras['marker_size'])
-#      except:
-#         continue
 
    if str(max_key) not in paras['minima_to_draw']:
       dg.draw_minima(Au_seg[max_key],marker='<',c='tab:'+paras['max_color'], s=paras['marker_size'])

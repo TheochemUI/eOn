@@ -3,22 +3,50 @@ import logging
 logger = logging.getLogger('explorer')
 from time import time
 import shutil
-import io
 import os
-import sys
 import pickle as pickle
-from copy import copy
-import numpy
+from pathlib import Path
+import numpy as np
 
 from eon import atoms
 from eon import communicator
 from eon import displace
 from eon import fileio as io
-#import kdb
+from eon.job_result import results_mapping
 from eon import recycling
-from eon import eon_kdb as kdb
+from eon import process_catalog as catalog
 
 from eon.config import ConfigClass # Typing
+
+def _archive_debug_result(config, result):
+    """Write a result-dict job into debug_results_path (keep_all_result_files)."""
+    if not config.debug_keep_all_results:
+        return
+    name = str(result.get("name", result.get("id", "job")))
+    dest = Path(config.path_root) / config.debug_results_path / name
+    dest.mkdir(parents=True, exist_ok=True)
+    blob = result.get("results.dat")
+    if blob is not None:
+        path = dest / "results.dat"
+        if hasattr(blob, "getvalue"):
+            path.write_text(blob.getvalue())
+        elif hasattr(blob, "read"):
+            pos = blob.tell()
+            blob.seek(0)
+            path.write_text(blob.read())
+            blob.seek(pos)
+    for key in ("min.con", "pos.con", "saddle.con", "product.con"):
+        payload = result.get(key)
+        if payload is None:
+            continue
+        path = dest / key
+        if hasattr(payload, "getvalue"):
+            path.write_text(payload.getvalue())
+        elif hasattr(payload, "read"):
+            pos = payload.tell()
+            payload.seek(0)
+            path.write_text(payload.read())
+            payload.seek(pos)
 
 def get_minmodexplorer(config: ConfigClass):
     if config.akmc_server_side_process_search:
@@ -31,15 +59,13 @@ class Explorer:
         if config is None:
             raise TypeError("Explorer requires a ConfigClass instance")
         self.config = config
-        self.wuid_path = os.path.join(self.config.path_scratch, "wuid")
+        self.wuid_path = str(Path(self.config.path_scratch) / "wuid")
         self.superbasin = superbasin
         self.load_wuid()
 
     def load_wuid(self):
         try:
-            f = open(self.wuid_path)
-            self.wuid = int(f.read())
-            f.close()
+            self.wuid = int(Path(self.wuid_path).read_text())
         except IOError:
             if not self.superbasin:
                 self.wuid = 0
@@ -89,20 +115,10 @@ class MinModeExplorer(Explorer):
             moved_atoms = None
 
         if self.config.kdb_on:
-            if not os.path.isdir(self.config.kdb_scratch_path):
-                os.makedirs(self.config.kdb_scratch_path)
-            try:
-                with open(os.path.join(self.config.kdb_scratch_path, "queried"), 'r') as f:
-                    queried = [int(q) for q in f]
-            except (OSError, ValueError):
-                queried = []
-            if self.state.number not in queried:
-                queried.append(self.state.number)
-                f = open(os.path.join(self.config.kdb_scratch_path, "queried"), 'w')
-                for q in queried:
-                    f.write("%d\n" % q)
-                f.close()
-                kdb.query(self.state, self.config)
+            Path(self.config.kdb_scratch_path).mkdir(parents=True, exist_ok=True)
+            # queried is written inside query, and only after lookup returns.
+            if not catalog.was_queried(self.state, self.config):
+                catalog.query(self.state, self.config)
 
         # If a per-state displacement atom list script was used, inject the
         # cached result into the config so DisplacementManager's ListedAtoms
@@ -112,6 +128,8 @@ class MinModeExplorer(Explorer):
             atom_list_str = str(self.state.info.get("Saddle Search", "displace_atom_list", ""))
             if atom_list_str:
                 self.config.disp_listed_atoms = utl.parse_atom_list_str(atom_list_str)
+                # Script saw savecon(Structure); do not remap as file-order.
+                self.config.disp_listed_from_script = True
                 # Ensure the listed-atom displacement method is active
                 if self.config.displace_listed_atom_weight == 0.0:
                     self.config.displace_listed_atom_weight = 1.0
@@ -127,12 +145,6 @@ class MinModeExplorer(Explorer):
             num_cancelled = self.comm.cancel_state(self.state.number)
             logger.info("Cancelled %i workunits from state %i",
                         num_cancelled, self.state.number)
-            #XXX: Do we ever call explore on a completed state twice?
-            if self.config.kdb_on:
-                logger.info("Adding relevant processes to kinetic database")
-                for process_id in self.state.get_process_ids():
-                    output = kdb.insert(self.state, process_id, self.config)
-                    logger.debug("kdb insert: %s", output)
 
     def generate_displacement(self):
         if self.config.recycling_on and self.state.number != 0:
@@ -142,11 +154,13 @@ class MinModeExplorer(Explorer):
                 return displacement, mode, 'recycling'
 
         if self.config.kdb_on:
-            displacement, mode = kdb.make_suggestion(self.config)
-            if displacement:
+            displacement, mode = catalog.make_suggestion(self.config, self.state)
+            if displacement is not None:
                 displacement.mass = self.reactant.mass
                 logger.info('Made a KDB suggestion')
                 return displacement, mode, 'kdb'
+            if self.config.kdb_only:
+                return None, None, 'kdb-empty'
 
         if self.config.saddle_method == 'dynamics':
             return None, None, 'dynamics'
@@ -158,7 +172,7 @@ class MinModeExplorer(Explorer):
 class ClientMinModeExplorer(MinModeExplorer):
     def __init__(self, states, previous_state, state, superbasin=None, config=None):
         MinModeExplorer.__init__(self, states, previous_state, state, superbasin, config=config)
-        job_table_path = os.path.join(self.config.path_root, "jobs.tbl")
+        job_table_path = str(Path(self.config.path_root) / "jobs.tbl")
         job_table_columns = [ 'state', 'wuid', 'type']
         self.job_table = io.Table(job_table_path, job_table_columns)
 
@@ -168,8 +182,7 @@ class ClientMinModeExplorer(MinModeExplorer):
             self.job_table.delete_row_func('state', lambda s: s != state.number)
 
     def make_jobs(self):
-        #XXX:what if the user changes the bundle size?
-        num_in_buffer = self.comm.get_queue_size()*self.config.comm_job_bundle_size
+        num_in_buffer = self.comm.queued_search_count()
         logger.info("Queue contains %i searches" % num_in_buffer)
         num_to_make = max(self.config.comm_job_buffer_size - num_in_buffer, 0)
         logger.info("Making %i process searches" % num_to_make)
@@ -201,12 +214,9 @@ class ClientMinModeExplorer(MinModeExplorer):
                     mass_weights[i] = self.reactant.mass[i]
 
             weightsIO = io.StringIO()
-            numpy.savetxt(weightsIO, mass_weights)
-#            file_permission = os.stat("masses.dat").st_mode
+            np.savetxt(weightsIO, mass_weights)
             invariants['masses.dat'] = (weightsIO, file_permission)
 
-        # Merge potential files into invariants
-        invariants = dict(invariants, **io.load_potfiles(self.config.path_pot))
         atom_list_str = str(self.state.info.get("Saddle Search", "displace_atom_list", ""))
         for i in range(num_to_make):
             search = {}
@@ -216,13 +226,16 @@ class ClientMinModeExplorer(MinModeExplorer):
             # mode - an Nx3 numpy array containing the initial mode
             search['id'] = "%d_%d" % (self.state.number, self.wuid)
             displacement, mode, disp_type = self.generate_displacement()
+            if disp_type == 'kdb-empty':
+                logger.info("kdb_only is set and no catalog suggestion remains")
+                break
             self.job_table.add_row( {'state':self.state.number,
                                      'wuid':self.wuid,
                                      'type':disp_type } )
 
             ini_changes = [ ('Main', 'job', 'process_search'),
                             ('Main', 'random_seed',
-                                str(int(numpy.random.random()*10**9))),
+                                str(int(np.random.random()*10**9))),
                           ]
             # if we are recycling a saddle, but using "dynamics saddle search" we need
             # to switch to min_mode searches
@@ -254,7 +267,6 @@ class ClientMinModeExplorer(MinModeExplorer):
             self.comm.submit_jobs(searches, invariants)
             t2 = time()
             logger.info( "Created " + str(len(searches)) + " searches")
-            #logger.debug( "Created " + str(num_to_make/(t2-t1)) + " searches per second")
             logger.debug( "Created %.2f searches per second", num_to_make/(t2-t1))
         except:
             logger.exception("Failed to submit searches")
@@ -263,13 +275,14 @@ class ClientMinModeExplorer(MinModeExplorer):
     def register_results(self):
         logger.info("Registering results")
         t1 = time()
-        if os.path.isdir(self.config.path_jobs_in):
+        jobs_in = Path(self.config.path_jobs_in)
+        if jobs_in.is_dir():
             try:
-                shutil.rmtree(self.config.path_jobs_in)
+                shutil.rmtree(jobs_in)
             except (OSError, IOError):
                 pass
-        if not os.path.isdir(self.config.path_jobs_in):
-            os.makedirs(self.config.path_jobs_in)
+        if not jobs_in.is_dir():
+            jobs_in.mkdir(parents=True)
 
         # Function used by communicator to determine whether to discard a result
         def keep_result(name):
@@ -294,19 +307,10 @@ class ClientMinModeExplorer(MinModeExplorer):
             #
             # The reactant, product, and mode are passed as lines of the files because
             # the information contained in them is not needed for registering results
-            if self.config.debug_keep_all_results:
-                #XXX: We should only do these checks once to speed things up,
-                #     but at the same time debug options don't have to be fast
-                # save_path = os.path.join(self.config.path_root, "old_searches")
-                # if not os.path.isdir(save_path):
-                #    os.mkdir(save_path)
-                # shutil.copytree(result_path, os.path.join(save_path, i))
-                # XXX: This is currently broken by the new result passing
-                #      scheme. Should it be done in communicator?
-                pass
+            _archive_debug_result(self.config, result)
             if len(result) == 0: continue
             state_num = int(result['name'].split("_")[0])
-            id = int(result['name'].split("_")[1]) + result['number']
+            id = int(result['name'].split("_")[1])
             searchdata_id = "%d_%d" % (state_num, id)
             # Store information about the search into result_data for the
             # search_results.txt file in the state directory.
@@ -337,7 +341,7 @@ class ClientMinModeExplorer(MinModeExplorer):
                 state = self.state
 
             # read in the results
-            result['results'] = io.parse_results(result['results.dat'])
+            result['results'] = results_mapping(result)
             if result['results']['termination_reason'] == 0:
                 state.add_process(result, self.superbasin)
             else:
@@ -367,17 +371,16 @@ class ClientMinModeExplorer(MinModeExplorer):
 class ServerMinModeExplorer(MinModeExplorer):
 
     def __init__(self, states, previous_state, state, superbasin=None, config=None):
-        #XXX: need to init somehow
         self.search_id = 0
 
         self.wuid_to_search_id = {}
         self.process_searches = {}
         self.job_info = {}
 
-        if os.path.isfile("explorer.pickle"):
-            f = open("explorer.pickle", "rb")
-            tmp_dict = pickle.load(f)
-            f.close()
+        pickle_path = Path("explorer.pickle")
+        if pickle_path.is_file():
+            with pickle_path.open("rb") as f:
+                tmp_dict = pickle.load(f)
             self.__dict__.update(tmp_dict)
 
         MinModeExplorer.__init__(self, states, previous_state, state, superbasin, config=config)
@@ -413,27 +416,23 @@ class ServerMinModeExplorer(MinModeExplorer):
         f.close()
 
     def explore(self):
-        if not os.path.isdir(self.config.path_jobs_in): #XXX: does this condition ever happen?
-            os.makedirs(self.config.path_jobs_in)
-            if self.state.get_confidence(self.superbasin) >= self.config.akmc_confidence:
-                self.process_searches = {}
-                self.save()
+        Path(self.config.path_jobs_in).mkdir(parents=True, exist_ok=True)
 
         MinModeExplorer.explore(self)
 
     def register_results(self):
         logger.info("Registering results")
         t1 = time()
-        if os.path.isdir(self.config.path_jobs_in):
+        jobs_in = Path(self.config.path_jobs_in)
+        if jobs_in.is_dir():
             try:
-                shutil.rmtree(self.config.path_jobs_in)
+                shutil.rmtree(jobs_in)
             except OSError as msg:
                 logger.error("Error cleaning up %s: %s", self.config.path_jobs_in, msg)
             else:
-                os.makedirs(self.config.path_jobs_in)
+                jobs_in.mkdir(parents=True)
 
-        if not os.path.isdir(self.config.path_incomplete):
-            os.makedirs(self.config.path_incomplete)
+        Path(self.config.path_incomplete).mkdir(parents=True, exist_ok=True)
 
         # Function used by communicator to determine whether to keep a result
         def keep_result(name):
@@ -444,9 +443,9 @@ class ServerMinModeExplorer(MinModeExplorer):
 
         num_registered = 0
         for result in self.comm.get_results(self.config.path_jobs_in, keep_result):
+            _archive_debug_result(self.config, result)
             state_num = int(result['name'].split("_")[0])
-            # XXX: doesn't this doesn't give the correct id wrt bundling
-            id = int(result['name'].split("_")[1]) + result['number']
+            id = int(result['name'].split("_")[1])
             searchdata_id = "%d_%d" % (state_num, id)
 
             if id not in self.wuid_to_search_id:
@@ -457,10 +456,9 @@ class ServerMinModeExplorer(MinModeExplorer):
             if search_id not in self.process_searches:
                 continue
             self.job_info[search_id][searchdata_id]['status'] = 'complete'
-            #logger.info("got result for search_id %i" % search_id)
             final_result = self.process_searches[search_id].process_result(result)
             if final_result:
-                results_dict = io.parse_results(final_result['results.dat'])
+                results_dict = results_mapping(final_result)
                 reason = results_dict['termination_reason']
                 if reason == 0:
                     self.state.add_process(final_result)
@@ -495,9 +493,9 @@ class ServerMinModeExplorer(MinModeExplorer):
         return num_registered
 
     def make_jobs(self):
-        num_unsent = self.comm.get_queue_size()*self.config.comm_job_bundle_size
+        num_unsent = self.comm.queued_search_count()
         logger.info("Queued %i jobs" % num_unsent)
-        num_in_progress = self.comm.get_number_in_progress()*self.config.comm_job_bundle_size
+        num_in_progress = self.comm.in_progress_search_count()
         logger.info("Running %i jobs" % num_in_progress)
         num_total = num_unsent + num_in_progress
         num_to_make = max(self.config.comm_job_buffer_size - num_unsent, 0)
@@ -513,9 +511,6 @@ class ServerMinModeExplorer(MinModeExplorer):
         jobs = []
 
         invariants = {}
-
-        # Merge potential files into invariants
-        invariants = dict(invariants, **io.load_potfiles(self.config.path_pot))
 
         t1 = time()
 
@@ -647,9 +642,7 @@ class ProcessSearch:
         return None, None
 
     def process_result(self, result):
-        results_dat = io.parse_results(result['results.dat'])
-        #XXX: can remove this line now
-        result['results.dat'].seek(0)
+        results_dat = results_mapping(result)
         job_type = results_dat['job_type']
         termination_code = results_dat['termination_reason']
 
@@ -730,15 +723,13 @@ class ProcessSearch:
     def start_minimization(self, which_min):
         job = {}
 
-        saddle_path = os.path.join(self.config.path_incomplete, self.finished_saddle_name)
+        saddle_path = Path(self.config.path_incomplete) / self.finished_saddle_name
 
-        mode_file = open(os.path.join(saddle_path, "mode.dat"))
-        mode = io.load_mode(mode_file)
-        mode_file.close()
+        with (saddle_path / "mode.dat").open() as mode_file:
+            mode = io.load_mode(mode_file)
 
-        reactant_file = open(os.path.join(saddle_path, "saddle.con"))
-        reactant = io.loadcon(reactant_file)
-        reactant_file.close()
+        with (saddle_path / "saddle.con").open() as reactant_file:
+            reactant = io.loadcon(reactant_file)
 
         if which_min == "min2":
             mode = -mode
@@ -761,15 +752,15 @@ class ProcessSearch:
         atoms1 = io.loadcon(result1['min.con'])
         atoms2 = io.loadcon(result2['min.con'])
 
-        results_dat1 = io.parse_results(result1['results.dat'])
-        results_dat2 = io.parse_results(result2['results.dat'])
+        results_dat1 = results_mapping(result1)
+        results_dat2 = results_mapping(result2)
         self.data['force_calls_minimization'] += results_dat1['total_force_calls']
         self.data['force_calls_minimization'] += results_dat2['total_force_calls']
 
-        is_reactant = lambda a: atoms.match(a, self.reactant, self.config.comp_eps_r, self.config.comp_neighbor_cutoff, False, check_rotation=self.config.comp_check_rotation, use_identical=self.config.comp_use_identical)
+        is_reactant = lambda a: atoms.match(a, self.reactant, self.config.comp_eps_r, self.config.comp_neighbor_cutoff, False, check_rotation=self.config.comp_check_rotation, use_identical=self.config.comp_use_identical, remove_translation=self.config.comp_remove_translation)
 
-        tc1 = io.parse_results(result1['results.dat'])['termination_reason']
-        tc2 = io.parse_results(result2['results.dat'])['termination_reason']
+        tc1 = results_mapping(result1)['termination_reason']
+        tc2 = results_mapping(result2)['termination_reason']
 
         termination_reason1 = self.job_termination_reasons['minimization'][tc1]
         termination_reason2 = self.job_termination_reasons['minimization'][tc2]
@@ -833,7 +824,7 @@ class ProcessSearch:
         return job
 
     def finish_search(self, result):
-        results_dat = io.parse_results(result['results.dat'])
+        results_dat = results_mapping(result)
         self.data.update(results_dat)
         reactant_energy = results_dat['potential_energy_reactant']
         barrier = results_dat['potential_energy_saddle'] - reactant_energy
@@ -841,21 +832,15 @@ class ProcessSearch:
         self.data['barrier_reactant_to_product'] = barrier
 
     def save_result(self, result):
-        dir_path = os.path.join(self.config.path_incomplete, result['name'])
-        os.makedirs(dir_path)
+        dir_path = Path(self.config.path_incomplete) / result["name"]
+        dir_path.mkdir(parents=True)
         for k in result:
-            if hasattr(result[k], 'getvalue'):
-                fn = os.path.join(dir_path, k)
-                f = open(fn, "w")
-                f.write(result[k].getvalue())
-                f.close()
+            if hasattr(result[k], "getvalue"):
+                (dir_path / k).write_text(result[k].getvalue())
 
     def load_result(self, result_name):
-        dir_path = os.path.join(self.config.path_incomplete, result_name)
+        dir_path = Path(self.config.path_incomplete) / result_name
         result = {}
-        for file in os.listdir(dir_path):
-            file_path = os.path.join(dir_path, file)
-            f = open(file_path)
-            result[file] = io.StringIO(f.read())
-            f.close()
+        for file_path in dir_path.iterdir():
+            result[file_path.name] = io.StringIO(file_path.read_text())
         return result

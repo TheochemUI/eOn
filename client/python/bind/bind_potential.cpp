@@ -5,6 +5,7 @@
 #include "eon/Matter.h"
 #include "eon/Parameters.h"
 #include "eon/Potential.h"
+#include "eon/Runtime.h"
 #include <algorithm>
 #include <cstring>
 #include <nanobind/ndarray.h>
@@ -125,27 +126,12 @@ class AseCalcPotential final : public eonc::Potential {
     atoms_.attr("calc") = calc_;
   }
 
-  /// Point ASE positions array at Matter storage (zero-copy when ASE allows).
+  /// Do not alias ASE arrays onto Matter storage. ASE writes in place
+  /// and would skip setPositions, leaving energy/forces stale.
   bool try_share_positions(eonc::Matter &m) {
-    try {
-      nb::object pos_view =
-          view_f64(matter_positions_ptr(m),
-                   static_cast<size_t>(m.numberOfAtoms()), size_t{3});
-      // Direct arrays dict install — np.asarray on a view does not copy.
-      atoms_.attr("arrays").attr("__setitem__")("positions", pos_view);
-      // Sanity: must still look like (n,3)
-      nb::object p = atoms_.attr("positions");
-      auto sh = nb::cast<nb::tuple>(p.attr("shape"));
-      if (nb::len(sh) != 2 || nb::cast<long>(sh[0]) != m.numberOfAtoms()) {
-        shared_positions_ = false;
-        return false;
-      }
-      shared_positions_ = true;
-      return true;
-    } catch (...) {
-      shared_positions_ = false;
-      return false;
-    }
+    (void)m;
+    shared_positions_ = false;
+    return false;
   }
 
   static void copy_forces_out(nb::object forces_obj, long nAtoms, double *F) {
@@ -407,12 +393,18 @@ void bind_potential(nb::module_ &m) {
       .def("requires_isolated_molecule_layout",
            &eonc::Potential::requiresIsolatedMoleculeLayout)
       .def("is_thread_safe", &eonc::Potential::isThreadSafe)
+      .def("is_shared_instance_thread_safe",
+           &eonc::Potential::isSharedInstanceThreadSafe)
+      .def("needs_per_image_instance", &eonc::Potential::needsPerImageInstance)
       .def(
           "get_ef",
           [](eonc::Potential &self,
-             nb::ndarray<nb::numpy, double, nb::c_contig, nb::device::cpu> pos,
-             nb::ndarray<nb::numpy, int64_t, nb::c_contig, nb::device::cpu> z,
-             nb::ndarray<nb::numpy, double, nb::c_contig, nb::device::cpu>
+             nb::ndarray<nb::numpy, const double, nb::c_contig, nb::device::cpu>
+                 pos,
+             nb::ndarray<nb::numpy, const int64_t, nb::c_contig,
+                         nb::device::cpu>
+                 z,
+             nb::ndarray<nb::numpy, const double, nb::c_contig, nb::device::cpu>
                  box) {
             if (pos.ndim() != 2 || pos.shape(1) != 3)
               throw std::invalid_argument("pos must be (n,3)");
@@ -474,7 +466,8 @@ void bind_potential(nb::module_ &m) {
   m.def(
       "make_potential",
       [](eonc::PotType ptype, eonc::Parameters &params) {
-        auto pot = eonc::helpers::makePotential(ptype, params);
+        auto pot = eonc::helpers::sharePotential(
+            eonc::helpers::makePotential(ptype, params));
         if (!pot) {
           throw std::runtime_error("make_potential returned null");
         }
@@ -485,14 +478,30 @@ void bind_potential(nb::module_ &m) {
 
   m.def(
       "make_potential",
+      [](eonc::PotType ptype, eonc::Parameters &params,
+         eonc::Runtime &session) {
+        auto pot = eonc::helpers::sharePotential(
+            eonc::helpers::makePotential(ptype, params, session));
+        if (!pot) {
+          throw std::runtime_error("make_potential returned null");
+        }
+        return pot;
+      },
+      nb::arg("pot_type"), nb::arg("parameters"), nb::arg("session"),
+      nb::keep_alive<0, 3>(),
+      "Construct a Potential that borrows Session (IPotRegistry inside).");
+
+  m.def(
+      "make_potential",
       [](const std::string &name, eonc::Parameters &params) {
         auto v = magic_enum::enum_cast<eonc::PotType>(
             name, magic_enum::case_insensitive);
         if (!v) {
           throw std::invalid_argument("unknown PotType: " + name);
         }
-        params.potential_options.potential = *v;
-        auto pot = eonc::helpers::makePotential(*v, params);
+        ParametersLoadAccess::potential_options(params).potential = *v;
+        auto pot = eonc::helpers::sharePotential(
+            eonc::helpers::makePotential(*v, params));
         if (!pot) {
           throw std::runtime_error("make_potential returned null for " + name);
         }
@@ -504,13 +513,27 @@ void bind_potential(nb::module_ &m) {
   m.def(
       "make_potential",
       [](eonc::Parameters &params) {
-        auto pot = eonc::helpers::makePotential(params);
+        auto pot =
+            eonc::helpers::sharePotential(eonc::helpers::makePotential(params));
         if (!pot) {
           throw std::runtime_error("make_potential returned null");
         }
         return pot;
       },
       nb::arg("parameters"), "Construct a Potential from Parameters.potential");
+
+  m.def(
+      "make_potential",
+      [](eonc::Parameters &params, eonc::Runtime &session) {
+        auto pot = eonc::helpers::sharePotential(eonc::helpers::makePotential(
+            params.potential_options().potential, params, session));
+        if (!pot) {
+          throw std::runtime_error("make_potential returned null");
+        }
+        return pot;
+      },
+      nb::arg("parameters"), nb::arg("session"), nb::keep_alive<0, 2>(),
+      "Construct a Potential from Parameters.potential, borrowing Session.");
 
   // ASE Calculator → Potential (runtime ASE; no -Dwith_ase compile flag).
   m.def(

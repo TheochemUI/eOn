@@ -10,9 +10,13 @@ fs = import('fs')
 
 # Argum (C++20 argument parser) - single header in thirdparty
 
-add_languages('c', required: true)
+add_languages('c', native: false, required: true)
 cc = meson.get_compiler('c')
 cppc = meson.get_compiler('cpp')
+# PGI/nvc++ cannot link_whole a static inih into a shared eonclib.
+if cppc.get_id() in ['nvidia_hpc', 'pgi'] and get_option('default_library') == 'shared'
+    error('nvc++ PGI linker has no link_whole; configure with -Ddefault_library=static')
+endif
 
 # eOn compiles no Fortran of its own: the kernels live in librgpot. The
 # language is still detected rather than required, because a wrap build
@@ -25,7 +29,7 @@ cppc = meson.get_compiler('cpp')
 # RgpotAdapter arms in Potential.cpp, not any compilation here.
 use_fortran = false
 if get_option('with_fortran') or get_option('with_cuh2')
-    use_fortran = add_languages('fortran', required: false)
+    use_fortran = add_languages('fortran', native: false, required: false)
     if use_fortran
         fc = meson.get_compiler('fortran')
         _fargs += fc.get_supported_arguments(['-fno-implicit-none'])
@@ -199,7 +203,6 @@ add_project_arguments(
     language: 'cpp',
 )
 
-# TODO(rg): use fc.get_supported_arguments and add more compiler support
 if use_fortran == true
     _fargs += fc.get_supported_arguments(
         [
@@ -212,8 +215,6 @@ if use_fortran == true
             '-Wno-deprecated',
             '-Wno-unused-label',
             # Common
-            '-w',
-            # ^--- Silence.. TODO(rg): Seriously a very bad idea long term
             '-Wno-maybe-uninitialized',
             '-Wno-uninitialized',
             '-Wno-unused-but-set-parameter',
@@ -241,6 +242,8 @@ if get_option('buildtype') == 'release' or get_option('buildtype') == 'debugopti
         _args += cppc.get_supported_arguments(['-march=native'])
     endif
     if get_option('fast_math')
+        # Leaves contraction to the compiler. Bit-identical results across
+        # CPUs are not guaranteed once this option is on.
         _args += cppc.get_supported_arguments(['-ffast-math'])
         if cppc.get_id() == 'msvc'
             _args += cppc.get_supported_arguments(['/fp:fast'])
@@ -248,14 +251,61 @@ if get_option('buildtype') == 'release' or get_option('buildtype') == 'debugopti
     endif
 endif
 
+# Contraction off on every eOn target unless fast_math is on.
+# GCC defaults to -ffp-contract=fast (Optimize Options), and Highway
+# compiles each per-target copy with FMA enabled, so separate Mul and
+# Add become vfmadd. Clang defaults to -ffp-contract=on. icpx defaults
+# to -fp-model=fast, so it also needs -fp-model=precise. nvc++ needs
+# -Mnofma. get_supported_arguments drops a flag the compiler rejects.
+# MSVC: CI is Visual Studio 2022 (windows-2022, msvc-dev-cmd vsversion
+# 2022). Under the default /fp:precise, contractions are not generated.
+# That default is new in Visual Studio 2022. /fp:contract is the opt-in
+# that turns contraction on, and the msvc-170 syntax list has no
+# /fp:contract- form, so this build does not pass one.
+# https://learn.microsoft.com/en-us/cpp/build/reference/fp-specify-floating-point-behavior?view=msvc-170
+if not get_option('fast_math')
+    _fp_off = ['-ffp-contract=off']
+    if cppc.get_id() in ['intel', 'intel-llvm', 'intel-cl', 'intel-llvm-cl']
+        _fp_off += ['-fp-model=precise']
+    elif cppc.get_id() in ['nvidia_hpc', 'pgi']
+        _fp_off += ['-Mnofma']
+    endif
+    _args += cppc.get_supported_arguments(_fp_off)
+    if use_fortran
+        _ffp_off = ['-ffp-contract=off']
+        if fc.get_id() in ['intel', 'intel-llvm', 'intel-cl', 'intel-llvm-cl']
+            _ffp_off += ['-fp-model=precise']
+        elif fc.get_id() in ['nvidia_hpc', 'pgi']
+            _ffp_off += ['-Mnofma']
+        endif
+        _fargs += fc.get_supported_arguments(_ffp_off)
+    endif
+endif
+
 
 # Get the version, build date, and git hash
 version_script = find_program('get_version.py')
-version_output = run_command(version_script).stdout().strip()
+version_output = run_command(version_script, check: true).stdout().strip()
 version_bits = version_output.split(',')
 version = version_bits[0]
 build_date = version_bits[1]
 git_hash = version_bits[2]
+git_hash_full = run_command(
+    'git',
+    '-C',
+    meson.project_source_root(),
+    'rev-parse',
+    'HEAD',
+    check: false,
+).stdout().strip()
+# 40 hex: substring(40) is empty and index 39 exists.
+hash_is_40 = git_hash_full.substring(40) == '' and git_hash_full.substring(39) != ''
+if not hash_is_40
+    if fs.is_dir(meson.project_source_root() / '.git')
+        error('libeon_relax_engine identity needs git rev-parse HEAD (40 hex)')
+    endif
+    git_hash_full = git_hash
+endif
 
 # Parse semver into components
 version_parts = version.split('.')
@@ -287,6 +337,8 @@ features_list = [
     ['WITH_SERVE_MODE', 'Serve Mode'],
     ['WITH_RGPOT', 'RGPOT direct in-process (NWChemPot/CPMDPot dlopen)'],
     ['EMBED_PYTHON', 'Embedded Python'],
+    ['WITH_XTSCI', 'xtsci-optimize backend'],
+    ['WITH_RGSADDLE', 'rgsaddle band and min-mode'],
 ]
 
 # features_string + version.h are assembled AFTER optional with_* blocks append
@@ -304,6 +356,37 @@ endif
 
 threads_dep = dependency('threads', required: true)
 _deps += threads_dep
+
+if get_option('with_xtsci')
+    xtsci_dep = dependency(
+        'xtsci-optimize',
+        version: '>=0.1.0',
+        method: 'pkg-config',
+        required: true,
+    )
+    _deps += xtsci_dep
+    _args += ['-DWITH_XTSCI']
+    eindir_dep = dependency('eindir-core', method: 'pkg-config', required: false)
+    if not eindir_dep.found()
+        eindir_dep = dependency('eindir', method: 'pkg-config', required: false)
+    endif
+    if eindir_dep.found()
+        _deps += eindir_dep
+        _args += ['-DWITH_EINDIR']
+    endif
+endif
+
+if get_option('with_rgsaddle')
+    # 0.2.0: typed surface callback, interior-only band requests.
+    rgsaddle_dep = dependency(
+        'rgsaddle',
+        version: '>=0.2.0',
+        method: 'pkg-config',
+        required: true,
+    )
+    _deps += rgsaddle_dep
+    _args += ['-DWITH_RGSADDLE']
+endif
 
 eigen_dep = dependency('eigen3', required: false)
 if not eigen_dep.found()
@@ -331,6 +414,15 @@ if not quill_dep.found()
         'Quill',
         method: 'cmake',
         modules: ['quill::quill'],
+        required: false,
+    )
+endif
+if not quill_dep.found()
+    # No installed quill: build the one subprojects/quill.wrap pins, inside
+    # the version range pixi.toml allows.
+    quill_dep = dependency(
+        'quill',
+        fallback: ['quill', 'quill_dep'],
         required: true,
     )
 endif
@@ -351,23 +443,80 @@ if not inireader_dep.found()
 endif
 _deps += inireader_dep
 
-# Prefer installed nlohmann_json (EasyBuild/system pkg-config or cmake
-# module — same pattern as readcon). Wrap fallback for hermetic/pixi builds.
-# Conda rolling-distro isolation: if system CMake configs inject -I/usr/include
-# into the conda sysroot, pass --force-fallback-for=nlohmann_json.
-nlohmann_json_dep = dependency(
-    'nlohmann_json',
-    fallback: ['nlohmann_json', 'nlohmann_json_dep'],
-    required: true,
-    default_options: ['default_library=static'],
+# A /usr pkg-config result is not used and the wrap is. That result is a
+# pkg-config prefix of /usr, or an includedir of /usr or /usr/include.
+# A real prefix (conda, EasyBuild) is kept. dependency() caches a found
+# result, so the wrap is taken with subproject(), not another
+# dependency() call.
+nlohmann_json_dep = dependency('nlohmann_json', required: false)
+_nlohmann_prefix = ''
+_nlohmann_inc = ''
+if nlohmann_json_dep.found()
+    _nlohmann_prefix = nlohmann_json_dep.get_variable(
+        pkgconfig: 'prefix',
+        default_value: '',
+    )
+    _nlohmann_inc = nlohmann_json_dep.get_variable(
+        pkgconfig: 'includedir',
+        default_value: '',
+    )
+endif
+_nlohmann_usr = (
+    _nlohmann_prefix == '/usr'
+    or _nlohmann_inc == '/usr'
+    or _nlohmann_inc == '/usr/include'
 )
+if not nlohmann_json_dep.found() or _nlohmann_usr
+    if _nlohmann_usr
+        message(
+            'nlohmann_json: a /usr pkg-config result is not used; the wrap is',
+        )
+    endif
+    nlohmann_json_dep = subproject(
+        'nlohmann_json',
+        default_options: ['default_library=static'],
+    ).get_variable('nlohmann_json_dep')
+endif
 _deps += nlohmann_json_dep
 
-# Highway SIMD (optional, for vectorized potentials)
-hwy_dep = dependency('libhwy', required: false)
-if not hwy_dep.found() and host_machine.system() != 'windows'
-    # cmake subproject produces .a archives that MSVC link.exe cannot read
-    message('Highway: system libhwy not found, trying cmake subproject...')
+# Highway SIMD (optional, for vectorized potentials).
+# highway.wrap provides the dependency name hwy (cmake target hwy).
+# --force-fallback-for=hwy and --force-fallback-for=highway select that
+# wrap. dependency('libhwy') does not: pkg-config can find libhwy and
+# the wrap is never configured. A found hwy whose prefix is /usr is
+# rejected. cmake.subproject imports hwy_list_targets. Meson
+# PGICompiler (nvc++) has no get_pie_args, so that exe dies
+# ninja-write. The cmake subproject's .a archives are not readable by
+# MSVC link.exe, so Windows does not fall back to the wrap.
+_cxx_id = cppc.get_id()
+_hwy_wrap_ok = (
+    host_machine.system() != 'windows'
+    and _cxx_id not in ['nvidia_hpc', 'pgi']
+)
+hwy_dep = dependency('hwy', allow_fallback: _hwy_wrap_ok, required: false)
+_hwy_prefix = ''
+_hwy_inc = ''
+if hwy_dep.found()
+    _hwy_prefix = hwy_dep.get_variable(pkgconfig: 'prefix', default_value: '')
+    _hwy_inc = hwy_dep.get_variable(
+        pkgconfig: 'includedir',
+        default_value: '',
+    )
+endif
+_hwy_usr = (
+    _hwy_prefix == '/usr'
+    or _hwy_inc == '/usr'
+    or _hwy_inc == '/usr/include'
+)
+_hwy_use = hwy_dep.found() and not _hwy_usr
+if not _hwy_use and _hwy_wrap_ok
+    if _hwy_usr
+        message(
+            'Highway: a /usr pkg-config result is not used; the wrap is',
+        )
+    else
+        message('Highway: system hwy not found, trying cmake subproject...')
+    endif
     hwy_opts = cmake.subproject_options()
     hwy_opts.add_cmake_defines({
         'HWY_ENABLE_TESTS': 'OFF',
@@ -380,9 +529,10 @@ if not hwy_dep.found() and host_machine.system() != 'windows'
     hwy_proj = cmake.subproject('highway', required: false, options: hwy_opts)
     if hwy_proj.found()
         hwy_dep = hwy_proj.dependency('hwy')
+        _hwy_use = true
     endif
 endif
-if hwy_dep.found()
+if _hwy_use
     _deps += hwy_dep
     _args += ['-DWITH_HIGHWAY']
     message('Highway SIMD: enabled')
@@ -403,38 +553,64 @@ _deps += dl_dep
 # with *default* options before eOn can pass its own; get_variable() then
 # fails for anything the default profile skipped. Force pkg-config-only.
 _rgpot_proj = []
+# rgpot 3.7.0 is the minimum. The eam backend uses rgpot::EAMTablePot and
+# EAMTableConfig::skin: 3.6.0 added the EAMTable potential without skin, and
+# 3.5.1 has neither. 3.5.0 changed the C++ layout of PotCaps, LJConfig,
+# LJClusterConfig and MorseConfig but kept soversion 3, so a caller built
+# against 3.4.0 crashes. eOn compiles the inline caps() into
+# librgpot_pot.so.
 _rgpot_pkg = dependency(
     'rgpot',
-    version: '>=3.0.0',
+    version: '>=3.7.0',
     method: 'pkg-config',
     required: false,
     allow_fallback: false,
 )
 if not _rgpot_pkg.found()
     # One profile must serve every eOn consumer in this configure: pots
-    # always; the RPC stack only when the RGPOT arm or serve mode asks
-    # (keeps capnp-rpc out of plain builds).
+    # always. The RPC stack is on for the direct RGPOT arm (non-Windows)
+    # and for serve mode. Plain Windows builds keep capnp-rpc out.
     rgpot_opts = {
         'with_rpc_client_only': false,
         'pure_lib': true,
         'with_tests': false,
         'with_examples': false,
-        # engines stay runtime dlopen; do not force fat metatomic/xtb link
-        'with_xtb': false,
+        # engines stay runtime dlopen. Linked XTBPot is on only when eOn
+        # itself asked for -Dwith_xtb=true (the factory arm is rgpot::XTBPot).
+        'with_xtb': get_option('with_xtb'),
         'with_metatomic': false,
+        # ExprPot is a separate option. The basic build must compile it
+        # or PotType.EXPR falls through to the generic terminating error.
+        'with_expr': true,
         # SW, EDIP, Lenosky, Tersoff, EAM-Al, FeHe, CuH2, and TIP4P-H are
         # Fortran kernels inside librgpot.
         'with_fortran_pots': 'enabled',
+        # The eam backend of [RgpotPot] reads LAMMPS funcfl, setfl and eam/fs
+        # tables through rgpot::EAMTablePot, which is opt-in upstream.
+        'with_eam_table': true,
     }
-    if get_option('with_rgpot') or get_option('with_serve')
+    # Direct RGPOT is mandatory off Windows; serve still opts into RPC there.
+    if not is_windows or get_option('with_serve')
         rgpot_opts += {'with_rpc': true}
     endif
     _rgpot_proj = subproject('rgpot', default_options: rgpot_opts)
+    # Wrap-built librgpot is not installed (rgpot install: not
+    # is_subproject; CI uses --skip-subprojects). eonclient's rpath
+    # looks in prefix/lib for librgpot.3.dylib.
+    meson.add_install_script(
+        find_program(meson.project_source_root() / 'scripts' / 'install_wrap_rgpot.py'),
+        _rgpot_proj.get_variable('rgpot').full_path(),
+        get_option('libdir'),
+    )
 endif
 
-# vesin: single neighbor-list backend for classical pots + Metatomic.
+# vesin: single neighbor-list backend for Metatomic and eonc::VesinNeighbors.
 # Prefer pkg-config / system; else the rgpot subproject's vendored copy;
 # else eOn's own thirdparty/vesin single TU.
+# The vendored TU stays. Metatomic calls vesin_neighbors directly, and
+# eonc::VesinNeighbors is a public header, so Metatomic is not the only
+# consumer. An installed rgpot does not export vesin headers. The wrapper
+# stays in eOn; moving it would be an rgpot API change.
 vesin_dep = dependency('vesin', required: false)
 if not vesin_dep.found()
     vesin_dep = dependency('vesin', method: 'cmake', required: false)
@@ -482,20 +658,103 @@ _deps += [vesin_dep]
 eoncbase_sources = [
     'fpe_handler.cpp',
     'PotRegistry.cpp',
+    'ParametersAccess.cpp',
+    'PotentialParams.cpp',
     'VesinNeighbors.cpp',
     'potentials/PluginLoader.cpp',
 ]
 
-eoncbase = library(
+# Always static. A shared eoncbase cannot see Parameters::potential_options,
+# which lives in the client library, and a static install path is
+# {libdir_static}, which the wheel builder cannot map.
+eoncbase = static_library(
     'eoncbase',
     sources: eoncbase_sources,
     dependencies: _deps,
     cpp_args: _args,
     include_directories: _incdirs,
-    install: true,
+    pic: true,
+    install: false,
 )
 
 _linkto += eoncbase
+
+# readcon-core: Rust-based .con file I/O (required).
+# Resolve before plugin subdirs. SocketNWChem includes <readcon-core.hpp>
+# and links rkr_*; library() snapshots dependencies at call time, so a
+# later _deps += readcon_dep does not reach libsocket_nwchem.so.
+# Prefer cargo-c / pkg-config install (conda-forge host package); fall back
+# to the meson subproject when the system package is not available.
+# ConFileIO needs 0.17.1 for the round-trip writer, on top of 0.16's
+# set_spreads_from_flat, 0.15's displacements section (Hessian modes.con),
+# and 0.13's clone, bulk set_*_from_flat and compression_from_extension.
+readcon_dep = dependency(
+    'readcon-core',
+    version: '>=0.17.1',
+    method: 'pkg-config',
+    required: false,
+)
+readcon_order_srcs = []
+# Directory of the readcon DLL this build linked. A pixi env can put
+# another readcon_core.dll earlier on PATH; Windows then starts the
+# test with STATUS_ENTRYPOINT_NOT_FOUND (0xC0000139).
+_readcon_runtime_dir = ''
+_have_readcon_dll_beside = false
+_have_readcon_implib = false
+if not readcon_dep.found()
+    readcon_proj = subproject(
+        'readcon-core',
+        version: '>=0.17.1',
+        default_options: {
+            'with_tests': false,
+            'with_examples': false,
+            'default_library': 'static',
+        },
+    )
+    readcon_dep = readcon_proj.get_variable('readcon_dep')
+    # Order stamp: cargo still emits cdylib+staticlib. partial_dependency
+    # drops declare_dependency.sources, so attach the stamp here. A
+    # readcon-core without the stamp contributes no sources.
+    readcon_order_srcs += readcon_proj.get_variable('readcon_order', [])
+    if is_windows
+        _readcon_dll = readcon_proj.get_variable('readcon_cargo')[0]
+        _readcon_runtime_dir = fs.parent(_readcon_dll.full_path())
+        # The loader searches the executable directory before PATH.
+        # A pixi readcon_core.dll on PATH is a different build and the
+        # process exits 0xC0000139 before main. The copy sits next to
+        # test_relax_engine.exe and eon_relax_engine.dll.
+        _readcon_dll_beside = custom_target(
+            'readcon-dll-beside-tests',
+            input: _readcon_dll,
+            output: 'readcon_core.dll',
+            command: [
+                py,
+                '-c',
+                'import shutil, sys; shutil.copyfile(sys.argv[1], sys.argv[2])',
+                '@INPUT@',
+                '@OUTPUT@',
+            ],
+            build_by_default: true,
+        )
+        _have_readcon_dll_beside = true
+        _readcon_implib = readcon_proj.get_variable('readcon_implib')
+        _have_readcon_implib = true
+    endif
+endif
+if is_windows
+    # On Windows, do not put cargo .lib/.dll on eonclib: llvm-ar treats
+    # the .lib as an archive name, and link rejects the DLL (LNK1107).
+    # The order stamp is attached on eclib sources; link_args stay on
+    # executables via _exe_deps. cargo-c/pkg-config has no custom_target.
+    # SocketNWChem is not built on Windows.
+    readcon_compile_dep = readcon_dep.partial_dependency(
+        includes: true,
+        compile_args: true,
+    )
+    _deps += [readcon_compile_dep]
+else
+    _deps += [readcon_dep]
+endif
 
 # Potentials
 subdir('potentials/EAM')
@@ -506,7 +765,7 @@ if not is_windows
 endif
 
 # rgpot roles (see docs/user_guide/rgpot_integration.md):
-#   with_rgpot  -> nwchempot_dep + cpmdpot_dep (direct dlopen engines in eOn)
+#   non-Windows -> nwchempot_dep + cpmdpot_dep (direct dlopen engines in eOn)
 #   with_serve  -> ptlrpc_dep (eOn is Cap'n Proto RPC server)
 # potserv RPC *client* is not wired as an eOn Potential.
 #
@@ -521,13 +780,20 @@ cpmdpot_dep = disabler()
 _rgpot_from_pkg = false
 # rgpot is a hard dependency: the classical pair pots (LJ, LJCluster,
 # Morse, ZBL, ...) live in librgpot and eOn consumes them through the
-# RgpotAdapter. The QM frontends / RPC stack remain optional.
+# RgpotAdapter. The direct NWChem/CPMD arm is on everywhere except
+# Windows. Serve mode stays optional.
 #
 # 1) installed module first (never wrap fallback here); _rgpot_pkg is
 # probed above, next to the vesin choice that depends on it.
 if _rgpot_pkg.found()
     message('rgpot: using pkg-config (installed), not subproject wrap')
     _rgpot_from_pkg = true
+    # Calculator groups need rgpot's MPI, not eOn's with_mpi (the AKMC
+    # client/server switch). An rgpot.pc that defines RGPOT_HAS_MPI says so.
+    _rgpot_mpi_dep = dependency('', required: false)
+    if cppc.get_define('RGPOT_HAS_MPI', dependencies: _rgpot_pkg) != ''
+        _rgpot_mpi_dep = dependency('mpi', language: 'cpp', required: true)
+    endif
     rgpot_dep = _rgpot_pkg
     nwchempot_dep = _rgpot_pkg
     cpmdpot_dep = _rgpot_pkg
@@ -544,11 +810,25 @@ if _rgpot_pkg.found()
             + 'PKG_CONFIG_PATH at one that has them.',
         )
     endif
+    if cppc.get_define('RGPOT_HAS_EAM_TABLE', dependencies: _rgpot_pkg) == ''
+        error(
+            'installed rgpot was built without the EAM table potential '
+            + '(rgpot.pc does not define RGPOT_HAS_EAM_TABLE). '
+            + 'Rebuild rgpot with -Dwith_eam_table=true, or point '
+            + 'PKG_CONFIG_PATH at one that has it.',
+        )
+    endif
 else
     # 2) wrap / multi-source fallback, configured next to the vesin choice
     # above; here it only takes on its eOn roles.
     message('rgpot: pkg-config not found; falling back to subproject wrap')
     rgpot_dep = _rgpot_proj.get_variable('rgpot_dep')
+    # The subproject links MPI when -Drgpot:with_mpi=enabled; calculator
+    # groups run with that and eOn's with_mpi off.
+    _rgpot_mpi_dep = _rgpot_proj.get_variable(
+        '_mpi_dep',
+        dependency('', required: false),
+    )
     # meson applies subproject default_options only on the first configure
     # of a build directory, so a directory configured before this profile
     # changed silently keeps the old values and drops potentials. Fail
@@ -560,10 +840,17 @@ else
             + 'or wipe the build directory.',
         )
     endif
+    if not _rgpot_proj.get_variable('has_eam_table')
+        error(
+            'rgpot subproject built without the EAM table potential. '
+            + 'Reconfigure with -Drgpot:with_eam_table=true, '
+            + 'or wipe the build directory.',
+        )
+    endif
     if get_option('with_serve')
         ptlrpc_dep = _rgpot_proj.get_variable('ptlrpc_dep')
     endif
-    if get_option('with_rgpot') and not is_windows
+    if not is_windows
         nwchempot_dep = _rgpot_proj.get_variable('nwchempot_dep')
         cpmdpot_dep = _rgpot_proj.get_variable('cpmdpot_dep')
     endif
@@ -575,9 +862,9 @@ if get_option('with_serve')
         error('with_serve requires ptlrpc from rgpot (pkg-config or subproject)')
     endif
 endif
-if get_option('with_rgpot') and not is_windows
+if not is_windows
     if not nwchempot_dep.found() or not cpmdpot_dep.found()
-        error('with_rgpot requires nwchempot/cpmdpot from rgpot (pkg-config or subproject)')
+        error('RGPOT requires nwchempot/cpmdpot from rgpot (pkg-config or subproject)')
     endif
     _deps += [nwchempot_dep, cpmdpot_dep]
     _args += ['-DWITH_RGPOT']
@@ -593,7 +880,7 @@ potentials = [
 if not is_windows
     potentials += [socket_nwchem]
 endif
-if get_option('with_rgpot') and not is_windows
+if not is_windows
     potentials += [rgpot_pot]
 endif
 
@@ -603,6 +890,7 @@ eonclib_sources = [
     'ParametersJSON.cpp',
     'ParametersSSOT.cpp',
     'ConFileIO.cpp',
+    'ReadconDbMirror.cpp',
     'GeometryAnalysis.cpp',
     'Optimizer.cpp',
     'IDPPObjectiveFunction.cpp',
@@ -611,10 +899,14 @@ eonclib_sources = [
     'ReplicaExchangeJob.cpp',
     'BondBoost.cpp',
     'Job.cpp',
+    'JobRegistry.cpp',
+    'Runtime.cpp',
+    'TestJob.cpp',
     'OHTSTJob.cpp',
     'GleThermostat.cpp',
     'GlobalOptimization.cpp',
     'LowestEigenmode.cpp',
+    'EigenmodeStrategy.cpp',
     'MinModeSaddleSearch.cpp',
     'StructureComparisonJob.cpp',
     'SteepestDescent.cpp',
@@ -624,11 +916,14 @@ eonclib_sources = [
     'Prefactor.cpp',
     'ConjugateGradients.cpp',
     'Matter.cpp',
+    'PbcSimd.cpp',
+    'ForceNorm.cpp',
     'FiniteDifferenceJob.cpp',
     'Lanczos.cpp',
     'Davidson.cpp',
     'MobileAtoms.cpp',
     'HessianJob.cpp',
+    'InstantonJob.cpp',
     'ReplicaDynamicsJob.cpp',
     'TADJob.cpp',
     'ProcessSearchJob.cpp',
@@ -639,8 +934,11 @@ eonclib_sources = [
     'NEBProjection.cpp',
     'NEBOcinebController.cpp',
     'NEBSplineExtrema.cpp',
+    'Tunneling.cpp',
     'NEBSpringForce.cpp',
+    'SolidStateNEB.cpp',
     'NEBTangent.cpp',
+    'NEBZoom.cpp',
     'NudgedElasticBand.cpp',
     'MonteCarloJob.cpp',
     'DynamicsJob.cpp',
@@ -654,6 +952,9 @@ eonclib_sources = [
     # MatrixHelpers.hpp is header-only under include/eon/ (via -I include).
     'Dimer.cpp',
     'Dynamics.cpp',
+    'PathIntegral.cpp',
+    'PIQTST.cpp',
+    'PIQTSTJob.cpp',
     'GlobalOptimizationJob.cpp',
     'BiasedGradientSquaredDescent.cpp',
     'SafeHyperJob.cpp',
@@ -667,35 +968,89 @@ eonclib_sources = [
     'EpiCenters.cpp',
     'SaddleSearchJob.cpp',
     'BasinHoppingSaddleSearch.cpp',
+    # Stubs when -Dwith_ira=false; NudgedElasticBand always calls IRACompare.
+    'IRACompare.cpp',
+    # Runtime loader always compiled; compare path stubs without WITH_IRA.
+    'libs/IRA/IRAResource.cpp',
+    # Runtime loader always compiled; saddle path stubs without WITH_ARTN.
+    'ARTnSaddleSearch.cpp',
+    'libs/ARTn/ARTnResource.cpp',
 ]
 
+eonclib_sources += ['XtsciEindir.cpp']
+if get_option('with_xtsci')
+    eonclib_sources += ['XtsciOptimizer.cpp']
+endif
+
+if get_option('with_rgsaddle')
+    eonclib_sources += ['XtsciBand.cpp', 'XtsciMinMode.cpp']
+endif
+
 eonclient_sources = ['ClientEON.cpp', 'CommandLine.cpp']
+
+# C ABI host always compiled so Catch2 can inject IMetatomicLoader without
+# the fat Torch-linked MetatomicPotential. Production still uses instance()
+# when -Dwith_metatomic=true builds libmetatomic_pot.
+eonclib_sources += [
+    'potentials/Metatomic/MetatomicLoader.cpp',
+    'potentials/Metatomic/MetatomicDynPot.cpp',
+]
 
 # ------------------- Options
 
 # gpr_optim (+ nested rgpot) must not land in the shared pot-plugin dep set:
 # those plugins link with --no-undefined and would inherit HDF5/zlib (and
 # rgpot) link flags they do not need. Attach only to eonclib / executables.
+#
+# A checkout at subprojects/gpr_optim turns the GP dimer on under
+# -Dwith_gprd=auto (the default) on Linux:
+#   rsync -a ../gpr_optim/ subprojects/gpr_optim/
+# Without one the build leaves min_mode_method=gprdimer off.
+_gprd_opt = get_option('with_gprd')
+_gprd_tree = fs.exists(meson.project_source_root() / 'subprojects' / 'gpr_optim' / 'meson.build')
+if _gprd_opt.enabled() and not _gprd_tree
+    error('with_gprd=enabled needs a gpr_optim checkout in subprojects/gpr_optim (rsync -a ../gpr_optim/ subprojects/gpr_optim/).')
+endif
+# auto: try the subproject and leave the dimer off when it cannot be
+# fetched. enabled: the same failure stops configuration.
+_gprd_try = _gprd_opt.enabled() or (
+    _gprd_opt.auto() and host_system == 'linux' and _gprd_tree
+)
 _gprd_extra_deps = []
-if get_option('with_gprd')
+with_gprd = false
+if _gprd_try
     gprd_opts = {
         'default_library': 'static',
         'use_mkl': get_option('use_mkl'),
         # AtomicGPDimer does not use gpr_optim HDF5 logs; keep HDF5 off so
         # gpr_optim_deps do not require -lz in lean CI envs.
         'use_hdf5': false,
+        # The gpr_optim default looks up an installed rgmin and stops when
+        # that package is absent. Disabled keeps the C++ solvers.
+        'use_rgmin': 'disabled',
         'do_install': true,
         'buildtype': 'release',
         'linalg_backend': get_option('gprd_linalg_backend'),
     }
-    libgprd_proj = subproject('gpr_optim', default_options: gprd_opts)
-    libgprd = libgprd_proj.get_variable('gpr_optim_dep')
-    gprd_deps = libgprd_proj.get_variable('gpr_optim_deps')
-    # subdir('potentials/GPRPotential')
-    # potentials += [ gprpot ]
-    _args += ['-DWITH_GPRD']
-    eonclib_sources += ['AtomicGPDimer.cpp', 'GPRHelpers.cpp']
-    _gprd_extra_deps = [libgprd, gprd_deps]
+    libgprd_proj = subproject(
+        'gpr_optim',
+        default_options: gprd_opts,
+        required: _gprd_opt,
+    )
+    if libgprd_proj.found()
+        with_gprd = true
+        libgprd = libgprd_proj.get_variable('gpr_optim_dep')
+        gprd_deps = libgprd_proj.get_variable('gpr_optim_deps')
+        # subdir('potentials/GPRPotential')
+        # potentials += [ gprpot ]
+        _args += ['-DWITH_GPRD']
+        eonclib_sources += ['AtomicGPDimer.cpp', 'GPRHelpers.cpp']
+        _gprd_extra_deps = [libgprd, gprd_deps]
+    elif _gprd_opt.enabled()
+        error('with_gprd=enabled: subproject gpr_optim did not configure.')
+    else
+        message('with_gprd=auto: subproject gpr_optim did not configure. GP dimer disabled.')
+    endif
 endif
 
 if get_option('with_gp_surrogate')
@@ -755,14 +1110,84 @@ if get_option('with_ams')
 endif
 
 if get_option('with_xtb')
-    # Try finding system 'xtb' via pkg-config or cmake.
-    # Users who need to build xtb from source can place it in subprojects/
-    # and Meson's implicit fallback will find it.
-    xtb_dep = dependency('xtb', required: true)
+    # Headers for rgpot/XTBPot/XTBPot.hpp. The kernel itself is inside
+    # librgpot (rgpot -Dwith_xtb=true); eOn does not compile a second one.
+    # conda-forge win-64 xtb is MinGW and ships no xtb.lib. MSVC still
+    # needs an import library written from the DLL.
+    if host_machine.system() == 'windows' and cppc.get_id() == 'msvc'
+        # conda-forge win-64 xtb is MinGW: libxtb-6.dll and libxtb.dll.a.
+        # dependency('xtb') asks link.exe for xtb.lib, which that package
+        # does not ship. Write the import library from the DLL.
+        _xtb_pc = dependency('xtb', method: 'pkg-config', required: true)
+        _xtb_prefix = _xtb_pc.get_variable(pkgconfig: 'prefix')
+        _xtb_libdir = _xtb_pc.get_variable(pkgconfig: 'libdir')
+        _xtb_dll = ''
+        foreach _cand : [
+            _xtb_prefix / 'bin' / 'libxtb-6.dll',
+            _xtb_prefix / 'bin' / 'libxtb.dll',
+            _xtb_prefix / 'Library' / 'bin' / 'libxtb-6.dll',
+            _xtb_prefix / 'Library' / 'bin' / 'libxtb.dll',
+            _xtb_libdir / 'libxtb-6.dll',
+            _xtb_libdir / 'libxtb.dll',
+            _xtb_prefix / 'bin' / 'xtb.dll',
+        ]
+            if _xtb_dll == '' and fs.exists(_cand)
+                _xtb_dll = _cand
+            endif
+        endforeach
+        if _xtb_dll == ''
+            error('MSVC xtb: libxtb DLL not found under ' + _xtb_prefix)
+        endif
+        _xtb_machine = 'x64'
+        if host_machine.cpu_family() == 'x86'
+            _xtb_machine = 'X86'
+        elif host_machine.cpu_family() == 'aarch64'
+            _xtb_machine = 'ARM64'
+        endif
+        _xtb_implib = meson.current_build_dir() / 'xtb.lib'
+        run_command(
+            py,
+            files('../scripts/ci/msvc_xtb_implib.py'),
+            _xtb_dll,
+            _xtb_implib,
+            _xtb_machine,
+            check: true,
+        )
+        xtb_dep = declare_dependency(
+            compile_args: ['-I' + _xtb_pc.get_variable(pkgconfig: 'includedir')],
+            # rgpot's xtb dependency still contributes a bare xtb.lib.
+            # link.exe searches LIBPATH and the build root, not this
+            # directory, so the generated import library is invisible
+            # unless its directory is on the link line.
+            link_args: ['/LIBPATH:' + meson.current_build_dir()],
+            dependencies: cppc.find_library(
+                'xtb',
+                dirs: [meson.current_build_dir()],
+                required: true,
+            ),
+            version: _xtb_pc.version(),
+        )
+    else
+        xtb_dep = dependency('xtb', required: true)
+    endif
 
     _deps += [xtb_dep]
-    subdir('potentials/XTBPot')
-    potentials += xtb_eon
+    if _rgpot_pkg.found()
+        if cppc.get_define('RGPOT_HAS_XTB_POT', dependencies: _rgpot_pkg) == ''
+            error(
+                'installed rgpot was built without XTBPot '
+                + '(rgpot.pc does not define RGPOT_HAS_XTB_POT). '
+                + 'Rebuild rgpot with -Dwith_xtb=true, or point '
+                + 'PKG_CONFIG_PATH at one that has it.',
+            )
+        endif
+    elif not _rgpot_proj.get_variable('has_xtb')
+        error(
+            'rgpot subproject built without XTBPot. '
+            + 'Reconfigure with -Drgpot:with_xtb=true, '
+            + 'or wipe the build directory.',
+        )
+    endif
     _args += ['-DWITH_XTB']
 endif
 
@@ -783,12 +1208,16 @@ if py_embed
     endif
 endif
 
-if get_option('with_mpi')
+if get_option('with_mpi').enabled()
+    # library() in the MPIPot subdir snapshots _deps. mpi has to be on
+    # that list first or libmpipot is linked without libmpi.
+    mpi_dep = dependency('mpi')
+    # The server rank runs EON_SERVER_PATH through Py_Main (ClientEON.cpp),
+    # so the MPI client embeds the interpreter.
+    _deps += [mpi_dep, py.dependency(embed: true, required: true)]
+    _args += ['-DEONMPI']
     subdir('potentials/MPIPot')
     potentials += [mpipot]
-    _args += ['-DEONMPI']
-    mpi_dep = dependency('mpi')
-    _deps += [mpi_dep]
 endif
 
 # Fortran-backed potentials (SW, EDIP, Lenosky, Tersoff, EAM-Al, FeHe,
@@ -829,6 +1258,10 @@ if get_option('with_ase_nwchem')
     _args += ['-DWITH_ASE_NWCHEM']
 endif
 
+# Windows test_relax_engine delay-loads the engine and searches these
+# directories before PATH. A same-named DLL from torch is otherwise
+# missing the entry point and the process exits 0xC0000139.
+_win_mta_dll_dirs = []
 if get_option('with_metatomic')
     if get_option('torch_path') != ''
         # Setting up Torch..
@@ -927,7 +1360,24 @@ for name in ("metatensor", "metatensor_torch", "metatomic", "vesin"):
             _mta_lib,
             _vesin_lib,
         ]
-        if not is_windows
+        if is_windows
+            # Wheels put the DLLs in bin next to lib. The loader must see
+            # those bins, not an earlier same-named DLL on PATH.
+            _win_mta_dll_dirs += [
+                LIB_TORCH_LIB_PATH,
+                LIB_TORCH_BIN_PATH,
+                fs.parent(_mts_core_lib) / 'bin',
+                fs.parent(_mts_torch_lib_new) / 'bin',
+                fs.parent(_mts_torch_lib_old) / 'bin',
+                fs.parent(_mta_lib) / 'bin',
+                fs.parent(_vesin_lib) / 'bin',
+                _mts_core_lib,
+                _mts_torch_lib_new,
+                _mts_torch_lib_old,
+                _mta_lib,
+                _vesin_lib,
+            ]
+        else
             _runtime_rpath += pip_metatomic_runtime_dirs
         endif
         mts_inc_args = []
@@ -1045,10 +1495,39 @@ for name in ("metatensor", "metatensor_torch", "metatomic", "vesin"):
     potentials += [metatomic_pot]
 endif
 
-if get_option('with_parallel_neb')
-    tbb_dep = dependency('tbb', required : true)
-    _deps += [tbb_dep]
+# NEB image forces. GCC/Clang: a bounded std::thread pool, no dependency.
+# nvc++: -Dstdpar=cpu|gpu adds -stdpar=multicore|gpu and std::execution::par.
+# The potential is the cost. Do not wrap Morse / LJ atom loops in
+# std::for_each(std::execution::par); that is cargo-cult vs the surf-notes
+# nvc++ / -mp=gpu / QMC_GPU=openmp;cuda path (QMCPACK, not eOn).
+stdpar = get_option('stdpar')
+if stdpar != 'none'
+    cxx = meson.get_compiler('cpp')
+    cxx_id = cxx.get_id()
+    if cxx_id != 'nvidia_hpc' and cxx_id != 'pgi'
+        error('stdpar=@0@ requires nvc++ (compiler id nvidia_hpc or pgi); got @1@'.format(stdpar, cxx_id))
+    endif
+    if stdpar == 'gpu'
+        _args += ['-stdpar=gpu']
+        _linkargs += ['-stdpar=gpu']
+        # surf-notes: name the arch. QMCPACK uses QMC_GPU_ARCHS=sm_80;sm_90
+        # on Snellius/Elja. nvc++ wants -gpu=cc80,cc90, not that CMake string.
+        gpu_cc = get_option('stdpar_gpu_cc').strip()
+        if gpu_cc != '' and gpu_cc != 'native'
+            _args += ['-gpu=' + gpu_cc]
+            _linkargs += ['-gpu=' + gpu_cc]
+        endif
+    else
+        _args += ['-stdpar=multicore']
+        _linkargs += ['-stdpar=multicore']
+    endif
     _args += ['-DEON_PARALLEL_NEB']
+endif
+
+if get_option('with_parallel_neb') and stdpar == 'none'
+    warning('with_parallel_neb no longer needs TBB and changes nothing: ' +
+            'NEB images run on a bounded std::thread pool whenever ' +
+            '[Main] parallel = true. Use -Dstdpar=cpu|gpu for nvc++.')
 endif
 
 if get_option('with_artn')
@@ -1100,8 +1579,6 @@ if get_option('with_artn')
     endif
     _deps += [artn_dep]
     _args += ['-DWITH_ARTN']
-    eonclib_sources += ['ARTnSaddleSearch.cpp']
-    eonclib_sources += ['libs/ARTn/ARTnResource.cpp']
 endif
 
 if get_option('with_ira')
@@ -1156,8 +1633,6 @@ if get_option('with_ira')
     endif
     _deps += [ira_dep]
     _args += ['-DWITH_IRA']
-    eonclib_sources += ['IRACompare.cpp']
-    eonclib_sources += ['libs/IRA/IRAResource.cpp']
 endif
 
 if get_option('with_serve')
@@ -1172,53 +1647,11 @@ endif
 
 _linkto += potentials
 
-# readcon-core: Rust-based .con file I/O (required).
-# Prefer cargo-c / pkg-config install (conda-forge host package); fall back to
-# the meson subproject when the system package is not available. Upstreaming
-# this removes the need for use_readcon_pkgconfig.patch on the feedstock.
-# ConFileIO needs 0.13+ (clone, bulk set_*_from_flat, compression_from_extension).
-readcon_dep = dependency(
-    'readcon-core',
-    version: '>=0.14.2',
-    method: 'pkg-config',
-    required: false,
-)
-readcon_order_srcs = []
-if not readcon_dep.found()
-    readcon_proj = subproject(
-        'readcon-core',
-        version: '>=0.14.2',
-        default_options: {
-            'with_tests': false,
-            'with_examples': false,
-            'default_library': 'static',
-        },
-    )
-    readcon_dep = readcon_proj.get_variable('readcon_dep')
-    # Order stamp: cargo still emits cdylib+staticlib. partial_dependency
-    # drops declare_dependency.sources, so attach the stamp here.
-    readcon_order_srcs += readcon_proj.get_variable('readcon_order')
-endif
-if is_windows
-    # On Windows, do not put cargo .lib/.dll on eonclib: llvm-ar treats
-    # the .lib as an archive name, and link rejects the DLL (LNK1107).
-    # The order stamp is attached on eclib sources; link_args stay on
-    # executables via _exe_deps. cargo-c/pkg-config has no custom_target.
-    readcon_compile_dep = readcon_dep.partial_dependency(
-        includes: true,
-        compile_args: true,
-    )
-    _deps += [readcon_compile_dep]
-else
-    _deps += [readcon_dep]
-endif
-
 if get_option('with_metatomic')
     # The RGPOT metatomic engine .so compiles the same translation units as
-    # eonclib, so it needs every dependency eonclib has. readcon above is the
-    # last append to _deps, hence the snapshot lives here and not next to the
-    # metatomic block, which would miss tbb, artn, ira, the capnp deps and
-    # readcon itself. mts_dep and torch_deps are already on _deps.
+    # eonclib, so it needs every dependency eonclib has. Snapshot here, after
+    # tbb/artn/ira/capnp. readcon is already on _deps (before plugin subdirs).
+    # mts_dep and torch_deps are already on _deps.
     mta_plugin_deps = _deps
 endif
 
@@ -1247,11 +1680,28 @@ configure_file(
         'OS_INFO': host_system,
         'ARCH': architecture,
         'GIT_HASH': git_hash,
+        'GIT_HASH_FULL': git_hash_full,
         'FEATURES': features_string,
     },
 )
 
 # --------------------- Library
+
+# install_rpath is the whole installed run path. Meson does not add libdir
+# beside it. The client is in bindir and libeonclib is in libdir. Potential
+# modules are installed into that same directory, so a library finds them
+# at $ORIGIN.
+_libdir = get_option('libdir')
+_bindir = get_option('bindir')
+if not fs.is_absolute(_libdir)
+    _libdir = get_option('prefix') / _libdir
+endif
+if not fs.is_absolute(_bindir)
+    _bindir = get_option('prefix') / _bindir
+endif
+_bin_to_lib = '$ORIGIN/' + fs.relative_to(_libdir, _bindir)
+_lib_install_rpath = ':'.join(['$ORIGIN'] + _runtime_rpath)
+_exe_install_rpath = ':'.join([_bin_to_lib] + _runtime_rpath)
 
 eclib = library(
     'eonclib',
@@ -1262,16 +1712,93 @@ eclib = library(
     cpp_args: _args,
     link_args: _linkargs,
     build_rpath: ':'.join(_runtime_rpath),
-    install_rpath: ':'.join(_runtime_rpath),
+    install_rpath: _lib_install_rpath,
     install: true,
 )
 
-_linkto += eclib
+# MSVC scans static libraries once, left to right. eonclib references
+# the potential archives, so it has to precede them.
+_linkto = [eclib] + _linkto
+
+capnp_prog = find_program('capnp', required: true)
+capnp_dep = dependency('capnp', required: true)
+# pixi global exposes ~/.pixi/bin/capnp; parent(parent(that))/include
+# is ~/.pixi/include and does not exist. pkg-config includedir is the
+# env that actually owns /capnp/c++.capnp.
+_capnp_import_path = capnp_dep.get_variable('includedir', default_value: '')
+if _capnp_import_path == ''
+    _capnp_import_path = fs.parent(fs.parent(capnp_prog.full_path())) / 'include'
+endif
+# capnp writes <schema>.c++. MSVC cl ignores that extension (D9024,
+# D9027), and the librarian then fails with LNK1181 on the missing
+# object. The script republishes the translation unit as .cpp.
+eon_relax_capnp = custom_target(
+    'eon_relax_capnp',
+    input: meson.project_source_root() / 'schema' / 'eon_relax_engine.capnp',
+    output: ['eon_relax_engine.capnp.h', 'eon_relax_engine.capnp.cpp'],
+    command: [
+        py.full_path(),
+        meson.project_source_root() / 'scripts' / 'capnp_cpp_unit.py',
+        '--capnp', capnp_prog.full_path(),
+        '--import-path', _capnp_import_path,
+        '--src-prefix', meson.project_source_root() / 'schema',
+        '--schema', '@INPUT@',
+        '--header', '@OUTPUT0@',
+        '--source', '@OUTPUT1@',
+    ],
+)
+
+# Tier-2 plugin: dlopen'ed by a learning host (gpr_optim) to run an NEB or
+# a saddle search against the host's surface.
+# Always a shared library. The learning host and the ABI test load it
+# with dlopen/LoadLibrary. A static archive is not a loadable module:
+# Windows CI sets EON_RELAX_ENGINE to libeon_relax_engine.a and
+# LoadLibrary returns null. default_library=static must not apply here.
+# Windows puts only readcon headers on _deps. The import library stays
+# off eonclib because llvm-ar and link reject the cargo DLL. This DLL
+# pulls eonclib in, so it needs readcon on the link line, without the
+# cargo sources that contain the DLL.
+# The static archive plus torch in this DLL binds a Rust runtime import
+# to a torch DLL that does not export it. test_relax_engine then exits
+# 0xC0000139 before main. Link the cdylib import library instead so that
+# runtime stays in readcon_core.dll, which is copied beside the test.
+_engine_deps = _deps + _gprd_extra_deps + [capnp_dep]
+_engine_link_depends = []
+if is_windows and _have_readcon_implib
+    _engine_deps += readcon_dep.partial_dependency(
+        includes: true,
+        compile_args: true,
+    )
+    _engine_deps += declare_dependency(
+        link_args: [_readcon_implib.full_path()],
+    )
+    _engine_link_depends += [_readcon_implib]
+elif is_windows
+    _engine_deps += readcon_dep.partial_dependency(
+        includes: true,
+        compile_args: true,
+        link_args: true,
+        links: true,
+    )
+endif
+eon_relax_engine = shared_library(
+    'eon_relax_engine',
+    ['relax/RelaxEngineAbi.cpp', eon_relax_capnp],
+    dependencies: _engine_deps,
+    cpp_args: _args + ['-DEON_RELAX_ENGINE_BUILD'],
+    link_with: _linkto,
+    include_directories: _incdirs + [include_directories('.')],
+    build_rpath: ':'.join(_runtime_rpath),
+    install_rpath: _lib_install_rpath,
+    install: true,
+    gnu_symbol_visibility: 'inlineshidden',
+    link_depends: _engine_link_depends,
+)
 
 # RGPOT-metatomic engine (slow path); fat pot already in potentials above.
 if get_option('with_metatomic')
     metatomic_engine = library(
-        'metatomic_engine',
+        'rgpot_metatomic_engine',
         [
             'potentials/Metatomic/MetatomicPotential.cpp',
             'potentials/Metatomic/MetatomicEngineAbi.cpp',
@@ -1282,10 +1809,35 @@ if get_option('with_metatomic')
         link_with: [eclib, eoncbase],
         include_directories: _incdirs,
         build_rpath: ':'.join(_runtime_rpath),
-        install_rpath: ':'.join(_runtime_rpath),
+        install_rpath: _lib_install_rpath,
         install: true,
         gnu_symbol_visibility: 'default',
     )
+
+    # One-release compat: callers and older wheels still open the previous soname.
+    _engine_real = fs.name(metatomic_engine.full_path())
+    _engine_compat = ['libmetatomic_engine.so']
+    if host_system == 'darwin'
+        _engine_compat = ['libmetatomic_engine.dylib']
+    elif host_system == 'windows'
+        _engine_compat = ['metatomic_engine.dll', 'libmetatomic_engine.dll']
+    endif
+    if host_system != 'windows'
+        foreach compat : _engine_compat
+            install_symlink(
+                compat,
+                install_dir: get_option('libdir'),
+                pointing_to: _engine_real,
+            )
+            custom_target(
+                'metatomic_engine_compat_' + compat,
+                output: compat,
+                command: ['ln', '-sfn', _engine_real, '@OUTPUT@'],
+                depends: metatomic_engine,
+                build_by_default: true,
+            )
+        endforeach
+    endif
 endif
 
 # Full deps including readcon link_args (for executables and tests only)
@@ -1326,6 +1878,18 @@ if get_option('with_pyeonclient')
     subdir('python')
 endif
 
+# Shared eonclib already contains the static base objects. Linking that
+# archive into a test as well gives macOS a second PotRegistry, so the
+# process-wide force count stays at zero.
+if get_option('default_library') == 'static'
+    test_link = _linkto
+else
+    # eclib holds the one PotRegistry. Potential archives still have to be
+    # on the link line: a test can construct LAMMPSPot even when the client
+    # library did not pull that object in.
+    test_link = [eclib] + potentials
+endif
+
 # ---------------------- Executable
 
 ec = executable(
@@ -1337,7 +1901,8 @@ ec = executable(
     cpp_args: [_args, '-w'],
     link_args: _linkargs,
     build_rpath: ':'.join(_runtime_rpath),
-    install_rpath: ':'.join(_runtime_rpath),
+    install_rpath: _exe_install_rpath,
+    pie: false,
     # Standalone pyeonclient wheels only need the extension + shared libs.
     install: get_option('install_eon_server'),
 )
@@ -1359,10 +1924,24 @@ if get_option('with_tests')
         dependencies: _exe_deps,
         link_with: _linkto,
     )
+
+    # An MPI client reads its flags unless an eOn server launched it, so
+    # --version exits 0 outside a server and when standalone.
+    if get_option('with_mpi').enabled()
+        test('eonclient_mpi_version', ec, args: ['--version'], suite: ['eon'])
+        test(
+            'eonclient_mpi_version_standalone',
+            ec,
+            args: ['--version'],
+            env: ['EON_CLIENT_STANDALONE=1'],
+            suite: ['eon'],
+        )
+    endif
 endif
 # ------------------------ Tests
 
 if get_option('with_tests')
+    # test_args is _args, so unit tests use the same contraction mode.
     test_args = _args
     test_deps = _exe_deps
     testMain = library(
@@ -1371,12 +1950,17 @@ if get_option('with_tests')
         dependencies: _deps,  # static lib: use _deps (no readcon link_args)
         include_directories: _incdirs,
         cpp_args: test_args,
-        link_with: _linkto,
+        link_with: test_link,
     )
     test_array = [  #
         ['test_impldim', 'ImpDimerTest.cpp', 'saddle_search'],
+        ['test_path_integral', 'PathIntegralTest.cpp', '', 300],
+        ['test_piqtst', 'PIQTSTTest.cpp', '', 120],
         ['strparse_run', 'StringHelpersTest.cpp', ''],
         ['test_matter', 'MatterTest.cpp', 'neb_morse'],
+        # The cubic rate at 600 beads, and its half-ring comparison, run
+        # past the default 30s.
+        ['test_tunneling', 'TunnelingTest.cpp', '', 1200],
         ['test_pot', 'PotTest.cpp', 'neb_morse'],
         ['test_rgpot_adapter', 'RgpotAdapterTest.cpp', 'neb_morse'],
         # ['approve_params', 'ApproveParams.cpp', ''], # needs to handle additional parameters
@@ -1385,29 +1969,50 @@ if get_option('with_tests')
         ['test_proj_rot_trans', 'ProjectOutRotTransTest.cpp', ''],
         ['test_epicenters', 'EpiCentersTest.cpp', 'Pt_Heptamer_FrozenLayers'],
         ['test_storage_order', 'StorageOrderTest.cpp', ''],
+        ['test_for_each_image', 'ForEachImageTest.cpp', ''],
         # neb_morse workdir: displacement synth test needs reactant.con (#189)
         ['test_helpers', 'HelperFunctionsTest.cpp', 'neb_morse'],
+        ['test_bundling', 'BundlingTest.cpp', ''],
+        ['test_xtsci_eindir', 'XtsciEindirTest.cpp', ''],
         ['test_lammps_loader', 'LammpsLoaderTest.cpp', ''],
+        ['test_plugin_loader', 'PluginLoaderTest.cpp', ''],
+        ['test_ira_resource', 'IRAResourceTest.cpp', ''],
+        ['test_artn_resource', 'ARTnResourceTest.cpp', ''],
         ['test_pot_registry', 'PotRegistryTest.cpp', ''],
+        ['test_runtime', 'RuntimeTest.cpp', ''],
+        ['test_metatomic_loader', 'MetatomicLoaderTest.cpp', ''],
         ['test_neb_lj', 'NEBMorseTest.cpp', 'neb_morse'],
-        ['test_neb_regression', 'NEBRegressionTest.cpp', 'neb_morse'],
+        ['test_relax_engine', 'RelaxEngineAbiTest.cpp', 'neb_morse'],
+        ['test_solid_state_neb', 'SolidStateNEBTest.cpp', ''],
+        ['test_neb_regression', 'NEBRegressionTest.cpp', 'neb_lj13'],
         ['test_dimer', 'DimerTest.cpp', 'neb_morse'],
         ['test_saddle', 'SaddleSearchTest.cpp', 'neb_morse'],
         ['test_confileio', 'ConFileIOTest.cpp', 'neb_morse'],
         ['test_approve_confileio', 'ApproveConFileIO.cpp', 'neb_morse'],
+        ['test_con_restart_exact', 'ConRestartExact.cpp', 'neb_morse'],
         ['test_minimization', 'MinimizationTest.cpp', 'neb_morse'],
         ['test_optimizer', 'OptimizerTest.cpp', ''],
         ['test_fpe_handler', 'FPEHandlerTest.cpp', ''],
         ['test_dynamics', 'DynamicsTest.cpp', 'neb_morse'],
-        ['test_jobs', 'JobIntegrationTest.cpp', 'neb_morse'],
+        # The LJ13 rate is three cooled ring searches.
+        ['test_jobs', 'JobIntegrationTest.cpp', 'neb_morse', 1200],
+        ['test_ohtst_scan', 'OHTSTScanTest.cpp', ''],
         ['test_hessian', 'HessianTest.cpp', 'neb_morse'],
         ['test_geom', 'GeometryAnalysisTest.cpp', 'neb_morse'],
         ['test_params_json', 'ParametersJSONTest.cpp', ''],
         ['test_params_ssot', 'ParametersSSOTTest.cpp', ''],
         ['test_bondboost', 'BondBoostTest.cpp', 'neb_morse'],
+        ['test_job_result', 'JobResultProvenanceTest.cpp', ''],
+        ['test_prefactor', 'PrefactorTest.cpp', 'neb_morse'],
+        ['test_job_runners', 'JobRunnerCoverageTest.cpp', 'neb_morse'],
         ['test_emt_cu', 'EMTCuTest.cpp', 'cu_fcc'],
         ['test_neb_subsystem', 'NEBSubsystemTest.cpp', ''],
+        ['test_neb_zoom', 'NEBZoomTest.cpp', ''],
     ]
+    # posix_spawn. On Windows the only case is skipped and Catch2 exits 4.
+    if not is_windows
+        test_array += [['test_client_timing', 'ClientTimingTest.cpp', '', 60]]
+    endif
     # Fortran potential tests: require Fortran shared libs at runtime
     if get_option('with_fortran')
         test_array += [
@@ -1434,8 +2039,17 @@ if get_option('with_tests')
     if get_option('with_artn')
         test_array += [['test_artn', 'ARTnTest.cpp', 'neb_morse']]
     endif
+    if get_option('with_rgsaddle')
+        test_array += [['test_rgsaddle_band', 'RgsaddleBandTest.cpp', 'neb_morse']]
+    endif
     if get_option('with_ira')
         test_array += [['test_ira', 'IRATest.cpp', 'saddle_search']]
+    endif
+    if with_gprd
+        test_array += [['test_gpr_helpers', 'GPRHelpersTest.cpp', '']]
+        # Frozen GprMeanPotential fixed-point parity between the eonclient
+        # LBFGS and the gpr band engine.
+        test_array += [['test_gprmean_fixedpoint', 'GprMeanFixedPointTest.cpp', '']]
     endif
     # Build the Fortran potential library search path for tests.
     # Each Fortran shared lib lives in its subdir of the build tree,
@@ -1461,6 +2075,106 @@ if get_option('with_tests')
         'systems',
     )
     _test_env.set('EON_TEST_SYSTEMS_DIR', _systems_dir)
+    _test_env.set('EONCLIENT', ec.full_path())
+    _test_env.set('EON_RELAX_ENGINE', eon_relax_engine.full_path())
+    # The Metatomic job puts torch/lib ahead of the pixi prefix. The
+    # engine DLL was linked against the prefix's capnp, kj, and flang
+    # runtimes. A same-named DLL from torch is missing those entry
+    # points and the process exits 0xC0000139. The prefix bins, then
+    # the built readcon DLL, come first.
+    if is_windows
+        _prefix_bin = get_option('prefix') / 'bin'
+        _prefix_lbin = get_option('prefix') / 'Library' / 'bin'
+        if fs.is_dir(_prefix_bin)
+            _test_env.prepend('PATH', _prefix_bin)
+        endif
+        if fs.is_dir(_prefix_lbin)
+            _test_env.prepend('PATH', _prefix_lbin)
+        endif
+    endif
+    if _readcon_runtime_dir != ''
+        _test_env.prepend('PATH', _readcon_runtime_dir)
+    endif
+    # Delay-load reads EON_WIN_DLL_DIRS before the first eon_relax_* call.
+    # Semicolon-separated. These are the DLLs the engine was linked against.
+    # SetDefaultDllDirectories then ignores PATH, so torch cannot shadow them.
+    if is_windows
+        _win_dll_dirs = []
+        if _readcon_runtime_dir != ''
+            _win_dll_dirs += _readcon_runtime_dir
+        endif
+        _pbin = get_option('prefix') / 'bin'
+        _lbin = get_option('prefix') / 'Library' / 'bin'
+        if fs.is_dir(_lbin)
+            _win_dll_dirs += _lbin
+        endif
+        if fs.is_dir(_pbin)
+            _win_dll_dirs += _pbin
+        endif
+        foreach _extra : _win_mta_dll_dirs
+            if fs.is_dir(_extra)
+                _win_dll_dirs += _extra
+            endif
+        endforeach
+        _win_dll_dirs += fs.parent(eon_relax_engine.full_path())
+        _test_env.set('EON_WIN_DLL_DIRS', ';'.join(_win_dll_dirs))
+    endif
+    # Windows loads a DLL's imports from the executable directory before
+    # PATH. Stage the engine's non-system imports beside the test, the
+    # same place the Fortran pot DLLs sit. Torch on PATH cannot shadow
+    # them.
+    _stage_engine_imports = []
+    _have_staged_engine_imports = false
+    if is_windows
+        _stage_search = []
+        if _readcon_runtime_dir != ''
+            _stage_search += _readcon_runtime_dir
+        endif
+        _lbin = get_option('prefix') / 'Library' / 'bin'
+        _pbin = get_option('prefix') / 'bin'
+        if fs.is_dir(_lbin)
+            _stage_search += _lbin
+        endif
+        if fs.is_dir(_pbin)
+            _stage_search += _pbin
+        endif
+        # Prefix bins stay first. A later directory is used only when
+        # the earlier copy does not export the imported symbol. Torch
+        # and the metatensor bins are those later directories. The DLLs
+        # live in lib for torch and in the sibling bin for the wheels.
+        foreach _extra : _win_mta_dll_dirs
+            if fs.is_dir(_extra)
+                _stage_search += _extra
+            endif
+        endforeach
+        _stage_engine_imports = custom_target(
+            'stage-engine-dll-imports',
+            input: eon_relax_engine,
+            output: 'engine-dll-imports.stamp',
+            command: [
+                py,
+                meson.project_source_root() / 'scripts' / 'ci' / 'win_stage_imports.py',
+                '@INPUT@',
+                '@OUTPUT@',
+            ] + _stage_search,
+            build_by_default: true,
+        )
+        _have_staged_engine_imports = true
+    endif
+    # Meson puts metatomic wheel bins ahead of PATH. Their c10.dll is
+    # missing an entry point, and test_relax_engine exits 0xC0000139.
+    # Copying those DLLs beside every test breaks the rest of the suite.
+    # Prepend the prefix and the linked torch directory for this test only.
+    _relax_front = []
+    if is_windows and get_option('with_metatomic') and get_option('pip_metatomic')
+        if fs.is_dir(_lbin)
+            _relax_front += _lbin
+        endif
+        if fs.is_dir(_pbin)
+            _relax_front += _pbin
+        endif
+        _relax_front += [LIB_TORCH_LIB_PATH, LIB_TORCH_BIN_PATH]
+    endif
     if _fortran_pot_dirs.length() > 0
         # FortranPotLoader splits on ';' on Windows (drive letters break ':').
         # Same pathsep rule as PATH: win=';' unix=':'.
@@ -1471,32 +2185,94 @@ if get_option('with_tests')
         )
     endif
 
+    _delayimp_dep = []
+    if is_windows
+        _delayimp_dep = [cppc.find_library('delayimp', required: true)]
+    endif
     foreach test : test_array
         test_timeout = test.get(3, 30)
+        _case_env = _test_env
+        _case_depends = []
+        if _have_readcon_dll_beside
+            _case_depends += [_readcon_dll_beside]
+        endif
+        if _have_staged_engine_imports
+            _case_depends += [_stage_engine_imports]
+        endif
+        if test.get(0) == 'test_client_timing'
+            _case_depends += [ec]
+        elif test.get(0) == 'test_serve_spec'
+            # Spawn eonclient. The shared test env is one object, so this
+            # case gets its own copy plus the client path.
+            _case_env = environment()
+            _case_env.set('EON_TEST_SYSTEMS_DIR', _systems_dir)
+            _case_env.set('EONCLIENT', ec.full_path())
+            _case_depends = [ec]
+        endif
+        _test_exe = executable(
+            test.get(0),
+            sources: [
+                'unit_tests/' + test.get(1),
+                'thirdparty/catch2/catch_amalgamated.cpp',
+            ],
+            include_directories: test.get(0) == 'test_relax_engine'
+            ? _incdirs + [include_directories('.')]
+            : _incdirs,
+            cpp_args: test_args,
+            # Include /STACK:16M (Windows) so EAM Al Fortran pots do not
+            # SIGSEGV with STATUS_STACK_OVERFLOW (default stack is 1 MB).
+            link_args: (
+                test.get(0) == 'test_relax_engine' and is_windows
+            )
+            ? _linkargs + ['/DELAYLOAD:eon_relax_engine.dll']
+            : _linkargs,
+            dependencies: test.get(0) == 'test_relax_engine'
+            ? test_deps + [capnp_dep] + _delayimp_dep
+            : test_deps,
+            link_with: test.get(0) == 'test_relax_engine'
+            ? test_link + [eon_relax_engine]
+            : test_link,
+            build_rpath: ':'.join(_runtime_rpath),
+        )
+        _test_prog = _test_exe
+        _test_args = []
+        if test.get(0) == 'test_relax_engine' and _relax_front.length() > 0
+            _test_prog = py
+            _test_args = [
+                meson.project_source_root() / 'scripts' / 'ci' / 'win_relax_engine_test.py',
+                _test_exe.full_path(),
+            ] + _relax_front
+            _case_depends += [_test_exe]
+        endif
         test(
             test.get(0),
-            executable(
-                test.get(0),
-                sources: [
-                    'unit_tests/' + test.get(1),
-                    'thirdparty/catch2/catch_amalgamated.cpp',
-                ],
-                dependencies: test_deps,
-                include_directories: _incdirs,
-                cpp_args: test_args,
-                # Include /STACK:16M (Windows) so EAM Al Fortran pots do not
-                # SIGSEGV with STATUS_STACK_OVERFLOW (default stack is 1 MB).
-                link_args: _linkargs,
-                link_with: _linkto,
-                build_rpath: ':'.join(_runtime_rpath),
-            ),
+            _test_prog,
+            args: _test_args,
             workdir: meson.project_source_root() + '/client/unit_tests/data/systems/' + test.get(
                 2,
             ),
             timeout: test_timeout,
-            env: _test_env,
+            env: _case_env,
+            depends: _case_depends,
         )
     endforeach
+    # potential_base.cpp is enough for computePt. The rest of the water
+    # library is not part of the default build.
+    test(
+        'test_compute_pt',
+        executable(
+            'test_compute_pt',
+            sources: [
+                'unit_tests/ComputePtTest.cpp',
+                'potentials/Water/potential_base.cpp',
+                'thirdparty/catch2/catch_amalgamated.cpp',
+            ],
+            include_directories: _incdirs,
+            cpp_args: test_args,
+        ),
+        timeout: 30,
+        env: _test_env,
+    )
     if get_option('with_xtb')
         # Timing harness for linked ship vs rgpot dlopen (not a Catch suite).
         executable(
@@ -1505,7 +2281,7 @@ if get_option('with_tests')
             dependencies: test_deps,
             include_directories: _incdirs,
             cpp_args: test_args,
-            link_with: _linkto,
+            link_with: test_link,
             build_rpath: ':'.join(_runtime_rpath),
             install: false,
         )
@@ -1524,7 +2300,7 @@ if get_option('with_tests')
             dependencies: test_deps,
             include_directories: _incdirs,
             cpp_args: test_args,
-            link_with: _linkto,
+            link_with: test_link,
         )
 
         test_workdir = meson.project_source_root() + '/client/unit_tests/data/systems/nwchem_test'
@@ -1546,17 +2322,19 @@ if get_option('with_tests')
         message('NWChem executable not found, skipping SocketNWChemPotTest.')
     endif
 
-    if get_option('with_rgpot') and not is_windows
+    if not is_windows
         test_rgpot_exe = executable(
             'test_rgpot_pot',
             sources: [
                 'unit_tests/RgpotPotTest.cpp',
+                'unit_tests/CpmdMessageTest.cpp',
+                'unit_tests/GroupScheduleTest.cpp',
                 'thirdparty/catch2/catch_amalgamated.cpp',
             ],
             dependencies: test_deps,
             include_directories: _incdirs,
             cpp_args: test_args,
-            link_with: _linkto,
+            link_with: test_link,
         )
         _rgpot_test_env = environment()
         _rgpot_test_env.set(
@@ -1582,7 +2360,131 @@ if get_option('with_tests')
             workdir: meson.project_source_root() +
                      '/client/unit_tests/data/systems/rgpot_nwchem_test',
         )
+        # librgpot and librgpot_pot are MPI-free; the MPI side loads on
+        # demand, so eonclient itself must not map libmpi or a transport.
+        if _rgpot_mpi_dep.found() and host_machine.system() == 'linux'
+            test(
+                'test_eonclient_no_mpi_at_load',
+                find_program('bash'),
+                args: [
+                    meson.project_source_root()
+                    / 'client'
+                    / 'unit_tests'
+                    / 'check_no_mpi_closure.sh',
+                    ec.full_path(),
+                ],
+                depends: [ec],
+                suite: ['eon', 'rgpot'],
+            )
+        endif
+        # The three cases call the calculator-group agreement. That code
+        # is compiled only when rgpot links MPI. mpirun on PATH is not
+        # that build, and the cases then fail closed.
+        _rgpot_mpirun = find_program('mpirun', 'mpiexec', required: false)
+        _rgpot_bash = find_program('bash', required: false)
+        if _rgpot_mpi_dep.found() and _rgpot_mpirun.found() and _rgpot_bash.found()
+            rgpot_mpi_exit = executable(
+                'rgpot_mpi_exit',
+                sources: ['unit_tests/rgpot_mpi_exit.cpp'],
+                dependencies: test_deps,
+                include_directories: _incdirs,
+                cpp_args: test_args,
+                link_args: _linkargs,
+                link_with: test_link,
+                build_rpath: ':'.join(_runtime_rpath),
+            )
+            _rgpot_mpi_script = (
+                meson.project_source_root()
+                / 'client'
+                / 'unit_tests'
+                / 'run_rgpot_mpi.sh'
+            )
+            test(
+                'test_rgpot_mpi_fault',
+                _rgpot_bash,
+                args: [_rgpot_mpi_script, rgpot_mpi_exit.full_path(), 'fault'],
+                timeout: 90,
+                suite: ['eon', 'rgpot'],
+                is_parallel: false,
+                env: _rgpot_test_env,
+            )
+            test(
+                'test_rgpot_mpi_abort',
+                _rgpot_bash,
+                args: [_rgpot_mpi_script, rgpot_mpi_exit.full_path(), 'abort'],
+                timeout: 90,
+                suite: ['eon', 'rgpot'],
+                is_parallel: false,
+                env: _rgpot_test_env,
+            )
+            test(
+                'test_rgpot_mpi_single',
+                _rgpot_bash,
+                args: [_rgpot_mpi_script, rgpot_mpi_exit.full_path(), 'single'],
+                timeout: 90,
+                suite: ['eon', 'rgpot'],
+                is_parallel: false,
+                env: _rgpot_test_env,
+            )
+            test(
+                'test_rgpot_mpi_uneven',
+                _rgpot_bash,
+                args: [_rgpot_mpi_script, rgpot_mpi_exit.full_path(), 'uneven'],
+                timeout: 90,
+                suite: ['eon', 'rgpot'],
+                is_parallel: false,
+                env: _rgpot_test_env,
+            )
+            test(
+                'test_rgpot_mpi_params',
+                _rgpot_bash,
+                args: [_rgpot_mpi_script, rgpot_mpi_exit.full_path(), 'params'],
+                timeout: 90,
+                suite: ['eon', 'rgpot'],
+                is_parallel: false,
+                env: _rgpot_test_env,
+            )
+        endif
     endif
+
+    # Compile the kernels into this binary. libhwy is static and hidden
+    # inside libeonclib, so a test that only links the shared library
+    # cannot switch Highway targets with SetSupportedTargetsForTest.
+    _force_norm_deps = []
+    if _hwy_use
+        _force_norm_deps += [hwy_dep]
+    endif
+    test(
+        'test_force_norm_targets',
+        executable(
+            'test_force_norm_targets',
+            sources: [
+                'unit_tests/ForceNormHighwayTest.cpp',
+                'ForceNorm.cpp',
+                'PbcSimd.cpp',
+                'thirdparty/catch2/catch_amalgamated.cpp',
+            ],
+            include_directories: _incdirs,
+            cpp_args: test_args,
+            dependencies: _force_norm_deps,
+        ),
+        suite: ['eon'],
+        timeout: 60,
+    )
+
+    # Highway kernels must not contain a fused multiply-add. The script
+    # skips on Windows and when objdump or Highway is missing.
+    test(
+        'fp_contract_kernels',
+        py,
+        args: [
+            meson.project_source_root() / 'scripts' / 'check_fp_contract.py',
+            eclib.full_path(),
+        ],
+        depends: [eclib],
+        suite: ['eon'],
+        timeout: 180,
+    )
 
     # Benchmarks (not in default test suite -- run via: meson test --benchmark)
     bench_pot_exe = executable('bench_pot',
@@ -1594,7 +2496,7 @@ if get_option('with_tests')
         dependencies: test_deps,
         include_directories: _incdirs,
         cpp_args: test_args,
-        link_with: _linkto,
+        link_with: test_link,
     )
     benchmark('bench_pot', bench_pot_exe,
         args: ['[.benchmark]'],

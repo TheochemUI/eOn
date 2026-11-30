@@ -18,6 +18,8 @@
 #include "eon/Eigen.h"
 #include "eon/HelperFunctions.h"
 #include "eon/NEBForceProjection.h"
+#include "eon/NEBOcinebController.h"
+#include "eon/NEBProjection.h"
 #include "eon/NEBSplineExtrema.h"
 #include "eon/NEBSpringForce.h"
 #include "eon/NEBTangent.h"
@@ -205,6 +207,30 @@ TEST_CASE("climbingImageForce: reverses parallel component", "[neb]") {
   REQUIRE(fCI(0, 1) == Catch::Approx(4.0));
 }
 
+TEST_CASE("OCINEB walkHelped scores the walked image", "[neb][ocineb]") {
+  using eonc::neb::OCINEBController;
+  // Parent DA first MMF: dimer raw force 0.043 on image 6, band CI
+  // hopped to a neighbor at 3.84. Help is the 0.043.
+  REQUIRE(OCINEBController::walkHelped(0.043, 2.3855, 0));
+  REQUIRE_FALSE(OCINEBController::walkHelped(3.8373, 2.3855, 0));
+  // Bicyclobutane: alignment reject, walked force rose.
+  REQUIRE_FALSE(OCINEBController::walkHelped(3.5028, 1.4958, -1));
+  // Positive curvature never counts as help.
+  REQUIRE_FALSE(OCINEBController::walkHelped(0.01, 2.0, -2));
+  REQUIRE_FALSE(OCINEBController::walkHelped(2.3855, 2.3855, 0));
+}
+
+TEST_CASE("OCINEB positive curvature is not a converged climb",
+          "[neb][ocineb]") {
+  using eonc::neb::OCINEBController;
+  REQUIRE(OCINEBController::convergedClimb(0.001, 0.01, 0));
+  REQUIRE(OCINEBController::convergedClimb(0.001, 0.01, 1));
+  REQUIRE(OCINEBController::convergedClimb(0.001, 0.01, -1));
+  REQUIRE_FALSE(OCINEBController::convergedClimb(0.001, 0.01, -2));
+  REQUIRE_FALSE(OCINEBController::convergedClimb(0.01, 0.01, 0));
+  REQUIRE_FALSE(OCINEBController::convergedClimb(0.01, 0.01, -2));
+}
+
 TEST_CASE("climbingImageForce: includes DNEB contribution", "[neb]") {
   AtomMatrix tangent = make3({1, 0, 0, 0, 0, 0, 0, 0, 0});
   tangent /= tangent.norm();
@@ -266,6 +292,55 @@ TEST_CASE("computeDNEB: switching function behavior", "[neb]") {
   // Other components should be zero (no y or x contribution)
   REQUIRE(dneb(0, 0) == Catch::Approx(0.0).margin(1e-12));
   REQUIRE(dneb(0, 1) == Catch::Approx(0.0).margin(1e-12));
+}
+
+TEST_CASE("computeDNEB: without switching keeps the perpendicular remainder",
+          "[neb]") {
+  AtomMatrix tangent = make3({1, 0, 0, 0, 0, 0, 0, 0, 0});
+  tangent /= tangent.norm();
+
+  AtomMatrix fSpring = make3({0, 0, 2, 0, 0, 0, 0, 0, 0});
+  AtomMatrix fPerp = make3({0, 1, 0, 0, 0, 0, 0, 0, 0});
+
+  AtomMatrix dneb = eonc::neb::computeDNEB(fSpring, tangent, fPerp, false);
+
+  REQUIRE(dneb(0, 2) == Catch::Approx(2.0).epsilon(1e-10));
+  REQUIRE(dneb(0, 0) == Catch::Approx(0.0).margin(1e-12));
+  REQUIRE(dneb(0, 1) == Catch::Approx(0.0).margin(1e-12));
+}
+
+TEST_CASE("DNEB_Projection honors doubly_nudged_switching", "[neb]") {
+  AtomMatrix tangent = make3({1, 0, 0, 0, 0, 0, 0, 0, 0});
+  tangent /= tangent.norm();
+  AtomMatrix force = make3({0, 1, 0, 0, 0, 0, 0, 0, 0});
+  AtomMatrix fSpring = make3({0, 0, 2, 0, 0, 0, 0, 0, 0});
+  eonc::neb::SpringResult spring{AtomMatrix::Zero(3, 3), fSpring};
+  eonc::neb::ImageForceData data{force, tangent, spring, 3, 3};
+
+  AtomMatrix off = eonc::neb::DNEB_Projection{false}.project(data);
+  AtomMatrix on = eonc::neb::DNEB_Projection{true}.project(data);
+
+  double expectedSwitch = 2.0 / eonc::helpers::pi * std::atan(1.0 / 4.0);
+  REQUIRE(off(0, 1) == Catch::Approx(1.0).epsilon(1e-10));
+  REQUIRE(off(0, 2) == Catch::Approx(2.0).epsilon(1e-10));
+  REQUIRE(on(0, 1) == Catch::Approx(1.0).epsilon(1e-10));
+  REQUIRE(on(0, 2) == Catch::Approx(2.0 * expectedSwitch).epsilon(1e-10));
+}
+
+TEST_CASE("buildProjectionStrategy stores doubly_nudged_switching", "[neb]") {
+  Parameters params;
+  ParametersLoadAccess::neb_options(params).spring.doubly_nudged = true;
+  ParametersLoadAccess::neb_options(params).spring.use_switching = false;
+  auto strat = eonc::neb::buildProjectionStrategy(params);
+  const auto *off = std::get_if<eonc::neb::DNEB_Projection>(&strat);
+  REQUIRE(off != nullptr);
+  REQUIRE_FALSE(off->use_switching);
+
+  ParametersLoadAccess::neb_options(params).spring.use_switching = true;
+  strat = eonc::neb::buildProjectionStrategy(params);
+  const auto *on = std::get_if<eonc::neb::DNEB_Projection>(&strat);
+  REQUIRE(on != nullptr);
+  REQUIRE(on->use_switching);
 }
 
 // ===== zeroTranslation =====================================================
@@ -471,6 +546,73 @@ TEST_CASE("findExtrema: no extremum when derivative has no real root in [0,1]",
   // disc of quadratic: 9-12 = -3 < 0 => no real roots
   double disc = seg.c * seg.c - 3.0 * seg.b * seg.d;
   REQUIRE(disc < 0.0);
+}
+
+// One interval, images one angstrom apart along x, so the projected force
+// times the spacing is the force itself. Energy and forces are stamped;
+// the potential is not evaluated.
+eonc::neb::ExtremaResult bandExtrema(double energy0, double force0,
+                                     double energy1, double force1) {
+  Parameters params;
+  auto pot = eonc::helpers::sharePotential(
+      eonc::helpers::makePotential(PotType::LJ, params));
+  auto image = [&](double x, double energy, double forceX) {
+    auto matter = std::make_shared<Matter>(pot, params);
+    matter->resize(1);
+    matter->setPeriodic(false);
+    AtomMatrix pos(1, 3);
+    pos.setZero();
+    pos(0, 0) = x;
+    matter->setPositions(pos);
+    AtomMatrix force(1, 3);
+    force.setZero();
+    force(0, 0) = forceX;
+    matter->setForces(force);
+    matter->setComputedPotential(energy, 0.0);
+    return matter;
+  };
+  std::vector<std::shared_ptr<Matter>> path{image(0.0, energy0, force0),
+                                            image(1.0, energy1, force1)};
+  std::vector<std::shared_ptr<AtomMatrix>> tangent;
+  return eonc::neb::findSplineExtrema(path, tangent, 0);
+}
+
+TEST_CASE("findSplineExtrema: zero cubic term stores the barrier once",
+          "[neb]") {
+  // U1 = U2 = 0, F1 = -1, F2 = 1 => d = 0, one maximum at f = 0.5.
+  auto result = bandExtrema(0.0, -1.0, 0.0, 1.0);
+  REQUIRE(result.numExtrema == 1);
+  REQUIRE(result.positions[0] == Catch::Approx(0.5).margin(1e-12));
+  REQUIRE(result.energies[0] == Catch::Approx(0.25).margin(1e-12));
+  REQUIRE(result.curvatures[0] == Catch::Approx(-2.0).margin(1e-12));
+}
+
+TEST_CASE("findSplineExtrema: repeated cubic root is stored once", "[neb]") {
+  // d = 1, c = -1.5, b = 0.75 => discriminant 0, one root at f = 0.5.
+  auto result = bandExtrema(0.0, -0.75, 0.25, -0.75);
+  REQUIRE(result.numExtrema == 1);
+  REQUIRE(result.positions[0] == Catch::Approx(0.5).margin(1e-12));
+  REQUIRE(result.energies[0] == Catch::Approx(0.125).margin(1e-12));
+  REQUIRE(result.curvatures[0] == Catch::Approx(0.0).margin(1e-12));
+}
+
+TEST_CASE("findSplineExtrema: two distinct roots in range are both kept",
+          "[neb]") {
+  // Roots at f = 0.25 and f = 0.75.
+  auto result = bandExtrema(0.0, -0.5625, 0.0625, -0.5625);
+  REQUIRE(result.numExtrema == 2);
+  REQUIRE(result.positions[0] == Catch::Approx(0.25).margin(1e-12));
+  REQUIRE(result.positions[1] == Catch::Approx(0.75).margin(1e-12));
+  REQUIRE(result.energies[0] == Catch::Approx(0.0625).margin(1e-12));
+  REQUIRE(result.energies[1] == Catch::Approx(0.0).margin(1e-12));
+  REQUIRE(result.curvatures[0] == Catch::Approx(-1.5).margin(1e-12));
+  REQUIRE(result.curvatures[1] == Catch::Approx(1.5).margin(1e-12));
+}
+
+TEST_CASE("findSplineExtrema: no real stationary point stores nothing",
+          "[neb]") {
+  auto result = bandExtrema(0.0, -20.0, 10.0, -20.0);
+  REQUIRE(result.numExtrema == 0);
 }
 
 } // namespace tests

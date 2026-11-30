@@ -11,15 +11,18 @@
 */
 #include "eon/potentials/LAMMPS/LAMMPSPot.h"
 #include "eon/EonLogger.h"
+#include "eon/Parameters.h"
 #include "eon/fpe_handler.h"
 #include "eon/potentials/LAMMPS/LammpsLoader.h"
 
+#include <atomic>
 #include <cmath>
 #include <cstring>
 #include <filesystem>
 #include <format>
 #include <fstream>
 #include <map>
+#include <stdexcept>
 #include <string>
 
 #if !defined(EONMPI) && !defined(IS_WINDOWS)
@@ -35,19 +38,38 @@
 
 #ifdef EONMPI
 #define LAMMPS_LIB_MPI
+#include "eon/ParametersMpi.h"
 #endif
 
-LAMMPSPot::LAMMPSPot(const Parameters &p)
-    : Potential(p),
-      lammpsThr{p.potential_options.LAMMPSThreads}
+LAMMPSPot::LAMMPSPot(const eonc::Parameters &p)
+    : LAMMPSPot(p, eonc::LammpsLoader::instance(), true) {}
+
+LAMMPSPot::LAMMPSPot(const eonc::Parameters &p, eonc::ILammpsLoader &loader)
+    : LAMMPSPot(p, loader, false) {}
+
+LAMMPSPot::LAMMPSPot(const eonc::Parameters &p, eonc::ILammpsLoader &loader,
+                     bool isolate_worker)
+    : eonc::Potential(p),
+      loader_{loader},
+      lammpsThr{p.potential_options().LAMMPSThreads},
+      lammpsLogging_{p.potential_options().LAMMPSLogging}
 #ifdef EONMPI
       ,
-      mpiComm{p.potential_options.MPIClientComm}
+      mpiComm{eonc::getMpiClientComm(p)}
 #endif
 {
   // Fail fast if LAMMPS library not available
-  eonc::LammpsLoader::instance().require_loaded();
+  loader_.require_loaded();
+  if (lammpsLogging_) {
+    static std::atomic<int> ids{0};
+    lammpsLogIndex_ = ids.fetch_add(1);
+    lammpsScreenPath_ =
+        "client_lammps-" + std::to_string(lammpsLogIndex_) + ".log";
+  }
 #if !defined(EONMPI) && !defined(IS_WINDOWS)
+  if (!isolate_worker) {
+    return;
+  }
   // Fork the worker NOW, at construction, before this process ever opens a
   // LAMMPS instance (and thus before liblammps initialises MPI).  Open MPI
   // does not support using MPI in a process that called MPI_Init before fork,
@@ -55,17 +77,89 @@ LAMMPSPot::LAMMPSPot(const Parameters &p)
   // LAMMPSPot -- endpoints and per-image alike -- runs its LAMMPS in its own
   // child process, so the parent never initialises MPI at all.
   ensureWorker();
+#else
+  (void)isolate_worker;
 #endif
 }
 
 LAMMPSPot::~LAMMPSPot() { cleanMemory(); }
+
+void LAMMPSPot::setFixedMask(long nAtoms, const double *isFixed) {
+  std::unique_lock<std::mutex> lock(maskMutex_, std::defer_lock);
+  if (!workerChild_) {
+    lock.lock();
+  }
+  if (nAtoms <= 0 || isFixed == nullptr) {
+    fixedMask_.clear();
+    maskN_ = 0;
+    return;
+  }
+  fixedMask_.assign(isFixed, isFixed + 3 * nAtoms);
+  maskN_ = nAtoms;
+}
+
+void LAMMPSPot::applySetforce(long N) {
+  std::vector<double> mask;
+  {
+    // The worker child inherits this mutex across fork. Only the parent locks.
+    std::unique_lock<std::mutex> lock(maskMutex_, std::defer_lock);
+    if (!workerChild_) {
+      lock.lock();
+    }
+    if (LAMMPSObj == nullptr || maskN_ != N || fixedMask_.empty()) {
+      return;
+    }
+    mask = fixedMask_;
+  }
+  static constexpr const char *kUnfix[] = {"unfix eon_fx", "unfix eon_fy",
+                                           "unfix eon_fz", "unfix eon_freeze"};
+  static constexpr const char *kUngroup[] = {
+      "group eon_fx delete", "group eon_fy delete", "group eon_fz delete",
+      "group eon_frozen delete"};
+  for (const char *cmd : kUnfix) {
+    try {
+      lammpsCommand(cmd);
+    } catch (...) {
+    }
+  }
+  for (const char *cmd : kUngroup) {
+    try {
+      lammpsCommand(cmd);
+    } catch (...) {
+    }
+  }
+  // Matter stores per-axis isFixed. A z-only freeze must not leave LAMMPS
+  // free to move that atom in z.
+  std::string ids[3];
+  for (long i = 0; i < N; ++i) {
+    for (int ax = 0; ax < 3; ++ax) {
+      if (mask[static_cast<size_t>(3 * i + ax)] >= 0.5) {
+        ids[ax] += std::format("{} ", i + 1);
+      }
+    }
+  }
+  static constexpr const char *kGroup[] = {"eon_fx", "eon_fy", "eon_fz"};
+  static constexpr const char *kFix[] = {
+      "fix eon_fx eon_fx setforce 0.0 NULL NULL",
+      "fix eon_fy eon_fy setforce NULL 0.0 NULL",
+      "fix eon_fz eon_fz setforce NULL NULL 0.0"};
+  for (int ax = 0; ax < 3; ++ax) {
+    if (ids[ax].empty()) {
+      continue;
+    }
+    lammpsCommand(
+        ("group " + std::string(kGroup[ax]) + " id " + ids[ax]).c_str());
+    lammpsCommand(kFix[ax]);
+  }
+}
 
 void LAMMPSPot::cleanMemory() {
 #if !defined(EONMPI) && !defined(IS_WINDOWS)
   stopWorker();
 #endif
   if (LAMMPSObj != nullptr) {
-    eonc::LammpsLoader::instance().close(LAMMPSObj);
+    drainLammpsScreen();
+    loader_.close(LAMMPSObj);
     LAMMPSObj = nullptr;
   }
 }
@@ -143,7 +237,12 @@ void LAMMPSPot::ensureWorker() {
 
   int reqPipe[2]; // parent -> child
   int resPipe[2]; // child -> parent
-  if (pipe(reqPipe) != 0 || pipe(resPipe) != 0) {
+  if (pipe(reqPipe) != 0) {
+    throw std::runtime_error("LAMMPSPot: failed to create worker pipes");
+  }
+  if (pipe(resPipe) != 0) {
+    close(reqPipe[0]);
+    close(reqPipe[1]);
     throw std::runtime_error("LAMMPSPot: failed to create worker pipes");
   }
 
@@ -152,6 +251,10 @@ void LAMMPSPot::ensureWorker() {
   // MPI_COMM_WORLD; concurrent children never share a communicator.
   pid_t pid = fork();
   if (pid < 0) {
+    close(reqPipe[0]);
+    close(reqPipe[1]);
+    close(resPipe[0]);
+    close(resPipe[1]);
     throw std::runtime_error("LAMMPSPot: fork for worker failed");
   }
 
@@ -190,6 +293,7 @@ void LAMMPSPot::ensureWorker() {
 }
 
 void LAMMPSPot::runWorkerLoop() {
+  workerChild_ = true;
   // Running in the forked child.  Evaluate forces with an in-process LAMMPS
   // (this child's own MPI_COMM_WORLD) and stream results back to the parent.
   for (;;) {
@@ -210,6 +314,12 @@ void LAMMPSPot::runWorkerLoop() {
                    sizeof(double) * static_cast<size_t>(3 * N))) {
       _exit(1);
     }
+    std::vector<double> mask(static_cast<size_t>(3 * N), 0.0);
+    if (!readExact(reqFd, mask.data(),
+                   sizeof(double) * static_cast<size_t>(3 * N))) {
+      _exit(1);
+    }
+    setFixedMask(N, mask.data());
 
     std::vector<double> F(static_cast<size_t>(3 * N), 0.0);
     double U = 0.0;
@@ -218,12 +328,20 @@ void LAMMPSPot::runWorkerLoop() {
       forceLocal(N, R.data(), atomicNrs.data(), F.data(), &U, box);
     } catch (...) {
       status = 1;
+      haveStress_ = false;
+    }
+    double stressRaw[9] = {};
+    if (haveStress_) {
+      for (int i = 0; i < 9; ++i) {
+        stressRaw[i] = stress_(i / 3, i % 3);
+      }
     }
 
     if (!writeExact(resFd, &status, sizeof(status)) ||
         !writeExact(resFd, &U, sizeof(U)) ||
         !writeExact(resFd, F.data(),
-                    sizeof(double) * static_cast<size_t>(3 * N))) {
+                    sizeof(double) * static_cast<size_t>(3 * N)) ||
+        !writeExact(resFd, stressRaw, sizeof(stressRaw))) {
       _exit(1);
     }
   }
@@ -254,7 +372,7 @@ void LAMMPSPot::stopWorker() {
     bool reaped = false;
     for (int i = 0; i < 100; ++i) { // up to ~1 s
       pid_t r = waitpid(workerPid, &st, WNOHANG);
-      if (r == workerPid || r < 0) {
+      if (eonc::lammpsWorkerReaped(r, workerPid, errno)) {
         reaped = true;
         break;
       }
@@ -262,11 +380,32 @@ void LAMMPSPot::stopWorker() {
     }
     if (!reaped) {
       kill(workerPid, SIGKILL);
-      waitpid(workerPid, &st, 0);
+      for (;;) {
+        pid_t r = waitpid(workerPid, &st, 0);
+        if (r == workerPid || (r < 0 && errno != EINTR)) {
+          break;
+        }
+      }
     }
     workerPid = -1;
   }
   workerSpawned = false;
+}
+
+bool LAMMPSPot::noteScreenGeometry(long N, const double *box) {
+  bool changed = !screenHaveGeom_ || N != screenAtoms_;
+  if (!changed) {
+    for (int i = 0; i < 9; ++i) {
+      if (screenBox_[i] != box[i]) {
+        changed = true;
+        break;
+      }
+    }
+  }
+  screenHaveGeom_ = true;
+  screenAtoms_ = N;
+  std::memcpy(screenBox_, box, sizeof(screenBox_));
+  return changed;
 }
 #endif // !EONMPI && !IS_WINDOWS
 
@@ -275,9 +414,11 @@ void LAMMPSPot::force(long N, const double *R, const int *atomicNrs, double *F,
   variance = nullptr;
 
 #ifdef EONMPI
+  std::lock_guard<std::mutex> stateLock(workerMutex);
   forceLocal(N, R, atomicNrs, F, U, box);
 #elif defined(IS_WINDOWS)
   // No fork/pipe on Windows; call forceLocal directly.
+  std::lock_guard<std::mutex> stateLock(workerMutex);
   forceLocal(N, R, atomicNrs, F, U, box);
 #else
   // Drive the dedicated worker process so this image's LAMMPS runs in its own
@@ -288,12 +429,23 @@ void LAMMPSPot::force(long N, const double *R, const int *atomicNrs, double *F,
     rejectGeometry(U, F, N);
     return;
   }
+  const bool newWorker = !workerSpawned;
   ensureWorker();
+  const bool screenRestart = newWorker || noteScreenGeometry(N, box);
 
+  std::vector<double> mask(static_cast<size_t>(3 * N), 0.0);
+  {
+    std::lock_guard<std::mutex> lock(maskMutex_);
+    if (maskN_ == N && fixedMask_.size() == static_cast<size_t>(3 * N)) {
+      mask = fixedMask_;
+    }
+  }
   if (!writeExact(reqFd, &N, sizeof(N)) ||
       !writeExact(reqFd, atomicNrs, sizeof(int) * static_cast<size_t>(N)) ||
       !writeExact(reqFd, box, sizeof(double) * 9) ||
-      !writeExact(reqFd, R, sizeof(double) * static_cast<size_t>(3 * N))) {
+      !writeExact(reqFd, R, sizeof(double) * static_cast<size_t>(3 * N)) ||
+      !writeExact(reqFd, mask.data(),
+                  sizeof(double) * static_cast<size_t>(3 * N))) {
     // A worker stopped by an earlier rejected geometry leaves the request
     // pipe closed, so the first send after it fails. Respawning happens on
     // the next evaluation; reject this one rather than end the client.
@@ -333,9 +485,11 @@ void LAMMPSPot::force(long N, const double *R, const int *atomicNrs, double *F,
     }
   }
   int status = 0;
+  double stressRaw[9] = {};
   if (!readExact(resFd, &status, sizeof(status)) ||
       !readExact(resFd, U, sizeof(double)) ||
-      !readExact(resFd, F, sizeof(double) * static_cast<size_t>(3 * N))) {
+      !readExact(resFd, F, sizeof(double) * static_cast<size_t>(3 * N)) ||
+      !readExact(resFd, stressRaw, sizeof(stressRaw))) {
     --workerRespawnsLeft;
     EONC_LOG_WARNING(
         "[LAMMPSPot] worker died during force eval; {} respawns left "
@@ -345,7 +499,18 @@ void LAMMPSPot::force(long N, const double *R, const int *atomicNrs, double *F,
     rejectGeometry(U, F, N);
     return;
   }
+  if (screenRestart) {
+    lammpsScreenRestart_ = true;
+  }
+  stress_.setZero();
+  for (int row = 0; row < 3; ++row) {
+    for (int col = 0; col < 3; ++col) {
+      stress_(row, col) = stressRaw[row * 3 + col];
+    }
+  }
+  haveStress_ = status == 0 && stress_.allFinite();
   if (status != 0) {
+    drainLammpsScreen();
     --workerRespawnsLeft;
     EONC_LOG_WARNING(
         "[LAMMPSPot] worker reported an evaluation error; {} respawns left "
@@ -355,6 +520,7 @@ void LAMMPSPot::force(long N, const double *R, const int *atomicNrs, double *F,
     rejectGeometry(U, F, N);
     return;
   }
+  drainLammpsScreen();
   // A saddle search that never terminates silently truncates the event
   // table: the KMC residence time is 1/sum_j k_j over the discovered
   // mechanisms, so a dropped search removes a term and biases the clock
@@ -394,7 +560,7 @@ void LAMMPSPot::forceLocal(long N, const double *R, const int *atomicNrs,
   eonc::FPEHandler fpeh;
   fpeh.eat_fpe();
   try {
-    auto &lmp = eonc::LammpsLoader::instance();
+    auto &lmp = loader_;
 
     bool newLammps = false;
     for (int i = 0; i < 9; i++) {
@@ -411,19 +577,37 @@ void LAMMPSPot::forceLocal(long N, const double *R, const int *atomicNrs,
     }
 
     lmp.scatter_atoms(LAMMPSObj, "x", 1, 3, const_cast<double *>(R));
-    lmp.command(LAMMPSObj, "run 1 pre no post no");
+    applySetforce(N);
+    // New instance / box change: rebuild neighbors. create_atoms sits at
+    // the origin; pre no would evaluate on that neighbor list.
+    if (newLammps) {
+      lammpsCommand("run 1 pre yes post no");
+    } else {
+      lammpsCommand("run 1 pre no post no");
+    }
 
     auto *pe =
         static_cast<double *>(lmp.extract_variable(LAMMPSObj, "pe", nullptr));
-    *U = *pe;
-    free(pe);
-
     auto *fx =
         static_cast<double *>(lmp.extract_variable(LAMMPSObj, "fx", "all"));
     auto *fy =
         static_cast<double *>(lmp.extract_variable(LAMMPSObj, "fy", "all"));
     auto *fz =
         static_cast<double *>(lmp.extract_variable(LAMMPSObj, "fz", "all"));
+    if (!pe || !fx || !fy || !fz) {
+      if (pe)
+        free(pe);
+      if (fx)
+        free(fx);
+      if (fy)
+        free(fy);
+      if (fz)
+        free(fz);
+      throw std::runtime_error(
+          "LAMMPS: extract_variable returned null (pe/fx/fy/fz)");
+    }
+    *U = *pe;
+    free(pe);
 
     for (long i = 0; i < N; i++) {
       F[3 * i + 0] = fx[i];
@@ -443,6 +627,56 @@ void LAMMPSPot::forceLocal(long N, const double *R, const int *atomicNrs,
     free(fx);
     free(fy);
     free(fz);
+
+    // LAMMPS pressure is positive when the cell pushes outward. sigma =
+    // (1/V) dE/dε has the opposite sign. metal reports bars, real reports
+    // atmospheres. 1 eV/Angstrom^3 = 1.6021766208e6 bar.
+    auto *sxx = static_cast<double *>(
+        lmp.extract_variable(LAMMPSObj, "eon_sxx", nullptr));
+    auto *syy = static_cast<double *>(
+        lmp.extract_variable(LAMMPSObj, "eon_syy", nullptr));
+    auto *szz = static_cast<double *>(
+        lmp.extract_variable(LAMMPSObj, "eon_szz", nullptr));
+    auto *sxy = static_cast<double *>(
+        lmp.extract_variable(LAMMPSObj, "eon_sxy", nullptr));
+    auto *sxz = static_cast<double *>(
+        lmp.extract_variable(LAMMPSObj, "eon_sxz", nullptr));
+    auto *syz = static_cast<double *>(
+        lmp.extract_variable(LAMMPSObj, "eon_syz", nullptr));
+    const bool got = sxx && syy && szz && sxy && sxz && syz;
+    auto release = [&]() {
+      if (sxx)
+        free(sxx);
+      if (syy)
+        free(syy);
+      if (szz)
+        free(szz);
+      if (sxy)
+        free(sxy);
+      if (sxz)
+        free(sxz);
+      if (syz)
+        free(syz);
+    };
+    if (!got) {
+      release();
+      haveStress_ = false;
+      stress_.setZero();
+    } else {
+      constexpr double barPerEvA3 = 1.6021766208e6;
+      constexpr double barPerAtm = 1.01325;
+      const double toEv =
+          realunits ? -(barPerAtm / barPerEvA3) : -(1.0 / barPerEvA3);
+      stress_.setZero();
+      stress_(0, 0) = (*sxx) * toEv;
+      stress_(1, 1) = (*syy) * toEv;
+      stress_(2, 2) = (*szz) * toEv;
+      stress_(0, 1) = stress_(1, 0) = (*sxy) * toEv;
+      stress_(0, 2) = stress_(2, 0) = (*sxz) * toEv;
+      stress_(1, 2) = stress_(2, 1) = (*syz) * toEv;
+      haveStress_ = stress_.allFinite();
+      release();
+    }
   } catch (...) {
     fpeh.restore_fpe();
     throw;
@@ -450,15 +684,62 @@ void LAMMPSPot::forceLocal(long N, const double *R, const int *atomicNrs,
   fpeh.restore_fpe();
 }
 
+void LAMMPSPot::drainLammpsScreen() {
+  // makeNewLAMMPS runs in the worker. The child writes the screen file and
+  // must not call the process logger; the parent copies it after the reply.
+  if (workerChild_ || !lammpsLogging_ || lammpsScreenPath_.empty()) {
+    return;
+  }
+  std::error_code ec;
+  const auto sz = std::filesystem::file_size(lammpsScreenPath_, ec);
+  if (ec) {
+    return;
+  }
+  const auto fileSize = static_cast<std::int64_t>(sz);
+  lammpsScreenPos_ = eonc::lammpsScreenCursor(lammpsScreenPos_, fileSize,
+                                              lammpsScreenRestart_);
+  lammpsScreenRestart_ = false;
+  std::ifstream in(lammpsScreenPath_, std::ios::in | std::ios::binary);
+  if (!in) {
+    return;
+  }
+  in.seekg(static_cast<std::streamoff>(lammpsScreenPos_));
+  std::string line;
+  while (std::getline(in, line)) {
+    if (!line.empty() && line.back() == '\r') {
+      line.pop_back();
+    }
+    if (!line.empty()) {
+      EONC_LOG_INFO("{}", line);
+    }
+  }
+  in.clear();
+  in.seekg(0, std::ios::end);
+  const auto end = in.tellg();
+  if (end >= 0) {
+    lammpsScreenPos_ = static_cast<std::int64_t>(end);
+  }
+}
+
+void LAMMPSPot::lammpsCommand(const char *cmd) {
+  loader_.command(LAMMPSObj, cmd);
+  // The forked worker must not call the process logger. The parent copies
+  // the screen file after the child returns the force.
+  if (!workerChild_) {
+    drainLammpsScreen();
+  }
+}
+
 void LAMMPSPot::makeNewLAMMPS(long N, const double *R, const int *atomicNrs,
                               const double *box) {
-  auto &lmp = eonc::LammpsLoader::instance();
+  auto &lmp = loader_;
 
   numberOfAtoms = N;
   std::memcpy(oldBox, box, 9 * sizeof(double));
 
   if (LAMMPSObj != nullptr) {
-    eonc::LammpsLoader::instance().close(LAMMPSObj);
+    drainLammpsScreen();
+    loader_.close(LAMMPSObj);
     LAMMPSObj = nullptr;
   }
 
@@ -472,9 +753,15 @@ void LAMMPSPot::makeNewLAMMPS(long N, const double *R, const int *atomicNrs,
   }
 
 #ifdef EONMPI
-  const char *lmpargv[] = {"liblammps", "-log", "none",    "-echo", "log",
-                           "-screen",   "none", "-suffix", "omp"};
-  int lmpargc = sizeof(lmpargv) / sizeof(const char *);
+  const std::vector<std::string> argStore =
+      eonc::lammpsOpenArgs(lammpsLogging_, true, lammpsScreenPath_);
+  std::vector<char *> argPtrs;
+  argPtrs.reserve(argStore.size());
+  for (const std::string &arg : argStore) {
+    argPtrs.push_back(const_cast<char *>(arg.c_str()));
+  }
+  int lmpargc = static_cast<int>(argPtrs.size());
+  char **lmpargv = argPtrs.data();
   if (!lmp.open_mpi) {
     throw std::runtime_error(
         "LAMMPS library found but lacks MPI support (lammps_open not found).\n"
@@ -482,18 +769,24 @@ void LAMMPSPot::makeNewLAMMPS(long N, const double *R, const int *atomicNrs,
   }
   MPI_Comm inst_comm = MPI_COMM_NULL;
   MPI_Comm_dup(mpiComm, &inst_comm); // private comm per per-image instance
-  LAMMPSObj =
-      lmp.open_mpi(lmpargc, const_cast<char **>(lmpargv), inst_comm, nullptr);
+  LAMMPSObj = lmp.open_mpi(lmpargc, lmpargv, inst_comm, nullptr);
 #else
-  const char *lmpargv[] = {"liblammps", "-log",    "none", "-echo",
-                           "log",       "-screen", "none"};
-  int lmpargc = sizeof(lmpargv) / sizeof(const char *);
-  LAMMPSObj = lmp.open_no_mpi(lmpargc, const_cast<char **>(lmpargv), nullptr);
+  const std::vector<std::string> argStore =
+      eonc::lammpsOpenArgs(lammpsLogging_, false, lammpsScreenPath_);
+  std::vector<char *> argPtrs;
+  argPtrs.reserve(argStore.size());
+  for (const std::string &arg : argStore) {
+    argPtrs.push_back(const_cast<char *>(arg.c_str()));
+  }
+  int lmpargc = static_cast<int>(argPtrs.size());
+  LAMMPSObj = lmp.open_no_mpi(lmpargc, argPtrs.data(), nullptr);
 #endif
+  // -screen opens with truncation. The next copy starts at the new file.
+  lammpsScreenRestart_ = true;
 
   if (lammpsThr > 0) {
     std::string cmd = std::format("package omp {} force/neigh", lammpsThr);
-    lmp.command(LAMMPSObj, cmd.c_str());
+    lammpsCommand(cmd.c_str());
   }
 
   // Detect units from in.lammps: look for "#!units real" marker
@@ -508,45 +801,65 @@ void LAMMPSPot::makeNewLAMMPS(long N, const double *R, const int *atomicNrs,
       }
     }
   } else {
-    EONC_LOG_ERROR("[LAMMPS] in.lammps not found in working directory");
-    return;
+    if (LAMMPSObj != nullptr) {
+      drainLammpsScreen();
+      lmp.close(LAMMPSObj);
+      LAMMPSObj = nullptr;
+    }
+    throw std::runtime_error(
+        "LAMMPS: in.lammps not found in working directory");
   }
 
   if (realunits) {
-    lmp.command(LAMMPSObj, "units real");
+    lammpsCommand("units real");
   } else {
-    lmp.command(LAMMPSObj, "units metal");
+    lammpsCommand("units metal");
   }
 
-  lmp.command(LAMMPSObj, "atom_style charge");
-  lmp.command(LAMMPSObj, "atom_modify map array sort 0 0");
-  lmp.command(LAMMPSObj, "neigh_modify delay 1");
+  lammpsCommand("atom_style charge");
+  lammpsCommand("atom_modify map array sort 0 0");
+  lammpsCommand("neigh_modify delay 1");
 
-  // Define periodic cell (prism for non-orthorhombic)
+  // LAMMPS restricted triclinic: (ax, by, cz, bx, cx, cy).
+  // Row-major Matter cell also has ay, az, bz at box[1], box[2], box[5].
+  constexpr double kTiltCut = 1.0e-8;
+  if (std::abs(box[1]) > kTiltCut || std::abs(box[2]) > kTiltCut ||
+      std::abs(box[5]) > kTiltCut) {
+    throw std::runtime_error(
+        "LAMMPS: cell is not restricted triclinic (ay/az/bz must be ~0)");
+  }
   std::string region_cmd =
       std::format("region cell prism 0 {} 0 {} 0 {} {} {} {} units box", box[0],
                   box[4], box[8], box[3], box[6], box[7]);
-  lmp.command(LAMMPSObj, region_cmd.c_str());
+  lammpsCommand(region_cmd.c_str());
 
   std::string create_box_cmd = std::format("create_box {} cell", ntypes);
-  lmp.command(LAMMPSObj, create_box_cmd.c_str());
+  lammpsCommand(create_box_cmd.c_str());
 
   // Initialize atoms
   for (long i = 0; i < N; i++) {
     std::string atom_cmd =
         std::format("create_atoms {} single {} {} {} units box",
                     type_map[atomicNrs[i]], 0.0, 0.0, 0.0);
-    lmp.command(LAMMPSObj, atom_cmd.c_str());
+    lammpsCommand(atom_cmd.c_str());
   }
 
-  lmp.command(LAMMPSObj, "mass * 1.0");
+  lammpsCommand("mass * 1.0");
 
   // Load user LAMMPS input script
   lmp.file(LAMMPSObj, "in.lammps");
 
   // Define variables for force/energy extraction
-  lmp.command(LAMMPSObj, "variable fx atom fx");
-  lmp.command(LAMMPSObj, "variable fy atom fy");
-  lmp.command(LAMMPSObj, "variable fz atom fz");
-  lmp.command(LAMMPSObj, "variable pe equal pe");
+  lammpsCommand("variable fx atom fx");
+  lammpsCommand("variable fy atom fy");
+  lammpsCommand("variable fz atom fz");
+  lammpsCommand("variable pe equal pe");
+  // Kinetic part omitted. The six components are pxx pyy pzz pxy pxz pyz.
+  lammpsCommand("compute eon_press all pressure NULL virial");
+  lammpsCommand("variable eon_sxx equal c_eon_press[1]");
+  lammpsCommand("variable eon_syy equal c_eon_press[2]");
+  lammpsCommand("variable eon_szz equal c_eon_press[3]");
+  lammpsCommand("variable eon_sxy equal c_eon_press[4]");
+  lammpsCommand("variable eon_sxz equal c_eon_press[5]");
+  lammpsCommand("variable eon_syz equal c_eon_press[6]");
 }

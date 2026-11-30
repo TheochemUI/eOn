@@ -30,6 +30,8 @@
 #include "eon/ServeRpcServer.h"
 
 #include <algorithm>
+#include <cctype>
+#include <ranges>
 #include <sstream>
 #include <thread>
 #include <vector>
@@ -38,7 +40,7 @@ namespace eonc {
 namespace {
 
 /// Create a ForceCallback that wraps an eOn Potential's force() method.
-ForceCallback makeForceCallback(std::shared_ptr<::Potential> pot) {
+ForceCallback makeForceCallback(std::shared_ptr<Potential> pot) {
   return [pot = std::move(pot)](long nAtoms, const double *positions,
                                 const int *atomicNrs, double *forces,
                                 double *energy, const double *box) {
@@ -55,11 +57,12 @@ ForceCallback makeForceCallback(std::shared_ptr<::Potential> pot) {
 
 void serveMode(const Parameters &params, const std::string &host,
                uint16_t port) {
-  auto pot_type = params.potential_options.potential;
+  auto pot_type = params.potential_options().potential;
   EONC_LOG_INFO("Creating potential: {}",
                 std::string(magic_enum::enum_name(pot_type)));
 
-  auto eon_pot = eonc::helpers::makePotential(params);
+  auto eon_pot =
+      eonc::helpers::sharePotential(eonc::helpers::makePotential(params));
   if (!eon_pot) {
     EONC_LOG_ERROR("Failed to create potential of type {}",
                    std::string(magic_enum::enum_name(pot_type)));
@@ -86,7 +89,8 @@ void serveMultiple(const std::vector<ServeEndpoint> &endpoints,
   // Single endpoint: run in the main thread (no extra overhead)
   if (endpoints.size() == 1) {
     auto params = base_params;
-    params.potential_options.potential = endpoints[0].potential;
+    ParametersLoadAccess::potential_options(params).potential =
+        endpoints[0].potential;
     serveMode(params, endpoints[0].host, endpoints[0].port);
     return;
   }
@@ -100,13 +104,14 @@ void serveMultiple(const std::vector<ServeEndpoint> &endpoints,
   for (const auto &ep : endpoints) {
     threads.emplace_back([&base_params, ep]() {
       auto params = base_params;
-      params.potential_options.potential = ep.potential;
+      ParametersLoadAccess::potential_options(params).potential = ep.potential;
       auto pot_name = std::string(magic_enum::enum_name(ep.potential));
 
       EONC_LOG_INFO("[{}:{}] Creating potential: {}", ep.host, ep.port,
                     pot_name);
 
-      auto eon_pot = eonc::helpers::makePotential(params);
+      auto eon_pot =
+          eonc::helpers::sharePotential(eonc::helpers::makePotential(params));
       if (!eon_pot) {
         EONC_LOG_ERROR("[{}:{}] Failed to create potential {}", ep.host,
                        ep.port, pot_name);
@@ -171,7 +176,7 @@ void serveGateway(const Parameters &params, const std::string &host,
     return;
   }
 
-  auto pot_type = params.potential_options.potential;
+  auto pot_type = params.potential_options().potential;
   EONC_LOG_INFO("Creating pool of {} {} instances for gateway on {}:{}",
                 pool_size, std::string(magic_enum::enum_name(pot_type)), host,
                 port);
@@ -180,7 +185,8 @@ void serveGateway(const Parameters &params, const std::string &host,
   pool.reserve(pool_size);
 
   for (size_t i = 0; i < pool_size; ++i) {
-    auto eon_pot = eonc::helpers::makePotential(params);
+    auto eon_pot =
+        eonc::helpers::sharePotential(eonc::helpers::makePotential(params));
     if (!eon_pot) {
       EONC_LOG_ERROR("Failed to create potential instance {}/{}", i + 1,
                      pool_size);
@@ -198,7 +204,7 @@ void serveGateway(const Parameters &params, const std::string &host,
 // ---------------------------------------------------------------------------
 
 void serveFromConfig(const Parameters &params) {
-  const auto &opts = params.serve_options;
+  const auto &opts = params.serve_options();
 
   // Multi-model endpoints take priority
   if (!opts.endpoints.empty()) {
@@ -256,7 +262,9 @@ std::vector<ServeEndpoint> parseServeSpec(const std::string &spec) {
     rest.erase(rest.find_last_not_of(" \t") + 1);
 
     // Lowercase the potential name
-    std::transform(pot_str.begin(), pot_str.end(), pot_str.begin(), ::tolower);
+    std::ranges::transform(pot_str, pot_str.begin(), [](unsigned char c) {
+      return static_cast<char>(std::tolower(c));
+    });
 
     ServeEndpoint ep;
     ep.potential =

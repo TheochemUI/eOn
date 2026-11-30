@@ -19,15 +19,13 @@ namespace eonc {
 
 class MonteCarloJob : public Job {
 public:
-  MonteCarloJob(std::unique_ptr<Parameters> parameters)
-      : Job(std::move(parameters)) {}
+  MonteCarloJob(std::unique_ptr<Parameters> parameters, Runtime &rt)
+      : Job(std::move(parameters), rt) {}
   ~MonteCarloJob(void) = default;
-  std::vector<std::string> run(void);
+  std::vector<std::string> run(void) override;
 
 private:
   eonc::log::Scoped log;
 };
 
 } // namespace eonc
-
-using eonc::MonteCarloJob;

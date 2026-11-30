@@ -27,8 +27,10 @@ from __future__ import annotations
 
 try:
     from pyeonclient._core import (  # type: ignore F401
+        CancelToken,
         IoStatus,
         Job,
+        JobCancelled,
         JobType,
         Matter,
         NEBInit,
@@ -45,6 +47,7 @@ try:
         io_status_name,
         job_type_from_name,
         job_type_name,
+        Session,
         make_job,
         make_potential,
         make_potential_from_ase,
@@ -185,8 +188,10 @@ to_ase = matter_to_ase
 from_ase = ase_to_matter
 
 __all__ = [
+    "CancelToken",
     "IoStatus",
     "Job",
+    "JobCancelled",
     "JobType",
     "Matter",
     "Parameters",
@@ -238,6 +243,7 @@ __all__ = [
     "ReplicaExchange",
     "structures_equal",
     "structure_distance",
+    "Session",
     "make_job",
     "make_potential",
     "make_potential_from_ase",

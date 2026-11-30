@@ -19,7 +19,7 @@
 
 namespace eonc {
 
-/** @defgroup Optimizers
+/** @defgroup Optimizers Structure optimizers
  *
  * \brief ClientEON methods for optimizing atomic structures
  *
@@ -52,13 +52,16 @@ struct OptimizerConfig {
   Parameters::optimizer_options_t opts;
   double finiteDifference{0.01};
   bool bowlBreakout{false};
+  PotType potential{PotType::LJ};
 
   static OptimizerConfig fromParams(const Parameters &p) {
-    return {p.optimizer_options, p.main_options.finiteDifference,
-            p.saddle_search_options.confine_positive.bowl_breakout};
+    return {p.optimizer_options(), p.main_options().finiteDifference,
+            p.saddle_search_options().confine_positive.bowl_breakout,
+            p.potential_options().potential};
   }
 };
 
+/** Abstract base of the structure optimizers. */
 class Optimizer {
 private:
   const OptType m_otype;
@@ -70,18 +73,14 @@ protected:
 public:
   Optimizer(std::shared_ptr<ObjectiveFunction> a_objf,
             const OptimizerConfig &a_config)
-      : m_otype{a_config.opts.method},
-        m_optConfig{a_config},
-        m_objf{a_objf} {
+      : m_otype{a_config.opts.method}, m_optConfig{a_config}, m_objf{a_objf} {
     EONC_LOG_WARNING(
         "You should explicitly set an optimizer while constructing the "
         "optimizer!!\n Defaulting to opt_method from the parameters");
   }
   Optimizer(std::shared_ptr<ObjectiveFunction> a_objf, OptType a_optype,
             const OptimizerConfig &a_config)
-      : m_otype{a_optype},
-        m_optConfig{a_config},
-        m_objf{a_objf} {}
+      : m_otype{a_optype}, m_optConfig{a_config}, m_objf{a_objf} {}
 
   // Backward-compat constructors
   [[deprecated("Pass OptimizerConfig directly")]]
@@ -93,16 +92,15 @@ public:
             const Parameters &a_params)
       : Optimizer(a_objf, a_optype, OptimizerConfig::fromParams(a_params)) {}
 
-  virtual ~Optimizer() {};
+  virtual ~Optimizer() = default;
   virtual int step(double a_maxMove) = 0;
   virtual int run(size_t a_maxIterations, double a_maxMove) = 0;
 };
 
 namespace helpers::create {
-std::unique_ptr<Optimizer> mkOptim(std::shared_ptr<ObjectiveFunction> a_objf,
-                                   OptType a_otype, const Parameters &a_params);
+[[nodiscard]] std::unique_ptr<Optimizer>
+mkOptim(std::shared_ptr<ObjectiveFunction> a_objf, OptType a_otype,
+        const Parameters &a_params);
 }
 
 } // namespace eonc
-
-using eonc::Optimizer;

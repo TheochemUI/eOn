@@ -1,7 +1,8 @@
 
-import os
 import shutil
-import numpy
+from pathlib import Path
+
+import numpy as np
 from eon import fileio as io
 from eon.mcamc import mcamc
 import logging
@@ -24,10 +25,10 @@ class Superbasin:
             raise TypeError("Superbasin requires a ConfigClass instance")
         self.config = config
         self.id = int(id)
-        self.path = os.path.join(path, str(self.id))
+        self.path = str(Path(path) / str(self.id))
         # Get the states.
         if state_list is not None:
-            if os.path.isfile(self.path):
+            if Path(self.path).is_file():
                 raise IOError("Superbasin file '%s' already exists!" % self.path)
             self.states = state_list
             self.state_numbers = [state.number for state in state_list]
@@ -71,6 +72,7 @@ class Superbasin:
                     getattr(self.config, "amsel_cv_threshold",
                             getattr(self.config, "sb_amsel_cv_threshold", 10.0))
                 ),
+                on_error=str(getattr(self.config, "amsel_on_error", "fallback_single")),
             )
             status = apply_gate_to_superbasin(self, entry_state, decision)
             logger.info(
@@ -107,15 +109,15 @@ class Superbasin:
                     index += 1
 
         # Build c.
-        c = numpy.zeros(len(self.state_numbers))
+        c = np.zeros(len(self.state_numbers))
         for number in self.state_numbers:
             procs = self.state_dict[number].get_process_table()
             for id, proc in list(procs.items()):
                 c[st2i[number]] += proc['rate']
 
         # Build Q and R.
-        Q = numpy.zeros((len(self.state_numbers), len(self.state_numbers)))
-        R = numpy.zeros((len(self.state_numbers), len(col2st)))
+        Q = np.zeros((len(self.state_numbers), len(self.state_numbers)))
+        R = np.zeros((len(self.state_numbers), len(col2st)))
         for number in self.state_numbers:
             procs = self.state_dict[number].get_process_table()
             for id, proc in list(procs.items()):
@@ -129,7 +131,7 @@ class Superbasin:
 
         b = B[st2i[entry_state.number],:]
         p = 0.0
-        u = numpy.random.sample()
+        u = np.random.sample()
         for i in range(len(b)):
             p += b[i]
             if p >= u:
@@ -168,11 +170,11 @@ class Superbasin:
     def delete(self, storage=None):
         if storage is None:
             logger.debug('deleting %s' % self.path)
-            os.remove(self.path)
+            Path(self.path).unlink()
         else:
             logger.debug('storing %s' % self.path)
-            path_storage = os.path.join(storage, str(self.id))
-            shutil.move(self.path, path_storage)
+            path_storage = Path(storage) / str(self.id)
+            shutil.move(self.path, str(path_storage))
         self.states = None
 
     def _get_filtered_states(self):
@@ -228,7 +230,7 @@ class Superbasin:
 
     def get_confidence(self):
         return min(state.get_confidence(self)
-                   for state in self._get_filtered_states()) #self.states)
+                   for state in self._get_filtered_states())
 
     def get_lowest_confidence_state(self):
         # If there are several states with equal confidence, order by
