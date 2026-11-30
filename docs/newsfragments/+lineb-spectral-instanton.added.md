@@ -1,0 +1,1 @@
+`-Dlineb_backend=spectral-instanton` runs the `lineb` job on the LI-NEB of spectral-instanton through its `sinst_lineb_*` C ABI (pkg-config `spectral-instanton`). rgsaddle stays the default backend. The output CON metadata names the backend in `lineb.backend`. With spectral-instanton the job refuses a measured path whose end lies off the turning surface.

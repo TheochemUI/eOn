@@ -11,8 +11,31 @@
 #include "eon/Potential.h"
 #include "eon/Tunneling.h"
 
-#ifdef WITH_RGSADDLE_LINEB
+#ifdef WITH_SINST_LINEB
+// -Dlineb_backend=spectral-instanton replaces the rgsaddle LI-NEB.
+#include <spectral-instanton.h>
+#undef WITH_RGSADDLE_LINEB
+#define LINEB_TEST_SPECTRUM 1
+#define LINEB_TEST_ORBIT 1
+#define LINEB_TEST_TURNING 1
+#define LINEB_TEST_IMAGE_RATE 1
+#elif defined(WITH_RGSADDLE_LINEB)
 #include <rgsaddle.h>
+#ifdef RGSADDLE_HAS_LINEB_RATE_DIAGNOSTICS
+#define LINEB_TEST_SPECTRUM 1
+#endif
+#ifdef RGSADDLE_HAS_LINEB_ORBIT
+#define LINEB_TEST_ORBIT 1
+#endif
+#ifdef WITH_RGSADDLE_LINEB_TURNING
+#define LINEB_TEST_TURNING 1
+#endif
+#ifdef WITH_RGSADDLE_LINEB_RATE
+#define LINEB_TEST_IMAGE_RATE 1
+#endif
+#endif
+#if defined(WITH_SINST_LINEB) || defined(WITH_RGSADDLE_LINEB)
+#define LINEB_TEST_AVAILABLE 1
 #endif
 
 #include <algorithm>
@@ -30,9 +53,9 @@ namespace tests {
 
 static eonc::helpers::test::QuillTestLogger _quill_setup;
 
-TEST_CASE("linebAvailable matches the linked rgsaddle lineb C API",
+TEST_CASE("linebAvailable matches the linked lineb C API",
           "[lineb][rgsaddle]") {
-#ifdef WITH_RGSADDLE_LINEB
+#ifdef LINEB_TEST_AVAILABLE
   REQUIRE(eonc::linebAvailable());
 #else
   REQUIRE_FALSE(eonc::linebAvailable());
@@ -41,7 +64,18 @@ TEST_CASE("linebAvailable matches the linked rgsaddle lineb C API",
 
 TEST_CASE("lineb config default fills paper spring and endpoint scale",
           "[lineb][rgsaddle]") {
-#ifndef WITH_RGSADDLE_LINEB
+#ifdef WITH_SINST_LINEB
+  sinst_lineb_config cfg;
+  REQUIRE(sinst_lineb_config_init(&cfg, 1e-3, 2e-3) == SINST_OK);
+  REQUIRE(cfg.opt_tol == Catch::Approx(1e-3));
+  REQUIRE(cfg.perp_tol == Catch::Approx(2e-3));
+  REQUIRE(cfg.spring == Catch::Approx(0.1));
+  REQUIRE(cfg.endpoint_scale == Catch::Approx(0.2));
+  REQUIRE(cfg.time_step == Catch::Approx(0.1));
+  REQUIRE(cfg.max_move == Catch::Approx(0.2));
+  REQUIRE(cfg.turning_width == Catch::Approx(1e-3));
+  REQUIRE(cfg.quadrature_pairs == 4);
+#elif !defined(WITH_RGSADDLE_LINEB)
   SKIP("rgsaddle without rgsaddle_lineb_solve");
 #else
   rgsaddle_lineb_config_t cfg{};
@@ -164,7 +198,10 @@ TEST_CASE("LinebJob runs a fixed-energy seeded Morse band when available",
     const auto metadata = nlohmann::json::parse(frame.metadata_json());
     REQUIRE(metadata.at("lineb").at("spectrum").is_null());
     REQUIRE(metadata.at("lineb").at("replica_clock") == "quadrature");
-#ifdef RGSADDLE_HAS_LINEB_RATE_DIAGNOSTICS
+#ifdef WITH_SINST_LINEB
+    REQUIRE(metadata.at("lineb").at("backend") == "spectral-instanton");
+#endif
+#ifdef LINEB_TEST_SPECTRUM
     lineb.beads = 8;
     eonc::LinebJob rateJob(pot, params);
     const auto callsBeforeRateJob = pot->forceCallCounter.load();
@@ -183,7 +220,7 @@ TEST_CASE("LinebJob runs a fixed-energy seeded Morse band when available",
     REQUIRE(rate.at("spectrum").at("modes") == 3 * lineb.beads - 1);
     REQUIRE(rate.at("spectrum").at("negative_modes").is_number_integer());
     REQUIRE(rate.at("log_rate_over_reactant").is_number());
-#ifdef RGSADDLE_HAS_LINEB_ORBIT
+#ifdef LINEB_TEST_ORBIT
     REQUIRE(std::find(rateFiles.begin(), rateFiles.end(), "lineb-orbit.con") !=
             rateFiles.end());
     const auto frames = readcon::read_all_frames("lineb-orbit.con");
@@ -213,8 +250,12 @@ TEST_CASE("LinebJob runs a fixed-energy seeded Morse band when available",
       mass = atom->mass;
     }
     const auto n = frames.size();
-    const double spring =
-        mass * std::pow(n / (2 * rate.at("half_period").get<double>()), 2);
+    // The replicas span the rate's imaginary-time period. A backend that
+    // reports it records it; otherwise it is twice the half period.
+    const double period = rate.contains("rate_period")
+                              ? rate.at("rate_period").get<double>()
+                              : 2 * rate.at("half_period").get<double>();
+    const double spring = mass * std::pow(n / period, 2);
     double maxAbs = 0, sumSquares = 0;
     for (size_t b = 0; b < n; ++b) {
       for (size_t c = 0; c < 3; ++c) {
@@ -231,7 +272,7 @@ TEST_CASE("LinebJob runs a fixed-energy seeded Morse band when available",
             Catch::Approx(maxAbs).margin(1e-10));
     REQUIRE(summary.at("rms_eV_per_angstrom").get<double>() ==
             Catch::Approx(std::sqrt(sumSquares / (3 * n))).margin(1e-10));
-#ifdef WITH_RGSADDLE_LINEB_TURNING
+#ifdef LINEB_TEST_TURNING
     lineb.interpolated_force_clock = true;
     eonc::LinebJob clockJob(pot, params);
     clockJob.run();
@@ -247,7 +288,7 @@ TEST_CASE("LinebJob runs a fixed-energy seeded Morse band when available",
     REQUIRE((launch == 0 || launch == seed.size() - 1));
     REQUIRE(turn.at("return_energy_minus_target_eV").is_number());
     REQUIRE(turn.at("max_cartesian_displacement_angstrom").is_number());
-#ifdef WITH_RGSADDLE_LINEB_RATE
+#ifdef LINEB_TEST_IMAGE_RATE
     lineb.interpolated_hessian = true;
     lineb.image_hessian_step = 0.005;
     eonc::LinebJob imageRateJob(pot, params);

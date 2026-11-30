@@ -81,6 +81,23 @@ export PATH="$PWD/build-lineb/client:$PATH"
 eonclient --features
 ```
 
+The same job runs on the LI-NEB of spectral-instanton, which carries the
+module rgsaddle will drop. Install its C library (CMake or Meson in
+`crates/spectral-instanton` of that repository, which writes the
+`spectral-instanton` pkg-config file) and select it:
+
+```bash
+cmake -S spectral-instanton/crates/spectral-instanton -B build-sinst \
+  -DCMAKE_INSTALL_PREFIX="$prefix"
+cmake --build build-sinst && cmake --install build-sinst
+PKG_CONFIG_PATH="$prefix/lib/pkgconfig" \
+  meson setup build-lineb --buildtype=release -Dlineb_backend=spectral-instanton
+```
+
+Meson then reports `spectral-instanton fixed-energy LI-NEB: enabled`. The
+`[Lineb]` options, the outputs and their metadata are the same, and
+`lineb.backend` in the CON metadata records which library ran.
+
 Keep this shell open for the Morse example so the client can load the
 same library that Meson checked.
 
