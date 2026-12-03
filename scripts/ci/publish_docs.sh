@@ -15,9 +15,10 @@ esac
 
 source_commit=$(git rev-parse HEAD)
 scratch=$(mktemp -d)
-trap 'rm -rf "$scratch"' EXIT
+trap 'if [[ -f "$scratch/index" ]]; then unlink "$scratch/index"; fi; rmdir "$scratch"' EXIT
 export GIT_INDEX_FILE="$scratch/index"
-export GIT_DIR=$(git rev-parse --absolute-git-dir)
+GIT_DIR=$(git rev-parse --absolute-git-dir)
+export GIT_DIR
 export GIT_WORK_TREE="$html"
 git read-tree --empty
 git -C "$html" add --force --all -- . ':(exclude).doctrees'
