@@ -323,6 +323,23 @@ Defined in `cog.toml`:
      for this cut
    - [ ] Then proceed to {ref}`§4 conda-forge <conda-forge-feedstock-bump>`
 
+### Verify the published documentation
+
+The **Build and Deploy Documentation** workflow (`ci_docs.yml`) builds
+Sphinx and the C++ API reference. Pull requests produce a downloadable
+`documentation` artifact. Pushes to `main`, `develop`, and tags publish
+that artifact to the root of `gh-pages` on eondocs.org. A release keeps
+its notes under `releases/vX.Y.Z/`; the unversioned user guide follows
+the source revision of the deployment.
+
+After the documentation workflow for the tagged commit succeeds, open the
+version from the [release index](https://eondocs.org/releases/index.html).
+Check that its link opens the user guide for the released interface. For
+the LI-NEB release, the [guide](https://eondocs.org/user_guide/lineb.html)
+shows the rginstanton build option and the `eonclient --features` output
+for the fixed-energy solver. The deployed [configuration schema](https://eondocs.org/schema/lineb.json)
+lists the `Lineb` settings.
+
 (conda-forge-feedstock-bump)=
 ## 4. conda-forge feedstock bump
 
