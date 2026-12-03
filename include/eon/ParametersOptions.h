@@ -1069,6 +1069,7 @@ struct lineb_options_t {
   // With molecular: false fits every image to the first image, true fits
   // each image to its neighbour along the band.
   bool adjacent_alignment{false};
+  std::string search_model{"direct"};
 };
 
 // [OH_TST] //
