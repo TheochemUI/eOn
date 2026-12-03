@@ -60,6 +60,8 @@ setup = [
     # so the installed client can run job = lineb. pyeonclient wheels set
     # install_eon_server=false and do not pass this option.
     '-Dwith_rginstanton=true',
+    # The wheel data scheme installs directly under the Python environment prefix.
+    '-Dlicense_subdir=share/licenses',
 ]
 install = ['--skip-subprojects']
 dist = ['--include-subprojects']
