@@ -47,7 +47,8 @@ a private prefix with the Rust and C/C++ toolchains from that shell.
 pixi run ensure_cbindgen
 prefix="$PWD/build-lineb-deps"
 mkdir -p "$prefix"
-git clone --branch v0.1.0 --depth 1 https://github.com/lode-org/rginstanton.git "$prefix/src/rginstanton"
+git clone https://github.com/lode-org/rginstanton.git "$prefix/src/rginstanton"
+git -C "$prefix/src/rginstanton" checkout --detach ac186b3ee0167115dc3871bde4e6ec2420c231f5
 cargo install cargo-c --version 0.10.23 --locked --root "$prefix/tools"
 export PATH="$prefix/tools/bin:$PATH"
 export CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER="$CC"
