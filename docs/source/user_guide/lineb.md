@@ -35,6 +35,23 @@ Energies are in eV, lengths in Å and masses in amu. Defaults for
 `hbar` and `boltzmann` match eOn's tunneling constants so the reported
 temperature is in kelvin.
 
+## Install the Linux client from a source distribution
+
+The `eon-akmc` source distribution built from this checkout bundles the
+pinned rginstanton library with the client. With the native build
+prerequisites in {doc}`../install/index` installed, run the following
+commands from the checkout in a fresh Python environment:
+
+```bash
+python -m pip install build
+python -m build --sdist
+python -m pip install dist/eon_akmc-*.tar.gz readcon
+eonclient --features
+```
+
+The installed client can run the Morse example below directly. To use a
+separately installed rginstanton library, follow the Meson build below.
+
 ## Build the Linux client from source
 
 Start in the eOn checkout containing `examples/lineb-morse`. Open the
@@ -87,17 +104,21 @@ import readcon
 
 frame = readcon.read_con("run/lineb-morse/lineb.con")[0]
 print(round(frame.metadata["lineb"]["action"], 4))
-print(frame.metadata["evaluation_counts"]["potential_calls"])
+counts = frame.metadata["evaluation_counts"]
+print(counts["surface_calls"])
+print(counts["potential_calls"])
 ```
 
-A reference run gave an action of 36.6004 and used 1084 potential
-evaluations for the solve and three to write the image energies.
+The installed Linux client gave an action of 36.6004. Its solver requested
+534 surface evaluations, distributed across seeding (104), optimization
+(9), path preparation (119), dynamics (195), and quadrature (107).
 The example requests the path only. Its JSON rate field is null.
 
 To try the rate diagnostic, set `beads = 8` in the copied `[Lineb]`
-section and run the client in the same directory. The reference run
-wrote eight frames to `lineb-orbit.con`. It used 35 rate evaluations,
-bringing the solver total to 1,119 and the job total to 1,122.
+section and rerun the client in the same directory. The reference run
+wrote eight frames to `lineb-orbit.con`. The rate calculation added 35
+surface evaluations, giving 569 solver requests. The separate
+`potential_calls` record includes the cost of writing the image energies.
 
 For the image-Hessian approximation in section II.D of the 2018 paper,
 set `interpolated_hessian = true` in `[Lineb]`. The solver computes
