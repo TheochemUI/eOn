@@ -1024,9 +1024,9 @@ struct instanton_options_t {
 };
 
 // [Lineb] //
-// Fixed-energy line-integral nudged elastic band through rgsaddle
+// Fixed-energy line-integral nudged elastic band through rginstanton
 // (Ásgeirsson, Arnaldsson and Jónsson, J. Chem. Phys. 148, 102334 (2018)).
-// Needs a rgsaddle that exports rgsaddle_lineb_solve. Defaults for the
+// Defaults for the
 // spring, endpoint scale, time step, max move, turning width and
 // quadrature match LinebConfig::new; hbar and boltzmann are eOn's eV /
 // amu / Angstrom / K units.
