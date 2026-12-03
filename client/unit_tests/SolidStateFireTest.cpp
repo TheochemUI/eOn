@@ -205,6 +205,21 @@ TEST_CASE("the rgpot Lennard-Jones adapter reports its minimum-image cutoff",
   REQUIRE(pot.minimumImageCutoff() == 3.25);
 }
 
+TEST_CASE("Two images sharing a potential retain their own stress evaluation",
+          "[neb][solid_state][parallel]") {
+  Band band(eonc::OptType::FIRE, 2, 1.6, 1.4);
+  ParametersLoadAccess::main_options(band.params).parallel = true;
+  band.reactant->getPotentialEnergy();
+  const Matrix3d reactant = band.pot->cauchyStress();
+  band.product->getPotentialEnergy();
+  const Matrix3d product = band.pot->cauchyStress();
+  REQUIRE_FALSE(reactant.isApprox(product));
+  const auto calls = band.pot->forceCallCounter.load();
+  REQUIRE(band.reactant->cauchyStress().isApprox(reactant));
+  REQUIRE(band.product->cauchyStress().isApprox(product));
+  REQUIRE(band.pot->forceCallCounter.load() == calls);
+}
+
 TEST_CASE("the rgpot Morse adapter reports its configured cutoff",
           "[neb][solid_state]") {
   Parameters params;

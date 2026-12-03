@@ -19,6 +19,7 @@
 #include "eon/potentials/RgpotAdapter/RgpotAdapter.h"
 #include "rgpot/LennardJones/LJPot.hpp"
 
+#include <future>
 #include <stdexcept>
 #include <vector>
 
@@ -46,6 +47,18 @@ protected:
 private:
   std::vector<std::string> paths_{};
 };
+template <int Id> struct ProcessKernel {
+  rgpot::PotCaps caps() const { return {.reentrancy = rgpot::Reentrancy::ProcessSerial}; }
+  void forceBatch(const rgpot::ForceBatch &batch) const {
+    batch.out[0].energy = std::async(std::launch::async, [] {
+      std::unique_lock lock(eonc::rgpotProcessMutex(), std::try_to_lock);
+      return lock.owns_lock() ? 0 : Id;
+    }).get();
+  }
+#ifdef RGPOT_HAS_CACHE
+  void setCache(rgpot::cache::PotentialCache *) {}
+#endif
+};
 } // namespace
 
 TEST_CASE("RgpotAdapter constructs with injected plugin loader mock",
@@ -62,6 +75,18 @@ TEST_CASE("RgpotAdapter constructs with injected plugin loader mock",
   REQUIRE(singleton.search_paths() == paths_before);
   REQUIRE(singleton.lib_present("eon_no_such_potential_zzzz") ==
           present_before);
+}
+
+TEST_CASE("Process-serial rgpot backends share one evaluation lock",
+          "[plugin][parallel]") {
+  Parameters params;
+  RgpotAdapter<ProcessKernel<1>> a(PotType::LJ, params);
+  RgpotAdapter<ProcessKernel<2>> b(PotType::MORSE_PT, params);
+  const AtomMatrix pos = AtomMatrix::Zero(1, 3);
+  const VectorXi numbers = VectorXi::Ones(1);
+  const Matrix3d cell = Matrix3d::Identity();
+  REQUIRE(std::get<0>(a.get_ef(pos, numbers, cell)) == 1);
+  REQUIRE(std::get<0>(b.get_ef(pos, numbers, cell)) == 2);
 }
 
 TEST_CASE("PluginLoader: singleton lib_present does not dlopen",
