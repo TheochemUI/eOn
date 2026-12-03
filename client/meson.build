@@ -2208,7 +2208,7 @@ if not _lapacke_option.disabled()
         )
             # Loading a threaded BLAS can start workers before main().
             # Keep its dependency in the module used by the dense ring solve.
-            _ring_module = shared_module(
+            _ring_module = shared_library(
                 'eon_ring_lapack',
                 'RingLapack.cpp',
                 dependencies: _lapacke,
