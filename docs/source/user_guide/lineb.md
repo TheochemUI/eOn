@@ -48,7 +48,7 @@ pixi run ensure_cbindgen
 prefix="$PWD/build-lineb-deps"
 mkdir -p "$prefix"
 git clone https://github.com/lode-org/rginstanton.git "$prefix/src/rginstanton"
-git -C "$prefix/src/rginstanton" checkout --detach 04cd45d99ce34a699e2f1e8299ed59b6b6494d90
+git -C "$prefix/src/rginstanton" checkout --detach d8612e51cf7fb8f34df74bf89e67f3a73faa75cf
 cargo install cargo-c --version 0.10.23 --locked --root "$prefix/tools"
 export PATH="$prefix/tools/bin:$PATH"
 export CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER="$CC"
