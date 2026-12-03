@@ -454,6 +454,8 @@ struct RateInstantonOptions {
   bool frictionExplicit = false;
   double frictionEta = 0.0;
   std::vector<double> frictionEtaBeads;
+  /// Permit a dense eigensolver whose BLAS runtime may start worker threads.
+  bool allowThreadedSpectrum = true;
 };
 
 /// Position-independent (one eta) or bead-wise friction on a closed ring.

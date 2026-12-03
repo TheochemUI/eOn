@@ -27,8 +27,9 @@
 #include <Eigen/LU>
 #include <Eigen/QR>
 
-#ifdef EON_LAPACKE
-#include <lapacke.h>
+#ifdef EON_RING_LAPACK_MODULE
+#include "eon/DynLib.h"
+#include <filesystem>
 #endif
 
 #include <algorithm>
@@ -804,16 +805,31 @@ using ColMajorXd =
     Eigen::Matrix<double, Eigen::Dynamic, Eigen::Dynamic, Eigen::ColMajor>;
 
 std::pair<VectorXd, ColMajorXd> symmetricRingSpectrum(const ColMajorXd &matrix,
-                                                      bool rigidQuotient) {
-#ifdef EON_LAPACKE
+                                                      bool useModule) {
+#ifdef EON_RING_LAPACK_MODULE
   // The rigid quotient tracks individual vectors in degenerate eigenspaces.
   // Retain its eigenbasis when the ring supplies rigid generators.
-  if (!rigidQuotient && matrix.rows() >= 128) {
+  if (useModule && matrix.rows() >= 128) {
+    using Solve = int (*)(int, double *, double *);
+    static const Solve solve = [] {
+      eonc::dynlib::Handle module{};
+#ifndef _WIN32
+      Dl_info info{};
+      if (dladdr(reinterpret_cast<void *>(&symmetricRingSpectrum), &info) &&
+          info.dli_fname) {
+        const auto path = std::filesystem::path(info.dli_fname).parent_path() /
+                          EON_RING_LAPACK_MODULE;
+        module = eonc::dynlib::open(path.c_str());
+      }
+#endif
+      if (!module)
+        module = eonc::dynlib::open(EON_RING_LAPACK_MODULE);
+      return module ? eonc::dynlib::loadSym<Solve>(module, "eon_ring_eigh")
+                    : nullptr;
+    }();
     ColMajorXd vectors(matrix);
     VectorXd values(matrix.rows());
-    const auto n = static_cast<lapack_int>(matrix.rows());
-    if (LAPACKE_dsyevd(LAPACK_COL_MAJOR, 'V', 'L', n, vectors.data(), n,
-                       values.data()) == 0)
+    if (solve && solve(static_cast<int>(matrix.rows()), vectors.data(), values.data()) == 0)
       return {std::move(values), std::move(vectors)};
   }
 #endif
@@ -3010,7 +3026,7 @@ NewtonOut newtonInstanton(std::vector<VectorXd> guess, double c,
       }
       const ColMajorXd sym = 0.5 * (big + big.transpose());
       const auto [values, vectors] =
-          symmetricRingSpectrum(sym, !nullRing.empty());
+          symmetricRingSpectrum(sym, nullRing.empty() && options.allowThreadedSpectrum);
       v.denseSpectralRadius = values.cwiseAbs().maxCoeff();
       // The step uses the unstable and soft eigenvectors, the climb fallback,
       // and any mode with phase overlap above 1/2. For a normalized mode
