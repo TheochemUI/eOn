@@ -58,7 +58,8 @@ struct LinebSurface {
 /// Map free-atom positions into the full Matter and write energy plus
 /// energy gradients (minus forces) for those atoms. Same sign convention
 /// as XtsciIrc / Instanton.
-rginstanton_status_t surfaceCallback(void *user, rginstanton_surface_request_t *req) {
+rginstanton_status_t surfaceCallback(void *user,
+                                     rginstanton_surface_request_t *req) {
   auto *ctx = static_cast<LinebSurface *>(user);
   if (ctx == nullptr || ctx->probe == nullptr || req == nullptr ||
       req->positions == nullptr || req->energies == nullptr ||
@@ -176,9 +177,9 @@ void unpackPositions(const std::vector<double> &flat,
 
 std::vector<std::string> LinebJob::run(void) {
   if (!linebAvailable()) {
-    throw std::runtime_error(
-        "lineb: needs -Dwith_rginstanton=true with an rginstanton library exporting "
-        "rginstanton_lineb_solve_counted_rate");
+    throw std::runtime_error("lineb: needs -Dwith_rginstanton=true with an "
+                             "rginstanton library exporting "
+                             "rginstanton_lineb_solve_counted_rate");
   }
 
 #ifdef WITH_RGINSTANTON
@@ -298,16 +299,19 @@ std::vector<std::string> LinebJob::run(void) {
   }
   rginstanton_lineb_rate_diagnostics_t rateDiagnostics{};
   const auto rc = rginstanton_lineb_solve_counted_rate(
-      &cfg, static_cast<int64_t>(band.size()), static_cast<int64_t>(freeAtoms.size()),
-      positions.data(), masses.data(), massMode, o.energy, o.max_steps, o.beads,
-      surfaceCallback, &ctx, optimized.data(), &result,
+      &cfg, static_cast<int64_t>(band.size()),
+      static_cast<int64_t>(freeAtoms.size()), positions.data(), masses.data(),
+      massMode, o.energy, o.max_steps, o.beads, surfaceCallback, &ctx,
+      optimized.data(), &result,
       o.endpoint_kappa > 0.0 ? &o.endpoint_kappa : nullptr, options, &counts,
       &negativeModes, &retainedModes, o.beads ? &orbit : nullptr, &turning,
-      o.image_hessian_step > 0 ? &o.image_hessian_step : nullptr, &rateDiagnostics);
+      o.image_hessian_step > 0 ? &o.image_hessian_step : nullptr,
+      &rateDiagnostics);
 
   if (rc != RGINSTANTON_OK) {
     std::string message =
-        std::string("lineb: rginstanton_lineb_solve_counted_rate: ") + rginstanton_status_name(rc);
+        std::string("lineb: rginstanton_lineb_solve_counted_rate: ") +
+        rginstanton_status_name(rc);
     const char *detail = rginstanton_last_error();
     if (detail && *detail) {
       message += std::string(" (") + detail + ")";
