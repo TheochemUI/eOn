@@ -192,21 +192,31 @@ py.install_sources(
 
 # Install the wrapped shared library beside the Python extension for dynamic loading.
 if _bundle_rgpot_runtime
-    _rgpot_for_py = custom_target(
-        'librgpot-soname-for-pyeonclient',
-        input: _rgpot_target,
-        output: _rgpot_wheel_name,
-        command: [
-            py,
-            '-c',
-            'import shutil, sys; shutil.copy2(sys.argv[1], sys.argv[2])',
-            '@INPUT@',
-            '@OUTPUT@',
-        ],
-        install: true,
-        install_dir: py.get_install_dir() / 'pyeonclient',
-        build_by_default: true,
-    )
+    _runtime_names = [_rgpot_runtime_name]
+    if host_system == 'windows'
+        # Keep the public wheel filename alongside a toolchain-versioned DLL.
+        _rgpot_wheel_name = 'rgpot.dll'
+        if _rgpot_runtime_name.to_lower() != _rgpot_wheel_name
+            _runtime_names += [_rgpot_wheel_name]
+        endif
+    endif
+    foreach _runtime_name : _runtime_names
+        custom_target(
+            'pyeonclient-' + _runtime_name,
+            input: _rgpot_target,
+            output: _runtime_name,
+            command: [
+                py,
+                '-c',
+                'import shutil, sys; shutil.copy2(sys.argv[1], sys.argv[2])',
+                '@INPUT@',
+                '@OUTPUT@',
+            ],
+            install: true,
+            install_dir: py.get_install_dir() / 'pyeonclient',
+            build_by_default: true,
+        )
+    endforeach
 endif
 
 if eon_rust_runtime_dll.length() > 0

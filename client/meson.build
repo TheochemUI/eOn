@@ -791,16 +791,16 @@ if _bundle_rgpot_runtime
     # eonclient cannot load Morse and the other RgpotAdapter potentials.
     _rgpot_sover = _rgpot_proj.get_variable('rgpot_cxx_soversion')
     if host_system == 'darwin'
-        _rgpot_wheel_name = 'librgpot.' + _rgpot_sover + '.dylib'
+        _rgpot_runtime_name = 'librgpot.' + _rgpot_sover + '.dylib'
     elif host_system == 'windows'
-        _rgpot_wheel_name = 'rgpot.dll'
+        _rgpot_runtime_name = fs.name(_rgpot_path)
     else
-        _rgpot_wheel_name = 'librgpot.so.' + _rgpot_sover
+        _rgpot_runtime_name = 'librgpot.so.' + _rgpot_sover
     endif
     custom_target(
         'librgpot-soname-for-client',
         input: _rgpot_target,
-        output: _rgpot_wheel_name,
+        output: _rgpot_runtime_name,
         command: [
             py,
             '-c',
