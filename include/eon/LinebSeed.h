@@ -51,7 +51,7 @@ void packSeedCartesian(const std::vector<std::shared_ptr<Matter>> &band,
 
 /// Load a multi-frame seed and enforce identity, masses, masks, frozen
 /// substrate, and finite positions. Does not evaluate potentials: endpoints
-/// may sit at or below E; interior feasible width is checked by rgsaddle.
+/// may sit at or below E; rginstanton checks the feasible width of the interior images.
 std::vector<std::shared_ptr<Matter>>
 loadSeedBand(const Parameters &params, const std::shared_ptr<Potential> &pot,
              const std::string &path);

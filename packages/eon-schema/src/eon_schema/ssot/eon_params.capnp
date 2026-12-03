@@ -275,9 +275,9 @@ struct InstantonOptions {
 
 # ---------------------------------------------------------------------
 # [Lineb]
-# Fixed-energy LI-NEB through rgsaddle (Ásgeirsson et al., JCP 148, 102334).
+# Fixed-energy LI-NEB through rginstanton (Ásgeirsson et al., JCP 148, 102334).
 # Names match lineb_options_t. beads = 0 is path only; harmonic QTST needs
-# at least two replicas (rgsaddle refuses beads < 2). hbar and boltzmann
+# at least two replicas (rginstanton requires beads >= 2). hbar and boltzmann
 # are eOn's eV / amu / Angstrom / K tunneling constants.
 # ---------------------------------------------------------------------
 
