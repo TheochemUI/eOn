@@ -40,7 +40,7 @@ jobs:
     env:
       SADDLE: ${{ matrix.rgsaddle_repo && 'true' || 'false' }}
       INSTANTONS: ${{ matrix.instantons && 'true' || 'false' }}
-      RGINSTANTON_REV: 7f393d5af400f2ee915307c590e86f8655d7803f
+      RGINSTANTON_REV: 941c735c0de9cec4006cc0e9b015961c272ef92b
       RGMIN_REPO: ${{ matrix.rgmin_repo }}
       RGMIN_REV: ${{ matrix.rgmin_rev }}
       RGSADDLE_REV: ${{ matrix.rgsaddle_rev }}
