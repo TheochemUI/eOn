@@ -2755,7 +2755,10 @@ if get_option('with_tests')
         )
         _test_prog = _test_exe
         _test_args = []
-        if test.get(0) in ['test_hessian', 'test_lineb_job']
+        if test.get(0) == 'test_tunneling'
+            # Meson retains the latest assertions and case timings on failure.
+            _test_args = ['--reporter', 'compact', '--success', '--durations', 'yes']
+        elif test.get(0) in ['test_hessian', 'test_lineb_job']
             # These suites write job outputs alongside their input geometries.
             _test_prog = py
             _test_args = [
