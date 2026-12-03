@@ -13,8 +13,8 @@ ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "scripts" / "pyeonclient_joint_import.py"
 
 
-@pytest.fixture
-def joint(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+@pytest.fixture(params=[4, 6], ids=["abi4", "abi6"])
+def joint(request, tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     spec = importlib.util.spec_from_file_location("joint_import", SCRIPT)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
@@ -26,7 +26,7 @@ def joint(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
         d.mkdir(parents=True)
     core = package / "_core.abi3.so"
     eonclib = libs / "libeonclib.so"
-    private = libs / "libeon_rgpot.so.6"
+    private = libs / f"libeon_rgpot.so.{request.param}"
     rg_core = rg / "_rgpot.so"
     for so in (core, eonclib, private, rg_core):
         so.write_bytes(b"")
@@ -35,7 +35,7 @@ def joint(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
         core: [eonclib.name],
         eonclib: [private.name, "libc.so.6"],
         private: ["libc.so.6"],
-        rg_core: ["librgpot.so.6"],
+        rg_core: [f"librgpot.so.{request.param}"],
     }
     wheels = {"pyeonclient": [core, eonclib, private], "rgpot": [rg_core]}
     monkeypatch.setattr(module, "needed", lambda path: needs[path])
