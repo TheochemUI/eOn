@@ -98,13 +98,13 @@ html_favicon = "_static/favicons/favicon.ico"
 # llms.txt and config.ini JSON Schema, copied to the HTML root.
 html_extra_path = ["_extra"]
 html_css_files = ["custom.css"]
-html_baseurl = "https://eondocs.org/"
+html_baseurl = _os.environ.get("EON_DOCS_BASE_URL", "https://eondocs.org/")
 
 html_context = {
     "source_type": "github",
     "source_user": "TheochemUI",
     "source_repo": "eOn",
-    "source_version": "main",
+    "source_version": _os.environ.get("EON_DOCS_SOURCE_VERSION", "main"),
     "source_docs_path": "/docs/source/",
 }
 

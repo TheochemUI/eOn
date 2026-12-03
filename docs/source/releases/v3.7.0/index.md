@@ -32,3 +32,8 @@ For the molecular energy ladder it shows how to seed each band from the
 preceding energy and select the adjacent-image fits used by Ásgeirsson
 et al. Use the temperature from each computed period to compare rates,
 and check the Cartesian force residual on the reconstructed ring.
+
+The [tagged LI-NEB user guide](https://eondocs.org/versions/v3.7.0/user_guide/lineb.html)
+and [tagged configuration schema](https://eondocs.org/versions/v3.7.0/schema/lineb.json)
+are published with the v3.7.0 tag. Use those copies when reproducing a
+calculation with this release.
