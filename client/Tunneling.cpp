@@ -4282,8 +4282,8 @@ RateInstanton optimizeRateInstanton(const VectorXd &saddle,
       options.halfRing = false;
       options.discretization.clear();
     }
-    auto result = optimizeRateByNewton(saddle, hessSaddle, beta, std::move(guess),
-                                       potential, options);
+    auto result = optimizeRateByNewton(saddle, hessSaddle, beta,
+                                       std::move(guess), potential, options);
     result.discretization = request.discretization;
     return result;
   }
@@ -4884,7 +4884,8 @@ void instantonRate(RateInstanton &inst, const RingBeadHessian &hessian,
   const MatrixXd eye = MatrixXd::Identity(f, f);
   const std::vector<double> *linkWeight =
       inst.discretization.empty() || unitLinkWeights(inst.discretization, N)
-          ? nullptr : &inst.discretization;
+          ? nullptr
+          : &inst.discretization;
 
   std::vector<MatrixXd> hBead(static_cast<size_t>(N));
   for (long j = 0; j < N; ++j) {
