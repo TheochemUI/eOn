@@ -732,7 +732,8 @@ void Matter::computePotential() const {
           (usePeriodicBoundaries || livePotential()->forwardsStoredCell())
               ? impl_->cell
               : Matrix3d::Zero();
-      if (auto *provider = dynamic_cast<ForceStressProvider *>(livePotential())) {
+      if (auto *provider =
+              dynamic_cast<ForceStressProvider *>(livePotential())) {
         impl_->haveStress = provider->forceWithStress(
             nAtoms, impl_->positions.data(), impl_->atomicNrs.data(),
             impl_->forces.data(), &potentialEnergy, &var, force_cell.data(),
@@ -937,7 +938,8 @@ Matrix3d Matter::cauchyStress() {
   }
   const bool returnsStress =
       dynamic_cast<ForceStressProvider *>(livePotential()) != nullptr;
-  if (!livePotential() || (!returnsStress && !livePotential()->computesStress())) {
+  if (!livePotential() ||
+      (!returnsStress && !livePotential()->computesStress())) {
     throw std::logic_error(
         "Matter::cauchyStress requires a potential that reports stress");
   }
@@ -947,7 +949,8 @@ Matrix3d Matter::cauchyStress() {
     return impl_->stress;
   }
   if (returnsStress) {
-    throw std::logic_error("Potential evaluation did not return a finite stress tensor");
+    throw std::logic_error(
+        "Potential evaluation did not return a finite stress tensor");
   }
   Matrix3d sigma = livePotential()->cauchyStress();
   if (!sigma.allFinite()) {

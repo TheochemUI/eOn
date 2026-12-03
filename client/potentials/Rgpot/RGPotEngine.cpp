@@ -6,9 +6,9 @@
 #define _GNU_SOURCE
 #endif
 #include "eon/potentials/Rgpot/RGPotEngine.h"
-#include "eon/potentials/RgpotAdapter/ProcessMutex.h"
 #include "eon/potentials/Rgpot/Backend.h"
 #include "eon/potentials/Rgpot/CpmdMessage.h"
+#include "eon/potentials/RgpotAdapter/ProcessMutex.h"
 
 #include <algorithm>
 #include <array>
