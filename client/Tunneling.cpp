@@ -829,7 +829,8 @@ std::pair<VectorXd, ColMajorXd> symmetricRingSpectrum(const ColMajorXd &matrix,
     }();
     ColMajorXd vectors(matrix);
     VectorXd values(matrix.rows());
-    if (solve && solve(static_cast<int>(matrix.rows()), vectors.data(), values.data()) == 0)
+    if (solve && solve(static_cast<int>(matrix.rows()), vectors.data(),
+                       values.data()) == 0)
       return {std::move(values), std::move(vectors)};
   }
 #endif
@@ -3025,8 +3026,8 @@ NewtonOut newtonInstanton(std::vector<VectorXd> guess, double c,
         }
       }
       const ColMajorXd sym = 0.5 * (big + big.transpose());
-      const auto [values, vectors] =
-          symmetricRingSpectrum(sym, nullRing.empty() && options.allowThreadedSpectrum);
+      const auto [values, vectors] = symmetricRingSpectrum(
+          sym, nullRing.empty() && options.allowThreadedSpectrum);
       v.denseSpectralRadius = values.cwiseAbs().maxCoeff();
       // The step uses the unstable and soft eigenvectors, the climb fallback,
       // and any mode with phase overlap above 1/2. For a normalized mode
