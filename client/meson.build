@@ -417,25 +417,76 @@ if get_option('with_rgsaddle')
     endif
 endif
 
+# Release builds that install eonclient set wrap_mode=forcefallback and
+# build the pinned rginstanton cdylib. A pkg-config library still wins
+# when wrap_mode is left at its default, which is how the backend CI
+# selects a cargo-cinstall prefix.
+_rginstanton_from_wrap = false
 if get_option('with_rginstanton')
-    rginstanton_dep = dependency('rginstanton', method: 'pkg-config', required: true)
-    foreach api : ['rginstanton_abi_version', 'rginstanton_lineb_solve_counted_rate']
-        if not meson.get_compiler('cpp').has_function(
-            api, prefix: '#include <rginstanton.h>', dependencies: rginstanton_dep,
+    _rginstanton_use_wrap = get_option('wrap_mode') == 'forcefallback'
+    if not _rginstanton_use_wrap
+        rginstanton_dep = dependency(
+            'rginstanton',
+            method: 'pkg-config',
+            required: get_option('wrap_mode') == 'nofallback',
         )
-            error('Cannot link ' + api + '. Check the installed rginstanton header, library and compiler sysroot in meson-logs/meson-log.txt.')
+        _rginstanton_use_wrap = not rginstanton_dep.found()
+    endif
+    if _rginstanton_use_wrap
+        _rginstanton_proj = subproject('rginstanton')
+        rginstanton_dep = _rginstanton_proj.get_variable('rginstanton_dep')
+        _rginstanton_runtime = _rginstanton_proj.get_variable('rginstanton_runtime')
+        _rginstanton_from_wrap = true
+        # meson-python bundles shared libraries from the parent install plan.
+        if host_system == 'darwin'
+            _rginstanton_out = 'librginstanton.dylib'
+        elif host_system == 'windows'
+            _rginstanton_out = 'rginstanton.dll'
+        else
+            _rginstanton_out = 'librginstanton.so'
         endif
-    endforeach
+        custom_target(
+            'rginstanton-for-client',
+            input: _rginstanton_runtime,
+            output: _rginstanton_out,
+            command: [
+                py,
+                '-c',
+                'import shutil, sys; shutil.copy2(sys.argv[1], sys.argv[2])',
+                '@INPUT@',
+                '@OUTPUT@',
+            ],
+            install: true,
+            install_dir: host_system == 'windows' ? get_option('bindir') : get_option('libdir'),
+            build_by_default: true,
+        )
+        # has_function rejects a declare_dependency, and the cdylib does not
+        # exist until the build. The client calls the symbols directly, so
+        # a pin that drops them fails at link time.
+    else
+        foreach api : ['rginstanton_abi_version', 'rginstanton_lineb_solve_counted_rate']
+            if not meson.get_compiler('cpp').has_function(
+                api, prefix: '#include <rginstanton.h>', dependencies: rginstanton_dep,
+            )
+                error('Cannot link ' + api + '. Check the installed rginstanton header, library and compiler sysroot in meson-logs/meson-log.txt.')
+            endif
+        endforeach
+    endif
     _deps += rginstanton_dep
     _args += ['-DWITH_RGINSTANTON']
     rgconf_dep = dependency('rgconf', method: 'pkg-config', required: false)
-    if rgconf_dep.found() and meson.get_compiler('cpp').has_function(
-        'rgconf_resolve_lineb_sections_json', prefix: '#include <rgconf.h>', dependencies: rgconf_dep,
-    ) and meson.get_compiler('cpp').has_function(
-        'rginstanton_lineb_solve_configured', prefix: '#include <rginstanton.h>', dependencies: rginstanton_dep,
-    )
-        _deps += rgconf_dep
-        _args += ['-DWITH_RGINSTANTON_SEARCH']
+    # The wrap dependency is built by this project. has_function accepts
+    # only an external library, so the optional GP search stays on the
+    # pkg-config branch. The pinned cdylib is built without gpridge.
+    if not _rginstanton_from_wrap and rgconf_dep.found()
+        if meson.get_compiler('cpp').has_function(
+            'rgconf_resolve_lineb_sections_json', prefix: '#include <rgconf.h>', dependencies: rgconf_dep,
+        ) and meson.get_compiler('cpp').has_function(
+            'rginstanton_lineb_solve_configured', prefix: '#include <rginstanton.h>', dependencies: rginstanton_dep,
+        )
+            _deps += rgconf_dep
+            _args += ['-DWITH_RGINSTANTON_SEARCH']
+        endif
     endif
 endif
 
@@ -725,6 +776,32 @@ if not _rgpot_pkg.found()
         _rgpot_proj.get_variable('rgpot').full_path(),
         get_option('libdir'),
     )
+    # meson-python packs the install plan, not copies made by an install
+    # script. The SONAME has to be a real installed file or the wheel's
+    # eonclient cannot load Morse and the other RgpotAdapter potentials.
+    _rgpot_sover = _rgpot_proj.get_variable('rgpot_cxx_soversion')
+    if host_system == 'darwin'
+        _rgpot_wheel_name = 'librgpot.' + _rgpot_sover + '.dylib'
+    elif host_system == 'windows'
+        _rgpot_wheel_name = 'rgpot.dll'
+    else
+        _rgpot_wheel_name = 'librgpot.so.' + _rgpot_sover
+    endif
+    custom_target(
+        'librgpot-soname-for-client',
+        input: _rgpot_proj.get_variable('rgpot'),
+        output: _rgpot_wheel_name,
+        command: [
+            py,
+            '-c',
+            'import shutil, sys; shutil.copy2(sys.argv[1], sys.argv[2])',
+            '@INPUT@',
+            '@OUTPUT@',
+        ],
+        install: true,
+        install_dir: host_system == 'windows' ? get_option('bindir') : get_option('libdir'),
+        build_by_default: true,
+    )
     _have_rgpot_wrap = true
 endif
 
@@ -784,6 +861,13 @@ if host_system == 'linux'
         _rgpot_rel = fs.relative_to(_rgpot_libdir, meson.current_build_dir())
         if not _rgpot_rel.startswith('/')
             _origin_deps += _rgpot_rel
+        endif
+    endif
+    if _rginstanton_from_wrap
+        _rginstanton_libdir = fs.parent(_rginstanton_runtime.full_path())
+        _rginstanton_rel = fs.relative_to(_rginstanton_libdir, meson.current_build_dir())
+        if not _rginstanton_rel.startswith('/')
+            _origin_deps += _rginstanton_rel
         endif
     endif
     _origin_entries = []
@@ -1139,6 +1223,30 @@ if not readcon_db_dep.found()
         else
             _readcon_db_link_args = [_db_path]
         endif
+    endif
+    # The client dlopens libreadcon_db by its SONAME. pyeonclient copies it
+    # beside the extension; the eon-akmc wheel needs it in libdir, which
+    # meson-python places next to libeonclib.
+    if get_option('install_eon_server') and _readcon_db_wheel_so.length() > 0
+        _readcon_client_name = 'libreadcon_db.so'
+        if host_system == 'darwin'
+            _readcon_client_name = 'libreadcon_db.dylib'
+        endif
+        custom_target(
+            'readcon-db-for-client',
+            input: _readcon_db_wheel_so[0],
+            output: _readcon_client_name,
+            command: [
+                py,
+                '-c',
+                'import shutil, sys; shutil.copy2(sys.argv[1], sys.argv[2])',
+                '@INPUT@',
+                '@OUTPUT@',
+            ],
+            install: true,
+            install_dir: get_option('libdir'),
+            build_by_default: true,
+        )
     endif
     readcon_db_dep = declare_dependency(
         link_with: _readcon_db_link_with,
@@ -2186,8 +2294,13 @@ if not fs.is_absolute(_bindir)
     _bindir = get_option('prefix') / _bindir
 endif
 _bin_to_lib = '$ORIGIN/' + fs.relative_to(_libdir, _bindir)
+# pip installs the executable into the environment bin and {libdir}
+# outputs into site-packages/.eon_akmc.mesonpy.libs. The name matches
+# the canonicalized pyproject distribution. A meson prefix install
+# still uses _bin_to_lib; a missing directory is skipped by the loader.
+_wheel_client_libs = '$ORIGIN/../lib/python' + py.language_version() + '/site-packages/.eon_akmc.mesonpy.libs'
 _lib_install_rpath = ':'.join(['$ORIGIN'] + _runtime_rpath)
-_exe_install_rpath = ':'.join([_bin_to_lib] + _runtime_rpath)
+_exe_install_rpath = ':'.join([_bin_to_lib, _wheel_client_libs] + _runtime_rpath)
 
 # OpenBLAS and standalone LAPACKE both provide the same C eigensolver.
 _ring_modules = []

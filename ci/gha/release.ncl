@@ -173,6 +173,9 @@ let job_pypi = {
       echo "CMAKE_PREFIX_PATH=/usr/local" >> "$GITHUB_ENV"
       pkg-config --modversion quill
     "%,
+    # pyproject.toml setup args enable -Dwith_rginstanton=true. meson setup
+    # builds subprojects/rginstanton.wrap (the pinned cdylib) while packing
+    # the sdist. This job still publishes only that sdist.
     S.run_script "Build sdist (meson-python)" m%"
       set -o pipefail
       python3 scripts/release_assert.py "${{ needs.gate.outputs.version }}" --require-changelog
