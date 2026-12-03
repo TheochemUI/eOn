@@ -6,6 +6,7 @@
 #define _GNU_SOURCE
 #endif
 #include "eon/potentials/Rgpot/RGPotEngine.h"
+#include "eon/potentials/RgpotAdapter/ProcessMutex.h"
 #include "eon/potentials/Rgpot/Backend.h"
 #include "eon/potentials/Rgpot/CpmdMessage.h"
 
@@ -654,6 +655,9 @@ bool RGPotEngine::keepsOrbitalsPerKey() const {
 
 void RGPotEngine::force(long N, const double *R, const int *atomicNrs,
                         double *F, double *U, const double *box) const {
+  // The generic plugin ABI does not expose a reentrancy declaration.
+  // The engine also owns native NWChem and CPMD process-global state.
+  const std::lock_guard lock(eonc::rgpotProcessMutex());
   forceEngine(N, R, atomicNrs, F, U, box);
   // Set on one rank by the multi-rank failure test. The text is the
   // engine error that rank has to deliver to rank 0. It is raised after
