@@ -124,6 +124,12 @@ once when comparing the cost of a reactive flux.
 | `[Lineb] molecular` | `false` expands atom masses to coordinates (adsorbate / fixed field); `true` uses molecule alignment and needs every atom free |
 | `[Lineb] adjacent_alignment` | With `molecular = true`: `false` fits every image to the first image; `true` fits each image to its neighbour along the band, the alignment of Ásgeirsson et al. (2018) |
 
+The force tolerances `opt_tol` and `perp_tol` and the displacement cap
+`max_move` may be zero. A zero cap leaves the step uncapped. The spring,
+endpoint scale, time step, `hbar` and `boltzmann` must be positive.
+The turning width is a fraction strictly between zero and one.
+The numeric controls and the target energy must be finite.
+
 Frozen atoms are dropped from the path degrees of freedom when
 `molecular = false`. A per-axis freeze (only some of x, y, z fixed) is
 refused. Keep atom order, masses, cell, fixed masks and frozen substrate
