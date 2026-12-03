@@ -24,7 +24,7 @@ phase-resolved counts and rate orbit output reports
   LI-NEB image Hessians and rate counts: enabled
 ```
 
-The search uses the standalone rginstanton C library. Configure eOn with
+The search uses the standalone rginstanton C library. To check the solver against an analytic action in reduced units, follow the [rginstanton Eckart barrier tutorial](https://rginstanton.rgoswami.me/guide#build-the-rust-example). Configure eOn with
 `-Dwith_rginstanton=true`. The independent `with_rgsaddle` option
 enables saddle-search methods. Meson checks that the selected C++ toolchain
 can link both `rginstanton_abi_version` and `rginstanton_lineb_solve_counted_rate`.
