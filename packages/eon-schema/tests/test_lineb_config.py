@@ -53,3 +53,30 @@ def test_lineb_beads_two_ok():
 def test_image_displacement_requires_image_hessians():
     with pytest.raises(ValidationError, match="requires interpolated_hessian"):
         LinebConfig(image_hessian_step=0.005)
+
+
+@pytest.mark.parametrize("field", ["spring", "endpoint_scale", "time_step", "hbar", "boltzmann"])
+def test_lineb_positive_controls(field):
+    with pytest.raises(ValidationError):
+        LinebConfig(**{field: 0})
+
+
+@pytest.mark.parametrize("field", ["opt_tol", "perp_tol", "max_move"])
+def test_lineb_nonnegative_controls(field):
+    assert getattr(LinebConfig(**{field: 0}), field) == 0
+    with pytest.raises(ValidationError):
+        LinebConfig(**{field: -1})
+
+
+@pytest.mark.parametrize("width", [0, 1])
+def test_lineb_turning_width_excludes_endpoints(width):
+    with pytest.raises(ValidationError):
+        LinebConfig(turning_width=width)
+
+
+def test_lineb_energy_and_alignment():
+    assert LinebConfig(energy=-1, molecular=True, adjacent_alignment=True).energy == -1
+    with pytest.raises(ValidationError):
+        LinebConfig(energy=float("nan"))
+    with pytest.raises(ValidationError, match="requires molecular"):
+        LinebConfig(adjacent_alignment=True)

@@ -9,7 +9,9 @@
 */
 #pragma once
 
+#include <functional>
 #include <memory>
+#include <mutex>
 #include <stdexcept>
 #include <type_traits>
 #include <vector>
@@ -18,18 +20,30 @@
 #include "eon/Potential.h"
 #include "eon/potentials/PluginLoader.h"
 #include "eon/potentials/RgpotAdapter/HessianRange.h"
+#include "eon/potentials/RgpotAdapter/ProcessMutex.h"
 
 #include "eon/potentials/RgpotAdapter/ResultCache.h"
 
 #include "rgpot/ForceStructs.hpp"
 #include "rgpot/pot_caps.hpp"
 
+namespace eonc {
+
+/// Recreate an independent kernel with its original construction parameters.
+class RgpotImageProvider {
+public:
+  virtual ~RgpotImageProvider() = default;
+  virtual std::shared_ptr<Potential> makeImage(const Parameters &params) const = 0;
+};
+
+} // namespace eonc
+
 /// Wraps one rgpot kernel as an eOn Potential.
 ///
 /// Scalar and batched requests use rgpot's public batch interface so its
 /// result cache and kernel accounting apply to both paths.
 template <class RPot>
-class RgpotAdapter final : public eonc::Potential
+class RgpotAdapter final : public eonc::Potential, public eonc::ForceStressProvider, public eonc::RgpotImageProvider
 #ifdef RGPOT_HAS_CACHE
     ,
                            public eonc::RgpotCacheProvider
@@ -50,6 +64,12 @@ public:
   RgpotAdapter(eonc::PotType ptype, const eonc::Parameters &params,
                const Cfg &cfg, eonc::IPluginLoader &loader)
       : eonc::Potential(ptype, params), pot_(cfg), loader_(loader) {
+    if constexpr (std::is_copy_constructible_v<Cfg>) {
+      imageFactory_ = [cfg](eonc::PotType type, const eonc::Parameters &p,
+                            eonc::IPluginLoader &source) {
+        return std::make_shared<RgpotAdapter>(type, p, cfg, source);
+      };
+    }
     finishConstruct(params);
   }
 
@@ -79,6 +99,14 @@ public:
     finishConstruct(params);
   }
 
+  std::shared_ptr<eonc::Potential>
+  makeImage(const eonc::Parameters &params) const override {
+    if (imageFactory_) {
+      return imageFactory_(getType(), params, loader_);
+    }
+    return nullptr;
+  }
+
 #ifdef RGPOT_HAS_CACHE
   void setResultCache(rgpot::cache::PotentialCache *cache) override {
     if constexpr (requires { pot_.set_cache(cache); }) {
@@ -91,23 +119,36 @@ public:
 
   void force(long N, const double *R, const int *atomicNrs, double *F,
              double *U, double *variance, const double *box) override {
+    forceWithStress(N, R, atomicNrs, F, U, variance, box, nullptr);
+  }
+
+  bool forceWithStress(long N, const double *R, const int *atomicNrs, double *F,
+                       double *U, double *variance, const double *box,
+                       Matrix3d *stress) override {
     rgpot::ForceInput in{static_cast<size_t>(N), R, atomicNrs, box};
     rgpot::ForceOut out{F, 0.0, 0.0};
-    pot_.forceBatch(rgpot::ForceBatch{.nSystems = 1, .in = &in, .out = &out});
+    evaluateBatch(rgpot::ForceBatch{.nSystems = 1, .in = &in, .out = &out});
     *U = out.energy;
     if (variance != nullptr) {
       *variance = out.variance;
     }
+    const std::lock_guard lock(stressMutex_);
     storeStress(out);
+    if (haveStress_ && stress) {
+      *stress = stress_;
+    }
+    return haveStress_;
   }
 
   [[nodiscard]] bool computesStress() const noexcept override {
+    const std::lock_guard lock(stressMutex_);
     return haveStress_;
   }
 
   /// Cauchy stress from the last force() that reported one.
   /// sigma = (1/V) dE/dε, eV/Angstrom^3.
   [[nodiscard]] Matrix3d cauchyStress() const override {
+    const std::lock_guard lock(stressMutex_);
     if (!haveStress_) {
       throw std::logic_error("rgpot kernel did not return a stress tensor");
     }
@@ -141,9 +182,10 @@ public:
       out.push_back(rgpot::ForceOut{forces[i], 0.0, 0.0});
     }
 
-    pot_.forceBatch(
+    evaluateBatch(
         rgpot::ForceBatch{.nSystems = n, .in = in.data(), .out = out.data()});
 
+    const std::lock_guard lock(stressMutex_);
     haveStress_ = false;
     for (size_t i = 0; i < n; ++i) {
       energies[i] = out[i].energy;
@@ -203,6 +245,22 @@ public:
   }
 
 private:
+  void evaluateBatch(const rgpot::ForceBatch &batch) {
+    switch (pot_.caps().reentrancy) {
+    case rgpot::Reentrancy::SharedInstance:
+      return pot_.forceBatch(batch);
+    case rgpot::Reentrancy::PerInstance: {
+      const std::lock_guard lock(kernelMutex_);
+      return pot_.forceBatch(batch);
+    }
+    case rgpot::Reentrancy::ProcessSerial: {
+      const std::lock_guard lock(eonc::rgpotProcessMutex());
+      return pot_.forceBatch(batch);
+    }
+    }
+    throw std::logic_error("unknown rgpot reentrancy");
+  }
+
   void finishConstruct(const eonc::Parameters &params) {
     loader_.add_config_paths(params.potential_options().potentialsPath);
     validateCaps();
@@ -230,8 +288,13 @@ private:
     }
   }
 
+  std::function<std::shared_ptr<eonc::Potential>(
+      eonc::PotType, const eonc::Parameters &, eonc::IPluginLoader &)>
+      imageFactory_;
   RPot pot_;
   eonc::IPluginLoader &loader_;
+  std::mutex kernelMutex_;
+  mutable std::mutex stressMutex_;
   Matrix3d stress_{Matrix3d::Zero()};
   bool haveStress_{false};
 };

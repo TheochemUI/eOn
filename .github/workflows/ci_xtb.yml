@@ -90,9 +90,21 @@ jobs:
             --buildtype release \
             --libdir=lib \
             --default-library=static \
+            -Dwith_lapacke=enabled \
             -Dwith_xtb=True \
             -Dwith_tests=True
           meson install --skip-subprojects -C bbdir
+          python - <<'PYTHON'
+          import ctypes
+          from pathlib import Path
+          dll, = Path("bbdir/client").glob("*eon_ring_lapack.dll")
+          solver = ctypes.CDLL(str(dll.resolve()), winmode=0).eon_ring_eigh
+          number = ctypes.c_double
+          solver.argtypes = [ctypes.c_int, ctypes.POINTER(number), ctypes.POINTER(number)]
+          matrix, values = (number * 4)(2, 1, 1, 2), (number * 2)()
+          assert solver(2, matrix, values) == 0
+          assert max(abs(x-y) for x, y in zip(values, [1, 3])) < 1e-13
+          PYTHON
       - name: Run tests [unix]
         if: runner.os != 'Windows'
         shell: pixi run -e dev-xtb bash -e {0}

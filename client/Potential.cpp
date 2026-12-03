@@ -274,7 +274,12 @@ std::shared_ptr<Potential> makeImagePotential(const Potential &pot,
   if (auto cloned = pot.clonePotential()) {
     return cloned;
   }
-  return sharePotential(makePotential(params));
+  if (const auto *source = dynamic_cast<const RgpotImageProvider *>(&pot)) {
+    if (auto image = source->makeImage(params)) {
+      return image;
+    }
+  }
+  return sharePotential(makePotential(pot.getType(), params));
 }
 std::unique_ptr<Potential>
 makePotential(PotType ptype, const Parameters &params, Runtime &runtime) {

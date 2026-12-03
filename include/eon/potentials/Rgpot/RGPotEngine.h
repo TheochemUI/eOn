@@ -46,6 +46,10 @@ struct RGPotEngineOptions {
   // C ABI. model_path is the AOTI package; charge and multiplicity ride
   // the shared fields.
   std::string task_name{"omol"};
+  // Native rgpot EAMTable (backend=eam).
+  std::string table_path;
+  std::string table_format{"setfl"};
+  double neighbor_skin{1.0};
 };
 
 /// NWChem input block for a DFT theory. Empty when `existing` is set or
@@ -56,6 +60,7 @@ std::string nwchemDftInputBlock(const std::string &theory,
 
 /** Opaque rgpot-backed engine (nwchemc / cpmdc / metatomic / orca / uma / xtb).
  */
+/** Opaque rgpot-backed engine. */
 class RGPotEngine {
 public:
   explicit RGPotEngine(const RGPotEngineOptions &opt);

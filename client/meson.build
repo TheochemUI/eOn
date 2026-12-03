@@ -340,11 +340,12 @@ features_list = [
     ['WITH_RGMIN', 'rgmin minimizers'],
     ['WITH_RGSADDLE', 'rgsaddle band and min-mode'],
     ['WITH_RGSADDLE_BAND_PRECON', 'rgsaddle band exp metric and ODE12r'],
-    ['WITH_RGSADDLE_LINEB', 'rgsaddle fixed-energy LI-NEB'],
-    ['WITH_RGSADDLE_LINEB_COUNTS', 'LI-NEB phase-resolved counts'],
-    ['WITH_RGSADDLE_LINEB_ORBIT', 'LI-NEB rate orbit output'],
-    ['WITH_RGSADDLE_LINEB_TURNING', 'LI-NEB measured turning point'],
-    ['WITH_RGSADDLE_LINEB_RATE', 'LI-NEB image Hessians and rate counts'],
+    ['WITH_RGINSTANTON', 'rginstanton fixed-energy LI-NEB'],
+    ['WITH_RGINSTANTON', 'LI-NEB phase-resolved counts'],
+    ['WITH_RGINSTANTON', 'LI-NEB rate orbit output'],
+    ['WITH_RGINSTANTON', 'LI-NEB measured turning point'],
+    ['WITH_RGINSTANTON', 'LI-NEB image Hessians and rate counts'],
+    ['WITH_RGINSTANTON_SEARCH', 'LI-NEB GP-assisted search'],
 ]
 
 # features_string + version.h are assembled AFTER optional with_* blocks append
@@ -410,39 +411,31 @@ if get_option('with_rgsaddle')
     endif
     _deps += rgsaddle_dep
     _args += ['-DWITH_RGSADDLE']
-    cpp = meson.get_compiler('cpp')
-    orbit_header = cpp.has_header_symbol(
-        'rgsaddle.h', 'RGSADDLE_HAS_LINEB_ORBIT', dependencies: rgsaddle_dep,
-    )
-    orbit_library = cpp.has_function('rgsaddle_lineb_solve_counted_orbit', dependencies: rgsaddle_dep)
-    if orbit_header != orbit_library
-        error('The rgsaddle.h orbit capability (RGSADDLE_HAS_LINEB_ORBIT) disagrees with the installed library (rgsaddle_lineb_solve_counted_orbit). Install matching rgsaddle headers and library.')
-    endif
     # 0.3.0: rgsaddle_band_set_exp_precon and RGSADDLE_METHOD_ODE12R.
     if rgsaddle_dep.version().version_compare('>=0.3.0')
         _args += ['-DWITH_RGSADDLE_BAND_PRECON']
     endif
-    if meson.get_compiler('cpp').has_function(
-        'rgsaddle_lineb_solve',
-        prefix: '#include <rgsaddle.h>',
-        dependencies: rgsaddle_dep,
+endif
+
+if get_option('with_rginstanton')
+    rginstanton_dep = dependency('rginstanton', method: 'pkg-config', required: true)
+    foreach api : ['rginstanton_abi_version', 'rginstanton_lineb_solve_counted_rate']
+        if not meson.get_compiler('cpp').has_function(
+            api, prefix: '#include <rginstanton.h>', dependencies: rginstanton_dep,
+        )
+            error('Cannot link ' + api + '. Check the installed rginstanton header, library and compiler sysroot in meson-logs/meson-log.txt.')
+        endif
+    endforeach
+    _deps += rginstanton_dep
+    _args += ['-DWITH_RGINSTANTON']
+    rgconf_dep = dependency('rgconf', method: 'pkg-config', required: false)
+    if rgconf_dep.found() and meson.get_compiler('cpp').has_function(
+        'rgconf_resolve_lineb_sections_json', prefix: '#include <rgconf.h>', dependencies: rgconf_dep,
+    ) and meson.get_compiler('cpp').has_function(
+        'rginstanton_lineb_solve_configured', prefix: '#include <rginstanton.h>', dependencies: rginstanton_dep,
     )
-        _args += ['-DWITH_RGSADDLE_LINEB']
-        foreach api, flag : {
-            'rgsaddle_lineb_solve_counted': 'WITH_RGSADDLE_LINEB_COUNTS',
-            'rgsaddle_lineb_solve_counted_rate': 'WITH_RGSADDLE_LINEB_RATE',
-            'rgsaddle_lineb_solve_counted_turning': 'WITH_RGSADDLE_LINEB_TURNING',
-            'rgsaddle_lineb_solve_with_kappa': 'WITH_RGSADDLE_LINEB_KAPPA',
-        }
-            if meson.get_compiler('cpp').has_function(
-                api, prefix: '#include <rgsaddle.h>', dependencies: rgsaddle_dep,
-            )
-                _args += ['-D' + flag]
-            endif
-        endforeach
-    endif
-    if orbit_library
-        _args += ['-DWITH_RGSADDLE_LINEB_ORBIT']
+        _deps += rgconf_dep
+        _args += ['-DWITH_RGINSTANTON_SEARCH']
     endif
 endif
 
@@ -677,15 +670,17 @@ _deps += dl_dep
 # dependency('rgpot') with default allow_fallback configures the wrap once
 # with *default* options before eOn can pass its own; get_variable() then
 # fails for anything the default profile skipped. Force pkg-config-only.
-# rgpot 3.5.1 is the minimum. 3.5.0 changed the C++ layout of PotCaps,
-# LJConfig, LJClusterConfig and MorseConfig but kept soversion 3, so a
-# caller built against 3.4.0 crashes. 3.5.1 publishes that layout as
-# librgpot.so.4. eOn compiles the inline caps() into librgpot_pot.so.
 _rgpot_proj = []
 _have_rgpot_wrap = false
+# rgpot 3.7.0 is the minimum. The eam backend uses rgpot::EAMTablePot and
+# EAMTableConfig::skin: 3.6.0 added the EAMTable potential without skin, and
+# 3.5.1 has neither. 3.5.0 changed the C++ layout of PotCaps, LJConfig,
+# LJClusterConfig and MorseConfig but kept soversion 3, so a caller built
+# against 3.4.0 crashes. eOn compiles the inline caps() into
+# librgpot_pot.so.
 _rgpot_pkg = dependency(
     'rgpot',
-    version: '>=3.5.1',
+    version: '>=3.7.0',
     method: 'pkg-config',
     required: false,
     allow_fallback: false,
@@ -710,6 +705,9 @@ if not _rgpot_pkg.found()
         # Fortran kernels inside librgpot.
         'with_fortran_pots': 'enabled',
         'with_water': get_option('with_water'),
+        # The eam backend of [RgpotPot] reads LAMMPS funcfl, setfl and eam/fs
+        # tables through rgpot::EAMTablePot, which is opt-in upstream.
+        'with_eam_table': true,
     }
     if get_option('with_rgpot_mpi').enabled()
         rgpot_opts += {'with_mpi': 'enabled'}
@@ -883,6 +881,7 @@ _deps += [vesin_dep]
 # that mode would treat the headers-only overlays as a found dependency
 # and skip the umbrella. MinimumImage.cpp would then have no mi_* at
 # link time.
+eon_rust_runtime_dll = []
 readcon_order_srcs = []
 _readcon_runtime_dir = ''
 _have_readcon_dll_beside = false
@@ -968,6 +967,18 @@ else
     endif
     _eon_rust_profile = get_option('buildtype') == 'debug' ? 'debug' : 'release'
     _eon_rust_lib = is_windows ? 'eon_rust_abi.lib' : 'libeon_rust_abi.a'
+    # The wrapped rgpot fast pair list embeds the Rust standard library in
+    # its static archive. MSVC consumers import the eOn Rust ABI from a DLL
+    # so the two runtimes occupy distinct link units.
+    _rust_dll = is_windows and cc.get_argument_syntax() == 'msvc'
+    _abi_outputs = [_rust_dll ? 'eon_rust_abi.dll.lib' : _eon_rust_lib, 'eon_rust_abi_order.c']
+    _abi_runtime_arg = []
+    _abi_install_dirs = [false, false]
+    if _rust_dll
+        _abi_outputs += ['eon_rust_abi.dll']
+        _abi_runtime_arg += ['@OUTPUT2@']
+        _abi_install_dirs += [get_option('bindir')]
+    endif
     _abi_depfiles = [
         'rust/eon-rust-abi/Cargo.toml',
         'rust/eon-rust-abi/src/lib.rs',
@@ -978,7 +989,7 @@ else
     endif
     eon_rust_abi = custom_target(
         'eon-rust-abi',
-        output: [_eon_rust_lib, 'eon_rust_abi_order.c'],
+        output: _abi_outputs,
         command: [
             py,
             files('rust/eon-rust-abi/cargo_staticlib.py'),
@@ -990,10 +1001,15 @@ else
             '@OUTPUT1@',
             _rust_linker_key,
             _rust_linker,
-        ],
+        ] + _abi_runtime_arg,
+        install: _rust_dll,
+        install_dir: _abi_install_dirs,
         depend_files: files(_abi_depfiles),
         build_by_default: true,
     )
+    if _rust_dll
+        eon_rust_runtime_dll = [eon_rust_abi[2]]
+    endif
     _rust_sys = []
     if host_system == 'linux'
         _rust_sys = [
@@ -1237,6 +1253,14 @@ if _rgpot_pkg.found()
             + 'Rebuild rgpot with -Dwith_water=true.',
         )
     endif
+    if cppc.get_define('RGPOT_HAS_EAM_TABLE', dependencies: _rgpot_pkg) == ''
+        error(
+            'installed rgpot was built without the EAM table potential '
+            + '(rgpot.pc does not define RGPOT_HAS_EAM_TABLE). '
+            + 'Rebuild rgpot with -Dwith_eam_table=true, or point '
+            + 'PKG_CONFIG_PATH at one that has it.',
+        )
+    endif
 else
     # 2) wrap / multi-source fallback, configured next to the vesin choice
     # above; here it only takes on its eOn roles.
@@ -1263,6 +1287,13 @@ else
         error(
             'rgpot subproject built without the flexible water kernels. '
             + 'Reconfigure with -Drgpot:with_water=true, '
+            + 'or wipe the build directory.',
+        )
+    endif
+    if not _rgpot_proj.get_variable('has_eam_table')
+        error(
+            'rgpot subproject built without the EAM table potential. '
+            + 'Reconfigure with -Drgpot:with_eam_table=true, '
             + 'or wipe the build directory.',
         )
     endif
@@ -1403,6 +1434,10 @@ eonclib_sources = [
     # Refuses prfo_refine without WITH_RGSADDLE.
     'PrfoRefine.cpp',
 ]
+
+if is_windows
+    eonclib_sources += ['potentials/Rgpot/ProcessMutex.cpp']
+endif
 
 eonclib_sources += ['XtsciEindir.cpp']
 if with_rgmin
@@ -2154,6 +2189,45 @@ _bin_to_lib = '$ORIGIN/' + fs.relative_to(_libdir, _bindir)
 _lib_install_rpath = ':'.join(['$ORIGIN'] + _runtime_rpath)
 _exe_install_rpath = ':'.join([_bin_to_lib] + _runtime_rpath)
 
+# OpenBLAS and standalone LAPACKE both provide the same C eigensolver.
+_ring_modules = []
+_ring_config = configuration_data()
+_lapacke_option = get_option('with_lapacke')
+if not _lapacke_option.disabled()
+    _have_lapacke = false
+    foreach _provider : ['lapacke', 'openblas']
+        _lapacke = dependency(_provider, required: false)
+        if _lapacke.found() and cppc.links(
+            fs.read('RingLapack.cpp') + '''
+               int main() {
+                   double a = 1.0, w = 0.0;
+                   return eon_ring_eigh(1, &a, &w);
+               }''',
+            dependencies: _lapacke,
+            name: _provider + ' symmetric divide-and-conquer eigensolver',
+        )
+            # Loading a threaded BLAS can start workers before main().
+            # Keep its dependency in the module used by the dense ring solve.
+            _ring_module = shared_library(
+                'eon_ring_lapack',
+                'RingLapack.cpp',
+                dependencies: _lapacke,
+                install: true,
+                install_dir: host_machine.system() == 'windows' ? get_option('bindir') : get_option('libdir'),
+            )
+            _ring_modules += [_ring_module]
+            _ring_config.set_quoted('EON_RING_LAPACK_MODULE', fs.name(_ring_module.full_path()))
+            _have_lapacke = true
+            break
+        endif
+    endforeach
+    if _lapacke_option.enabled() and not _have_lapacke
+        error('with_lapacke requires lapacke.h and LAPACKE_dsyevd')
+    endif
+endif
+
+configure_file(output: 'RingLapackConfig.h', configuration: _ring_config)
+
 # MSVC writes no import library for a DLL that exports nothing. The
 # Python extension and the relax engine link this target, so Windows
 # keeps an archive. Skip installing it when the project default is
@@ -2166,6 +2240,7 @@ if is_windows
         include_directories: _incdirs,
         dependencies: _deps + _gprd_extra_deps,
         link_with: _linkto,
+        link_depends: _ring_modules,
         cpp_args: _args,
         install: get_option('default_library') != 'shared',
     )
@@ -2176,6 +2251,7 @@ else
         include_directories: _incdirs,
         dependencies: _deps + _gprd_extra_deps,
         link_with: _linkto,
+        link_depends: _ring_modules,
         cpp_args: _args,
         link_args: _linkargs,
         build_rpath: ':'.join(_runtime_rpath),
@@ -2496,9 +2572,9 @@ if get_option('with_tests')
         test_array += [['test_rgsaddle_band', 'RgsaddleBandTest.cpp', 'neb_morse']]
         test_array += [['test_rgsaddle_neb', 'RgsaddleNEBTest.cpp', 'neb_lj13']]
         test_array += [['test_rgsaddle_irc', 'RgsaddleIrcTest.cpp', 'neb_lj13']]
-        test_array += [['test_lineb_job', 'LinebJobTest.cpp', 'neb_morse']]
-        test_array += [['test_lineb_seed', 'LinebSeedTest.cpp', 'neb_morse']]
     endif
+    test_array += [['test_lineb_job', 'LinebJobTest.cpp', 'neb_morse']]
+    test_array += [['test_lineb_seed', 'LinebSeedTest.cpp', 'neb_morse']]
     # Without rgsaddle it checks that prfo_refine is refused before a search.
     test_array += [['test_prfo_refine', 'PrfoRefineTest.cpp', 'neb_lj13']]
     if with_rgmin
@@ -2720,7 +2796,10 @@ if get_option('with_tests')
         )
         _test_prog = _test_exe
         _test_args = []
-        if test.get(0) in ['test_hessian', 'test_lineb_job']
+        if test.get(0) == 'test_tunneling'
+            # Meson retains the latest assertions and case timings on failure.
+            _test_args = ['--reporter', 'compact', '--success', '--durations', 'yes']
+        elif test.get(0) in ['test_hessian', 'test_lineb_job']
             # These suites write job outputs alongside their input geometries.
             _test_prog = py
             _test_args = [

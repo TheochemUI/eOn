@@ -218,6 +218,11 @@ ReplicaExchangeJob::runFromMatter(std::shared_ptr<Matter> initial) {
   }
   if (!replica.empty()) {
     *pos = *replica[0];
+    if (perImage) {
+      // The returned Matter can outlive the runtime that owns the replica
+      // kernels' force counters. Subsequent evaluations belong to the caller.
+      pos->setPotential(pot);
+    }
   }
   saveData();
   return pos;

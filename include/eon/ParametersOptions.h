@@ -252,6 +252,10 @@ struct rgpot_options_t {
   double xtb_charge{0.0};
   int xtb_uhf{0};
   std::string task_name{"omol"};
+  // Native EAMTable (backend=eam).
+  std::string table_path{};
+  std::string table_format{"setfl"};
+  double neighbor_skin{1.0};
 };
 
 // [Structure Comparison] //
@@ -1024,14 +1028,15 @@ struct instanton_options_t {
 };
 
 // [Lineb] //
-// Fixed-energy line-integral nudged elastic band through rgsaddle
+// Fixed-energy line-integral nudged elastic band through rginstanton
 // (Ásgeirsson, Arnaldsson and Jónsson, J. Chem. Phys. 148, 102334 (2018)).
-// Needs a rgsaddle that exports rgsaddle_lineb_solve. Defaults for the
+// Defaults for the
 // spring, endpoint scale, time step, max move, turning width and
 // quadrature match LinebConfig::new; hbar and boltzmann are eOn's eV /
 // amu / Angstrom / K units.
 struct lineb_options_t {
-  // Multi-frame seed band (neb.con); interior images must clear the turning width above energy.
+  // Multi-frame seed band (neb.con); interior images must clear the turning
+  // width above energy.
   std::string initial_path{""};
   // Tunneling energy E of the equipotential endpoints, eV.
   double energy{0.0};
@@ -1064,6 +1069,8 @@ struct lineb_options_t {
   // With molecular: false fits every image to the first image, true fits
   // each image to its neighbour along the band.
   bool adjacent_alignment{false};
+  std::string search_model{"direct"};
+  std::string resolved_search_fields;
 };
 
 // [OH_TST] //

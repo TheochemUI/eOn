@@ -27,6 +27,12 @@
 #include <Eigen/LU>
 #include <Eigen/QR>
 
+#include "RingLapackConfig.h"
+#ifdef EON_RING_LAPACK_MODULE
+#include "eon/DynLib.h"
+#include <filesystem>
+#endif
+
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -799,6 +805,40 @@ constexpr long kRitzCap = 400;
 using ColMajorXd =
     Eigen::Matrix<double, Eigen::Dynamic, Eigen::Dynamic, Eigen::ColMajor>;
 
+std::pair<VectorXd, ColMajorXd> symmetricRingSpectrum(const ColMajorXd &matrix,
+                                                      bool useModule) {
+#ifdef EON_RING_LAPACK_MODULE
+  // The rigid quotient tracks individual vectors in degenerate eigenspaces.
+  // Retain its eigenbasis when the ring supplies rigid generators.
+  if (useModule && matrix.rows() >= 128) {
+    using Solve = int (*)(int, double *, double *);
+    static const Solve solve = [] {
+      eonc::dynlib::Handle module{};
+#ifndef _WIN32
+      Dl_info info{};
+      if (dladdr(reinterpret_cast<void *>(&symmetricRingSpectrum), &info) &&
+          info.dli_fname) {
+        const auto path = std::filesystem::path(info.dli_fname).parent_path() /
+                          EON_RING_LAPACK_MODULE;
+        module = eonc::dynlib::open(path.c_str());
+      }
+#endif
+      if (!module)
+        module = eonc::dynlib::open(EON_RING_LAPACK_MODULE);
+      return module ? eonc::dynlib::loadSym<Solve>(module, "eon_ring_eigh")
+                    : nullptr;
+    }();
+    ColMajorXd vectors(matrix);
+    VectorXd values(matrix.rows());
+    if (solve && solve(static_cast<int>(matrix.rows()), vectors.data(),
+                       values.data()) == 0)
+      return {std::move(values), std::move(vectors)};
+  }
+#endif
+  const Eigen::SelfAdjointEigenSolver<ColMajorXd> solver(matrix);
+  return {solver.eigenvalues(), solver.eigenvectors()};
+}
+
 // The open chain J with diagonal blocks A_k, each already holding the bead
 // Hessian plus 2 c I, and -c I between neighbours.
 // Block LU: D_1 = A_1, D_k = A_k - c^2 D_{k-1}^-1.
@@ -1419,6 +1459,12 @@ std::vector<double> frictionEta(const RateInstantonOptions &options,
     return {};
   }
   return {options.frictionEta};
+}
+
+bool unitLinkWeights(const std::vector<double> &weights, size_t beads) {
+  return weights.size() == beads &&
+         std::all_of(weights.begin(), weights.end(),
+                     [](double weight) { return weight == 1.0; });
 }
 
 RingEval evaluateRing(
@@ -2350,7 +2396,7 @@ VectorXd chainIndexOneStep(const std::vector<RingMode> &ritz,
                            const Climb &climb,
                            const std::vector<MatrixXd> &diag, double spring,
                            bool closed, const std::vector<VectorXd> &grad,
-                           const VectorXd &tau,
+                           const VectorXd &tau, const ColMajorXd &denseOperator,
                            const std::vector<std::vector<VectorXd>> &nullRing,
                            const std::vector<double> *weight = nullptr,
                            const std::vector<double> &eta = {},
@@ -2477,11 +2523,10 @@ VectorXd chainIndexOneStep(const std::vector<RingMode> &ritz,
   if (!solved && dim <= kDenseRing) {
     // A small ring is cheap to solve densely when the chain cannot.
     const long n = static_cast<long>(grad.size());
-    ColMajorXd jt = ColMajorXd::Zero(dim, dim);
-    for (long col = 0; col < dim; ++col) {
-      std::vector<VectorXd> e(static_cast<size_t>(n), VectorXd::Zero(f));
-      e[static_cast<size_t>(col / f)](col % f) = 1.0;
-      jt.col(col) = packBeads(applyShifted(e));
+    ColMajorXd jt = denseOperator;
+    for (size_t i = 0; i < extras.size(); ++i) {
+      const VectorXd mode = packBeads(extras[i]);
+      jt.noalias() += mode * (kappas[i] * mode).transpose();
     }
     const Eigen::PartialPivLU<ColMajorXd> lu(jt);
     const VectorXd x = lu.solve(packBeads(rhs));
@@ -2861,6 +2906,8 @@ NewtonOut newtonInstanton(std::vector<VectorXd> guess, double c,
   struct View {
     bool ok = false;
     std::vector<RingMode> ritz; // lowest Ritz pairs, ascending
+    ColMajorXd denseOperator;
+    double denseSpectralRadius = 0.0;
     std::vector<MatrixXd> diag; // ring blocks the step solves with
     MatrixXd physicalBathHessian;
     VectorXd tau;
@@ -2957,23 +3004,56 @@ NewtonOut newtonInstanton(std::vector<VectorXd> guess, double c,
       // A small ring takes its whole spectrum densely: every negative
       // curvature in every symmetry sector, exactly.
       const long nb = static_cast<long>(x.size());
-      ColMajorXd big = ColMajorXd::Zero(dim, dim);
-      for (long col = 0; col < dim; ++col) {
-        std::vector<VectorXd> e(static_cast<size_t>(nb), VectorXd::Zero(f));
-        e[static_cast<size_t>(col / f)](col % f) = 1.0;
-        big.col(col) = packBeads(apply(e));
+      auto &big = v.denseOperator;
+      big = ColMajorXd::Zero(dim, dim);
+      if (eta.empty()) {
+        for (long j = 0; j < nb; ++j)
+          big.block(j * f, j * f, f, f) = v.diag[j];
+        const long links = half ? nb - 1 : nb;
+        for (long j = 0; j < links; ++j) {
+          const long next = (j + 1) % nb;
+          const double coupling =
+              linkWeight && !linkWeight->empty() ? c / (*linkWeight)[j] : c;
+          big.block(j * f, next * f, f, f).diagonal().array() -= coupling;
+          big.block(next * f, j * f, f, f).diagonal().array() -= coupling;
+        }
+        if (v.physicalBathHessian.size())
+          big += v.physicalBathHessian;
+      } else {
+        for (long col = 0; col < dim; ++col) {
+          std::vector<VectorXd> e(static_cast<size_t>(nb), VectorXd::Zero(f));
+          e[static_cast<size_t>(col / f)](col % f) = 1.0;
+          big.col(col) = packBeads(apply(e));
+        }
       }
       const ColMajorXd sym = 0.5 * (big + big.transpose());
-      const Eigen::SelfAdjointEigenSolver<ColMajorXd> es(sym);
-      v.ritz.clear();
+      const auto [values, vectors] = symmetricRingSpectrum(
+          sym, nullRing.empty() && options.allowThreadedSpectrum);
+      v.denseSpectralRadius = values.cwiseAbs().maxCoeff();
+      // The step uses the unstable and soft eigenvectors, the climb fallback,
+      // and any mode with phase overlap above 1/2. For a normalized mode
+      // u, |lambda| |u.t() tau| <= ||H tau|| for the retained phase.
+      const double softLimit = 1e-8 * std::max(1.0, c);
+      const double phaseLimit = v.tau.size() ? 2.0 * (sym * v.tau).norm() : 0.0;
+      bool havePhysical = false;
       for (long i = 0; i < dim; ++i) {
+        if (havePhysical && values(i) > std::max(softLimit, phaseLimit))
+          break;
         RingMode m;
-        m.theta = es.eigenvalues()(i);
+        m.theta = values(i);
         m.residual = 0.0;
         m.vector.assign(static_cast<size_t>(nb), VectorXd::Zero(f));
         for (long j = 0; j < nb; ++j) {
-          m.vector[static_cast<size_t>(j)] =
-              es.eigenvectors().col(i).segment(j * f, f);
+          m.vector[static_cast<size_t>(j)] = vectors.col(i).segment(j * f, f);
+        }
+        if (!havePhysical) {
+          const bool phase =
+              v.tau.size() && std::abs(v.tau.dot(vectors.col(i))) > 0.5;
+          const bool rigid =
+              std::any_of(nullRing.begin(), nullRing.end(), [&](const auto &r) {
+                return std::abs(dot(m.vector, r)) > 0.5;
+              });
+          havePhysical = !phase && !rigid;
         }
         v.ritz.push_back(std::move(m));
       }
@@ -3062,10 +3142,7 @@ NewtonOut newtonInstanton(std::vector<VectorXd> guess, double c,
         operatorBound += 2.0 * (*std::max_element(eta.begin(), eta.end()));
       }
       if (dim <= kDenseRing) {
-        operatorBound = 0.0;
-        for (const auto &mode : v.ritz) {
-          operatorBound = std::max(operatorBound, std::abs(mode.theta));
-        }
+        operatorBound = v.denseSpectralRadius;
       }
       const double cut =
           -64.0 * std::numeric_limits<double>::epsilon() * dim * operatorBound;
@@ -3398,9 +3475,9 @@ NewtonOut newtonInstanton(std::vector<VectorXd> guess, double c,
       stalledHalf = true;
       break;
     }
-    const VectorXd step =
-        chainIndexOneStep(v.ritz, v.climb, v.diag, c, !half, cur.grad, v.tau,
-                          nullRing, linkWeight, eta, v.physicalBathHessian);
+    const VectorXd step = chainIndexOneStep(
+        v.ritz, v.climb, v.diag, c, !half, cur.grad, v.tau, v.denseOperator,
+        nullRing, linkWeight, eta, v.physicalBathHessian);
     bool moved = false;
     VectorXd dir = step;
     // Clip to the trust radius once, then halve that capped step.
@@ -4220,8 +4297,16 @@ RateInstanton optimizeRateInstanton(const VectorXd &saddle,
   if (options.newtonLimit > 0 &&
       active * saddle.size() <= options.newtonLimit &&
       (!denseBath || active * saddle.size() <= kDenseRing)) {
-    return optimizeRateByNewton(saddle, hessSaddle, beta, std::move(guess),
-                                potential, options);
+    if (unitLinkWeights(options.discretization, static_cast<size_t>(N))) {
+      // An explicit list selects a full ring. Unit weights have exactly
+      // the same action, derivatives and Newton trajectory as uniform links.
+      options.halfRing = false;
+      options.discretization.clear();
+    }
+    auto result = optimizeRateByNewton(saddle, hessSaddle, beta,
+                                       std::move(guess), potential, options);
+    result.discretization = request.discretization;
+    return result;
   }
   if (!options.discretization.empty()) {
     throw std::invalid_argument(
@@ -4819,7 +4904,9 @@ void instantonRate(RateInstanton &inst, const RingBeadHessian &hessian,
   const double c = 1.0 / (bnh * bnh);
   const MatrixXd eye = MatrixXd::Identity(f, f);
   const std::vector<double> *linkWeight =
-      inst.discretization.empty() ? nullptr : &inst.discretization;
+      inst.discretization.empty() || unitLinkWeights(inst.discretization, N)
+          ? nullptr
+          : &inst.discretization;
 
   std::vector<MatrixXd> hBead(static_cast<size_t>(N));
   for (long j = 0; j < N; ++j) {

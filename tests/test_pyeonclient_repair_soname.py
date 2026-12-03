@@ -1,4 +1,4 @@
-"""Wheel repair renames librgpot.so.4 even when the file is misnamed."""
+"""Wheel repair preserves the linked rgpot ABI when a file is misnamed."""
 
 from __future__ import annotations
 
@@ -22,13 +22,12 @@ def _tool(name: str) -> bool:
     not (_tool("gcc") and _tool("patchelf") and _tool("readelf")),
     reason="gcc, patchelf and readelf build the synthetic wheel",
 )
-def test_repair_renames_a_misnamed_so4(tmp_path: Path):
-    """rgpot 3.5.1's file is librgpot.so.3.5.1 and its SONAME is .so.4.
-
-    A wheel that stored that file as librgpot.so.3 left the NEEDED
-    entry unresolved. Repair vendors it and renames it to
-    libeon_rgpot.so.4.
-    """
+@pytest.mark.parametrize(("version", "abi"), [("3.5.1", 4), ("3.7.0", 6)])
+def test_repair_renames_a_misnamed_rgpot(tmp_path: Path, version: str, abi: int):
+    """Use the embedded SONAME when the filename carries the project major."""
+    library = f"librgpot.so.{version}"
+    public_name = f"librgpot.so.{abi}"
+    private_name = f"libeon_rgpot.so.{abi}"
     src = tmp_path / "src"
     src.mkdir()
     (src / "wrap.c").write_text("void rgpot_marker(void) {}\n")
@@ -39,14 +38,14 @@ def test_repair_renames_a_misnamed_so4(tmp_path: Path):
             "-shared",
             "-fPIC",
             "-o",
-            "librgpot.so.3.5.1",
+            library,
             "wrap.c",
-            "-Wl,-soname,librgpot.so.4",
+            f"-Wl,-soname,{public_name}",
         ],
         cwd=src,
     )
     subprocess.check_call(
-        ["ln", "-s", "librgpot.so.3.5.1", "librgpot.so.4"],
+        ["ln", "-s", library, public_name],
         cwd=src,
     )
     subprocess.check_call(
@@ -58,7 +57,7 @@ def test_repair_renames_a_misnamed_so4(tmp_path: Path):
             "_core.so",
             "core.c",
             "-L.",
-            "-l:librgpot.so.4",
+            f"-l:{public_name}",
             "-Wl,-rpath,$ORIGIN",
         ],
         cwd=src,
@@ -66,7 +65,7 @@ def test_repair_renames_a_misnamed_so4(tmp_path: Path):
     pkg = tmp_path / "pkg"
     (pkg / "pyeonclient").mkdir(parents=True)
     (pkg / "pyeonclient-0.0.0.dist-info").mkdir()
-    shutil.copy(src / "librgpot.so.3.5.1", pkg / "pyeonclient" / "librgpot.so.3")
+    shutil.copy(src / library, pkg / "pyeonclient" / "librgpot.so.3")
     shutil.copy(src / "_core.so", pkg / "pyeonclient" / "_core.so")
     (pkg / "pyeonclient-0.0.0.dist-info" / "RECORD").write_text("")
     whl = tmp_path / "pyeonclient-0.0.0-py3-none-any.whl"
@@ -90,7 +89,7 @@ def test_repair_renames_a_misnamed_so4(tmp_path: Path):
     with zipfile.ZipFile(whl) as z:
         z.extractall(out)
     libs = out / ".pyeonclient.mesonpy.libs"
-    private = libs / "libeon_rgpot.so.4"
+    private = libs / private_name
     assert private.is_file()
     assert not list((out / "pyeonclient").glob("librgpot.so*"))
     core_need = subprocess.check_output(
@@ -101,6 +100,6 @@ def test_repair_renames_a_misnamed_so4(tmp_path: Path):
         ["readelf", "-d", str(private)],
         text=True,
     )
-    assert "[libeon_rgpot.so.4]" in core_need
+    assert f"[{private_name}]" in core_need
     assert "librgpot.so" not in core_need
-    assert "Library soname: [libeon_rgpot.so.4]" in soname
+    assert f"Library soname: [{private_name}]" in soname

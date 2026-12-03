@@ -6,6 +6,10 @@
 #include "eon/generated/ParametersSSOTDefaults.h"
 
 #include <cmath>
+#include <nlohmann/json.hpp>
+#ifdef WITH_RGINSTANTON_SEARCH
+#include <rgconf.h>
+#endif
 #include <stdexcept>
 #include <string>
 #include <unordered_set>
@@ -274,8 +278,40 @@ bool ssot_has_field(const char *section, const char *key) {
   return field_index().count(id) > 0;
 }
 
+void resolve_lineb_search_fields(Parameters &params,
+                                 const nlohmann::json &sections) {
+  auto &options = ParametersLoadAccess::lineb_options(params);
+  options.resolved_search_fields.clear();
+  if (options.search_model != "gpridge")
+    return;
+#ifdef WITH_RGINSTANTON_SEARCH
+  char *raw = nullptr;
+  if (rgconf_resolve_lineb_sections_json(
+          "eonLegacyIni", sections.dump().c_str(), "eOn parameters", &raw) != 0)
+    throw std::invalid_argument(rgconf_last_error());
+  const std::unique_ptr<char, decltype(&rgconf_free)> fields(raw, rgconf_free);
+  options.resolved_search_fields = fields.get();
+#else
+  static_cast<void>(sections);
+  throw std::invalid_argument(
+      "[Lineb] gpridge search requires rgconf and an rginstanton build with "
+      "configured search support");
+#endif
+}
+
 void validate_lineb_options(const Parameters &params, bool energy_present) {
   const auto &o = params.lineb_options();
+  if (o.search_model != "direct" && o.search_model != "gpridge") {
+    throw std::invalid_argument(
+        "[Lineb] search_model must be direct or gpridge");
+  }
+  if (!std::isfinite(o.energy)) {
+    throw std::invalid_argument("[Lineb] energy must be finite");
+  }
+  if (o.adjacent_alignment && !o.molecular) {
+    throw std::invalid_argument(
+        "[Lineb] adjacent_alignment requires molecular");
+  }
   if (!(o.opt_tol >= 0.0) || !std::isfinite(o.opt_tol) ||
       !(o.perp_tol >= 0.0) || !std::isfinite(o.perp_tol)) {
     throw std::invalid_argument(
