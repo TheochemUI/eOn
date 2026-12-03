@@ -336,9 +336,9 @@ branch deployments retain those files.
 After the documentation workflow for the tagged commit succeeds, open the
 version from the [release index](https://eondocs.org/releases/index.html).
 Check that its link opens the user guide for the released interface. For
-the LI-NEB release, the [guide](https://eondocs.org/user_guide/lineb.html)
+the LI-NEB release, the [v3.7.0 guide](https://eondocs.org/versions/v3.7.0/user_guide/lineb.html)
 shows the rginstanton build option and the `eonclient --features` output
-for the fixed-energy solver. The deployed [configuration schema](https://eondocs.org/schema/lineb.json)
+for the fixed-energy solver. The [v3.7.0 configuration schema](https://eondocs.org/versions/v3.7.0/schema/lineb.json)
 lists the `Lineb` settings.
 
 (conda-forge-feedstock-bump)=
