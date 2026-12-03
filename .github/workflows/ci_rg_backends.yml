@@ -124,6 +124,40 @@ jobs:
           grep -w test_lineb_job "$RUNNER_TEMP/eon-tests"
           grep -w test_lineb_seed "$RUNNER_TEMP/eon-tests"
 
+      - name: Run the Morse tutorial with the standalone client
+        if: matrix.label == 'instantons-only'
+        shell: pixi run bash -e {0}
+        run: |
+          export LD_LIBRARY_PATH="$RG_PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+          export EONCLIENT="$PWD/bbdir/client/eonclient"
+          for beads in 0 8; do
+            work="$RUNNER_TEMP/lineb-$beads"
+            mkdir -p "$work"
+            cp examples/lineb-morse/seed.con "$work/"
+            sed "s/^beads = 0$/beads = $beads/" examples/lineb-morse/config.ini > "$work/config.ini"
+            (cd "$work" && "$EONCLIENT")
+          done
+          python - <<'PYTHON'
+          import math
+          import os
+          from pathlib import Path
+          import readcon
+
+          for beads in (0, 8):
+              work = Path(os.environ["RUNNER_TEMP"]) / f"lineb-{beads}"
+              frame = readcon.read_con(str(work / "lineb.con"))[0]
+              result = frame.metadata["lineb"]
+              counts = frame.metadata["evaluation_counts"]["surface_calls"]
+              assert counts["total"] == sum(v for k, v in counts.items() if k != "total")
+              assert math.isfinite(result["action"])
+              if beads:
+                  ring = readcon.read_con(str(work / "lineb-orbit.con"))
+                  assert len(ring) == beads and math.isfinite(result["log_rate_over_reactant"])
+                  assert counts["rate"] > 0
+              else:
+                  assert result["log_rate_over_reactant"] is None and counts["rate"] == 0
+          PYTHON
+
       - name: Run Catch2 unit tests
         shell: pixi run bash -e {0}
         run: |
