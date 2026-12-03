@@ -49,6 +49,7 @@ endif
 
 # OpenBLAS and standalone LAPACKE both provide the same C eigensolver.
 _ring_modules = []
+_ring_config = configuration_data()
 _lapacke_option = get_option('with_lapacke')
 if not _lapacke_option.disabled()
     _have_lapacke = false
@@ -73,7 +74,7 @@ if not _lapacke_option.disabled()
                 install_dir: host_machine.system() == 'windows' ? get_option('bindir') : get_option('libdir'),
             )
             _ring_modules += [_ring_module]
-            _args += ['-DEON_RING_LAPACK_MODULE="' + fs.name(_ring_module.full_path()) + '"']
+            _ring_config.set_quoted('EON_RING_LAPACK_MODULE', fs.name(_ring_module.full_path()))
             _have_lapacke = true
             break
         endif
@@ -82,6 +83,8 @@ if not _lapacke_option.disabled()
         error('with_lapacke requires lapacke.h and LAPACKE_dsyevd')
     endif
 endif
+
+configure_file(output: 'RingLapackConfig.h', configuration: _ring_config)
 
 # Platform detection
 host_system = host_machine.system()
