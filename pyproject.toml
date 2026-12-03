@@ -55,6 +55,11 @@ build-backend = "mesonpy"
 [tool.meson-python.args]
 setup = [
     '-Dwrap_mode=forcefallback',
+    # The sdist/wheel installs eonclient. Build the pinned rginstanton
+    # cdylib (subprojects/rginstanton.wrap) and install it beside libeonclib
+    # so the installed client can run job = lineb. pyeonclient wheels set
+    # install_eon_server=false and do not pass this option.
+    '-Dwith_rginstanton=true',
 ]
 install = ['--skip-subprojects']
 dist = ['--include-subprojects']

@@ -1,0 +1,1 @@
+The `eon-akmc` release build, which installs `eonclient`, links the pinned rginstanton shared library and installs it with the client. `eonclient --features` then reports fixed-energy LI-NEB, and `job = lineb` runs without a separate rginstanton prefix.

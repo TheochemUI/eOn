@@ -1,0 +1,9 @@
+[wrap-file]
+directory = rginstanton-24ab58a225ba838578278c485511215e0dd45e64
+source_url = https://github.com/lode-org/rginstanton/archive/24ab58a225ba838578278c485511215e0dd45e64.tar.gz
+source_filename = rginstanton-24ab58a225ba838578278c485511215e0dd45e64.tar.gz
+source_hash = bf2dd4148a179a28c38b781d32019b6c082dfae5ae89f637274e9323a3e5bc04
+patch_directory = rginstanton
+
+[provide]
+rginstanton = rginstanton_dep
