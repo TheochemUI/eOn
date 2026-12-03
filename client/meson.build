@@ -56,10 +56,10 @@ if not _lapacke_option.disabled()
     foreach _provider : ['lapacke', 'openblas']
         _lapacke = dependency(_provider, required: false)
         if _lapacke.found() and cppc.links(
-            '''#include <lapacke.h>
+            fs.read('RingLapack.cpp') + '''
                int main() {
                    double a = 1.0, w = 0.0;
-                   return LAPACKE_dsyevd(LAPACK_COL_MAJOR, 'V', 'L', 1, &a, 1, &w);
+                   return eon_ring_eigh(1, &a, &w);
                }''',
             dependencies: _lapacke,
             name: _provider + ' symmetric divide-and-conquer eigensolver',
@@ -68,7 +68,7 @@ if not _lapacke_option.disabled()
             # Keep its dependency in the module used by the dense ring solve.
             _ring_module = shared_module(
                 'eon_ring_lapack',
-                'RingLapack.c',
+                'RingLapack.cpp',
                 dependencies: _lapacke,
                 install: true,
                 install_dir: host_machine.system() == 'windows' ? get_option('bindir') : get_option('libdir'),
