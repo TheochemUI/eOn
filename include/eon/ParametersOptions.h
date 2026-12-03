@@ -1070,6 +1070,7 @@ struct lineb_options_t {
   // each image to its neighbour along the band.
   bool adjacent_alignment{false};
   std::string search_model{"direct"};
+  std::string resolved_search_fields;
 };
 
 // [OH_TST] //

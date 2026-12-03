@@ -298,7 +298,8 @@ std::vector<std::string> LinebJob::run(void) {
     options |= RGINSTANTON_LINEB_INTERPOLATED_HESSIAN;
   }
   rginstanton_lineb_rate_diagnostics_t rateDiagnostics{};
-  const auto rc = rginstanton_lineb_solve_counted_rate(
+  const auto solve = [&](auto call, auto... extras) {
+    return call(
       &cfg, static_cast<int64_t>(band.size()),
       static_cast<int64_t>(freeAtoms.size()), positions.data(), masses.data(),
       massMode, o.energy, o.max_steps, o.beads, surfaceCallback, &ctx,
@@ -306,7 +307,24 @@ std::vector<std::string> LinebJob::run(void) {
       o.endpoint_kappa > 0.0 ? &o.endpoint_kappa : nullptr, options, &counts,
       &negativeModes, &retainedModes, o.beads ? &orbit : nullptr, &turning,
       o.image_hessian_step > 0 ? &o.image_hessian_step : nullptr,
-      &rateDiagnostics);
+      &rateDiagnostics, extras...);
+  };
+#ifdef WITH_RGINSTANTON_SEARCH
+  rginstanton_lineb_search_diagnostics_t search{};
+  std::vector<int32_t> atomicNumbers;
+  if (o.search_model == "gpridge") {
+    for (const long atom : freeAtoms)
+      atomicNumbers.push_back(static_cast<int32_t>(band.front()->getAtomicNr(atom)));
+  }
+  const auto rc = o.search_model == "gpridge"
+      ? solve(rginstanton_lineb_solve_configured, o.resolved_search_fields.c_str(),
+              atomicNumbers.data(), &search)
+      : solve(rginstanton_lineb_solve_counted_rate);
+#else
+  if (o.search_model == "gpridge")
+    throw std::runtime_error("lineb: configured search support is unavailable");
+  const auto rc = solve(rginstanton_lineb_solve_counted_rate);
+#endif
 
   if (rc != RGINSTANTON_OK) {
     std::string message =
@@ -393,6 +411,19 @@ std::vector<std::string> LinebJob::run(void) {
         {"surface_call_unit", "configuration"},
         {"surface_calls", solverCalls},
         {"potential_calls", potentialCalls}}}};
+  metadata["lineb"]["search_model"] = o.search_model;
+#ifdef WITH_RGINSTANTON_SEARCH
+  if (o.search_model == "gpridge") {
+    metadata["lineb"]["search_counts"] = {
+      {"training_evaluations", search.training_evaluations},
+      {"training_rows", search.training_rows},
+      {"audit_evaluations", search.audit_evaluations},
+      {"model_fits", search.model_fits},
+      {"model_predictions", search.model_predictions},
+      {"proposal_iterations", search.proposal_iterations},
+      {"accepted_proposals", search.accepted_proposals}};
+  }
+#endif
   if (o.interpolated_force_clock && turning.launch_image >= 0) {
     metadata["lineb"]["turning"] = {
         {"launch_image", turning.launch_image},

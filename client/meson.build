@@ -345,6 +345,7 @@ features_list = [
     ['WITH_RGINSTANTON', 'LI-NEB rate orbit output'],
     ['WITH_RGINSTANTON', 'LI-NEB measured turning point'],
     ['WITH_RGINSTANTON', 'LI-NEB image Hessians and rate counts'],
+    ['WITH_RGINSTANTON_SEARCH', 'LI-NEB GP-assisted search'],
 ]
 
 # features_string + version.h are assembled AFTER optional with_* blocks append
@@ -427,6 +428,15 @@ if get_option('with_rginstanton')
     endforeach
     _deps += rginstanton_dep
     _args += ['-DWITH_RGINSTANTON']
+    rgconf_dep = dependency('rgconf', method: 'pkg-config', required: false)
+    if rgconf_dep.found() and meson.get_compiler('cpp').has_function(
+        'rgconf_resolve_lineb_sections_json', prefix: '#include <rgconf.h>', dependencies: rgconf_dep,
+    ) and meson.get_compiler('cpp').has_function(
+        'rginstanton_lineb_solve_configured', prefix: '#include <rginstanton.h>', dependencies: rginstanton_dep,
+    )
+        _deps += rgconf_dep
+        _args += ['-DWITH_RGINSTANTON_SEARCH']
+    endif
 endif
 
 eigen_dep = dependency('eigen3', required: false)
