@@ -183,7 +183,6 @@ TEST_CASE("LinebJob runs a fixed-energy seeded Morse band when available",
     REQUIRE(rate.at("spectrum").at("modes") == 3 * lineb.beads - 1);
     REQUIRE(rate.at("spectrum").at("negative_modes").is_number_integer());
     REQUIRE(rate.at("log_rate_over_reactant").is_number());
-#ifdef WITH_RGINSTANTON
     REQUIRE(std::find(rateFiles.begin(), rateFiles.end(), "lineb-orbit.con") !=
             rateFiles.end());
     const auto frames = readcon::read_all_frames("lineb-orbit.con");
@@ -231,7 +230,6 @@ TEST_CASE("LinebJob runs a fixed-energy seeded Morse band when available",
             Catch::Approx(maxAbs).margin(1e-10));
     REQUIRE(summary.at("rms_eV_per_angstrom").get<double>() ==
             Catch::Approx(std::sqrt(sumSquares / (3 * n))).margin(1e-10));
-#ifdef WITH_RGINSTANTON
     lineb.interpolated_force_clock = true;
     eonc::LinebJob clockJob(pot, params);
     clockJob.run();
@@ -247,7 +245,6 @@ TEST_CASE("LinebJob runs a fixed-energy seeded Morse band when available",
     REQUIRE((launch == 0 || launch == seed.size() - 1));
     REQUIRE(turn.at("return_energy_minus_target_eV").is_number());
     REQUIRE(turn.at("max_cartesian_displacement_angstrom").is_number());
-#ifdef WITH_RGINSTANTON
     lineb.interpolated_hessian = true;
     lineb.image_hessian_step = 0.005;
     eonc::LinebJob imageRateJob(pot, params);
@@ -264,9 +261,6 @@ TEST_CASE("LinebJob runs a fixed-energy seeded Morse band when available",
     REQUIRE(cost.at("bead").get<long>() == lineb.beads);
     REQUIRE(imageRate.at("surface_calls").at("rate").get<size_t>() ==
             cost.at("curvature").get<size_t>() + cost.at("bead").get<size_t>());
-#endif
-#endif
-#endif
 #endif
   }
 }

@@ -179,8 +179,8 @@ void unpackPositions(const std::vector<double> &flat,
 std::vector<std::string> LinebJob::run(void) {
   if (!linebAvailable()) {
     throw std::runtime_error(
-        "lineb: needs -Dwith_rginstanton=true against a rginstanton that exports "
-        "rginstanton_lineb_solve (lineb C API)");
+        "lineb: needs -Dwith_rginstanton=true with an rginstanton library exporting "
+        "rginstanton_lineb_solve_counted_rate");
   }
 
 #ifdef WITH_RGINSTANTON
@@ -309,7 +309,7 @@ std::vector<std::string> LinebJob::run(void) {
 
   if (rc != RGINSTANTON_OK) {
     std::string message =
-        std::string("lineb: rginstanton_lineb_solve: ") + rginstanton_status_name(rc);
+        std::string("lineb: rginstanton_lineb_solve_counted_rate: ") + rginstanton_status_name(rc);
     const char *detail = rginstanton_last_error();
     if (detail && *detail) {
       message += std::string(" (") + detail + ")";

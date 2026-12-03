@@ -1,8 +1,8 @@
 ---
 myst:
   html_meta:
-    "description": "Fixed-energy line-integral nudged elastic band (LI-NEB) in eOn through rgsaddle: optimal tunneling paths and optional harmonic quantum TST prefactors and actions."
-    "keywords": "eOn LI-NEB, lineb, instanton, tunneling path, rgsaddle, Ásgeirsson."
+    "description": "Fixed-energy line-integral nudged elastic band (LI-NEB) in eOn through rginstanton: optimal tunneling paths and optional harmonic quantum TST prefactors and actions."
+    "keywords": "eOn LI-NEB, lineb, instanton, tunneling path, rginstanton, Ásgeirsson."
 ---
 
 # Line-integral NEB (LI-NEB)
@@ -17,37 +17,19 @@ Run `eonclient --features` on the installed client. A build with
 phase-resolved counts and rate orbit output reports
 
 ```text
-  rgsaddle fixed-energy LI-NEB: enabled
+  rginstanton fixed-energy LI-NEB: enabled
   LI-NEB phase-resolved counts: enabled
   LI-NEB rate orbit output: enabled
   LI-NEB measured turning point: enabled
   LI-NEB image Hessians and rate counts: enabled
 ```
 
-The search runs in rgsaddle. Build eOn with `-Dwith_rgsaddle=true` and
-an rgsaddle library that exports `rgsaddle_lineb_solve`. Meson checks
-the installed library during configuration. Look for the following result
-in the setup log. A cached check also ends in `YES (cached)`.
-
-```text
-Checking for function "rgsaddle_lineb_solve" with dependency rgsaddle: YES
-```
-
-For phase-resolved counts, the library must also export
-`rgsaddle_lineb_solve_counted`. For bead-resolved gradients and residuals,
-use a matching header and library with `RGSADDLE_HAS_LINEB_ORBIT` and
-`rgsaddle_lineb_solve_counted_orbit`. These checks distinguish builds
-that share an ABI minor version but provide different entry points.
-The last two entries report support for `rgsaddle_lineb_solve_counted_turning`
-and `rgsaddle_lineb_solve_counted_rate`. Check the latter before submitting
-a rate job with `interpolated_hessian = true`.
-
-If Meson finds the pkg-config package but cannot link
-`rgsaddle_abi_stamp`, inspect the linker error in
-`meson-logs/meson-log.txt`. Use matching headers and a library built
-for the C++ compiler's target and C library. For example, a system
-rgsaddle build may require a newer glibc than the compiler in a
-packaged environment can link against.
+The search uses the standalone rginstanton C library. Configure eOn with
+`-Dwith_rginstanton=true`. The independent `with_rgsaddle` option
+enables saddle-search methods. Meson checks that the selected C++ toolchain
+can link both `rginstanton_abi_stamp` and `rginstanton_lineb_solve_counted_rate`.
+A failed link is recorded in `meson-logs/meson-log.txt`; use headers and
+a library built for the same compiler sysroot as the client.
 
 Energies are in eV, lengths in Å and masses in amu. Defaults for
 `hbar` and `boltzmann` match eOn's tunneling constants so the reported
@@ -58,24 +40,21 @@ temperature is in kelvin.
 Start in the eOn checkout containing `examples/lineb-morse`. Open the
 default Pixi shell as described in {doc}`../install/index`. In that shell,
 run the project's `ensure_cbindgen` task for the readcon build, which
-requires cbindgen 0.29.0 or newer. Install the rgsaddle C library under
-a private prefix. The revision below
-is the one selected by the `LI-NEB` row of
-`.github/workflows/ci_rg_backends.yml` in this checkout.
+requires cbindgen 0.29.0 or newer. Install the rginstanton C library under
+a private prefix with the Rust and C/C++ toolchains from that shell.
 
 ```bash
 pixi run ensure_cbindgen
 prefix="$PWD/build-lineb-deps"
 mkdir -p "$prefix"
-git clone https://github.com/OmniPotentRPC/rgsaddle.git "$prefix/src/rgsaddle"
-git -C "$prefix/src/rgsaddle" checkout --detach 29381c1202b8c25f4e4343d363b43164048ccedb
+git clone --branch v0.1.0 --depth 1 https://github.com/lode-org/rginstanton.git "$prefix/src/rginstanton"
 cargo install cargo-c --version 0.10.23 --locked --root "$prefix/tools"
 export PATH="$prefix/tools/bin:$PATH"
-(cd "$prefix/src/rgsaddle" && cargo cinstall --locked --release --features capi \
+(cd "$prefix/src/rginstanton" && cargo cinstall --locked --release --features capi \
   --prefix="$prefix" --libdir="$prefix/lib")
 export PKG_CONFIG_PATH="$prefix/lib/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
 export LD_LIBRARY_PATH="$prefix/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
-meson setup build-lineb --buildtype=release -Dwith_rgsaddle=true
+meson setup build-lineb --buildtype=release -Dwith_rginstanton=true
 meson compile -C build-lineb
 export PATH="$PWD/build-lineb/client:$PATH"
 eonclient --features
@@ -87,7 +66,7 @@ same library that Meson checked.
 ## Run a Morse barrier example
 
 From the repository root, copy the example to a run directory and invoke
-the client built with rgsaddle and the `morse_pt` potential.
+the client built with rginstanton and the `morse_pt` potential.
 
 ```sh
 mkdir -p run/lineb-morse
@@ -154,7 +133,6 @@ Set `endpoint_kappa` to a positive value for the fixed turning-surface force
 coefficient in Eqs. (19) and (21) of the paper. The coefficient multiplies
 the energy error in eV to give a force in mass-weighted action units. Its
 default of zero selects the gradient-normalized `endpoint_scale` restraint.
-A positive value requires the rgsaddle fixed-kappa solve API.
 
 For the initialization and convergence test used in the paper’s Cu(110)
 calculation, supply a path that crosses the target energy on both sides
@@ -162,21 +140,17 @@ of the saddle and set both
 `linear_seed = true` and `endpoint_convergence = true`. The first option
 joins the two energy crossings with a straight line. The second tests the
 nudged force at each endpoint and the perpendicular action gradient at
-each interior image. Each option can be used independently with a library that exposes the rgsaddle
-seed options.
+each interior image. The two options can also be selected independently.
 
 The paper also uses velocity-projected velocity Verlet for optimizing the
-band. Set `projected_verlet = true` to request that optimizer with
-a library that defines `RGSADDLE_LINEB_PROJECTED_VERLET`. The default optimizer is FIRE 2.0.
+band. Set `projected_verlet = true` to request that optimizer. The default optimizer is FIRE 2.0.
 
 To select the imaginary-time propagation described in section II.C, set
-`interpolated_force_clock = true` with a library that defines
-`RGSADDLE_LINEB_INTERPOLATED_FORCE_CLOCK`. This uses a cubic interpolation
+`interpolated_force_clock = true` in `[Lineb]`. This uses a cubic interpolation
 of the signed tangential image forces to determine the half-period,
 temperature and bead positions. The default obtains them by quadrature.
 The `lineb.replica_clock` field in the CON frame metadata records the selection.
-With a library exporting `rgsaddle_lineb_solve_counted_turning`, the
-`lineb.turning` object also gives the zero-based launch image, the
+The `lineb.turning` object gives the zero-based launch image, the
 mass-weighted path length and return arc coordinate (√amu Å), the largest
 Cartesian component of the displacement from the opposite image (Å), and
 the return energy relative to the target and to the opposite image (eV).
@@ -232,7 +206,7 @@ orbits on the same potential and check their inferred tunneling energies.
 
 A saved turning point can evaluate slightly above or below the target
 when an electronic-structure calculation starts from a different orbital
-guess. If both endpoint energies are at or above the target, rgsaddle
+guess. If both endpoint energies are at or above the target, rginstanton
 treats the input as a prepared band and relaxes its endpoints toward
 the turning surfaces. If one end is above and the other below, the
 prepared-band restart requires both gaps to fit within the solver’s
@@ -282,10 +256,10 @@ its own factor $1/\sqrt{m_a}$ before the norm is taken. Use the
 force residual in `lineb-orbit.con` to check stationarity in eV/Å.
 
 The remaining keys (`spring`, `endpoint_scale`, `time_step`, `max_move`,
-`turning_width`, `quadrature_pairs`, `max_steps`) match rgsaddle's
+`turning_width`, `quadrature_pairs`, `max_steps`) match rginstanton's
 `LinebConfig` defaults unless you change them.
 
-During optimization, rgsaddle smooths the square-root momentum near each
+During optimization, rginstanton smooths the square-root momentum near each
 turning point. The smoothing width in eV is `turning_width` times the height
 of the highest starting image above the target energy. The default fraction
 is 0.001. To check sensitivity, repeat the run from the same seed at the same
@@ -315,7 +289,7 @@ backend = ledger["potential_calls"]
 print(counts)
 ```
 
-With `rgsaddle_lineb_solve_counted`, the six disjoint counts sum to `total`.
+The six disjoint counts sum to `total`.
 Each surface call evaluates one atomic configuration.
 
 | Key | Evaluations counted |
@@ -330,9 +304,7 @@ Each surface call evaluates one atomic configuration.
 The sibling `potential_calls` object records changes to eOn's potential counter
 during `setup`, `solve` and `output`, plus their `total`. Caching can make
 these counts differ from the solver's requests. An MEP computed by a separate
-job has its own cost. Older rgsaddle libraries supply the combined
-`optimizer_reported` and `measure_reported` fields, plus `dynamics`, `rate`
-and the observed remainder in `unclassified`.
+job has its own cost.
 
 To measure work inside rgpot, set `result_cache` in `[Lineb]` to a
 RocksDB directory and use an rgpot potential with cache support
@@ -348,7 +320,7 @@ logarithm of the rate times the reactant partition function, {math}`\ln(k Z_r)`.
 To compare with a rate in inverse seconds, subtract {math}`\ln Z_r` evaluated
 at the same temperature, energy zero and rigid-mode convention, then convert
 from the eOn time unit (about 10.18 fs). A path-only run writes NaN for this
-field. A solver failure appears in the job log with the rgsaddle status. When the solver exhausts `max_steps`, the diagnostic reports both final force norms and the tolerance for each.
+field. A solver failure appears in the job log with the rginstanton status. When the solver exhausts `max_steps`, the diagnostic reports both final force norms and the tolerance for each.
 
 For an unconstrained nonlinear molecule, `rgpycrumbs` can read the full
 orbit through readcon and normalize the rate. The command below pins the
@@ -372,13 +344,11 @@ path. Apply any symmetry-equivalent path multiplicity separately when
 comparing to a total experimental or published rate.
 
 The readcon field `lineb.spectrum` reports the number of retained ring
-modes and the number with negative eigenvalues when a backend with
-`RGSADDLE_HAS_LINEB_RATE_DIAGNOSTICS` evaluates the rate. It is null for a path-only run or a backend
-that does not return the spectrum. A first-order instanton has one negative
+modes and the number with negative eigenvalues for a rate calculation. A path-only job records a null spectrum. A first-order instanton has one negative
 mode. Check the force residual around the ring as well as the mode count
 and rate when increasing the number of replicas.
 
-For a rate job (`beads > 0`) with `RGSADDLE_HAS_LINEB_ORBIT`, open
+For a rate job (`beads > 0`), open
 `lineb-orbit.con` with readcon. Each frame holds one replica of the
 full ring in continuous Cartesian coordinates, including the fixed atoms.
 The fields `temperature_K` and `tau_over_beta` give the temperature and
