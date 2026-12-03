@@ -803,7 +803,8 @@ constexpr long kRitzCap = 400;
 using ColMajorXd =
     Eigen::Matrix<double, Eigen::Dynamic, Eigen::Dynamic, Eigen::ColMajor>;
 
-std::pair<VectorXd, ColMajorXd> symmetricRingSpectrum(const ColMajorXd &matrix) {
+std::pair<VectorXd, ColMajorXd>
+symmetricRingSpectrum(const ColMajorXd &matrix) {
 #ifdef EON_LAPACKE
   if (matrix.rows() >= 128) {
     ColMajorXd vectors(matrix);
@@ -3009,21 +3010,18 @@ NewtonOut newtonInstanton(std::vector<VectorXd> guess, double c,
       const double phaseLimit = v.tau.size() ? 2.0 * (sym * v.tau).norm() : 0.0;
       bool havePhysical = false;
       for (long i = 0; i < dim; ++i) {
-        if (havePhysical &&
-            values(i) > std::max(softLimit, phaseLimit))
+        if (havePhysical && values(i) > std::max(softLimit, phaseLimit))
           break;
         RingMode m;
         m.theta = values(i);
         m.residual = 0.0;
         m.vector.assign(static_cast<size_t>(nb), VectorXd::Zero(f));
         for (long j = 0; j < nb; ++j) {
-          m.vector[static_cast<size_t>(j)] =
-              vectors.col(i).segment(j * f, f);
+          m.vector[static_cast<size_t>(j)] = vectors.col(i).segment(j * f, f);
         }
         if (!havePhysical) {
           const bool phase =
-              v.tau.size() &&
-              std::abs(v.tau.dot(vectors.col(i))) > 0.5;
+              v.tau.size() && std::abs(v.tau.dot(vectors.col(i))) > 0.5;
           const bool rigid =
               std::any_of(nullRing.begin(), nullRing.end(), [&](const auto &r) {
                 return std::abs(dot(m.vector, r)) > 0.5;
