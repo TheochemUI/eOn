@@ -2351,6 +2351,7 @@ VectorXd chainIndexOneStep(const std::vector<RingMode> &ritz,
                            const std::vector<MatrixXd> &diag, double spring,
                            bool closed, const std::vector<VectorXd> &grad,
                            const VectorXd &tau,
+                           const ColMajorXd &denseOperator,
                            const std::vector<std::vector<VectorXd>> &nullRing,
                            const std::vector<double> *weight = nullptr,
                            const std::vector<double> &eta = {},
@@ -2477,11 +2478,10 @@ VectorXd chainIndexOneStep(const std::vector<RingMode> &ritz,
   if (!solved && dim <= kDenseRing) {
     // A small ring is cheap to solve densely when the chain cannot.
     const long n = static_cast<long>(grad.size());
-    ColMajorXd jt = ColMajorXd::Zero(dim, dim);
-    for (long col = 0; col < dim; ++col) {
-      std::vector<VectorXd> e(static_cast<size_t>(n), VectorXd::Zero(f));
-      e[static_cast<size_t>(col / f)](col % f) = 1.0;
-      jt.col(col) = packBeads(applyShifted(e));
+    ColMajorXd jt = denseOperator;
+    for (size_t i = 0; i < extras.size(); ++i) {
+      const VectorXd mode = packBeads(extras[i]);
+      jt.noalias() += mode * (kappas[i] * mode).transpose();
     }
     const Eigen::PartialPivLU<ColMajorXd> lu(jt);
     const VectorXd x = lu.solve(packBeads(rhs));
@@ -2861,6 +2861,7 @@ NewtonOut newtonInstanton(std::vector<VectorXd> guess, double c,
   struct View {
     bool ok = false;
     std::vector<RingMode> ritz; // lowest Ritz pairs, ascending
+    ColMajorXd denseOperator;
     std::vector<MatrixXd> diag; // ring blocks the step solves with
     MatrixXd physicalBathHessian;
     VectorXd tau;
@@ -2957,11 +2958,27 @@ NewtonOut newtonInstanton(std::vector<VectorXd> guess, double c,
       // A small ring takes its whole spectrum densely: every negative
       // curvature in every symmetry sector, exactly.
       const long nb = static_cast<long>(x.size());
-      ColMajorXd big = ColMajorXd::Zero(dim, dim);
-      for (long col = 0; col < dim; ++col) {
-        std::vector<VectorXd> e(static_cast<size_t>(nb), VectorXd::Zero(f));
-        e[static_cast<size_t>(col / f)](col % f) = 1.0;
-        big.col(col) = packBeads(apply(e));
+      auto &big = v.denseOperator;
+      big = ColMajorXd::Zero(dim, dim);
+      if (eta.empty()) {
+        for (long j = 0; j < nb; ++j)
+          big.block(j * f, j * f, f, f) = v.diag[j];
+        const long links = half ? nb - 1 : nb;
+        for (long j = 0; j < links; ++j) {
+          const long next = (j + 1) % nb;
+          const double coupling = linkWeight && !linkWeight->empty()
+                                      ? c / (*linkWeight)[j] : c;
+          big.block(j * f, next * f, f, f).diagonal().array() -= coupling;
+          big.block(next * f, j * f, f, f).diagonal().array() -= coupling;
+        }
+        if (v.physicalBathHessian.size())
+          big += v.physicalBathHessian;
+      } else {
+        for (long col = 0; col < dim; ++col) {
+          std::vector<VectorXd> e(static_cast<size_t>(nb), VectorXd::Zero(f));
+          e[static_cast<size_t>(col / f)](col % f) = 1.0;
+          big.col(col) = packBeads(apply(e));
+        }
       }
       const ColMajorXd sym = 0.5 * (big + big.transpose());
       const Eigen::SelfAdjointEigenSolver<ColMajorXd> es(sym);
@@ -3400,7 +3417,8 @@ NewtonOut newtonInstanton(std::vector<VectorXd> guess, double c,
     }
     const VectorXd step =
         chainIndexOneStep(v.ritz, v.climb, v.diag, c, !half, cur.grad, v.tau,
-                          nullRing, linkWeight, eta, v.physicalBathHessian);
+                          v.denseOperator, nullRing, linkWeight, eta,
+                          v.physicalBathHessian);
     bool moved = false;
     VectorXd dir = step;
     // Clip to the trust radius once, then halve that capped step.
