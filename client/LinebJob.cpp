@@ -38,9 +38,7 @@ namespace eonc {
 
 bool linebAvailable() {
 #ifdef WITH_RGINSTANTON
-  rginstanton_version_t abi{};
-  return rginstanton_abi_stamp(&abi) == RGINSTANTON_OK &&
-         abi.major == RGINSTANTON_ABI_MAJOR;
+  return (rginstanton_abi_version() >> 16) == RGINSTANTON_ABI_MAJOR;
 #else
   return false;
 #endif

@@ -418,7 +418,7 @@ endif
 
 if get_option('with_rginstanton')
     rginstanton_dep = dependency('rginstanton', method: 'pkg-config', required: true)
-    foreach api : ['rginstanton_abi_stamp', 'rginstanton_lineb_solve_counted_rate']
+    foreach api : ['rginstanton_abi_version', 'rginstanton_lineb_solve_counted_rate']
         if not meson.get_compiler('cpp').has_function(
             api, prefix: '#include <rginstanton.h>', dependencies: rginstanton_dep,
         )
