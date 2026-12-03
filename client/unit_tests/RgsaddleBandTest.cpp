@@ -19,7 +19,7 @@
 #include "eon/XtsciBand.h"
 #include <algorithm>
 #include <memory>
-#include <rgsaddle.h>
+#include "../RgsaddleBandRequest.h"
 #include <tuple>
 #include <vector>
 
