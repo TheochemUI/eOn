@@ -436,6 +436,10 @@ if get_option('with_rginstanton')
         _rginstanton_proj = subproject('rginstanton')
         rginstanton_dep = _rginstanton_proj.get_variable('rginstanton_dep')
         _rginstanton_runtime = _rginstanton_proj.get_variable('rginstanton_runtime')
+        install_data(
+            _rginstanton_proj.get_variable('rginstanton_notices'),
+            install_dir: get_option('datadir') / 'licenses' / 'eon' / 'rginstanton',
+        )
         _rginstanton_from_wrap = true
         # meson-python bundles shared libraries from the parent install plan.
         if host_system == 'darwin'
