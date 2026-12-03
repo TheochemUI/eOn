@@ -27,8 +27,8 @@ jobs:
             rgmin_rev: f2527782713dcf4b4d5d91af9da1bba80c32bc0c
             instantons: true
           - label: saddle-0.9-with-instantons
-            rgsaddle_repo: OmniPotentRPC/rgsaddle
-            rgsaddle_rev: v0.9.0
+            rgsaddle_repo: HaoZeke/rgsaddle
+            rgsaddle_rev: d5eebfc50e6adbb2e28377fc8b6ef2c3841b7a18
             rgmin_repo: OmniPotentRPC/rgmin
             rgmin_rev: f2527782713dcf4b4d5d91af9da1bba80c32bc0c
             instantons: true
