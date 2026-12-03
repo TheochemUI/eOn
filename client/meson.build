@@ -47,45 +47,6 @@ if get_option('use_mkl')
     )
 endif
 
-# OpenBLAS and standalone LAPACKE both provide the same C eigensolver.
-_ring_modules = []
-_ring_config = configuration_data()
-_lapacke_option = get_option('with_lapacke')
-if not _lapacke_option.disabled()
-    _have_lapacke = false
-    foreach _provider : ['lapacke', 'openblas']
-        _lapacke = dependency(_provider, required: false)
-        if _lapacke.found() and cppc.links(
-            fs.read('RingLapack.cpp') + '''
-               int main() {
-                   double a = 1.0, w = 0.0;
-                   return eon_ring_eigh(1, &a, &w);
-               }''',
-            dependencies: _lapacke,
-            name: _provider + ' symmetric divide-and-conquer eigensolver',
-        )
-            # Loading a threaded BLAS can start workers before main().
-            # Keep its dependency in the module used by the dense ring solve.
-            _ring_module = shared_module(
-                'eon_ring_lapack',
-                'RingLapack.cpp',
-                dependencies: _lapacke,
-                install: true,
-                install_dir: host_machine.system() == 'windows' ? get_option('bindir') : get_option('libdir'),
-            )
-            _ring_modules += [_ring_module]
-            _ring_config.set_quoted('EON_RING_LAPACK_MODULE', fs.name(_ring_module.full_path()))
-            _have_lapacke = true
-            break
-        endif
-    endforeach
-    if _lapacke_option.enabled() and not _have_lapacke
-        error('with_lapacke requires lapacke.h and LAPACKE_dsyevd')
-    endif
-endif
-
-configure_file(output: 'RingLapackConfig.h', configuration: _ring_config)
-
 # Platform detection
 host_system = host_machine.system()
 is_windows = host_system == 'windows'
@@ -2227,6 +2188,45 @@ endif
 _bin_to_lib = '$ORIGIN/' + fs.relative_to(_libdir, _bindir)
 _lib_install_rpath = ':'.join(['$ORIGIN'] + _runtime_rpath)
 _exe_install_rpath = ':'.join([_bin_to_lib] + _runtime_rpath)
+
+# OpenBLAS and standalone LAPACKE both provide the same C eigensolver.
+_ring_modules = []
+_ring_config = configuration_data()
+_lapacke_option = get_option('with_lapacke')
+if not _lapacke_option.disabled()
+    _have_lapacke = false
+    foreach _provider : ['lapacke', 'openblas']
+        _lapacke = dependency(_provider, required: false)
+        if _lapacke.found() and cppc.links(
+            fs.read('RingLapack.cpp') + '''
+               int main() {
+                   double a = 1.0, w = 0.0;
+                   return eon_ring_eigh(1, &a, &w);
+               }''',
+            dependencies: _lapacke,
+            name: _provider + ' symmetric divide-and-conquer eigensolver',
+        )
+            # Loading a threaded BLAS can start workers before main().
+            # Keep its dependency in the module used by the dense ring solve.
+            _ring_module = shared_module(
+                'eon_ring_lapack',
+                'RingLapack.cpp',
+                dependencies: _lapacke,
+                install: true,
+                install_dir: host_machine.system() == 'windows' ? get_option('bindir') : get_option('libdir'),
+            )
+            _ring_modules += [_ring_module]
+            _ring_config.set_quoted('EON_RING_LAPACK_MODULE', fs.name(_ring_module.full_path()))
+            _have_lapacke = true
+            break
+        endif
+    endforeach
+    if _lapacke_option.enabled() and not _have_lapacke
+        error('with_lapacke requires lapacke.h and LAPACKE_dsyevd')
+    endif
+endif
+
+configure_file(output: 'RingLapackConfig.h', configuration: _ring_config)
 
 # MSVC writes no import library for a DLL that exports nothing. The
 # Python extension and the relax engine link this target, so Windows
