@@ -7,7 +7,6 @@ project(
     default_options: ['warning_level=0'],
 )
 
-# Public lode-org/rginstanton 09bee5db24177a213ae6a763897e6e5bb6b71207.
 # capi exports rginstanton_lineb_solve_counted_rate. The shared library
 # keeps its Rust runtime inside the cdylib, separate from eon-rust-abi.
 
@@ -72,6 +71,15 @@ else
     order_src = cdylib[1]
 endif
 
+rginstanton_notices = files(
+    'LICENSE',
+    'LICENSES/NOTICE.txt',
+    'LICENSES/eOn-BSD-3-Clause.txt',
+    'LICENSES/i-PI-MIT.txt',
+    'LICENSES/nanobind-BSD-3-Clause.txt',
+    'LICENSES/rgpot-MIT.txt',
+    'LICENSES/robin-map-MIT.txt',
+)
 rginstanton_runtime = cdylib[0]
 rginstanton_dep = declare_dependency(
     include_directories: include_directories('include'),

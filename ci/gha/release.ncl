@@ -188,6 +188,20 @@ let job_pypi = {
       venv="$RUNNER_TEMP/eon-release-install"
       python3 -m venv "$venv"
       "$venv/bin/python" -m pip install dist/*.tar.gz readcon
+      sdist=(dist/*.tar.gz)
+      "$venv/bin/python" - "${sdist[0]}" <<'LICENSES'
+      import sys
+      import tarfile
+      from pathlib import Path
+
+      installed = Path(sys.prefix, "share/licenses/eon/rginstanton")
+      with tarfile.open(sys.argv[1]) as archive:
+          files = [f for f in archive if f.isfile() and "/subprojects/rginstanton-" in f.name]
+          notices = [f for f in files if "/LICENSES/" in f.name or f.name.endswith("/LICENSE")]
+          assert notices
+          for entry in notices:
+              assert (installed / Path(entry.name).name).read_bytes() == archive.extractfile(entry).read()
+      LICENSES
       case_dir=$(mktemp -d)
       cp examples/lineb-morse/seed.con "$case_dir/"
       sed 's/^beads = 0$/beads = 8/' examples/lineb-morse/config.ini > "$case_dir/config.ini"
