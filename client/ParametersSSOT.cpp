@@ -6,6 +6,10 @@
 #include "eon/generated/ParametersSSOTDefaults.h"
 
 #include <cmath>
+#include <nlohmann/json.hpp>
+#ifdef WITH_RGINSTANTON_SEARCH
+#include <rgconf.h>
+#endif
 #include <stdexcept>
 #include <string>
 #include <unordered_set>
@@ -272,6 +276,23 @@ bool ssot_has_field(const char *section, const char *key) {
     return false;
   std::string id = std::string(section) + "." + key;
   return field_index().count(id) > 0;
+}
+
+void resolve_lineb_search_fields(Parameters &params, const nlohmann::json &sections) {
+  auto &options = ParametersLoadAccess::lineb_options(params);
+  options.resolved_search_fields.clear();
+  if (options.search_model != "gpridge") return;
+#ifdef WITH_RGINSTANTON_SEARCH
+  char *raw = nullptr;
+  if (rgconf_resolve_lineb_sections_json("eonLegacyIni", sections.dump().c_str(),
+                                         "eOn parameters", &raw) != 0)
+    throw std::invalid_argument(rgconf_last_error());
+  const std::unique_ptr<char, decltype(&rgconf_free)> fields(raw, rgconf_free);
+  options.resolved_search_fields = fields.get();
+#else
+  (void)sections;
+  throw std::invalid_argument("[Lineb] gpridge search requires rgconf and an rginstanton build with configured search support");
+#endif
 }
 
 void validate_lineb_options(const Parameters &params, bool energy_present) {
