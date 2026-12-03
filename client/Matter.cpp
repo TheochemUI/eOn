@@ -732,14 +732,22 @@ void Matter::computePotential() const {
           (usePeriodicBoundaries || livePotential()->forwardsStoredCell())
               ? impl_->cell
               : Matrix3d::Zero();
-      livePotential()->force(
-          std::span<const double>(impl_->positions.data(), n * 3),
-          std::span<const int>(impl_->atomicNrs.data(), n),
-          std::span<double>(impl_->forces.data(), n * 3), &potentialEnergy,
-          &var, std::span<const double>(force_cell.data(), 9));
+      if (auto *provider = dynamic_cast<ForceStressProvider *>(livePotential())) {
+        impl_->haveStress = provider->forceWithStress(
+            nAtoms, impl_->positions.data(), impl_->atomicNrs.data(),
+            impl_->forces.data(), &potentialEnergy, &var, force_cell.data(),
+            &impl_->stress);
+        impl_->haveStress = impl_->haveStress && impl_->stress.allFinite();
+      } else {
+        livePotential()->force(
+            std::span<const double>(impl_->positions.data(), n * 3),
+            std::span<const int>(impl_->atomicNrs.data(), n),
+            std::span<double>(impl_->forces.data(), n * 3), &potentialEnergy,
+            &var, std::span<const double>(force_cell.data(), 9));
+        captureStress();
+      }
       this->energyVariance = var;
       livePotential()->recordForceCall();
-      captureStress();
     }
     if (!std::isfinite(potentialEnergy) || !impl_->forces.allFinite()) {
       throw std::runtime_error(
@@ -923,16 +931,24 @@ void Matter::captureStress() const {
 }
 
 Matrix3d Matter::cauchyStress() {
-  if (!livePotential() || !livePotential()->computesStress()) {
+  if (livePotential() && !recomputePotential && !epochDirty() &&
+      impl_->haveStress) {
+    return impl_->stress;
+  }
+  const bool returnsStress =
+      dynamic_cast<ForceStressProvider *>(livePotential()) != nullptr;
+  if (!livePotential() || (!returnsStress && !livePotential()->computesStress())) {
     throw std::logic_error(
         "Matter::cauchyStress requires a potential that reports stress");
   }
-  // The stress that came with the cached evaluation describes this image.
-  if (!recomputePotential && impl_->haveStress) {
-    return impl_->stress;
-  }
   recomputePotential = true;
   computePotential();
+  if (impl_->haveStress) {
+    return impl_->stress;
+  }
+  if (returnsStress) {
+    throw std::logic_error("Potential evaluation did not return a finite stress tensor");
+  }
   Matrix3d sigma = livePotential()->cauchyStress();
   if (!sigma.allFinite()) {
     throw std::runtime_error("Potential returned a non-finite stress tensor");

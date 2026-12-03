@@ -31,7 +31,7 @@
 /// Scalar and batched requests use rgpot's public batch interface so its
 /// result cache and kernel accounting apply to both paths.
 template <class RPot>
-class RgpotAdapter final : public eonc::Potential
+class RgpotAdapter final : public eonc::Potential, public eonc::ForceStressProvider
 #ifdef RGPOT_HAS_CACHE
     ,
                            public eonc::RgpotCacheProvider
@@ -93,6 +93,12 @@ public:
 
   void force(long N, const double *R, const int *atomicNrs, double *F,
              double *U, double *variance, const double *box) override {
+    forceWithStress(N, R, atomicNrs, F, U, variance, box, nullptr);
+  }
+
+  bool forceWithStress(long N, const double *R, const int *atomicNrs, double *F,
+                       double *U, double *variance, const double *box,
+                       Matrix3d *stress) override {
     rgpot::ForceInput in{static_cast<size_t>(N), R, atomicNrs, box};
     rgpot::ForceOut out{F, 0.0, 0.0};
     evaluateBatch(rgpot::ForceBatch{.nSystems = 1, .in = &in, .out = &out});
@@ -102,6 +108,10 @@ public:
     }
     const std::lock_guard lock(stressMutex_);
     storeStress(out);
+    if (haveStress_ && stress) {
+      *stress = stress_;
+    }
+    return haveStress_;
   }
 
   [[nodiscard]] bool computesStress() const noexcept override {

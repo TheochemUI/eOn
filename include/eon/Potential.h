@@ -42,6 +42,16 @@ private:
   IPotRegistry *prev_;
 };
 
+/// A potential that can return the stress of the same force evaluation.
+class ForceStressProvider {
+public:
+  virtual ~ForceStressProvider() = default;
+  virtual bool forceWithStress(long nAtoms, const double *positions,
+                               const int *atomicNrs, double *forces,
+                               double *energy, double *variance,
+                               const double *box, Matrix3d *stress) = 0;
+};
+
 class Potential {
 protected:
   PotType ptype;
