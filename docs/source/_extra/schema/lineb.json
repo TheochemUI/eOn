@@ -19,16 +19,19 @@
     "opt_tol": {
       "default": 0.001,
       "description": "Mass-weighted stop on the nudged force.",
+      "minimum": 0,
       "type": "number"
     },
     "perp_tol": {
       "default": 0.001,
       "description": "Mass-weighted stop on the perpendicular action gradient.",
+      "minimum": 0,
       "type": "number"
     },
     "spring": {
       "default": 0.1,
       "description": "Parallel spacing spring.",
+      "exclusiveMinimum": 0,
       "type": "number"
     },
     "linear_seed": {
@@ -76,31 +79,38 @@
     "endpoint_scale": {
       "default": 0.2,
       "description": "Endpoint equipotential force scale.",
+      "exclusiveMinimum": 0,
       "type": "number"
     },
     "time_step": {
       "default": 0.1,
       "description": "Initial FIRE / quick-min time step.",
+      "exclusiveMinimum": 0,
       "type": "number"
     },
     "max_move": {
       "default": 0.2,
       "description": "Step cap; per atom when molecular, else whole-band Euclidean length. 0 leaves the step uncapped.",
+      "minimum": 0,
       "type": "number"
     },
     "turning_width": {
       "default": 0.001,
       "description": "Fraction of the highest seed height above E; interiors stay above E+w.",
+      "exclusiveMaximum": 1,
+      "exclusiveMinimum": 0,
       "type": "number"
     },
     "hbar": {
       "default": 0.06465415129579072,
       "description": "hbar in eV^0.5 amu^0.5 Angstrom. Temperature is hbar/(k_B tau).",
+      "exclusiveMinimum": 0,
       "type": "number"
     },
     "boltzmann": {
       "default": 8.617333262145177e-05,
       "description": "Boltzmann constant in eV/K.",
+      "exclusiveMinimum": 0,
       "type": "number"
     },
     "quadrature_pairs": {
@@ -117,8 +127,11 @@
     },
     "beads": {
       "default": 0,
-      "description": "Harmonic quantum TST replicas. 0 writes the path only (log rate NaN). Must be 0 or at least 2; beads = 1 is refused.",
+      "description": "Harmonic quantum TST replicas. 0 writes the path only (JSON rate null). Must be 0 or at least 2; beads = 1 is refused.",
       "minimum": 0,
+      "not": {
+        "const": 1
+      },
       "type": "integer"
     },
     "molecular": {
@@ -131,5 +144,51 @@
       "description": "With molecular = true, false fits every image to the first image and true fits each image to its neighbour along the band.",
       "type": "boolean"
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "adjacent_alignment": {
+            "const": true
+          }
+        },
+        "required": [
+          "adjacent_alignment"
+        ]
+      },
+      "then": {
+        "properties": {
+          "molecular": {
+            "const": true
+          }
+        },
+        "required": [
+          "molecular"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "image_hessian_step": {
+            "exclusiveMinimum": 0
+          }
+        },
+        "required": [
+          "image_hessian_step"
+        ]
+      },
+      "then": {
+        "properties": {
+          "interpolated_hessian": {
+            "const": true
+          }
+        },
+        "required": [
+          "interpolated_hessian"
+        ]
+      }
+    }
+  ]
 }
