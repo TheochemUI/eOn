@@ -299,15 +299,15 @@ std::vector<std::string> LinebJob::run(void) {
   }
   rginstanton_lineb_rate_diagnostics_t rateDiagnostics{};
   const auto solve = [&](auto call, auto... extras) {
-    return call(
-      &cfg, static_cast<int64_t>(band.size()),
-      static_cast<int64_t>(freeAtoms.size()), positions.data(), masses.data(),
-      massMode, o.energy, o.max_steps, o.beads, surfaceCallback, &ctx,
-      optimized.data(), &result,
-      o.endpoint_kappa > 0.0 ? &o.endpoint_kappa : nullptr, options, &counts,
-      &negativeModes, &retainedModes, o.beads ? &orbit : nullptr, &turning,
-      o.image_hessian_step > 0 ? &o.image_hessian_step : nullptr,
-      &rateDiagnostics, extras...);
+    return call(&cfg, static_cast<int64_t>(band.size()),
+                static_cast<int64_t>(freeAtoms.size()), positions.data(),
+                masses.data(), massMode, o.energy, o.max_steps, o.beads,
+                surfaceCallback, &ctx, optimized.data(), &result,
+                o.endpoint_kappa > 0.0 ? &o.endpoint_kappa : nullptr, options,
+                &counts, &negativeModes, &retainedModes,
+                o.beads ? &orbit : nullptr, &turning,
+                o.image_hessian_step > 0 ? &o.image_hessian_step : nullptr,
+                &rateDiagnostics, extras...);
   };
 #ifdef WITH_RGINSTANTON_SEARCH
   rginstanton_lineb_search_diagnostics_t search{};
@@ -328,11 +328,13 @@ std::vector<std::string> LinebJob::run(void) {
       }
     }
   }
-  const auto rc = o.search_model == "gpridge"
-      ? solve(rginstanton_lineb_solve_configured, o.resolved_search_fields.c_str(),
-              atomicNumbers.data(), static_cast<int64_t>(frozenNumbers.size()),
-              frozenNumbers.data(), frozenPositions.data(), &search)
-      : solve(rginstanton_lineb_solve_counted_rate);
+  const auto rc =
+      o.search_model == "gpridge"
+          ? solve(rginstanton_lineb_solve_configured,
+                  o.resolved_search_fields.c_str(), atomicNumbers.data(),
+                  static_cast<int64_t>(frozenNumbers.size()),
+                  frozenNumbers.data(), frozenPositions.data(), &search)
+          : solve(rginstanton_lineb_solve_counted_rate);
 #else
   if (o.search_model == "gpridge")
     throw std::runtime_error("lineb: configured search support is unavailable");
@@ -428,13 +430,13 @@ std::vector<std::string> LinebJob::run(void) {
 #ifdef WITH_RGINSTANTON_SEARCH
   if (o.search_model == "gpridge") {
     metadata["lineb"]["search_counts"] = {
-      {"training_evaluations", search.training_evaluations},
-      {"training_rows", search.training_rows},
-      {"audit_evaluations", search.audit_evaluations},
-      {"model_fits", search.model_fits},
-      {"model_predictions", search.model_predictions},
-      {"proposal_iterations", search.proposal_iterations},
-      {"accepted_proposals", search.accepted_proposals}};
+        {"training_evaluations", search.training_evaluations},
+        {"training_rows", search.training_rows},
+        {"audit_evaluations", search.audit_evaluations},
+        {"model_fits", search.model_fits},
+        {"model_predictions", search.model_predictions},
+        {"proposal_iterations", search.proposal_iterations},
+        {"accepted_proposals", search.accepted_proposals}};
   }
 #endif
   if (o.interpolated_force_clock && turning.launch_image >= 0) {
