@@ -1,0 +1,1514 @@
+<!DOCTYPE html>
+<html lang="en" data-accent-color="teal" data-content_root="../">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Optimizer - eOn</title><link rel="shortcut icon" href="../_static/favicon.ico"/><link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="Minimization" href="minimization.html" /><link rel="prev" title="Structure comparison" href="structure_comparison.html" />
+      <link rel="canonical" href="https://eondocs.org/versions/v3.7.0/user_guide/optimizer.html" /><script>
+    function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
+    setColorMode(localStorage._theme||"auto");
+  </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=e1a1ceaf" />
+    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=44020203" />
+    <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="../_static/togglebutton.css?v=9c3e77be" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx_contributors.css?v=fe9086e2" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/autodoc_pydantic.css" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link media="print" rel="stylesheet" type="text/css" href="../_static/print.css?v=20ff2c19" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=c1ed689c" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --sy-f-text: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+  --sy-f-heading: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+}
+</style>
+    <meta property="og:type" content="website"/>
+  <meta property="og:url" content="https://eondocs.org/versions/v3.7.0/user_guide/optimizer.html"/>
+  <meta property="og:title" content="Optimizer"/>
+    <meta name="twitter:card" content="summary"/>
+  <!-- Antics analytics -->
+<script defer src="https://antics-api.turtletech.us/antics.js"></script>
+<script>window.antics=window.antics||{event:function(){}};document.addEventListener('click',function(e){var a=e.target.closest('a');if(a&&a.hostname&&a.hostname!==location.hostname)antics.event('Outbound Link',{url:a.href})});</script></head>
+<body><div class="sy-head">
+  <div class="sy-head-blur"></div>
+  <div class="sy-head-inner sy-container mx-auto">
+    <a class="sy-head-brand" href="../index.html">
+      <img class="light-logo" src="../_static/logo/eon_v3_light.svg" alt="eOn" height="28" loading="lazy" />
+      <img class="dark-logo" src="../_static/logo/eon_v3_dark.svg" alt="eOn" height="28" loading="lazy" />
+      <strong>eOn</strong>
+    </a>
+    <div class="sy-head-nav" id="head-nav">
+      <nav class="sy-head-links"><ul><li class="link"><a href="/api-cpp/index.html">C++ API</a></li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-2" aria-controls="nav-children-2">
+            <span>Ecosystem</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-2" aria-labelledby="nav-trigger-2"><li><a href="https://rgpycrumbs.rgoswami.me">
+                <span>rgpycrumbs</span>
+                <small>Python helpers for eOn workflows</small>
+              </a></li><li><a href="https://chemparseplot.rgoswami.me">
+                <span>chemparseplot</span>
+                <small>Parsing and plotting for computational chemistry</small>
+              </a></li></ul>
+      </li></ul></nav>
+      <div class="sy-head-extra flex items-center print:hidden"><form class="searchbox flex items-center" action="../search.html" method="get">
+  <input type="text" name="q" placeholder="Search" />
+  <kbd>/</kbd>
+</form><div class="sy-head-socials">
+  <a href="https://github.com/TheochemUI/eOn" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div></div>
+    </div>
+    <div class="sy-head-actions flex items-center shrink-0 print:hidden"><button class="js-theme theme-switch flex items-center"
+data-aria-auto="Switch to light color mode"
+data-aria-light="Switch to dark color mode"
+data-aria-dark="Switch to auto color mode">
+<i class="i-lucide theme-icon"></i>
+</button><button class="md:hidden flex items-center js-menu" aria-label="Menu" type="button" aria-controls="head-nav" aria-expanded="false">
+        <div class="hamburger">
+          <span class="hamburger_1"></span>
+          <span class="hamburger_2"></span>
+          <span class="hamburger_3"></span>
+        </div>
+      </button>
+    </div>
+  </div>
+</div>
+<div class="sy-page sy-container flex mx-auto">
+  <aside id="lside" class="sy-lside md:w-72 md:shrink-0 print:hidden">
+    <div class="sy-lside-inner md:sticky">
+      <div class="sy-scrollbar p-6">
+        <div class="globaltoc" data-expand-depth="2"><p class="caption" role="heading" aria-level="3"><span class="caption-text">Contents</span></p>
+<ul class="current">
+<li class="toctree-l1 _expand"><a class="reference internal" href="../team.html">eOn team</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../citing.html">Citing eOn</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../install/index.html">Installation</a><ul>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../install/eessi.html">Build develop on EESSI</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../install/lammps.html">LAMMPS</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../install/index.html#obtaining-sources">Obtaining sources</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../install/index.html#european-environment-for-scientific-software-installations-eessi">European environment for scientific software installations (EESSI)</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../install/index.html#licenses">Licenses</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../tutorials/index.html">Tutorials</a><ul>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../tutorials/systems/index.html">Real systems for documentation</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/systems/morse_pt_neb.html">Morse Pt NEB (built-in potential)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/systems/lj_minimization.html">LJ cluster minimization (built-in potential)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/systems/pt_saddle.html">Morse Pt saddle search (built-in potential)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/systems/irc_after_saddle.html">Follow the intrinsic reaction coordinate from a saddle</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../tutorials/akmc.html">AKMC Tutorial</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../tutorials/parrep.html">Running a Parallel Replica Job</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../tutorials/displacement_scripts.html">Targeted displacement for saddle searches</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../tutorials/dict_config.html">Dictionary-Style Configuration</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../tutorials/visualization.html">Visualizing optimization trajectories</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../tutorials/CECAM_LTS_MAP_2024/index.html">CECAM Workshop 2024</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/CECAM_LTS_MAP_2024/troubleshooting.html">Virtualbox Troublshooting</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">User guide</a><ul class="current">
+<li class="toctree-l2 _expand"><a class="reference internal" href="pyeonclient.html">pyeonclient</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="neighbor_lists.html">Neighbor lists</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="aiida.html">AiiDA (<code class="docutils literal notranslate"><span class="pre">aiida-eon</span></code>)</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="ext_pot.html">External Potential</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="lammps_pot.html">LAMMPS Potential</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="ase_pot.html">ASE interface</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="metatomic_pot.html">Metatomic interface</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="quip.html">QUIP with LAMMPS</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="mpi_potential.html">MPI potential</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="algorithm_selection.html">Choosing an algorithm</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="main.html">General simulation parameters</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="structure_input.html">Structure input formats</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="potential.html">Potential</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="structure_comparison.html">Structure comparison</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Optimizer</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="minimization.html">Minimization</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="neb.html">Nudged elastic band</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="dimer.html">Dimer method</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="lanczos.html">Lanczos</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="artn.html">ARTn (Activation-Relaxation Technique nouveau)</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="hessian.html">Hessian</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="finite_difference.html">Finite-difference curvature</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="lineb.html">Line-integral NEB (LI-NEB)</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="instanton.html">Tunnelling splittings</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="prefactor.html">Prefactor</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="akmc.html">Adaptive kinetic Monte Carlo</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="saddle_search.html">Saddle search</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="basin_hopping.html">Basin hopping</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="global_optimization.html">Minima hopping</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="monte_carlo.html">Monte Carlo</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="replica_exchange.html">Replica exchange</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="process_search.html">Process search</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="recycling.html">Recycling</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="coarse_graining.html">Coarse graining</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="dynamics.html">Dynamics</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="parallel_replica.html">Parallel replica</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="hyperdynamics.html">Hyperdynamics</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="tad.html">Temperature accelerated dynamics</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="oh_tst.html">Optimal hyperplane transition state theory</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="communicator.html">Communicator</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="debug.html">Debug</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="paths.html">Paths</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="stdpar.html">nvc++ stdpar (NEB image forces)</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="kdb.html">Kinetic database</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="rgpot_integration.html">rgpot integration (three roles)</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="rgpot_pot.html">RgpotPot (direct in-process rgpot)</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="rgpot_metatomic.html">Metatomic backends (fat, RGPOT, ASE)</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="serve_mode.html">Serve mode</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../devdocs/index.html">Development documentation</a><ul>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../devdocs/testing.html">Tests</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../devdocs/benchmarks.html">Benchmarks</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../devdocs/parallel-potentials.html">Parallel force evaluation</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../devdocs/library-api.html">Library API</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../devdocs/in-process.html">In-process jobs (no file IPC)</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../devdocs/abi-surface.html">Public C++ surface</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../devdocs/relax-engine.html">Relax engine library</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../devdocs/rgpot-migration.html">rgpot kernel inventory</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../devdocs/porting_potentials.html">Porting potentials</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../devdocs/hessian.html">Hessian range</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../devdocs/docbuild.html">Working with the documentation</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../devdocs/svn.html">Subversion</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../devdocs/svn-migration.html">Migrating from SVN</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../devdocs/tracking-changes.html">Tracking changes</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../devdocs/release.html">Release workflow</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../devdocs/design/client/index.html">Client design</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../devdocs/design/client/types.html">Type system</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../devdocs/design/client/safemath.html">SafeMath utilities</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../devdocs/design/client/exact-reduction.html">Exact reductions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../devdocs/design/client/parameters.html">Parameters system</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../devdocs/design/client/neb-modularization.html">NEB modularization</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../devdocs/design/client/confile.html">CON file I/O via readcon-core</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../devdocs/pyeonclient.html">pyeonclient (nanobind client bindings)</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../devdocs/eon-schema.html">eon-schema (shared parameter package)</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../devdocs/pyeonclient-pypi.html">pyeonclient on PyPI</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../apidocs/index.html">API Reference</a><ul>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../apidocs/eon/eon.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.mcamc.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.mcamc</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../apidocs/eon/eon.mcamc.mcamc.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.mcamc.mcamc</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.contracts.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.contracts</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../apidocs/eon/eon.contracts.load_outcome.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.contracts.load_outcome</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.geometry.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.geometry</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../apidocs/eon/eon.geometry.cell.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.geometry.cell</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../apidocs/eon/eon.geometry.pbc.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.geometry.pbc</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../apidocs/eon/eon.geometry.wire.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.geometry.wire</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../apidocs/eon/eon.geometry.neighbors.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.geometry.neighbors</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../apidocs/eon/eon.geometry.process.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.geometry.process</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.communicator_inprocess.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.communicator_inprocess</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.process_id.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.process_id</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.params_ssot.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.params_ssot</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.prstatelist.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.prstatelist</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.parallelreplica.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.parallelreplica</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.server.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.server</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.cancel.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.cancel</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.akmcstatelist.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.akmcstatelist</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.concorpus.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.concorpus</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.amsel_residence.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.amsel_residence</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.askmc.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.askmc</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.amsel_superbasin_gate.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.amsel_superbasin_gate</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.mpiwait.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.mpiwait</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.atoms.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.atoms</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.approach.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.approach</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.amsel_confidence.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.amsel_confidence</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.state.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.state</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.recycling.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.recycling</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.fileio.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.fileio</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.structure.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.structure</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.job_result.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.job_result</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.basinhopping.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.basinhopping</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.explorer.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.explorer</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.amsel_records.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.amsel_records</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.statelist.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.statelist</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.akmc.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.akmc</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.movie.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.movie</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.prstate.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.prstate</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.akmcstate.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.akmcstate</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.superbasinscheme.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.superbasinscheme</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.displace.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.displace</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.process_catalog.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.process_catalog</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.pyeonclient_bridge.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.pyeonclient_bridge</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.amsel_search.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.amsel_search</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.locking.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.locking</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.communicator.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.communicator</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.escaperate.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.escaperate</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.superbasin.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.superbasin</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.config.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.config</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../releases/index.html">Releases</a><ul>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/changelog.html">Changelog</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v3.7.0/index.html">eOn 3.7.0</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v3.5.0/index.html">[v3.5.0] - 2026-10-01</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../releases/v3.5.0/release-notes.html">eOn 3.5.0</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v3.4.0/index.html">[v3.4.0] - 2026-09-29</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../releases/v3.4.0/release-notes.html">eOn 3.4.0</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v3.3.1/index.html">[v3.3.1] - 2026-09-27</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../releases/v3.3.1/release-notes.html">eOn 3.3.1</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v3.3.0/index.html">[v3.3.0] - 2026-09-15</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../releases/v3.3.0/release-notes.html">eOn 3.3.0</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v3.2.1/index.html">[v3.2.1] - 2026-09-13</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../releases/v3.2.1/release-notes.html">eOn 3.2.1</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v3.2.0/index.html">[v3.2.0] - 2026-08-16</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../releases/v3.2.0/release-notes.html">eOn 3.2.0</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v2.17.0/release-notes.html">eOn 2.17.0</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v2.16.0/index.html">[v2.16.0] - 2026-07-03</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../releases/v2.16.0/release-notes.html">Release notes</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v2.15.0/index.html">[v2.15.0] - 2026-06-24</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../releases/v2.15.0/release-notes.html">Release notes</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v2.14.0/index.html">[v2.14.0] - 2026-04-24</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../releases/v2.14.0/release-notes.html">Release notes</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v2.13.0/index.html">[v2.13.0] - 2026-04-18</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../releases/v2.13.0/release-notes.html">Release notes</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v2.12.0/index.html">[v2.12.0] - 2026-03-08</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../releases/v2.12.0/release-notes.html">Release notes</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v2.11.2/index.html">[v2.11.2] - 2026-03-02</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../releases/v2.11.2/release-notes.html">Release notes</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v2.11.1/index.html">[v2.11.1] - 2026-03-01</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../releases/v2.11.1/release-notes.html">Release notes</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v2.11.0/index.html">[v2.11.0] - 2026-02-24</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../releases/v2.11.0/release-notes.html">Release notes</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v2.10.2/index.html">[v2.10.2] - 2026-02-22</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../releases/v2.10.2/release-notes.html">Release notes</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v2.10.1/index.html">[v2.10.1] - 2026-02-18</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../releases/v2.10.1/release-notes.html">Release notes</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v2.10.0/index.html">[v2.10.0] - 2026-02-15</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../releases/v2.10.0/release-notes.html">Release notes</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v2.9.0/index.html">[v2.9.0] - 2026-01-27</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../releases/v2.9.0/release-notes.html">Release notes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../releases/v2.9.0/publications.html">Related publications</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v2.8.2/index.html">[v2.8.2] - 2025-12-01</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../releases/v2.8.2/release-notes.html">Release notes</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v2.8.1/index.html">[v2.8.1] - 2025-11-03</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../releases/v2.8.1/release-notes.html">Release notes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../releases/v2.8.1/publications.html">Related Publications</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v2.8.0/index.html">[v2.8.0] - 2025-09-04</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../releases/v2.8.0/release-notes.html">Release notes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../releases/v2.8.0/publications.html">Related publications</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../glossary.html">Glossary</a></li>
+</ul>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="lside-overlay js-menu" role="button" aria-label="Close left sidebar" aria-controls="lside" aria-expanded="false"></div>
+  <aside id="rside" class="sy-rside pb-3 w-64 shrink-0 order-last">
+    <button class="rside-close js-menu xl:hidden" aria-label="Close Table of Contents" type="button" aria-controls="rside" aria-expanded="false">
+      <i class="i-lucide close"></i>
+    </button>
+    <div class="sy-scrollbar sy-rside-inner px-6 xl:top-16 xl:sticky xl:pl-0 pt-6 pb-4"><div class="localtoc"><h3>On this page</h3><ul>
+<li><a class="reference internal" href="#configuration">Configuration</a><ul>
+<li><a class="reference internal" href="#eon.schema.OptimizerConfig"><code class="docutils literal notranslate"><span class="pre">OptimizerConfig</span></code></a><ul>
+<li><a class="reference internal" href="#eon.schema.OptimizerConfig.opt_method"><code class="docutils literal notranslate">opt_method</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.OptimizerConfig.opt_backend"><code class="docutils literal notranslate">opt_backend</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.OptimizerConfig.convergence_metric"><code class="docutils literal notranslate">convergence_metric</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.OptimizerConfig.converged_force"><code class="docutils literal notranslate">converged_force</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.OptimizerConfig.max_move"><code class="docutils literal notranslate">max_move</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.OptimizerConfig.time_step"><code class="docutils literal notranslate">time_step</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.OptimizerConfig.max_iterations"><code class="docutils literal notranslate">max_iterations</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#lbfgs">LBFGS</a><ul>
+<li><a class="reference internal" href="#eon.schema.LBFGSConfig"><code class="docutils literal notranslate"><span class="pre">LBFGSConfig</span></code></a><ul>
+<li><a class="reference internal" href="#eon.schema.LBFGSConfig.lbfgs_memory"><code class="docutils literal notranslate">lbfgs_memory</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.LBFGSConfig.lbfgs_inverse_curvature"><code class="docutils literal notranslate">lbfgs_inverse_curvature</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.LBFGSConfig.lbfgs_max_inverse_curvature"><code class="docutils literal notranslate">lbfgs_max_inverse_curvature</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.LBFGSConfig.lbfgs_auto_scale"><code class="docutils literal notranslate">lbfgs_auto_scale</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.LBFGSConfig.lbfgs_angle_reset"><code class="docutils literal notranslate">lbfgs_angle_reset</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.LBFGSConfig.lbfgs_distance_reset"><code class="docutils literal notranslate">lbfgs_distance_reset</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.LBFGSConfig.lbfgs_curvature"><code class="docutils literal notranslate">lbfgs_curvature</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.LBFGSConfig.lbfgs_project_rigid"><code class="docutils literal notranslate">lbfgs_project_rigid</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.LBFGSConfig.lbfgs_secant"><code class="docutils literal notranslate">lbfgs_secant</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.LBFGSConfig.lbfgs_precon"><code class="docutils literal notranslate">lbfgs_precon</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.LBFGSConfig.lbfgs_step"><code class="docutils literal notranslate">lbfgs_step</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.LBFGSConfig.lbfgs_h0"><code class="docutils literal notranslate">lbfgs_h0</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.LBFGSConfig.lbfgs_accept"><code class="docutils literal notranslate">lbfgs_accept</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.LBFGSConfig.lbfgs_extra_updates"><code class="docutils literal notranslate">lbfgs_extra_updates</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.LBFGSConfig.lbfgs_cautious_eps"><code class="docutils literal notranslate">lbfgs_cautious_eps</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.LBFGSConfig.lbfgs_cautious_alpha"><code class="docutils literal notranslate">lbfgs_cautious_alpha</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.LBFGSConfig.lbfgs_precon_A"><code class="docutils literal notranslate">lbfgs_precon_A</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.LBFGSConfig.lbfgs_precon_mu"><code class="docutils literal notranslate">lbfgs_precon_mu</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.LBFGSConfig.lbfgs_precon_rcut"><code class="docutils literal notranslate">lbfgs_precon_rcut</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><a class="reference internal" href="#quickmin">QuickMin</a><ul>
+<li><a class="reference internal" href="#eon.schema.QuickMinConfig"><code class="docutils literal notranslate"><span class="pre">QuickMinConfig</span></code></a><ul>
+<li><a class="reference internal" href="#eon.schema.QuickMinConfig.time_step"><code class="docutils literal notranslate">time_step</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.QuickMinConfig.qm_steepest_descent"><code class="docutils literal notranslate">qm_steepest_descent</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><a class="reference internal" href="#fire">FIRE</a><ul>
+<li><a class="reference internal" href="#eon.schema.FIREConfig"><code class="docutils literal notranslate"><span class="pre">FIREConfig</span></code></a><ul>
+<li><a class="reference internal" href="#eon.schema.FIREConfig.time_step"><code class="docutils literal notranslate">time_step</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.FIREConfig.time_step_max"><code class="docutils literal notranslate">time_step_max</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><a class="reference internal" href="#cg">CG</a><ul>
+<li><a class="reference internal" href="#eon.schema.CGConfig"><code class="docutils literal notranslate"><span class="pre">CGConfig</span></code></a><ul>
+<li><a class="reference internal" href="#eon.schema.CGConfig.cg_no_overshooting"><code class="docutils literal notranslate">cg_no_overshooting</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.CGConfig.cg_knock_out_max_move"><code class="docutils literal notranslate">cg_knock_out_max_move</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.CGConfig.cg_line_search"><code class="docutils literal notranslate">cg_line_search</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.CGConfig.cg_line_converged"><code class="docutils literal notranslate">cg_line_converged</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.CGConfig.cg_max_iter_before_reset"><code class="docutils literal notranslate">cg_max_iter_before_reset</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.CGConfig.cg_max_iter_line_search"><code class="docutils literal notranslate">cg_max_iter_line_search</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><a class="reference internal" href="#sd">SD</a><ul>
+<li><a class="reference internal" href="#eon.schema.SDConfig"><code class="docutils literal notranslate"><span class="pre">SDConfig</span></code></a><ul>
+<li><a class="reference internal" href="#eon.schema.SDConfig.sd_alpha"><code class="docutils literal notranslate">sd_alpha</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.SDConfig.sd_two_point"><code class="docutils literal notranslate">sd_two_point</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><a class="reference internal" href="#rgmin-backend">rgmin backend</a></li>
+<li><a class="reference internal" href="#xtsci">Xtsci</a><ul>
+<li><a class="reference internal" href="#eon.schema.XtsciConfig"><code class="docutils literal notranslate"><span class="pre">XtsciConfig</span></code></a><ul>
+<li><a class="reference internal" href="#eon.schema.XtsciConfig.method"><code class="docutils literal notranslate">method</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.XtsciConfig.qn_step"><code class="docutils literal notranslate">qn_step</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.XtsciConfig.precon"><code class="docutils literal notranslate">precon</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.XtsciConfig.accept"><code class="docutils literal notranslate">accept</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.XtsciConfig.highs"><code class="docutils literal notranslate">highs</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.XtsciConfig.manifold"><code class="docutils literal notranslate">manifold</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><a class="reference internal" href="#rgsaddle-band-and-min-mode">Rgsaddle band and min-mode</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#references">References</a></li>
+</ul>
+</div><a class="js-repo-stats repo-stats flex items-center" href="https://github.com/TheochemUI/eOn"
+  data-type="github" data-user="TheochemUI" data-repo="eOn">
+  <span class="w-8 flex items-center justify-around shrink-0 text-3xl">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </span>
+  <span class="flex-grow px-2 break-all">
+    
+    
+      <span>TheochemUI/eOn</span>
+    
+    <span class="flex text-sm repo-stats-count">
+      <span class="flex items-center pr-3">
+        <iconify-icon icon="lucide:star"></iconify-icon>
+        <strong class="js-repo-stars ml-1">0</strong>
+      </span>
+      <span class="flex items-center">
+        <iconify-icon icon="lucide:git-fork"></iconify-icon>
+        <strong class="js-repo-forks ml-1">0</strong>
+      </span>
+    </span>
+  </span>
+</a><div class="edit-this-page">
+  <a href="https://github.com/TheochemUI/eOn/blob/v3.7.0/docs/source/user_guide/optimizer.md">Edit this page</a>
+</div><div id="ethical-ad-placement" data-ea-publisher="readthedocs"></div></div>
+  </aside>
+  <div class="rside-overlay js-menu" role="button" aria-label="Close Table of Contents" aria-controls="rside" aria-expanded="false"></div>
+  <main class="sy-main w-full max-sm:max-w-full print:pt-6">
+<div class="sy-breadcrumbs" role="navigation">
+  <div class="sy-breadcrumbs-inner flex items-center">
+    <div class="md:hidden mr-3">
+      <button class="js-menu" aria-label="Menu" type="button" aria-controls="lside" aria-expanded="false">
+        <i class="i-lucide menu"></i>
+      </button>
+    </div>
+    <ol class="flex-1" itemscope itemtype="https://schema.org/BreadcrumbList"><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="../index.html"><span itemprop="name">eOn</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="1" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="index.html"><span itemprop="name">User guide</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="2" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <strong itemprop="name">Optimizer</strong>
+        <meta itemprop="position" content="3" />
+      </li></ol>
+    <div class="xl:hidden ml-1">
+      <button class="js-menu" aria-label="Show table of contents" type="button" aria-controls="rside"
+        aria-expanded="false">
+        <i class="i-lucide outdent"></i>
+      </button>
+    </div>
+  </div>
+</div><div class="flex flex-col break-words justify-between">
+      <div class="relative min-w-0 max-w-6xl px-6 pb-6 pt-8 xl:px-12">
+  <div class="copy-page-wrapper relative pb-4 lg:absolute lg:top-8 lg:right-6 xl:right-12">
+  <div id="copy-page-trigger">
+    <button
+      type="button"
+      class="js-copy px-3 py-1 inline-flex items-center gap-1"
+      data-url="https://eondocs.org/versions/v3.7.0/_sources/user_guide/optimizer.md.txt"
+    >
+      <i class="i-lucide" data-icon="copy"></i>
+      <span>Copy page</span>
+    </button>
+    <button class="js-menu px-2 py-1" type="button" aria-label="More actions"
+      aria-haspopup="menu" aria-expanded="false" aria-controls="copy-page-content">
+      <i class="i-lucide chevron-down"></i>
+    </button>
+  </div>
+  <div id="copy-page-content" role="menu" aria-orientation="vertical" aria-hidden="true">
+    <div role="presentation">
+      <div class="flex flex-col" role="group">
+        <button class="js-copy" type="button" role="menuitem"
+          data-url="https://eondocs.org/versions/v3.7.0/_sources/user_guide/optimizer.md.txt">
+          <span class="iconify-icon">
+            <i class="i-lucide" data-icon="copy"></i>
+          </span>
+          <span>Copy page</span>
+        </button>
+        <a role="menuitem" href="https://eondocs.org/versions/v3.7.0/_sources/user_guide/optimizer.md.txt" target="_blank" rel="nofollow"><iconify-icon icon="bi:markdown"></iconify-icon>
+            <span>View as Markdown</span></a><a role="menuitem" href="https://chatgpt.com/?hints=search&q=Read%20https%3A//eondocs.org/versions/v3.7.0/_sources/user_guide/optimizer.md.txt%20so%20I%20can%20ask%20questions%20about%20it." target="_blank" rel="nofollow">
+          <iconify-icon icon="bi:openai"></iconify-icon>
+          <span>Open in ChatGPT</span>
+        </a><a role="menuitem" href="https://claude.ai/new?q=Read%20https%3A//eondocs.org/versions/v3.7.0/_sources/user_guide/optimizer.md.txt%20so%20I%20can%20ask%20questions%20about%20it." target="_blank" rel="nofollow">
+          <iconify-icon icon="bi:claude"></iconify-icon>
+          <span>Open in Claude</span>
+        </a></div>
+    </div>
+  </div>
+</div><article class="yue dark-code" role="main">
+          <section id="optimizer">
+<h1>Optimizer<a class="headerlink" href="#optimizer" title="Link to this heading">¶</a></h1>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The eOn optimizers skip a line search when taking the steepest-descent step.</p>
+</div>
+<p>There are several other ways in which the <code class="docutils literal notranslate"><span class="pre">eOn</span></code> implementations differ from a
+standard optimizer software suite<a class="footnote-reference brackets" href="#id130" id="id1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a> . Some prominent reasons are:</p>
+<ul class="simple">
+<li><p>They are written for the <a class="reference internal" href="neb.html"><span class="std std-doc">Nudged elastic band</span></a>, whose energy surface has no
+closed form</p>
+<ul>
+<li><p>Especially in the global band optimization approach <span id="id2">[<a class="reference internal" href="#id82" title="Daniel Sheppard, Rye Terrell, and Graeme Henkelman. Optimization methods for finding minimum energy paths. The Journal of Chemical Physics, 128(13):134106, April 2008. doi:10.1063/1.2841941.">OPT_STH08</a>]</span>.</p></li>
+</ul>
+</li>
+<li><p>They are specialized for atomic systems</p></li>
+<li><p>The optimizers <strong>only</strong> see the moving atoms, the frozen atoms are omitted
+before being passed to the optimizer</p></li>
+</ul>
+<section id="configuration">
+<h2>Configuration<a class="headerlink" href="#configuration" title="Link to this heading">¶</a></h2>
+<div class="highlight-ini notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="k">[Optimizer]</span>
+</span></pre></div>
+</div>
+<dl class="py class pydantic_model">
+<dt class="sig sig-object py" id="eon.schema.OptimizerConfig">
+<span class="property"><span class="pre">pydantic</span> <span class="pre">model</span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">eon.schema.</span></span><span class="sig-name descname"><span class="pre">OptimizerConfig</span></span><a class="reference internal" href="../_modules/eon_schema/config/models.html#OptimizerConfig"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#eon.schema.OptimizerConfig" title="Link to this definition">¶</a></dt>
+<dd><dl class="field-list simple">
+<dt class="field-odd">Fields<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">opt_method</span> <span class="pre">(Literal['box',</span> <span class="pre">'cg',</span> <span class="pre">'qm',</span> <span class="pre">'lbfgs',</span> <span class="pre">'fire',</span> <span class="pre">'sd',</span> <span class="pre">'xtsci'])</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">opt_backend</span> <span class="pre">(Literal['eon',</span> <span class="pre">'rgmin'])</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">convergence_metric</span> <span class="pre">(Literal['norm',</span> <span class="pre">'rms',</span> <span class="pre">'max_atom',</span> <span class="pre">'max_component'])</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">converged_force</span> <span class="pre">(float)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">max_move</span> <span class="pre">(float)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">time_step</span> <span class="pre">(float)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">max_iterations</span> <span class="pre">(int)</span></code></p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.OptimizerConfig.opt_method">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">opt_method</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Literal" title="(in Python v3.15)"><span class="pre">Literal</span></a><span class="p"><span class="pre">[</span></span><span class="s"><span class="pre">'box'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'cg'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'qm'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'lbfgs'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'fire'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'sd'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'xtsci'</span></span><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'cg'</span></span><a class="headerlink" href="#eon.schema.OptimizerConfig.opt_method" title="Link to this definition">¶</a></dt>
+<dd><dl class="simple">
+<dt>Options:</dt><dd><ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">box</span></code>: Optimizes the atom positions and box using quickmin</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">cg</span></code>: Conjugate gradient</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">qm</span></code>: Quickmin</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">lbfgs</span></code>: Limited Memory Broyden-Fletcher-Goldfarb-Shanno QuasiNewton optimizer</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">fire</span></code>: Fast inertial relaxation engine</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">sd</span></code>: Steepest descent</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">xtsci</span></code>: rgmin engine (formerly xtsci-optimize). Pick the solver with <code class="docutils literal notranslate"><span class="pre">[Xtsci]</span> <span class="pre">method</span></code>. Needs a build that links rgmin (<code class="docutils literal notranslate"><span class="pre">-Dwith_rgmin</span></code>).</p></li>
+</ul>
+</dd>
+</dl>
+<p>The optimization method to use.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.OptimizerConfig.opt_backend">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">opt_backend</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Literal" title="(in Python v3.15)"><span class="pre">Literal</span></a><span class="p"><span class="pre">[</span></span><span class="s"><span class="pre">'eon'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'rgmin'</span></span><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'eon'</span></span><a class="headerlink" href="#eon.schema.OptimizerConfig.opt_backend" title="Link to this definition">¶</a></dt>
+<dd><dl class="simple">
+<dt>Options:</dt><dd><ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">eon</span></code>: eOn’s own optimizers (default)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">rgmin</span></code>: rgmin sessions: lbfgs is rgmin L-BFGS, fire is FIRE, cg is
+Polak-Ribiere CG, sd is steepest descent, qm is quick-min. Needs a
+build that links rgmin (<code class="docutils literal notranslate"><span class="pre">-Dwith_rgmin</span></code>). Applies to every
+objective whose gradient is the derivative of its energy
+(relaxations, the per-image IDPP path, BGSD); the nudged elastic
+band, the collective IDPP band and min-mode translation steps stay
+on eOn’s optimizers. <code class="docutils literal notranslate"><span class="pre">[LBFGS]</span> <span class="pre">lbfgs_memory</span></code> and the <code class="docutils literal notranslate"><span class="pre">[Xtsci]</span></code>
+session keys still apply.</p></li>
+</ul>
+</dd>
+</dl>
+<p>Who runs the lbfgs, fire, cg, sd and qm optimizers.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.OptimizerConfig.convergence_metric">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">convergence_metric</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Literal" title="(in Python v3.15)"><span class="pre">Literal</span></a><span class="p"><span class="pre">[</span></span><span class="s"><span class="pre">'norm'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'rms'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'max_atom'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'max_component'</span></span><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'norm'</span></span><a class="headerlink" href="#eon.schema.OptimizerConfig.convergence_metric" title="Link to this definition">¶</a></dt>
+<dd><dl class="simple">
+<dt>Options:</dt><dd><ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">norm</span></code>: Euclidean <code class="docutils literal notranslate"><span class="pre">||F||_2</span></code> of the free-atom force vector (default)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">rms</span></code>: <code class="docutils literal notranslate"><span class="pre">||F||_2</span> <span class="pre">/</span> <span class="pre">sqrt(3</span> <span class="pre">N_free)</span></code>, OPTIM MYLBFGS RMS. Opt-in.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">max_atom</span></code>: The maximum force on any non-frozen atom</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">max_component</span></code>: The maximum force on any non-frozen degree of freedom</p></li>
+</ul>
+</dd>
+</dl>
+<p>The metric to use to determine when an optimization is complete.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.OptimizerConfig.converged_force">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">converged_force</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.01</span></span><a class="headerlink" href="#eon.schema.OptimizerConfig.converged_force" title="Link to this definition">¶</a></dt>
+<dd><p>When the convergence_metric is smaller than this value (eV/A), the structure is considered minimized.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.OptimizerConfig.max_move">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">max_move</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.2</span></span><a class="headerlink" href="#eon.schema.OptimizerConfig.max_move" title="Link to this definition">¶</a></dt>
+<dd><p>Maximum distance that an atom may be moved in a single optimization step (Angstroms).</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.OptimizerConfig.time_step">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">time_step</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1.0</span></span><a class="headerlink" href="#eon.schema.OptimizerConfig.time_step" title="Link to this definition">¶</a></dt>
+<dd><p>The dynamical timestep for the quickmin algorithm (fs).</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.OptimizerConfig.max_iterations">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">max_iterations</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1000</span></span><a class="headerlink" href="#eon.schema.OptimizerConfig.max_iterations" title="Link to this definition">¶</a></dt>
+<dd><p>The maximum number of optimization iterations that will be performed.</p>
+</dd></dl>
+
+</dd></dl>
+
+<p>Each of the optimizer methods have their own settings as well.</p>
+<section id="lbfgs">
+<h3>LBFGS<a class="headerlink" href="#lbfgs" title="Link to this heading">¶</a></h3>
+<div class="highlight-ini notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="k">[LBFGS]</span>
+</span></pre></div>
+</div>
+<dl class="py class pydantic_model">
+<dt class="sig sig-object py" id="eon.schema.LBFGSConfig">
+<span class="property"><span class="pre">pydantic</span> <span class="pre">model</span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">eon.schema.</span></span><span class="sig-name descname"><span class="pre">LBFGSConfig</span></span><a class="reference internal" href="../_modules/eon_schema/config/models.html#LBFGSConfig"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#eon.schema.LBFGSConfig" title="Link to this definition">¶</a></dt>
+<dd><dl class="field-list simple">
+<dt class="field-odd">Fields<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">lbfgs_memory</span> <span class="pre">(int)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">lbfgs_inverse_curvature</span> <span class="pre">(float)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">lbfgs_max_inverse_curvature</span> <span class="pre">(float)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">lbfgs_auto_scale</span> <span class="pre">(bool)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">lbfgs_angle_reset</span> <span class="pre">(bool)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">lbfgs_distance_reset</span> <span class="pre">(bool)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">lbfgs_curvature</span> <span class="pre">(Literal['reset',</span> <span class="pre">'skip',</span> <span class="pre">'damped',</span> <span class="pre">'cautious'])</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">lbfgs_project_rigid</span> <span class="pre">(bool)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">lbfgs_secant</span> <span class="pre">(Literal['standard',</span> <span class="pre">'zhangxu'])</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">lbfgs_precon</span> <span class="pre">(Literal['none',</span> <span class="pre">'exp',</span> <span class="pre">'c1',</span> <span class="pre">'lindh',</span> <span class="pre">'lindh_full',</span> <span class="pre">'pair',</span> <span class="pre">'pair_abs',</span> <span class="pre">'pair_full',</span> <span class="pre">'fischer',</span> <span class="pre">'schlegel',</span> <span class="pre">'swart'])</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">lbfgs_step</span> <span class="pre">(Literal['lbfgs',</span> <span class="pre">'newton',</span> <span class="pre">'rfo'])</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">lbfgs_h0</span> <span class="pre">(Literal['sy_yy',</span> <span class="pre">'ss_sy',</span> <span class="pre">'adaptive'])</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">lbfgs_accept</span> <span class="pre">(Literal['none',</span> <span class="pre">'energy',</span> <span class="pre">'nonmonotone'])</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">lbfgs_extra_updates</span> <span class="pre">(int)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">lbfgs_cautious_eps</span> <span class="pre">(float)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">lbfgs_cautious_alpha</span> <span class="pre">(float)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">lbfgs_precon_A</span> <span class="pre">(float)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">lbfgs_precon_mu</span> <span class="pre">(float)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">lbfgs_precon_rcut</span> <span class="pre">(float)</span></code></p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.LBFGSConfig.lbfgs_memory">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">lbfgs_memory</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">20</span></span><a class="headerlink" href="#eon.schema.LBFGSConfig.lbfgs_memory" title="Link to this definition">¶</a></dt>
+<dd><p>Number of previous gradients and positions to store for the LBFGS method.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.LBFGSConfig.lbfgs_inverse_curvature">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">lbfgs_inverse_curvature</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.01</span></span><a class="headerlink" href="#eon.schema.LBFGSConfig.lbfgs_inverse_curvature" title="Link to this definition">¶</a></dt>
+<dd><p>Initial inverse curvature value for LBFGS.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.LBFGSConfig.lbfgs_max_inverse_curvature">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">lbfgs_max_inverse_curvature</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.0</span></span><a class="headerlink" href="#eon.schema.LBFGSConfig.lbfgs_max_inverse_curvature" title="Link to this definition">¶</a></dt>
+<dd><p>Maximum inverse curvature value for LBFGS.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.LBFGSConfig.lbfgs_auto_scale">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">lbfgs_auto_scale</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">True</span></span><a class="headerlink" href="#eon.schema.LBFGSConfig.lbfgs_auto_scale" title="Link to this definition">¶</a></dt>
+<dd><p>If true, auto-scale the inverse curvature in LBFGS.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.LBFGSConfig.lbfgs_angle_reset">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">lbfgs_angle_reset</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">True</span></span><a class="headerlink" href="#eon.schema.LBFGSConfig.lbfgs_angle_reset" title="Link to this definition">¶</a></dt>
+<dd><p>If true, reset the LBFGS angle.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.LBFGSConfig.lbfgs_distance_reset">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">lbfgs_distance_reset</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">True</span></span><a class="headerlink" href="#eon.schema.LBFGSConfig.lbfgs_distance_reset" title="Link to this definition">¶</a></dt>
+<dd><p>If true, reset the LBFGS distance.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.LBFGSConfig.lbfgs_curvature">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">lbfgs_curvature</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Literal" title="(in Python v3.15)"><span class="pre">Literal</span></a><span class="p"><span class="pre">[</span></span><span class="s"><span class="pre">'reset'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'skip'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'damped'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'cautious'</span></span><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'reset'</span></span><a class="headerlink" href="#eon.schema.LBFGSConfig.lbfgs_curvature" title="Link to this definition">¶</a></dt>
+<dd><dl class="simple">
+<dt>Options:</dt><dd><ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">reset</span></code>: wipe L-BFGS memory (ASE-style default)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">skip</span></code>: skip that pair when <code class="docutils literal notranslate"><span class="pre">s·y</span> <span class="pre">&lt;</span> <span class="pre">0.2</span> <span class="pre">sᵀ</span> <span class="pre">B0</span> <span class="pre">s</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">damped</span></code>: Powell 1978 damping, ŷ = θy+(1-θ)B0 s</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">cautious</span></code>: Li-Fukushima 2001, keep the pair only if
+<code class="docutils literal notranslate"><span class="pre">s·y</span> <span class="pre">&gt;=</span> <span class="pre">ε</span> <span class="pre">||s||²</span> <span class="pre">||g||^α</span></code></p></li>
+</ul>
+</dd>
+</dl>
+<p>How to treat a pair with insufficient curvature.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.LBFGSConfig.lbfgs_project_rigid">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">lbfgs_project_rigid</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">False</span></span><a class="headerlink" href="#eon.schema.LBFGSConfig.lbfgs_project_rigid" title="Link to this definition">¶</a></dt>
+<dd><p>Project translation and rotation out of the L-BFGS force and step. Isolated clusters only.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.LBFGSConfig.lbfgs_secant">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">lbfgs_secant</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Literal" title="(in Python v3.15)"><span class="pre">Literal</span></a><span class="p"><span class="pre">[</span></span><span class="s"><span class="pre">'standard'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'zhangxu'</span></span><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'standard'</span></span><a class="headerlink" href="#eon.schema.LBFGSConfig.lbfgs_secant" title="Link to this definition">¶</a></dt>
+<dd><p>Secant pair: standard y = g_{k+1}-g_k, or Zhang-Xu modified secant using the two energies.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.LBFGSConfig.lbfgs_precon">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">lbfgs_precon</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Literal" title="(in Python v3.15)"><span class="pre">Literal</span></a><span class="p"><span class="pre">[</span></span><span class="s"><span class="pre">'none'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'exp'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'c1'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'lindh'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'lindh_full'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'pair'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'pair_abs'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'pair_full'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'fischer'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'schlegel'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'swart'</span></span><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'none'</span></span><a class="headerlink" href="#eon.schema.LBFGSConfig.lbfgs_precon" title="Link to this definition">¶</a></dt>
+<dd><p>Two-loop H0 metric. none is H0 I. exp/c1 is Packwood-Kermode (JCP 2016). lindh is the Lindh 1995 stretch model. pair is the Mones 2018 positive-definite pair Hessian of LJ or Morse. pair_full is the signed pair Hessian for Newton/RFO.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.LBFGSConfig.lbfgs_step">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">lbfgs_step</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Literal" title="(in Python v3.15)"><span class="pre">Literal</span></a><span class="p"><span class="pre">[</span></span><span class="s"><span class="pre">'lbfgs'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'newton'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'rfo'</span></span><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'lbfgs'</span></span><a class="headerlink" href="#eon.schema.LBFGSConfig.lbfgs_step" title="Link to this definition">¶</a></dt>
+<dd><p>lbfgs is the two-loop direction. newton is Levenberg-shifted H^{-1} g. rfo is Banerjee/Baker rational function optimization.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.LBFGSConfig.lbfgs_h0">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">lbfgs_h0</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Literal" title="(in Python v3.15)"><span class="pre">Literal</span></a><span class="p"><span class="pre">[</span></span><span class="s"><span class="pre">'sy_yy'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'ss_sy'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'adaptive'</span></span><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'sy_yy'</span></span><a class="headerlink" href="#eon.schema.LBFGSConfig.lbfgs_h0" title="Link to this definition">¶</a></dt>
+<dd><p>Initial inverse-Hessian scale: Nocedal-Wright 7.20, Barzilai-Borwein-2, or the smaller of the two.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.LBFGSConfig.lbfgs_accept">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">lbfgs_accept</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Literal" title="(in Python v3.15)"><span class="pre">Literal</span></a><span class="p"><span class="pre">[</span></span><span class="s"><span class="pre">'none'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'energy'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'nonmonotone'</span></span><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'none'</span></span><a class="headerlink" href="#eon.schema.LBFGSConfig.lbfgs_accept" title="Link to this definition">¶</a></dt>
+<dd><p>none takes the two-loop step (ASE / historical eOn). energy refuses a rise. nonmonotone is a Grippo window of the last five values.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.LBFGSConfig.lbfgs_extra_updates">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">lbfgs_extra_updates</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0</span></span><a class="headerlink" href="#eon.schema.LBFGSConfig.lbfgs_extra_updates" title="Link to this definition">¶</a></dt>
+<dd><p>Al-Baali extra-updates: reuse the newest pair this many extra times in the two-loop recursion.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.LBFGSConfig.lbfgs_cautious_eps">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">lbfgs_cautious_eps</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1e-06</span></span><a class="headerlink" href="#eon.schema.LBFGSConfig.lbfgs_cautious_eps" title="Link to this definition">¶</a></dt>
+<dd><p>Li-Fukushima ε in s·y &gt;= ε ||s||² ||g||^α.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.LBFGSConfig.lbfgs_cautious_alpha">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">lbfgs_cautious_alpha</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.01</span></span><a class="headerlink" href="#eon.schema.LBFGSConfig.lbfgs_cautious_alpha" title="Link to this definition">¶</a></dt>
+<dd><p>Li-Fukushima α in s·y &gt;= ε ||s||² ||g||^α.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.LBFGSConfig.lbfgs_precon_A">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">lbfgs_precon_A</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">3.0</span></span><a class="headerlink" href="#eon.schema.LBFGSConfig.lbfgs_precon_A" title="Link to this definition">¶</a></dt>
+<dd><p>Packwood Exp stiffness A in μ exp(-A (r/r_nn - 1)).</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.LBFGSConfig.lbfgs_precon_mu">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">lbfgs_precon_mu</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1.0</span></span><a class="headerlink" href="#eon.schema.LBFGSConfig.lbfgs_precon_mu" title="Link to this definition">¶</a></dt>
+<dd><p>Packwood pair-preconditioner scale μ.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.LBFGSConfig.lbfgs_precon_rcut">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">lbfgs_precon_rcut</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.0</span></span><a class="headerlink" href="#eon.schema.LBFGSConfig.lbfgs_precon_rcut" title="Link to this definition">¶</a></dt>
+<dd><p>Pair-preconditioner cutoff. 0 means 2 r_nn.</p>
+</dd></dl>
+
+</dd></dl>
+
+<p>A classic dimer (<code class="docutils literal notranslate"><span class="pre">[Dimer]</span> <span class="pre">improved</span> <span class="pre">=</span> <span class="pre">false</span></code>) reports <code class="docutils literal notranslate"><span class="pre">|C_tau|</span></code> as a known
+first-step scale when the mode is negative. L-BFGS keeps <code class="docutils literal notranslate"><span class="pre">H0</span> <span class="pre">=</span> <span class="pre">1/|C_tau|</span></code>
+when that step fits in <code class="docutils literal notranslate"><span class="pre">max_move</span></code>, and also when the mode is milder than
+30 eV/Å² and the cap would otherwise set the length. A steeper mode whose
+uncapped step exceeds <code class="docutils literal notranslate"><span class="pre">max_move</span></code> takes one finite-difference probe of the
+effective force. Improved dimer and Lanczos do not report <code class="docutils literal notranslate"><span class="pre">|C_tau|</span></code>. Those
+searches climb on the effective force, so the first step is the probe and
+<code class="docutils literal notranslate"><span class="pre">max_move</span></code> is only the cap. Later steps still use the <code class="docutils literal notranslate"><span class="pre">[LBFGS]</span></code> secant scale.
+A build that rotates the mode in rgsaddle uses the same rule.
+<code class="docutils literal notranslate"><span class="pre">improved</span> <span class="pre">=</span> <span class="pre">false</span></code> reports <code class="docutils literal notranslate"><span class="pre">|C_tau|</span></code>, and the improved dimer and Lanczos
+do not.</p>
+</section>
+<section id="quickmin">
+<h3>QuickMin<a class="headerlink" href="#quickmin" title="Link to this heading">¶</a></h3>
+<div class="highlight-ini notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="k">[QuickMin]</span>
+</span></pre></div>
+</div>
+<dl class="py class pydantic_model">
+<dt class="sig sig-object py" id="eon.schema.QuickMinConfig">
+<span class="property"><span class="pre">pydantic</span> <span class="pre">model</span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">eon.schema.</span></span><span class="sig-name descname"><span class="pre">QuickMinConfig</span></span><a class="reference internal" href="../_modules/eon_schema/config/models.html#QuickMinConfig"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#eon.schema.QuickMinConfig" title="Link to this definition">¶</a></dt>
+<dd><dl class="field-list simple">
+<dt class="field-odd">Fields<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">time_step</span> <span class="pre">(float)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">qm_steepest_descent</span> <span class="pre">(bool)</span></code></p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.QuickMinConfig.time_step">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">time_step</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1.0</span></span><a class="headerlink" href="#eon.schema.QuickMinConfig.time_step" title="Link to this definition">¶</a></dt>
+<dd><p>Time step for QuickMin, in femtoseconds.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.QuickMinConfig.qm_steepest_descent">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">qm_steepest_descent</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">False</span></span><a class="headerlink" href="#eon.schema.QuickMinConfig.qm_steepest_descent" title="Link to this definition">¶</a></dt>
+<dd><p>If true, use the steepest descent method for QuickMin.</p>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+<section id="fire">
+<h3>FIRE<a class="headerlink" href="#fire" title="Link to this heading">¶</a></h3>
+<div class="highlight-ini notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="k">[FIRE]</span>
+</span></pre></div>
+</div>
+<dl class="py class pydantic_model">
+<dt class="sig sig-object py" id="eon.schema.FIREConfig">
+<span class="property"><span class="pre">pydantic</span> <span class="pre">model</span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">eon.schema.</span></span><span class="sig-name descname"><span class="pre">FIREConfig</span></span><a class="reference internal" href="../_modules/eon_schema/config/models.html#FIREConfig"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#eon.schema.FIREConfig" title="Link to this definition">¶</a></dt>
+<dd><dl class="field-list simple">
+<dt class="field-odd">Fields<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">time_step</span> <span class="pre">(float)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">time_step_max</span> <span class="pre">(float)</span></code></p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.FIREConfig.time_step">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">time_step</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1.0</span></span><a class="headerlink" href="#eon.schema.FIREConfig.time_step" title="Link to this definition">¶</a></dt>
+<dd><p>Time step for FIRE, in femtoseconds.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.FIREConfig.time_step_max">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">time_step_max</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1.0</span></span><a class="headerlink" href="#eon.schema.FIREConfig.time_step_max" title="Link to this definition">¶</a></dt>
+<dd><p>Maximum time step for FIRE, in femtoseconds.</p>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+<section id="cg">
+<h3>CG<a class="headerlink" href="#cg" title="Link to this heading">¶</a></h3>
+<div class="highlight-ini notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="k">[CG]</span>
+</span></pre></div>
+</div>
+<dl class="py class pydantic_model">
+<dt class="sig sig-object py" id="eon.schema.CGConfig">
+<span class="property"><span class="pre">pydantic</span> <span class="pre">model</span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">eon.schema.</span></span><span class="sig-name descname"><span class="pre">CGConfig</span></span><a class="reference internal" href="../_modules/eon_schema/config/models.html#CGConfig"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#eon.schema.CGConfig" title="Link to this definition">¶</a></dt>
+<dd><dl class="field-list simple">
+<dt class="field-odd">Fields<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">cg_no_overshooting</span> <span class="pre">(bool)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">cg_knock_out_max_move</span> <span class="pre">(bool)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">cg_line_search</span> <span class="pre">(bool)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">cg_line_converged</span> <span class="pre">(float)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">cg_max_iter_before_reset</span> <span class="pre">(int)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">cg_max_iter_line_search</span> <span class="pre">(int)</span></code></p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.CGConfig.cg_no_overshooting">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">cg_no_overshooting</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">False</span></span><a class="headerlink" href="#eon.schema.CGConfig.cg_no_overshooting" title="Link to this definition">¶</a></dt>
+<dd><p>If true, prevent overshooting in CG.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.CGConfig.cg_knock_out_max_move">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">cg_knock_out_max_move</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">False</span></span><a class="headerlink" href="#eon.schema.CGConfig.cg_knock_out_max_move" title="Link to this definition">¶</a></dt>
+<dd><p>If true, limit the maximum move in CG.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.CGConfig.cg_line_search">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">cg_line_search</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">False</span></span><a class="headerlink" href="#eon.schema.CGConfig.cg_line_search" title="Link to this definition">¶</a></dt>
+<dd><p>If true, perform a line search in CG.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.CGConfig.cg_line_converged">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">cg_line_converged</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.1</span></span><a class="headerlink" href="#eon.schema.CGConfig.cg_line_converged" title="Link to this definition">¶</a></dt>
+<dd><p>Convergence criterion for the line search in CG.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.CGConfig.cg_max_iter_before_reset">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">cg_max_iter_before_reset</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0</span></span><a class="headerlink" href="#eon.schema.CGConfig.cg_max_iter_before_reset" title="Link to this definition">¶</a></dt>
+<dd><p>Maximum number of iterations before reset in CG.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.CGConfig.cg_max_iter_line_search">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">cg_max_iter_line_search</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">10</span></span><a class="headerlink" href="#eon.schema.CGConfig.cg_max_iter_line_search" title="Link to this definition">¶</a></dt>
+<dd><p>Maximum number of iterations for the line search in CG.</p>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+<section id="sd">
+<h3>SD<a class="headerlink" href="#sd" title="Link to this heading">¶</a></h3>
+<div class="highlight-ini notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="k">[SD]</span>
+</span></pre></div>
+</div>
+<dl class="py class pydantic_model">
+<dt class="sig sig-object py" id="eon.schema.SDConfig">
+<span class="property"><span class="pre">pydantic</span> <span class="pre">model</span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">eon.schema.</span></span><span class="sig-name descname"><span class="pre">SDConfig</span></span><a class="reference internal" href="../_modules/eon_schema/config/models.html#SDConfig"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#eon.schema.SDConfig" title="Link to this definition">¶</a></dt>
+<dd><dl class="field-list simple">
+<dt class="field-odd">Fields<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">sd_alpha</span> <span class="pre">(float)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">sd_two_point</span> <span class="pre">(bool)</span></code></p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.SDConfig.sd_alpha">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">sd_alpha</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.1</span></span><a class="headerlink" href="#eon.schema.SDConfig.sd_alpha" title="Link to this definition">¶</a></dt>
+<dd><p>Alpha value for SD.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.SDConfig.sd_two_point">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">sd_two_point</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">False</span></span><a class="headerlink" href="#eon.schema.SDConfig.sd_two_point" title="Link to this definition">¶</a></dt>
+<dd><p>If true, use the two-point method in SD.</p>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+<section id="rgmin-backend">
+<h3>rgmin backend<a class="headerlink" href="#rgmin-backend" title="Link to this heading">¶</a></h3>
+<p>eOn’s minimizers can run inside rgmin, the Rust minimizer library
+(formerly xtsci-optimize), instead of eOn’s own C++ code. Two keys select
+it:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">[Optimizer]</span> <span class="pre">opt_backend</span> <span class="pre">=</span> <span class="pre">rgmin</span></code> keeps <code class="docutils literal notranslate"><span class="pre">opt_method</span></code> and hands the
+step to the rgmin solver of the same name.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">[Optimizer]</span> <span class="pre">opt_method</span> <span class="pre">=</span> <span class="pre">xtsci</span></code> runs whichever rgmin solver
+<code class="docutils literal notranslate"><span class="pre">[Xtsci]</span> <span class="pre">method</span></code> names, including those eOn has no native version of
+(<code class="docutils literal notranslate"><span class="pre">bfgs</span></code>, <code class="docutils literal notranslate"><span class="pre">newton</span></code>, <code class="docutils literal notranslate"><span class="pre">rfo</span></code>, <code class="docutils literal notranslate"><span class="pre">dogleg</span></code>, <code class="docutils literal notranslate"><span class="pre">fire2</span></code>, …).</p></li>
+</ul>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p><code class="docutils literal notranslate"><span class="pre">opt_method</span></code></p></th>
+<th class="head"><p>rgmin solver under <code class="docutils literal notranslate"><span class="pre">opt_backend</span> <span class="pre">=</span> <span class="pre">rgmin</span></code></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">lbfgs</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">lbfgs</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">fire</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">fire</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cg</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">polak_ribiere</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sd</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">steepest</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">qm</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">quickmin</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="highlight-ini notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="k">[Optimizer]</span>
+</span><span data-line="2"><span class="na">opt_method</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">lbfgs</span>
+</span><span data-line="3"><span class="na">opt_backend</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">rgmin</span>
+</span></pre></div>
+</div>
+<p>Both need a client that links rgmin. <code class="docutils literal notranslate"><span class="pre">-Dwith_rgmin=auto</span></code> (the
+default) links an rgmin found by pkg-config and changes nothing until an
+input selects it; <code class="docutils literal notranslate"><span class="pre">-Dwith_rgmin=enabled</span></code> makes a missing rgmin a
+configure error. <code class="docutils literal notranslate"><span class="pre">-Dwith_xtsci=true</span></code> is the deprecated spelling of
+<code class="docutils literal notranslate"><span class="pre">enabled</span></code>. The client needs rgmin 0.4.0 or newer, installed with</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">cargo<span class="w"> </span>cinstall<span class="w"> </span>--release<span class="w"> </span>--features<span class="w"> </span>capi<span class="w"> </span>--prefix<span class="o">=</span><span class="s2">&quot;</span><span class="nv">$PREFIX</span><span class="s2">&quot;</span>
+</span></pre></div>
+</div>
+<p>rgmin 0.5.0 and 0.6.0, as well as the LI-NEB build’s pinned 0.7.0
+candidate, install the C header and its DLPack dependency. With an
+older checkout that generates its header, copy the C++-compatible headers
+from that checkout into the same prefix:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">cp<span class="w"> </span>include/rgmin.h<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$PREFIX</span><span class="s2">/include/&quot;</span>
+</span><span data-line="2">cp<span class="w"> </span>-r<span class="w"> </span>include/dlpack<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$PREFIX</span><span class="s2">/include/&quot;</span>
+</span></pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">eonclient</span> <span class="pre">--features</span></code> lists <code class="docutils literal notranslate"><span class="pre">rgmin</span> <span class="pre">minimizers</span></code> when it is linked.
+A client without rgmin rejects <code class="docutils literal notranslate"><span class="pre">opt_backend</span> <span class="pre">=</span> <span class="pre">rgmin</span></code> with an error
+naming <code class="docutils literal notranslate"><span class="pre">-Dwith_rgmin</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">opt_backend</span></code> only applies where the optimizer minimizes an energy
+whose gradient is the force: relaxations in every job, NEB endpoint
+minimization, the per-image IDPP path and BGSD. The NEB band, the
+collective IDPP band and the min-mode translation step are not
+minimizations of an energy, so they keep eOn’s optimizer; the rgsaddle
+section below covers the band.</p>
+<p>Matter evaluates every energy and force rgmin asks for, so
+<code class="docutils literal notranslate"><span class="pre">total_force_calls</span></code> counts the same calls as with <code class="docutils literal notranslate"><span class="pre">opt_backend</span> <span class="pre">=</span> <span class="pre">eon</span></code>.
+The host loop applies <code class="docutils literal notranslate"><span class="pre">converged_force</span></code>, <code class="docutils literal notranslate"><span class="pre">max_iterations</span></code> and
+<code class="docutils literal notranslate"><span class="pre">max_move</span></code> (as eOn’s largest per-atom move) as before. rgmin reads
+<code class="docutils literal notranslate"><span class="pre">time_step</span></code> for <code class="docutils literal notranslate"><span class="pre">fire</span></code> and <code class="docutils literal notranslate"><span class="pre">qm</span></code>, <code class="docutils literal notranslate"><span class="pre">[LBFGS]</span> <span class="pre">lbfgs_memory</span></code> for the
+memory, and the <code class="docutils literal notranslate"><span class="pre">[Xtsci]</span></code> or <code class="docutils literal notranslate"><span class="pre">[LBFGS]</span></code> preconditioner and acceptance
+keys described below. The other <code class="docutils literal notranslate"><span class="pre">[FIRE]</span></code>, <code class="docutils literal notranslate"><span class="pre">[CG]</span></code>, <code class="docutils literal notranslate"><span class="pre">[QuickMin]</span></code>
+and <code class="docutils literal notranslate"><span class="pre">[SD]</span></code> keys belong to eOn’s own solvers and do not reach rgmin.</p>
+</section>
+<section id="xtsci">
+<h3>Xtsci<a class="headerlink" href="#xtsci" title="Link to this heading">¶</a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">opt_method</span> <span class="pre">=</span> <span class="pre">xtsci</span></code> selects the rgmin engine. The solver inside that
+engine is <code class="docutils literal notranslate"><span class="pre">[Xtsci]</span> <span class="pre">method</span></code>. The adapter holds an <code class="docutils literal notranslate"><span class="pre">rgmin_solver_t</span></code>
+session; each <code class="docutils literal notranslate"><span class="pre">step()</span></code> is one outer iteration so L-BFGS pairs and NLCG
+conjugacy survive the host loop.</p>
+<p>When <code class="docutils literal notranslate"><span class="pre">eindir-core</span></code> is on the pkg-config path, the same backend borrows
+an <code class="docutils literal notranslate"><span class="pre">eindir_objective_t</span></code> around the <code class="docutils literal notranslate"><span class="pre">ObjectiveFunction</span></code>. The adapter
+checks the eindir ABI stamp, the gradient feature bit, and the semantic
+descriptor (eV, angstrom, analytic forces) before dispatch.
+<code class="docutils literal notranslate"><span class="pre">Optimizer::run</span></code> then calls <code class="docutils literal notranslate"><span class="pre">rgmin_minimize_eindir</span></code> unless the step
+needs a host Hessian, the method is <code class="docutils literal notranslate"><span class="pre">fire2</span></code>, <code class="docutils literal notranslate"><span class="pre">precon</span></code> is
+<code class="docutils literal notranslate"><span class="pre">rgmin_exp</span></code>, or the session explicitly selects the L-BFGS line search.
+For ordinary Euclidean energy minimization eOn uses strong Wolfe L-BFGS
+with either the scalar or exponential inverse-Hessian seed. <code class="docutils literal notranslate"><span class="pre">step()</span></code> stays one
+<code class="docutils literal notranslate"><span class="pre">rgmin_solver_t</span></code> iteration. Both paths give <code class="docutils literal notranslate"><span class="pre">fire</span></code>, <code class="docutils literal notranslate"><span class="pre">fire2</span></code> and
+<code class="docutils literal notranslate"><span class="pre">quickmin</span></code> the <code class="docutils literal notranslate"><span class="pre">time_step</span></code> as their time step, and give the other
+methods <code class="docutils literal notranslate"><span class="pre">max_move</span></code> as their first step.</p>
+<p><code class="docutils literal notranslate"><span class="pre">method</span> <span class="pre">=</span> <span class="pre">fire2</span></code> is version 2.0 of the
+fast inertial relaxation engine (FIRE) as algorithm 2 of Guenole et al.
+(2020) gives it, with
+semi-implicit Euler and the parameters of Table 1 in that paper
+(<code class="docutils literal notranslate"><span class="pre">alpha_start</span> <span class="pre">=</span> <span class="pre">0.25</span></code>, <code class="docutils literal notranslate"><span class="pre">N_delay</span> <span class="pre">=</span> <span class="pre">20</span></code>, <code class="docutils literal notranslate"><span class="pre">dt_max</span> <span class="pre">=</span> <span class="pre">10</span> <span class="pre">dt0</span></code>,
+<code class="docutils literal notranslate"><span class="pre">dt_min</span> <span class="pre">=</span> <span class="pre">0.02</span> <span class="pre">dt0</span></code>), where <code class="docutils literal notranslate"><span class="pre">dt0</span></code> is <code class="docutils literal notranslate"><span class="pre">time_step</span></code>. On an uphill
+step it moves half a step back and zeroes the velocity. Inside the first
+<code class="docutils literal notranslate"><span class="pre">N_delay</span></code> steps an uphill step leaves <code class="docutils literal notranslate"><span class="pre">dt</span></code> and <code class="docutils literal notranslate"><span class="pre">alpha</span></code> alone. The
+adapter selects it with <code class="docutils literal notranslate"><span class="pre">rgmin_solver_set_fire_variant</span></code>, which needs
+rgmin ABI minor 27. <code class="docutils literal notranslate"><span class="pre">rgmin_minimize_eindir</span></code> takes no variant, so
+<code class="docutils literal notranslate"><span class="pre">fire2</span></code> always runs on the session. <code class="docutils literal notranslate"><span class="pre">method</span> <span class="pre">=</span> <span class="pre">fire</span></code> keeps the FIRE
+1.0 schedule of Bitzek et al. (2006).</p>
+<p><code class="docutils literal notranslate"><span class="pre">[Xtsci]</span> <span class="pre">qn_step</span></code>, <code class="docutils literal notranslate"><span class="pre">precon</span></code>, and <code class="docutils literal notranslate"><span class="pre">accept</span></code> are the first-class
+knobs for an L-BFGS session. They map onto
+<code class="docutils literal notranslate"><span class="pre">rgmin_solver_set_qn_step</span></code>, <code class="docutils literal notranslate"><span class="pre">rgmin_solver_step_hess_fg</span></code>, and
+<code class="docutils literal notranslate"><span class="pre">rgmin_solver_set_accept</span></code>. Energy and forces share one
+<code class="docutils literal notranslate"><span class="pre">potential-&gt;force()</span></code> call. <code class="docutils literal notranslate"><span class="pre">accept</span> <span class="pre">=</span> <span class="pre">none</span></code> takes the
+maxmove-clipped step (one geometry). <code class="docutils literal notranslate"><span class="pre">nonmonotone</span></code> is the Grippo
+window used by the rematch INI. The pair / Lindh matrix is still
+built in eOn. Two-loop plus that matrix is (H_0 = P^{-1});
+<code class="docutils literal notranslate"><span class="pre">qn_step</span> <span class="pre">=</span> <span class="pre">newton</span></code> is regularized Newton on the same <code class="docutils literal notranslate"><span class="pre">P</span></code>.
+<code class="docutils literal notranslate"><span class="pre">method</span> <span class="pre">=</span> <span class="pre">newton</span></code> is a different, memoryless Newton solver.</p>
+<p>The native <code class="docutils literal notranslate"><span class="pre">[LBFGS]</span></code> optimizer is unchanged. <code class="docutils literal notranslate"><span class="pre">lbfgs_step</span></code>,
+<code class="docutils literal notranslate"><span class="pre">lbfgs_precon</span></code>, and <code class="docutils literal notranslate"><span class="pre">lbfgs_accept</span></code> still drive it, and the
+rgmin adapter falls back to them when the <code class="docutils literal notranslate"><span class="pre">[Xtsci]</span></code> fields are
+left at their defaults.</p>
+<p><code class="docutils literal notranslate"><span class="pre">precon</span> <span class="pre">=</span> <span class="pre">rgmin_exp</span></code> is the Exp preconditioner of
+<span id="id3">Packwood <em>et al.</em> [<a class="reference internal" href="#id72" title="David Packwood, James Kermode, Letif Mones, Noam Bernstein, John Woolley, Nicholas Gould, Christoph Ortner, and Gábor Csányi. A universal preconditioner for simulating condensed phase materials. The Journal of Chemical Physics, 144(16):164109, April 2016. doi:10.1063/1.4947024.">OPT_PKM+16</a>]</span> built inside
+rgmin instead of eOn. The adapter sends the minimum-image atom pairs
+within <code class="docutils literal notranslate"><span class="pre">2</span> <span class="pre">r_nn</span></code> (or <code class="docutils literal notranslate"><span class="pre">[LBFGS]</span> <span class="pre">lbfgs_precon_rcut</span></code>) with
+<code class="docutils literal notranslate"><span class="pre">lbfgs_precon_A</span></code>. rgmin assembles the sparse matrix with
+<code class="docutils literal notranslate"><span class="pre">c_stab</span> <span class="pre">=</span> <span class="pre">0.1</span></code>, estimates <code class="docutils literal notranslate"><span class="pre">mu</span></code> from one extra force call, and solves
+it by conjugate gradients. The pairs are rebuilt once an atom has moved
+<code class="docutils literal notranslate"><span class="pre">r_nn</span> <span class="pre">/</span> <span class="pre">2</span></code>. The eOn <code class="docutils literal notranslate"><span class="pre">exp</span></code> kind is a dense (3N \times 3N) matrix
+factorized each step, so its cost grows as (N^3). <code class="docutils literal notranslate"><span class="pre">rgmin_exp</span></code> only
+applies to the L-BFGS two-loop step, and <code class="docutils literal notranslate"><span class="pre">qn_step</span> <span class="pre">=</span> <span class="pre">newton</span></code>, RFO or
+dogleg with it is an error.</p>
+<div class="highlight-ini notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="k">[Optimizer]</span>
+</span><span data-line="2"><span class="na">opt_method</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">lbfgs</span>
+</span><span data-line="3"><span class="na">opt_backend</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">rgmin</span>
+</span><span data-line="4">
+</span><span data-line="5"><span class="k">[Xtsci]</span>
+</span><span data-line="6"><span class="na">precon</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">rgmin_exp</span>
+</span></pre></div>
+</div>
+<div class="highlight-ini notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="k">[Optimizer]</span>
+</span><span data-line="2"><span class="na">opt_method</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">xtsci</span>
+</span><span data-line="3">
+</span><span data-line="4"><span class="k">[Xtsci]</span>
+</span><span data-line="5"><span class="na">method</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">lbfgs</span>
+</span><span data-line="6"><span class="na">qn_step</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">newton</span>
+</span><span data-line="7"><span class="na">precon</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">pair</span>
+</span><span data-line="8"><span class="na">accept</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">nonmonotone</span>
+</span></pre></div>
+</div>
+<dl class="py class pydantic_model">
+<dt class="sig sig-object py" id="eon.schema.XtsciConfig">
+<span class="property"><span class="pre">pydantic</span> <span class="pre">model</span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">eon.schema.</span></span><span class="sig-name descname"><span class="pre">XtsciConfig</span></span><a class="reference internal" href="../_modules/eon_schema/config/models.html#XtsciConfig"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#eon.schema.XtsciConfig" title="Link to this definition">¶</a></dt>
+<dd><dl class="field-list simple">
+<dt class="field-odd">Fields<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">method</span> <span class="pre">(Literal['lbfgs',</span> <span class="pre">'bfgs',</span> <span class="pre">'sr1',</span> <span class="pre">'sr2',</span> <span class="pre">'newton',</span> <span class="pre">'rfo',</span> <span class="pre">'steepest',</span> <span class="pre">'adam',</span> <span class="pre">'pso',</span> <span class="pre">'polak_ribiere',</span> <span class="pre">'fletcher_reeves',</span> <span class="pre">'hestenes_stiefel',</span> <span class="pre">'dai_yuan',</span> <span class="pre">'conjugate_descent',</span> <span class="pre">'hager_zhang',</span> <span class="pre">'liu_storey',</span> <span class="pre">'fr_pr',</span> <span class="pre">'fire',</span> <span class="pre">'bb',</span> <span class="pre">'dogleg',</span> <span class="pre">'fire2',</span> <span class="pre">'quickmin'])</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">qn_step</span> <span class="pre">(Literal['lbfgs',</span> <span class="pre">'newton',</span> <span class="pre">'rfo'])</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">precon</span> <span class="pre">(Literal['none',</span> <span class="pre">'pair',</span> <span class="pre">'pair_abs',</span> <span class="pre">'pair_full',</span> <span class="pre">'exp',</span> <span class="pre">'c1',</span> <span class="pre">'lindh',</span> <span class="pre">'lindh_full',</span> <span class="pre">'fischer',</span> <span class="pre">'schlegel',</span> <span class="pre">'swart',</span> <span class="pre">'rgmin_exp'])</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">accept</span> <span class="pre">(Literal['none',</span> <span class="pre">'energy',</span> <span class="pre">'nonmonotone'])</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">highs</span> <span class="pre">(bool)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">manifold</span> <span class="pre">(Literal['euclidean',</span> <span class="pre">'rigid_quotient',</span> <span class="pre">'mw_rigid',</span> <span class="pre">'sphere',</span> <span class="pre">'so3',</span> <span class="pre">'stiefel',</span> <span class="pre">'se3'])</span></code></p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.XtsciConfig.method">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">method</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Literal" title="(in Python v3.15)"><span class="pre">Literal</span></a><span class="p"><span class="pre">[</span></span><span class="s"><span class="pre">'lbfgs'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'bfgs'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'sr1'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'sr2'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'newton'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'rfo'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'steepest'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'adam'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'pso'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'polak_ribiere'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'fletcher_reeves'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'hestenes_stiefel'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'dai_yuan'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'conjugate_descent'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'hager_zhang'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'liu_storey'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'fr_pr'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'fire'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'bb'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'dogleg'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'fire2'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'quickmin'</span></span><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'lbfgs'</span></span><a class="headerlink" href="#eon.schema.XtsciConfig.method" title="Link to this definition">¶</a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">opt_method</span> <span class="pre">=</span> <span class="pre">xtsci</span></code> selects the engine. This field selects the
+method the engine runs. Tokens match <code class="docutils literal notranslate"><span class="pre">rgmin_method_t</span></code>.</p>
+<dl class="simple">
+<dt>Quasi-Newton:</dt><dd><ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">lbfgs</span></code>: two-loop L-BFGS (Nocedal-Wright 7.4)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">bfgs</span></code>: dense inverse-BFGS</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">sr1</span></code>: inverse SR1</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">sr2</span></code>: SR2 Hessian update</p></li>
+</ul>
+</dd>
+<dt>Hessian (pair Hessian from eOn, <code class="docutils literal notranslate"><span class="pre">rgmin_minimize_hess</span></code>):</dt><dd><ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">newton</span></code>: Levenberg-shifted Newton</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">rfo</span></code>: Banerjee / Baker rational function optimization</p></li>
+</ul>
+</dd>
+<dt>First-order:</dt><dd><ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">steepest</span></code>: <code class="docutils literal notranslate"><span class="pre">d</span> <span class="pre">=</span> <span class="pre">-g</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">adam</span></code>: Kingma-Ba Adam with a line search</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">pso</span></code>: particle swarm</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">fire</span></code>: Bitzek FIRE (one fused force per geometry)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">fire2</span></code>: FIRE 2.0 as algorithm 2 of Guenole et al. 2020
+(semi-implicit Euler) with the parameters of its Table 1:
+<code class="docutils literal notranslate"><span class="pre">alpha_start</span> <span class="pre">=</span> <span class="pre">0.25</span></code>, <code class="docutils literal notranslate"><span class="pre">N_delay</span> <span class="pre">=</span> <span class="pre">20</span></code>, <code class="docutils literal notranslate"><span class="pre">dt_max</span> <span class="pre">=</span> <span class="pre">10</span> <span class="pre">dt0</span></code>,
+<code class="docutils literal notranslate"><span class="pre">dt_min</span> <span class="pre">=</span> <span class="pre">0.02</span> <span class="pre">dt0</span></code> and half a step back on an uphill step.
+<code class="docutils literal notranslate"><span class="pre">dt0</span></code> is <code class="docutils literal notranslate"><span class="pre">[Optimizer]</span> <span class="pre">time_step</span></code>. Needs rgmin ABI minor 27
+(<code class="docutils literal notranslate"><span class="pre">rgmin_solver_set_fire_variant</span></code>)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">bb</span></code>: Barzilai-Borwein spectral step</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">quickmin</span></code>: quick-min, the velocity projected on the force
+(rgmin ABI minor 29)</p></li>
+</ul>
+</dd>
+<dt>Trust-region Hessian (pair Hessian from eOn):</dt><dd><ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">dogleg</span></code>: Powell dogleg on the host pair matrix</p></li>
+</ul>
+</dd>
+<dt>Nonlinear CG (conjugacy is the method token):</dt><dd><ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">polak_ribiere</span></code>, <code class="docutils literal notranslate"><span class="pre">fletcher_reeves</span></code>, <code class="docutils literal notranslate"><span class="pre">hestenes_stiefel</span></code>,
+<code class="docutils literal notranslate"><span class="pre">dai_yuan</span></code>, <code class="docutils literal notranslate"><span class="pre">conjugate_descent</span></code>, <code class="docutils literal notranslate"><span class="pre">hager_zhang</span></code>,
+<code class="docutils literal notranslate"><span class="pre">liu_storey</span></code>, <code class="docutils literal notranslate"><span class="pre">fr_pr</span></code></p></li>
+</ul>
+</dd>
+</dl>
+<p>Solver inside the rgmin engine (opt_method = xtsci).</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.XtsciConfig.qn_step">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">qn_step</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Literal" title="(in Python v3.15)"><span class="pre">Literal</span></a><span class="p"><span class="pre">[</span></span><span class="s"><span class="pre">'lbfgs'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'newton'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'rfo'</span></span><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'lbfgs'</span></span><a class="headerlink" href="#eon.schema.XtsciConfig.qn_step" title="Link to this definition">¶</a></dt>
+<dd><p>Only used when <code class="docutils literal notranslate"><span class="pre">method</span> <span class="pre">=</span> <span class="pre">lbfgs</span></code>. <code class="docutils literal notranslate"><span class="pre">lbfgs</span></code> is two-loop with
+optional <code class="docutils literal notranslate"><span class="pre">precon</span></code> as (H_0 = P^{-1}). <code class="docutils literal notranslate"><span class="pre">newton</span></code> / <code class="docutils literal notranslate"><span class="pre">rfo</span></code> take
+that same host matrix as the step (eOn rematch).</p>
+<p>How an L-BFGS session uses a host Hessian (rgmin_qn_step_t).</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.XtsciConfig.precon">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">precon</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Literal" title="(in Python v3.15)"><span class="pre">Literal</span></a><span class="p"><span class="pre">[</span></span><span class="s"><span class="pre">'none'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'pair'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'pair_abs'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'pair_full'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'exp'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'c1'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'lindh'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'lindh_full'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'fischer'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'schlegel'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'swart'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'rgmin_exp'</span></span><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'none'</span></span><a class="headerlink" href="#eon.schema.XtsciConfig.precon" title="Link to this definition">¶</a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">pair</span></code> is the Mones PSD clip. <code class="docutils literal notranslate"><span class="pre">pair_full</span></code> keeps signed
+curvature. <code class="docutils literal notranslate"><span class="pre">lindh_full</span></code> / <code class="docutils literal notranslate"><span class="pre">fischer</span></code> / <code class="docutils literal notranslate"><span class="pre">schlegel</span></code> / <code class="docutils literal notranslate"><span class="pre">swart</span></code>
+are Cartesian model Hessians (B^T k B). The matrix is assembled
+in eOn and passed through <code class="docutils literal notranslate"><span class="pre">rgmin_solver_step_hess</span></code>.
+<code class="docutils literal notranslate"><span class="pre">rgmin_exp</span></code> sends rgmin the minimum-image pairs within
+<code class="docutils literal notranslate"><span class="pre">2</span> <span class="pre">r_nn</span></code> (or <code class="docutils literal notranslate"><span class="pre">lbfgs_precon_rcut</span></code>). rgmin assembles the sparse
+Exp matrix, estimates <code class="docutils literal notranslate"><span class="pre">mu</span></code> with one force call, and solves it
+by conjugate gradients.</p>
+<p>Host pair / model Hessian kind, built in eOn. rgmin_exp is the sparse Packwood Exp metric built in rgmin.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.XtsciConfig.accept">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">accept</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Literal" title="(in Python v3.15)"><span class="pre">Literal</span></a><span class="p"><span class="pre">[</span></span><span class="s"><span class="pre">'none'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'energy'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'nonmonotone'</span></span><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'none'</span></span><a class="headerlink" href="#eon.schema.XtsciConfig.accept" title="Link to this definition">¶</a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">none</span></code> takes the maxmove-clipped step (one oracle). <code class="docutils literal notranslate"><span class="pre">energy</span></code>
+refuses a rise. <code class="docutils literal notranslate"><span class="pre">nonmonotone</span></code> is the Grippo window of five.</p>
+<p>How the session takes a proposed step (rgmin_accept_t).</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.XtsciConfig.highs">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">highs</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">False</span></span><a class="headerlink" href="#eon.schema.XtsciConfig.highs" title="Link to this definition">¶</a></dt>
+<dd><p>When true, xtsci asks HiGHS for the step: Newton QP on the host
+pair Hessian if one is passed, otherwise two-loop plus boxes.
+Needs <code class="docutils literal notranslate"><span class="pre">--features</span> <span class="pre">highs</span></code> on the rgmin build.</p>
+<p>HiGHS feasible-set step (rgmin_solver_set_highs).</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.XtsciConfig.manifold">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">manifold</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Literal" title="(in Python v3.15)"><span class="pre">Literal</span></a><span class="p"><span class="pre">[</span></span><span class="s"><span class="pre">'euclidean'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'rigid_quotient'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'mw_rigid'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'sphere'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'so3'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'stiefel'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'se3'</span></span><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'euclidean'</span></span><a class="headerlink" href="#eon.schema.XtsciConfig.manifold" title="Link to this definition">¶</a></dt>
+<dd><p>Euclidean is the default. Isolated molecules use
+<code class="docutils literal notranslate"><span class="pre">rigid_quotient</span></code> (Sella Cartesian (R^{3N}/SE(3))) or
+<code class="docutils literal notranslate"><span class="pre">mw_rigid</span></code> (Page-McIver / Sella IRC Eckart). <code class="docutils literal notranslate"><span class="pre">sphere</span></code> is
+(S^{n-1}), <code class="docutils literal notranslate"><span class="pre">so3</span></code> a row-major 9-vector, <code class="docutils literal notranslate"><span class="pre">stiefel</span></code> is
+(mathrm{St}(n,1)), <code class="docutils literal notranslate"><span class="pre">se3</span></code> is rotation then translation
+(length 12).</p>
+<p>Embedded manifold (rgmin_manifold_t).</p>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+<section id="rgsaddle-band-and-min-mode">
+<h3>Rgsaddle band and min-mode<a class="headerlink" href="#rgsaddle-band-and-min-mode" title="Link to this heading">¶</a></h3>
+<p>rgsaddle, the Rust saddle-search library, steps the NEB band and rotates
+the min-mode dimer when the client is built with <code class="docutils literal notranslate"><span class="pre">-Dwith_rgsaddle=true</span></code>
+(rgsaddle 0.2.0 or newer, found by pkg-config). There is no runtime
+switch: in such a build the existing keys pick the rgsaddle path.</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Input</p></th>
+<th class="head"><p>Build without rgsaddle</p></th>
+<th class="head"><p>Build with <code class="docutils literal notranslate"><span class="pre">-Dwith_rgsaddle=true</span></code></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">[Nudged</span> <span class="pre">Elastic</span> <span class="pre">Band]</span> <span class="pre">opt_method</span> <span class="pre">=</span> <span class="pre">lbfgs</span></code>, <code class="docutils literal notranslate"><span class="pre">fire</span></code> or <code class="docutils literal notranslate"><span class="pre">xtsci</span></code>, non-geometric spring</p></td>
+<td><p>eOn optimizer on the band objective</p></td>
+<td><p>rgsaddle band session</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">[Nudged</span> <span class="pre">Elastic</span> <span class="pre">Band]</span> <span class="pre">opt_method</span> <span class="pre">=</span> <span class="pre">cg</span></code>, <code class="docutils literal notranslate"><span class="pre">sd</span></code>, <code class="docutils literal notranslate"><span class="pre">qm</span></code>, or a geometric spring</p></td>
+<td><p>eOn optimizer</p></td>
+<td><p>eOn optimizer</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">[Saddle</span> <span class="pre">Search]</span> <span class="pre">min_mode_method</span> <span class="pre">=</span> <span class="pre">dimer</span></code>, <code class="docutils literal notranslate"><span class="pre">lanczos</span></code> or <code class="docutils literal notranslate"><span class="pre">xtsci</span></code></p></td>
+<td><p>eOn dimer or Lanczos (<code class="docutils literal notranslate"><span class="pre">xtsci</span></code> is an error)</p></td>
+<td><p>rotation in an rgsaddle session</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">min_mode_method</span> <span class="pre">=</span> <span class="pre">davidson</span></code>, <code class="docutils literal notranslate"><span class="pre">gprdimer</span></code></p></td>
+<td><p>eOn</p></td>
+<td><p>eOn</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">eonclient</span> <span class="pre">--features</span></code> lists <code class="docutils literal notranslate"><span class="pre">rgsaddle</span> <span class="pre">band</span> <span class="pre">and</span> <span class="pre">min-mode</span></code> in such a
+build. In the band session <code class="docutils literal notranslate"><span class="pre">[Xtsci]</span> <span class="pre">method</span> <span class="pre">=</span> <span class="pre">fire</span></code> is the band stepper
+and <code class="docutils literal notranslate"><span class="pre">method</span> <span class="pre">=</span> <span class="pre">lbfgs</span></code> selects the L-BFGS session; <code class="docutils literal notranslate"><span class="pre">opt_method</span> <span class="pre">=</span> <span class="pre">lbfgs</span></code>
+and <code class="docutils literal notranslate"><span class="pre">fire</span></code> pick the matching stepper. <code class="docutils literal notranslate"><span class="pre">[Optimizer]</span> <span class="pre">refine_*</span></code> does not
+apply to a band stepped by rgsaddle. Matter still owns the images, and
+the NEB loop still owns climbing policy, resampling, and the spline.
+The surface callback returns a status. The first band request carries
+every image. Later requests carry the interior images, or one image.
+When the coordinates already match, that image stays put and its energy
+and forces stay with it. The images that move go out as one batch. The
+client resends the band only after a reparameterization, or after
+another move outside the session. Every image evaluation goes through
+Matter, so <code class="docutils literal notranslate"><span class="pre">force_calls_neb</span></code> keeps its meaning.</p>
+<p><code class="docutils literal notranslate"><span class="pre">min_mode_method</span> <span class="pre">=</span> <span class="pre">xtsci</span></code> rotates the lowest mode in that session
+with a zero translation cap. The min-mode callback reads the centre
+from its cached evaluation and runs a displaced probe on a copy. The
+min-mode saddle search still climbs with the selected optimizer.
+<code class="docutils literal notranslate"><span class="pre">min_mode_method</span> <span class="pre">=</span> <span class="pre">dimer</span></code> and <code class="docutils literal notranslate"><span class="pre">lanczos</span></code> rotate in the same session,
+<code class="docutils literal notranslate"><span class="pre">lanczos</span></code> as a Lanczos session. Davidson and the GP dimer keep their
+own solvers. Against rgsaddle ABI minor 5 or newer one session serves
+every step of the search: the client moves it to each new centre with
+the gradient it already has, so the centre costs no extra call, and the
+previous mode seeds the next rotation.</p>
+<p>The session takes its settings from the dimer and Hessian keys:</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>rgsaddle setting</p></th>
+<th class="head"><p>eOn key</p></th>
+<th class="head"><p>Conversion</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">dr</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[Main]</span> <span class="pre">finite_difference</span></code></p></td>
+<td><p>Angstrom; 0.001 when not positive</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">rotation_tol</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[Dimer]</span> <span class="pre">torque_min</span></code></p></td>
+<td><p>0 when <code class="docutils literal notranslate"><span class="pre">[Dimer]</span> <span class="pre">improved</span></code> is true, except for Lanczos</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">rotation_angle_tol</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[Dimer]</span> <span class="pre">converged_angle</span></code></p></td>
+<td><p>degrees to radians (ABI minor 5)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">max_rotations</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[Dimer]</span> <span class="pre">rotations_max</span></code></p></td>
+<td><p>at least 1</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">difference</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[Hessian]</span> <span class="pre">fd_scheme</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">one_sided</span></code> is forward; <code class="docutils literal notranslate"><span class="pre">central</span></code> and <code class="docutils literal notranslate"><span class="pre">fourth</span></code> are central (ABI minor 5)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">method</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[Xtsci]</span> <span class="pre">method</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">lbfgs</span></code> gives L-BFGS; any other gives FIRE, the fast inertial relaxation engine</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">krylov_dim</span></code></p></td>
+<td><p>none</p></td>
+<td><p>12</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The conversion gives <code class="docutils literal notranslate"><span class="pre">rotation_tol</span> <span class="pre">=</span> <span class="pre">0</span></code> under the improved dimer, because that dimer has no torque stop.
+Its rotation ends on <code class="docutils literal notranslate"><span class="pre">converged_angle</span></code> or <code class="docutils literal notranslate"><span class="pre">rotations_max</span></code>.
+rgsaddle 0.3.0 and newer also read a <code class="docutils literal notranslate"><span class="pre">rotation_tol</span></code> of 1e-4 or more as the classic torque window.
+Once the rotational force is below 1, that window stops a rotation after its first step.</p>
+<p>rgsaddle has no fourth-order stencil, so <code class="docutils literal notranslate"><span class="pre">fd_scheme</span> <span class="pre">=</span> <span class="pre">fourth</span></code> gives
+central differences here. <code class="docutils literal notranslate"><span class="pre">[Dimer]</span> <span class="pre">rotation_angle</span></code> is a trial angle
+of the host dimer and does not reach the session.</p>
+</section>
+</section>
+<section id="references">
+<h2>References<a class="headerlink" href="#references" title="Link to this heading">¶</a></h2>
+<div class="docutils container" id="id4">
+<div role="list" class="citation-list">
+<div class="citation" id="id72" role="doc-biblioentry">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id3">OPT_PKM+16</a><span class="fn-bracket">]</span></span>
+<p>David Packwood, James Kermode, Letif Mones, Noam Bernstein, John Woolley, Nicholas Gould, Christoph Ortner, and Gábor Csányi. A universal preconditioner for simulating condensed phase materials. <em>The Journal of Chemical Physics</em>, 144(16):164109, April 2016. <a class="reference external" href="https://doi.org/10.1063/1.4947024">doi:10.1063/1.4947024</a>.</p>
+</div>
+<div class="citation" id="id82" role="doc-biblioentry">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id2">OPT_STH08</a><span class="fn-bracket">]</span></span>
+<p>Daniel Sheppard, Rye Terrell, and Graeme Henkelman. Optimization methods for finding minimum energy paths. <em>The Journal of Chemical Physics</em>, 128(13):134106, April 2008. <a class="reference external" href="https://doi.org/10.1063/1.2841941">doi:10.1063/1.2841941</a>.</p>
+</div>
+</div>
+</div>
+</section>
+</section>
+<hr class="footnotes docutils" />
+<aside class="footnote-list brackets">
+<aside class="footnote brackets" id="id130" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id1">1</a><span class="fn-bracket">]</span></span>
+<p>e.g. as may be found in <code class="docutils literal notranslate"><span class="pre">scipy</span></code> or <code class="docutils literal notranslate"><span class="pre">ceres</span></code> for instance</p>
+</aside>
+</aside>
+
+        </article><button class="back-to-top" type="button">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+  </svg>
+  <span>Back to top</span>
+</button><div class="navigation flex print:hidden"><div class="navigation-prev">
+    <a href="structure_comparison.html">
+      <i class="i-lucide chevron-left"></i>
+      <div class="page-info">
+        <span>Previous</span><div class="title">Structure comparison</div></div>
+    </a>
+  </div><div class="navigation-next">
+    <a href="minimization.html">
+      <div class="page-info">
+        <span>Next</span>
+        <div class="title">Minimization</div>
+      </div>
+      <i class="i-lucide chevron-right"></i>
+    </a>
+  </div></div></div>
+    </div>
+  </main>
+</div>
+<footer class="sy-foot">
+  <div class="sy-foot-inner sy-container mx-auto">
+    <div
+      style="
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        margin-bottom: 1.5rem;
+        color: var(--sy-c-text-weak);
+        font-size: 0.9em;
+      "
+    >
+      <div
+        style="
+          display: flex;
+          flex-wrap: wrap;
+          justify-content: center;
+          gap: 1rem;
+          align-items: center;
+        "
+      >
+        
+        <span style="display: inline-flex; align-items: center; gap: 0.3em">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="1em"
+            height="1em"
+            viewBox="0 0 24 24"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <path d="M7,20H4V4h3V20z M14,20h-3V12h3V20z M21,20h-3V8h3V20z" />
+          </svg>
+          <span
+            >Analytics by
+            <a
+              href="https://antics.turtletech.us/"
+              target="_blank"
+              rel="noopener noreferrer"
+              style="color: inherit; text-decoration: underline"
+              >antics</a
+            ></span
+          >
+        </span>
+
+        
+        <span style="display: inline-flex; align-items: center; gap: 0.3em">
+          <span>provided by</span>
+          <span style="display: inline-flex; align-items: center; gap: 0.3em">
+            <svg xmlns="http://www.w3.org/2000/svg" width="1.4em" height="1.4em" viewBox="0 0 64 64" aria-hidden="true"><g fill-rule="evenodd"><ellipse cx="32" cy="11" fill="#80D25B" rx="7" ry="9"/><path fill="#80D25B" d="M20.3,46c0,0-3.2,9.9.3,13.8c3.5,3.9 6.1,3.4 6.1-6C26.8,44.3 20.3,46 20.3,46Z"/><path fill="#80D25B" d="M38.3,46c0,0-3.2,9.9.4,13.8c3.5,3.9 6.1,3.4 6.1-6C44.8,44.3 38.3,46 38.3,46Z" transform="matrix(-1 0 0 1 81.8 0)"/><path fill="#80D25B" d="M20.6,21.2c0,0-6.7-5.8-10.5-5.2C6.2,16.7 6,22.2 6,24c0,1.8 1.8,13.3 3.8,12.5c2-0.8 4-8.5 4-8.5c1.9,2.3 4.8,2.5 4.8,2.5L20.6,21.2Z"/><path fill="#80D25B" d="M57.6,21.2c0,0-6.6-5.8-10.5-5.2C43.2,16.7 43,22.2 43,24c0,1.8 1.8,13.3 3.8,12.5c2-0.8 4-8.5 4-8.5c1.9,2.3 4.8,2.5 4.8,2.5L57.6,21.2Z" transform="matrix(-1 0 0 1 100.623 0)"/><path fill="#BD7575" stroke="#595959" stroke-linecap="round" stroke-width="2" d="M32,53C40.8,53 48,44.5 48,34C48,23.5 46.7,17 32,17C17.3,17 16,23.5 16,34C16,44.5 23.2,53 32,53Z"/><polygon fill="#BD7575" stroke="#595959" stroke-linecap="round" stroke-width="2" points="32 22 38.9 26 38.9 34 32 38 25.1 34 25.1 26"/><path stroke="#595959" stroke-linecap="round" stroke-width="2" d="M30,8C28.9,8 28,8.9 28,10"/><path stroke="#595959" stroke-linecap="round" stroke-width="2" d="M36,8C34.9,8 34,8.9 34,10" transform="matrix(-1 0 0 1 70 0)"/><path stroke="#595959" stroke-linecap="round" stroke-width="2" d="M32.1,38.2L32.1,52.4M32,21.7L32,17M25.2,26L17.7,23.1M25.1,34.2L16.8,38.9"/><path stroke="#595959" stroke-linecap="round" stroke-width="2" d="M46.2,26L38.7,23.1" transform="matrix(-1 0 0 1 84.951 0)"/><path stroke="#595959" stroke-linecap="round" stroke-width="2" d="M47.1,34.2L38.8,38.9" transform="matrix(-1 0 0 1 85.891 0)"/></g></svg>
+            <a
+              href="https://turtletech.us/"
+              target="_blank"
+              rel="noopener noreferrer"
+              style="color: inherit; text-decoration: underline"
+              >TurtleTech ehf</a
+            >
+          </span>
+        </span>
+
+        
+        <span style="display: inline-flex; align-items: center; gap: 0.3em">
+          <span>hosted by</span>
+          <a
+            href="https://www.netlify.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            style="color: inherit; text-decoration: underline"
+            >Netlify</a
+          >
+        </span>
+      </div>
+    </div>
+
+    
+    <div class="sy-foot-reserved md:flex justify-between items-center">
+      <div class="sy-foot-copyright"><p>2026, the eOn developers</p>
+  
+  <p>
+    Made with
+    
+    <a href="https://www.sphinx-doc.org/">Sphinx</a> and
+    
+    <a href="https://shibuya.lepture.com">Shibuya theme</a>.
+  </p>
+</div> <div class="sy-foot-socials">
+<a href="https://github.com/TheochemUI/eOn" aria-label="GitHub">
+  <iconify-icon icon="simple-icons:github"></iconify-icon>
+</a></div>
+    </div>
+  </div>
+</footer>
+      <script src="../_static/documentation_options.js?v=229cbe3b"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=f281be69"></script>
+      <script>let toggleHintShow = 'Click to show';</script>
+      <script>let toggleHintHide = 'Click to hide';</script>
+      <script>let toggleOpenOnPrint = 'true';</script>
+      <script src="../_static/togglebutton.js?v=1ae7504c"></script>
+      <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+      <script src="../_static/design-tabs.js?v=f930bc37"></script>
+      <script src="../_static/shibuya.js?v=cac61aee"></script></body>
+</html>

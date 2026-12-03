@@ -1,0 +1,1288 @@
+<!DOCTYPE html>
+<html lang="en" data-accent-color="teal" data-content_root="../">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Coarse graining - eOn</title><link rel="shortcut icon" href="../_static/favicon.ico"/><link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="Dynamics" href="dynamics.html" /><link rel="prev" title="Recycling" href="recycling.html" />
+      <link rel="canonical" href="https://eondocs.org/versions/v3.7.0/user_guide/coarse_graining.html" /><script>
+    function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
+    setColorMode(localStorage._theme||"auto");
+  </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=e1a1ceaf" />
+    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=44020203" />
+    <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="../_static/togglebutton.css?v=9c3e77be" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx_contributors.css?v=fe9086e2" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/autodoc_pydantic.css" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link media="print" rel="stylesheet" type="text/css" href="../_static/print.css?v=20ff2c19" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=c1ed689c" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --sy-f-text: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+  --sy-f-heading: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+}
+</style>
+    <meta property="og:type" content="website"/>
+  <meta property="og:url" content="https://eondocs.org/versions/v3.7.0/user_guide/coarse_graining.html"/>
+  <meta property="og:title" content="Coarse graining"/>
+    <meta name="twitter:card" content="summary"/>
+  <!-- Antics analytics -->
+<script defer src="https://antics-api.turtletech.us/antics.js"></script>
+<script>window.antics=window.antics||{event:function(){}};document.addEventListener('click',function(e){var a=e.target.closest('a');if(a&&a.hostname&&a.hostname!==location.hostname)antics.event('Outbound Link',{url:a.href})});</script></head>
+<body><div class="sy-head">
+  <div class="sy-head-blur"></div>
+  <div class="sy-head-inner sy-container mx-auto">
+    <a class="sy-head-brand" href="../index.html">
+      <img class="light-logo" src="../_static/logo/eon_v3_light.svg" alt="eOn" height="28" loading="lazy" />
+      <img class="dark-logo" src="../_static/logo/eon_v3_dark.svg" alt="eOn" height="28" loading="lazy" />
+      <strong>eOn</strong>
+    </a>
+    <div class="sy-head-nav" id="head-nav">
+      <nav class="sy-head-links"><ul><li class="link"><a href="/api-cpp/index.html">C++ API</a></li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-2" aria-controls="nav-children-2">
+            <span>Ecosystem</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-2" aria-labelledby="nav-trigger-2"><li><a href="https://rgpycrumbs.rgoswami.me">
+                <span>rgpycrumbs</span>
+                <small>Python helpers for eOn workflows</small>
+              </a></li><li><a href="https://chemparseplot.rgoswami.me">
+                <span>chemparseplot</span>
+                <small>Parsing and plotting for computational chemistry</small>
+              </a></li></ul>
+      </li></ul></nav>
+      <div class="sy-head-extra flex items-center print:hidden"><form class="searchbox flex items-center" action="../search.html" method="get">
+  <input type="text" name="q" placeholder="Search" />
+  <kbd>/</kbd>
+</form><div class="sy-head-socials">
+  <a href="https://github.com/TheochemUI/eOn" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div></div>
+    </div>
+    <div class="sy-head-actions flex items-center shrink-0 print:hidden"><button class="js-theme theme-switch flex items-center"
+data-aria-auto="Switch to light color mode"
+data-aria-light="Switch to dark color mode"
+data-aria-dark="Switch to auto color mode">
+<i class="i-lucide theme-icon"></i>
+</button><button class="md:hidden flex items-center js-menu" aria-label="Menu" type="button" aria-controls="head-nav" aria-expanded="false">
+        <div class="hamburger">
+          <span class="hamburger_1"></span>
+          <span class="hamburger_2"></span>
+          <span class="hamburger_3"></span>
+        </div>
+      </button>
+    </div>
+  </div>
+</div>
+<div class="sy-page sy-container flex mx-auto">
+  <aside id="lside" class="sy-lside md:w-72 md:shrink-0 print:hidden">
+    <div class="sy-lside-inner md:sticky">
+      <div class="sy-scrollbar p-6">
+        <div class="globaltoc" data-expand-depth="2"><p class="caption" role="heading" aria-level="3"><span class="caption-text">Contents</span></p>
+<ul class="current">
+<li class="toctree-l1 _expand"><a class="reference internal" href="../team.html">eOn team</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../citing.html">Citing eOn</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../install/index.html">Installation</a><ul>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../install/eessi.html">Build develop on EESSI</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../install/lammps.html">LAMMPS</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../install/index.html#obtaining-sources">Obtaining sources</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../install/index.html#european-environment-for-scientific-software-installations-eessi">European environment for scientific software installations (EESSI)</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../install/index.html#licenses">Licenses</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../tutorials/index.html">Tutorials</a><ul>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../tutorials/systems/index.html">Real systems for documentation</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/systems/morse_pt_neb.html">Morse Pt NEB (built-in potential)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/systems/lj_minimization.html">LJ cluster minimization (built-in potential)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/systems/pt_saddle.html">Morse Pt saddle search (built-in potential)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/systems/irc_after_saddle.html">Follow the intrinsic reaction coordinate from a saddle</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../tutorials/akmc.html">AKMC Tutorial</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../tutorials/parrep.html">Running a Parallel Replica Job</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../tutorials/displacement_scripts.html">Targeted displacement for saddle searches</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../tutorials/dict_config.html">Dictionary-Style Configuration</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../tutorials/visualization.html">Visualizing optimization trajectories</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../tutorials/CECAM_LTS_MAP_2024/index.html">CECAM Workshop 2024</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/CECAM_LTS_MAP_2024/troubleshooting.html">Virtualbox Troublshooting</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">User guide</a><ul class="current">
+<li class="toctree-l2 _expand"><a class="reference internal" href="pyeonclient.html">pyeonclient</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="neighbor_lists.html">Neighbor lists</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="aiida.html">AiiDA (<code class="docutils literal notranslate"><span class="pre">aiida-eon</span></code>)</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="ext_pot.html">External Potential</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="lammps_pot.html">LAMMPS Potential</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="ase_pot.html">ASE interface</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="metatomic_pot.html">Metatomic interface</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="quip.html">QUIP with LAMMPS</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="mpi_potential.html">MPI potential</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="algorithm_selection.html">Choosing an algorithm</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="main.html">General simulation parameters</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="structure_input.html">Structure input formats</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="potential.html">Potential</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="structure_comparison.html">Structure comparison</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="optimizer.html">Optimizer</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="minimization.html">Minimization</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="neb.html">Nudged elastic band</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="dimer.html">Dimer method</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="lanczos.html">Lanczos</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="artn.html">ARTn (Activation-Relaxation Technique nouveau)</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="hessian.html">Hessian</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="finite_difference.html">Finite-difference curvature</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="lineb.html">Line-integral NEB (LI-NEB)</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="instanton.html">Tunnelling splittings</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="prefactor.html">Prefactor</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="akmc.html">Adaptive kinetic Monte Carlo</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="saddle_search.html">Saddle search</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="basin_hopping.html">Basin hopping</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="global_optimization.html">Minima hopping</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="monte_carlo.html">Monte Carlo</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="replica_exchange.html">Replica exchange</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="process_search.html">Process search</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="recycling.html">Recycling</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Coarse graining</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="dynamics.html">Dynamics</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="parallel_replica.html">Parallel replica</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="hyperdynamics.html">Hyperdynamics</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="tad.html">Temperature accelerated dynamics</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="oh_tst.html">Optimal hyperplane transition state theory</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="communicator.html">Communicator</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="debug.html">Debug</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="paths.html">Paths</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="stdpar.html">nvc++ stdpar (NEB image forces)</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="kdb.html">Kinetic database</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="rgpot_integration.html">rgpot integration (three roles)</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="rgpot_pot.html">RgpotPot (direct in-process rgpot)</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="rgpot_metatomic.html">Metatomic backends (fat, RGPOT, ASE)</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="serve_mode.html">Serve mode</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../devdocs/index.html">Development documentation</a><ul>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../devdocs/testing.html">Tests</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../devdocs/benchmarks.html">Benchmarks</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../devdocs/parallel-potentials.html">Parallel force evaluation</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../devdocs/library-api.html">Library API</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../devdocs/in-process.html">In-process jobs (no file IPC)</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../devdocs/abi-surface.html">Public C++ surface</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../devdocs/relax-engine.html">Relax engine library</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../devdocs/rgpot-migration.html">rgpot kernel inventory</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../devdocs/porting_potentials.html">Porting potentials</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../devdocs/hessian.html">Hessian range</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../devdocs/docbuild.html">Working with the documentation</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../devdocs/svn.html">Subversion</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../devdocs/svn-migration.html">Migrating from SVN</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../devdocs/tracking-changes.html">Tracking changes</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../devdocs/release.html">Release workflow</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../devdocs/design/client/index.html">Client design</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../devdocs/design/client/types.html">Type system</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../devdocs/design/client/safemath.html">SafeMath utilities</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../devdocs/design/client/exact-reduction.html">Exact reductions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../devdocs/design/client/parameters.html">Parameters system</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../devdocs/design/client/neb-modularization.html">NEB modularization</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../devdocs/design/client/confile.html">CON file I/O via readcon-core</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../devdocs/pyeonclient.html">pyeonclient (nanobind client bindings)</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../devdocs/eon-schema.html">eon-schema (shared parameter package)</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../devdocs/pyeonclient-pypi.html">pyeonclient on PyPI</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../apidocs/index.html">API Reference</a><ul>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../apidocs/eon/eon.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.mcamc.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.mcamc</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../apidocs/eon/eon.mcamc.mcamc.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.mcamc.mcamc</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.contracts.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.contracts</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../apidocs/eon/eon.contracts.load_outcome.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.contracts.load_outcome</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.geometry.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.geometry</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../apidocs/eon/eon.geometry.cell.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.geometry.cell</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../apidocs/eon/eon.geometry.pbc.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.geometry.pbc</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../apidocs/eon/eon.geometry.wire.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.geometry.wire</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../apidocs/eon/eon.geometry.neighbors.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.geometry.neighbors</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../apidocs/eon/eon.geometry.process.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.geometry.process</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.communicator_inprocess.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.communicator_inprocess</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.process_id.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.process_id</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.params_ssot.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.params_ssot</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.prstatelist.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.prstatelist</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.parallelreplica.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.parallelreplica</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.server.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.server</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.cancel.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.cancel</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.akmcstatelist.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.akmcstatelist</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.concorpus.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.concorpus</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.amsel_residence.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.amsel_residence</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.askmc.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.askmc</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.amsel_superbasin_gate.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.amsel_superbasin_gate</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.mpiwait.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.mpiwait</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.atoms.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.atoms</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.approach.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.approach</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.amsel_confidence.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.amsel_confidence</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.state.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.state</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.recycling.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.recycling</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.fileio.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.fileio</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.structure.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.structure</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.job_result.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.job_result</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.basinhopping.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.basinhopping</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.explorer.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.explorer</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.amsel_records.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.amsel_records</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.statelist.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.statelist</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.akmc.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.akmc</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.movie.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.movie</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.prstate.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.prstate</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.akmcstate.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.akmcstate</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.superbasinscheme.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.superbasinscheme</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.displace.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.displace</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.process_catalog.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.process_catalog</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.pyeonclient_bridge.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.pyeonclient_bridge</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.amsel_search.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.amsel_search</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.locking.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.locking</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.communicator.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.communicator</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.escaperate.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.escaperate</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.superbasin.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.superbasin</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.config.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.config</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../releases/index.html">Releases</a><ul>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/changelog.html">Changelog</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v3.7.0/index.html">eOn 3.7.0</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v3.5.0/index.html">[v3.5.0] - 2026-10-01</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../releases/v3.5.0/release-notes.html">eOn 3.5.0</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v3.4.0/index.html">[v3.4.0] - 2026-09-29</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../releases/v3.4.0/release-notes.html">eOn 3.4.0</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v3.3.1/index.html">[v3.3.1] - 2026-09-27</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../releases/v3.3.1/release-notes.html">eOn 3.3.1</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v3.3.0/index.html">[v3.3.0] - 2026-09-15</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../releases/v3.3.0/release-notes.html">eOn 3.3.0</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v3.2.1/index.html">[v3.2.1] - 2026-09-13</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../releases/v3.2.1/release-notes.html">eOn 3.2.1</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v3.2.0/index.html">[v3.2.0] - 2026-08-16</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../releases/v3.2.0/release-notes.html">eOn 3.2.0</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v2.17.0/release-notes.html">eOn 2.17.0</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v2.16.0/index.html">[v2.16.0] - 2026-07-03</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../releases/v2.16.0/release-notes.html">Release notes</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v2.15.0/index.html">[v2.15.0] - 2026-06-24</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../releases/v2.15.0/release-notes.html">Release notes</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v2.14.0/index.html">[v2.14.0] - 2026-04-24</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../releases/v2.14.0/release-notes.html">Release notes</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v2.13.0/index.html">[v2.13.0] - 2026-04-18</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../releases/v2.13.0/release-notes.html">Release notes</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v2.12.0/index.html">[v2.12.0] - 2026-03-08</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../releases/v2.12.0/release-notes.html">Release notes</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v2.11.2/index.html">[v2.11.2] - 2026-03-02</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../releases/v2.11.2/release-notes.html">Release notes</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v2.11.1/index.html">[v2.11.1] - 2026-03-01</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../releases/v2.11.1/release-notes.html">Release notes</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v2.11.0/index.html">[v2.11.0] - 2026-02-24</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../releases/v2.11.0/release-notes.html">Release notes</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v2.10.2/index.html">[v2.10.2] - 2026-02-22</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../releases/v2.10.2/release-notes.html">Release notes</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v2.10.1/index.html">[v2.10.1] - 2026-02-18</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../releases/v2.10.1/release-notes.html">Release notes</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v2.10.0/index.html">[v2.10.0] - 2026-02-15</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../releases/v2.10.0/release-notes.html">Release notes</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v2.9.0/index.html">[v2.9.0] - 2026-01-27</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../releases/v2.9.0/release-notes.html">Release notes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../releases/v2.9.0/publications.html">Related publications</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v2.8.2/index.html">[v2.8.2] - 2025-12-01</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../releases/v2.8.2/release-notes.html">Release notes</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v2.8.1/index.html">[v2.8.1] - 2025-11-03</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../releases/v2.8.1/release-notes.html">Release notes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../releases/v2.8.1/publications.html">Related Publications</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v2.8.0/index.html">[v2.8.0] - 2025-09-04</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../releases/v2.8.0/release-notes.html">Release notes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../releases/v2.8.0/publications.html">Related publications</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../glossary.html">Glossary</a></li>
+</ul>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="lside-overlay js-menu" role="button" aria-label="Close left sidebar" aria-controls="lside" aria-expanded="false"></div>
+  <aside id="rside" class="sy-rside pb-3 w-64 shrink-0 order-last">
+    <button class="rside-close js-menu xl:hidden" aria-label="Close Table of Contents" type="button" aria-controls="rside" aria-expanded="false">
+      <i class="i-lucide close"></i>
+    </button>
+    <div class="sy-scrollbar sy-rside-inner px-6 xl:top-16 xl:sticky xl:pl-0 pt-6 pb-4"><div class="localtoc"><h3>On this page</h3><ul>
+<li><a class="reference internal" href="#monte-carlo-with-absorbing-markov-chains-mcamc">Monte Carlo with Absorbing Markov Chains (MCAMC)</a></li>
+<li><a class="reference internal" href="#accelerated-superbasin-kinetic-monte-carlo-as-kmc">Accelerated Superbasin Kinetic Monte Carlo (AS-KMC)</a></li>
+<li><a class="reference internal" href="#amsel-discover-decide">amsel discover_decide</a><ul>
+<li><a class="reference internal" href="#eon.schema.AmselConfig"><code class="docutils literal notranslate"><span class="pre">AmselConfig</span></code></a><ul>
+<li><a class="reference internal" href="#eon.schema.AmselConfig.discover_decide"><code class="docutils literal notranslate">discover_decide</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.AmselConfig.e_min_init"><code class="docutils literal notranslate">e_min_init</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.AmselConfig.e_min_step"><code class="docutils literal notranslate">e_min_step</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.AmselConfig.e_min_floor"><code class="docutils literal notranslate">e_min_floor</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.AmselConfig.cv_threshold"><code class="docutils literal notranslate">cv_threshold</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.AmselConfig.on_error"><code class="docutils literal notranslate">on_error</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.AmselConfig.state_confidence"><code class="docutils literal notranslate">state_confidence</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.AmselConfig.reverse_barrier_tolerance"><code class="docutils literal notranslate">reverse_barrier_tolerance</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.AmselConfig.relevant_rate_share"><code class="docutils literal notranslate">relevant_rate_share</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.AmselConfig.category_alpha"><code class="docutils literal notranslate">category_alpha</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.AmselConfig.discover_wait_for_confidence"><code class="docutils literal notranslate">discover_wait_for_confidence</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.AmselConfig.displacement"><code class="docutils literal notranslate">displacement</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.AmselConfig.active_atoms"><code class="docutils literal notranslate">active_atoms</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.AmselConfig.direction_seed"><code class="docutils literal notranslate">direction_seed</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><a class="reference internal" href="#configuration">Configuration</a><ul>
+<li><a class="reference internal" href="#eon.schema.CoarseGrainingConfig"><code class="docutils literal notranslate"><span class="pre">CoarseGrainingConfig</span></code></a><ul>
+<li><a class="reference internal" href="#eon.schema.CoarseGrainingConfig.use_mcamc"><code class="docutils literal notranslate">use_mcamc</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.CoarseGrainingConfig.state_file"><code class="docutils literal notranslate">state_file</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.CoarseGrainingConfig.superbasin_scheme"><code class="docutils literal notranslate">superbasin_scheme</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.CoarseGrainingConfig.max_size"><code class="docutils literal notranslate">max_size</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.CoarseGrainingConfig.number_of_transitions"><code class="docutils literal notranslate">number_of_transitions</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.CoarseGrainingConfig.energy_increment"><code class="docutils literal notranslate">energy_increment</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.CoarseGrainingConfig.rate_threshold"><code class="docutils literal notranslate">rate_threshold</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.CoarseGrainingConfig.superbasin_confidence"><code class="docutils literal notranslate">superbasin_confidence</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.CoarseGrainingConfig.use_askmc"><code class="docutils literal notranslate">use_askmc</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.CoarseGrainingConfig.askmc_confidence"><code class="docutils literal notranslate">askmc_confidence</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.CoarseGrainingConfig.askmc_barrier_raise_param"><code class="docutils literal notranslate">askmc_barrier_raise_param</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.CoarseGrainingConfig.askmc_high_barrier_def"><code class="docutils literal notranslate">askmc_high_barrier_def</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.CoarseGrainingConfig.askmc_barrier_test_on"><code class="docutils literal notranslate">askmc_barrier_test_on</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.CoarseGrainingConfig.askmc_connections_test_on"><code class="docutils literal notranslate">askmc_connections_test_on</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><a class="reference internal" href="#references">References</a></li>
+<li><a class="reference internal" href="#amsel-state-confidence">amsel state confidence</a><ul>
+<li><a class="reference internal" href="#the-coverage-score">The coverage score</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#amsel-search-starts">amsel search starts</a></li>
+</ul>
+</div><a class="js-repo-stats repo-stats flex items-center" href="https://github.com/TheochemUI/eOn"
+  data-type="github" data-user="TheochemUI" data-repo="eOn">
+  <span class="w-8 flex items-center justify-around shrink-0 text-3xl">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </span>
+  <span class="flex-grow px-2 break-all">
+    
+    
+      <span>TheochemUI/eOn</span>
+    
+    <span class="flex text-sm repo-stats-count">
+      <span class="flex items-center pr-3">
+        <iconify-icon icon="lucide:star"></iconify-icon>
+        <strong class="js-repo-stars ml-1">0</strong>
+      </span>
+      <span class="flex items-center">
+        <iconify-icon icon="lucide:git-fork"></iconify-icon>
+        <strong class="js-repo-forks ml-1">0</strong>
+      </span>
+    </span>
+  </span>
+</a><div class="edit-this-page">
+  <a href="https://github.com/TheochemUI/eOn/blob/v3.7.0/docs/source/user_guide/coarse_graining.md">Edit this page</a>
+</div><div id="ethical-ad-placement" data-ea-publisher="readthedocs"></div></div>
+  </aside>
+  <div class="rside-overlay js-menu" role="button" aria-label="Close Table of Contents" aria-controls="rside" aria-expanded="false"></div>
+  <main class="sy-main w-full max-sm:max-w-full print:pt-6">
+<div class="sy-breadcrumbs" role="navigation">
+  <div class="sy-breadcrumbs-inner flex items-center">
+    <div class="md:hidden mr-3">
+      <button class="js-menu" aria-label="Menu" type="button" aria-controls="lside" aria-expanded="false">
+        <i class="i-lucide menu"></i>
+      </button>
+    </div>
+    <ol class="flex-1" itemscope itemtype="https://schema.org/BreadcrumbList"><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="../index.html"><span itemprop="name">eOn</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="1" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="index.html"><span itemprop="name">User guide</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="2" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <strong itemprop="name">Coarse graining</strong>
+        <meta itemprop="position" content="3" />
+      </li></ol>
+    <div class="xl:hidden ml-1">
+      <button class="js-menu" aria-label="Show table of contents" type="button" aria-controls="rside"
+        aria-expanded="false">
+        <i class="i-lucide outdent"></i>
+      </button>
+    </div>
+  </div>
+</div><div class="flex flex-col break-words justify-between">
+      <div class="relative min-w-0 max-w-6xl px-6 pb-6 pt-8 xl:px-12">
+  <div class="copy-page-wrapper relative pb-4 lg:absolute lg:top-8 lg:right-6 xl:right-12">
+  <div id="copy-page-trigger">
+    <button
+      type="button"
+      class="js-copy px-3 py-1 inline-flex items-center gap-1"
+      data-url="https://eondocs.org/versions/v3.7.0/_sources/user_guide/coarse_graining.md.txt"
+    >
+      <i class="i-lucide" data-icon="copy"></i>
+      <span>Copy page</span>
+    </button>
+    <button class="js-menu px-2 py-1" type="button" aria-label="More actions"
+      aria-haspopup="menu" aria-expanded="false" aria-controls="copy-page-content">
+      <i class="i-lucide chevron-down"></i>
+    </button>
+  </div>
+  <div id="copy-page-content" role="menu" aria-orientation="vertical" aria-hidden="true">
+    <div role="presentation">
+      <div class="flex flex-col" role="group">
+        <button class="js-copy" type="button" role="menuitem"
+          data-url="https://eondocs.org/versions/v3.7.0/_sources/user_guide/coarse_graining.md.txt">
+          <span class="iconify-icon">
+            <i class="i-lucide" data-icon="copy"></i>
+          </span>
+          <span>Copy page</span>
+        </button>
+        <a role="menuitem" href="https://eondocs.org/versions/v3.7.0/_sources/user_guide/coarse_graining.md.txt" target="_blank" rel="nofollow"><iconify-icon icon="bi:markdown"></iconify-icon>
+            <span>View as Markdown</span></a><a role="menuitem" href="https://chatgpt.com/?hints=search&q=Read%20https%3A//eondocs.org/versions/v3.7.0/_sources/user_guide/coarse_graining.md.txt%20so%20I%20can%20ask%20questions%20about%20it." target="_blank" rel="nofollow">
+          <iconify-icon icon="bi:openai"></iconify-icon>
+          <span>Open in ChatGPT</span>
+        </a><a role="menuitem" href="https://claude.ai/new?q=Read%20https%3A//eondocs.org/versions/v3.7.0/_sources/user_guide/coarse_graining.md.txt%20so%20I%20can%20ask%20questions%20about%20it." target="_blank" rel="nofollow">
+          <iconify-icon icon="bi:claude"></iconify-icon>
+          <span>Open in Claude</span>
+        </a></div>
+    </div>
+  </div>
+</div><article class="yue dark-code" role="main">
+          <section id="coarse-graining">
+<h1>Coarse graining<a class="headerlink" href="#coarse-graining" title="Link to this heading">¶</a></h1>
+<p>In aKMC simulations where there are vastly different rates, the simulation can
+get stuck in a group of states connected by relatively fast rates. Exploring
+slower transitions can take a prohibitively large number of KMC steps.
+<code class="docutils literal notranslate"><span class="pre">eOn</span></code> implements two methods that skip those fast recrossings.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>AS-KMC and MCAMC cannot be used simultaneously.</p>
+</div>
+<section id="monte-carlo-with-absorbing-markov-chains-mcamc">
+<h2>Monte Carlo with Absorbing Markov Chains (MCAMC)<a class="headerlink" href="#monte-carlo-with-absorbing-markov-chains-mcamc" title="Link to this heading">¶</a></h2>
+<p>The first method, projective dynamics, described in
+<span id="id1">Novotny [<a class="reference internal" href="#id69" title="M. A. Novotny. A Tutorial on Advanced Dynamic Monte Carlo Methods for Systems with Discrete State Spaces, pages 153–210. WORLD SCIENTIFIC, April 2001. doi:10.1142/9789812811578_0003.">CG_Nov01</a>]</span>, groups states that are joined
+by fast rates into “superbasins”. Information about transitions between states
+in a superbasin is lost, but the rates for transitions across a superbasin are
+correct. The numpy fallback copies the rate matrices and the cost vector, as
+the compiled solver does, so a later call sees the same input.</p>
+<p>Transition counts and energy levels are replaced in one step. A write that
+stops partway leaves the previous file.</p>
+<p>A superbasin directory that already exists still gets a <code class="docutils literal notranslate"><span class="pre">storage</span></code> folder.
+A later merge archives the previous basin there.</p>
+</section>
+<section id="accelerated-superbasin-kinetic-monte-carlo-as-kmc">
+<h2>Accelerated Superbasin Kinetic Monte Carlo (AS-KMC)<a class="headerlink" href="#accelerated-superbasin-kinetic-monte-carlo-as-kmc" title="Link to this heading">¶</a></h2>
+<p>The second method, accelerated superbasin kinetic Monte Carlo (AS-KMC) of
+<span id="id2">Voter [<a class="reference internal" href="#id93" title="Arthur F. Voter. Hyperdynamics: Accelerated Molecular Dynamics of Infrequent Events. Physical Review Letters, 78(20):3908–3911, May 1997. doi:10.1103/PhysRevLett.78.3908.">CG_Vot97</a>]</span>, artificially raises low
+barriers. The dynamics between states connected by fast rates are simulated, but
+an error is introduced in the dynamics direction and time.</p>
+<p>The basic process of AS-KMC involves gradually raising process barriers found to
+be inside of a superbasin such that exiting from the basin gradually becomes
+more likely. The method is designed to raise all the barriers in the superbasin
+simultaneously. Once a particular barrier has been crossed a certain number of
+times, <span class="math notranslate nohighlight">\(N_f\)</span> (more on determining <span class="math notranslate nohighlight">\(N_f\)</span> shortly), a check is
+performed to determine whether or not the current state is part of a superbasin.
+The first time a process is followed, that sighting counts toward <span class="math notranslate nohighlight">\(N_f\)</span>.
+When the count already meets <span class="math notranslate nohighlight">\(N_f\)</span>, the Superbasin Criterion runs on
+that visit.
+This is called the Superbasin Criterion.</p>
+<p>In the Superbasin Criterion, a search is performed, originating at the current
+state and proceeding outward through all low-barrier processes to adjacent
+states, and then through all low-barrier processes from each of these states,
+etc. For each low-barrier process found, if the process has been followed fewer
+than <span class="math notranslate nohighlight">\(N_f\)</span> times, the Superbasin Criterion fails and no barriers are
+raised.</p>
+<p>Thus, in the outward-expanding search from the originating state, the search
+continues until either a low-barrier process has been seen fewer than
+<span class="math notranslate nohighlight">\(N_f\)</span> times (and the Criterion fails) or until all connected low-barrier
+processes have been found and have been crossed at least <span class="math notranslate nohighlight">\(N_f\)</span> times (the
+edges of the superbasin are then defined and the Criterion passes). If the
+Superbasin Criterion passes, all the low-barrier processes (each of which as
+been crossed <span class="math notranslate nohighlight">\(N_f\)</span> times) are raised.</p>
+<p>Several parameters dictate the functioning of the AS-KMC method. These
+parameters dictate how much the barriers are raised each time the Superbasin
+Criterion
+passes(<a class="reference internal" href="#eon.schema.CoarseGrainingConfig.askmc_barrier_raise_param" title="eon.schema.CoarseGrainingConfig.askmc_barrier_raise_param"><code class="xref any py py-obj docutils literal notranslate"><span class="pre">eon.schema.CoarseGrainingConfig.askmc_barrier_raise_param</span></code></a>), what
+defines a “low-barrier” for use in the Superbasin
+Criterion(<a class="reference internal" href="#eon.schema.CoarseGrainingConfig.askmc_high_barrier_def" title="eon.schema.CoarseGrainingConfig.askmc_high_barrier_def"><code class="xref any py py-obj docutils literal notranslate"><span class="pre">eon.schema.CoarseGrainingConfig.askmc_high_barrier_def</span></code></a>), and
+the approximate amount of error the user might expect in eventual superbasin
+exit direction and time compared to normal KMC simulation
+(<a class="reference internal" href="#eon.schema.CoarseGrainingConfig.askmc_confidence" title="eon.schema.CoarseGrainingConfig.askmc_confidence"><code class="xref any py py-obj docutils literal notranslate"><span class="pre">eon.schema.CoarseGrainingConfig.askmc_confidence</span></code></a>).</p>
+<p>A new modified-process row is appended as one line, then flushed and
+synced. A final line with no newline or the wrong number of fields is
+dropped, and the next append cuts that tail off first. A write that
+stops partway leaves the previous rows.</p>
+<p>The counters in <code class="docutils literal notranslate"><span class="pre">askmc_data.txt</span></code> are replaced in one step. A write that
+stops partway leaves the previous counters.</p>
+</section>
+<section id="amsel-discover-decide">
+<h2>amsel discover_decide<a class="headerlink" href="#amsel-discover-decide" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">[amsel]</span> <span class="pre">discover_decide</span> <span class="pre">=</span> <span class="pre">true</span></code> runs on the current state’s process table.
+The state list can hold one state. <code class="docutils literal notranslate"><span class="pre">use_mcamc</span></code> stays off.
+<code class="docutils literal notranslate"><span class="pre">use_mcamc</span></code> is not required. The repeat-count
+confidence scheme does not hold this step. A run that leaves
+<code class="docutils literal notranslate"><span class="pre">discover_decide</span></code> off still waits for <code class="docutils literal notranslate"><span class="pre">confidence</span></code> under
+<code class="docutils literal notranslate"><span class="pre">confidence_scheme</span></code>.</p>
+<p>A barrier strictly below <code class="docutils literal notranslate"><span class="pre">e_min_init</span></code> counts as an in-basin edge. A barrier
+at or above <code class="docutils literal notranslate"><span class="pre">e_min_init</span></code> counts as an exit. On Si6N8 isomer 1 the back
+barrier is 0.20 eV and the flip-out barrier is 0.30 eV. With <code class="docutils literal notranslate"><span class="pre">e_min_init</span></code>
+at 0.25 eV the 0.20 eV edge stays in the basin and the 0.30 eV edge leaves.
+A table that has only the 0.30 eV saddle, and no faster edge, still leaves.
+The transient set is that state. The product is absorbing. A product column
+of -1 is that same exit: the label sent to amsel is a 32-bit id at or above
+2147483648, and the hop creates the product state from the process id.</p>
+<p>The basin comes from <code class="docutils literal notranslate"><span class="pre">amsel.discover_decide_status</span></code> when a faster edge is
+present. The exit time and the exit channel come from the mean-rate method
+(MRM) or from first-passage-time analysis (FPTA). <code class="docutils literal notranslate"><span class="pre">debug_use_mean_time</span></code>
+selects MRM. The mean exit time is the MRM value <code class="docutils literal notranslate"><span class="pre">tau_total</span></code>. Otherwise,
+FPTA draws one first-passage time. Both kernels live in the <code class="docutils literal notranslate"><span class="pre">amsel</span></code>
+package. With that package absent, the log line reads
+<code class="docutils literal notranslate"><span class="pre">amsel</span> <span class="pre">discover_decide</span> <span class="pre">status=unavailable</span></code> and no step is taken until the
+confidence threshold is met. Once that threshold is met, the step is
+ordinary kinetic Monte Carlo.</p>
+<div class="highlight-ini notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="k">[amsel]</span>
+</span><span data-line="2"><span class="na">discover_decide</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">true</span>
+</span><span data-line="3"><span class="na">e_min_init</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">0.25</span>
+</span><span data-line="4"><span class="na">e_min_step</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">0.05</span>
+</span><span data-line="5"><span class="na">e_min_floor</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">0.05</span>
+</span><span data-line="6"><span class="na">cv_threshold</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">10.0</span>
+</span><span data-line="7"><span class="na">on_error</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">fallback_single</span>
+</span></pre></div>
+</div>
+<p>One status list:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">unavailable</span></code>, <code class="docutils literal notranslate"><span class="pre">available</span></code> off: <code class="docutils literal notranslate"><span class="pre">amsel</span></code> did not import, or <code class="docutils literal notranslate"><span class="pre">on_error</span></code> is <code class="docutils literal notranslate"><span class="pre">unavailable_mcamc</span></code> after a failed call</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">fallback_single</span></code>, <code class="docutils literal notranslate"><span class="pre">available</span></code> on: the call failed and <code class="docutils literal notranslate"><span class="pre">on_error</span></code> is <code class="docutils literal notranslate"><span class="pre">fallback_single</span></code>; the step stays ordinary kinetic Monte Carlo</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">accepted</span></code> or <code class="docutils literal notranslate"><span class="pre">retightened</span></code>: one basin, and the exit comes from MRM or FPTA</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">split_required</span></code>: the exit is the primary basin that contains the entry state</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">rejected_no_metastable_basin</span></code>: no basin, and the step stays ordinary kinetic Monte Carlo</p></li>
+</ul>
+<p><code class="docutils literal notranslate"><span class="pre">unavailable</span></code> together with <code class="docutils literal notranslate"><span class="pre">available</span></code> on sits outside this list.</p>
+<dl class="py class pydantic_model">
+<dt class="sig sig-object py" id="eon.schema.AmselConfig">
+<span class="property"><span class="pre">pydantic</span> <span class="pre">model</span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">eon.schema.</span></span><span class="sig-name descname"><span class="pre">AmselConfig</span></span><a class="reference internal" href="../_modules/eon_schema/config/models.html#AmselConfig"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#eon.schema.AmselConfig" title="Link to this definition">¶</a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">[amsel]</span></code> keys. Field names and defaults match <code class="docutils literal notranslate"><span class="pre">eon/config.yaml</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Fields<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">discover_decide</span> <span class="pre">(bool)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">e_min_init</span> <span class="pre">(float)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">e_min_step</span> <span class="pre">(float)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">e_min_floor</span> <span class="pre">(float)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">cv_threshold</span> <span class="pre">(float)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">on_error</span> <span class="pre">(Literal['fallback_single',</span> <span class="pre">'unavailable_mcamc',</span> <span class="pre">'raise'])</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">state_confidence</span> <span class="pre">(Literal['heuristic',</span> <span class="pre">'good-turing',</span> <span class="pre">'reverse-capped',</span> <span class="pre">'two-sided',</span> <span class="pre">'coverage'])</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">reverse_barrier_tolerance</span> <span class="pre">(float)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">relevant_rate_share</span> <span class="pre">(float)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">category_alpha</span> <span class="pre">(float)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">discover_wait_for_confidence</span> <span class="pre">(bool)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">displacement</span> <span class="pre">(Literal['eon',</span> <span class="pre">'direction_cover'])</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">active_atoms</span> <span class="pre">(Literal['decaf_clustering',</span> <span class="pre">'median_outlier'])</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">direction_seed</span> <span class="pre">(int)</span></code></p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.AmselConfig.discover_decide">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">discover_decide</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">False</span></span><a class="headerlink" href="#eon.schema.AmselConfig.discover_decide" title="Link to this definition">¶</a></dt>
+<dd><p>Independent of <a class="reference internal" href="#eon.schema.CoarseGrainingConfig.use_mcamc" title="eon.schema.CoarseGrainingConfig.use_mcamc"><code class="xref any py py-obj docutils literal notranslate"><span class="pre">eon.schema.CoarseGrainingConfig.use_mcamc</span></code></a>.
+The repeat-count confidence scheme does not hold this step. A barrier
+strictly below <code class="docutils literal notranslate"><span class="pre">e_min_init</span></code> is an in-basin edge. A barrier at or
+above <code class="docutils literal notranslate"><span class="pre">e_min_init</span></code> is an exit. A table with no faster edge still
+leaves: the transient set is the entry state. The exit time and the
+exit channel come from the mean-rate method (MRM) or from
+first-passage-time analysis (FPTA). Those kernels are the <code class="docutils literal notranslate"><span class="pre">amsel</span></code>
+package. When that package is absent the log line is
+<code class="docutils literal notranslate"><span class="pre">amsel</span> <span class="pre">discover_decide</span> <span class="pre">status=unavailable</span></code> and no step is taken
+until the confidence threshold is met. A product column of -1 is still
+an exit: the absorbing label is a 32-bit id, and the hop creates the
+product state from the process id.</p>
+<p>Call amsel discover_decide on the current state’s process table at each KMC step, without waiting for the repeat-count confidence.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.AmselConfig.e_min_init">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">e_min_init</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.5</span></span><a class="headerlink" href="#eon.schema.AmselConfig.e_min_init" title="Link to this definition">¶</a></dt>
+<dd><p>Initial transition-state cutoff in eV. A barrier strictly below this cutoff stays inside the basin.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.AmselConfig.e_min_step">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">e_min_step</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.05</span></span><a class="headerlink" href="#eon.schema.AmselConfig.e_min_step" title="Link to this definition">¶</a></dt>
+<dd><p>Step, in eV, by which discover_decide lowers the cutoff when it retightens the basin.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.AmselConfig.e_min_floor">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">e_min_floor</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.05</span></span><a class="headerlink" href="#eon.schema.AmselConfig.e_min_floor" title="Link to this definition">¶</a></dt>
+<dd><p>Lowest transition-state cutoff, in eV, that discover_decide will use.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.AmselConfig.cv_threshold">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">cv_threshold</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">10.0</span></span><a class="headerlink" href="#eon.schema.AmselConfig.cv_threshold" title="Link to this definition">¶</a></dt>
+<dd><p>Largest coefficient of variation for which a basin is accepted.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.AmselConfig.on_error">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">on_error</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Literal" title="(in Python v3.15)"><span class="pre">Literal</span></a><span class="p"><span class="pre">[</span></span><span class="s"><span class="pre">'fallback_single'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'unavailable_mcamc'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'raise'</span></span><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'fallback_single'</span></span><a class="headerlink" href="#eon.schema.AmselConfig.on_error" title="Link to this definition">¶</a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">fallback_single</span></code> returns status <code class="docutils literal notranslate"><span class="pre">fallback_single</span></code> with
+<code class="docutils literal notranslate"><span class="pre">available</span></code> true, and the step is ordinary KMC.
+<code class="docutils literal notranslate"><span class="pre">unavailable_mcamc</span></code> returns status <code class="docutils literal notranslate"><span class="pre">unavailable</span></code> with
+<code class="docutils literal notranslate"><span class="pre">available</span></code> false. <code class="docutils literal notranslate"><span class="pre">raise</span></code> re-raises the exception.
+<code class="docutils literal notranslate"><span class="pre">unavailable</span></code> with <code class="docutils literal notranslate"><span class="pre">available</span></code> true is not a status this model
+names.</p>
+<p>Result of a failed amsel call.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.AmselConfig.state_confidence">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">state_confidence</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Literal" title="(in Python v3.15)"><span class="pre">Literal</span></a><span class="p"><span class="pre">[</span></span><span class="s"><span class="pre">'heuristic'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'good-turing'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'reverse-capped'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'two-sided'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'coverage'</span></span><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'heuristic'</span></span><a class="headerlink" href="#eon.schema.AmselConfig.state_confidence" title="Link to this definition">¶</a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">heuristic</span></code> rises with the number of processes. <code class="docutils literal notranslate"><span class="pre">good-turing</span></code> is one
+minus singletons over hits, the coverage of the search distribution.
+<code class="docutils literal notranslate"><span class="pre">reverse-capped</span></code> bounds the heuristic by the exit rate this state’s own
+searches found over that rate plus the rate known only from the far side.
+<code class="docutils literal notranslate"><span class="pre">two-sided</span></code> is the share of saddles known from the far side that the
+searches recover, pooled over all states, with the same bound.</p>
+<p><code class="docutils literal notranslate"><span class="pre">coverage</span></code> is for <code class="docutils literal notranslate"><span class="pre">displacement</span> <span class="pre">=</span> <span class="pre">direction_cover</span></code> and is the score
+the search loop is built for. It is one minus the posterior probability
+that a missed exit carries more than <code class="docutils literal notranslate"><span class="pre">relevant_rate_share</span></code> of the
+state’s escape rate, computed by <code class="docutils literal notranslate"><span class="pre">amsel.search_confidence</span></code> from the
+state’s search records: how much of the direction cover of each active
+atom the searches have tried, what they found there, and at what rates.
+The state is as confident as its least covered atom. Under this score
+<code class="docutils literal notranslate"><span class="pre">[AKMC]</span> <span class="pre">confidence</span></code> is a probability: 0.95 keeps searching a state
+until a relevant missed exit has posterior probability at most 0.05. A
+state with no search scores close to 0, so no state is special. A state
+with no free active atom has no cover and is scored with eOn’s <code class="docutils literal notranslate"><span class="pre">new</span></code>
+scheme on the searches it gets.</p>
+<p>A find is a saddle search launched from the state that came back on the
+process. The reverse of the process a state was entered by is known from
+the far side and is not a find, and a state without a find has confidence
+0 for every score.</p>
+<p>Score that <code class="docutils literal notranslate"><span class="pre">[AKMC]</span> <span class="pre">confidence_scheme</span> <span class="pre">=</span> <span class="pre">amsel</span></code> uses.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.AmselConfig.reverse_barrier_tolerance">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">reverse_barrier_tolerance</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.02</span></span><a class="headerlink" href="#eon.schema.AmselConfig.reverse_barrier_tolerance" title="Link to this definition">¶</a></dt>
+<dd><p>Energy, in eV, within which a process matches a saddle known from the far side.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.AmselConfig.relevant_rate_share">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">relevant_rate_share</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.01</span></span><a class="headerlink" href="#eon.schema.AmselConfig.relevant_rate_share" title="Link to this definition">¶</a></dt>
+<dd><p>The default is the one <code class="docutils literal notranslate"><span class="pre">amsel</span></code> uses. A smaller share asks for more
+searches before a state is confident.</p>
+<p>Share of a state’s known escape rate that a missed exit must exceed to matter to <code class="docutils literal notranslate"><span class="pre">state_confidence</span> <span class="pre">=</span> <span class="pre">coverage</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Constraints<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>gt</strong> = 0.0</p></li>
+<li><p><strong>lt</strong> = 1.0</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.AmselConfig.category_alpha">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">category_alpha</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.5</span></span><a class="headerlink" href="#eon.schema.AmselConfig.category_alpha" title="Link to this definition">¶</a></dt>
+<dd><p>1/2 is Jeffreys’ prior and the default of <code class="docutils literal notranslate"><span class="pre">amsel</span></code>. 1 is the uniform
+prior, its sensitivity check.</p>
+<p>Dirichlet concentration of the prior on unseen exits for <code class="docutils literal notranslate"><span class="pre">state_confidence</span> <span class="pre">=</span> <span class="pre">coverage</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Constraints<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>gt</strong> = 0.0</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.AmselConfig.discover_wait_for_confidence">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">discover_wait_for_confidence</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">False</span></span><a class="headerlink" href="#eon.schema.AmselConfig.discover_wait_for_confidence" title="Link to this definition">¶</a></dt>
+<dd><p>Off, an exit is taken as soon as one process leaves the basin, whatever
+else the searches would have found.</p>
+<p>Hold the <code class="docutils literal notranslate"><span class="pre">discover_decide</span></code> exit until the state meets <code class="docutils literal notranslate"><span class="pre">[AKMC]</span> <span class="pre">confidence</span></code>.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.AmselConfig.displacement">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">displacement</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Literal" title="(in Python v3.15)"><span class="pre">Literal</span></a><span class="p"><span class="pre">[</span></span><span class="s"><span class="pre">'eon'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'direction_cover'</span></span><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'eon'</span></span><a class="headerlink" href="#eon.schema.AmselConfig.displacement" title="Link to this definition">¶</a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">eon</span></code> uses the <code class="docutils literal notranslate"><span class="pre">[Saddle</span> <span class="pre">Search]</span></code> displacement weights.
+<code class="docutils literal notranslate"><span class="pre">direction_cover</span></code> takes each start from <code class="docutils literal notranslate"><span class="pre">amsel.next_search_start</span></code>,
+which rebuilds the direction cover of the state from its search records
+and returns the best free arm. The push is the seed of the arm over all
+atoms, scaled to <code class="docutils literal notranslate"><span class="pre">displace_magnitude</span></code>.</p>
+<p>The client uses a start it is sent only when <code class="docutils literal notranslate"><span class="pre">[Saddle</span> <span class="pre">Search]</span>
+<span class="pre">client_displace_type</span></code> is <code class="docutils literal notranslate"><span class="pre">load</span></code>. Every job with an amsel start is sent
+with that value, and a configuration that sets any other value next to
+<code class="docutils literal notranslate"><span class="pre">direction_cover</span></code> is rejected when it is read.</p>
+<p>A state with no free active atom takes the <code class="docutils literal notranslate"><span class="pre">[Saddle</span> <span class="pre">Search]</span></code>
+displacement instead. The crystal a vacancy and an interstitial leave
+when they recombine is one. The reason is then a record of kind
+<code class="docutils literal notranslate"><span class="pre">fallback</span></code> in the state’s search records, and those searches have type
+<code class="docutils literal notranslate"><span class="pre">random</span></code>.</p>
+<p>So does a state whose cover has no arm left, since repeating arms would
+count the same finds again.</p>
+<p>Every start and what its search ended on are records of a readcon-db
+corpus in the state directory, <code class="docutils literal notranslate"><span class="pre">states/N/searches.db</span></code>, with the fields
+of the record under <code class="docutils literal notranslate"><span class="pre">eon_search</span></code> in the metadata of its frame. A record
+holds the atoms a push moves and the push itself, or the active atoms of
+the structure a search ended on, and names the process a search landed
+on; it does not copy a structure eOn keeps. The next start is planned
+from that corpus alone, read in work-unit order. A start is recorded
+when its search is created, not when its result is registered, so a
+search that fails or is lost has used its start and the start is not
+tried again. The corpus needs the <code class="docutils literal notranslate"><span class="pre">readcon_db</span></code> module:
+<code class="docutils literal notranslate"><span class="pre">direction_cover</span></code> is rejected when the configuration is read if the
+module does not load, and with <code class="docutils literal notranslate"><span class="pre">[AKMC]</span> <span class="pre">server_side_process_search</span></code>,
+which keeps no records. It is an LMDB directory under <code class="docutils literal notranslate"><span class="pre">[Paths]</span> <span class="pre">states</span></code>
+and belongs on a local filesystem.</p>
+<p>Source of the saddle-search starts of an AKMC state.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.AmselConfig.active_atoms">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">active_atoms</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Literal" title="(in Python v3.15)"><span class="pre">Literal</span></a><span class="p"><span class="pre">[</span></span><span class="s"><span class="pre">'decaf_clustering'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'median_outlier'</span></span><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'decaf_clustering'</span></span><a class="headerlink" href="#eon.schema.AmselConfig.active_atoms" title="Link to this definition">¶</a></dt>
+<dd><p>Rule of <code class="docutils literal notranslate"><span class="pre">amsel.select_active_atoms</span></code> for <code class="docutils literal notranslate"><span class="pre">direction_cover</span></code>.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.AmselConfig.direction_seed">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">direction_seed</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0</span></span><a class="headerlink" href="#eon.schema.AmselConfig.direction_seed" title="Link to this definition">¶</a></dt>
+<dd><p>Seed of the direction plan, not negative. The state number is added to it.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Constraints<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ge</strong> = 0</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<p>With <code class="docutils literal notranslate"><span class="pre">use_mcamc</span></code> on as well, an accepted basin still leaves through MRM or
+FPTA. A rejected basin falls through to the MCAMC superbasin step.
+<code class="docutils literal notranslate"><span class="pre">split_required</span></code> on that MCAMC object keeps the entry state and writes the
+reduced member list.</p>
+<p>The superbasin exit draw uses the same strict cumulative test as a
+single-state kinetic Monte Carlo step. A column whose probability is zero
+is not selected when the draw is zero.</p>
+</section>
+<section id="configuration">
+<h2>Configuration<a class="headerlink" href="#configuration" title="Link to this heading">¶</a></h2>
+<div class="highlight-ini notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="k">[Coarse Graining]</span>
+</span></pre></div>
+</div>
+<dl class="py class pydantic_model">
+<dt class="sig sig-object py" id="eon.schema.CoarseGrainingConfig">
+<span class="property"><span class="pre">pydantic</span> <span class="pre">model</span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">eon.schema.</span></span><span class="sig-name descname"><span class="pre">CoarseGrainingConfig</span></span><a class="reference internal" href="../_modules/eon_schema/config/models.html#CoarseGrainingConfig"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#eon.schema.CoarseGrainingConfig" title="Link to this definition">¶</a></dt>
+<dd><dl class="field-list simple">
+<dt class="field-odd">Fields<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">use_mcamc</span> <span class="pre">(bool)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">state_file</span> <span class="pre">(str)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">superbasin_scheme</span> <span class="pre">(Literal['energy_level',</span> <span class="pre">'transition_counting',</span> <span class="pre">'rate'])</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">max_size</span> <span class="pre">(int)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">number_of_transitions</span> <span class="pre">(int)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">energy_increment</span> <span class="pre">(float)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">rate_threshold</span> <span class="pre">(float)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">superbasin_confidence</span> <span class="pre">(bool)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">use_askmc</span> <span class="pre">(bool)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">askmc_confidence</span> <span class="pre">(float)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">askmc_barrier_raise_param</span> <span class="pre">(float)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">askmc_high_barrier_def</span> <span class="pre">(float)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">askmc_barrier_test_on</span> <span class="pre">(bool)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">askmc_connections_test_on</span> <span class="pre">(bool</span> <span class="pre">|</span> <span class="pre">None)</span></code></p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.CoarseGrainingConfig.use_mcamc">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">use_mcamc</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">False</span></span><a class="headerlink" href="#eon.schema.CoarseGrainingConfig.use_mcamc" title="Link to this definition">¶</a></dt>
+<dd><p>Mutually exclusive with <a class="reference internal" href="#eon.schema.CoarseGrainingConfig.use_askmc" title="eon.schema.CoarseGrainingConfig.use_askmc"><code class="xref any py py-obj docutils literal notranslate"><span class="pre">eon.schema.CoarseGrainingConfig.use_askmc</span></code></a>.</p>
+<p>This option determines whether the Monte Carlo with Absorbing Markov Chains (MCAMC) coarse graining method will be used.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.CoarseGrainingConfig.state_file">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">state_file</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'superbasin'</span></span><a class="headerlink" href="#eon.schema.CoarseGrainingConfig.state_file" title="Link to this definition">¶</a></dt>
+<dd><p>File name for the state-specific data stored within each of the state directories.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.CoarseGrainingConfig.superbasin_scheme">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">superbasin_scheme</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Literal" title="(in Python v3.15)"><span class="pre">Literal</span></a><span class="p"><span class="pre">[</span></span><span class="s"><span class="pre">'energy_level'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'transition_counting'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'rate'</span></span><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'transition_counting'</span></span><a class="headerlink" href="#eon.schema.CoarseGrainingConfig.superbasin_scheme" title="Link to this definition">¶</a></dt>
+<dd><dl class="simple">
+<dt>Options:</dt><dd><ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">transition_counting</span></code>: Counts the number of times that the simulation has transitioned between a given pair of states. After a critical number of transitions have occurred, the pair of states are merged to form a superbasin.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">energy_level</span></code>: States are merged based on energy levels filling up existing basins.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">rate</span></code>: States are merged based only on rate criteria.</p></li>
+</ul>
+</dd>
+</dl>
+<p>MCAMC provides a method for calculating transition rates across superbasins. An additional method is needed in order to decide when to combine states into a superbasin.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.CoarseGrainingConfig.max_size">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">max_size</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0</span></span><a class="headerlink" href="#eon.schema.CoarseGrainingConfig.max_size" title="Link to this definition">¶</a></dt>
+<dd><p>The maximal number of states that will be merged together. If 0, there is no limit.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.CoarseGrainingConfig.number_of_transitions">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">number_of_transitions</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">5</span></span><a class="headerlink" href="#eon.schema.CoarseGrainingConfig.number_of_transitions" title="Link to this definition">¶</a></dt>
+<dd><p>Only used if <a class="reference internal" href="#eon.schema.CoarseGrainingConfig.superbasin_scheme" title="eon.schema.CoarseGrainingConfig.superbasin_scheme"><code class="xref any py py-obj docutils literal notranslate"><span class="pre">eon.schema.CoarseGrainingConfig.superbasin_scheme</span></code></a> is
+<code class="docutils literal notranslate"><span class="pre">transition_counting</span></code>.</p>
+<p>This is the number of transitions that must occur between two states before they are merged into a superbasin.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.CoarseGrainingConfig.energy_increment">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">energy_increment</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.01</span></span><a class="headerlink" href="#eon.schema.CoarseGrainingConfig.energy_increment" title="Link to this definition">¶</a></dt>
+<dd><p>Only used if <a class="reference internal" href="#eon.schema.CoarseGrainingConfig.superbasin_scheme" title="eon.schema.CoarseGrainingConfig.superbasin_scheme"><code class="xref any py py-obj docutils literal notranslate"><span class="pre">eon.schema.CoarseGrainingConfig.superbasin_scheme</span></code></a> is
+<code class="docutils literal notranslate"><span class="pre">energy_level</span></code>.</p>
+<p>The first time each state is visited, it is assigned an energy level first equal to the energy of the minimum. Every time the state is visited again by the Monte Carlo simulation, the energy level is increased by this amount.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.CoarseGrainingConfig.rate_threshold">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">rate_threshold</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1000000000.0</span></span><a class="headerlink" href="#eon.schema.CoarseGrainingConfig.rate_threshold" title="Link to this definition">¶</a></dt>
+<dd><p>Only used if <a class="reference internal" href="#eon.schema.CoarseGrainingConfig.superbasin_scheme" title="eon.schema.CoarseGrainingConfig.superbasin_scheme"><code class="xref any py py-obj docutils literal notranslate"><span class="pre">eon.schema.CoarseGrainingConfig.superbasin_scheme</span></code></a> is
+<code class="docutils literal notranslate"><span class="pre">rate</span></code>.</p>
+<p>Any state with a rate (in 1/time) greater than this is merged into a single basin.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.CoarseGrainingConfig.superbasin_confidence">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">superbasin_confidence</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">True</span></span><a class="headerlink" href="#eon.schema.CoarseGrainingConfig.superbasin_confidence" title="Link to this definition">¶</a></dt>
+<dd><p>Superbasin KMC steps only consider exit processes from the superbasin. As
+fast processes get absorbed more and more into the superbasin, the relevant
+exit processes have higher and higher barriers. The confidence to have found
+all relevant processes leading away from a state is heavily influenced by
+the fast processes, that no longer exit the superbasin. To make sure that
+the confidence is adequately high for the barrier energies leaving the
+superbasin, additional searches need to be performed. This setting (which
+defaults to true) enables these additional searches. The searches are marked
+in states/&lt;state_number&gt;/search_results.txt by appending the number of the
+superbasin in which the search was performed in brackets. In general, this
+option should not be disabled! It exists only for debug purposes and cases
+where the user is sure that the additional searches are not needed.</p>
+<p>Superbasin KMC confidence.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.CoarseGrainingConfig.use_askmc">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">use_askmc</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">False</span></span><a class="headerlink" href="#eon.schema.CoarseGrainingConfig.use_askmc" title="Link to this definition">¶</a></dt>
+<dd><p>Mutually exclusive with <a class="reference internal" href="#eon.schema.CoarseGrainingConfig.use_mcamc" title="eon.schema.CoarseGrainingConfig.use_mcamc"><code class="xref any py py-obj docutils literal notranslate"><span class="pre">eon.schema.CoarseGrainingConfig.use_mcamc</span></code></a>.</p>
+<p>This option determines whether the AS-KMC coarse graining method will be used.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.CoarseGrainingConfig.askmc_confidence">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">askmc_confidence</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.9</span></span><a class="headerlink" href="#eon.schema.CoarseGrainingConfig.askmc_confidence" title="Link to this definition">¶</a></dt>
+<dd><p>The confidence for AS-KMC. This value determines the accuracy of the direction of the dynamics trajectory.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.CoarseGrainingConfig.askmc_barrier_raise_param">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">askmc_barrier_raise_param</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1.5</span></span><a class="headerlink" href="#eon.schema.CoarseGrainingConfig.askmc_barrier_raise_param" title="Link to this definition">¶</a></dt>
+<dd><p>This parameter sets how much the barriers are raised during AS-KMC.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.CoarseGrainingConfig.askmc_high_barrier_def">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">askmc_high_barrier_def</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">2.0</span></span><a class="headerlink" href="#eon.schema.CoarseGrainingConfig.askmc_high_barrier_def" title="Link to this definition">¶</a></dt>
+<dd><p>This parameter sets how high a barrier must be to be considered ‘high’ in AS-KMC.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.CoarseGrainingConfig.askmc_barrier_test_on">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">askmc_barrier_test_on</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">True</span></span><a class="headerlink" href="#eon.schema.CoarseGrainingConfig.askmc_barrier_test_on" title="Link to this definition">¶</a></dt>
+<dd><p>Because the implemented Superbasin Criterion actually only considers
+processes which have been passed over at least once, there is some chance
+that a low-barrier process in a superbasin might have not been visited at
+all while all other low-barrier processes have been visited at least
+<span class="math notranslate nohighlight">\(N_f\)</span> times. This is unlikely, but this test verifies that such has
+not happened, considering even processes which have not been visited when
+determining if the Superbasin Criterion has first, because the implemented
+Superbasin Criterion actually only considers processes which have been
+passed over at least once, there is some chance that a low-barrier process
+in a superbasin might have not been visited at all while all other
+low-barrier processes have been visited at least <span class="math notranslate nohighlight">\(N_f\)</span> times. This is
+unlikely, but this test verifies that such has not happened, considering
+even processes which have not been visited when determining if the
+Superbasin Criterion has passed. This check should not add significant
+overhead.</p>
+<p>This test verifies that no low-barrier process in a superbasin has been missed, considering even processes which have not been visited.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.CoarseGrainingConfig.askmc_connections_test_on">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">askmc_connections_test_on</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">False</span></span><a class="headerlink" href="#eon.schema.CoarseGrainingConfig.askmc_connections_test_on" title="Link to this definition">¶</a></dt>
+<dd><p>This parameter determines whether to ensure that there are no processes
+which connect states in the defined superbasin which have not been visited
+yet and which have a low-barrier. This check is somewhat more
+computationally expensive than the previous because structure comparisons
+have to be made when finding product states of unvisited processes.</p>
+<p>Ensures that there are no processes which connect states in the defined superbasin which have not been visited yet and which have a low-barrier.</p>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+<section id="references">
+<h2>References<a class="headerlink" href="#references" title="Link to this heading">¶</a></h2>
+<div class="docutils container" id="id3">
+<div role="list" class="citation-list">
+<div class="citation" id="id69" role="doc-biblioentry">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id1">CG_Nov01</a><span class="fn-bracket">]</span></span>
+<p>M. A. Novotny. <em>A Tutorial on Advanced Dynamic Monte Carlo Methods for Systems with Discrete State Spaces</em>, pages 153–210. WORLD SCIENTIFIC, April 2001. <a class="reference external" href="https://doi.org/10.1142/9789812811578_0003">doi:10.1142/9789812811578_0003</a>.</p>
+</div>
+<div class="citation" id="id93" role="doc-biblioentry">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id2">CG_Vot97</a><span class="fn-bracket">]</span></span>
+<p>Arthur F. Voter. Hyperdynamics: Accelerated Molecular Dynamics of Infrequent Events. <em>Physical Review Letters</em>, 78(20):3908–3911, May 1997. <a class="reference external" href="https://doi.org/10.1103/PhysRevLett.78.3908">doi:10.1103/PhysRevLett.78.3908</a>.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="amsel-state-confidence">
+<h2>amsel state confidence<a class="headerlink" href="#amsel-state-confidence" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">[AKMC]</span> <span class="pre">confidence_scheme</span> <span class="pre">=</span> <span class="pre">amsel</span></code> takes the confidence of a state from the
+<code class="docutils literal notranslate"><span class="pre">amsel</span></code> package. <code class="docutils literal notranslate"><span class="pre">[amsel]</span> <span class="pre">state_confidence</span></code> selects the score:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">heuristic</span></code> rises with the number of processes</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">good-turing</span></code> is one minus singletons over hits</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">reverse-capped</span></code> bounds the heuristic by the exit rate the state’s own searches found over that rate plus the rate known only from the far side</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">two-sided</span></code> is the share of saddles known from the far side that the searches recover, pooled over all states, with the same bound</p></li>
+</ul>
+<div class="highlight-ini notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="k">[AKMC]</span>
+</span><span data-line="2"><span class="na">confidence_scheme</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">amsel</span>
+</span><span data-line="3">
+</span><span data-line="4"><span class="k">[amsel]</span>
+</span><span data-line="5"><span class="na">state_confidence</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">two-sided</span>
+</span><span data-line="6"><span class="na">reverse_barrier_tolerance</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">0.02</span>
+</span></pre></div>
+</div>
+<p>Only a saddle search that was launched from a state and came back counts as a
+find of that state. When the trajectory enters a state, the reverse of the entry
+process is in its table and counts as known from the far side, not as a find.
+A state none of whose searches has found a process has confidence 0 for every
+score.</p>
+<section id="the-coverage-score">
+<h3>The coverage score<a class="headerlink" href="#the-coverage-score" title="Link to this heading">¶</a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">state_confidence</span> <span class="pre">=</span> <span class="pre">coverage</span></code> is for <code class="docutils literal notranslate"><span class="pre">displacement</span> <span class="pre">=</span> <span class="pre">direction_cover</span></code>, and it is
+the score the search loop below is built for. It uses none of the four scores
+above. <code class="docutils literal notranslate"><span class="pre">amsel</span></code> rebuilds the direction cover of the state from its search
+records and returns one minus the posterior probability that a missed exit
+carries more than <code class="docutils literal notranslate"><span class="pre">relevant_rate_share</span></code> of the state’s escape rate. That
+probability comes from how much of the cover of each active atom the searches
+have tried, what they found there, and at what rates. The state is as confident
+as its least covered atom.</p>
+<div class="highlight-ini notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="k">[AKMC]</span>
+</span><span data-line="2"><span class="na">confidence_scheme</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">amsel</span>
+</span><span data-line="3"><span class="na">confidence</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">0.95</span>
+</span><span data-line="4">
+</span><span data-line="5"><span class="k">[amsel]</span>
+</span><span data-line="6"><span class="na">displacement</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">direction_cover</span>
+</span><span data-line="7"><span class="na">state_confidence</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">coverage</span>
+</span><span data-line="8"><span class="na">relevant_rate_share</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">0.01</span>
+</span><span data-line="9"><span class="na">category_alpha</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">0.5</span>
+</span></pre></div>
+</div>
+<p>Under this score <code class="docutils literal notranslate"><span class="pre">[AKMC]</span> <span class="pre">confidence</span></code> is a probability. <code class="docutils literal notranslate"><span class="pre">0.95</span></code> searches a state
+until a relevant missed exit has posterior probability at most 0.05. A value
+chosen for one of eOn’s own schemes does not carry over: those are functions of
+repeat counts and are not probabilities. <code class="docutils literal notranslate"><span class="pre">relevant_rate_share</span></code> and
+<code class="docutils literal notranslate"><span class="pre">category_alpha</span></code> default to the values <code class="docutils literal notranslate"><span class="pre">amsel</span></code> uses, a share of 0.01 and
+Jeffreys’ prior of 1/2; a smaller share asks for more searches.</p>
+<p>A state with no search scores close to 0 from the estimator itself, and no
+other state enters the score, so the first state of a run is not a special
+case. A state with no free active atom has no cover; it is searched with the
+eOn displacement and scored with eOn’s <code class="docutils literal notranslate"><span class="pre">new</span></code> scheme. The log has one line per
+change of the records, <code class="docutils literal notranslate"><span class="pre">amsel</span> <span class="pre">coverage:</span> <span class="pre">state</span> <span class="pre">N</span> <span class="pre">confidence</span> <span class="pre">...</span></code>, with the
+worst and the mean missed-exit probability over the active atoms.</p>
+<p>The run searches the state it is in until the score meets <code class="docutils literal notranslate"><span class="pre">[AKMC]</span> <span class="pre">confidence</span></code>
+and then leaves, so each state it left was certified when it was left. After
+every pass the log reports the residence weight of the states that are not
+certified, <code class="docutils literal notranslate"><span class="pre">amsel</span> <span class="pre">residence</span> <span class="pre">share</span> <span class="pre">(reported,</span> <span class="pre">not</span> <span class="pre">enforced):</span> <span class="pre">eta_res=...</span></code>: the
+share of the mean time to leave the visited network, from the first state,
+that is spent in them. A process whose product was never entered counts as a
+way out of the network. The number is a record of how much of the mean time
+rests on unfinished tables. Nothing acts on it: the run does not return to a
+state because of it.</p>
+<p>With <code class="docutils literal notranslate"><span class="pre">discover_decide</span></code> on, an amsel exit is taken as soon as one process leaves
+the basin, even when the state is not confident. Set
+<code class="docutils literal notranslate"><span class="pre">discover_wait_for_confidence</span> <span class="pre">=</span> <span class="pre">true</span></code> to search until <code class="docutils literal notranslate"><span class="pre">[AKMC]</span> <span class="pre">confidence</span></code> is met
+and take the exit from that table.</p>
+</section>
+</section>
+<section id="amsel-search-starts">
+<h2>amsel search starts<a class="headerlink" href="#amsel-search-starts" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">[amsel]</span> <span class="pre">displacement</span> <span class="pre">=</span> <span class="pre">direction_cover</span></code> takes every saddle-search start of an
+AKMC state from <code class="docutils literal notranslate"><span class="pre">amsel</span></code>: <code class="docutils literal notranslate"><span class="pre">active_atoms</span></code> selects the atoms, and the direction
+cover of the state gives the next start. Recycling and the kinetic database
+still come first. The <code class="docutils literal notranslate"><span class="pre">[Saddle</span> <span class="pre">Search]</span></code> displacement weights are then not used.</p>
+<p>A start is an arm of the cover, a centre atom and a direction on it. <code class="docutils literal notranslate"><span class="pre">amsel</span></code>
+plans it from the state’s search records: it rebuilds the cover from what
+every earlier search of the state ended on and returns its best free arm, so
+the directions tried on an atom spread away from the ones already tried and
+toward the gaps the results leave. The push is the seed of the arm, which
+moves the centre atom along the direction and its neighbours with it, scaled
+so that the whole displacement has length <code class="docutils literal notranslate"><span class="pre">displace_magnitude</span></code>.</p>
+<p>The client begins a search at the start it is sent only when
+<code class="docutils literal notranslate"><span class="pre">[Saddle</span> <span class="pre">Search]</span> <span class="pre">client_displace_type</span></code> is <code class="docutils literal notranslate"><span class="pre">load</span></code>; with any other value it draws
+a displacement of its own. Every job with an amsel start is therefore sent with
+<code class="docutils literal notranslate"><span class="pre">client_displace_type</span> <span class="pre">=</span> <span class="pre">load</span></code>, and a <code class="docutils literal notranslate"><span class="pre">config.ini</span></code> that sets another value next
+to <code class="docutils literal notranslate"><span class="pre">direction_cover</span></code> is rejected when it is read. Leave the key out or set it
+to <code class="docutils literal notranslate"><span class="pre">load</span></code>.</p>
+<p>A state with no free active atom takes the <code class="docutils literal notranslate"><span class="pre">[Saddle</span> <span class="pre">Search]</span></code> displacement
+instead. A cell without a defect is one, such as the crystal a vacancy and an
+interstitial leave when they recombine. The log then has a line
+<code class="docutils literal notranslate"><span class="pre">amsel</span> <span class="pre">direction_cover:</span> <span class="pre">state</span> <span class="pre">N</span> <span class="pre">uses</span> <span class="pre">the</span> <span class="pre">eOn</span> <span class="pre">displacement</span> <span class="pre">from</span> <span class="pre">here</span> <span class="pre">on</span></code>, the
+reason is a record of kind <code class="docutils literal notranslate"><span class="pre">fallback</span></code> in the state’s search records, and the searches of
+that state have type <code class="docutils literal notranslate"><span class="pre">random</span></code> in <code class="docutils literal notranslate"><span class="pre">search_results.txt</span></code>.</p>
+<p>So does a state whose cover has no arm left: every arm is recorded or out.
+Repeating arms would count the same finds again.</p>
+<p>Every start and what its search ended on are kept as records of a readcon-db
+corpus in the state directory, <code class="docutils literal notranslate"><span class="pre">states/N/searches.db</span></code>. A search is two
+trajectories of one frame: <code class="docutils literal notranslate"><span class="pre">2</span> <span class="pre">*</span> <span class="pre">wuid</span></code> is written when the job is created and
+<code class="docutils literal notranslate"><span class="pre">2</span> <span class="pre">*</span> <span class="pre">wuid</span> <span class="pre">+</span> <span class="pre">1</span></code> when its result is registered. A start with no second trajectory
+has not come back. The fields of a record are under <code class="docutils literal notranslate"><span class="pre">eon_search</span></code> in the
+metadata of its frame.</p>
+<p>A record holds no second copy of a structure eOn keeps. The frame of a start
+holds the atoms its push moves, and the record the push as it was applied:
+<code class="docutils literal notranslate"><span class="pre">mode</span></code> lists each of those atoms with its unit vector, <code class="docutils literal notranslate"><span class="pre">magnitude</span></code> the length,
+<code class="docutils literal notranslate"><span class="pre">atoms</span></code> their rows in the state, written so that the numbers read back
+unchanged. The structure the client was sent is the reactant plus that push.
+The frame of a result holds the active atoms of the structure the search
+ended on. A search that landed on a process names it by <code class="docutils literal notranslate"><span class="pre">process_id</span></code>; its
+saddle and far minimum are in <code class="docutils literal notranslate"><span class="pre">states/N/procdata</span></code>. A search that landed on no
+process leaves no file in eOn unless <code class="docutils literal notranslate"><span class="pre">[Debug]</span> <span class="pre">keep_bad_saddles</span></code> is set, and its
+record then names the directory. A search of a 4000-atom state costs about
+10 kB on disk.</p>
+<p>A search can find a connected saddle that eOn leaves off the table, as it does
+above the thermal window. Its record is <code class="docutils literal notranslate"><span class="pre">connected</span></code> with <code class="docutils literal notranslate"><span class="pre">off_table</span></code> set, the
+barrier and the energies, no process and no rate: the direction led to a
+saddle, and the saddle is no exit of the table. eOn keeps no file of it, so the
+active atoms of the saddle and of the far minimum are the two frames of that
+record.</p>
+<p>The next start is planned from this corpus and from nothing else, so a start is
+used when its search is created: a search that fails or is lost is not tried
+again. The records are read in work-unit order, so the plan does not depend on
+the order in which several clients return.</p>
+<p>The corpus is an LMDB directory. It follows <code class="docutils literal notranslate"><span class="pre">[Paths]</span> <span class="pre">states</span></code>, and LMDB does not
+support network filesystems: put the state directory on a local disk when the
+run directory is not. One corpus is opened per state, each with a lock file,
+and at most eight are open at a time.</p>
+<p>A server that stops between recording a start and submitting its job finds the
+record when it starts again and sends that start; it does not plan a second
+one for the same work unit. A server that stops between registering a result
+and recording it leaves the start without a result: its arm stays taken, and
+the coverage score counts it as not returned. A start with no second
+trajectory has not come back. The next start is planned from this corpus and
+from nothing else, so a start is used when its search is created: a search
+that fails or is lost is not tried again. The records are read in work-unit
+order, so the plan does not depend on the order in which several clients
+return.</p>
+<p>The corpus needs the <code class="docutils literal notranslate"><span class="pre">readcon_db</span></code> module. <code class="docutils literal notranslate"><span class="pre">direction_cover</span></code> is rejected when
+the configuration is read if the module does not load, and it is rejected with
+<code class="docutils literal notranslate"><span class="pre">[AKMC]</span> <span class="pre">server_side_process_search</span> <span class="pre">=</span> <span class="pre">true</span></code>, which keeps no records.</p>
+<div class="highlight-ini notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="k">[amsel]</span>
+</span><span data-line="2"><span class="na">displacement</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">direction_cover</span>
+</span><span data-line="3"><span class="na">active_atoms</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">decaf_clustering</span>
+</span></pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">amsel</span></code> has to be built with the <code class="docutils literal notranslate"><span class="pre">direction-cover</span></code> feature.</p>
+</section>
+</section>
+
+        </article><button class="back-to-top" type="button">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+  </svg>
+  <span>Back to top</span>
+</button><div class="navigation flex print:hidden"><div class="navigation-prev">
+    <a href="recycling.html">
+      <i class="i-lucide chevron-left"></i>
+      <div class="page-info">
+        <span>Previous</span><div class="title">Recycling</div></div>
+    </a>
+  </div><div class="navigation-next">
+    <a href="dynamics.html">
+      <div class="page-info">
+        <span>Next</span>
+        <div class="title">Dynamics</div>
+      </div>
+      <i class="i-lucide chevron-right"></i>
+    </a>
+  </div></div></div>
+    </div>
+  </main>
+</div>
+<footer class="sy-foot">
+  <div class="sy-foot-inner sy-container mx-auto">
+    <div
+      style="
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        margin-bottom: 1.5rem;
+        color: var(--sy-c-text-weak);
+        font-size: 0.9em;
+      "
+    >
+      <div
+        style="
+          display: flex;
+          flex-wrap: wrap;
+          justify-content: center;
+          gap: 1rem;
+          align-items: center;
+        "
+      >
+        
+        <span style="display: inline-flex; align-items: center; gap: 0.3em">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="1em"
+            height="1em"
+            viewBox="0 0 24 24"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <path d="M7,20H4V4h3V20z M14,20h-3V12h3V20z M21,20h-3V8h3V20z" />
+          </svg>
+          <span
+            >Analytics by
+            <a
+              href="https://antics.turtletech.us/"
+              target="_blank"
+              rel="noopener noreferrer"
+              style="color: inherit; text-decoration: underline"
+              >antics</a
+            ></span
+          >
+        </span>
+
+        
+        <span style="display: inline-flex; align-items: center; gap: 0.3em">
+          <span>provided by</span>
+          <span style="display: inline-flex; align-items: center; gap: 0.3em">
+            <svg xmlns="http://www.w3.org/2000/svg" width="1.4em" height="1.4em" viewBox="0 0 64 64" aria-hidden="true"><g fill-rule="evenodd"><ellipse cx="32" cy="11" fill="#80D25B" rx="7" ry="9"/><path fill="#80D25B" d="M20.3,46c0,0-3.2,9.9.3,13.8c3.5,3.9 6.1,3.4 6.1-6C26.8,44.3 20.3,46 20.3,46Z"/><path fill="#80D25B" d="M38.3,46c0,0-3.2,9.9.4,13.8c3.5,3.9 6.1,3.4 6.1-6C44.8,44.3 38.3,46 38.3,46Z" transform="matrix(-1 0 0 1 81.8 0)"/><path fill="#80D25B" d="M20.6,21.2c0,0-6.7-5.8-10.5-5.2C6.2,16.7 6,22.2 6,24c0,1.8 1.8,13.3 3.8,12.5c2-0.8 4-8.5 4-8.5c1.9,2.3 4.8,2.5 4.8,2.5L20.6,21.2Z"/><path fill="#80D25B" d="M57.6,21.2c0,0-6.6-5.8-10.5-5.2C43.2,16.7 43,22.2 43,24c0,1.8 1.8,13.3 3.8,12.5c2-0.8 4-8.5 4-8.5c1.9,2.3 4.8,2.5 4.8,2.5L57.6,21.2Z" transform="matrix(-1 0 0 1 100.623 0)"/><path fill="#BD7575" stroke="#595959" stroke-linecap="round" stroke-width="2" d="M32,53C40.8,53 48,44.5 48,34C48,23.5 46.7,17 32,17C17.3,17 16,23.5 16,34C16,44.5 23.2,53 32,53Z"/><polygon fill="#BD7575" stroke="#595959" stroke-linecap="round" stroke-width="2" points="32 22 38.9 26 38.9 34 32 38 25.1 34 25.1 26"/><path stroke="#595959" stroke-linecap="round" stroke-width="2" d="M30,8C28.9,8 28,8.9 28,10"/><path stroke="#595959" stroke-linecap="round" stroke-width="2" d="M36,8C34.9,8 34,8.9 34,10" transform="matrix(-1 0 0 1 70 0)"/><path stroke="#595959" stroke-linecap="round" stroke-width="2" d="M32.1,38.2L32.1,52.4M32,21.7L32,17M25.2,26L17.7,23.1M25.1,34.2L16.8,38.9"/><path stroke="#595959" stroke-linecap="round" stroke-width="2" d="M46.2,26L38.7,23.1" transform="matrix(-1 0 0 1 84.951 0)"/><path stroke="#595959" stroke-linecap="round" stroke-width="2" d="M47.1,34.2L38.8,38.9" transform="matrix(-1 0 0 1 85.891 0)"/></g></svg>
+            <a
+              href="https://turtletech.us/"
+              target="_blank"
+              rel="noopener noreferrer"
+              style="color: inherit; text-decoration: underline"
+              >TurtleTech ehf</a
+            >
+          </span>
+        </span>
+
+        
+        <span style="display: inline-flex; align-items: center; gap: 0.3em">
+          <span>hosted by</span>
+          <a
+            href="https://www.netlify.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            style="color: inherit; text-decoration: underline"
+            >Netlify</a
+          >
+        </span>
+      </div>
+    </div>
+
+    
+    <div class="sy-foot-reserved md:flex justify-between items-center">
+      <div class="sy-foot-copyright"><p>2026, the eOn developers</p>
+  
+  <p>
+    Made with
+    
+    <a href="https://www.sphinx-doc.org/">Sphinx</a> and
+    
+    <a href="https://shibuya.lepture.com">Shibuya theme</a>.
+  </p>
+</div> <div class="sy-foot-socials">
+<a href="https://github.com/TheochemUI/eOn" aria-label="GitHub">
+  <iconify-icon icon="simple-icons:github"></iconify-icon>
+</a></div>
+    </div>
+  </div>
+</footer>
+      <script src="../_static/documentation_options.js?v=229cbe3b"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=f281be69"></script>
+      <script>let toggleHintShow = 'Click to show';</script>
+      <script>let toggleHintHide = 'Click to hide';</script>
+      <script>let toggleOpenOnPrint = 'true';</script>
+      <script src="../_static/togglebutton.js?v=1ae7504c"></script>
+      <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+      <script src="../_static/design-tabs.js?v=f930bc37"></script>
+      <script src="../_static/shibuya.js?v=cac61aee"></script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script></body>
+</html>

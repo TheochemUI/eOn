@@ -1,0 +1,1616 @@
+<!DOCTYPE html>
+<html lang="en" data-accent-color="teal" data-content_root="../">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Saddle search - eOn</title><link rel="shortcut icon" href="../_static/favicon.ico"/><link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="Basin hopping" href="basin_hopping.html" /><link rel="prev" title="Adaptive kinetic Monte Carlo" href="akmc.html" />
+      <link rel="canonical" href="https://eondocs.org/versions/v3.7.0/user_guide/saddle_search.html" /><script>
+    function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
+    setColorMode(localStorage._theme||"auto");
+  </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=e1a1ceaf" />
+    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=44020203" />
+    <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="../_static/togglebutton.css?v=9c3e77be" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx_contributors.css?v=fe9086e2" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/autodoc_pydantic.css" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link media="print" rel="stylesheet" type="text/css" href="../_static/print.css?v=20ff2c19" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=c1ed689c" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --sy-f-text: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+  --sy-f-heading: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+}
+</style>
+    <meta property="og:type" content="website"/>
+  <meta property="og:url" content="https://eondocs.org/versions/v3.7.0/user_guide/saddle_search.html"/>
+  <meta property="og:title" content="Saddle search"/>
+    <meta name="twitter:card" content="summary"/>
+  <!-- Antics analytics -->
+<script defer src="https://antics-api.turtletech.us/antics.js"></script>
+<script>window.antics=window.antics||{event:function(){}};document.addEventListener('click',function(e){var a=e.target.closest('a');if(a&&a.hostname&&a.hostname!==location.hostname)antics.event('Outbound Link',{url:a.href})});</script></head>
+<body><div class="sy-head">
+  <div class="sy-head-blur"></div>
+  <div class="sy-head-inner sy-container mx-auto">
+    <a class="sy-head-brand" href="../index.html">
+      <img class="light-logo" src="../_static/logo/eon_v3_light.svg" alt="eOn" height="28" loading="lazy" />
+      <img class="dark-logo" src="../_static/logo/eon_v3_dark.svg" alt="eOn" height="28" loading="lazy" />
+      <strong>eOn</strong>
+    </a>
+    <div class="sy-head-nav" id="head-nav">
+      <nav class="sy-head-links"><ul><li class="link"><a href="/api-cpp/index.html">C++ API</a></li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-2" aria-controls="nav-children-2">
+            <span>Ecosystem</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-2" aria-labelledby="nav-trigger-2"><li><a href="https://rgpycrumbs.rgoswami.me">
+                <span>rgpycrumbs</span>
+                <small>Python helpers for eOn workflows</small>
+              </a></li><li><a href="https://chemparseplot.rgoswami.me">
+                <span>chemparseplot</span>
+                <small>Parsing and plotting for computational chemistry</small>
+              </a></li></ul>
+      </li></ul></nav>
+      <div class="sy-head-extra flex items-center print:hidden"><form class="searchbox flex items-center" action="../search.html" method="get">
+  <input type="text" name="q" placeholder="Search" />
+  <kbd>/</kbd>
+</form><div class="sy-head-socials">
+  <a href="https://github.com/TheochemUI/eOn" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div></div>
+    </div>
+    <div class="sy-head-actions flex items-center shrink-0 print:hidden"><button class="js-theme theme-switch flex items-center"
+data-aria-auto="Switch to light color mode"
+data-aria-light="Switch to dark color mode"
+data-aria-dark="Switch to auto color mode">
+<i class="i-lucide theme-icon"></i>
+</button><button class="md:hidden flex items-center js-menu" aria-label="Menu" type="button" aria-controls="head-nav" aria-expanded="false">
+        <div class="hamburger">
+          <span class="hamburger_1"></span>
+          <span class="hamburger_2"></span>
+          <span class="hamburger_3"></span>
+        </div>
+      </button>
+    </div>
+  </div>
+</div>
+<div class="sy-page sy-container flex mx-auto">
+  <aside id="lside" class="sy-lside md:w-72 md:shrink-0 print:hidden">
+    <div class="sy-lside-inner md:sticky">
+      <div class="sy-scrollbar p-6">
+        <div class="globaltoc" data-expand-depth="2"><p class="caption" role="heading" aria-level="3"><span class="caption-text">Contents</span></p>
+<ul class="current">
+<li class="toctree-l1 _expand"><a class="reference internal" href="../team.html">eOn team</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../citing.html">Citing eOn</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../install/index.html">Installation</a><ul>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../install/eessi.html">Build develop on EESSI</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../install/lammps.html">LAMMPS</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../install/index.html#obtaining-sources">Obtaining sources</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../install/index.html#european-environment-for-scientific-software-installations-eessi">European environment for scientific software installations (EESSI)</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../install/index.html#licenses">Licenses</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../tutorials/index.html">Tutorials</a><ul>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../tutorials/systems/index.html">Real systems for documentation</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/systems/morse_pt_neb.html">Morse Pt NEB (built-in potential)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/systems/lj_minimization.html">LJ cluster minimization (built-in potential)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/systems/pt_saddle.html">Morse Pt saddle search (built-in potential)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/systems/irc_after_saddle.html">Follow the intrinsic reaction coordinate from a saddle</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../tutorials/akmc.html">AKMC Tutorial</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../tutorials/parrep.html">Running a Parallel Replica Job</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../tutorials/displacement_scripts.html">Targeted displacement for saddle searches</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../tutorials/dict_config.html">Dictionary-Style Configuration</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../tutorials/visualization.html">Visualizing optimization trajectories</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../tutorials/CECAM_LTS_MAP_2024/index.html">CECAM Workshop 2024</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/CECAM_LTS_MAP_2024/troubleshooting.html">Virtualbox Troublshooting</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">User guide</a><ul class="current">
+<li class="toctree-l2 _expand"><a class="reference internal" href="pyeonclient.html">pyeonclient</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="neighbor_lists.html">Neighbor lists</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="aiida.html">AiiDA (<code class="docutils literal notranslate"><span class="pre">aiida-eon</span></code>)</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="ext_pot.html">External Potential</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="lammps_pot.html">LAMMPS Potential</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="ase_pot.html">ASE interface</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="metatomic_pot.html">Metatomic interface</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="quip.html">QUIP with LAMMPS</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="mpi_potential.html">MPI potential</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="algorithm_selection.html">Choosing an algorithm</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="main.html">General simulation parameters</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="structure_input.html">Structure input formats</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="potential.html">Potential</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="structure_comparison.html">Structure comparison</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="optimizer.html">Optimizer</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="minimization.html">Minimization</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="neb.html">Nudged elastic band</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="dimer.html">Dimer method</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="lanczos.html">Lanczos</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="artn.html">ARTn (Activation-Relaxation Technique nouveau)</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="hessian.html">Hessian</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="finite_difference.html">Finite-difference curvature</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="lineb.html">Line-integral NEB (LI-NEB)</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="instanton.html">Tunnelling splittings</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="prefactor.html">Prefactor</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="akmc.html">Adaptive kinetic Monte Carlo</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Saddle search</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="basin_hopping.html">Basin hopping</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="global_optimization.html">Minima hopping</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="monte_carlo.html">Monte Carlo</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="replica_exchange.html">Replica exchange</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="process_search.html">Process search</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="recycling.html">Recycling</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="coarse_graining.html">Coarse graining</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="dynamics.html">Dynamics</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="parallel_replica.html">Parallel replica</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="hyperdynamics.html">Hyperdynamics</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="tad.html">Temperature accelerated dynamics</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="oh_tst.html">Optimal hyperplane transition state theory</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="communicator.html">Communicator</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="debug.html">Debug</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="paths.html">Paths</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="stdpar.html">nvc++ stdpar (NEB image forces)</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="kdb.html">Kinetic database</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="rgpot_integration.html">rgpot integration (three roles)</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="rgpot_pot.html">RgpotPot (direct in-process rgpot)</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="rgpot_metatomic.html">Metatomic backends (fat, RGPOT, ASE)</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="serve_mode.html">Serve mode</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../devdocs/index.html">Development documentation</a><ul>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../devdocs/testing.html">Tests</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../devdocs/benchmarks.html">Benchmarks</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../devdocs/parallel-potentials.html">Parallel force evaluation</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../devdocs/library-api.html">Library API</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../devdocs/in-process.html">In-process jobs (no file IPC)</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../devdocs/abi-surface.html">Public C++ surface</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../devdocs/relax-engine.html">Relax engine library</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../devdocs/rgpot-migration.html">rgpot kernel inventory</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../devdocs/porting_potentials.html">Porting potentials</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../devdocs/hessian.html">Hessian range</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../devdocs/docbuild.html">Working with the documentation</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../devdocs/svn.html">Subversion</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../devdocs/svn-migration.html">Migrating from SVN</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../devdocs/tracking-changes.html">Tracking changes</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../devdocs/release.html">Release workflow</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../devdocs/design/client/index.html">Client design</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../devdocs/design/client/types.html">Type system</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../devdocs/design/client/safemath.html">SafeMath utilities</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../devdocs/design/client/exact-reduction.html">Exact reductions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../devdocs/design/client/parameters.html">Parameters system</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../devdocs/design/client/neb-modularization.html">NEB modularization</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../devdocs/design/client/confile.html">CON file I/O via readcon-core</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../devdocs/pyeonclient.html">pyeonclient (nanobind client bindings)</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../devdocs/eon-schema.html">eon-schema (shared parameter package)</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../devdocs/pyeonclient-pypi.html">pyeonclient on PyPI</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../apidocs/index.html">API Reference</a><ul>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../apidocs/eon/eon.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.mcamc.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.mcamc</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../apidocs/eon/eon.mcamc.mcamc.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.mcamc.mcamc</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.contracts.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.contracts</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../apidocs/eon/eon.contracts.load_outcome.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.contracts.load_outcome</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.geometry.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.geometry</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../apidocs/eon/eon.geometry.cell.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.geometry.cell</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../apidocs/eon/eon.geometry.pbc.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.geometry.pbc</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../apidocs/eon/eon.geometry.wire.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.geometry.wire</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../apidocs/eon/eon.geometry.neighbors.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.geometry.neighbors</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../apidocs/eon/eon.geometry.process.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.geometry.process</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.communicator_inprocess.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.communicator_inprocess</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.process_id.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.process_id</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.params_ssot.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.params_ssot</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.prstatelist.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.prstatelist</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.parallelreplica.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.parallelreplica</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.server.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.server</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.cancel.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.cancel</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.akmcstatelist.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.akmcstatelist</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.concorpus.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.concorpus</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.amsel_residence.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.amsel_residence</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.askmc.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.askmc</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.amsel_superbasin_gate.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.amsel_superbasin_gate</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.mpiwait.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.mpiwait</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.atoms.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.atoms</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.approach.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.approach</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.amsel_confidence.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.amsel_confidence</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.state.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.state</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.recycling.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.recycling</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.fileio.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.fileio</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.structure.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.structure</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.job_result.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.job_result</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.basinhopping.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.basinhopping</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.explorer.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.explorer</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.amsel_records.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.amsel_records</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.statelist.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.statelist</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.akmc.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.akmc</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.movie.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.movie</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.prstate.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.prstate</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.akmcstate.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.akmcstate</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.superbasinscheme.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.superbasinscheme</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.displace.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.displace</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.process_catalog.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.process_catalog</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.pyeonclient_bridge.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.pyeonclient_bridge</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.amsel_search.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.amsel_search</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.locking.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.locking</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.communicator.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.communicator</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.escaperate.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.escaperate</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.superbasin.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.superbasin</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.config.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.config</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../releases/index.html">Releases</a><ul>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/changelog.html">Changelog</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v3.7.0/index.html">eOn 3.7.0</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v3.5.0/index.html">[v3.5.0] - 2026-10-01</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../releases/v3.5.0/release-notes.html">eOn 3.5.0</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v3.4.0/index.html">[v3.4.0] - 2026-09-29</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../releases/v3.4.0/release-notes.html">eOn 3.4.0</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v3.3.1/index.html">[v3.3.1] - 2026-09-27</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../releases/v3.3.1/release-notes.html">eOn 3.3.1</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v3.3.0/index.html">[v3.3.0] - 2026-09-15</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../releases/v3.3.0/release-notes.html">eOn 3.3.0</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v3.2.1/index.html">[v3.2.1] - 2026-09-13</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../releases/v3.2.1/release-notes.html">eOn 3.2.1</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v3.2.0/index.html">[v3.2.0] - 2026-08-16</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../releases/v3.2.0/release-notes.html">eOn 3.2.0</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v2.17.0/release-notes.html">eOn 2.17.0</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v2.16.0/index.html">[v2.16.0] - 2026-07-03</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../releases/v2.16.0/release-notes.html">Release notes</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v2.15.0/index.html">[v2.15.0] - 2026-06-24</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../releases/v2.15.0/release-notes.html">Release notes</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v2.14.0/index.html">[v2.14.0] - 2026-04-24</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../releases/v2.14.0/release-notes.html">Release notes</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v2.13.0/index.html">[v2.13.0] - 2026-04-18</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../releases/v2.13.0/release-notes.html">Release notes</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v2.12.0/index.html">[v2.12.0] - 2026-03-08</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../releases/v2.12.0/release-notes.html">Release notes</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v2.11.2/index.html">[v2.11.2] - 2026-03-02</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../releases/v2.11.2/release-notes.html">Release notes</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v2.11.1/index.html">[v2.11.1] - 2026-03-01</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../releases/v2.11.1/release-notes.html">Release notes</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v2.11.0/index.html">[v2.11.0] - 2026-02-24</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../releases/v2.11.0/release-notes.html">Release notes</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v2.10.2/index.html">[v2.10.2] - 2026-02-22</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../releases/v2.10.2/release-notes.html">Release notes</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v2.10.1/index.html">[v2.10.1] - 2026-02-18</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../releases/v2.10.1/release-notes.html">Release notes</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v2.10.0/index.html">[v2.10.0] - 2026-02-15</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../releases/v2.10.0/release-notes.html">Release notes</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v2.9.0/index.html">[v2.9.0] - 2026-01-27</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../releases/v2.9.0/release-notes.html">Release notes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../releases/v2.9.0/publications.html">Related publications</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v2.8.2/index.html">[v2.8.2] - 2025-12-01</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../releases/v2.8.2/release-notes.html">Release notes</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v2.8.1/index.html">[v2.8.1] - 2025-11-03</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../releases/v2.8.1/release-notes.html">Release notes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../releases/v2.8.1/publications.html">Related Publications</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v2.8.0/index.html">[v2.8.0] - 2025-09-04</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../releases/v2.8.0/release-notes.html">Release notes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../releases/v2.8.0/publications.html">Related publications</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../glossary.html">Glossary</a></li>
+</ul>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="lside-overlay js-menu" role="button" aria-label="Close left sidebar" aria-controls="lside" aria-expanded="false"></div>
+  <aside id="rside" class="sy-rside pb-3 w-64 shrink-0 order-last">
+    <button class="rside-close js-menu xl:hidden" aria-label="Close Table of Contents" type="button" aria-controls="rside" aria-expanded="false">
+      <i class="i-lucide close"></i>
+    </button>
+    <div class="sy-scrollbar sy-rside-inner px-6 xl:top-16 xl:sticky xl:pl-0 pt-6 pb-4"><div class="localtoc"><h3>On this page</h3><ul>
+<li><a class="reference internal" href="#displacement-strategies">Displacement strategies</a><ul>
+<li><a class="reference internal" href="#epicenters-and-weight-based-selection">Epicenters and Weight-Based Selection</a></li>
+<li><a class="reference internal" href="#radius-and-magnitude">Radius and Magnitude</a></li>
+<li><a class="reference internal" href="#displacing-all-listed-atoms">Displacing all listed atoms</a></li>
+<li><a class="reference internal" href="#dynamic-atom-lists-via-scripts">Dynamic atom lists via scripts</a></li>
+<li><a class="reference internal" href="#client-side-displacement">Client-Side Displacement</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#basin-hopping">Basin hopping</a></li>
+<li><a class="reference internal" href="#configuration">Configuration</a><ul>
+<li><a class="reference internal" href="#eon.schema.SaddleSearchConfig"><code class="docutils literal notranslate"><span class="pre">SaddleSearchConfig</span></code></a><ul>
+<li><a class="reference internal" href="#eon.schema.SaddleSearchConfig.method"><code class="docutils literal notranslate">method</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.SaddleSearchConfig.min_mode_method"><code class="docutils literal notranslate">min_mode_method</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.SaddleSearchConfig.disp_at_random"><code class="docutils literal notranslate">disp_at_random</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.SaddleSearchConfig.max_energy"><code class="docutils literal notranslate">max_energy</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.SaddleSearchConfig.max_step_size"><code class="docutils literal notranslate">max_step_size</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.SaddleSearchConfig.displace_radius"><code class="docutils literal notranslate">displace_radius</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.SaddleSearchConfig.displace_magnitude"><code class="docutils literal notranslate">displace_magnitude</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.SaddleSearchConfig.displace_min_norm"><code class="docutils literal notranslate">displace_min_norm</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.SaddleSearchConfig.displace_random_weight"><code class="docutils literal notranslate">displace_random_weight</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.SaddleSearchConfig.displace_not_FCC_HCP_weight"><code class="docutils literal notranslate">displace_not_FCC_HCP_weight</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.SaddleSearchConfig.displace_not_TCP_BCC_weight"><code class="docutils literal notranslate">displace_not_TCP_BCC_weight</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.SaddleSearchConfig.displace_not_TCP_weight"><code class="docutils literal notranslate">displace_not_TCP_weight</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.SaddleSearchConfig.displace_water_weight"><code class="docutils literal notranslate">displace_water_weight</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.SaddleSearchConfig.displace_least_coordinated_weight"><code class="docutils literal notranslate">displace_least_coordinated_weight</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.SaddleSearchConfig.displace_under_coordinated_weight"><code class="docutils literal notranslate">displace_under_coordinated_weight</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.SaddleSearchConfig.displace_listed_atom_weight"><code class="docutils literal notranslate">displace_listed_atom_weight</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.SaddleSearchConfig.displace_atom_list"><code class="docutils literal notranslate">displace_atom_list</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.SaddleSearchConfig.displace_atom_kmc_state_script"><code class="docutils literal notranslate">displace_atom_kmc_state_script</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.SaddleSearchConfig.displace_listed_type_weight"><code class="docutils literal notranslate">displace_listed_type_weight</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.SaddleSearchConfig.displace_type_list"><code class="docutils literal notranslate">displace_type_list</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.SaddleSearchConfig.molecule_list"><code class="docutils literal notranslate">molecule_list</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.SaddleSearchConfig.displace_all_listed"><code class="docutils literal notranslate">displace_all_listed</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.SaddleSearchConfig.displace_max_coordination"><code class="docutils literal notranslate">displace_max_coordination</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.SaddleSearchConfig.displace_1d"><code class="docutils literal notranslate">displace_1d</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.SaddleSearchConfig.converged_force"><code class="docutils literal notranslate">converged_force</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.SaddleSearchConfig.max_iterations"><code class="docutils literal notranslate">max_iterations</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.SaddleSearchConfig.nonlocal_count_abort"><code class="docutils literal notranslate">nonlocal_count_abort</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.SaddleSearchConfig.nonlocal_distance_abort"><code class="docutils literal notranslate">nonlocal_distance_abort</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.SaddleSearchConfig.client_displace_type"><code class="docutils literal notranslate">client_displace_type</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.SaddleSearchConfig.stdev_translation"><code class="docutils literal notranslate">stdev_translation</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.SaddleSearchConfig.stdev_rotation"><code class="docutils literal notranslate">stdev_rotation</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.SaddleSearchConfig.void_bias_fraction"><code class="docutils literal notranslate">void_bias_fraction</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.SaddleSearchConfig.random_mode"><code class="docutils literal notranslate">random_mode</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.SaddleSearchConfig.irc_after"><code class="docutils literal notranslate">irc_after</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.SaddleSearchConfig.irc_step_size"><code class="docutils literal notranslate">irc_step_size</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.SaddleSearchConfig.irc_converged_force"><code class="docutils literal notranslate">irc_converged_force</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.SaddleSearchConfig.irc_max_steps"><code class="docutils literal notranslate">irc_max_steps</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.SaddleSearchConfig.confine_positive"><code class="docutils literal notranslate">confine_positive</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.SaddleSearchConfig.bowl_breakout"><code class="docutils literal notranslate">bowl_breakout</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.SaddleSearchConfig.bowl_active_atoms"><code class="docutils literal notranslate">bowl_active_atoms</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.SaddleSearchConfig.dynamics_temperature"><code class="docutils literal notranslate">dynamics_temperature</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.SaddleSearchConfig.dynamics_state_check_interval"><code class="docutils literal notranslate">dynamics_state_check_interval</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.SaddleSearchConfig.dynamics_record_interval"><code class="docutils literal notranslate">dynamics_record_interval</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.SaddleSearchConfig.dynamics_linear_interpolation"><code class="docutils literal notranslate">dynamics_linear_interpolation</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.SaddleSearchConfig.dynamics_max_init_curvature"><code class="docutils literal notranslate">dynamics_max_init_curvature</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.SaddleSearchConfig.zero_mode_abort_curvature"><code class="docutils literal notranslate">zero_mode_abort_curvature</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.SaddleSearchConfig.nonnegative_displacement_abort"><code class="docutils literal notranslate">nonnegative_displacement_abort</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.SaddleSearchConfig.max_single_displace"><code class="docutils literal notranslate">max_single_displace</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.SaddleSearchConfig.remove_rotation"><code class="docutils literal notranslate">remove_rotation</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.SaddleSearchConfig.perp_force_ratio"><code class="docutils literal notranslate">perp_force_ratio</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.SaddleSearchConfig.confine_positive_min_force"><code class="docutils literal notranslate">confine_positive_min_force</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.SaddleSearchConfig.confine_positive_scale_ratio"><code class="docutils literal notranslate">confine_positive_scale_ratio</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.SaddleSearchConfig.confine_positive_boost"><code class="docutils literal notranslate">confine_positive_boost</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.SaddleSearchConfig.confine_positive_min_active"><code class="docutils literal notranslate">confine_positive_min_active</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.SaddleSearchConfig.prfo_refine"><code class="docutils literal notranslate">prfo_refine</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.SaddleSearchConfig.prfo_refine_force"><code class="docutils literal notranslate">prfo_refine_force</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.SaddleSearchConfig.prfo_refine_max_iterations"><code class="docutils literal notranslate">prfo_refine_max_iterations</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><a class="reference internal" href="#gaussian-process-dimer">Gaussian process dimer</a></li>
+<li><a class="reference internal" href="#intrinsic-reaction-coordinate-after-the-saddle">Intrinsic reaction coordinate after the saddle</a></li>
+<li><a class="reference internal" href="#output">Output</a></li>
+<li><a class="reference internal" href="#refining-a-converged-saddle">Refining a converged saddle</a><ul>
+<li><a class="reference internal" href="#how-to-refine-a-dimer-saddle">How to refine a dimer saddle</a></li>
+<li><a class="reference internal" href="#reference">Reference</a></li>
+<li><a class="reference internal" href="#when-refinement-pays-off">When refinement pays off</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#see-also">See also</a></li>
+<li><a class="reference internal" href="#references">References</a></li>
+</ul>
+</div><a class="js-repo-stats repo-stats flex items-center" href="https://github.com/TheochemUI/eOn"
+  data-type="github" data-user="TheochemUI" data-repo="eOn">
+  <span class="w-8 flex items-center justify-around shrink-0 text-3xl">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </span>
+  <span class="flex-grow px-2 break-all">
+    
+    
+      <span>TheochemUI/eOn</span>
+    
+    <span class="flex text-sm repo-stats-count">
+      <span class="flex items-center pr-3">
+        <iconify-icon icon="lucide:star"></iconify-icon>
+        <strong class="js-repo-stars ml-1">0</strong>
+      </span>
+      <span class="flex items-center">
+        <iconify-icon icon="lucide:git-fork"></iconify-icon>
+        <strong class="js-repo-forks ml-1">0</strong>
+      </span>
+    </span>
+  </span>
+</a><div class="edit-this-page">
+  <a href="https://github.com/TheochemUI/eOn/blob/v3.7.0/docs/source/user_guide/saddle_search.md">Edit this page</a>
+</div><div id="ethical-ad-placement" data-ea-publisher="readthedocs"></div></div>
+  </aside>
+  <div class="rside-overlay js-menu" role="button" aria-label="Close Table of Contents" aria-controls="rside" aria-expanded="false"></div>
+  <main class="sy-main w-full max-sm:max-w-full print:pt-6">
+<div class="sy-breadcrumbs" role="navigation">
+  <div class="sy-breadcrumbs-inner flex items-center">
+    <div class="md:hidden mr-3">
+      <button class="js-menu" aria-label="Menu" type="button" aria-controls="lside" aria-expanded="false">
+        <i class="i-lucide menu"></i>
+      </button>
+    </div>
+    <ol class="flex-1" itemscope itemtype="https://schema.org/BreadcrumbList"><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="../index.html"><span itemprop="name">eOn</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="1" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="index.html"><span itemprop="name">User guide</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="2" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <strong itemprop="name">Saddle search</strong>
+        <meta itemprop="position" content="3" />
+      </li></ol>
+    <div class="xl:hidden ml-1">
+      <button class="js-menu" aria-label="Show table of contents" type="button" aria-controls="rside"
+        aria-expanded="false">
+        <i class="i-lucide outdent"></i>
+      </button>
+    </div>
+  </div>
+</div><div class="flex flex-col break-words justify-between">
+      <div class="relative min-w-0 max-w-6xl px-6 pb-6 pt-8 xl:px-12">
+  <div class="copy-page-wrapper relative pb-4 lg:absolute lg:top-8 lg:right-6 xl:right-12">
+  <div id="copy-page-trigger">
+    <button
+      type="button"
+      class="js-copy px-3 py-1 inline-flex items-center gap-1"
+      data-url="https://eondocs.org/versions/v3.7.0/_sources/user_guide/saddle_search.md.txt"
+    >
+      <i class="i-lucide" data-icon="copy"></i>
+      <span>Copy page</span>
+    </button>
+    <button class="js-menu px-2 py-1" type="button" aria-label="More actions"
+      aria-haspopup="menu" aria-expanded="false" aria-controls="copy-page-content">
+      <i class="i-lucide chevron-down"></i>
+    </button>
+  </div>
+  <div id="copy-page-content" role="menu" aria-orientation="vertical" aria-hidden="true">
+    <div role="presentation">
+      <div class="flex flex-col" role="group">
+        <button class="js-copy" type="button" role="menuitem"
+          data-url="https://eondocs.org/versions/v3.7.0/_sources/user_guide/saddle_search.md.txt">
+          <span class="iconify-icon">
+            <i class="i-lucide" data-icon="copy"></i>
+          </span>
+          <span>Copy page</span>
+        </button>
+        <a role="menuitem" href="https://eondocs.org/versions/v3.7.0/_sources/user_guide/saddle_search.md.txt" target="_blank" rel="nofollow"><iconify-icon icon="bi:markdown"></iconify-icon>
+            <span>View as Markdown</span></a><a role="menuitem" href="https://chatgpt.com/?hints=search&q=Read%20https%3A//eondocs.org/versions/v3.7.0/_sources/user_guide/saddle_search.md.txt%20so%20I%20can%20ask%20questions%20about%20it." target="_blank" rel="nofollow">
+          <iconify-icon icon="bi:openai"></iconify-icon>
+          <span>Open in ChatGPT</span>
+        </a><a role="menuitem" href="https://claude.ai/new?q=Read%20https%3A//eondocs.org/versions/v3.7.0/_sources/user_guide/saddle_search.md.txt%20so%20I%20can%20ask%20questions%20about%20it." target="_blank" rel="nofollow">
+          <iconify-icon icon="bi:claude"></iconify-icon>
+          <span>Open in Claude</span>
+        </a></div>
+    </div>
+  </div>
+</div><article class="yue dark-code" role="main">
+          <section id="saddle-search">
+<h1>Saddle search<a class="headerlink" href="#saddle-search" title="Link to this heading">¶</a></h1>
+<p>A saddle search is initiated by making a local displacement of atoms from their
+position at the minimum of the current state. This displacement can be done
+using the different strategies indicated by the <a class="reference internal" href="#eon.schema.SaddleSearchConfig.client_displace_type" title="eon.schema.SaddleSearchConfig.client_displace_type"><code class="xref any py py-obj docutils literal notranslate"><span class="pre">client_displace_type</span></code></a>
+option, and the following parameters. If the user knows something about the
+local environment where reactions are likely to take place in the system, this
+information can be used to make saddle searches more efficient by getting them
+started in the right part of configuration space.</p>
+<section id="displacement-strategies">
+<h2>Displacement strategies<a class="headerlink" href="#displacement-strategies" title="Link to this heading">¶</a></h2>
+<section id="epicenters-and-weight-based-selection">
+<h3>Epicenters and Weight-Based Selection<a class="headerlink" href="#epicenters-and-weight-based-selection" title="Link to this heading">¶</a></h3>
+<p>Each saddle search begins by choosing an <strong>epicenter</strong> — a single atom around
+which the initial displacement is constructed. The epicenter is selected
+probabilistically from several strategies, each controlled by a relative weight:</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Weight parameter</p></th>
+<th class="head"><p>Strategy</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">displace_random_weight</span></code></p></td>
+<td><p>Pick any atom at random</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">displace_least_coordinated_weight</span></code></p></td>
+<td><p>Pick an atom with the lowest coordination number</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">displace_not_FCC_HCP_weight</span></code></p></td>
+<td><p>Pick an atom whose local environment is neither FCC nor HCP</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">displace_under_coordinated_weight</span></code></p></td>
+<td><p>Pick an atom with coordination ≤ <code class="docutils literal notranslate"><span class="pre">displace_max_coordination</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">displace_listed_atom_weight</span></code></p></td>
+<td><p>Pick an atom from <code class="docutils literal notranslate"><span class="pre">displace_atom_list</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">displace_listed_type_weight</span></code></p></td>
+<td><p>Pick an atom whose type is in <code class="docutils literal notranslate"><span class="pre">displace_type_list</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The weights do not need to sum to 1; they are normalised internally. Setting a
+weight to 0 disables that strategy. For example, setting only
+<code class="docutils literal notranslate"><span class="pre">displace_listed_atom_weight</span> <span class="pre">=</span> <span class="pre">1.0</span></code> and all other weights to 0 starts
+every saddle search from an atom in the explicit list. <code class="docutils literal notranslate"><span class="pre">displace_atom_list</span> <span class="pre">=</span> <span class="pre">None</span></code>
+is an empty list. <code class="docutils literal notranslate"><span class="pre">-1</span></code> still means every free atom.</p>
+</section>
+<section id="radius-and-magnitude">
+<h3>Radius and Magnitude<a class="headerlink" href="#radius-and-magnitude" title="Link to this heading">¶</a></h3>
+<p>Once the epicenter is chosen, all atoms within <code class="docutils literal notranslate"><span class="pre">displace_radius</span></code> of the
+epicenter are displaced. The default is 4 angstroms, the same distance the
+client uses when the key is omitted. Each displaced atom receives a random perturbation
+drawn from a Gaussian distribution with standard deviation
+<code class="docutils literal notranslate"><span class="pre">displace_magnitude</span></code> (in Ångströms) independently in each Cartesian direction.</p>
+<p><code class="docutils literal notranslate"><span class="pre">void_bias_fraction</span></code> mixes a repulsive neighbor direction into that
+displacement. Zero, the default, leaves the Gaussian direction unchanged.
+The example <code class="docutils literal notranslate"><span class="pre">akmc-al-void-biasing</span></code> sets it to 0.2.</p>
+</section>
+<section id="displacing-all-listed-atoms">
+<h3>Displacing all listed atoms<a class="headerlink" href="#displacing-all-listed-atoms" title="Link to this heading">¶</a></h3>
+<p>When <code class="docutils literal notranslate"><span class="pre">displace_all_listed</span></code> is <strong>true</strong> and a listed-atom strategy is selected,
+<em>every</em> atom in <code class="docutils literal notranslate"><span class="pre">displace_atom_list</span></code> or <code class="docutils literal notranslate"><span class="pre">displace_type_list</span></code> is displaced,
+not a single random pick. The server passes the flag into both the atom
+list and the type list. Atoms within <code class="docutils literal notranslate"><span class="pre">displace_radius</span></code> of <em>any</em>
+displaced atom are also included. Set <code class="docutils literal notranslate"><span class="pre">displace_radius</span></code> to 0 to restrict the
+displacement strictly to the listed atoms.</p>
+</section>
+<section id="dynamic-atom-lists-via-scripts">
+<h3>Dynamic atom lists via scripts<a class="headerlink" href="#dynamic-atom-lists-via-scripts" title="Link to this heading">¶</a></h3>
+<p>For systems where the relevant atoms change from state to state (e.g. a
+migrating vacancy), a static list is insufficient. The
+<code class="docutils literal notranslate"><span class="pre">displace_atom_kmc_state_script</span></code> option lets you specify a Python script that
+is executed once per new AKMC state to determine the atom list dynamically. See
+the <a class="reference internal" href="../tutorials/displacement_scripts.html"><span class="doc">Targeted displacement for saddle searches</span></a> tutorial for worked examples
+covering vacancy diffusion and adsorbate-on-surface scenarios.</p>
+</section>
+<section id="client-side-displacement">
+<h3>Client-Side Displacement<a class="headerlink" href="#client-side-displacement" title="Link to this heading">¶</a></h3>
+<p>The <code class="docutils literal notranslate"><span class="pre">client_displace_type</span></code> option selects how the <strong>client</strong> (C++ code) picks
+the epicenter when the displacement is performed client-side rather than by the
+server:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">random</span></code> — uniform random atom</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">last_atom</span></code> — the last atom in the configuration</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">least_coordinated</span></code> — the atom with the fewest neighbours</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">not_fcc_hcp_coordinated</span></code> — an atom whose local structure is neither FCC nor HCP</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">listed_atoms</span></code> — pick via <code class="docutils literal notranslate"><span class="pre">listedAtomEpiCenter</span></code> from <code class="docutils literal notranslate"><span class="pre">displace_atom_list</span></code>
+(CON file-order, remapped; lone <code class="docutils literal notranslate"><span class="pre">-1</span></code> is every free atom) and apply a
+<code class="docutils literal notranslate"><span class="pre">displace_radius</span></code> / <code class="docutils literal notranslate"><span class="pre">displace_magnitude</span></code> kick. No server displacement
+file needed. <code class="docutils literal notranslate"><span class="pre">random</span></code>, <code class="docutils literal notranslate"><span class="pre">last_atom</span></code>, and <code class="docutils literal notranslate"><span class="pre">least_coordinated</span></code> use the
+same client helper.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">load</span></code> — read a displacement vector from a file written by the server</p></li>
+</ul>
+</section>
+</section>
+<section id="basin-hopping">
+<h2>Basin hopping<a class="headerlink" href="#basin-hopping" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">method</span> <span class="pre">=</span> <span class="pre">basin_hopping</span></code> quenches the hop, builds a band, and starts a
+dimer on the highest interior image. The dimer direction is the
+minimum-image <code class="docutils literal notranslate"><span class="pre">(next</span> <span class="pre">-</span> <span class="pre">prev)</span> <span class="pre">/</span> <span class="pre">2</span></code>. A bead that has crossed a periodic
+face takes the short step. The acceptance test is on the
+<a class="reference internal" href="basin_hopping.html"><span class="std std-doc">basin hopping</span></a> page.</p>
+<p>A classic dimer (<code class="docutils literal notranslate"><span class="pre">[Dimer]</span> <span class="pre">improved</span> <span class="pre">=</span> <span class="pre">false</span></code>) translated with L-BFGS reports
+the mode curvature <code class="docutils literal notranslate"><span class="pre">|C_tau|</span></code> once that mode is negative. The first translation
+step keeps <code class="docutils literal notranslate"><span class="pre">H0</span> <span class="pre">=</span> <span class="pre">1/|C_tau|</span></code> when the step fits in <code class="docutils literal notranslate"><span class="pre">max_move</span></code>, and also when
+the mode is milder than 30 eV/Å² and the cap would otherwise choose the
+length. A steeper mode whose uncapped step exceeds <code class="docutils literal notranslate"><span class="pre">max_move</span></code> is measured
+with one finite-difference probe of the effective force. Improved dimer and
+Lanczos do not report <code class="docutils literal notranslate"><span class="pre">|C_tau|</span></code>. Their first step is that probe, and
+<code class="docutils literal notranslate"><span class="pre">max_move</span></code> is only the cap. The adatom AKMC templates use the classic dimer.
+The LJ13 and Pt heptamer force-call counts follow the probe. A build with
+<code class="docutils literal notranslate"><span class="pre">-Dwith_rgsaddle</span></code> rotates every dimer and Lanczos search in rgsaddle. The
+scale still follows <code class="docutils literal notranslate"><span class="pre">improved</span> <span class="pre">=</span> <span class="pre">false</span></code>.</p>
+</section>
+<section id="configuration">
+<h2>Configuration<a class="headerlink" href="#configuration" title="Link to this heading">¶</a></h2>
+<div class="highlight-ini notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="k">[Saddle Search]</span>
+</span></pre></div>
+</div>
+<dl class="py class pydantic_model">
+<dt class="sig sig-object py" id="eon.schema.SaddleSearchConfig">
+<span class="property"><span class="pre">pydantic</span> <span class="pre">model</span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">eon.schema.</span></span><span class="sig-name descname"><span class="pre">SaddleSearchConfig</span></span><a class="reference internal" href="../_modules/eon_schema/config/models.html#SaddleSearchConfig"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#eon.schema.SaddleSearchConfig" title="Link to this definition">¶</a></dt>
+<dd><dl class="field-list simple">
+<dt class="field-odd">Fields<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">method</span> <span class="pre">(Literal['min_mode',</span> <span class="pre">'dynamics',</span> <span class="pre">'basin_hopping',</span> <span class="pre">'bgsd',</span> <span class="pre">'artn'])</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">min_mode_method</span> <span class="pre">(Literal['dimer',</span> <span class="pre">'lanczos',</span> <span class="pre">'davidson',</span> <span class="pre">'gprdimer',</span> <span class="pre">'artn',</span> <span class="pre">'xtsci'])</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">disp_at_random</span> <span class="pre">(int)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">max_energy</span> <span class="pre">(float)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">max_step_size</span> <span class="pre">(float)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">displace_radius</span> <span class="pre">(float)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">displace_magnitude</span> <span class="pre">(float)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">displace_min_norm</span> <span class="pre">(float)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">displace_random_weight</span> <span class="pre">(float)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">displace_not_FCC_HCP_weight</span> <span class="pre">(float)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">displace_not_TCP_BCC_weight</span> <span class="pre">(float)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">displace_not_TCP_weight</span> <span class="pre">(float)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">displace_water_weight</span> <span class="pre">(float)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">displace_least_coordinated_weight</span> <span class="pre">(float)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">displace_under_coordinated_weight</span> <span class="pre">(float)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">displace_listed_atom_weight</span> <span class="pre">(float)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">displace_atom_list</span> <span class="pre">(str</span> <span class="pre">|</span> <span class="pre">list[int]</span> <span class="pre">|</span> <span class="pre">int)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">displace_atom_kmc_state_script</span> <span class="pre">(str)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">displace_listed_type_weight</span> <span class="pre">(float)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">displace_type_list</span> <span class="pre">(str</span> <span class="pre">|</span> <span class="pre">list[str])</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">molecule_list</span> <span class="pre">(str)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">displace_all_listed</span> <span class="pre">(bool)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">displace_max_coordination</span> <span class="pre">(int)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">displace_1d</span> <span class="pre">(bool)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">converged_force</span> <span class="pre">(float)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">max_iterations</span> <span class="pre">(int)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">nonlocal_count_abort</span> <span class="pre">(int)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">nonlocal_distance_abort</span> <span class="pre">(float)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">client_displace_type</span> <span class="pre">(Literal['load',</span> <span class="pre">'random',</span> <span class="pre">'last_atom',</span> <span class="pre">'least_coordinated',</span> <span class="pre">'not_fcc_hcp_coordinated',</span> <span class="pre">'listed_atoms'])</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">stdev_translation</span> <span class="pre">(float)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">stdev_rotation</span> <span class="pre">(float)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">void_bias_fraction</span> <span class="pre">(float)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">random_mode</span> <span class="pre">(bool)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">irc_after</span> <span class="pre">(bool)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">irc_step_size</span> <span class="pre">(float)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">irc_converged_force</span> <span class="pre">(float)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">irc_max_steps</span> <span class="pre">(int)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">confine_positive</span> <span class="pre">(bool)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">bowl_breakout</span> <span class="pre">(bool)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">bowl_active_atoms</span> <span class="pre">(int)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">dynamics_temperature</span> <span class="pre">(float)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">dynamics_state_check_interval</span> <span class="pre">(float)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">dynamics_record_interval</span> <span class="pre">(float)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">dynamics_linear_interpolation</span> <span class="pre">(bool)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">dynamics_max_init_curvature</span> <span class="pre">(float)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">zero_mode_abort_curvature</span> <span class="pre">(float)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">nonnegative_displacement_abort</span> <span class="pre">(bool)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">max_single_displace</span> <span class="pre">(float)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">remove_rotation</span> <span class="pre">(bool)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">perp_force_ratio</span> <span class="pre">(float)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">confine_positive_min_force</span> <span class="pre">(float)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">confine_positive_scale_ratio</span> <span class="pre">(float)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">confine_positive_boost</span> <span class="pre">(float)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">confine_positive_min_active</span> <span class="pre">(int)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">prfo_refine</span> <span class="pre">(bool)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">prfo_refine_force</span> <span class="pre">(float)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">prfo_refine_max_iterations</span> <span class="pre">(int)</span></code></p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.SaddleSearchConfig.method">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">method</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Literal" title="(in Python v3.15)"><span class="pre">Literal</span></a><span class="p"><span class="pre">[</span></span><span class="s"><span class="pre">'min_mode'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'dynamics'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'basin_hopping'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'bgsd'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'artn'</span></span><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'min_mode'</span></span><a class="headerlink" href="#eon.schema.SaddleSearchConfig.method" title="Link to this definition">¶</a></dt>
+<dd><dl class="simple">
+<dt>Options:</dt><dd><ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">min_mode</span></code>: Use a min-mode following scheme to locate the saddle
+point.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">dynamics</span></code>: Experimental method that uses molecular dynamics to find
+new states and then runs a climbing image NEB calculation to find the
+saddle and a dimer calculation to estimate the eigenmode at the saddle.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">basin_hopping</span></code>: Use basin hopping as the saddle search backend
+within a process search workflow.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">bgsd</span></code>: Use biased gradient squared descent within a process search
+workflow.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">artn</span></code>: Use the Activation-Relaxation Technique nouveau. ARTn
+starts from <code class="docutils literal notranslate"><span class="pre">pos.con</span></code>, ignores <code class="docutils literal notranslate"><span class="pre">displacement.con</span></code>, and performs
+its own push, Lanczos eigenmode estimation, and perpendicular
+relaxation internally. <code class="docutils literal notranslate"><span class="pre">direction.dat</span></code> is optional and only biases
+the initial push when present.</p></li>
+</ul>
+</dd>
+</dl>
+<p>Method to locate the saddle point.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.SaddleSearchConfig.min_mode_method">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">min_mode_method</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Literal" title="(in Python v3.15)"><span class="pre">Literal</span></a><span class="p"><span class="pre">[</span></span><span class="s"><span class="pre">'dimer'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'lanczos'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'davidson'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'gprdimer'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'artn'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'xtsci'</span></span><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'dimer'</span></span><a class="headerlink" href="#eon.schema.SaddleSearchConfig.min_mode_method" title="Link to this definition">¶</a></dt>
+<dd><dl class="simple">
+<dt>Options:</dt><dd><ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">dimer</span></code>: Use the dimer min-mode method from <span id="id1">Henkelman and Jónsson [<a class="reference internal" href="#id42" title="Graeme Henkelman and Hannes Jónsson. A dimer method for finding saddle points on high dimensional potential surfaces using only first derivatives. The Journal of Chemical Physics, 111(15):7010–7022, October 1999. doi:10.1063/1.480097.">SS_HJonsson99</a>]</span></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">lanczos</span></code>: Use the Lanczos min-mode method from <span id="id2">Malek and Mousseau [<a class="reference internal" href="#id68" title="Rachid Malek and Normand Mousseau. Dynamics of Lennard-Jones clusters: A characterization of the activation-relaxation technique. Physical Review E, 62(6):7723–7728, December 2000. doi:10.1103/PhysRevE.62.7723.">SS_MM00</a>]</span></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">davidson</span></code>: Davidson Ritz subspace with FD Hessian-vector products (alternative to dimer rotation).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">gprdimer</span></code>: GP dimer. The Linux default is <code class="docutils literal notranslate"><span class="pre">-Dwith_gprd=auto</span></code>, which links <code class="docutils literal notranslate"><span class="pre">subprojects/gpr_optim</span></code> when that subproject configures. A failed fetch leaves the dimer off.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">artn</span></code>: Use ARTn as a drop-in for min-mode search. eOn’s displacement
+seeds the initial mode; ARTn takes over from the displaced structure.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">xtsci</span></code>: Rotate the lowest mode in a rgsaddle session. Needs
+<code class="docutils literal notranslate"><span class="pre">-Dwith_rgsaddle=true</span></code>. The saddle search still climbs.</p></li>
+</ul>
+</dd>
+</dl>
+<p>Min-mode method to use.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.SaddleSearchConfig.disp_at_random">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">disp_at_random</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1</span></span><a class="headerlink" href="#eon.schema.SaddleSearchConfig.disp_at_random" title="Link to this definition">¶</a></dt>
+<dd><p>Legacy displacement control flag used by the client.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.SaddleSearchConfig.max_energy">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">max_energy</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">20.0</span></span><a class="headerlink" href="#eon.schema.SaddleSearchConfig.max_energy" title="Link to this definition">¶</a></dt>
+<dd><p>Rise above the reactant, in eV. A min-mode translation that crosses it is shortened to the longest fraction still under the limit and the search continues. The centre is restored when no shorter step is legal. Repeated crossings end the search. The default of 20 is unchanged.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.SaddleSearchConfig.max_step_size">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">max_step_size</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.2</span></span><a class="headerlink" href="#eon.schema.SaddleSearchConfig.max_step_size" title="Link to this definition">¶</a></dt>
+<dd><p>Maximum step size for saddle-search displacement updates.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.SaddleSearchConfig.displace_radius">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">displace_radius</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">4.0</span></span><a class="headerlink" href="#eon.schema.SaddleSearchConfig.displace_radius" title="Link to this definition">¶</a></dt>
+<dd><p>Atoms within this distance of the epicenter will be displaced. The default is 4 angstroms, the same distance the client uses when the key is omitted.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.SaddleSearchConfig.displace_magnitude">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">displace_magnitude</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.1</span></span><a class="headerlink" href="#eon.schema.SaddleSearchConfig.displace_magnitude" title="Link to this definition">¶</a></dt>
+<dd><p>The standard deviation of the Gaussian displacement in each degree of freedom for the selected atoms.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.SaddleSearchConfig.displace_min_norm">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">displace_min_norm</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.0</span></span><a class="headerlink" href="#eon.schema.SaddleSearchConfig.displace_min_norm" title="Link to this definition">¶</a></dt>
+<dd><p>Minimum displacement norm enforced for the initial perturbation.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.SaddleSearchConfig.displace_random_weight">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">displace_random_weight</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.0</span></span><a class="headerlink" href="#eon.schema.SaddleSearchConfig.displace_random_weight" title="Link to this definition">¶</a></dt>
+<dd><p>Relative probability to displace with a random epicenter.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.SaddleSearchConfig.displace_not_FCC_HCP_weight">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">displace_not_FCC_HCP_weight</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.0</span></span><a class="headerlink" href="#eon.schema.SaddleSearchConfig.displace_not_FCC_HCP_weight" title="Link to this definition">¶</a></dt>
+<dd><p>Relative probability to displace with an epicenter that is not FCC or HCP coordinated.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.SaddleSearchConfig.displace_not_TCP_BCC_weight">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">displace_not_TCP_BCC_weight</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.0</span></span><a class="headerlink" href="#eon.schema.SaddleSearchConfig.displace_not_TCP_BCC_weight" title="Link to this definition">¶</a></dt>
+<dd><p>Relative probability to displace with an epicenter that is not TCP or BCC coordinated.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.SaddleSearchConfig.displace_not_TCP_weight">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">displace_not_TCP_weight</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.0</span></span><a class="headerlink" href="#eon.schema.SaddleSearchConfig.displace_not_TCP_weight" title="Link to this definition">¶</a></dt>
+<dd><p>Relative probability to displace with an epicenter that is not TCP coordinated.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.SaddleSearchConfig.displace_water_weight">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">displace_water_weight</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.0</span></span><a class="headerlink" href="#eon.schema.SaddleSearchConfig.displace_water_weight" title="Link to this definition">¶</a></dt>
+<dd><p>Relative probability to displace with an epicenter selected by the water heuristic.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.SaddleSearchConfig.displace_least_coordinated_weight">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">displace_least_coordinated_weight</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.0</span></span><a class="headerlink" href="#eon.schema.SaddleSearchConfig.displace_least_coordinated_weight" title="Link to this definition">¶</a></dt>
+<dd><p>Relative probability to displace with an epicenter that has a coordination number equal to the least-coordinated atom in the configuration.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.SaddleSearchConfig.displace_under_coordinated_weight">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">displace_under_coordinated_weight</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.0</span></span><a class="headerlink" href="#eon.schema.SaddleSearchConfig.displace_under_coordinated_weight" title="Link to this definition">¶</a></dt>
+<dd><p>Relative probability to displace with an epicenter with a coordination equal to or less than displace_max_coordination.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.SaddleSearchConfig.displace_listed_atom_weight">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">displace_listed_atom_weight</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.0</span></span><a class="headerlink" href="#eon.schema.SaddleSearchConfig.displace_listed_atom_weight" title="Link to this definition">¶</a></dt>
+<dd><p>Relative probability to displace with an epicenter listed in displace_atom_list.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.SaddleSearchConfig.displace_atom_list">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">displace_atom_list</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'0'</span></span><a class="headerlink" href="#eon.schema.SaddleSearchConfig.displace_atom_list" title="Link to this definition">¶</a></dt>
+<dd><p>CON file-order rows (the order atoms appear in the .con) used as displacement epicenters, comma-separated. After load, Structure/Matter sort unique atom_ids; the list is remapped through that sort. Lone -1 (int, [-1], or “-1”) means every free atom. A mixed list does not treat -1 as the last atom or as a wrap. Example: 0, 1, 2 is the first three file rows. When displace_atom_kmc_state_script is set, the script prints Structure-row indices of the temp .con (atom_id order); those are not remapped as original file-order.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.SaddleSearchConfig.displace_atom_kmc_state_script">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">displace_atom_kmc_state_script</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">''</span></span><a class="headerlink" href="#eon.schema.SaddleSearchConfig.displace_atom_kmc_state_script" title="Link to this definition">¶</a></dt>
+<dd><p>Path to a Python script that determines which atoms to displace. The script receives a temp .con written by savecon(Structure) (atom_id / Structure order) and must print a comma-separated list of 0-based Structure-row indices of that file to stdout. Those indices are not remapped as original user .con file-order. It is executed once per new AKMC state; the result is cached in state.info. The path can be relative (resolved against the eOn root directory) or absolute. See the displacement scripts tutorial for worked examples.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.SaddleSearchConfig.displace_listed_type_weight">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">displace_listed_type_weight</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.0</span></span><a class="headerlink" href="#eon.schema.SaddleSearchConfig.displace_listed_type_weight" title="Link to this definition">¶</a></dt>
+<dd><p>Relative probability to displace with an epicenter listed in displace_type_list.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.SaddleSearchConfig.displace_type_list">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">displace_type_list</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'0'</span></span><a class="headerlink" href="#eon.schema.SaddleSearchConfig.displace_type_list" title="Link to this definition">¶</a></dt>
+<dd><p>The atom types should be separated by a comma.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.SaddleSearchConfig.molecule_list">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">molecule_list</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'[]'</span></span><a class="headerlink" href="#eon.schema.SaddleSearchConfig.molecule_list" title="Link to this definition">¶</a></dt>
+<dd><p>Legacy molecule list used by molecular displacement logic.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.SaddleSearchConfig.displace_all_listed">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">displace_all_listed</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">False</span></span><a class="headerlink" href="#eon.schema.SaddleSearchConfig.displace_all_listed" title="Link to this definition">¶</a></dt>
+<dd><p>This can be disabled by setting <cite>displace_radius</cite> to 0. Otherwise:</p>
+<ul class="simple">
+<li><p>If true, each displacement will include all of the degrees of freedom of all of the listed atoms in <cite>displace_atom_list</cite> or <cite>displace_type_list</cite>.</p></li>
+<li><p>If false, one of the atoms in <cite>displace_atom_list</cite> or <cite>displace_type_list</cite> will be selected at random for each displacement.</p></li>
+<li><p>In either case, all atoms up to <cite>displace_radius</cite> distance away from any displaced atom will be included in the displacement.</p></li>
+</ul>
+<p>If true, displace all atoms in displace_atom_list (or displace_type_list) simultaneously. If false, one atom is chosen at random from the list per saddle search. In either case, atoms within displace_radius of any displaced atom are also included. Set displace_radius to 0 to restrict displacement strictly to listed atoms.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.SaddleSearchConfig.displace_max_coordination">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">displace_max_coordination</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">11</span></span><a class="headerlink" href="#eon.schema.SaddleSearchConfig.displace_max_coordination" title="Link to this definition">¶</a></dt>
+<dd><p>When using under_coordinated as the displacement type, choose only atoms with a coordination equal to or less than this.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.SaddleSearchConfig.displace_1d">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">displace_1d</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">False</span></span><a class="headerlink" href="#eon.schema.SaddleSearchConfig.displace_1d" title="Link to this definition">¶</a></dt>
+<dd><p>Restrict the initial displacement to a single dimension.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.SaddleSearchConfig.converged_force">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">converged_force</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.01</span></span><a class="headerlink" href="#eon.schema.SaddleSearchConfig.converged_force" title="Link to this definition">¶</a></dt>
+<dd><p>When the maximum force (in eV/A) on any one atom is smaller than this value, the structure is considered converged onto a saddle point.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.SaddleSearchConfig.max_iterations">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">max_iterations</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1000</span></span><a class="headerlink" href="#eon.schema.SaddleSearchConfig.max_iterations" title="Link to this definition">¶</a></dt>
+<dd><p>The maximum number of translation steps to be taken.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.SaddleSearchConfig.nonlocal_count_abort">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">nonlocal_count_abort</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0</span></span><a class="headerlink" href="#eon.schema.SaddleSearchConfig.nonlocal_count_abort" title="Link to this definition">¶</a></dt>
+<dd><p>If this is not zero, the saddle search will abort when this many atoms have moved more than nonlocal_distance_abort from the initial displacement.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.SaddleSearchConfig.nonlocal_distance_abort">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">nonlocal_distance_abort</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.0</span></span><a class="headerlink" href="#eon.schema.SaddleSearchConfig.nonlocal_distance_abort" title="Link to this definition">¶</a></dt>
+<dd><p>If nonlocal_count_abort is not zero, the saddle search will abort when nonlocal_count_abort atoms have moved more than this distance.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.SaddleSearchConfig.client_displace_type">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">client_displace_type</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Literal" title="(in Python v3.15)"><span class="pre">Literal</span></a><span class="p"><span class="pre">[</span></span><span class="s"><span class="pre">'load'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'random'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'last_atom'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'least_coordinated'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'not_fcc_hcp_coordinated'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'listed_atoms'</span></span><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'random'</span></span><a class="headerlink" href="#eon.schema.SaddleSearchConfig.client_displace_type" title="Link to this definition">¶</a></dt>
+<dd><p>Epicenter selection method used by the C++ client. ‘random’: uniform random atom. ‘last_atom’: the last atom in the configuration. ‘least_coordinated’: the atom with the fewest neighbours. ‘not_fcc_hcp_coordinated’: an atom whose local structure is neither FCC nor HCP. ‘listed_atoms’: pick a free atom from displace_atom_list and apply a client-side radius/magnitude displacement (no server displacement file). ‘load’: read a displacement vector from a file written by the server.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.SaddleSearchConfig.stdev_translation">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">stdev_translation</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.2</span></span><a class="headerlink" href="#eon.schema.SaddleSearchConfig.stdev_translation" title="Link to this definition">¶</a></dt>
+<dd><p>Standard deviation for translational displacement components.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.SaddleSearchConfig.stdev_rotation">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">stdev_rotation</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1.0</span></span><a class="headerlink" href="#eon.schema.SaddleSearchConfig.stdev_rotation" title="Link to this definition">¶</a></dt>
+<dd><p>Standard deviation for rotational displacement components.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.SaddleSearchConfig.void_bias_fraction">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">void_bias_fraction</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.0</span></span><a class="headerlink" href="#eon.schema.SaddleSearchConfig.void_bias_fraction" title="Link to this definition">¶</a></dt>
+<dd><p>Bias fraction applied to the void-based displacement heuristic.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.SaddleSearchConfig.random_mode">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">random_mode</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">True</span></span><a class="headerlink" href="#eon.schema.SaddleSearchConfig.random_mode" title="Link to this definition">¶</a></dt>
+<dd><p>Enable randomized initial-mode generation.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.SaddleSearchConfig.irc_after">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">irc_after</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">False</span></span><a class="headerlink" href="#eon.schema.SaddleSearchConfig.irc_after" title="Link to this definition">¶</a></dt>
+<dd><p>The saddle search job follows both branches of the IRC from the
+converged saddle along its lowest mode. The rgsaddle IRC session takes
+Gonzalez-Schlegel steps in mass-weighted coordinates of the free atoms.
+The <code class="docutils literal notranslate"><span class="pre">[Optimizer]</span></code> relaxes both ends. The job writes <code class="docutils literal notranslate"><span class="pre">irc.con</span></code>,
+<code class="docutils literal notranslate"><span class="pre">irc.dat</span></code>, <code class="docutils literal notranslate"><span class="pre">irc_min1.con</span></code> and <code class="docutils literal notranslate"><span class="pre">irc_min2.con</span></code>. <code class="docutils literal notranslate"><span class="pre">irc_min1</span></code> is on
+the side against the mode and <code class="docutils literal notranslate"><span class="pre">irc_min2</span></code> along it, as in process search.
+<code class="docutils literal notranslate"><span class="pre">results.dat</span></code> gains the IRC force calls and the two end energies. It
+also records whether either end is the reactant. Needs
+<code class="docutils literal notranslate"><span class="pre">-Dwith_rgsaddle=true</span></code> against rgsaddle C application binary
+interface (ABI) minor 14 or newer; other builds refuse the key.
+Off, the job writes exactly what it wrote before.</p>
+<p>Follow the intrinsic reaction coordinate (IRC) from a converged saddle.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.SaddleSearchConfig.irc_step_size">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">irc_step_size</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.1</span></span><a class="headerlink" href="#eon.schema.SaddleSearchConfig.irc_step_size" title="Link to this definition">¶</a></dt>
+<dd><p>amu is the atomic mass unit.
+The first step leaves the saddle along the mode by this length. Heavy
+atoms move less per step: 0.1 moves a lone Pt atom about 0.007 Angstroms.</p>
+<p>Mass-weighted arc length of one IRC step, in amu^(1/2) Angstroms.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.SaddleSearchConfig.irc_converged_force">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">irc_converged_force</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.05</span></span><a class="headerlink" href="#eon.schema.SaddleSearchConfig.irc_converged_force" title="Link to this definition">¶</a></dt>
+<dd><p>0.05 is the path stop of Sella’s IRC. It is separate from the
+<code class="docutils literal notranslate"><span class="pre">[Optimizer]</span></code> tolerance that relaxes the ends. A branch ends at a
+minimum when rgsaddle reports one, which it does only after the first
+step and at a largest atomic force at or below this threshold. Near a
+well converged saddle the forces are already small. The rgsaddle that
+continuous integration pins can stop a branch beside the saddle, as
+the IRC how-to shows on the Morse Pt saddle.</p>
+<p>Largest per-atom force (eV/Angstrom) at which an IRC branch may stop at a minimum.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.SaddleSearchConfig.irc_max_steps">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">irc_max_steps</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1000</span></span><a class="headerlink" href="#eon.schema.SaddleSearchConfig.irc_max_steps" title="Link to this definition">¶</a></dt>
+<dd><p>Most IRC steps per branch; the optimizer relaxes the last point either way.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.SaddleSearchConfig.confine_positive">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">confine_positive</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">False</span></span><a class="headerlink" href="#eon.schema.SaddleSearchConfig.confine_positive" title="Link to this definition">¶</a></dt>
+<dd><p>Activates a confinement scheme when the search is within a positive region of the PES.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.SaddleSearchConfig.bowl_breakout">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">bowl_breakout</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">False</span></span><a class="headerlink" href="#eon.schema.SaddleSearchConfig.bowl_breakout" title="Link to this definition">¶</a></dt>
+<dd><p>Determines <a class="reference internal" href="#eon.schema.SaddleSearchConfig.bowl_active_atoms" title="eon.schema.SaddleSearchConfig.bowl_active_atoms"><code class="xref any py py-obj docutils literal notranslate"><span class="pre">bowl_active_atoms</span></code></a> that are subject to the largest forces.
+To activate, <a class="reference internal" href="#eon.schema.SaddleSearchConfig.confine_positive" title="eon.schema.SaddleSearchConfig.confine_positive"><code class="xref any py py-obj docutils literal notranslate"><span class="pre">confine_positive</span></code></a> must also be true. Method of
+<span id="id3">Pedersen and Luiser [<a class="reference internal" href="#id80" title="Andreas Pedersen and Mathieu Luiser. Bowl breakout: Escaping the positive region when searching for saddle points. The Journal of Chemical Physics, 141(2):024109, July 2014. doi:10.1063/1.4885852.">SS_PL14</a>]</span>.</p>
+<p>When activated, the search within positive regions of PES is confined to a subset of atoms.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.SaddleSearchConfig.bowl_active_atoms">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">bowl_active_atoms</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">20</span></span><a class="headerlink" href="#eon.schema.SaddleSearchConfig.bowl_active_atoms" title="Link to this definition">¶</a></dt>
+<dd><p>Size of the applied confinement in the bowl breakout scheme.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.SaddleSearchConfig.dynamics_temperature">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">dynamics_temperature</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">300.0</span></span><a class="headerlink" href="#eon.schema.SaddleSearchConfig.dynamics_temperature" title="Link to this definition">¶</a></dt>
+<dd><p>A good initial choice might be near the melting temperature of the material.</p>
+<p>The temperature, in Kelvin, for the molecular dynamics run.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.SaddleSearchConfig.dynamics_state_check_interval">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">dynamics_state_check_interval</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">100.0</span></span><a class="headerlink" href="#eon.schema.SaddleSearchConfig.dynamics_state_check_interval" title="Link to this definition">¶</a></dt>
+<dd><p>The time interval, in femtoseconds, to minimize the geometry and check if the system has left the initial state.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.SaddleSearchConfig.dynamics_record_interval">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">dynamics_record_interval</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">10.0</span></span><a class="headerlink" href="#eon.schema.SaddleSearchConfig.dynamics_record_interval" title="Link to this definition">¶</a></dt>
+<dd><p>Snapshots of MD trajectories are used to locate when the system first left
+the initial state. A binary search is used to locate the first snapshot that
+minimizes to a new geometry.</p>
+<p>The time interval, in femtoseconds, between snapshots of the molecular dynamics trajectory.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.SaddleSearchConfig.dynamics_linear_interpolation">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">dynamics_linear_interpolation</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">False</span></span><a class="headerlink" href="#eon.schema.SaddleSearchConfig.dynamics_linear_interpolation" title="Link to this definition">¶</a></dt>
+<dd><ul class="simple">
+<li><p>If true, then the band connecting the initial and final states will be
+initialized using a linear interpolation.</p></li>
+<li><p>If false, then the band is interpolated through the first snapshot that
+minimizes to the final state.</p></li>
+<li><p>If true, then the band connecting the initial and final states will be
+initialized using a linear interpolation.</p></li>
+<li><p>If false, then the band is interpolated through the first snapshot that
+minimizes to the final state.</p></li>
+</ul>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.SaddleSearchConfig.dynamics_max_init_curvature">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">dynamics_max_init_curvature</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.0</span></span><a class="headerlink" href="#eon.schema.SaddleSearchConfig.dynamics_max_init_curvature" title="Link to this definition">¶</a></dt>
+<dd><p>The maximum initial curvature for the dynamics method in eV/Å^2.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.SaddleSearchConfig.zero_mode_abort_curvature">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">zero_mode_abort_curvature</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.0</span></span><a class="headerlink" href="#eon.schema.SaddleSearchConfig.zero_mode_abort_curvature" title="Link to this definition">¶</a></dt>
+<dd><p>The saddle search will abort when the magnitude of the minmode curvature is less than this value.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.SaddleSearchConfig.nonnegative_displacement_abort">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">nonnegative_displacement_abort</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">False</span></span><a class="headerlink" href="#eon.schema.SaddleSearchConfig.nonnegative_displacement_abort" title="Link to this definition">¶</a></dt>
+<dd><p>Abort the search if a non-negative displacement is detected.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.SaddleSearchConfig.max_single_displace">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">max_single_displace</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">10.0</span></span><a class="headerlink" href="#eon.schema.SaddleSearchConfig.max_single_displace" title="Link to this definition">¶</a></dt>
+<dd><p>The maximum single displacement value.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.SaddleSearchConfig.remove_rotation">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">remove_rotation</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">False</span></span><a class="headerlink" href="#eon.schema.SaddleSearchConfig.remove_rotation" title="Link to this definition">¶</a></dt>
+<dd><p>Remove rotational components from the displacement.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.SaddleSearchConfig.perp_force_ratio">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">perp_force_ratio</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.0</span></span><a class="headerlink" href="#eon.schema.SaddleSearchConfig.perp_force_ratio" title="Link to this definition">¶</a></dt>
+<dd><p>The ratio of perpendicular force, undocumented.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.SaddleSearchConfig.confine_positive_min_force">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">confine_positive_min_force</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.5</span></span><a class="headerlink" href="#eon.schema.SaddleSearchConfig.confine_positive_min_force" title="Link to this definition">¶</a></dt>
+<dd><p>The minimum force for confining the positive region of the PES, undocumented.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.SaddleSearchConfig.confine_positive_scale_ratio">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">confine_positive_scale_ratio</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.9</span></span><a class="headerlink" href="#eon.schema.SaddleSearchConfig.confine_positive_scale_ratio" title="Link to this definition">¶</a></dt>
+<dd><p>The scaling ratio for confining the positive region of the PES, undocumented.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.SaddleSearchConfig.confine_positive_boost">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">confine_positive_boost</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">10.0</span></span><a class="headerlink" href="#eon.schema.SaddleSearchConfig.confine_positive_boost" title="Link to this definition">¶</a></dt>
+<dd><p>The boost factor for confining the positive region of the PES, undocumented.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.SaddleSearchConfig.confine_positive_min_active">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">confine_positive_min_active</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">30</span></span><a class="headerlink" href="#eon.schema.SaddleSearchConfig.confine_positive_min_active" title="Link to this definition">¶</a></dt>
+<dd><p>The minimum number of active atoms for confining the positive region of the PES, undocumented.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.SaddleSearchConfig.prfo_refine">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">prfo_refine</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">False</span></span><a class="headerlink" href="#eon.schema.SaddleSearchConfig.prfo_refine" title="Link to this definition">¶</a></dt>
+<dd><p>Off by default.
+It continues the dimer and climbing image searches of eOn
+(<span id="id4">Goswami <em>et al.</em> [<a class="reference internal" href="#id111" title="Rohit Goswami, Sam Chill, Rye Terrell, Graeme Henkelman, Matthew Welborn, Liang Zhang, Andreas Pedersen, t-brink, Erik Edelmann, Jean Claude, Alejandro, Sung Hoon Jung, Seyed Alireza Ghasemi, chemist29, satishskamath, Maxim, Tobias Dijkhuis, and via9a. TheochemUI/eOn: v3.6.0. October 2026. doi:10.5281/zenodo.23166734.">SS_GCT+26</a>]</span>,
+<span id="id5">Goswami <em>et al.</em> [<a class="reference internal" href="#id36" title="Rohit Goswami, Maxim Masterov, Satish Kamath, Alejandro Peña-Torres, and Hannes Jónsson. Efficient Implementation of Gaussian Process Regression Accelerated Saddle Point Searches with Application to Molecular Reactions. Journal of Chemical Theory and Computation, 21(16):7935–7943, July 2025. doi:10.1021/acs.jctc.5c00866.">SS_GMK+25</a>]</span>,
+<span id="id6">Goswami <em>et al.</em> [<a class="reference internal" href="#id38" title="Rohit Goswami, Miha Gunde, and Hannes Jónsson. Enhanced climbing image nudged elastic band method with hessian eigenmode alignment. Frontiers in Chemistry, 14:1807063, 2026. arXiv:2601.12630, doi:10.3389/fchem.2026.1807063.">SS_GGJonsson26</a>]</span>).
+After a min-mode search ends with status good and a negative
+curvature, the saddle geometry, the lowest mode and its curvature go
+to the rgsaddle Sella order-1 session.
+That session runs partitioned rational function optimization (P-RFO)
+in a trust region (<span id="id7">Banerjee <em>et al.</em> [<a class="reference internal" href="#id114" title="Ajit Banerjee, Noah Adams, Jack Simons, and Ron Shepard. Search for stationary points on surfaces. The Journal of Physical Chemistry, 89(1):52–57, January 1985. doi:10.1021/j100247a015.">SS_BASS85</a>]</span>,
+<span id="id8">Baker [<a class="reference internal" href="#id112" title="Jon Baker. An algorithm for the location of transition states. Journal of Computational Chemistry, 7(4):385–395, August 1986. doi:10.1002/jcc.540070402.">SS_Bak86</a>]</span>,
+<span id="id9">Hermes <em>et al.</em> [<a class="reference internal" href="#id113" title="Eric D. Hermes, Khachik Sargsyan, Habib N. Najm, and Judit Zádor. Sella, an open-source automation-friendly molecular saddle point optimizer. Journal of Chemical Theory and Computation, 18(11):6974–6988, 2022. doi:10.1021/acs.jctc.2c00395.">SS_HSNZador22</a>]</span>) until the
+max-atom force is below <a class="reference internal" href="#eon.schema.SaddleSearchConfig.prfo_refine_force" title="eon.schema.SaddleSearchConfig.prfo_refine_force"><code class="xref any py py-obj docutils literal notranslate"><span class="pre">prfo_refine_force</span></code></a>.
+The min mode is then estimated once more at the refined point.
+A nudged elastic band (NEB) job with a climbing image reads the same
+keys.
+It refines a copy of the climbing image along its tangent and writes
+<code class="docutils literal notranslate"><span class="pre">sp_refined.con</span></code>.
+Needs eOn built with <code class="docutils literal notranslate"><span class="pre">-Dwith_rgsaddle=true</span></code>.
+A client that cannot refine refuses the job before its first force
+call.</p>
+<p>Refine a converged saddle with partitioned rational function optimization (P-RFO).</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.SaddleSearchConfig.prfo_refine_force">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">prfo_refine_force</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.0001</span></span><a class="headerlink" href="#eon.schema.SaddleSearchConfig.prfo_refine_force" title="Link to this definition">¶</a></dt>
+<dd><p>Max-atom force, in eV/Å, at which the partitioned rational function optimization (P-RFO) refinement stops.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.SaddleSearchConfig.prfo_refine_max_iterations">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">prfo_refine_max_iterations</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">500</span></span><a class="headerlink" href="#eon.schema.SaddleSearchConfig.prfo_refine_max_iterations" title="Link to this definition">¶</a></dt>
+<dd><p>Most partitioned rational function optimization (P-RFO) steps in one refinement.</p>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+<section id="gaussian-process-dimer">
+<h2>Gaussian process dimer<a class="headerlink" href="#gaussian-process-dimer" title="Link to this heading">¶</a></h2>
+<p>The GPR dimer <code class="docutils literal notranslate"><span class="pre">converged_angle</span></code> default is 0.08 and
+<code class="docutils literal notranslate"><span class="pre">relaxation_converged_angle</span></code> is 0.001, the client values. These are not
+the classical dimer angle.</p>
+<p><code class="docutils literal notranslate"><span class="pre">min_mode_method</span> <span class="pre">=</span> <span class="pre">gprdimer</span></code> runs the Gaussian process dimer of
+<span id="id1">Goswami <em>et al.</em> [<a class="reference internal" href="#id36" title="Rohit Goswami, Maxim Masterov, Satish Kamath, Alejandro Peña-Torres, and Hannes Jónsson. Efficient Implementation of Gaussian Process Regression Accelerated Saddle Point Searches with Application to Molecular Reactions. Journal of Chemical Theory and Computation, 21(16):7935–7943, July 2025. doi:10.1021/acs.jctc.5c00866.">SS_GMK+25</a>]</span>, with the adaptive
+pruning of <span id="id2">Goswami and Jónsson [<a class="reference internal" href="#id33" title="Rohit Goswami and Hannes Jónsson. Adaptive Pruning for Increased Robustness and Reduced Computational Overhead in Gaussian Process Accelerated Saddle Point Searches. ChemPhysChem, 27(4):e202500730, February 2026. doi:10.1002/cphc.202500730.">SS_GJonsson26</a>]</span> under <code class="docutils literal notranslate"><span class="pre">use_prune</span></code>.
+It builds from a
+<code class="docutils literal notranslate"><span class="pre">gpr_optim</span></code> checkout in <code class="docutils literal notranslate"><span class="pre">subprojects/gpr_optim</span></code>, for example
+<code class="docutils literal notranslate"><span class="pre">rsync</span> <span class="pre">-a</span> <span class="pre">../gpr_optim/</span> <span class="pre">subprojects/gpr_optim/</span></code>. Under <code class="docutils literal notranslate"><span class="pre">-Dwith_gprd=auto</span></code>
+(the default) a Linux build links that checkout when it is there and leaves
+the dimer off when it is not. <code class="docutils literal notranslate"><span class="pre">-Dwith_gprd=enabled</span></code> stops configuration
+instead. <code class="docutils literal notranslate"><span class="pre">-Dwith_gprd=disabled</span></code> omits the method. The install page has the same <code class="docutils literal notranslate"><span class="pre">rsync</span></code> next to the
+default <code class="docutils literal notranslate"><span class="pre">meson</span> <span class="pre">setup</span></code>.</p>
+</section>
+<section id="intrinsic-reaction-coordinate-after-the-saddle">
+<h2>Intrinsic reaction coordinate after the saddle<a class="headerlink" href="#intrinsic-reaction-coordinate-after-the-saddle" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">irc_after</span> <span class="pre">=</span> <span class="pre">true</span></code> follows the intrinsic reaction coordinate (IRC) <span id="id3">[<a class="reference internal" href="#id28" title="Kenichi Fukui. The path of chemical reactions - the IRC approach. Accounts of Chemical Research, 14(12):363–368, December 1981. doi:10.1021/ar00072a001.">SS_Fuk81</a>]</span> from a converged saddle.
+The path goes downhill in both directions.
+eOn relaxes both ends with the <code class="docutils literal notranslate"><span class="pre">[Optimizer]</span></code> settings and reports whether one end matches the reactant.
+It runs only when the search ends with <code class="docutils literal notranslate"><span class="pre">Success</span></code> and a negative eigenvalue.
+Each step is the constrained second-order step of Gonzalez and Schlegel <span id="id4">[<a class="reference internal" href="#id31" title="Carlos Gonzalez and H. Bernhard Schlegel. An improved algorithm for reaction path following. The Journal of Chemical Physics, 90(4):2154–2161, February 1989. doi:10.1063/1.456010.">SS_GS89</a>]</span>.
+The quasi-Newton step on that sphere is Sella’s <code class="docutils literal notranslate"><span class="pre">QuasiNewtonIRC</span></code> (https://github.com/zadorlab/sella).
+rgsaddle takes each step in mass-weighted Cartesian coordinates, with a quasi-Newton model built from gradients.
+Fixed atoms stay out of the path.</p>
+<p><code class="docutils literal notranslate"><span class="pre">irc_step_size</span></code> is the arc of one step in amu<sup>1/2</sup> Angstroms (default 0.1), where amu is the atomic mass unit.
+The first step leaves the saddle along the mode by this length.
+<code class="docutils literal notranslate"><span class="pre">irc_converged_force</span></code> is the largest atomic force in electronvolts/Angstrom (eV/Angstrom) at which a branch stops (default 0.05).
+That default is the path stop of Sella’s IRC.
+It is separate from the <code class="docutils literal notranslate"><span class="pre">[Optimizer]</span></code> tolerance that relaxes the ends.
+eOn stops a branch at a minimum when rgsaddle reports one.
+rgsaddle reports a minimum only after the first step and where the largest atomic force is at or below this threshold.
+<code class="docutils literal notranslate"><span class="pre">irc_max_steps</span></code> caps the steps per branch (default 1000).
+The option needs <code class="docutils literal notranslate"><span class="pre">-Dwith_rgsaddle=true</span></code> and rgsaddle C application binary interface (ABI) minor 14 or newer.
+eOn refuses it before the search starts otherwise.
+With the option off, the other irc keys change no output.</p>
+<p>A run with the option on adds <code class="docutils literal notranslate"><span class="pre">irc.con</span></code> and <code class="docutils literal notranslate"><span class="pre">irc.dat</span></code> for the path.
+The relaxed ends go to <code class="docutils literal notranslate"><span class="pre">irc_min1.con</span></code> and <code class="docutils literal notranslate"><span class="pre">irc_min2.con</span></code>.
+min1 lies against the saddle mode and min2 along it, as in a process search.
+<code class="docutils literal notranslate"><span class="pre">results.dat</span></code> gains seven entries:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">irc_branches_at_minimum</span></code>, <code class="docutils literal notranslate"><span class="pre">irc_ends_relaxed</span></code> and <code class="docutils literal notranslate"><span class="pre">irc_connects_reactant</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">force_calls_irc</span></code> and <code class="docutils literal notranslate"><span class="pre">force_calls_irc_minimization</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">potential_energy_irc_min1</span></code> and <code class="docutils literal notranslate"><span class="pre">potential_energy_irc_min2</span></code></p></li>
+</ul>
+<p><a class="reference internal" href="../tutorials/systems/irc_after_saddle.html"><span class="doc">Follow the intrinsic reaction coordinate from a saddle</span></a> walks through a run.</p>
+</section>
+<section id="output">
+<h2>Output<a class="headerlink" href="#output" title="Link to this heading">¶</a></h2>
+<p>The saddle search writes:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">saddle.con</span></code>: the saddle point structure</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">mode.dat</span></code>: eigenvector at the saddle (Nx3 whitespace-separated)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">results.dat</span></code>: energy, force calls, convergence status, eigenvalue</p></li>
+</ul>
+<p>With <code class="docutils literal notranslate"><span class="pre">write_movies</span> <span class="pre">=</span> <span class="pre">true</span></code> (in <code class="docutils literal notranslate"><span class="pre">[Debug]</span></code>), <code class="docutils literal notranslate"><span class="pre">climb.con</span></code> is written as a
+concatenated structure movie (one frame per iteration). Each frame stores
+structured JSON metadata in the second CON header line via <code class="docutils literal notranslate"><span class="pre">readcon-core</span></code>, including <code class="docutils literal notranslate"><span class="pre">energy</span></code>,
+<code class="docutils literal notranslate"><span class="pre">frame_index</span></code>, <code class="docutils literal notranslate"><span class="pre">step_size</span></code>, <code class="docutils literal notranslate"><span class="pre">delta_e</span></code>, <code class="docutils literal notranslate"><span class="pre">convergence</span></code>, <code class="docutils literal notranslate"><span class="pre">eigenvalue</span></code>, <code class="docutils literal notranslate"><span class="pre">torque</span></code>,
+<code class="docutils literal notranslate"><span class="pre">angle</span></code>, and <code class="docutils literal notranslate"><span class="pre">rotations</span></code>.</p>
+<p>Set <code class="docutils literal notranslate"><span class="pre">write_deprecated_outs</span> <span class="pre">=</span> <span class="pre">true</span></code> in <code class="docutils literal notranslate"><span class="pre">[Debug]</span></code> to also emit the legacy
+<code class="docutils literal notranslate"><span class="pre">climb.dat</span></code> sidecar during the compatibility window.</p>
+</section>
+<section id="refining-a-converged-saddle">
+<h2>Refining a converged saddle<a class="headerlink" href="#refining-a-converged-saddle" title="Link to this heading">¶</a></h2>
+<p>This section covers partitioned rational function optimization (P-RFO) refinement.
+It takes a saddle from a dimer or Lanczos search in eOn and lowers its max-atom force further.
+The searches it continues are those of <span id="id5">Goswami <em>et al.</em> [<a class="reference internal" href="#id111" title="Rohit Goswami, Sam Chill, Rye Terrell, Graeme Henkelman, Matthew Welborn, Liang Zhang, Andreas Pedersen, t-brink, Erik Edelmann, Jean Claude, Alejandro, Sung Hoon Jung, Seyed Alireza Ghasemi, chemist29, satishskamath, Maxim, Tobias Dijkhuis, and via9a. TheochemUI/eOn: v3.6.0. October 2026. doi:10.5281/zenodo.23166734.">SS_GCT+26</a>]</span> and <span id="id6">Goswami <em>et al.</em> [<a class="reference internal" href="#id36" title="Rohit Goswami, Maxim Masterov, Satish Kamath, Alejandro Peña-Torres, and Hannes Jónsson. Efficient Implementation of Gaussian Process Regression Accelerated Saddle Point Searches with Application to Molecular Reactions. Journal of Chemical Theory and Computation, 21(16):7935–7943, July 2025. doi:10.1021/acs.jctc.5c00866.">SS_GMK+25</a>]</span>, and for a band, the climbing image of <span id="id7">Goswami <em>et al.</em> [<a class="reference internal" href="#id38" title="Rohit Goswami, Miha Gunde, and Hannes Jónsson. Enhanced climbing image nudged elastic band method with hessian eigenmode alignment. Frontiers in Chemistry, 14:1807063, 2026. arXiv:2601.12630, doi:10.3389/fchem.2026.1807063.">SS_GGJonsson26</a>]</span>.
+The step is the P-RFO step of <span id="id8">Banerjee <em>et al.</em> [<a class="reference internal" href="#id114" title="Ajit Banerjee, Noah Adams, Jack Simons, and Ron Shepard. Search for stationary points on surfaces. The Journal of Physical Chemistry, 89(1):52–57, January 1985. doi:10.1021/j100247a015.">SS_BASS85</a>]</span> and <span id="id9">Baker [<a class="reference internal" href="#id112" title="Jon Baker. An algorithm for the location of transition states. Journal of Computational Chemistry, 7(4):385–395, August 1986. doi:10.1002/jcc.540070402.">SS_Bak86</a>]</span> in the trust region of the Sella optimizer of <span id="id10">Hermes <em>et al.</em> [<a class="reference internal" href="#id113" title="Eric D. Hermes, Khachik Sargsyan, Habib N. Najm, and Judit Zádor. Sella, an open-source automation-friendly molecular saddle point optimizer. Journal of Chemical Theory and Computation, 18(11):6974–6988, 2022. doi:10.1021/acs.jctc.2c00395.">SS_HSNZador22</a>]</span>, as rgsaddle implements it.
+The refinement is off by default.</p>
+<section id="how-to-refine-a-dimer-saddle">
+<h3>How to refine a dimer saddle<a class="headerlink" href="#how-to-refine-a-dimer-saddle" title="Link to this heading">¶</a></h3>
+<p>This recipe takes a dimer search that converges at 1e-3 eV/Å and refines its saddle to 1e-5 eV/Å.</p>
+<ol class="arabic">
+<li><p>Build the client against rgsaddle with <code class="docutils literal notranslate"><span class="pre">meson</span> <span class="pre">setup</span> <span class="pre">bbdir</span> <span class="pre">-Dwith_rgsaddle=true</span></code>.
+The refinement needs rgsaddle C application binary interface (ABI) 1.15 or newer, which the pinned rgsaddle 0.2.2 provides.
+Without it, or with an older rgsaddle library loaded, the client stops the job at its start.
+On a band or another large free set the refinement is faster with rgsaddle 0.3.2, as the measurements below show, but eOn’s continuous integration (CI) tests only the pinned rgsaddle.</p></li>
+<li><p>Add the refinement keys to <code class="docutils literal notranslate"><span class="pre">[Saddle</span> <span class="pre">Search]</span></code>, next to the search’s own settings.</p>
+<div class="highlight-ini notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="k">[Saddle Search]</span>
+</span><span data-line="2"><span class="na">min_mode_method</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">dimer</span>
+</span><span data-line="3"><span class="na">converged_force</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">0.001</span>
+</span><span data-line="4"><span class="na">prfo_refine</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">true</span>
+</span><span data-line="5"><span class="na">prfo_refine_force</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">1e-5</span>
+</span></pre></div>
+</div>
+</li>
+<li><p>Run the job as usual.
+After the search converges, the log reports the refinement in one line.
+For <code class="docutils literal notranslate"><span class="pre">benchmarks/data/one_pt_saddle_search</span></code> at the pinned rgsaddle it reads as follows.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span><span data-line="1">[P-RFO] 7 steps, 7 force calls, max atom force 2.434e-04 -&gt; 1.093e-08 eV/A
+</span></pre></div>
+</div>
+</li>
+<li><p>Read the outputs.
+<code class="docutils literal notranslate"><span class="pre">saddle.con</span></code> is the refined geometry.
+<code class="docutils literal notranslate"><span class="pre">mode.dat</span></code> and <code class="docutils literal notranslate"><span class="pre">final_eigenvalue</span></code> in <code class="docutils literal notranslate"><span class="pre">results.dat</span></code> come from one more min-mode estimate at the refined point.
+<code class="docutils literal notranslate"><span class="pre">force_calls_saddle</span></code> and <code class="docutils literal notranslate"><span class="pre">total_force_calls</span></code> include the refinement and that estimate.</p></li>
+</ol>
+<p>If the log line ends with <code class="docutils literal notranslate"><span class="pre">kept</span> <span class="pre">the</span> <span class="pre">starting</span> <span class="pre">point</span></code>, the refinement did not reach a smaller force and the search’s own saddle is written unchanged.
+A nudged elastic band (NEB) job reads the same keys.
+It refines its climbing image, as <a class="reference internal" href="neb.html#neb-prfo-refine"><span class="std std-ref">Refining the climbing image</span></a> describes.</p>
+</section>
+<section id="reference">
+<h3>Reference<a class="headerlink" href="#reference" title="Link to this heading">¶</a></h3>
+<p>The keys are <code class="docutils literal notranslate"><span class="pre">prfo_refine</span></code>, <code class="docutils literal notranslate"><span class="pre">prfo_refine_force</span></code> and <code class="docutils literal notranslate"><span class="pre">prfo_refine_max_iterations</span></code>, listed in the configuration model above.
+The refinement follows these rules.</p>
+<ul class="simple">
+<li><p>A saddle search or process search with <code class="docutils literal notranslate"><span class="pre">method</span> <span class="pre">=</span> <span class="pre">min_mode</span></code>, or a nudged elastic band job, refuses <code class="docutils literal notranslate"><span class="pre">prfo_refine</span> <span class="pre">=</span> <span class="pre">true</span></code> before its first force call when the client cannot refine.
+That covers a client built without rgsaddle, a loaded rgsaddle library older than ABI 1.15, a <code class="docutils literal notranslate"><span class="pre">prfo_refine_force</span></code> that is not positive, and a <code class="docutils literal notranslate"><span class="pre">prfo_refine_max_iterations</span></code> below 1.</p></li>
+<li><p>It runs only after a search ends with status good and a negative eigenvalue.
+The Gaussian process dimer (<code class="docutils literal notranslate"><span class="pre">gprdimer</span></code>) is not refined.
+Process searches in adaptive kinetic Monte Carlo (AKMC) use the same search, so the keys apply there too.</p></li>
+<li><p>The search hands over its geometry, its lowest mode and that mode’s curvature.
+The session starts from an identity Hessian model with that one mode set to that curvature.
+It updates the model with the TS-BFGS update (a Broyden-Fletcher-Goldfarb-Shanno variant for transition states).</p></li>
+<li><p>Only free atoms move.
+A fixed coordinate of a partly fixed atom keeps its starting value.
+There is no projection of rigid-body motion, because a periodic cell or a slab with fixed atoms has none to remove.</p></li>
+<li><p>The refinement stops when the max-atom force is at most <code class="docutils literal notranslate"><span class="pre">prfo_refine_force</span></code>, or after <code class="docutils literal notranslate"><span class="pre">prfo_refine_max_iterations</span></code> steps.
+At the pinned rgsaddle each step costs one force call.
+rgsaddle 0.3.2 also spends force calls on Hessian-vector products when it refreshes its curvature estimate, so some steps cost three.</p></li>
+<li><p>If the last point has a larger max-atom force than the starting saddle, the starting saddle is kept.</p></li>
+<li><p>Each step diagonalizes dense matrices with one row per free coordinate.
+At the pinned rgsaddle all of them use Jacobi rotations, so the time per step grows quickly on larger free sets.
+rgsaddle 0.3.2 moves the curvature estimate to a faster dense solver above 128 free coordinates.
+Its proposed P-RFO eigensolve series does the same for the P-RFO step above 32.
+The TS-BFGS update still diagonalizes the whole model with a cyclic Jacobi solver after every force call, and on a band of hundreds of free atoms this sets the time per step.</p></li>
+<li><p>The log can show the floating-point exception notice <code class="docutils literal notranslate"><span class="pre">FPE</span> <span class="pre">(continuing,</span> <span class="pre">masking</span> <span class="pre">further):</span> <span class="pre">overflow</span></code> once during the refinement.
+With rgsaddle 0.3.2 the faster dense solver raises it.
+That solver forms a scaled sum of squares that can overflow, then discards the sum.
+At the pinned rgsaddle it can appear late in a long refinement, from a rotation angle in the Jacobi solver that is too large to square, where the masked result is a zero rotation.
+The client masks the trap and continues.
+With the eigensolve series, runs with the trap turned off wrote the same outputs.</p></li>
+</ul>
+</section>
+<section id="when-refinement-pays-off">
+<h3>When refinement pays off<a class="headerlink" href="#when-refinement-pays-off" title="Link to this heading">¶</a></h3>
+<p>Refinement starts from a converged saddle, so it is not a cold start.
+It reuses the mode of the search.
+Its benefit depends on how cheaply the search itself would continue.
+The tables compare one run of each case on one machine, one thread per run.
+“Search” is the repository input at 1e-3 eV/Å, “refined” adds <code class="docutils literal notranslate"><span class="pre">prfo_refine_force</span> <span class="pre">=</span> <span class="pre">1e-5</span></code>, and “tightened” sets the search’s own tolerance to 1e-5 eV/Å.
+Each cell gives force calls, the max-atom force in eV/Å of the written geometry, evaluated again with a <code class="docutils literal notranslate"><span class="pre">point</span></code> job, and the wall time of the whole client run.</p>
+<p>The first table gives the search, refined and tightened runs with rgsaddle 0.3.2 and its proposed P-RFO eigensolve series.
+That series builds on the main branch at 276a984 and is not in a release yet.</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Case</p></th>
+<th class="head"><p>Free atoms</p></th>
+<th class="head"><p>Search</p></th>
+<th class="head"><p>Refined</p></th>
+<th class="head"><p>Tightened</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Dimer, <code class="docutils literal notranslate"><span class="pre">benchmarks/data/one_pt_saddle_search</span></code></p></td>
+<td><p>1</p></td>
+<td><p>39, 2.4e-4, 0.06 s</p></td>
+<td><p>43, 1.1e-7, 0.06 s</p></td>
+<td><p>54, 8.9e-6, 0.06 s</p></td>
+</tr>
+<tr class="row-odd"><td><p>Dimer, Pt heptamer test system</p></td>
+<td><p>7</p></td>
+<td><p>130, 2.9e-4, 0.11 s</p></td>
+<td><p>163, 2.4e-6, 0.16 s</p></td>
+<td><p>136, 4.0e-6, 0.11 s</p></td>
+</tr>
+<tr class="row-even"><td><p>Dimer, 13-atom Lennard-Jones (LJ13) test cluster</p></td>
+<td><p>13</p></td>
+<td><p>158, 3.5e-4, 0.02 s</p></td>
+<td><p>201, 9.9e-6, 0.27 s</p></td>
+<td><p>176, 4.3e-6, 0.02 s</p></td>
+</tr>
+<tr class="row-odd"><td><p>NEB, <code class="docutils literal notranslate"><span class="pre">benchmarks/data/neb_morse_pt</span></code></p></td>
+<td><p>175</p></td>
+<td><p>277, 1.7e-4, 3.1 s</p></td>
+<td><p>465, 7.4e-6, 1207 s</p></td>
+<td><p>427, 1.8e-6, 3.2 s</p></td>
+</tr>
+<tr class="row-even"><td><p>NEB, <code class="docutils literal notranslate"><span class="pre">examples/neb-al</span></code></p></td>
+<td><p>401</p></td>
+<td><p>240, 2.2e-4, 0.87 s</p></td>
+<td><p>not finished after 3600 s</p></td>
+<td><p>373, 3.4e-6, 0.90 s</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>With the pinned rgsaddle 0.2.2:</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Case</p></th>
+<th class="head"><p>Free atoms</p></th>
+<th class="head"><p>Search</p></th>
+<th class="head"><p>Refined</p></th>
+<th class="head"><p>Tightened</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Dimer, <code class="docutils literal notranslate"><span class="pre">benchmarks/data/one_pt_saddle_search</span></code></p></td>
+<td><p>1</p></td>
+<td><p>39, 2.4e-4, 0.07 s</p></td>
+<td><p>47, 1.1e-8, 0.06 s</p></td>
+<td><p>54, 8.9e-6, 0.06 s</p></td>
+</tr>
+<tr class="row-odd"><td><p>Dimer, Pt heptamer test system</p></td>
+<td><p>7</p></td>
+<td><p>180, 4.5e-4, 0.17 s</p></td>
+<td><p>213, 1.6e-6, 0.21 s</p></td>
+<td><p>192, 3.9e-6, 0.21 s</p></td>
+</tr>
+<tr class="row-even"><td><p>Dimer, 13-atom Lennard-Jones (LJ13) test cluster</p></td>
+<td><p>13</p></td>
+<td><p>836, 3.4e-4, 0.02 s</p></td>
+<td><p>891, 6.2e-6, 0.61 s</p></td>
+<td><p>854, 2.0e-6, 0.02 s</p></td>
+</tr>
+<tr class="row-odd"><td><p>NEB, <code class="docutils literal notranslate"><span class="pre">benchmarks/data/neb_morse_pt</span></code></p></td>
+<td><p>175</p></td>
+<td><p>277, 1.7e-4, 3.1 s</p></td>
+<td><p>not finished; a run capped at 3 steps took 41 s</p></td>
+<td><p>427, 1.8e-6, 3.0 s</p></td>
+</tr>
+<tr class="row-even"><td><p>NEB, <code class="docutils literal notranslate"><span class="pre">examples/neb-al</span></code></p></td>
+<td><p>401</p></td>
+<td><p>240, 2.2e-4, 0.86 s</p></td>
+<td><p>not finished; a run capped at 3 steps took 1583 s</p></td>
+<td><p>373, 3.4e-6, 0.97 s</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>With one free atom, refinement reached 1.1e-7 eV/Å in 43 calls, against 54 calls for the tightened dimer.
+With 7 and 13 free atoms it reached the target, but the tightened dimer needed fewer calls, 136 against 163 and 176 against 201.
+On the 175-atom band the refinement converged in 181 steps, but it took 465 calls and 1207 s, against 427 calls and 3.2 s for the tightened band.
+On the 401-atom band it did not finish within 3600 s, and a run capped at 3 steps took 1140 s.
+rgsaddle 0.3.2 without the series took the same steps and calls on the four refinements that finished, and 1295 s on the 175-atom band.
+The dimer searches also run through rgsaddle, so their calls depend on its version, and at 0.3.2 the heptamer and LJ13 searches need fewer calls than at the pin.
+At the pinned rgsaddle a run capped at 3 steps took 41 s on the 175-atom band and 1583 s on the 401-atom band.
+The uncapped 175-atom refinement at the pin had not finished after 8074 s of wall time.
+Use the refinement on small free sets, after a converged search, and compare it with tightening the search itself.</p>
+</section>
+</section>
+<section id="see-also">
+<h2>See also<a class="headerlink" href="#see-also" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="dimer.html"><span class="std std-doc">Dimer method</span></a> for the eigenmode method used during the saddle search</p></li>
+<li><p><a class="reference internal" href="process_search.html"><span class="std std-doc">Process search</span></a> for automated saddle search + minimization</p></li>
+<li><p><a class="reference internal" href="neb.html"><span class="std std-doc">Nudged elastic band</span></a> for finding paths when both endpoints are known</p></li>
+<li><p><a class="reference internal" href="../devdocs/design/client/neb-modularization.html"><span class="doc">NEB modularization</span></a> for the eigenmode variant
+implementation (dimer, improved dimer, Lanczos, GPR dimer)</p></li>
+</ul>
+</section>
+<section id="references">
+<h2>References<a class="headerlink" href="#references" title="Link to this heading">¶</a></h2>
+<div class="docutils container" id="id11">
+<div role="list" class="citation-list">
+<div class="citation" id="id112" role="doc-biblioentry">
+<span class="label"><span class="fn-bracket">[</span>SS_Bak86<span class="fn-bracket">]</span></span>
+<span class="backrefs">(<a role="doc-backlink" href="#id8">1</a>,<a role="doc-backlink" href="#id9">2</a>)</span>
+<p>Jon Baker. An algorithm for the location of transition states. <em>Journal of Computational Chemistry</em>, 7(4):385–395, August 1986. <a class="reference external" href="https://doi.org/10.1002/jcc.540070402">doi:10.1002/jcc.540070402</a>.</p>
+</div>
+<div class="citation" id="id114" role="doc-biblioentry">
+<span class="label"><span class="fn-bracket">[</span>SS_BASS85<span class="fn-bracket">]</span></span>
+<span class="backrefs">(<a role="doc-backlink" href="#id7">1</a>,<a role="doc-backlink" href="#id8">2</a>)</span>
+<p>Ajit Banerjee, Noah Adams, Jack Simons, and Ron Shepard. Search for stationary points on surfaces. <em>The Journal of Physical Chemistry</em>, 89(1):52–57, January 1985. <a class="reference external" href="https://doi.org/10.1021/j100247a015">doi:10.1021/j100247a015</a>.</p>
+</div>
+<div class="citation" id="id28" role="doc-biblioentry">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id3">SS_Fuk81</a><span class="fn-bracket">]</span></span>
+<p>Kenichi Fukui. The path of chemical reactions - the IRC approach. <em>Accounts of Chemical Research</em>, 14(12):363–368, December 1981. <a class="reference external" href="https://doi.org/10.1021/ar00072a001">doi:10.1021/ar00072a001</a>.</p>
+</div>
+<div class="citation" id="id31" role="doc-biblioentry">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id4">SS_GS89</a><span class="fn-bracket">]</span></span>
+<p>Carlos Gonzalez and H. Bernhard Schlegel. An improved algorithm for reaction path following. <em>The Journal of Chemical Physics</em>, 90(4):2154–2161, February 1989. <a class="reference external" href="https://doi.org/10.1063/1.456010">doi:10.1063/1.456010</a>.</p>
+</div>
+<div class="citation" id="id111" role="doc-biblioentry">
+<span class="label"><span class="fn-bracket">[</span>SS_GCT+26<span class="fn-bracket">]</span></span>
+<span class="backrefs">(<a role="doc-backlink" href="#id4">1</a>,<a role="doc-backlink" href="#id5">2</a>)</span>
+<p>Rohit Goswami, Sam Chill, Rye Terrell, Graeme Henkelman, Matthew Welborn, Liang Zhang, Andreas Pedersen, t-brink, Erik Edelmann, Jean Claude, Alejandro, Sung Hoon Jung, Seyed Alireza Ghasemi, chemist29, satishskamath, Maxim, Tobias Dijkhuis, and via9a. TheochemUI/eOn: v3.6.0. October 2026. <a class="reference external" href="https://doi.org/10.5281/zenodo.23166734">doi:10.5281/zenodo.23166734</a>.</p>
+</div>
+<div class="citation" id="id38" role="doc-biblioentry">
+<span class="label"><span class="fn-bracket">[</span>SS_GGJonsson26<span class="fn-bracket">]</span></span>
+<span class="backrefs">(<a role="doc-backlink" href="#id6">1</a>,<a role="doc-backlink" href="#id7">2</a>)</span>
+<p>Rohit Goswami, Miha Gunde, and Hannes Jónsson. Enhanced climbing image nudged elastic band method with hessian eigenmode alignment. <em>Frontiers in Chemistry</em>, 14:1807063, 2026. <a class="reference external" href="https://arxiv.org/abs/2601.12630">arXiv:2601.12630</a>, <a class="reference external" href="https://doi.org/10.3389/fchem.2026.1807063">doi:10.3389/fchem.2026.1807063</a>.</p>
+</div>
+<div class="citation" id="id33" role="doc-biblioentry">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id2">SS_GJonsson26</a><span class="fn-bracket">]</span></span>
+<p>Rohit Goswami and Hannes Jónsson. Adaptive Pruning for Increased Robustness and Reduced Computational Overhead in Gaussian Process Accelerated Saddle Point Searches. <em>ChemPhysChem</em>, 27(4):e202500730, February 2026. <a class="reference external" href="https://doi.org/10.1002/cphc.202500730">doi:10.1002/cphc.202500730</a>.</p>
+</div>
+<div class="citation" id="id36" role="doc-biblioentry">
+<span class="label"><span class="fn-bracket">[</span>SS_GMK+25<span class="fn-bracket">]</span></span>
+<span class="backrefs">(<a role="doc-backlink" href="#id5">1</a>,<a role="doc-backlink" href="#id1">2</a>,<a role="doc-backlink" href="#id6">3</a>)</span>
+<p>Rohit Goswami, Maxim Masterov, Satish Kamath, Alejandro Peña-Torres, and Hannes Jónsson. Efficient Implementation of Gaussian Process Regression Accelerated Saddle Point Searches with Application to Molecular Reactions. <em>Journal of Chemical Theory and Computation</em>, 21(16):7935–7943, July 2025. <a class="reference external" href="https://doi.org/10.1021/acs.jctc.5c00866">doi:10.1021/acs.jctc.5c00866</a>.</p>
+</div>
+<div class="citation" id="id42" role="doc-biblioentry">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id1">SS_HJonsson99</a><span class="fn-bracket">]</span></span>
+<p>Graeme Henkelman and Hannes Jónsson. A dimer method for finding saddle points on high dimensional potential surfaces using only first derivatives. <em>The Journal of Chemical Physics</em>, 111(15):7010–7022, October 1999. <a class="reference external" href="https://doi.org/10.1063/1.480097">doi:10.1063/1.480097</a>.</p>
+</div>
+<div class="citation" id="id113" role="doc-biblioentry">
+<span class="label"><span class="fn-bracket">[</span>SS_HSNZador22<span class="fn-bracket">]</span></span>
+<span class="backrefs">(<a role="doc-backlink" href="#id9">1</a>,<a role="doc-backlink" href="#id10">2</a>)</span>
+<p>Eric D. Hermes, Khachik Sargsyan, Habib N. Najm, and Judit Zádor. Sella, an open-source automation-friendly molecular saddle point optimizer. <em>Journal of Chemical Theory and Computation</em>, 18(11):6974–6988, 2022. <a class="reference external" href="https://doi.org/10.1021/acs.jctc.2c00395">doi:10.1021/acs.jctc.2c00395</a>.</p>
+</div>
+<div class="citation" id="id68" role="doc-biblioentry">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id2">SS_MM00</a><span class="fn-bracket">]</span></span>
+<p>Rachid Malek and Normand Mousseau. Dynamics of Lennard-Jones clusters: A characterization of the activation-relaxation technique. <em>Physical Review E</em>, 62(6):7723–7728, December 2000. <a class="reference external" href="https://doi.org/10.1103/PhysRevE.62.7723">doi:10.1103/PhysRevE.62.7723</a>.</p>
+</div>
+<div class="citation" id="id80" role="doc-biblioentry">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id3">SS_PL14</a><span class="fn-bracket">]</span></span>
+<p>Andreas Pedersen and Mathieu Luiser. Bowl breakout: Escaping the positive region when searching for saddle points. <em>The Journal of Chemical Physics</em>, 141(2):024109, July 2014. <a class="reference external" href="https://doi.org/10.1063/1.4885852">doi:10.1063/1.4885852</a>.</p>
+</div>
+</div>
+</div>
+</section>
+</section>
+
+        </article><button class="back-to-top" type="button">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+  </svg>
+  <span>Back to top</span>
+</button><div class="navigation flex print:hidden"><div class="navigation-prev">
+    <a href="akmc.html">
+      <i class="i-lucide chevron-left"></i>
+      <div class="page-info">
+        <span>Previous</span><div class="title">Adaptive kinetic Monte Carlo</div></div>
+    </a>
+  </div><div class="navigation-next">
+    <a href="basin_hopping.html">
+      <div class="page-info">
+        <span>Next</span>
+        <div class="title">Basin hopping</div>
+      </div>
+      <i class="i-lucide chevron-right"></i>
+    </a>
+  </div></div></div>
+    </div>
+  </main>
+</div>
+<footer class="sy-foot">
+  <div class="sy-foot-inner sy-container mx-auto">
+    <div
+      style="
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        margin-bottom: 1.5rem;
+        color: var(--sy-c-text-weak);
+        font-size: 0.9em;
+      "
+    >
+      <div
+        style="
+          display: flex;
+          flex-wrap: wrap;
+          justify-content: center;
+          gap: 1rem;
+          align-items: center;
+        "
+      >
+        
+        <span style="display: inline-flex; align-items: center; gap: 0.3em">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="1em"
+            height="1em"
+            viewBox="0 0 24 24"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <path d="M7,20H4V4h3V20z M14,20h-3V12h3V20z M21,20h-3V8h3V20z" />
+          </svg>
+          <span
+            >Analytics by
+            <a
+              href="https://antics.turtletech.us/"
+              target="_blank"
+              rel="noopener noreferrer"
+              style="color: inherit; text-decoration: underline"
+              >antics</a
+            ></span
+          >
+        </span>
+
+        
+        <span style="display: inline-flex; align-items: center; gap: 0.3em">
+          <span>provided by</span>
+          <span style="display: inline-flex; align-items: center; gap: 0.3em">
+            <svg xmlns="http://www.w3.org/2000/svg" width="1.4em" height="1.4em" viewBox="0 0 64 64" aria-hidden="true"><g fill-rule="evenodd"><ellipse cx="32" cy="11" fill="#80D25B" rx="7" ry="9"/><path fill="#80D25B" d="M20.3,46c0,0-3.2,9.9.3,13.8c3.5,3.9 6.1,3.4 6.1-6C26.8,44.3 20.3,46 20.3,46Z"/><path fill="#80D25B" d="M38.3,46c0,0-3.2,9.9.4,13.8c3.5,3.9 6.1,3.4 6.1-6C44.8,44.3 38.3,46 38.3,46Z" transform="matrix(-1 0 0 1 81.8 0)"/><path fill="#80D25B" d="M20.6,21.2c0,0-6.7-5.8-10.5-5.2C6.2,16.7 6,22.2 6,24c0,1.8 1.8,13.3 3.8,12.5c2-0.8 4-8.5 4-8.5c1.9,2.3 4.8,2.5 4.8,2.5L20.6,21.2Z"/><path fill="#80D25B" d="M57.6,21.2c0,0-6.6-5.8-10.5-5.2C43.2,16.7 43,22.2 43,24c0,1.8 1.8,13.3 3.8,12.5c2-0.8 4-8.5 4-8.5c1.9,2.3 4.8,2.5 4.8,2.5L57.6,21.2Z" transform="matrix(-1 0 0 1 100.623 0)"/><path fill="#BD7575" stroke="#595959" stroke-linecap="round" stroke-width="2" d="M32,53C40.8,53 48,44.5 48,34C48,23.5 46.7,17 32,17C17.3,17 16,23.5 16,34C16,44.5 23.2,53 32,53Z"/><polygon fill="#BD7575" stroke="#595959" stroke-linecap="round" stroke-width="2" points="32 22 38.9 26 38.9 34 32 38 25.1 34 25.1 26"/><path stroke="#595959" stroke-linecap="round" stroke-width="2" d="M30,8C28.9,8 28,8.9 28,10"/><path stroke="#595959" stroke-linecap="round" stroke-width="2" d="M36,8C34.9,8 34,8.9 34,10" transform="matrix(-1 0 0 1 70 0)"/><path stroke="#595959" stroke-linecap="round" stroke-width="2" d="M32.1,38.2L32.1,52.4M32,21.7L32,17M25.2,26L17.7,23.1M25.1,34.2L16.8,38.9"/><path stroke="#595959" stroke-linecap="round" stroke-width="2" d="M46.2,26L38.7,23.1" transform="matrix(-1 0 0 1 84.951 0)"/><path stroke="#595959" stroke-linecap="round" stroke-width="2" d="M47.1,34.2L38.8,38.9" transform="matrix(-1 0 0 1 85.891 0)"/></g></svg>
+            <a
+              href="https://turtletech.us/"
+              target="_blank"
+              rel="noopener noreferrer"
+              style="color: inherit; text-decoration: underline"
+              >TurtleTech ehf</a
+            >
+          </span>
+        </span>
+
+        
+        <span style="display: inline-flex; align-items: center; gap: 0.3em">
+          <span>hosted by</span>
+          <a
+            href="https://www.netlify.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            style="color: inherit; text-decoration: underline"
+            >Netlify</a
+          >
+        </span>
+      </div>
+    </div>
+
+    
+    <div class="sy-foot-reserved md:flex justify-between items-center">
+      <div class="sy-foot-copyright"><p>2026, the eOn developers</p>
+  
+  <p>
+    Made with
+    
+    <a href="https://www.sphinx-doc.org/">Sphinx</a> and
+    
+    <a href="https://shibuya.lepture.com">Shibuya theme</a>.
+  </p>
+</div> <div class="sy-foot-socials">
+<a href="https://github.com/TheochemUI/eOn" aria-label="GitHub">
+  <iconify-icon icon="simple-icons:github"></iconify-icon>
+</a></div>
+    </div>
+  </div>
+</footer>
+      <script src="../_static/documentation_options.js?v=229cbe3b"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=f281be69"></script>
+      <script>let toggleHintShow = 'Click to show';</script>
+      <script>let toggleHintHide = 'Click to hide';</script>
+      <script>let toggleOpenOnPrint = 'true';</script>
+      <script src="../_static/togglebutton.js?v=1ae7504c"></script>
+      <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+      <script src="../_static/design-tabs.js?v=f930bc37"></script>
+      <script src="../_static/shibuya.js?v=cac61aee"></script></body>
+</html>
