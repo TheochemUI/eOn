@@ -10,6 +10,7 @@
 #pragma once
 
 #include <memory>
+#include <mutex>
 #include <stdexcept>
 #include <type_traits>
 #include <vector>
@@ -93,21 +94,24 @@ public:
              double *U, double *variance, const double *box) override {
     rgpot::ForceInput in{static_cast<size_t>(N), R, atomicNrs, box};
     rgpot::ForceOut out{F, 0.0, 0.0};
-    pot_.forceBatch(rgpot::ForceBatch{.nSystems = 1, .in = &in, .out = &out});
+    evaluateBatch(rgpot::ForceBatch{.nSystems = 1, .in = &in, .out = &out});
     *U = out.energy;
     if (variance != nullptr) {
       *variance = out.variance;
     }
+    const std::lock_guard lock(stressMutex_);
     storeStress(out);
   }
 
   [[nodiscard]] bool computesStress() const noexcept override {
+    const std::lock_guard lock(stressMutex_);
     return haveStress_;
   }
 
   /// Cauchy stress from the last force() that reported one.
   /// sigma = (1/V) dE/dε, eV/Angstrom^3.
   [[nodiscard]] Matrix3d cauchyStress() const override {
+    const std::lock_guard lock(stressMutex_);
     if (!haveStress_) {
       throw std::logic_error("rgpot kernel did not return a stress tensor");
     }
@@ -141,9 +145,10 @@ public:
       out.push_back(rgpot::ForceOut{forces[i], 0.0, 0.0});
     }
 
-    pot_.forceBatch(
+    evaluateBatch(
         rgpot::ForceBatch{.nSystems = n, .in = in.data(), .out = out.data()});
 
+    const std::lock_guard lock(stressMutex_);
     haveStress_ = false;
     for (size_t i = 0; i < n; ++i) {
       energies[i] = out[i].energy;
@@ -203,6 +208,23 @@ public:
   }
 
 private:
+  void evaluateBatch(const rgpot::ForceBatch &batch) {
+    switch (pot_.caps().reentrancy) {
+    case rgpot::Reentrancy::SharedInstance:
+      return pot_.forceBatch(batch);
+    case rgpot::Reentrancy::PerInstance: {
+      const std::lock_guard lock(kernelMutex_);
+      return pot_.forceBatch(batch);
+    }
+    case rgpot::Reentrancy::ProcessSerial: {
+      static std::mutex processMutex;
+      const std::lock_guard lock(processMutex);
+      return pot_.forceBatch(batch);
+    }
+    }
+    throw std::logic_error("unknown rgpot reentrancy");
+  }
+
   void finishConstruct(const eonc::Parameters &params) {
     loader_.add_config_paths(params.potential_options().potentialsPath);
     validateCaps();
@@ -232,6 +254,8 @@ private:
 
   RPot pot_;
   eonc::IPluginLoader &loader_;
+  std::mutex kernelMutex_;
+  mutable std::mutex stressMutex_;
   Matrix3d stress_{Matrix3d::Zero()};
   bool haveStress_{false};
 };
