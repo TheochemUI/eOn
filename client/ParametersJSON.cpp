@@ -420,9 +420,9 @@ json to_json(const Parameters &p) {
     for (const auto &[name, value] : fields.items()) {
       const auto dot = name.find('.');
       const auto section = name.substr(0, dot);
-      if (!value.is_null() &&
-          (section == "surrogateGp" || section == "acquisition" ||
-           section == "trust" || section == "uncertainty"))
+      // rgconf projects only the shared search fields. The Lineb section
+      // is already written with the eOn option names above.
+      if (!value.is_null() && section != "lineb")
         j[section][name.substr(dot + 1)] = value;
     }
   }

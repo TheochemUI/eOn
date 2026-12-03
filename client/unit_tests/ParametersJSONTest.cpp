@@ -32,13 +32,14 @@ TEST_CASE("LI search uses the same typed fields from INI and JSON",
   REQUIRE(ini.lineb_options().search_model == "direct");
   const char *config =
       "[Main]\njob = lineb\n[Lineb]\nenergy = -0.55\nsearch_model = gpridge\n"
-      "[surrogateGp]\njitterVariance = 0.003\n";
+      "[surrogateGp]\njitterVariance = 0.003\n[band]\nmax_inner_iter = 6\n";
 #ifdef WITH_RGINSTANTON_SEARCH
   REQUIRE(ini.load_ini_text(config) == 0);
   const auto fields =
       nlohmann::json::parse(ini.lineb_options().resolved_search_fields);
   REQUIRE(fields.at("lineb.searchModel") == "gpridge");
   REQUIRE(fields.at("surrogateGp.jitterVariance") == 0.003);
+  REQUIRE(fields.at("gpridge.bandExtensions.maxInnerIterations") == 6);
   Parameters restored;
   REQUIRE(restored.load_json(ini.to_json()) == 0);
   REQUIRE(nlohmann::json::parse(

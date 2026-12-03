@@ -393,7 +393,9 @@ An installation that reports `LI-NEB GP-assisted search` in
 `eonclient --features` accepts `search_model = gpridge` in the existing
 `[Lineb]` section. This requires rginstanton built with Cargo features
 `capi,gpridge` and the rgconf C library. rgconf resolves the shared
-search parameters for both the standalone solver and eOn. Keep the
+search parameters for both the standalone solver and eOn. For example,
+`[band] max_inner_iter = 6` caps the number of proposed path iterations.
+`[surrogateGp] maxIterations` controls hyperparameter fitting. Keep the
 potential selection and its inputs unchanged for a direct comparison.
 The CON header records search training and audit evaluations alongside
 fit and prediction counts in `lineb.search_counts`. Training and audit
