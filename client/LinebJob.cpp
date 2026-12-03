@@ -312,13 +312,26 @@ std::vector<std::string> LinebJob::run(void) {
 #ifdef WITH_RGINSTANTON_SEARCH
   rginstanton_lineb_search_diagnostics_t search{};
   std::vector<int32_t> atomicNumbers;
+  std::vector<int32_t> frozenNumbers;
+  std::vector<double> frozenPositions;
   if (o.search_model == "gpridge") {
-    for (const long atom : freeAtoms)
-      atomicNumbers.push_back(static_cast<int32_t>(band.front()->getAtomicNr(atom)));
+    const auto &reference = *band.front();
+    const auto geometry = reference.getPositions();
+    for (long atom = 0; atom < reference.numberOfAtoms(); ++atom) {
+      const auto number = static_cast<int32_t>(reference.getAtomicNr(atom));
+      if (reference.getFixed(atom)) {
+        frozenNumbers.push_back(number);
+        for (int axis = 0; axis < 3; ++axis)
+          frozenPositions.push_back(geometry(atom, axis));
+      } else {
+        atomicNumbers.push_back(number);
+      }
+    }
   }
   const auto rc = o.search_model == "gpridge"
       ? solve(rginstanton_lineb_solve_configured, o.resolved_search_fields.c_str(),
-              atomicNumbers.data(), &search)
+              atomicNumbers.data(), static_cast<int64_t>(frozenNumbers.size()),
+              frozenNumbers.data(), frozenPositions.data(), &search)
       : solve(rginstanton_lineb_solve_counted_rate);
 #else
   if (o.search_model == "gpridge")
