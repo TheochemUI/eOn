@@ -74,6 +74,9 @@ option('with_rgsaddle', type : 'boolean', value : false,
        description : 'NEB band, min-mode and IRC through rgsaddle')
 option('with_rginstanton', type : 'boolean', value : false,
        description : 'Fixed-energy LI-NEB paths and harmonic rates through rginstanton')
+option('license_subdir', type : 'string', value : 'licenses',
+       description : 'Directory for bundled licenses relative to the data installation directory')
+
 # Install eon/ server package + eonclient CLI (disable for pyeonclient-only wheels)
 option('install_eon_server', type : 'boolean', value : true,
        description : 'Install eon Python package and eonclient binary (false for standalone pyeonclient)')
