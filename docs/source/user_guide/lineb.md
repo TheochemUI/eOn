@@ -27,7 +27,7 @@ phase-resolved counts and rate orbit output reports
 The search uses the standalone rginstanton C library. Configure eOn with
 `-Dwith_rginstanton=true`. The independent `with_rgsaddle` option
 enables saddle-search methods. Meson checks that the selected C++ toolchain
-can link both `rginstanton_abi_stamp` and `rginstanton_lineb_solve_counted_rate`.
+can link both `rginstanton_abi_version` and `rginstanton_lineb_solve_counted_rate`.
 A failed link is recorded in `meson-logs/meson-log.txt`; use headers and
 a library built for the same compiler sysroot as the client.
 
