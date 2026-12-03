@@ -41,9 +41,11 @@ The `eon-akmc` 3.7.0 source distribution bundles the pinned rginstanton
 library with the client. To reproduce the example from the release, use
 the `v3.7.0` eOn checkout, Rust 1.88 or newer, a C++ toolchain, and the
 native build prerequisites in {doc}`../install/index`. Run these commands
-from the checkout in a fresh Python environment:
+in a fresh Python environment:
 
 ```bash
+git clone --branch v3.7.0 --depth 1 https://github.com/TheochemUI/eOn.git
+cd eOn
 python -m pip install build
 python -m build --sdist
 python -m pip install dist/eon_akmc-*.tar.gz readcon
@@ -84,12 +86,11 @@ same library that Meson checked.
 
 ## Run a Morse barrier example
 
-From the repository root, copy the example to a run directory and invoke
-the client built with rginstanton and the `morse_pt` potential.
+The example needs two files from the release: the [job settings](https://raw.githubusercontent.com/TheochemUI/eOn/v3.7.0/examples/lineb-morse/config.ini) and the [three-image seed band](https://raw.githubusercontent.com/TheochemUI/eOn/v3.7.0/examples/lineb-morse/seed.con). From the repository root, copy both files to a run directory and invoke the client with the `morse_pt` potential.
 
 ```sh
 mkdir -p run/lineb-morse
-cp examples/lineb-morse/{config.ini,seed.con} run/lineb-morse/
+cp examples/lineb-morse/config.ini examples/lineb-morse/seed.con run/lineb-morse/
 (cd run/lineb-morse && eonclient)
 ```
 
