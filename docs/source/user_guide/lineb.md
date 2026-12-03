@@ -50,6 +50,7 @@ mkdir -p "$prefix"
 git clone --branch v0.1.0 --depth 1 https://github.com/lode-org/rginstanton.git "$prefix/src/rginstanton"
 cargo install cargo-c --version 0.10.23 --locked --root "$prefix/tools"
 export PATH="$prefix/tools/bin:$PATH"
+export CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER="$CC"
 (cd "$prefix/src/rginstanton" && cargo cinstall --locked --release --features capi \
   --prefix="$prefix" --libdir="$prefix/lib")
 export PKG_CONFIG_PATH="$prefix/lib/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"

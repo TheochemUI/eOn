@@ -64,6 +64,7 @@ jobs:
         run: |
           set -euo pipefail
           prefix="$RUNNER_TEMP/rgprefix"
+          export CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER="$CC"
           cargo install cargo-c --version "$CARGO_C_VERSION" --locked \
             --root "$RUNNER_TEMP/cargo-c"
           export PATH="$RUNNER_TEMP/cargo-c/bin:$PATH"
