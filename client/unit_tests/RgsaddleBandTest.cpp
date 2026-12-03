@@ -11,6 +11,7 @@
 */
 
 #include "../ForEachImage.h"
+#include "../RgsaddleBandRequest.h"
 #include "TestUtils.hpp"
 #include "catch2/catch_amalgamated.hpp"
 #include "eon/NudgedElasticBand.h"
@@ -19,7 +20,6 @@
 #include "eon/XtsciBand.h"
 #include <algorithm>
 #include <memory>
-#include "../RgsaddleBandRequest.h"
 #include <tuple>
 #include <vector>
 
