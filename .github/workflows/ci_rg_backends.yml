@@ -28,9 +28,9 @@ jobs:
             instantons: true
           - label: saddle-0.9-with-instantons
             rgsaddle_repo: HaoZeke/rgsaddle
-            rgsaddle_rev: d5eebfc50e6adbb2e28377fc8b6ef2c3841b7a18
-            rgmin_repo: OmniPotentRPC/rgmin
-            rgmin_rev: f2527782713dcf4b4d5d91af9da1bba80c32bc0c
+            rgsaddle_rev: 89c4a0697e29ca013f09dea9279ea968ce742bb8
+            rgmin_repo: HaoZeke/rgmin
+            rgmin_rev: d5c80fb682c5c91145b6e8622b4d0da71c50e900
             instantons: true
           - label: instantons-only
             rgmin_repo: OmniPotentRPC/rgmin
@@ -40,7 +40,7 @@ jobs:
     env:
       SADDLE: ${{ matrix.rgsaddle_repo && 'true' || 'false' }}
       INSTANTONS: ${{ matrix.instantons && 'true' || 'false' }}
-      RGINSTANTON_REV: 04cd45d99ce34a699e2f1e8299ed59b6b6494d90
+      RGINSTANTON_REV: d8612e51cf7fb8f34df74bf89e67f3a73faa75cf
       RGMIN_REPO: ${{ matrix.rgmin_repo }}
       RGMIN_REV: ${{ matrix.rgmin_rev }}
       RGSADDLE_REV: ${{ matrix.rgsaddle_rev }}
