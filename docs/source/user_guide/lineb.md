@@ -121,6 +121,7 @@ once when comparing the cost of a reactive flux.
 | `[Lineb] initial_path` | Multi-frame seed band (for example `neb.con`), at least three images, interior images above `energy` |
 | `[Lineb] energy` | Required tunneling energy {math}`E` in eV |
 | `[Lineb] beads` | At least two harmonic quantum TST replicas, or `0` for the path only (JSON rate is null) |
+| `[Lineb] search_model` | `direct` evaluates search updates with the configured potential. `gpridge` lets rginstanton propose path updates with a Gaussian process and evaluates convergence and rate on that same potential. |
 | `[Lineb] molecular` | `false` expands atom masses to coordinates (adsorbate / fixed field); `true` uses molecule alignment and needs every atom free |
 | `[Lineb] adjacent_alignment` | With `molecular = true`: `false` fits every image to the first image; `true` fits each image to its neighbour along the band, the alignment of Ásgeirsson et al. (2018) |
 
@@ -387,6 +388,16 @@ twice the reported half period. `max_abs_eV_per_angstrom` and
 the CON atom. Compare these values as the path images and bead count
 increase. A continuum residual requires differentiating the path in
 continuous imaginary time.
+
+An installation that reports `LI-NEB GP-assisted search` in
+`eonclient --features` accepts `search_model = gpridge` in the existing
+`[Lineb]` section. This requires rginstanton built with Cargo features
+`capi,gpridge` and the rgconf C library. rgconf resolves the shared
+search parameters for both the standalone solver and eOn. Keep the
+potential selection and its inputs unchanged for a direct comparison.
+The CON header records search training and audit evaluations alongside
+fit and prediction counts in `lineb.search_counts`. Training and audit
+calls also contribute to the solver phase totals.
 
 The fixed-energy optimizer tests forces on the band images. The residual
 above tests the reconstructed equal-time ring used for the rate. A band
