@@ -2015,7 +2015,6 @@ int load_ini(const INIReader &ini, Parameters &params) {
     ParametersLoadAccess::lineb_options(params).resolved_search_fields.clear();
   }
 
-
   // [OH_TST] //
 
   ParametersLoadAccess::oh_tst_options(params).reactant_filename =

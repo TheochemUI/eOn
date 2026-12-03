@@ -23,7 +23,8 @@ bool ssot_has_field(const char *section, const char *key);
 /// *energy_present* is true when the adapter saw an explicit energy key.
 /// When job is lineb, energy must be present. beads must be 0 (path only)
 /// or at least 2 (harmonic QTST); beads = 1 is refused.
-void resolve_lineb_search_fields(Parameters &params, const nlohmann::json &sections);
+void resolve_lineb_search_fields(Parameters &params,
+                                 const nlohmann::json &sections);
 
 void validate_lineb_options(const Parameters &params, bool energy_present);
 
