@@ -223,6 +223,18 @@ if not _rgpot_pkg.found()
     )
 endif
 
+if eon_rust_runtime_dll.length() > 0
+    custom_target(
+        'eon-rust-abi-for-pyeonclient',
+        input: eon_rust_runtime_dll,
+        output: 'eon_rust_abi.dll',
+        command: [py, '-c', 'import shutil, sys; shutil.copy2(sys.argv[1], sys.argv[2])', '@INPUT@', '@OUTPUT@'],
+        install: true,
+        install_dir: py.get_install_dir() / 'pyeonclient',
+        build_by_default: true,
+    )
+endif
+
 # The extension imports readcon_db.dll / NEEDs libreadcon_db.so. The
 # subproject install is skipped, and the repair step runs after
 # meson-python has removed the build tree, so the wheel copies the
