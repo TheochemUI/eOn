@@ -292,7 +292,7 @@ void resolve_lineb_search_fields(Parameters &params,
   const std::unique_ptr<char, decltype(&rgconf_free)> fields(raw, rgconf_free);
   options.resolved_search_fields = fields.get();
 #else
-  (void)sections;
+  static_cast<void>(sections);
   throw std::invalid_argument(
       "[Lineb] gpridge search requires rgconf and an rginstanton build with "
       "configured search support");

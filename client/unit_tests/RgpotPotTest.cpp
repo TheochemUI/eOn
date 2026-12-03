@@ -535,7 +535,7 @@ TEST_CASE("RgpotPot eam resolves a relative table_path against the "
     Parameters fromText;
     REQUIRE(fromText.load_ini_text(eamIni("tables/one.setfl", "setfl")) == 0);
     try {
-      (void)eonc::helpers::makePotential(PotType::RGPOT, fromText);
+      static_cast<void>(eonc::helpers::makePotential(PotType::RGPOT, fromText));
     } catch (const std::exception &ex) {
       textError = ex.what();
     }
