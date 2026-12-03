@@ -1021,6 +1021,7 @@ runRate(const Parameters &params, const std::shared_ptr<Potential> &pot,
     }
 
     tunneling::RateInstantonOptions ro;
+    ro.allowThreadedSpectrum = params.main_options().parallel && !params.main_options().singleThreadedClient;
     if (physicalModel)
       ro.physicalBath = physicalModel->bath;
     ro.beads = o.beads;

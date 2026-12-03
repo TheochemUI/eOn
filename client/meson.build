@@ -48,6 +48,7 @@ if get_option('use_mkl')
 endif
 
 # OpenBLAS and standalone LAPACKE both provide the same C eigensolver.
+_ring_modules = []
 _lapacke_option = get_option('with_lapacke')
 if not _lapacke_option.disabled()
     _have_lapacke = false
@@ -62,8 +63,17 @@ if not _lapacke_option.disabled()
             dependencies: _lapacke,
             name: _provider + ' symmetric divide-and-conquer eigensolver',
         )
-            _deps += _lapacke
-            _args += ['-DEON_LAPACKE']
+            # Loading a threaded BLAS can start workers before main().
+            # Keep its dependency in the module used by the dense ring solve.
+            _ring_module = shared_module(
+                'eon_ring_lapack',
+                'RingLapack.c',
+                dependencies: _lapacke,
+                install: true,
+                install_dir: host_machine.system() == 'windows' ? get_option('bindir') : get_option('libdir'),
+            )
+            _ring_modules += [_ring_module]
+            _args += ['-DEON_RING_LAPACK_MODULE="' + fs.name(_ring_module.full_path()) + '"']
             _have_lapacke = true
             break
         endif
@@ -2227,6 +2237,7 @@ if is_windows
         include_directories: _incdirs,
         dependencies: _deps + _gprd_extra_deps,
         link_with: _linkto,
+        link_depends: _ring_modules,
         cpp_args: _args,
         install: get_option('default_library') != 'shared',
     )
@@ -2237,6 +2248,7 @@ else
         include_directories: _incdirs,
         dependencies: _deps + _gprd_extra_deps,
         link_with: _linkto,
+        link_depends: _ring_modules,
         cpp_args: _args,
         link_args: _linkargs,
         build_rpath: ':'.join(_runtime_rpath),
