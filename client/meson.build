@@ -881,6 +881,7 @@ _deps += [vesin_dep]
 # that mode would treat the headers-only overlays as a found dependency
 # and skip the umbrella. MinimumImage.cpp would then have no mi_* at
 # link time.
+eon_rust_runtime_dll = []
 readcon_order_srcs = []
 _readcon_runtime_dir = ''
 _have_readcon_dll_beside = false
@@ -966,6 +967,18 @@ else
     endif
     _eon_rust_profile = get_option('buildtype') == 'debug' ? 'debug' : 'release'
     _eon_rust_lib = is_windows ? 'eon_rust_abi.lib' : 'libeon_rust_abi.a'
+    # The wrapped rgpot fast pair list embeds the Rust standard library in
+    # its static archive. MSVC consumers import the eOn Rust ABI from a DLL
+    # so the two runtimes occupy distinct link units.
+    _rust_dll = is_windows and cc.get_argument_syntax() == 'msvc'
+    _abi_outputs = [_rust_dll ? 'eon_rust_abi.dll.lib' : _eon_rust_lib, 'eon_rust_abi_order.c']
+    _abi_runtime_arg = []
+    _abi_install_dirs = [false, false]
+    if _rust_dll
+        _abi_outputs += ['eon_rust_abi.dll']
+        _abi_runtime_arg += ['@OUTPUT2@']
+        _abi_install_dirs += [get_option('bindir')]
+    endif
     _abi_depfiles = [
         'rust/eon-rust-abi/Cargo.toml',
         'rust/eon-rust-abi/src/lib.rs',
@@ -976,7 +989,7 @@ else
     endif
     eon_rust_abi = custom_target(
         'eon-rust-abi',
-        output: [_eon_rust_lib, 'eon_rust_abi_order.c'],
+        output: _abi_outputs,
         command: [
             py,
             files('rust/eon-rust-abi/cargo_staticlib.py'),
@@ -988,10 +1001,15 @@ else
             '@OUTPUT1@',
             _rust_linker_key,
             _rust_linker,
-        ],
+        ] + _abi_runtime_arg,
+        install: _rust_dll,
+        install_dir: _abi_install_dirs,
         depend_files: files(_abi_depfiles),
         build_by_default: true,
     )
+    if _rust_dll
+        eon_rust_runtime_dll = [eon_rust_abi[2]]
+    endif
     _rust_sys = []
     if host_system == 'linux'
         _rust_sys = [
