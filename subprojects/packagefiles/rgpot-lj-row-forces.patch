@@ -1,0 +1,70 @@
+--- a/CppCore/rgpot/LennardJones/LJPot.cc
++++ b/CppCore/rgpot/LennardJones/LJPot.cc
+@@ -135,7 +135,7 @@
+   const double cutoff2 = cuttOffR * cuttOffR;
+   const int nt = nlist::threadsRequested();
+   auto accept = [&](std::int32_t i, std::int32_t j, double dx, double dy, double dz,
+-                    double r2, double *force, double &energy, double *virial,
++                    double r2, double *force, double *row_forces, double &energy, double *virial,
+                     const PerAtomOut *share) {
+     if (!(i < j) || r2 > cutoff2) {
+       return;
+@@ -150,15 +150,24 @@
+     double fscale = 0.0;
+     lj_pair(r2, params, pair_e, fscale);
+     energy += pair_e;
+-    const double fx = fscale * dx;
+-    const double fy = fscale * dy;
+-    const double fz = fscale * dz;
+-    force[3 * i] += fx;
+-    force[3 * i + 1] += fy;
+-    force[3 * i + 2] += fz;
+-    force[3 * j] -= fx;
+-    force[3 * j + 1] -= fy;
+-    force[3 * j + 2] -= fz;
++    if (row_forces != nullptr) {
++      row_forces[3 * i] = simd::mul_add(fscale, dx, row_forces[3 * i]);
++      row_forces[3 * i + 1] = simd::mul_add(fscale, dy, row_forces[3 * i + 1]);
++      row_forces[3 * i + 2] = simd::mul_add(fscale, dz, row_forces[3 * i + 2]);
++      force[3 * j] = simd::mul_add(-fscale, dx, force[3 * j]);
++      force[3 * j + 1] = simd::mul_add(-fscale, dy, force[3 * j + 1]);
++      force[3 * j + 2] = simd::mul_add(-fscale, dz, force[3 * j + 2]);
++    } else {
++      const double fx = fscale * dx;
++      const double fy = fscale * dy;
++      const double fz = fscale * dz;
++      force[3 * i] += fx;
++      force[3 * i + 1] += fy;
++      force[3 * i + 2] += fz;
++      force[3 * j] -= fx;
++      force[3 * j + 1] -= fy;
++      force[3 * j + 2] -= fz;
++    }
+     accumulatePairStrain(virial, fscale, dx, dy, dz);
+     if (share != nullptr) {
+       tallyPair(*share, static_cast<std::size_t>(i), static_cast<std::size_t>(j), pair_e, fscale,
+@@ -166,9 +175,14 @@
+     }
+   };
+   if (nt <= 1) {
++    // Keep forces from higher-index partners in their own atom-row sum.
++    std::vector<double> row_forces(3 * n_atoms, 0.0);
+     nlist::visitHalf(neighbours_, 0, N,
+                      [&](std::int32_t i, std::int32_t j, double dx, double dy, double dz,
+-                         double r2) { accept(i, j, dx, dy, dz, r2, F, *U, strain, atoms); });
++                         double r2) { accept(i, j, dx, dy, dz, r2, F, row_forces.data(), *U, strain, atoms); });
++    for (std::size_t k = 0; k < row_forces.size(); ++k) {
++      F[k] += row_forces[k];
++    }
+   } else {
+     std::vector<double> owned(static_cast<std::size_t>(nt) * n_atoms * 3, 0.0);
+     std::vector<double> energy(static_cast<std::size_t>(nt), 0.0);
+@@ -185,7 +199,7 @@
+                       double r2) {
+           double *local = owned.data() + static_cast<std::size_t>(t) * n_atoms * 3;
+           double *st = virial.data() + static_cast<std::size_t>(t) * 6;
+-          accept(i, j, dx, dy, dz, r2, local, energy[static_cast<std::size_t>(t)], st,
++          accept(i, j, dx, dy, dz, r2, local, nullptr, energy[static_cast<std::size_t>(t)], st,
+                  atoms != nullptr ? &slots[static_cast<std::size_t>(t)] : nullptr);
+         });
+     team.reduce();
