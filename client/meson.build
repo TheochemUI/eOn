@@ -1435,6 +1435,10 @@ eonclib_sources = [
     'PrfoRefine.cpp',
 ]
 
+if is_windows
+    eonclib_sources += ['potentials/Rgpot/ProcessMutex.cpp']
+endif
+
 eonclib_sources += ['XtsciEindir.cpp']
 if with_rgmin
     eonclib_sources += ['XtsciOptimizer.cpp']

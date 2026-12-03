@@ -19,6 +19,7 @@
 #include "eon/Potential.h"
 #include "eon/potentials/PluginLoader.h"
 #include "eon/potentials/RgpotAdapter/HessianRange.h"
+#include "eon/potentials/RgpotAdapter/ProcessMutex.h"
 
 #include "eon/potentials/RgpotAdapter/ResultCache.h"
 
@@ -217,8 +218,7 @@ private:
       return pot_.forceBatch(batch);
     }
     case rgpot::Reentrancy::ProcessSerial: {
-      static std::mutex processMutex;
-      const std::lock_guard lock(processMutex);
+      const std::lock_guard lock(eonc::rgpotProcessMutex());
       return pot_.forceBatch(batch);
     }
     }
