@@ -184,6 +184,12 @@ readcon-core through cargo as part of the wheel.
 
 ### Optional packages
 
+For the fixed-energy instanton job, install the rginstanton C library and
+configure eOn with `-Dwith_rginstanton=true`. The
+{doc}`LI-NEB tutorial <../user_guide/lineb>` gives the dependency build
+commands and a Morse example. For saddle-search methods, select
+`-Dwith_rgsaddle=true`. Both options may be enabled in the same client.
+
 The full listing of options is found in the `meson_options.txt` file. These can
 all be turned on and off at the command line. As an example see the [LAMMPS
 integration instructions](project:../user_guide/lammps_pot.md).

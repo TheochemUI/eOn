@@ -16,6 +16,7 @@ rgpot_pot = library(
     'rgpot_pot',
     sources: [
         'RgpotPot.cpp',
+        'ProcessMutex.cpp',
         'RGPotEngine.cpp',
         'GenericEngineLoader.cpp',
         'MetatomicEngineLoader.cpp',

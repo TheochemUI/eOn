@@ -65,7 +65,8 @@ def test_build_wheel_script_variants_disambiguated():
     assert "patchelf" in rtext
     assert "libcapnp" in rtext or "vendor" in rtext
     # One bundled SONAME. Lennard-Jones is not its own shared object.
-    assert "[librgpot.so.4]=libeon_rgpot.so.4" in rtext
+    assert "patchelf --replace-needed" in rtext
+    assert "patchelf --set-soname" in rtext
     assert "libreadcon_db.so" in rtext
     assert "liblennard_jones.so" not in rtext
     assert "does not link the pip rgpot wheel" in rtext
@@ -226,7 +227,7 @@ def test_workflow_publish_excludes_metatomic_local_version():
     assert "pyeonclient_joint_import.py" in text
     probe = (ROOT / "scripts" / "pyeonclient_joint_import.py").read_text()
     assert "JOINT_IMPORT_OK" in probe
-    assert "libeon_rgpot.so.4" in probe
+    assert "bundled_rgpot_mapped" in probe
     assert "rgpot wheel lost the librgpot SONAME" in probe
 
 

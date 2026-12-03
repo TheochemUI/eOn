@@ -11,7 +11,7 @@ on:
     # integrate/develop-clean is listed so this branch's push builds the docs.
     # Deploy stays limited to main, develop, and tags.
     branches: [main, develop, integrate/develop-clean]
-    tags: ["*"]
+    tags: ["v[0-9]*"]
   pull_request:
     # Check all PR
   schedule:
@@ -37,6 +37,9 @@ jobs:
           persist-credentials: false
           # gitversion.py only needs `git log -1`
           fetch-depth: 1
+
+      - name: Check tagged documentation retention
+        run: python3 -m unittest discover -s tests/release -p test_docs_publication.py
 
       - uses: prefix-dev/setup-pixi@a0af7a228712d6121d37aba47adf55c1332c9c2e # v0.9.4
         with:
@@ -79,6 +82,8 @@ jobs:
         shell: pixi run -e docs-mta bash -e {0}
         env:
           NB_EXECUTION_MODE: ${{ env.NB_EXECUTION_MODE }}
+          EON_DOCS_BASE_URL: ${{ startsWith(github.ref, 'refs/tags/') && format('https://eondocs.org/versions/{0}/', github.ref_name) || 'https://eondocs.org/' }}
+          EON_DOCS_SOURCE_VERSION: ${{ github.head_ref || github.ref_name }}
         run: |
           sphinx-build -b html -j auto docs/source docs/build/html
           pixi run -e docs-mta install-doxyhtml
@@ -102,14 +107,22 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
       - name: Download documentation
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: documentation
-          path: docs/build/html/
-
-      - name: Deploy
-        uses: peaceiris/actions-gh-pages@84c30a85c19949d7eee79c4ff27748b70285e453 # v4.1.0
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: docs/build/html/
+          path: ${{ runner.temp }}/documentation
+      - name: Publish current documentation or a versioned release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GIT_CONFIG_COUNT: '1'
+          GIT_CONFIG_KEY_0: credential.https://github.com.helper
+          GIT_CONFIG_VALUE_0: '!gh auth git-credential'
+          GIT_AUTHOR_NAME: github-actions[bot]
+          GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+          GIT_COMMITTER_NAME: github-actions[bot]
+          GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+        run: scripts/ci/publish_docs.sh "$RUNNER_TEMP/documentation" "$GITHUB_REF"

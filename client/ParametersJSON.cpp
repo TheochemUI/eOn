@@ -414,6 +414,18 @@ json to_json(const Parameters &p) {
   };
 
   project_ssot_json_write(j, p);
+  const auto &searchFields = p.lineb_options().resolved_search_fields;
+  if (!searchFields.empty()) {
+    const auto fields = json::parse(searchFields);
+    for (const auto &[name, value] : fields.items()) {
+      const auto dot = name.find('.');
+      const auto section = name.substr(0, dot);
+      // rgconf projects only the shared search fields. The Lineb section
+      // is already written with the eOn option names above.
+      if (!value.is_null() && section != "lineb")
+        j[section][name.substr(dot + 1)] = value;
+    }
+  }
   return j;
 }
 
@@ -1003,6 +1015,7 @@ void from_json(const json &j, Parameters &p) {
   const bool lineb_energy_present =
       j.contains("Lineb") && j.at("Lineb").contains("energy");
   validate_lineb_options(p, lineb_energy_present);
+  resolve_lineb_search_fields(p, j);
 
   // Resolve computed fields
   validate_and_link(p);

@@ -868,7 +868,7 @@ class RgpotPot(BaseModel):
     backend: str = Field(
         default="nwchemc",
         description=(
-            "In-process rgpot backend. Choose nwchemc, cpmdc, metatomic, "
+            "In-process rgpot backend. Choose nwchemc, cpmdc, eam, metatomic, "
             "orca, uma, or xtb. The orca backend requires params_path."
         ),
     )
@@ -952,6 +952,28 @@ class RgpotPot(BaseModel):
     task_name: str = Field(
         default="omol",
         description="UMA task head when backend=uma.",
+    )
+    table_path: str = Field(
+        default="",
+        description=(
+            "Path to a DYNAMO EAM table (LAMMPS funcfl, setfl, or eam/fs "
+            "layout) when backend=eam."
+        ),
+    )
+    table_format: str = Field(
+        default="setfl",
+        description=(
+            "Table layout when backend=eam: 'funcfl' (alias eam), 'setfl' "
+            "(aliases eam/alloy, alloy), or 'fs' (aliases eam/fs, "
+            "finnis-sinclair)."
+        ),
+    )
+    neighbor_skin: float = Field(
+        default=1.0,
+        description=(
+            "Verlet skin of the EAM pair list in Angstrom when backend=eam. "
+            "It changes when the list is rebuilt, not the result."
+        ),
     )
     device: str = Field(
         default="cpu", description="Metatomic device when backend=metatomic."
@@ -2980,7 +3002,26 @@ class HessianConfig(BaseModel):
 
 
 class LinebConfig(BaseModel):
-    model_config = ConfigDict(use_attribute_docstrings=True)
+    search_model: Literal["direct", "gpridge"] = Field(
+        default="direct", description="Model used to propose LI-NEB path updates."
+    )
+
+    model_config = ConfigDict(
+        use_attribute_docstrings=True,
+        allow_inf_nan=False,
+        json_schema_extra={
+            "allOf": [
+                {
+                    "if": {"required": ["adjacent_alignment"], "properties": {"adjacent_alignment": {"const": True}}},
+                    "then": {"required": ["molecular"], "properties": {"molecular": {"const": True}}},
+                },
+                {
+                    "if": {"required": ["image_hessian_step"], "properties": {"image_hessian_step": {"exclusiveMinimum": 0}}},
+                    "then": {"required": ["interpolated_hessian"], "properties": {"interpolated_hessian": {"const": True}}},
+                },
+            ]
+        },
+    )
 
     initial_path: str = Field(
         default="",
@@ -2994,14 +3035,14 @@ class LinebConfig(BaseModel):
         description="Tunneling energy E of the equipotential endpoints, eV.",
     )
     opt_tol: float = Field(
-        default=1e-3,
+        default=1e-3, ge=0,
         description="Mass-weighted stop on the nudged force.",
     )
     perp_tol: float = Field(
-        default=1e-3,
+        default=1e-3, ge=0,
         description="Mass-weighted stop on the perpendicular action gradient.",
     )
-    spring: float = Field(default=0.1, description="Parallel spacing spring.")
+    spring: float = Field(default=0.1, gt=0, description="Parallel spacing spring.")
     linear_seed: bool = Field(default=False, description="Join the initial turning points with a straight path.")
     endpoint_convergence: bool = Field(default=False, description="Apply opt_tol to the endpoints and perp_tol to the interior.")
     result_cache: str = Field(default="", description="Path to the rgpot result cache for this LI-NEB job.")
@@ -3012,33 +3053,33 @@ class LinebConfig(BaseModel):
     endpoint_kappa: float = Field(default=0.0, ge=0, allow_inf_nan=False,
                                   description="Fixed endpoint coefficient; zero selects endpoint_scale.")
     endpoint_scale: float = Field(
-        default=0.2, description="Endpoint equipotential force scale."
+        default=0.2, gt=0, description="Endpoint equipotential force scale."
     )
     time_step: float = Field(
-        default=0.1, description="Initial FIRE / quick-min time step."
+        default=0.1, gt=0, description="Initial FIRE / quick-min time step."
     )
     max_move: float = Field(
-        default=0.2,
+        default=0.2, ge=0,
         description=(
             "Step cap; per atom when molecular, else whole-band Euclidean"
             " length. 0 leaves the step uncapped."
         ),
     )
     turning_width: float = Field(
-        default=1e-3,
+        default=1e-3, gt=0, lt=1,
         description=(
             "Fraction of the highest seed height above E; interiors stay"
             " above E+w."
         ),
     )
     hbar: float = Field(
-        default=0.06465415129579072,
+        default=0.06465415129579072, gt=0,
         description=(
             "hbar in eV^0.5 amu^0.5 Angstrom. Temperature is hbar/(k_B tau)."
         ),
     )
     boltzmann: float = Field(
-        default=8.617333262145177e-5,
+        default=8.617333262145177e-5, gt=0,
         description="Boltzmann constant in eV/K.",
     )
     quadrature_pairs: int = Field(
@@ -3052,9 +3093,10 @@ class LinebConfig(BaseModel):
     beads: int = Field(
         default=0,
         ge=0,
+        json_schema_extra={"not": {"const": 1}},
         description=(
-            "Harmonic quantum TST replicas. 0 writes the path only (log rate"
-            " NaN). Must be 0 or at least 2; beads = 1 is refused."
+            "Harmonic quantum TST replicas. 0 writes the path only (JSON rate"
+            " null). Must be 0 or at least 2; beads = 1 is refused."
         ),
     )
     molecular: bool = Field(

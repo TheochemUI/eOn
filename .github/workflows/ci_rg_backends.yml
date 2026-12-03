@@ -1,4 +1,4 @@
-name: Build eon with rgmin and rgsaddle
+name: Build eon with rgmin, rgsaddle and rginstanton
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
@@ -20,13 +20,27 @@ jobs:
             rgsaddle_rev: 06c55c5c9e8308daac2c1d5860d828ecc9fa7be9
             rgmin_repo: OmniPotentRPC/rgmin
             rgmin_rev: d76539dbe40695c0032e0d96a56e7932f2cc49ab
-          - label: LI-NEB
+          - label: saddle-0.8-with-instantons
             rgsaddle_repo: OmniPotentRPC/rgsaddle
-            rgsaddle_rev: 29381c1202b8c25f4e4343d363b43164048ccedb
+            rgsaddle_rev: d6a21092e1014ec394ba94b6761e7bb0d1b2d562
             rgmin_repo: OmniPotentRPC/rgmin
             rgmin_rev: f2527782713dcf4b4d5d91af9da1bba80c32bc0c
-    name: test (rgmin + rgsaddle, ${{ matrix.label }})
+            instantons: true
+          - label: saddle-0.9-with-instantons
+            rgsaddle_repo: HaoZeke/rgsaddle
+            rgsaddle_rev: 89c4a0697e29ca013f09dea9279ea968ce742bb8
+            rgmin_repo: HaoZeke/rgmin
+            rgmin_rev: d5c80fb682c5c91145b6e8622b4d0da71c50e900
+            instantons: true
+          - label: instantons-only
+            rgmin_repo: OmniPotentRPC/rgmin
+            rgmin_rev: f2527782713dcf4b4d5d91af9da1bba80c32bc0c
+            instantons: true
+    name: test (${{ matrix.label }})
     env:
+      SADDLE: ${{ matrix.rgsaddle_repo && 'true' || 'false' }}
+      INSTANTONS: ${{ matrix.instantons && 'true' || 'false' }}
+      RGINSTANTON_REV: d8612e51cf7fb8f34df74bf89e67f3a73faa75cf
       RGMIN_REPO: ${{ matrix.rgmin_repo }}
       RGMIN_REV: ${{ matrix.rgmin_rev }}
       RGSADDLE_REV: ${{ matrix.rgsaddle_rev }}
@@ -43,20 +57,19 @@ jobs:
         shell: bash
         run: command -v cbindgen || cargo install cbindgen
 
-      - name: Install the rgmin and rgsaddle C ABI
+      - name: Install the selected C libraries
         env:
           BACKEND_CASE: ${{ matrix.label }}
         shell: pixi run bash -e {0}
         run: |
           set -euo pipefail
           prefix="$RUNNER_TEMP/rgprefix"
+          export CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER="$CC"
           cargo install cargo-c --version "$CARGO_C_VERSION" --locked \
             --root "$RUNNER_TEMP/cargo-c"
           export PATH="$RUNNER_TEMP/cargo-c/bin:$PATH"
           git clone --filter=blob:none "https://github.com/$RGMIN_REPO" "$RUNNER_TEMP/rgmin"
-          git clone --filter=blob:none "https://github.com/$RGSADDLE_REPO" "$RUNNER_TEMP/rgsaddle"
           git -C "$RUNNER_TEMP/rgmin" checkout --detach "$RGMIN_REV"
-          git -C "$RUNNER_TEMP/rgsaddle" checkout --detach "$RGSADDLE_REV"
           (cd "$RUNNER_TEMP/rgmin" && cargo cinstall --release --features capi \
             --prefix="$prefix" --libdir="$prefix/lib")
           # The baseline rgmin revision requires the source headers.
@@ -66,42 +79,84 @@ jobs:
           fi
           cmp "$RUNNER_TEMP/rgmin/include/rgmin.h" "$prefix/include/rgmin.h"
           cmp "$RUNNER_TEMP/rgmin/include/dlpack/dlpack.h" "$prefix/include/dlpack/dlpack.h"
-          (cd "$RUNNER_TEMP/rgsaddle" && cargo cinstall --release --features capi \
-            --prefix="$prefix" --libdir="$prefix/lib")
+          if [[ "$SADDLE" == true ]]; then
+            git clone --filter=blob:none "https://github.com/$RGSADDLE_REPO" "$RUNNER_TEMP/rgsaddle"
+            git -C "$RUNNER_TEMP/rgsaddle" checkout --detach "$RGSADDLE_REV"
+            (cd "$RUNNER_TEMP/rgsaddle" && cargo cinstall --release --features capi \
+              --prefix="$prefix" --libdir="$prefix/lib")
+          fi
+          if [[ "$INSTANTONS" == true ]]; then
+            git clone --filter=blob:none https://github.com/lode-org/rginstanton "$RUNNER_TEMP/rginstanton"
+            git -C "$RUNNER_TEMP/rginstanton" checkout --detach "$RGINSTANTON_REV"
+            (cd "$RUNNER_TEMP/rginstanton" && cargo cinstall --locked --release --features capi \
+              --prefix="$prefix" --libdir="$prefix/lib")
+          fi
           echo "RG_PREFIX=$prefix" >> "$GITHUB_ENV"
 
       - name: Compile
         env:
-          LINEB_FEATURE: ${{ matrix.label == 'LI-NEB' && 'enabled' || 'disabled' }}
+          LINEB_FEATURE: ${{ matrix.instantons && 'enabled' || 'disabled' }}
         shell: pixi run bash -e {0}
         run: |
           export PKG_CONFIG_PATH="$RG_PREFIX/lib/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
           meson setup bbdir --prefix=$CONDA_PREFIX --libdir=lib --buildtype release \
-            -Dwith_rgmin=enabled -Dwith_rgsaddle=true
+            -Dwith_rgmin=enabled -Dwith_rgsaddle="$SADDLE" -Dwith_rginstanton="$INSTANTONS"
           meson compile -C bbdir
           export LD_LIBRARY_PATH="$RG_PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
           # Strip the terminal colors around each enabled/disabled value.
           features=$(bbdir/client/eonclient --features | sed -E $'s/\x1b\\[[0-9;]*m//g')
           echo "$features"
           grep -q "rgmin minimizers" <<<"$features"
-          grep -q "rgsaddle band and min-mode" <<<"$features"
-          grep -Fq "rgsaddle fixed-energy LI-NEB: $LINEB_FEATURE" <<<"$features"
+          grep -Fq "rgsaddle band and min-mode: ${{ matrix.rgsaddle_repo && 'enabled' || 'disabled' }}" <<<"$features"
+          grep -Fq "rginstanton fixed-energy LI-NEB: $LINEB_FEATURE" <<<"$features"
           grep -Fq "LI-NEB phase-resolved counts: $LINEB_FEATURE" <<<"$features"
           grep -Fq "LI-NEB rate orbit output: $LINEB_FEATURE" <<<"$features"
           grep -Fq "LI-NEB measured turning point: $LINEB_FEATURE" <<<"$features"
           grep -Fq "LI-NEB image Hessians and rate counts: $LINEB_FEATURE" <<<"$features"
 
       - name: Verify LI-NEB test registration
-        if: matrix.label == 'LI-NEB'
+        if: matrix.instantons
         shell: pixi run bash -e {0}
         run: |
-          grep -q "^#define RGSADDLE_HAS_LINEB_ORBIT 1" "$RG_PREFIX/include/rgsaddle.h"
-          grep -q -- "-DWITH_RGSADDLE_LINEB" bbdir/compile_commands.json
-          grep -q -- "-DWITH_RGSADDLE_LINEB_RATE" bbdir/compile_commands.json
-          grep -q -- "-DWITH_RGSADDLE_LINEB_TURNING" bbdir/compile_commands.json
+          grep -qw "rginstanton_lineb_solve_counted_rate" "$RG_PREFIX/include/rginstanton.h"
+          grep -q -- "-DWITH_RGINSTANTON" bbdir/compile_commands.json
           meson test -C bbdir --list > "$RUNNER_TEMP/eon-tests"
           grep -w test_lineb_job "$RUNNER_TEMP/eon-tests"
           grep -w test_lineb_seed "$RUNNER_TEMP/eon-tests"
+
+      - name: Run the Morse tutorial with the standalone client
+        if: matrix.label == 'instantons-only'
+        shell: pixi run bash -e {0}
+        run: |
+          export LD_LIBRARY_PATH="$RG_PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+          export EONCLIENT="$PWD/bbdir/client/eonclient"
+          for beads in 0 8; do
+            work="$RUNNER_TEMP/lineb-$beads"
+            mkdir -p "$work"
+            cp examples/lineb-morse/seed.con "$work/"
+            sed "s/^beads = 0$/beads = $beads/" examples/lineb-morse/config.ini > "$work/config.ini"
+            (cd "$work" && "$EONCLIENT")
+          done
+          python - <<'PYTHON'
+          import math
+          import os
+          from pathlib import Path
+          import readcon
+
+          for beads in (0, 8):
+              work = Path(os.environ["RUNNER_TEMP"]) / f"lineb-{beads}"
+              frame = readcon.read_con(str(work / "lineb.con"))[0]
+              result = frame.metadata["lineb"]
+              counts = frame.metadata["evaluation_counts"]["surface_calls"]
+              assert counts["total"] == sum(v for k, v in counts.items() if k != "total")
+              assert math.isfinite(result["action"])
+              if beads:
+                  ring = readcon.read_con(str(work / "lineb-orbit.con"))
+                  assert len(ring) == beads and math.isfinite(result["log_rate_over_reactant"])
+                  assert counts["rate"] > 0
+              else:
+                  assert result["log_rate_over_reactant"] is None and counts["rate"] == 0
+          PYTHON
 
       - name: Run Catch2 unit tests
         shell: pixi run bash -e {0}

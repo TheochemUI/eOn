@@ -196,6 +196,8 @@ py.install_sources(
 # kCxxSoversion (librgpot.so.N / librgpot.N.dylib), not the project
 # version in the real filename librgpot.so.3.5.1. Windows has no cp -a.
 if not _rgpot_pkg.found()
+    # kCxxSoversion. rgpot 3.7.0 is 6 (librgpot.so.6). The project
+    # version is 3.7.0, so the filename major is not the SONAME.
     _rgpot_sover = _rgpot_proj.get_variable('rgpot_cxx_soversion')
     if host_system == 'darwin'
         _rgpot_wheel_name = 'librgpot.' + _rgpot_sover + '.dylib'
@@ -215,6 +217,18 @@ if not _rgpot_pkg.found()
             '@INPUT@',
             '@OUTPUT@',
         ],
+        install: true,
+        install_dir: py.get_install_dir() / 'pyeonclient',
+        build_by_default: true,
+    )
+endif
+
+if eon_rust_runtime_dll.length() > 0
+    custom_target(
+        'eon-rust-abi-for-pyeonclient',
+        input: eon_rust_runtime_dll,
+        output: 'eon_rust_abi.dll',
+        command: [py, '-c', 'import shutil, sys; shutil.copy2(sys.argv[1], sys.argv[2])', '@INPUT@', '@OUTPUT@'],
         install: true,
         install_dir: py.get_install_dir() / 'pyeonclient',
         build_by_default: true,

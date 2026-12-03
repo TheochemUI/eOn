@@ -250,6 +250,7 @@ def test_lineb_is_projected_without_duplicate_adapter_gets():
         "beads",
         "molecular",
         "adjacent_alignment",
+        "search_model",
     }
     assert params_ssot.defaults_for("Lineb")["result_cache"] == ""
     assert params_ssot.defaults_for("Lineb")["beads"] == 0

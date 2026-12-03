@@ -35,6 +35,9 @@
     o.xtb_charge = GD::RGPOTPOT_XTB_CHARGE;
     o.xtb_uhf = GD::RGPOTPOT_XTB_UHF;
     o.task_name = std::string(GD::RGPOTPOT_TASK_NAME);
+    o.table_path = std::string(GD::RGPOTPOT_TABLE_PATH);
+    o.table_format = std::string(GD::RGPOTPOT_TABLE_FORMAT);
+    o.neighbor_skin = GD::RGPOTPOT_NEIGHBOR_SKIN;
   }
   {
     auto &o = ParametersLoadAccess::lineb_options(p);
@@ -62,4 +65,5 @@
     o.interpolated_hessian = GD::LINEB_INTERPOLATED_HESSIAN;
     o.image_hessian_step = GD::LINEB_IMAGE_HESSIAN_STEP;
     o.adjacent_alignment = GD::LINEB_ADJACENT_ALIGNMENT;
+    o.search_model = std::string(GD::LINEB_SEARCH_MODEL);
   }

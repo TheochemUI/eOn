@@ -30,17 +30,15 @@
 #include <string>
 #include <vector>
 
-#ifdef WITH_RGSADDLE_LINEB
-#include <rgsaddle.h>
+#ifdef WITH_RGINSTANTON
+#include <rginstanton.h>
 #endif
 
 namespace eonc {
 
 bool linebAvailable() {
-#ifdef WITH_RGSADDLE_LINEB
-  rgsaddle_version_t abi{};
-  return rgsaddle_abi_stamp(&abi) == RGSADDLE_OK &&
-         abi.major == RGSADDLE_ABI_MAJOR;
+#ifdef WITH_RGINSTANTON
+  return (rginstanton_abi_version() >> 16) == RGINSTANTON_ABI_MAJOR;
 #else
   return false;
 #endif
@@ -48,7 +46,7 @@ bool linebAvailable() {
 
 namespace {
 
-#ifdef WITH_RGSADDLE_LINEB
+#ifdef WITH_RGINSTANTON
 
 struct LinebSurface {
   Matter *probe = nullptr;
@@ -60,22 +58,23 @@ struct LinebSurface {
 /// Map free-atom positions into the full Matter and write energy plus
 /// energy gradients (minus forces) for those atoms. Same sign convention
 /// as XtsciIrc / Instanton.
-rgsaddle_status_t surfaceCallback(void *user, rgsaddle_surface_request_t *req) {
+rginstanton_status_t surfaceCallback(void *user,
+                                     rginstanton_surface_request_t *req) {
   auto *ctx = static_cast<LinebSurface *>(user);
   if (ctx == nullptr || ctx->probe == nullptr || req == nullptr ||
       req->positions == nullptr || req->energies == nullptr ||
       req->gradients == nullptr) {
-    return RGSADDLE_SURFACE_FAILED;
+    return RGINSTANTON_SURFACE_FAILED;
   }
   const auto nFree = static_cast<int64_t>(ctx->freeAtoms.size());
   if (req->n_atoms != nFree) {
-    return RGSADDLE_SHAPE;
+    return RGINSTANTON_SHAPE;
   }
 
   const int64_t nImages =
-      (req->flags & RGSADDLE_REQ_ONE_IMAGE) ? 1 : req->n_images;
+      (req->flags & RGINSTANTON_REQ_ONE_IMAGE) ? 1 : req->n_images;
   if (nImages < 1) {
-    return RGSADDLE_SHAPE;
+    return RGINSTANTON_SHAPE;
   }
 
   try {
@@ -100,14 +99,13 @@ rgsaddle_status_t surfaceCallback(void *user, rgsaddle_surface_request_t *req) {
       }
     }
     ctx->surfaceRows += nImages;
-    return RGSADDLE_OK;
+    return RGINSTANTON_OK;
   } catch (...) {
     ctx->failure = std::current_exception();
-    return RGSADDLE_SURFACE_FAILED;
+    return RGINSTANTON_SURFACE_FAILED;
   }
 }
 
-#ifdef WITH_RGSADDLE_LINEB_ORBIT
 void writeRateOrbit(const std::string &filename, const Matter &seed,
                     const std::vector<long> &freeAtoms,
                     const std::vector<double> &positions,
@@ -148,7 +146,6 @@ void writeRateOrbit(const std::string &filename, const Matter &seed,
     throw std::runtime_error("lineb: cannot write " + filename);
   }
 }
-#endif
 
 void unpackPositions(const std::vector<double> &flat,
                      const std::vector<long> &freeAtoms,
@@ -174,18 +171,18 @@ void unpackPositions(const std::vector<double> &flat,
   }
 }
 
-#endif // WITH_RGSADDLE_LINEB
+#endif // WITH_RGINSTANTON
 
 } // namespace
 
 std::vector<std::string> LinebJob::run(void) {
   if (!linebAvailable()) {
-    throw std::runtime_error(
-        "lineb: needs -Dwith_rgsaddle=true against a rgsaddle that exports "
-        "rgsaddle_lineb_solve (lineb C API)");
+    throw std::runtime_error("lineb: needs -Dwith_rginstanton=true with an "
+                             "rginstanton library exporting "
+                             "rginstanton_lineb_solve_counted_rate");
   }
 
-#ifdef WITH_RGSADDLE_LINEB
+#ifdef WITH_RGINSTANTON
   const auto &o = params.lineb_options();
   if (!(o.energy < std::numeric_limits<double>::infinity()) ||
       !std::isfinite(o.energy)) {
@@ -240,13 +237,13 @@ std::vector<std::string> LinebJob::run(void) {
   lineb::packSeedCartesian(band, freeAtoms, o.molecular, positions);
   std::vector<double> optimized(positions.size(), 0.0);
 
-  rgsaddle_lineb_config_t cfg{};
-  const rgsaddle_status_t cfgRc =
-      rgsaddle_lineb_config_default(o.opt_tol, o.perp_tol, &cfg);
-  if (cfgRc != RGSADDLE_OK) {
+  rginstanton_lineb_config_t cfg{};
+  const rginstanton_status_t cfgRc =
+      rginstanton_lineb_config_default(o.opt_tol, o.perp_tol, &cfg);
+  if (cfgRc != RGINSTANTON_OK) {
     throw std::runtime_error(
-        std::string("lineb: rgsaddle_lineb_config_default: ") +
-        rgsaddle_status_name(cfgRc));
+        std::string("lineb: rginstanton_lineb_config_default: ") +
+        rginstanton_status_name(cfgRc));
   }
   cfg.spring = o.spring;
   cfg.endpoint_scale = o.endpoint_scale;
@@ -264,159 +261,93 @@ std::vector<std::string> LinebJob::run(void) {
   const auto cacheAtSolve = cacheCounts();
 #endif
   const auto solveStart = pot->forceCallCounter.load();
-  rgsaddle_lineb_result_t result{};
-#ifndef WITH_RGSADDLE_LINEB_RATE
-  if (o.interpolated_hessian) {
-    throw std::runtime_error("lineb: interpolated_hessian requires "
-                             "rgsaddle_lineb_solve_counted_rate");
-  }
-#endif
+  rginstanton_lineb_result_t result{};
   if (o.adjacent_alignment && !o.molecular) {
     throw std::runtime_error(
         "lineb: adjacent_alignment requires molecular = true");
   }
-#ifdef RGSADDLE_LINEB_MASSES_MOLECULE_ADJACENT
   const int32_t massMode =
       o.molecular
-          ? (o.adjacent_alignment ? RGSADDLE_LINEB_MASSES_MOLECULE_ADJACENT
-                                  : RGSADDLE_LINEB_MASSES_MOLECULE)
-          : RGSADDLE_LINEB_MASSES_COORDINATES;
-#else
-  if (o.adjacent_alignment) {
-    throw std::runtime_error("lineb: adjacent_alignment requires rgsaddle with "
-                             "RGSADDLE_LINEB_MASSES_MOLECULE_ADJACENT");
-  }
-  const int32_t massMode = o.molecular ? 1 : 0;
-#endif
-#ifndef RGSADDLE_LINEB_INTERPOLATED_FORCE_CLOCK
-  if (o.interpolated_force_clock) {
-    throw std::runtime_error(
-        "lineb: interpolated_force_clock requires rgsaddle with "
-        "RGSADDLE_LINEB_INTERPOLATED_FORCE_CLOCK");
-  }
-#endif
-#ifndef RGSADDLE_LINEB_PROJECTED_VERLET
-  if (o.projected_verlet) {
-    throw std::runtime_error("lineb: projected_verlet requires rgsaddle with "
-                             "RGSADDLE_LINEB_PROJECTED_VERLET");
-  }
-#endif
-#ifndef RGSADDLE_LINEB_LINEAR_SEED
-  if (o.linear_seed || o.endpoint_convergence) {
-    throw std::runtime_error("lineb: linear_seed and endpoint_convergence "
-                             "require rgsaddle with fixed-energy seed options");
-  }
-#endif
-#ifdef RGSADDLE_LINEB_LINEAR_SEED
+          ? (o.adjacent_alignment ? RGINSTANTON_LINEB_MASSES_MOLECULE_ADJACENT
+                                  : RGINSTANTON_LINEB_MASSES_MOLECULE)
+          : RGINSTANTON_LINEB_MASSES_COORDINATES;
   uint32_t options =
-      (o.linear_seed ? RGSADDLE_LINEB_LINEAR_SEED : 0u) |
-      (o.endpoint_convergence ? RGSADDLE_LINEB_ENDPOINT_CONVERGENCE : 0u);
-#ifdef RGSADDLE_LINEB_PROJECTED_VERLET
+      (o.linear_seed ? RGINSTANTON_LINEB_LINEAR_SEED : 0u) |
+      (o.endpoint_convergence ? RGINSTANTON_LINEB_ENDPOINT_CONVERGENCE : 0u);
   if (o.projected_verlet) {
-    options |= RGSADDLE_LINEB_PROJECTED_VERLET;
+    options |= RGINSTANTON_LINEB_PROJECTED_VERLET;
   }
-#endif
-#ifdef RGSADDLE_LINEB_INTERPOLATED_FORCE_CLOCK
   if (o.interpolated_force_clock) {
-    options |= RGSADDLE_LINEB_INTERPOLATED_FORCE_CLOCK;
+    options |= RGINSTANTON_LINEB_INTERPOLATED_FORCE_CLOCK;
   }
-#endif
-#ifdef WITH_RGSADDLE_LINEB_COUNTS
-  rgsaddle_lineb_counts_t counts{};
-#ifdef RGSADDLE_HAS_LINEB_RATE_DIAGNOSTICS
+  rginstanton_lineb_counts_t counts{};
   int64_t negativeModes = -1;
   int64_t retainedModes = -1;
-#ifdef WITH_RGSADDLE_LINEB_ORBIT
   const size_t width = 3 * freeAtoms.size();
   if (static_cast<size_t>(o.beads) > std::vector<double>().max_size() / width) {
     throw std::length_error("lineb: orbit exceeds addressable memory");
   }
   std::vector<double> orbitPositions(static_cast<size_t>(o.beads) * width);
   std::vector<double> orbitGradients(orbitPositions.size());
-  rgsaddle_lineb_orbit_t orbit{};
+  rginstanton_lineb_orbit_t orbit{};
   orbit.capacity = orbitPositions.size();
   orbit.positions = orbitPositions.data();
   orbit.gradients = orbitGradients.data();
-#ifdef WITH_RGSADDLE_LINEB_TURNING
-  rgsaddle_lineb_turning_t turning{};
-  const auto solveRate = [&](auto fn, auto... rateOptions) {
-    return fn(&cfg, static_cast<int64_t>(band.size()),
-              static_cast<int64_t>(freeAtoms.size()), positions.data(),
-              masses.data(), massMode, o.energy, o.max_steps, o.beads,
-              surfaceCallback, &ctx, optimized.data(), &result,
-              o.endpoint_kappa > 0.0 ? &o.endpoint_kappa : nullptr, options,
-              &counts, &negativeModes, &retainedModes,
-              o.beads ? &orbit : nullptr, &turning, rateOptions...);
-  };
-#ifdef WITH_RGSADDLE_LINEB_RATE
+  rginstanton_lineb_turning_t turning{};
   if (o.interpolated_hessian) {
-    options |= RGSADDLE_LINEB_INTERPOLATED_HESSIAN;
+    options |= RGINSTANTON_LINEB_INTERPOLATED_HESSIAN;
   }
-  rgsaddle_lineb_rate_diagnostics_t rateDiagnostics{};
-  const auto rc =
-      solveRate(rgsaddle_lineb_solve_counted_rate,
+  rginstanton_lineb_rate_diagnostics_t rateDiagnostics{};
+  const auto solve = [&](auto call, auto... extras) {
+    return call(&cfg, static_cast<int64_t>(band.size()),
+                static_cast<int64_t>(freeAtoms.size()), positions.data(),
+                masses.data(), massMode, o.energy, o.max_steps, o.beads,
+                surfaceCallback, &ctx, optimized.data(), &result,
+                o.endpoint_kappa > 0.0 ? &o.endpoint_kappa : nullptr, options,
+                &counts, &negativeModes, &retainedModes,
+                o.beads ? &orbit : nullptr, &turning,
                 o.image_hessian_step > 0 ? &o.image_hessian_step : nullptr,
-                &rateDiagnostics);
-#else
-  const auto rc = solveRate(rgsaddle_lineb_solve_counted_turning);
-#endif
-#else
-  const rgsaddle_status_t rc = rgsaddle_lineb_solve_counted_orbit(
-      &cfg, static_cast<int64_t>(band.size()),
-      static_cast<int64_t>(freeAtoms.size()), positions.data(), masses.data(),
-      massMode, o.energy, o.max_steps, o.beads, surfaceCallback, &ctx,
-      optimized.data(), &result,
-      o.endpoint_kappa > 0.0 ? &o.endpoint_kappa : nullptr, options, &counts,
-      &negativeModes, &retainedModes, o.beads ? &orbit : nullptr);
-#endif
-#else
-  const rgsaddle_status_t rc = rgsaddle_lineb_solve_counted_diagnostics(
-      &cfg, static_cast<int64_t>(band.size()),
-      static_cast<int64_t>(freeAtoms.size()), positions.data(), masses.data(),
-      massMode, o.energy, o.max_steps, o.beads, surfaceCallback, &ctx,
-      optimized.data(), &result,
-      o.endpoint_kappa > 0.0 ? &o.endpoint_kappa : nullptr, options, &counts,
-      &negativeModes, &retainedModes);
-#endif
-#else
-  const rgsaddle_status_t rc = rgsaddle_lineb_solve_counted(
-      &cfg, static_cast<int64_t>(band.size()),
-      static_cast<int64_t>(freeAtoms.size()), positions.data(), masses.data(),
-      massMode, o.energy, o.max_steps, o.beads, surfaceCallback, &ctx,
-      optimized.data(), &result,
-      o.endpoint_kappa > 0.0 ? &o.endpoint_kappa : nullptr, options, &counts);
-#endif
-#else
-  const rgsaddle_status_t rc = rgsaddle_lineb_solve_options(
-      &cfg, static_cast<int64_t>(band.size()),
-      static_cast<int64_t>(freeAtoms.size()), positions.data(), masses.data(),
-      massMode, o.energy, o.max_steps, o.beads, surfaceCallback, &ctx,
-      optimized.data(), &result,
-      o.endpoint_kappa > 0.0 ? &o.endpoint_kappa : nullptr, options);
-#endif
-#elif defined(WITH_RGSADDLE_LINEB_KAPPA)
-  const rgsaddle_status_t rc = rgsaddle_lineb_solve_with_kappa(
-      &cfg, static_cast<int64_t>(band.size()),
-      static_cast<int64_t>(freeAtoms.size()), positions.data(), masses.data(),
-      massMode, o.energy, o.max_steps, o.beads, surfaceCallback, &ctx,
-      optimized.data(), &result,
-      o.endpoint_kappa > 0.0 ? &o.endpoint_kappa : nullptr);
-#else
-  if (o.endpoint_kappa > 0.0) {
-    throw std::runtime_error(
-        "lineb: endpoint_kappa requires rgsaddle_lineb_solve_with_kappa");
+                &rateDiagnostics, extras...);
+  };
+#ifdef WITH_RGINSTANTON_SEARCH
+  rginstanton_lineb_search_diagnostics_t search{};
+  std::vector<int32_t> atomicNumbers;
+  std::vector<int32_t> frozenNumbers;
+  std::vector<double> frozenPositions;
+  if (o.search_model == "gpridge") {
+    const auto &reference = *band.front();
+    const auto geometry = reference.getPositions();
+    for (long atom = 0; atom < reference.numberOfAtoms(); ++atom) {
+      const auto number = static_cast<int32_t>(reference.getAtomicNr(atom));
+      if (reference.getFixed(atom)) {
+        frozenNumbers.push_back(number);
+        for (int axis = 0; axis < 3; ++axis)
+          frozenPositions.push_back(geometry(atom, axis));
+      } else {
+        atomicNumbers.push_back(number);
+      }
+    }
   }
-  const rgsaddle_status_t rc = rgsaddle_lineb_solve(
-      &cfg, static_cast<int64_t>(band.size()),
-      static_cast<int64_t>(freeAtoms.size()), positions.data(), masses.data(),
-      massMode, o.energy, o.max_steps, o.beads, surfaceCallback, &ctx,
-      optimized.data(), &result);
+  const auto rc =
+      o.search_model == "gpridge"
+          ? solve(rginstanton_lineb_solve_configured,
+                  o.resolved_search_fields.c_str(), atomicNumbers.data(),
+                  static_cast<int64_t>(frozenNumbers.size()),
+                  frozenNumbers.data(), frozenPositions.data(), &search)
+          : solve(rginstanton_lineb_solve_counted_rate);
+#else
+  if (o.search_model == "gpridge")
+    throw std::runtime_error("lineb: configured search support is unavailable");
+  const auto rc = solve(rginstanton_lineb_solve_counted_rate);
 #endif
 
-  if (rc != RGSADDLE_OK) {
+  if (rc != RGINSTANTON_OK) {
+    const char *solver = o.search_model == "gpridge"
+                             ? "rginstanton_lineb_solve_configured"
+                             : "rginstanton_lineb_solve_counted_rate";
     std::string message =
-        std::string("lineb: rgsaddle_lineb_solve: ") + rgsaddle_status_name(rc);
-    const char *detail = rgsaddle_last_error();
+        std::string("lineb: ") + solver + ": " + rginstanton_status_name(rc);
+    const char *detail = rginstanton_last_error();
     if (detail && *detail) {
       message += std::string(" (") + detail + ")";
     }
@@ -444,7 +375,6 @@ std::vector<std::string> LinebJob::run(void) {
   for (size_t i = 0; i < band.size(); ++i) {
     metas[i].energy = band[i]->getPotentialEnergy();
   }
-#ifdef WITH_RGSADDLE_LINEB_COUNTS
   std::map<std::string, int64_t> solverCalls{
       {"seed", counts.seed},
       {"optimization", counts.optimizer},
@@ -452,23 +382,12 @@ std::vector<std::string> LinebJob::run(void) {
       {"quadrature", counts.quadrature},
       {"dynamics", counts.dynamics},
       {"rate", counts.rate}};
-#else
-  std::map<std::string, int64_t> solverCalls{
-      {"optimizer_reported", result.optimizer_calls},
-      {"measure_reported", result.measure_calls},
-      {"dynamics", result.dynamics_calls},
-      {"rate", result.rate_calls}};
-#endif
   int64_t classified = 0;
   for (const auto &entry : solverCalls)
     classified += entry.second;
-#ifdef WITH_RGSADDLE_LINEB_COUNTS
   if (classified != ctx.surfaceRows)
     throw std::runtime_error("lineb: solver counts disagree with observed "
                              "configuration evaluations");
-#else
-  solverCalls.emplace("unclassified", ctx.surfaceRows - classified);
-#endif
   solverCalls.emplace("total", ctx.surfaceRows);
   const auto outputEnd = pot->forceCallCounter.load();
   const std::map<std::string, size_t> potentialCalls{
@@ -509,7 +428,19 @@ std::vector<std::string> LinebJob::run(void) {
         {"surface_call_unit", "configuration"},
         {"surface_calls", solverCalls},
         {"potential_calls", potentialCalls}}}};
-#ifdef WITH_RGSADDLE_LINEB_TURNING
+  metadata["lineb"]["search_model"] = o.search_model;
+#ifdef WITH_RGINSTANTON_SEARCH
+  if (o.search_model == "gpridge") {
+    metadata["lineb"]["search_counts"] = {
+        {"training_evaluations", search.training_evaluations},
+        {"training_rows", search.training_rows},
+        {"audit_evaluations", search.audit_evaluations},
+        {"model_fits", search.model_fits},
+        {"model_predictions", search.model_predictions},
+        {"proposal_iterations", search.proposal_iterations},
+        {"accepted_proposals", search.accepted_proposals}};
+  }
+#endif
   if (o.interpolated_force_clock && turning.launch_image >= 0) {
     metadata["lineb"]["turning"] = {
         {"launch_image", turning.launch_image},
@@ -521,11 +452,9 @@ std::vector<std::string> LinebJob::run(void) {
         {"return_energy_minus_opposite_image_eV",
          turning.endpoint_energy_difference}};
   }
-#endif
   if (o.beads > 0) {
     metadata["lineb"]["hessian"] =
         o.interpolated_hessian ? "interpolated_images" : "beads";
-#ifdef WITH_RGSADDLE_LINEB_RATE
     metadata["lineb"]["rate_calls"] = {
         {"curvature", rateDiagnostics.curvature_evaluations},
         {"bead", rateDiagnostics.bead_evaluations}};
@@ -533,7 +462,6 @@ std::vector<std::string> LinebJob::run(void) {
       metadata["lineb"]["image_hessian_step_angstrom"] =
           rateDiagnostics.image_hessian_step;
     }
-#endif
   }
   if (!provenance.rgpot_backend.empty()) {
     metadata["potential"] = {{"schema", "eon.rgpot.v1"},
@@ -548,11 +476,9 @@ std::vector<std::string> LinebJob::run(void) {
   }
   auto &spectrum = metadata["lineb"]["spectrum"];
   spectrum = nullptr;
-#ifdef RGSADDLE_HAS_LINEB_RATE_DIAGNOSTICS
   if (negativeModes >= 0 && retainedModes >= 0) {
     spectrum = {{"negative_modes", negativeModes}, {"modes", retainedModes}};
   }
-#endif
   auto &providerResults = metadata["evaluation_counts"]["rgpot_results"];
   providerResults = nullptr;
 #ifdef RGPOT_HAS_CACHE
@@ -570,7 +496,6 @@ std::vector<std::string> LinebJob::run(void) {
   }
 #endif
   std::vector<std::string> files{resultsFile, pathFile};
-#ifdef WITH_RGSADDLE_LINEB_ORBIT
   if (o.beads > 0) {
     const auto component = static_cast<size_t>(orbit.max_coordinate);
     const long atom = freeAtoms.at(component / 3);
@@ -585,7 +510,6 @@ std::vector<std::string> LinebJob::run(void) {
     writeRateOrbit(files.back(), *band.front(), freeAtoms, orbitPositions,
                    orbitGradients, metadata);
   }
-#endif
   const auto metadataJson = metadata.dump();
   for (size_t i = 0; i < metas.size(); ++i) {
     metas[i].neb_bead = i;

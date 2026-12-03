@@ -57,7 +57,11 @@ def test_homepage_command_starts_from_pos_con():
     assert "The working directory needs pos.con." in page
     assert "eonclient # reads config.ini and runs" in page
     assert "python -m eon.server" in page
-    assert "rgpot>=3.5.1" in page
+    meson = (ROOT / "client" / "meson.build").read_text(encoding="utf-8")
+    requirement = re.search(r"dependency\(\s*'rgpot',\s*version: '(>=.*?)'", meson)
+    assert requirement is not None
+    assert requirement.group(1) == ">=3.7.0"
+    assert f"rgpot{requirement.group(1)}" in page
 
 
 def test_install_page_records_the_pixi_version():

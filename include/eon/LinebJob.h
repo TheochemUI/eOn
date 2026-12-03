@@ -16,10 +16,8 @@
 namespace eonc {
 
 /// Fixed-energy line-integral nudged elastic band (LI-NEB) through
-/// rgsaddle: Ásgeirsson, Arnaldsson and Jónsson, J. Chem. Phys. 148,
-/// 102334 (2018). Needs `-Dwith_rgsaddle=true` against a rgsaddle that
-/// exports the lineb C API (`rgsaddle_lineb_solve`). The built-in
-/// ring-polymer Instanton job is unchanged.
+/// rginstanton (Ásgeirsson, Arnaldsson and Jónsson, J. Chem. Phys. 148,
+/// 102334 (2018)). Enable the solver with `-Dwith_rginstanton=true`.
 class LinebJob : public Job {
 public:
   LinebJob(std::unique_ptr<Parameters> parameters, Runtime &rt)
@@ -30,7 +28,7 @@ public:
   std::vector<std::string> run(void) override;
 };
 
-/// True when this build linked a rgsaddle that exports the lineb C API.
+/// True when the linked rginstanton library matches the configured ABI major.
 bool linebAvailable();
 
 } // namespace eonc

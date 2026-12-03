@@ -20,6 +20,7 @@
 #include "magic_enum/magic_enum.hpp"
 
 #include <INIReader.h>
+#include <nlohmann/json.hpp>
 
 #include <cerrno>
 #include <cmath>
@@ -2004,6 +2005,15 @@ int load_ini(const INIReader &ini, Parameters &params) {
 
   // [Lineb] keys are projected from schema/eon_params.capnp.
   validate_lineb_options(params, ini.HasValue("Lineb", "energy"));
+  if (params.lineb_options().search_model == "gpridge") {
+    auto sections = nlohmann::json::object();
+    for (const auto &section : ini.Sections())
+      for (const auto &key : ini.Keys(section))
+        sections[section][key] = ini.Get(section, key, "");
+    resolve_lineb_search_fields(params, sections);
+  } else {
+    ParametersLoadAccess::lineb_options(params).resolved_search_fields.clear();
+  }
 
   // [OH_TST] //
 

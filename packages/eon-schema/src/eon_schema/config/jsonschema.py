@@ -203,6 +203,16 @@ def section_json_schema(
     required = [rename[name] for name in raw.get("required", []) if name in rename]
     if required:
         document["required"] = required
+    if "allOf" in raw:
+        conditions = copy.deepcopy(raw["allOf"])
+        for condition in conditions:
+            for key in ("if", "then", "else"):
+                clause = condition.get(key, {})
+                if "properties" in clause:
+                    clause["properties"] = {rename[k]: v for k, v in clause["properties"].items()}
+                if "required" in clause:
+                    clause["required"] = [rename[k] for k in clause["required"]]
+        document["allOf"] = conditions
     if "$defs" in raw:
         document["$defs"] = raw["$defs"]
     return document
