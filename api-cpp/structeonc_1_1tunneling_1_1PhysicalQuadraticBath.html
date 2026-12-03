@@ -357,9 +357,9 @@ Public Attributes</h2></td></tr>
 <div class="line"><span class="lineno">   84</span>    <span class="keywordflow">if</span> (!<a class="code hl_variable" href="#a997bd30ac4e0109672cbf4baa2c3b854">curvature</a> || order &lt; 0 || order &gt; 2 || b &lt; 1)</div>
 <div class="line"><span class="lineno">   85</span>      <span class="keywordflow">throw</span> std::invalid_argument(<span class="stringliteral">&quot;invalid physical bath curvature request&quot;</span>);</div>
 <div class="line"><span class="lineno">   86</span>    <span class="keyword">auto</span> out = <a class="code hl_variable" href="#a997bd30ac4e0109672cbf4baa2c3b854">curvature</a>(q, order);</div>
-<div class="line"><span class="lineno">   87</span>    <span class="keyword">auto</span> valid = [&amp;](<span class="keyword">const</span> Eigen::MatrixXd &amp;matrix) {</div>
-<div class="line"><span class="lineno">   88</span>      <span class="keywordflow">return</span> matrix.rows() == b &amp;&amp; matrix.cols() == b &amp;&amp; matrix.allFinite() &amp;&amp;</div>
-<div class="line"><span class="lineno">   89</span>             matrix.isApprox(matrix.transpose(), 1e-12);</div>
+<div class="line"><span class="lineno">   87</span>    <span class="keyword">auto</span> valid = [&amp;](<span class="keyword">const</span> Eigen::MatrixXd &amp;<a class="code hl_variable" href="RingLapack_8cpp.html#ad59f1ab4b8bb2dc08044bec43b5d2729">matrix</a>) {</div>
+<div class="line"><span class="lineno">   88</span>      <span class="keywordflow">return</span> <a class="code hl_variable" href="RingLapack_8cpp.html#ad59f1ab4b8bb2dc08044bec43b5d2729">matrix</a>.rows() == b &amp;&amp; <a class="code hl_variable" href="RingLapack_8cpp.html#ad59f1ab4b8bb2dc08044bec43b5d2729">matrix</a>.cols() == b &amp;&amp; <a class="code hl_variable" href="RingLapack_8cpp.html#ad59f1ab4b8bb2dc08044bec43b5d2729">matrix</a>.allFinite() &amp;&amp;</div>
+<div class="line"><span class="lineno">   89</span>             <a class="code hl_variable" href="RingLapack_8cpp.html#ad59f1ab4b8bb2dc08044bec43b5d2729">matrix</a>.isApprox(<a class="code hl_variable" href="RingLapack_8cpp.html#ad59f1ab4b8bb2dc08044bec43b5d2729">matrix</a>.transpose(), 1e-12);</div>
 <div class="line"><span class="lineno">   90</span>    };</div>
 <div class="line"><span class="lineno">   91</span>    <span class="keywordflow">if</span> (!valid(out.value) ||</div>
 <div class="line"><span class="lineno">   92</span>        (order &gt;= 1 &amp;&amp; out.first.size() != <span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(r)) ||</div>
@@ -367,8 +367,8 @@ Public Attributes</h2></td></tr>
 <div class="line"><span class="lineno">   94</span>      <span class="keywordflow">throw</span> std::invalid_argument(</div>
 <div class="line"><span class="lineno">   95</span>          <span class="stringliteral">&quot;physical bath curvature derivative mismatch&quot;</span>);</div>
 <div class="line"><span class="lineno">   96</span>    <span class="keywordflow">if</span> (order &gt;= 1)</div>
-<div class="line"><span class="lineno">   97</span>      <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span> &amp;matrix : out.first)</div>
-<div class="line"><span class="lineno">   98</span>        <span class="keywordflow">if</span> (!valid(matrix))</div>
+<div class="line"><span class="lineno">   97</span>      <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span> &amp;<a class="code hl_variable" href="RingLapack_8cpp.html#ad59f1ab4b8bb2dc08044bec43b5d2729">matrix</a> : out.first)</div>
+<div class="line"><span class="lineno">   98</span>        <span class="keywordflow">if</span> (!valid(<a class="code hl_variable" href="RingLapack_8cpp.html#ad59f1ab4b8bb2dc08044bec43b5d2729">matrix</a>))</div>
 <div class="line"><span class="lineno">   99</span>          <span class="keywordflow">throw</span> std::invalid_argument(</div>
 <div class="line"><span class="lineno">  100</span>              <span class="stringliteral">&quot;invalid physical bath curvature gradient&quot;</span>);</div>
 <div class="line"><span class="lineno">  101</span>    <span class="keywordflow">if</span> (order &gt;= 2) {</div>
@@ -389,6 +389,7 @@ Public Attributes</h2></td></tr>
 <div class="line"><span class="lineno">  116</span>    }</div>
 <div class="line"><span class="lineno">  117</span>    <span class="keywordflow">return</span> out;</div>
 <div class="line"><span class="lineno">  118</span>  }</div>
+<div class="ttc" id="aRingLapack_8cpp_html_ad59f1ab4b8bb2dc08044bec43b5d2729"><div class="ttname"><a href="RingLapack_8cpp.html#ad59f1ab4b8bb2dc08044bec43b5d2729">matrix</a></div><div class="ttdeci">double * matrix</div><div class="ttdef"><b>Definition</b> <a href="RingLapack_8cpp_source.html#l00017">RingLapack.cpp:17</a></div></div>
 <div class="ttc" id="astructeonc_1_1tunneling_1_1PhysicalQuadraticBath_html_a997bd30ac4e0109672cbf4baa2c3b854"><div class="ttname"><a href="#a997bd30ac4e0109672cbf4baa2c3b854">eonc::tunneling::PhysicalQuadraticBath::curvature</a></div><div class="ttdeci">Curvature curvature</div><div class="ttdef"><b>Definition</b> <a href="PhysicalQuadraticBath_8h_source.html#l00040">PhysicalQuadraticBath.h:40</a></div></div>
 <div class="ttc" id="astructeonc_1_1tunneling_1_1PhysicalQuadraticBath_html_adbdf5a213244f53369a00eb8dd2c5d84"><div class="ttname"><a href="#adbdf5a213244f53369a00eb8dd2c5d84">eonc::tunneling::PhysicalQuadraticBath::curvatures</a></div><div class="ttdeci">Eigen::VectorXd curvatures</div><div class="ttdoc">strictly positive physical bath eigenvalues</div><div class="ttdef"><b>Definition</b> <a href="PhysicalQuadraticBath_8h_source.html#l00023">PhysicalQuadraticBath.h:23</a></div></div>
 </div><!-- fragment -->

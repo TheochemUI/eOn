@@ -447,7 +447,7 @@ Additional Inherited Members</h2></td></tr>
 <div class="line"><span class="lineno">   91</span>    <a class="code hl_variable" href="classeonc_1_1Job.html#a948da0de6ec2575bd6ac975fedaad0c9">pot</a> = <a class="code hl_function" href="namespaceeonc_1_1helpers.html#a67ab5cb7bee60443753fcae864fd27e4">helpers::sharePotential</a>(std::move(<a class="code hl_variable" href="classeonc_1_1Job.html#ae11b351685b8b2ca364f1877636328ca">ownedPot</a>));</div>
 <div class="line"><span class="lineno">   92</span>  }</div>
 <div class="ttc" id="aclasseonc_1_1Job_html_ae11b351685b8b2ca364f1877636328ca"><div class="ttname"><a href="classeonc_1_1Job.html#ae11b351685b8b2ca364f1877636328ca">eonc::Job::ownedPot</a></div><div class="ttdeci">std::unique_ptr&lt; Potential &gt; ownedPot</div><div class="ttdoc">Exclusive until a multi-owner job promotes it in the public constructor.</div><div class="ttdef"><b>Definition</b> <a href="Job_8h_source.html#l00064">Job.h:64</a></div></div>
-<div class="ttc" id="anamespaceeonc_1_1helpers_html_a67ab5cb7bee60443753fcae864fd27e4"><div class="ttname"><a href="namespaceeonc_1_1helpers.html#a67ab5cb7bee60443753fcae864fd27e4">eonc::helpers::sharePotential</a></div><div class="ttdeci">std::shared_ptr&lt; Potential &gt; sharePotential(std::unique_ptr&lt; Potential &gt; pot)</div><div class="ttdoc">Multi-owner boundary: one instance observed by several Matters, images, or a binding.</div><div class="ttdef"><b>Definition</b> <a href="Potential_8h_source.html#l00302">Potential.h:302</a></div></div>
+<div class="ttc" id="anamespaceeonc_1_1helpers_html_a67ab5cb7bee60443753fcae864fd27e4"><div class="ttname"><a href="namespaceeonc_1_1helpers.html#a67ab5cb7bee60443753fcae864fd27e4">eonc::helpers::sharePotential</a></div><div class="ttdeci">std::shared_ptr&lt; Potential &gt; sharePotential(std::unique_ptr&lt; Potential &gt; pot)</div><div class="ttdoc">Multi-owner boundary: one instance observed by several Matters, images, or a binding.</div><div class="ttdef"><b>Definition</b> <a href="Potential_8h_source.html#l00312">Potential.h:312</a></div></div>
 <div class="ttc" id="astructeonc_1_1Job_1_1ExclusivePotential_html"><div class="ttname"><a href="structeonc_1_1Job_1_1ExclusivePotential.html">eonc::Job::ExclusivePotential</a></div><div class="ttdoc">Point and Minimization keep ownedPot. Other jobs share in the public ctor.</div><div class="ttdef"><b>Definition</b> <a href="Job_8h_source.html#l00069">Job.h:69</a></div></div>
 </div><!-- fragment -->
 </div>
@@ -773,13 +773,18 @@ Additional Inherited Members</h2></td></tr>
 <div class="line"><span class="lineno">  218</span>  }</div>
 <div class="line"><span class="lineno">  219</span>  <span class="keywordflow">if</span> (!replica.empty()) {</div>
 <div class="line"><span class="lineno">  220</span>    *<a class="code hl_variable" href="#ab221a9e3f00bc49cb51c429780a74940">pos</a> = *replica[0];</div>
-<div class="line"><span class="lineno">  221</span>  }</div>
-<div class="line"><span class="lineno">  222</span>  <a class="code hl_function" href="#afbe90df2003b46b9499ae33857c330de">saveData</a>();</div>
-<div class="line"><span class="lineno">  223</span>  <span class="keywordflow">return</span> <a class="code hl_variable" href="#ab221a9e3f00bc49cb51c429780a74940">pos</a>;</div>
-<div class="line"><span class="lineno">  224</span>}</div>
-<div class="ttc" id="aclassMatter_html_a4cb6ed70d68021cba05aaea9868d9de5"><div class="ttname"><a href="classMatter.html#a4cb6ed70d68021cba05aaea9868d9de5">Matter::setPotential</a></div><div class="ttdeci">void setPotential(std::shared_ptr&lt; Potential &gt; pot)</div><div class="ttdef"><b>Definition</b> <a href="Matter_8cpp_source.html#l00855">Matter.cpp:855</a></div></div>
+<div class="line"><span class="lineno">  221</span>    <span class="keywordflow">if</span> (perImage) {</div>
+<div class="line"><span class="lineno">  222</span>      <span class="comment">// The returned Matter can outlive the runtime that owns the replica</span></div>
+<div class="line"><span class="lineno">  223</span>      <span class="comment">// kernels&#39; force counters. Subsequent evaluations belong to the caller.</span></div>
+<div class="line"><span class="lineno">  224</span>      <a class="code hl_variable" href="#ab221a9e3f00bc49cb51c429780a74940">pos</a>-&gt;setPotential(<a class="code hl_variable" href="classeonc_1_1Job.html#a948da0de6ec2575bd6ac975fedaad0c9">pot</a>);</div>
+<div class="line"><span class="lineno">  225</span>    }</div>
+<div class="line"><span class="lineno">  226</span>  }</div>
+<div class="line"><span class="lineno">  227</span>  <a class="code hl_function" href="#afbe90df2003b46b9499ae33857c330de">saveData</a>();</div>
+<div class="line"><span class="lineno">  228</span>  <span class="keywordflow">return</span> <a class="code hl_variable" href="#ab221a9e3f00bc49cb51c429780a74940">pos</a>;</div>
+<div class="line"><span class="lineno">  229</span>}</div>
+<div class="ttc" id="aclassMatter_html_a4cb6ed70d68021cba05aaea9868d9de5"><div class="ttname"><a href="classMatter.html#a4cb6ed70d68021cba05aaea9868d9de5">Matter::setPotential</a></div><div class="ttdeci">void setPotential(std::shared_ptr&lt; Potential &gt; pot)</div><div class="ttdef"><b>Definition</b> <a href="Matter_8cpp_source.html#l00864">Matter.cpp:864</a></div></div>
 <div class="ttc" id="aclasseonc_1_1ReplicaExchangeJob_html_a0eafd4e3780c88d5059383f391ad5d37"><div class="ttname"><a href="#a0eafd4e3780c88d5059383f391ad5d37">eonc::ReplicaExchangeJob::forceCalls</a></div><div class="ttdeci">size_t forceCalls</div><div class="ttdef"><b>Definition</b> <a href="ReplicaExchangeJob_8h_source.html#l00032">ReplicaExchangeJob.h:32</a></div></div>
-<div class="ttc" id="aclasseonc_1_1ReplicaExchangeJob_html_afbe90df2003b46b9499ae33857c330de"><div class="ttname"><a href="#afbe90df2003b46b9499ae33857c330de">eonc::ReplicaExchangeJob::saveData</a></div><div class="ttdeci">void saveData()</div><div class="ttdef"><b>Definition</b> <a href="ReplicaExchangeJob_8cpp_source.html#l00226">ReplicaExchangeJob.cpp:226</a></div></div>
+<div class="ttc" id="aclasseonc_1_1ReplicaExchangeJob_html_afbe90df2003b46b9499ae33857c330de"><div class="ttname"><a href="#afbe90df2003b46b9499ae33857c330de">eonc::ReplicaExchangeJob::saveData</a></div><div class="ttdeci">void saveData()</div><div class="ttdef"><b>Definition</b> <a href="ReplicaExchangeJob_8cpp_source.html#l00231">ReplicaExchangeJob.cpp:231</a></div></div>
 <div class="ttc" id="anamespaceeonc_1_1log_html_a4e7c8b5e4189cf657384f1c4bbf14dab"><div class="ttname"><a href="namespaceeonc_1_1log.html#a4e7c8b5e4189cf657384f1c4bbf14dab">eonc::log::get</a></div><div class="ttdeci">quill::Logger * get() noexcept</div><div class="ttdoc">Get or create the default &quot;combi&quot; logger.</div><div class="ttdef"><b>Definition</b> <a href="EonLogger_8h_source.html#l00255">EonLogger.h:255</a></div></div>
 <div class="ttc" id="anamespaceeonc_1_1rng_html_a4f610303ae45757f71160f0664b09b9b"><div class="ttname"><a href="namespaceeonc_1_1rng.html#a4f610303ae45757f71160f0664b09b9b">eonc::rng::random</a></div><div class="ttdeci">double random(long newSeed=0)</div><div class="ttdef"><b>Definition</b> <a href="RandomNumbers_8cpp_source.html#l00029">RandomNumbers.cpp:29</a></div></div>
 <div class="ttc" id="anamespaceeonc_1_1rng_html_a5e8caf65ab4c88babd709b38d410927c"><div class="ttname"><a href="namespaceeonc_1_1rng.html#a5e8caf65ab4c88babd709b38d410927c">eonc::rng::randomInt</a></div><div class="ttdeci">long randomInt(int lower, int upper)</div><div class="ttdef"><b>Definition</b> <a href="RandomNumbers_8cpp_source.html#l00086">RandomNumbers.cpp:86</a></div></div>
@@ -813,31 +818,31 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="ReplicaExchangeJob_8cpp_source.html#l00226">226</a> of file <a class="el" href="ReplicaExchangeJob_8cpp_source.html">ReplicaExchangeJob.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  226</span>                                  {</div>
-<div class="line"><span class="lineno">  227</span>  std::string resultsFilename(<span class="stringliteral">&quot;results.dat&quot;</span>);</div>
-<div class="line"><span class="lineno">  228</span>  <a class="code hl_variable" href="#a1020af3fe2391a1cc3859c66a8c5ebb2">returnFiles</a>.push_back(resultsFilename);</div>
-<div class="line"><span class="lineno">  229</span> </div>
-<div class="line"><span class="lineno">  230</span>  std::ofstream out(resultsFilename, std::ios::binary);</div>
-<div class="line"><span class="lineno">  231</span>  <span class="keywordflow">if</span> (out) {</div>
-<div class="line"><span class="lineno">  232</span>    out &lt;&lt; std::format(<span class="stringliteral">&quot;{} termination_reason\n&quot;</span>, 0);</div>
-<div class="line"><span class="lineno">  233</span>    out &lt;&lt; <span class="stringliteral">&quot;GOOD termination_reason_text\n&quot;</span>;</div>
-<div class="line"><span class="lineno">  234</span>    out &lt;&lt; <span class="stringliteral">&quot;replica_exchange job_type\n&quot;</span>;</div>
-<div class="line"><span class="lineno">  235</span>    out &lt;&lt; std::format(<span class="stringliteral">&quot;{} random_seed\n&quot;</span>, <a class="code hl_variable" href="classeonc_1_1Job.html#a9f0bfab75a98f383ba58f1c592fd2500">params</a>.main_options().randomSeed);</div>
-<div class="line"><span class="lineno">  236</span>    out &lt;&lt; std::format(</div>
-<div class="line"><span class="lineno">  237</span>        <span class="stringliteral">&quot;{} potential_type\n&quot;</span>,</div>
-<div class="line"><span class="lineno">  238</span>        magic_enum::enum_name&lt;PotType&gt;(<a class="code hl_variable" href="classeonc_1_1Job.html#a9f0bfab75a98f383ba58f1c592fd2500">params</a>.potential_options().potential));</div>
-<div class="line"><span class="lineno">  239</span>    out &lt;&lt; std::format(<span class="stringliteral">&quot;{} force_calls_sampling\n&quot;</span>, <a class="code hl_variable" href="#a0eafd4e3780c88d5059383f391ad5d37">forceCalls</a>);</div>
-<div class="line"><span class="lineno">  240</span>  }</div>
-<div class="line"><span class="lineno">  241</span> </div>
-<div class="line"><span class="lineno">  242</span>  std::string posFilename(<span class="stringliteral">&quot;pos_out.con&quot;</span>);</div>
-<div class="line"><span class="lineno">  243</span>  <a class="code hl_variable" href="#a1020af3fe2391a1cc3859c66a8c5ebb2">returnFiles</a>.push_back(posFilename);</div>
-<div class="line"><span class="lineno">  244</span>  <span class="keywordflow">if</span> (<a class="code hl_variable" href="#ab221a9e3f00bc49cb51c429780a74940">pos</a>) {</div>
-<div class="line"><span class="lineno">  245</span>    <span class="keywordflow">if</span> (!<a class="code hl_function" href="namespaceeonc_1_1io.html#af66b2723d892a4095754f9b0354b4f78">eonc::io::io_ok</a>(<a class="code hl_variable" href="#ab221a9e3f00bc49cb51c429780a74940">pos</a>-&gt;matter2con(posFilename))) {</div>
-<div class="line"><span class="lineno">  246</span>      QUILL_LOG_ERROR(<a class="code hl_variable" href="#ab50801564583966be13b8f0a57af8263">log</a>, <span class="stringliteral">&quot;Failed to write {}&quot;</span>, posFilename);</div>
-<div class="line"><span class="lineno">  247</span>    }</div>
-<div class="line"><span class="lineno">  248</span>  }</div>
-<div class="line"><span class="lineno">  249</span>}</div>
+<p class="definition">Definition at line <a class="el" href="ReplicaExchangeJob_8cpp_source.html#l00231">231</a> of file <a class="el" href="ReplicaExchangeJob_8cpp_source.html">ReplicaExchangeJob.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  231</span>                                  {</div>
+<div class="line"><span class="lineno">  232</span>  std::string resultsFilename(<span class="stringliteral">&quot;results.dat&quot;</span>);</div>
+<div class="line"><span class="lineno">  233</span>  <a class="code hl_variable" href="#a1020af3fe2391a1cc3859c66a8c5ebb2">returnFiles</a>.push_back(resultsFilename);</div>
+<div class="line"><span class="lineno">  234</span> </div>
+<div class="line"><span class="lineno">  235</span>  std::ofstream out(resultsFilename, std::ios::binary);</div>
+<div class="line"><span class="lineno">  236</span>  <span class="keywordflow">if</span> (out) {</div>
+<div class="line"><span class="lineno">  237</span>    out &lt;&lt; std::format(<span class="stringliteral">&quot;{} termination_reason\n&quot;</span>, 0);</div>
+<div class="line"><span class="lineno">  238</span>    out &lt;&lt; <span class="stringliteral">&quot;GOOD termination_reason_text\n&quot;</span>;</div>
+<div class="line"><span class="lineno">  239</span>    out &lt;&lt; <span class="stringliteral">&quot;replica_exchange job_type\n&quot;</span>;</div>
+<div class="line"><span class="lineno">  240</span>    out &lt;&lt; std::format(<span class="stringliteral">&quot;{} random_seed\n&quot;</span>, <a class="code hl_variable" href="classeonc_1_1Job.html#a9f0bfab75a98f383ba58f1c592fd2500">params</a>.main_options().randomSeed);</div>
+<div class="line"><span class="lineno">  241</span>    out &lt;&lt; std::format(</div>
+<div class="line"><span class="lineno">  242</span>        <span class="stringliteral">&quot;{} potential_type\n&quot;</span>,</div>
+<div class="line"><span class="lineno">  243</span>        magic_enum::enum_name&lt;PotType&gt;(<a class="code hl_variable" href="classeonc_1_1Job.html#a9f0bfab75a98f383ba58f1c592fd2500">params</a>.potential_options().potential));</div>
+<div class="line"><span class="lineno">  244</span>    out &lt;&lt; std::format(<span class="stringliteral">&quot;{} force_calls_sampling\n&quot;</span>, <a class="code hl_variable" href="#a0eafd4e3780c88d5059383f391ad5d37">forceCalls</a>);</div>
+<div class="line"><span class="lineno">  245</span>  }</div>
+<div class="line"><span class="lineno">  246</span> </div>
+<div class="line"><span class="lineno">  247</span>  std::string posFilename(<span class="stringliteral">&quot;pos_out.con&quot;</span>);</div>
+<div class="line"><span class="lineno">  248</span>  <a class="code hl_variable" href="#a1020af3fe2391a1cc3859c66a8c5ebb2">returnFiles</a>.push_back(posFilename);</div>
+<div class="line"><span class="lineno">  249</span>  <span class="keywordflow">if</span> (<a class="code hl_variable" href="#ab221a9e3f00bc49cb51c429780a74940">pos</a>) {</div>
+<div class="line"><span class="lineno">  250</span>    <span class="keywordflow">if</span> (!<a class="code hl_function" href="namespaceeonc_1_1io.html#af66b2723d892a4095754f9b0354b4f78">eonc::io::io_ok</a>(<a class="code hl_variable" href="#ab221a9e3f00bc49cb51c429780a74940">pos</a>-&gt;matter2con(posFilename))) {</div>
+<div class="line"><span class="lineno">  251</span>      QUILL_LOG_ERROR(<a class="code hl_variable" href="#ab50801564583966be13b8f0a57af8263">log</a>, <span class="stringliteral">&quot;Failed to write {}&quot;</span>, posFilename);</div>
+<div class="line"><span class="lineno">  252</span>    }</div>
+<div class="line"><span class="lineno">  253</span>  }</div>
+<div class="line"><span class="lineno">  254</span>}</div>
 </div><!-- fragment -->
 </div>
 </div>

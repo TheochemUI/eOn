@@ -256,6 +256,7 @@ data-aria-dark="Switch to auto color mode">
 </li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../releases/index.html">Releases</a><ul>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../releases/changelog.html">Changelog</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v3.7.0/index.html">eOn 3.7.0</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v3.5.0/index.html">[v3.5.0] - 2026-10-01</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../releases/v3.5.0/release-notes.html">eOn 3.5.0</a></li>
 </ul>
@@ -381,6 +382,9 @@ data-aria-dark="Switch to auto color mode">
 <li><a class="reference internal" href="#eon.schema.RgpotPot.engine_library"><code class="docutils literal notranslate">engine_library</span></code></a></li>
 <li><a class="reference internal" href="#eon.schema.RgpotPot.model_path"><code class="docutils literal notranslate">model_path</span></code></a></li>
 <li><a class="reference internal" href="#eon.schema.RgpotPot.task_name"><code class="docutils literal notranslate">task_name</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.RgpotPot.table_path"><code class="docutils literal notranslate">table_path</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.RgpotPot.table_format"><code class="docutils literal notranslate">table_format</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.RgpotPot.neighbor_skin"><code class="docutils literal notranslate">neighbor_skin</span></code></a></li>
 <li><a class="reference internal" href="#eon.schema.RgpotPot.device"><code class="docutils literal notranslate">device</span></code></a></li>
 <li><a class="reference internal" href="#eon.schema.RgpotPot.length_unit"><code class="docutils literal notranslate">length_unit</span></code></a></li>
 <li><a class="reference internal" href="#eon.schema.RgpotPot.extensions_directory"><code class="docutils literal notranslate">extensions_directory</span></code></a></li>
@@ -410,6 +414,7 @@ data-aria-dark="Switch to auto color mode">
 </li>
 <li><a class="reference internal" href="#nwchem">NWChem</a></li>
 <li><a class="reference internal" href="#orca-molecular-energies-and-gradients">ORCA molecular energies and gradients</a></li>
+<li><a class="reference internal" href="#eam-table">EAM table</a></li>
 <li><a class="reference internal" href="#metatomic">Metatomic</a></li>
 <li><a class="reference internal" href="#xtb">xTB</a></li>
 <li><a class="reference internal" href="#uma">UMA</a></li>
@@ -466,7 +471,7 @@ data-aria-dark="Switch to auto color mode">
     </span>
   </span>
 </a><div class="edit-this-page">
-  <a href="https://github.com/TheochemUI/eOn/blob/main/docs/source/user_guide/rgpot_pot.md">Edit this page</a>
+  <a href="https://github.com/TheochemUI/eOn/blob/develop/docs/source/user_guide/rgpot_pot.md">Edit this page</a>
 </div><div id="ethical-ad-placement" data-ea-publisher="readthedocs"></div></div>
   </aside>
   <div class="rside-overlay js-menu" role="button" aria-label="Close Table of Contents" aria-controls="rside" aria-expanded="false"></div>
@@ -558,20 +563,11 @@ Overview: <a class="reference internal" href="rgpot_integration.html"><span clas
 Cap’n Proto messages passed into the C ABI. The <code class="docutils literal notranslate"><span class="pre">rgpot</span></code> Meson subproject is
 <code class="docutils literal notranslate"><span class="pre">subprojects/rgpot.wrap</span></code>, and the build pulls <code class="docutils literal notranslate"><span class="pre">nwchempot_dep</span></code> and
 <code class="docutils literal notranslate"><span class="pre">cpmdpot_dep</span></code>. Serve mode uses <code class="docutils literal notranslate"><span class="pre">ptlrpc_dep</span></code> under <code class="docutils literal notranslate"><span class="pre">-Dwith_serve</span></code>.</p>
-<p><code class="docutils literal notranslate"><span class="pre">dependency('rgpot')</span></code> prefers an installed rgpot at 3.5.1 or newer.
-<code class="docutils literal notranslate"><span class="pre">cpmdc_bind_calculator</span></code> and <code class="docutils literal notranslate"><span class="pre">rgpot::bindCalculators</span></code> first ship in rgpot
-3.3.0. rgpot 3.5.0 changed the C++ layout of PotCaps, LJConfig,
-LJClusterConfig and MorseConfig but kept soversion 3. 3.5.1 publishes
-that layout as librgpot.so.4. An older install fails at configure time.
-The Meson wrap is the fallback. The checkout is
-<code class="docutils literal notranslate"><span class="pre">e40fd175f5230098d56333bf2aff38cd839dc810</span></code> (rgpot 3.5.1 or newer,
-librgpot.so.4). rgpot develop
-<code class="docutils literal notranslate"><span class="pre">9e1abb3cd3eeb5cd276c3ad20a809d46fc395ec6</span></code> stores the EON r2549 aluminium
-parameters at single precision. That develop tree has no EMT interface,
-no calculator groups, and soversion 3, so the wrap does not check it
-out. <code class="docutils literal notranslate"><span class="pre">rgpot-eam-al-r2549-literals.patch</span></code> applies those literals on this
-checkout. A CPMD run that splits ranks uses the flag in the CPMD
-section.</p>
+<p><code class="docutils literal notranslate"><span class="pre">dependency('rgpot')</span></code> prefers an installed rgpot at 3.7.0 or newer that was
+built with <code class="docutils literal notranslate"><span class="pre">-Dwith_eam_table=true</span></code>. The Meson wrap is the fallback, and it
+turns that option on. A CPMD run that splits ranks uses the flag in the CPMD
+section. The calculator-group entry points <code class="docutils literal notranslate"><span class="pre">cpmdc_bind_calculator</span></code> and
+<code class="docutils literal notranslate"><span class="pre">rgpot::bindCalculators</span></code> first shipped in rgpot 3.3.0.</p>
 </section>
 <section id="configuration">
 <h2>Configuration<a class="headerlink" href="#configuration" title="Link to this heading">¶</a></h2>
@@ -606,6 +602,9 @@ reads those keys from <code class="docutils literal notranslate"><span class="pr
 <li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">engine_library</span> <span class="pre">(str)</span></code></p></li>
 <li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">model_path</span> <span class="pre">(str)</span></code></p></li>
 <li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">task_name</span> <span class="pre">(str)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">table_path</span> <span class="pre">(str)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">table_format</span> <span class="pre">(str)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">neighbor_skin</span> <span class="pre">(float)</span></code></p></li>
 <li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">device</span> <span class="pre">(str)</span></code></p></li>
 <li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">length_unit</span> <span class="pre">(str)</span></code></p></li>
 <li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">extensions_directory</span> <span class="pre">(str)</span></code></p></li>
@@ -637,7 +636,7 @@ reads those keys from <code class="docutils literal notranslate"><span class="pr
 <dl class="py attribute pydantic_field">
 <dt class="sig sig-object py" id="eon.schema.RgpotPot.backend">
 <span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">backend</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'nwchemc'</span></span><a class="headerlink" href="#eon.schema.RgpotPot.backend" title="Link to this definition">¶</a></dt>
-<dd><p>In-process rgpot backend. Choose nwchemc, cpmdc, metatomic, orca, uma, or xtb. The orca backend requires params_path.</p>
+<dd><p>In-process rgpot backend. Choose nwchemc, cpmdc, eam, metatomic, orca, uma, or xtb. The orca backend requires params_path.</p>
 </dd></dl>
 
 <dl class="py attribute pydantic_field">
@@ -752,6 +751,24 @@ reads those keys from <code class="docutils literal notranslate"><span class="pr
 <dt class="sig sig-object py" id="eon.schema.RgpotPot.task_name">
 <span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">task_name</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'omol'</span></span><a class="headerlink" href="#eon.schema.RgpotPot.task_name" title="Link to this definition">¶</a></dt>
 <dd><p>UMA task head when backend=uma.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.RgpotPot.table_path">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">table_path</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">''</span></span><a class="headerlink" href="#eon.schema.RgpotPot.table_path" title="Link to this definition">¶</a></dt>
+<dd><p>Path to a DYNAMO EAM table (LAMMPS funcfl, setfl, or eam/fs layout) when backend=eam.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.RgpotPot.table_format">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">table_format</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'setfl'</span></span><a class="headerlink" href="#eon.schema.RgpotPot.table_format" title="Link to this definition">¶</a></dt>
+<dd><p>Table layout when backend=eam: ‘funcfl’ (alias eam), ‘setfl’ (aliases eam/alloy, alloy), or ‘fs’ (aliases eam/fs, finnis-sinclair).</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.RgpotPot.neighbor_skin">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">neighbor_skin</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1.0</span></span><a class="headerlink" href="#eon.schema.RgpotPot.neighbor_skin" title="Link to this definition">¶</a></dt>
+<dd><p>Verlet skin of the EAM pair list in Angstrom when backend=eam. It changes when the list is rebuilt, not the result.</p>
 </dd></dl>
 
 <dl class="py attribute pydantic_field">
@@ -961,6 +978,33 @@ installation. The ORCA engine requests energy and gradient together.</p>
 </div>
 <p>For an isolated-molecule tunneling calculation, combine these sections
 with the seed and <code class="docutils literal notranslate"><span class="pre">[Lineb]</span></code> controls in <a class="reference internal" href="lineb.html"><span class="std std-doc">the LI-NEB guide</span></a>.</p>
+</section>
+<section id="eam-table">
+<h3>EAM table<a class="headerlink" href="#eam-table" title="Link to this heading">¶</a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">backend</span> <span class="pre">=</span> <span class="pre">eam</span></code> reads a tabulated embedded-atom potential through
+<code class="docutils literal notranslate"><span class="pre">rgpot::EAMTablePot</span></code>. It needs no engine library, and nothing in it names an
+element: the table decides which atomic numbers it covers.</p>
+<div class="highlight-ini notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="k">[Potential]</span>
+</span><span data-line="2"><span class="na">potential</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">rgpot</span>
+</span><span data-line="3">
+</span><span data-line="4"><span class="k">[RgpotPot]</span>
+</span><span data-line="5"><span class="na">backend</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">eam</span>
+</span><span data-line="6"><span class="na">table_path</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">/path/to/table.eam.alloy</span>
+</span><span data-line="7"><span class="na">table_format</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">setfl</span>
+</span><span data-line="8"><span class="na">neighbor_skin</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">1.0</span>
+</span></pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">table_path</span></code> is a LAMMPS table file. <code class="docutils literal notranslate"><span class="pre">table_format</span></code> is <code class="docutils literal notranslate"><span class="pre">funcfl</span></code> (alias <code class="docutils literal notranslate"><span class="pre">eam</span></code>),
+<code class="docutils literal notranslate"><span class="pre">setfl</span></code> (aliases <code class="docutils literal notranslate"><span class="pre">eam/alloy</span></code>, <code class="docutils literal notranslate"><span class="pre">alloy</span></code>), or <code class="docutils literal notranslate"><span class="pre">fs</span></code> (aliases <code class="docutils literal notranslate"><span class="pre">eam/fs</span></code>,
+<code class="docutils literal notranslate"><span class="pre">finnis-sinclair</span></code>). <code class="docutils literal notranslate"><span class="pre">neighbor_skin</span></code> is the Verlet skin of the pair list in
+angstrom. It changes when the list is rebuilt, not the result. Energies are in
+the units of the table, eV for the LAMMPS metal files. A relative <code class="docutils literal notranslate"><span class="pre">table_path</span></code>
+is resolved against the directory of the <code class="docutils literal notranslate"><span class="pre">config.ini</span></code> it was read from when
+that file is loaded, so changing the working directory afterwards does not
+move it; when the parameters come from INI text or JSON
+(<code class="docutils literal notranslate"><span class="pre">Parameters.load_ini_text</span></code>, <code class="docutils literal notranslate"><span class="pre">load_json</span></code>) there is no such directory and it is
+relative to the working directory when the potential is built. An empty or omitted <code class="docutils literal notranslate"><span class="pre">table_path</span></code>, an unreadable file, or an unknown
+<code class="docutils literal notranslate"><span class="pre">table_format</span></code> stops the run when the potential is built.</p>
 </section>
 <section id="metatomic">
 <h3>Metatomic<a class="headerlink" href="#metatomic" title="Link to this heading">¶</a></h3>

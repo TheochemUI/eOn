@@ -380,7 +380,7 @@ Private Attributes</h2></td></tr>
 
 <p class="definition">Definition at line <a class="el" href="CyclicBlockBath_8h_source.html#l00097">97</a> of file <a class="el" href="CyclicBlockBath_8h_source.html">CyclicBlockBath.h</a>.</p>
 <div class="fragment"><div class="line"><span class="lineno">   97</span>                                                            {</div>
-<div class="line"><span class="lineno">   98</span>    <a class="code hl_variable" href="#ac032a1659f84063cea06c6612f6c5fd7">factors_</a>[index].compute((matrix + matrix.transpose()) * 0.5);</div>
+<div class="line"><span class="lineno">   98</span>    <a class="code hl_variable" href="#ac032a1659f84063cea06c6612f6c5fd7">factors_</a>[index].compute((<a class="code hl_variable" href="RingLapack_8cpp.html#ad59f1ab4b8bb2dc08044bec43b5d2729">matrix</a> + <a class="code hl_variable" href="RingLapack_8cpp.html#ad59f1ab4b8bb2dc08044bec43b5d2729">matrix</a>.transpose()) * 0.5);</div>
 <div class="line"><span class="lineno">   99</span>    <span class="keywordflow">if</span> (<a class="code hl_variable" href="#ac032a1659f84063cea06c6612f6c5fd7">factors_</a>[index].info() != Eigen::Success)</div>
 <div class="line"><span class="lineno">  100</span>      <span class="keywordflow">throw</span> std::runtime_error(</div>
 <div class="line"><span class="lineno">  101</span>          <span class="stringliteral">&quot;cyclic bath Schur block is not positive definite&quot;</span>);</div>
@@ -389,6 +389,7 @@ Private Attributes</h2></td></tr>
 <div class="line"><span class="lineno">  104</span>    <span class="keywordflow">if</span> (!std::isfinite(<a class="code hl_variable" href="#abd83d900a6aa1305374a892d15cdfe60">logDeterminant_</a>))</div>
 <div class="line"><span class="lineno">  105</span>      <span class="keywordflow">throw</span> std::runtime_error(<span class="stringliteral">&quot;nonfinite cyclic bath determinant&quot;</span>);</div>
 <div class="line"><span class="lineno">  106</span>  }</div>
+<div class="ttc" id="aRingLapack_8cpp_html_ad59f1ab4b8bb2dc08044bec43b5d2729"><div class="ttname"><a href="RingLapack_8cpp.html#ad59f1ab4b8bb2dc08044bec43b5d2729">matrix</a></div><div class="ttdeci">double * matrix</div><div class="ttdef"><b>Definition</b> <a href="RingLapack_8cpp_source.html#l00017">RingLapack.cpp:17</a></div></div>
 <div class="ttc" id="aclasseonc_1_1tunneling_1_1CyclicBlockBath_html_abd83d900a6aa1305374a892d15cdfe60"><div class="ttname"><a href="#abd83d900a6aa1305374a892d15cdfe60">eonc::tunneling::CyclicBlockBath::logDeterminant_</a></div><div class="ttdeci">double logDeterminant_</div><div class="ttdef"><b>Definition</b> <a href="CyclicBlockBath_8h_source.html#l00112">CyclicBlockBath.h:112</a></div></div>
 </div><!-- fragment -->
 </div>

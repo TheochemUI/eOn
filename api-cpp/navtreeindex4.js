@@ -1,5 +1,17 @@
 var NAVTREEINDEX4 =
 {
+"classMatter.html#a7b74bf87e3bcea63f9be761ee4ba1a62":[5,0,20,88],
+"classMatter.html#a7baa0454463e9fa9ff93ff8da9288798":[5,0,20,82],
+"classMatter.html#a7d8763e3cded5e64fe7c68f775c4e185":[5,0,20,56],
+"classMatter.html#a7d8df1ae727a7a4a2cef134dd97675e8":[5,0,20,4],
+"classMatter.html#a7f144fbf8ad4db76f016494b182c731b":[5,0,20,53],
+"classMatter.html#a82f835ef09fdd1f41cc330c9526aca34":[5,0,20,8],
+"classMatter.html#a830bec957c36f1ebf1cee5ee04ea54e8":[5,0,20,60],
+"classMatter.html#a84d334de18c4f9ea51b2142bf4966410":[5,0,20,125],
+"classMatter.html#a8c0e5c02fcd5c19a7ce7354a1841ee62":[5,0,20,149],
+"classMatter.html#a8c74adc7dccf622c446e1b5f57bb5694":[5,0,20,29],
+"classMatter.html#a8cb829c799f9eef04d3270fe1580ade8":[5,0,20,74],
+"classMatter.html#a8d9e8ac56fd70c40206b47ce005485ca":[5,0,20,89],
 "classMatter.html#a8e684b443961eab86d4c0275d32fe15f":[5,0,20,49],
 "classMatter.html#a8f55321ccd13d264970177ffa6fa18b0":[5,0,20,77],
 "classMatter.html#a8f91140fe9d5304ccc8725b66e0e7661":[5,0,20,133],
@@ -237,17 +249,5 @@ var NAVTREEINDEX4 =
 "classNudgedElasticBand.html#ad06a6a6a48476850eeef7320dd548231":[5,0,27,21],
 "classNudgedElasticBand.html#adc0eee5d814008afea0fd55165292d6a":[5,0,27,20],
 "classNudgedElasticBand.html#ae4aa0062944f9d1fb091b3c4f5bd1016":[5,0,27,0],
-"classNudgedElasticBand.html#ae4aa0062944f9d1fb091b3c4f5bd1016a43491564ebcfd38568918efbd6e840fd":[5,0,27,0,3],
-"classNudgedElasticBand.html#ae4aa0062944f9d1fb091b3c4f5bd1016a45802158e78dd9584161629098018fe8":[5,0,27,0,0],
-"classNudgedElasticBand.html#ae4aa0062944f9d1fb091b3c4f5bd1016ac45d59fc6c6e8e3d9f5468639ba94278":[5,0,27,0,4],
-"classNudgedElasticBand.html#ae4aa0062944f9d1fb091b3c4f5bd1016ae402cfb6fad976d41678a209947ff3eb":[5,0,27,0,2],
-"classNudgedElasticBand.html#ae4aa0062944f9d1fb091b3c4f5bd1016afaee4ca3c30ee18148ce3ada37466498":[5,0,27,0,1],
-"classNudgedElasticBand.html#ae9e33f2bcf2145fbaf15d96638288c60":[5,0,27,44],
-"classNudgedElasticBand.html#af3aab21133a069b95ce79c1770342455":[5,0,27,25],
-"classOptimizer.html":[5,0,28],
-"classOptimizer.html#a0799f30a0b8940646966008020d93e6d":[5,0,28,3],
-"classOptimizer.html#a1567f50d8b2ed886cd5805cd26d4f1ed":[5,0,28,10],
-"classOptimizer.html#a3bfcee12036bd655e29a065e8e1c1f4d":[5,0,28,9],
-"classOptimizer.html#a51ef8ef5f774fa7125131d8a5dd72710":[5,0,28,0],
-"classOptimizer.html#a7359cf3da3da63ba17b3564de5428e18":[5,0,28,2]
+"classNudgedElasticBand.html#ae4aa0062944f9d1fb091b3c4f5bd1016a43491564ebcfd38568918efbd6e840fd":[5,0,27,0,3]
 };

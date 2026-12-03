@@ -580,6 +580,7 @@
       "file": "lineb.json",
       "id": "https://eondocs.org/schema/lineb.json",
       "keys": [
+        "search_model",
         "initial_path",
         "energy",
         "opt_tol",
@@ -713,6 +714,9 @@
         "engine_library",
         "model_path",
         "task_name",
+        "table_path",
+        "table_format",
+        "neighbor_skin",
         "device",
         "length_unit",
         "extensions_directory",

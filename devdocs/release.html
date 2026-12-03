@@ -256,6 +256,7 @@ data-aria-dark="Switch to auto color mode">
 </li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../releases/index.html">Releases</a><ul>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../releases/changelog.html">Changelog</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v3.7.0/index.html">eOn 3.7.0</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v3.5.0/index.html">[v3.5.0] - 2026-10-01</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../releases/v3.5.0/release-notes.html">eOn 3.5.0</a></li>
 </ul>
@@ -373,7 +374,10 @@ data-aria-dark="Switch to auto color mode">
 <li><a class="reference internal" href="#what-cog-bump-does">What <code class="docutils literal notranslate"><span class="pre">cog</span> <span class="pre">bump</span></code> does</a></li>
 </ul>
 </li>
-<li><a class="reference internal" href="#post-bump-actions">3. Post-bump actions</a></li>
+<li><a class="reference internal" href="#post-bump-actions">3. Post-bump actions</a><ul>
+<li><a class="reference internal" href="#verify-the-published-documentation">Verify the published documentation</a></li>
+</ul>
+</li>
 <li><a class="reference internal" href="#conda-forge-feedstock-bump">4. conda-forge feedstock bump</a></li>
 <li><a class="reference internal" href="#incomplete-stuck-releases">5. Incomplete / stuck releases</a><ul>
 <li><a class="reference internal" href="#decision-tree">Decision tree</a></li>
@@ -411,7 +415,7 @@ data-aria-dark="Switch to auto color mode">
     </span>
   </span>
 </a><div class="edit-this-page">
-  <a href="https://github.com/TheochemUI/eOn/blob/main/docs/source/devdocs/release.md">Edit this page</a>
+  <a href="https://github.com/TheochemUI/eOn/blob/develop/docs/source/devdocs/release.md">Edit this page</a>
 </div><div id="ethical-ad-placement" data-ea-publisher="readthedocs"></div></div>
   </aside>
   <div class="rside-overlay js-menu" role="button" aria-label="Close Table of Contents" aria-controls="rside" aria-expanded="false"></div>
@@ -909,6 +913,23 @@ for this cut</p></li>
 </ul>
 </li>
 </ol>
+<section id="verify-the-published-documentation">
+<h3>Verify the published documentation<a class="headerlink" href="#verify-the-published-documentation" title="Link to this heading">¶</a></h3>
+<p>The <strong>Build and Deploy Documentation</strong> workflow (<code class="docutils literal notranslate"><span class="pre">ci_docs.yml</span></code>) builds
+Sphinx and the C++ API reference. Pull requests produce a downloadable
+<code class="docutils literal notranslate"><span class="pre">documentation</span></code> artifact. Pushes to <code class="docutils literal notranslate"><span class="pre">main</span></code> and <code class="docutils literal notranslate"><span class="pre">develop</span></code> update the site root on the
+<code class="docutils literal notranslate"><span class="pre">gh-pages</span></code> branch. A version tag publishes the full site once under
+<code class="docutils literal notranslate"><span class="pre">versions/vX.Y.Z/</span></code>, including its guide, schema and assets. The file
+<code class="docutils literal notranslate"><span class="pre">versions/vX.Y.Z/.source-revision</span></code> records the tagged commit. Later
+branch deployments retain those files.</p>
+<p>After the documentation workflow for the tagged commit succeeds, open the
+version from the <a class="reference external" href="https://eondocs.org/releases/index.html">release index</a>.
+Check that its link opens the user guide for the released interface. For
+the LI-NEB release, the <a class="reference external" href="https://eondocs.org/versions/v3.7.0/user_guide/lineb.html">v3.7.0 guide</a>
+shows the rginstanton build option and the <code class="docutils literal notranslate"><span class="pre">eonclient</span> <span class="pre">--features</span></code> output
+for the fixed-energy solver. The <a class="reference external" href="https://eondocs.org/versions/v3.7.0/schema/lineb.json">v3.7.0 configuration schema</a>
+lists the <code class="docutils literal notranslate"><span class="pre">Lineb</span></code> settings.</p>
+</section>
 </section>
 <section id="conda-forge-feedstock-bump">
 <span id="id2"></span><h2>4. conda-forge feedstock bump<a class="headerlink" href="#conda-forge-feedstock-bump" title="Link to this heading">¶</a></h2>

@@ -20,7 +20,9 @@ var structeonc_1_1lineb__options__t =
     [ "perp_tol", "structeonc_1_1lineb__options__t.html#a71f25ebc665dd311704e3405c234d914", null ],
     [ "projected_verlet", "structeonc_1_1lineb__options__t.html#a72756f4cdb586e7c6d5f6cb3306f5056", null ],
     [ "quadrature_pairs", "structeonc_1_1lineb__options__t.html#ae242e43a19e4ae2f3ce1b11b3026fa3e", null ],
+    [ "resolved_search_fields", "structeonc_1_1lineb__options__t.html#ace5aa331da3091f371009b31d0d5b73c", null ],
     [ "result_cache", "structeonc_1_1lineb__options__t.html#a4ccac4080a59c439471a2b1f0c9f83e1", null ],
+    [ "search_model", "structeonc_1_1lineb__options__t.html#aed0f85570a69fe169a96aec085f51fac", null ],
     [ "spring", "structeonc_1_1lineb__options__t.html#a1930de5a42f5e3cd729a21881a73060f", null ],
     [ "time_step", "structeonc_1_1lineb__options__t.html#aa769bdced71f1d4efffbafb53f82910f", null ],
     [ "turning_width", "structeonc_1_1lineb__options__t.html#a1790d8840ad2bc2770174f20e28dbc63", null ]

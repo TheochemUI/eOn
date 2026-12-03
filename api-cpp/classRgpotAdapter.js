@@ -8,13 +8,16 @@ var classRgpotAdapter =
     [ "RgpotAdapter", "classRgpotAdapter.html#af6ef4d12be06ab03c5df65b363d393b0", null ],
     [ "cauchyStress", "classRgpotAdapter.html#aa3c136cf6b45701ae48bb91c879a4620", null ],
     [ "computesStress", "classRgpotAdapter.html#a32b01ed4f75896e5c6705bbef20ad191", null ],
+    [ "evaluateBatch", "classRgpotAdapter.html#aaee7c66593e9765d775b27503211332b", null ],
     [ "finishConstruct", "classRgpotAdapter.html#a6d9f61f0b829dcab48e29f47e81ca52c", null ],
     [ "force", "classRgpotAdapter.html#a350328b66270a821ccb8e1d764d7e5d1", null ],
     [ "forceBatch", "classRgpotAdapter.html#ae5c9470c08c2505cc3d9f557e014b9eb", null ],
+    [ "forceWithStress", "classRgpotAdapter.html#ab9a95f56c1075881e9109d4ca1dd3fc3", null ],
     [ "hessianRange", "classRgpotAdapter.html#a2ce490db285f82d29c901a9087bfec80", null ],
     [ "isSharedInstanceThreadSafe", "classRgpotAdapter.html#a47e5303efdd1eb6ce47bdbfe59310c18", null ],
     [ "isThreadSafe", "classRgpotAdapter.html#a055a5f208ff16306b35632596a161674", null ],
     [ "kernel", "classRgpotAdapter.html#a5d2b00bf64a722a4829e19076f82fb2d", null ],
+    [ "makeImage", "classRgpotAdapter.html#a0ecd55cc9343d971679fb49ac963ba6f", null ],
     [ "minimumImageCutoff", "classRgpotAdapter.html#a91a596a843b1ee1f9799dd5061778122", null ],
     [ "needsPerImageInstance", "classRgpotAdapter.html#a9c53cdefdb91580b0ed424b3cb90946f", null ],
     [ "requiresIsolatedMoleculeLayout", "classRgpotAdapter.html#a18f57c04222975e8937d95623fb264d8", null ],
@@ -22,7 +25,10 @@ var classRgpotAdapter =
     [ "supportsBatchEvaluation", "classRgpotAdapter.html#a1325b13dceca141f31feda2e1171fcdc", null ],
     [ "validateCaps", "classRgpotAdapter.html#a5d9f82311bf9a6e71a55e9d7debaecbf", null ],
     [ "haveStress_", "classRgpotAdapter.html#afb92c950dd425fab76f1f81d76749be2", null ],
+    [ "imageFactory_", "classRgpotAdapter.html#ab8f01b68acee77c02fc7ee0cbcf45fdf", null ],
+    [ "kernelMutex_", "classRgpotAdapter.html#a1c32d1dd693d7f7309e18d55b1894130", null ],
     [ "loader_", "classRgpotAdapter.html#a2eafb88cad1f014be27fd142e926a9f1", null ],
     [ "pot_", "classRgpotAdapter.html#ac358cd271cfe5c2e2dfe3a06f8c15891", null ],
-    [ "stress_", "classRgpotAdapter.html#a70a47f9c333748bb0fec88f7ba55937b", null ]
+    [ "stress_", "classRgpotAdapter.html#a70a47f9c333748bb0fec88f7ba55937b", null ],
+    [ "stressMutex_", "classRgpotAdapter.html#a313c2a0a9a467bcee34f44b336b2f5ca", null ]
 ];

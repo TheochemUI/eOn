@@ -256,6 +256,7 @@ data-aria-dark="Switch to auto color mode">
 </li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../releases/index.html">Releases</a><ul>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../releases/changelog.html">Changelog</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v3.7.0/index.html">eOn 3.7.0</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v3.5.0/index.html">[v3.5.0] - 2026-10-01</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../releases/v3.5.0/release-notes.html">eOn 3.5.0</a></li>
 </ul>
@@ -389,7 +390,7 @@ data-aria-dark="Switch to auto color mode">
     </span>
   </span>
 </a><div class="edit-this-page">
-  <a href="https://github.com/TheochemUI/eOn/blob/main/docs/source/user_guide/lineb.md">Edit this page</a>
+  <a href="https://github.com/TheochemUI/eOn/blob/develop/docs/source/user_guide/lineb.md">Edit this page</a>
 </div><div id="ethical-ad-placement" data-ea-publisher="readthedocs"></div></div>
   </aside>
   <div class="rside-overlay js-menu" role="button" aria-label="Close Table of Contents" aria-controls="rside" aria-expanded="false"></div>
@@ -467,34 +468,19 @@ The path is the mass-weighted band that minimizes the abbreviated action
 <span class="math notranslate nohighlight">\(W(E) = \int \sqrt{2(V-E)}\,ds\)</span>, with endpoints held on <span class="math notranslate nohighlight">\(V = E\)</span>.</p>
 <p>Run <code class="docutils literal notranslate"><span class="pre">eonclient</span> <span class="pre">--features</span></code> on the installed client. A build with
 phase-resolved counts and rate orbit output reports</p>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span><span data-line="1">  rgsaddle fixed-energy LI-NEB: enabled
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span><span data-line="1">  rginstanton fixed-energy LI-NEB: enabled
 </span><span data-line="2">  LI-NEB phase-resolved counts: enabled
 </span><span data-line="3">  LI-NEB rate orbit output: enabled
 </span><span data-line="4">  LI-NEB measured turning point: enabled
 </span><span data-line="5">  LI-NEB image Hessians and rate counts: enabled
 </span></pre></div>
 </div>
-<p>The search runs in rgsaddle. Build eOn with <code class="docutils literal notranslate"><span class="pre">-Dwith_rgsaddle=true</span></code> and
-an rgsaddle library that exports <code class="docutils literal notranslate"><span class="pre">rgsaddle_lineb_solve</span></code>. Meson checks
-the installed library during configuration. Look for the following result
-in the setup log. A cached check also ends in <code class="docutils literal notranslate"><span class="pre">YES</span> <span class="pre">(cached)</span></code>.</p>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span><span data-line="1">Checking for function &quot;rgsaddle_lineb_solve&quot; with dependency rgsaddle: YES
-</span></pre></div>
-</div>
-<p>For phase-resolved counts, the library must also export
-<code class="docutils literal notranslate"><span class="pre">rgsaddle_lineb_solve_counted</span></code>. For bead-resolved gradients and residuals,
-use a matching header and library with <code class="docutils literal notranslate"><span class="pre">RGSADDLE_HAS_LINEB_ORBIT</span></code> and
-<code class="docutils literal notranslate"><span class="pre">rgsaddle_lineb_solve_counted_orbit</span></code>. These checks distinguish builds
-that share an ABI minor version but provide different entry points.
-The last two entries report support for <code class="docutils literal notranslate"><span class="pre">rgsaddle_lineb_solve_counted_turning</span></code>
-and <code class="docutils literal notranslate"><span class="pre">rgsaddle_lineb_solve_counted_rate</span></code>. Check the latter before submitting
-a rate job with <code class="docutils literal notranslate"><span class="pre">interpolated_hessian</span> <span class="pre">=</span> <span class="pre">true</span></code>.</p>
-<p>If Meson finds the pkg-config package but cannot link
-<code class="docutils literal notranslate"><span class="pre">rgsaddle_abi_stamp</span></code>, inspect the linker error in
-<code class="docutils literal notranslate"><span class="pre">meson-logs/meson-log.txt</span></code>. Use matching headers and a library built
-for the C++ compiler’s target and C library. For example, a system
-rgsaddle build may require a newer glibc than the compiler in a
-packaged environment can link against.</p>
+<p>The search uses the standalone rginstanton C library. Configure eOn with
+<code class="docutils literal notranslate"><span class="pre">-Dwith_rginstanton=true</span></code>. The independent <code class="docutils literal notranslate"><span class="pre">with_rgsaddle</span></code> option
+enables saddle-search methods. Meson checks that the selected C++ toolchain
+can link both <code class="docutils literal notranslate"><span class="pre">rginstanton_abi_version</span></code> and <code class="docutils literal notranslate"><span class="pre">rginstanton_lineb_solve_counted_rate</span></code>.
+A failed link is recorded in <code class="docutils literal notranslate"><span class="pre">meson-logs/meson-log.txt</span></code>; use headers and
+a library built for the same compiler sysroot as the client.</p>
 <p>Energies are in eV, lengths in Å and masses in amu. Defaults for
 <code class="docutils literal notranslate"><span class="pre">hbar</span></code> and <code class="docutils literal notranslate"><span class="pre">boltzmann</span></code> match eOn’s tunneling constants so the reported
 temperature is in kelvin.</p>
@@ -503,25 +489,24 @@ temperature is in kelvin.</p>
 <p>Start in the eOn checkout containing <code class="docutils literal notranslate"><span class="pre">examples/lineb-morse</span></code>. Open the
 default Pixi shell as described in <a class="reference internal" href="../install/index.html"><span class="doc">Installation</span></a>. In that shell,
 run the project’s <code class="docutils literal notranslate"><span class="pre">ensure_cbindgen</span></code> task for the readcon build, which
-requires cbindgen 0.29.0 or newer. Install the rgsaddle C library under
-a private prefix. The revision below
-is the one selected by the <code class="docutils literal notranslate"><span class="pre">LI-NEB</span></code> row of
-<code class="docutils literal notranslate"><span class="pre">.github/workflows/ci_rg_backends.yml</span></code> in this checkout.</p>
+requires cbindgen 0.29.0 or newer. Install the rginstanton C library under
+a private prefix with the Rust and C/C++ toolchains from that shell.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">pixi<span class="w"> </span>run<span class="w"> </span>ensure_cbindgen
 </span><span data-line="2"><span class="nv">prefix</span><span class="o">=</span><span class="s2">&quot;</span><span class="nv">$PWD</span><span class="s2">/build-lineb-deps&quot;</span>
 </span><span data-line="3">mkdir<span class="w"> </span>-p<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$prefix</span><span class="s2">&quot;</span>
-</span><span data-line="4">git<span class="w"> </span>clone<span class="w"> </span>https://github.com/OmniPotentRPC/rgsaddle.git<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$prefix</span><span class="s2">/src/rgsaddle&quot;</span>
-</span><span data-line="5">git<span class="w"> </span>-C<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$prefix</span><span class="s2">/src/rgsaddle&quot;</span><span class="w"> </span>checkout<span class="w"> </span>--detach<span class="w"> </span>29381c1202b8c25f4e4343d363b43164048ccedb
+</span><span data-line="4">git<span class="w"> </span>clone<span class="w"> </span>https://github.com/lode-org/rginstanton.git<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$prefix</span><span class="s2">/src/rginstanton&quot;</span>
+</span><span data-line="5">git<span class="w"> </span>-C<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$prefix</span><span class="s2">/src/rginstanton&quot;</span><span class="w"> </span>checkout<span class="w"> </span>--detach<span class="w"> </span>d8612e51cf7fb8f34df74bf89e67f3a73faa75cf
 </span><span data-line="6">cargo<span class="w"> </span>install<span class="w"> </span>cargo-c<span class="w"> </span>--version<span class="w"> </span><span class="m">0</span>.10.23<span class="w"> </span>--locked<span class="w"> </span>--root<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$prefix</span><span class="s2">/tools&quot;</span>
 </span><span data-line="7"><span class="nb">export</span><span class="w"> </span><span class="nv">PATH</span><span class="o">=</span><span class="s2">&quot;</span><span class="nv">$prefix</span><span class="s2">/tools/bin:</span><span class="nv">$PATH</span><span class="s2">&quot;</span>
-</span><span data-line="8"><span class="o">(</span><span class="nb">cd</span><span class="w"> </span><span class="s2">&quot;</span><span class="nv">$prefix</span><span class="s2">/src/rgsaddle&quot;</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>cargo<span class="w"> </span>cinstall<span class="w"> </span>--locked<span class="w"> </span>--release<span class="w"> </span>--features<span class="w"> </span>capi<span class="w"> </span><span class="se">\</span>
-</span><span data-line="9"><span class="w">  </span>--prefix<span class="o">=</span><span class="s2">&quot;</span><span class="nv">$prefix</span><span class="s2">&quot;</span><span class="w"> </span>--libdir<span class="o">=</span><span class="s2">&quot;</span><span class="nv">$prefix</span><span class="s2">/lib&quot;</span><span class="o">)</span>
-</span><span data-line="10"><span class="nb">export</span><span class="w"> </span><span class="nv">PKG_CONFIG_PATH</span><span class="o">=</span><span class="s2">&quot;</span><span class="nv">$prefix</span><span class="s2">/lib/pkgconfig</span><span class="si">${</span><span class="nv">PKG_CONFIG_PATH</span><span class="p">:+:</span><span class="nv">$PKG_CONFIG_PATH</span><span class="si">}</span><span class="s2">&quot;</span>
-</span><span data-line="11"><span class="nb">export</span><span class="w"> </span><span class="nv">LD_LIBRARY_PATH</span><span class="o">=</span><span class="s2">&quot;</span><span class="nv">$prefix</span><span class="s2">/lib</span><span class="si">${</span><span class="nv">LD_LIBRARY_PATH</span><span class="p">:+:</span><span class="nv">$LD_LIBRARY_PATH</span><span class="si">}</span><span class="s2">&quot;</span>
-</span><span data-line="12">meson<span class="w"> </span>setup<span class="w"> </span>build-lineb<span class="w"> </span>--buildtype<span class="o">=</span>release<span class="w"> </span>-Dwith_rgsaddle<span class="o">=</span><span class="nb">true</span>
-</span><span data-line="13">meson<span class="w"> </span>compile<span class="w"> </span>-C<span class="w"> </span>build-lineb
-</span><span data-line="14"><span class="nb">export</span><span class="w"> </span><span class="nv">PATH</span><span class="o">=</span><span class="s2">&quot;</span><span class="nv">$PWD</span><span class="s2">/build-lineb/client:</span><span class="nv">$PATH</span><span class="s2">&quot;</span>
-</span><span data-line="15">eonclient<span class="w"> </span>--features
+</span><span data-line="8"><span class="nb">export</span><span class="w"> </span><span class="nv">CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER</span><span class="o">=</span><span class="s2">&quot;</span><span class="nv">$CC</span><span class="s2">&quot;</span>
+</span><span data-line="9"><span class="o">(</span><span class="nb">cd</span><span class="w"> </span><span class="s2">&quot;</span><span class="nv">$prefix</span><span class="s2">/src/rginstanton&quot;</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>cargo<span class="w"> </span>cinstall<span class="w"> </span>--locked<span class="w"> </span>--release<span class="w"> </span>--features<span class="w"> </span>capi<span class="w"> </span><span class="se">\</span>
+</span><span data-line="10"><span class="w">  </span>--prefix<span class="o">=</span><span class="s2">&quot;</span><span class="nv">$prefix</span><span class="s2">&quot;</span><span class="w"> </span>--libdir<span class="o">=</span><span class="s2">&quot;</span><span class="nv">$prefix</span><span class="s2">/lib&quot;</span><span class="o">)</span>
+</span><span data-line="11"><span class="nb">export</span><span class="w"> </span><span class="nv">PKG_CONFIG_PATH</span><span class="o">=</span><span class="s2">&quot;</span><span class="nv">$prefix</span><span class="s2">/lib/pkgconfig</span><span class="si">${</span><span class="nv">PKG_CONFIG_PATH</span><span class="p">:+:</span><span class="nv">$PKG_CONFIG_PATH</span><span class="si">}</span><span class="s2">&quot;</span>
+</span><span data-line="12"><span class="nb">export</span><span class="w"> </span><span class="nv">LD_LIBRARY_PATH</span><span class="o">=</span><span class="s2">&quot;</span><span class="nv">$prefix</span><span class="s2">/lib</span><span class="si">${</span><span class="nv">LD_LIBRARY_PATH</span><span class="p">:+:</span><span class="nv">$LD_LIBRARY_PATH</span><span class="si">}</span><span class="s2">&quot;</span>
+</span><span data-line="13">meson<span class="w"> </span>setup<span class="w"> </span>build-lineb<span class="w"> </span>--buildtype<span class="o">=</span>release<span class="w"> </span>-Dwith_rginstanton<span class="o">=</span><span class="nb">true</span>
+</span><span data-line="14">meson<span class="w"> </span>compile<span class="w"> </span>-C<span class="w"> </span>build-lineb
+</span><span data-line="15"><span class="nb">export</span><span class="w"> </span><span class="nv">PATH</span><span class="o">=</span><span class="s2">&quot;</span><span class="nv">$PWD</span><span class="s2">/build-lineb/client:</span><span class="nv">$PATH</span><span class="s2">&quot;</span>
+</span><span data-line="16">eonclient<span class="w"> </span>--features
 </span></pre></div>
 </div>
 <p>Keep this shell open for the Morse example so the client can load the
@@ -530,7 +515,7 @@ same library that Meson checked.</p>
 <section id="run-a-morse-barrier-example">
 <h2>Run a Morse barrier example<a class="headerlink" href="#run-a-morse-barrier-example" title="Link to this heading">¶</a></h2>
 <p>From the repository root, copy the example to a run directory and invoke
-the client built with rgsaddle and the <code class="docutils literal notranslate"><span class="pre">morse_pt</span></code> potential.</p>
+the client built with rginstanton and the <code class="docutils literal notranslate"><span class="pre">morse_pt</span></code> potential.</p>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span data-line="1">mkdir<span class="w"> </span>-p<span class="w"> </span>run/lineb-morse
 </span><span data-line="2">cp<span class="w"> </span>examples/lineb-morse/<span class="o">{</span>config.ini,seed.con<span class="o">}</span><span class="w"> </span>run/lineb-morse/
 </span><span data-line="3"><span class="o">(</span><span class="nb">cd</span><span class="w"> </span>run/lineb-morse<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>eonclient<span class="o">)</span>
@@ -590,15 +575,23 @@ once when comparing the cost of a reactive flux.</p>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">[Lineb]</span> <span class="pre">beads</span></code></p></td>
 <td><p>At least two harmonic quantum TST replicas, or <code class="docutils literal notranslate"><span class="pre">0</span></code> for the path only (JSON rate is null)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">[Lineb]</span> <span class="pre">molecular</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">[Lineb]</span> <span class="pre">search_model</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">direct</span></code> evaluates search updates with the configured potential. <code class="docutils literal notranslate"><span class="pre">gpridge</span></code> lets rginstanton propose path updates with a Gaussian process and evaluates convergence and rate on that same potential.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">[Lineb]</span> <span class="pre">molecular</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">false</span></code> expands atom masses to coordinates (adsorbate / fixed field); <code class="docutils literal notranslate"><span class="pre">true</span></code> uses molecule alignment and needs every atom free</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">[Lineb]</span> <span class="pre">adjacent_alignment</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">[Lineb]</span> <span class="pre">adjacent_alignment</span></code></p></td>
 <td><p>With <code class="docutils literal notranslate"><span class="pre">molecular</span> <span class="pre">=</span> <span class="pre">true</span></code>: <code class="docutils literal notranslate"><span class="pre">false</span></code> fits every image to the first image; <code class="docutils literal notranslate"><span class="pre">true</span></code> fits each image to its neighbour along the band, the alignment of Ásgeirsson et al. (2018)</p></td>
 </tr>
 </tbody>
 </table>
 </div>
+<p>The force tolerances <code class="docutils literal notranslate"><span class="pre">opt_tol</span></code> and <code class="docutils literal notranslate"><span class="pre">perp_tol</span></code> and the displacement cap
+<code class="docutils literal notranslate"><span class="pre">max_move</span></code> may be zero. A zero cap leaves the step uncapped. The spring,
+endpoint scale, time step, <code class="docutils literal notranslate"><span class="pre">hbar</span></code> and <code class="docutils literal notranslate"><span class="pre">boltzmann</span></code> must be positive.
+The turning width is a fraction strictly between zero and one.
+The numeric controls and the target energy must be finite.</p>
 <p>Frozen atoms are dropped from the path degrees of freedom when
 <code class="docutils literal notranslate"><span class="pre">molecular</span> <span class="pre">=</span> <span class="pre">false</span></code>. A per-axis freeze (only some of x, y, z fixed) is
 refused. Keep atom order, masses, cell, fixed masks and frozen substrate
@@ -608,27 +601,22 @@ with all atoms free for molecular alignment.</p>
 <p>Set <code class="docutils literal notranslate"><span class="pre">endpoint_kappa</span></code> to a positive value for the fixed turning-surface force
 coefficient in Eqs. (19) and (21) of the paper. The coefficient multiplies
 the energy error in eV to give a force in mass-weighted action units. Its
-default of zero selects the gradient-normalized <code class="docutils literal notranslate"><span class="pre">endpoint_scale</span></code> restraint.
-A positive value requires the rgsaddle fixed-kappa solve API.</p>
+default of zero selects the gradient-normalized <code class="docutils literal notranslate"><span class="pre">endpoint_scale</span></code> restraint.</p>
 <p>For the initialization and convergence test used in the paper’s Cu(110)
 calculation, supply a path that crosses the target energy on both sides
 of the saddle and set both
 <code class="docutils literal notranslate"><span class="pre">linear_seed</span> <span class="pre">=</span> <span class="pre">true</span></code> and <code class="docutils literal notranslate"><span class="pre">endpoint_convergence</span> <span class="pre">=</span> <span class="pre">true</span></code>. The first option
 joins the two energy crossings with a straight line. The second tests the
 nudged force at each endpoint and the perpendicular action gradient at
-each interior image. Each option can be used independently with a library that exposes the rgsaddle
-seed options.</p>
+each interior image. The two options can also be selected independently.</p>
 <p>The paper also uses velocity-projected velocity Verlet for optimizing the
-band. Set <code class="docutils literal notranslate"><span class="pre">projected_verlet</span> <span class="pre">=</span> <span class="pre">true</span></code> to request that optimizer with
-a library that defines <code class="docutils literal notranslate"><span class="pre">RGSADDLE_LINEB_PROJECTED_VERLET</span></code>. The default optimizer is FIRE 2.0.</p>
+band. Set <code class="docutils literal notranslate"><span class="pre">projected_verlet</span> <span class="pre">=</span> <span class="pre">true</span></code> to request that optimizer. The default optimizer is FIRE 2.0.</p>
 <p>To select the imaginary-time propagation described in section II.C, set
-<code class="docutils literal notranslate"><span class="pre">interpolated_force_clock</span> <span class="pre">=</span> <span class="pre">true</span></code> with a library that defines
-<code class="docutils literal notranslate"><span class="pre">RGSADDLE_LINEB_INTERPOLATED_FORCE_CLOCK</span></code>. This uses a cubic interpolation
+<code class="docutils literal notranslate"><span class="pre">interpolated_force_clock</span> <span class="pre">=</span> <span class="pre">true</span></code> in <code class="docutils literal notranslate"><span class="pre">[Lineb]</span></code>. This uses a cubic interpolation
 of the signed tangential image forces to determine the half-period,
 temperature and bead positions. The default obtains them by quadrature.
 The <code class="docutils literal notranslate"><span class="pre">lineb.replica_clock</span></code> field in the CON frame metadata records the selection.
-With a library exporting <code class="docutils literal notranslate"><span class="pre">rgsaddle_lineb_solve_counted_turning</span></code>, the
-<code class="docutils literal notranslate"><span class="pre">lineb.turning</span></code> object also gives the zero-based launch image, the
+The <code class="docutils literal notranslate"><span class="pre">lineb.turning</span></code> object gives the zero-based launch image, the
 mass-weighted path length and return arc coordinate (√amu Å), the largest
 Cartesian component of the displacement from the opposite image (Å), and
 the return energy relative to the target and to the opposite image (eV).
@@ -653,20 +641,24 @@ energy, use the preceding optimized band to seed the search and extend it
 along the reaction path far enough to bracket the new turning surfaces.</p>
 <p>The following entries supplement <code class="docutils literal notranslate"><span class="pre">initial_path</span></code> and <code class="docutils literal notranslate"><span class="pre">energy</span></code> in the
 molecular job. They express the paper’s dimensionless-action controls
-using a reference mass of 1 amu and eOn’s default <code class="docutils literal notranslate"><span class="pre">hbar</span> <span class="pre">=</span> <span class="pre">0.06466</span></code>.</p>
+using a reference mass of 1 amu and eOn’s default <code class="docutils literal notranslate"><span class="pre">hbar</span> <span class="pre">=</span> <span class="pre">0.06466</span></code>.
+Section II.B aligns each molecular image with its preceding neighbor
+by a mass-weighted rigid fit. Select this convention with
+<code class="docutils literal notranslate"><span class="pre">adjacent_alignment</span> <span class="pre">=</span> <span class="pre">true</span></code>.</p>
 <div class="highlight-ini notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="k">[Lineb]</span>
 </span><span data-line="2"><span class="na">molecular</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">true</span>
-</span><span data-line="3"><span class="na">linear_seed</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">false</span>
-</span><span data-line="4"><span class="na">endpoint_convergence</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">true</span>
-</span><span data-line="5"><span class="na">projected_verlet</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">true</span>
-</span><span data-line="6"><span class="na">spring</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">1.2932</span>
-</span><span data-line="7"><span class="na">endpoint_kappa</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">6.466</span>
-</span><span data-line="8"><span class="na">opt_tol</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">0.0006466</span>
-</span><span data-line="9"><span class="na">perp_tol</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">0.0006466</span>
-</span><span data-line="10"><span class="na">interpolated_force_clock</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">true</span>
-</span><span data-line="11"><span class="na">beads</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">240</span>
-</span><span data-line="12"><span class="na">interpolated_hessian</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">true</span>
-</span><span data-line="13"><span class="na">image_hessian_step</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">0.005</span>
+</span><span data-line="3"><span class="na">adjacent_alignment</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">true</span>
+</span><span data-line="4"><span class="na">linear_seed</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">false</span>
+</span><span data-line="5"><span class="na">endpoint_convergence</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">true</span>
+</span><span data-line="6"><span class="na">projected_verlet</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">true</span>
+</span><span data-line="7"><span class="na">spring</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">1.2932</span>
+</span><span data-line="8"><span class="na">endpoint_kappa</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">6.466</span>
+</span><span data-line="9"><span class="na">opt_tol</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">0.0006466</span>
+</span><span data-line="10"><span class="na">perp_tol</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">0.0006466</span>
+</span><span data-line="11"><span class="na">interpolated_force_clock</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">true</span>
+</span><span data-line="12"><span class="na">beads</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">240</span>
+</span><span data-line="13"><span class="na">interpolated_hessian</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">true</span>
+</span><span data-line="14"><span class="na">image_hessian_step</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">0.005</span>
 </span></pre></div>
 </div>
 <p>The 0.005 Å displacement is a reconstruction choice for the image
@@ -679,7 +671,7 @@ orbits on the same potential and check their inferred tunneling energies.</p>
 <h3>Restart from a saved band<a class="headerlink" href="#restart-from-a-saved-band" title="Link to this heading">¶</a></h3>
 <p>A saved turning point can evaluate slightly above or below the target
 when an electronic-structure calculation starts from a different orbital
-guess. If both endpoint energies are at or above the target, rgsaddle
+guess. If both endpoint energies are at or above the target, rginstanton
 treats the input as a prepared band and relaxes its endpoints toward
 the turning surfaces. If one end is above and the other below, the
 prepared-band restart requires both gaps to fit within the solver’s
@@ -722,9 +714,9 @@ with different atomic masses, each Cartesian gradient component carries
 its own factor $1/\sqrt{m_a}$ before the norm is taken. Use the
 force residual in <code class="docutils literal notranslate"><span class="pre">lineb-orbit.con</span></code> to check stationarity in eV/Å.</p>
 <p>The remaining keys (<code class="docutils literal notranslate"><span class="pre">spring</span></code>, <code class="docutils literal notranslate"><span class="pre">endpoint_scale</span></code>, <code class="docutils literal notranslate"><span class="pre">time_step</span></code>, <code class="docutils literal notranslate"><span class="pre">max_move</span></code>,
-<code class="docutils literal notranslate"><span class="pre">turning_width</span></code>, <code class="docutils literal notranslate"><span class="pre">quadrature_pairs</span></code>, <code class="docutils literal notranslate"><span class="pre">max_steps</span></code>) match rgsaddle’s
+<code class="docutils literal notranslate"><span class="pre">turning_width</span></code>, <code class="docutils literal notranslate"><span class="pre">quadrature_pairs</span></code>, <code class="docutils literal notranslate"><span class="pre">max_steps</span></code>) match rginstanton’s
 <code class="docutils literal notranslate"><span class="pre">LinebConfig</span></code> defaults unless you change them.</p>
-<p>During optimization, rgsaddle smooths the square-root momentum near each
+<p>During optimization, rginstanton smooths the square-root momentum near each
 turning point. The smoothing width in eV is <code class="docutils literal notranslate"><span class="pre">turning_width</span></code> times the height
 of the highest starting image above the target energy. The default fraction
 is 0.001. To check sensitivity, repeat the run from the same seed at the same
@@ -767,7 +759,7 @@ band repeats the same job totals and has its own <code class="docutils literal n
 </span><span data-line="7"><span class="nb">print</span><span class="p">(</span><span class="n">counts</span><span class="p">)</span>
 </span></pre></div>
 </div>
-<p>With <code class="docutils literal notranslate"><span class="pre">rgsaddle_lineb_solve_counted</span></code>, the six disjoint counts sum to <code class="docutils literal notranslate"><span class="pre">total</span></code>.
+<p>The six disjoint counts sum to <code class="docutils literal notranslate"><span class="pre">total</span></code>.
 Each surface call evaluates one atomic configuration.</p>
 <div class="table-wrapper colwidths-auto docutils container">
 <table class="docutils align-default">
@@ -801,9 +793,7 @@ Each surface call evaluates one atomic configuration.</p>
 <p>The sibling <code class="docutils literal notranslate"><span class="pre">potential_calls</span></code> object records changes to eOn’s potential counter
 during <code class="docutils literal notranslate"><span class="pre">setup</span></code>, <code class="docutils literal notranslate"><span class="pre">solve</span></code> and <code class="docutils literal notranslate"><span class="pre">output</span></code>, plus their <code class="docutils literal notranslate"><span class="pre">total</span></code>. Caching can make
 these counts differ from the solver’s requests. An MEP computed by a separate
-job has its own cost. Older rgsaddle libraries supply the combined
-<code class="docutils literal notranslate"><span class="pre">optimizer_reported</span></code> and <code class="docutils literal notranslate"><span class="pre">measure_reported</span></code> fields, plus <code class="docutils literal notranslate"><span class="pre">dynamics</span></code>, <code class="docutils literal notranslate"><span class="pre">rate</span></code>
-and the observed remainder in <code class="docutils literal notranslate"><span class="pre">unclassified</span></code>.</p>
+job has its own cost.</p>
 <p>To measure work inside rgpot, set <code class="docutils literal notranslate"><span class="pre">result_cache</span></code> in <code class="docutils literal notranslate"><span class="pre">[Lineb]</span></code> to a
 RocksDB directory and use an rgpot potential with cache support
 (<code class="docutils literal notranslate"><span class="pre">-Drgpot:with_cache=true</span></code> for the bundled dependency). A new directory
@@ -812,12 +802,14 @@ The readcon metadata field <code class="docutils literal notranslate"><span clas
 <code class="docutils literal notranslate"><span class="pre">computed</span></code> and <code class="docutils literal notranslate"><span class="pre">served</span></code> for the job and for each of <code class="docutils literal notranslate"><span class="pre">setup</span></code>, <code class="docutils literal notranslate"><span class="pre">solve</span></code>,
 and <code class="docutils literal notranslate"><span class="pre">output</span></code> under <code class="docutils literal notranslate"><span class="pre">phases</span></code>. Without an attached cache this field is null.
 For cost comparisons, record whether the database was cold or reused.</p>
-<p>For positive replica counts, <code class="docutils literal notranslate"><span class="pre">log_rate_over_reactant</span></code> is the natural
-logarithm of the rate times the reactant partition function, <span class="math notranslate nohighlight">\(\ln(k Z_r)\)</span>.
-To compare with a rate in inverse seconds, subtract <span class="math notranslate nohighlight">\(\ln Z_r\)</span> evaluated
-at the same temperature, energy zero and rigid-mode convention, then convert
-from the eOn time unit (about 10.18 fs). A path-only run writes NaN for this
-field. A solver failure appears in the job log with the rgsaddle status. When the solver exhausts <code class="docutils literal notranslate"><span class="pre">max_steps</span></code>, the diagnostic reports both final force norms and the tolerance for each.</p>
+<p>For a rate calculation, <code class="docutils literal notranslate"><span class="pre">log_rate_over_reactant</span></code> gives the native log flux.
+A coordinate-mass calculation without rigid-body projection uses the reactant
+partition function at the same temperature and energy zero to obtain the rate.
+For a free molecule, the fluctuation determinant projects out translations,
+rotations and the path mode. A path-only readcon record stores a null rate.
+A solver failure appears in the job log with the rginstanton status. When the
+solver exhausts <code class="docutils literal notranslate"><span class="pre">max_steps</span></code>, the diagnostic reports both final force norms and
+their tolerances.</p>
 <p>For an unconstrained nonlinear molecule, <code class="docutils literal notranslate"><span class="pre">rgpycrumbs</span></code> can read the full
 orbit through readcon and normalize the rate. The command below pins the
 revision with native eOn orbit support.
@@ -832,17 +824,29 @@ run’s <code class="docutils literal notranslate"><span class="pre">lineb.hbar<
 </span><span data-line="3"><span class="w">    </span>reactant_spectrum.json<span class="w"> </span>reactant.extxyz<span class="w"> </span>--confirm-same-energy-zero
 </span></pre></div>
 </div>
-<p>The <code class="docutils literal notranslate"><span class="pre">log10_rate_per_s</span></code> output includes the finite-bead harmonic reactant
-partition function and the rotational inertia ratio for a single reaction
-path. Apply any symmetry-equivalent path multiplicity separately when
-comparing to a total experimental or published rate.</p>
+<p>The command reports <code class="docutils literal notranslate"><span class="pre">log10_rate_per_s</span></code> for a single path. For $P$ replicas,
+write $L$ for the native log flux, $E_r$ for the reactant electronic energy,
+$\beta=1/(k_BT)$, and $t_0$ for the native time unit in seconds (about
+$1.018\times10^{-14}$ s in eOn). The natural logarithm of the rate in inverse
+seconds is</p>
+<p>$$
+\ln (k/\mathrm{s}^{-1}) = L + \beta E_r - \ln Q_{\mathrm{vib},r}^{(P)}</p>
+<ul class="simple">
+<li><p>6\ln P + \tfrac12 \ln(\det I_{\mathrm{ring}}/\det I_r) - \ln(t_0/\mathrm{s}).
+$$</p></li>
+</ul>
+<p>$Q_{\mathrm{vib},r}^{(P)}$ is the finite-bead harmonic partition function for
+the internal reactant vibrations. Each of the six rigid reactant directions
+contributes a free-ring spring factor $1/P$, giving $+6\ln P$ in the rate.
+Translation cancels at equal mass. The ring inertia uses a common center of
+mass and weights each replica by $1/P$. Apply symmetry-equivalent path
+multiplicity separately when comparing with a total rate. Linear molecules
+and constrained systems require their own rigid-mode partition functions.</p>
 <p>The readcon field <code class="docutils literal notranslate"><span class="pre">lineb.spectrum</span></code> reports the number of retained ring
-modes and the number with negative eigenvalues when a backend with
-<code class="docutils literal notranslate"><span class="pre">RGSADDLE_HAS_LINEB_RATE_DIAGNOSTICS</span></code> evaluates the rate. It is null for a path-only run or a backend
-that does not return the spectrum. A first-order instanton has one negative
+modes and the number with negative eigenvalues for a rate calculation. A path-only job records a null spectrum. A first-order instanton has one negative
 mode. Check the force residual around the ring as well as the mode count
 and rate when increasing the number of replicas.</p>
-<p>For a rate job (<code class="docutils literal notranslate"><span class="pre">beads</span> <span class="pre">&gt;</span> <span class="pre">0</span></code>) with <code class="docutils literal notranslate"><span class="pre">RGSADDLE_HAS_LINEB_ORBIT</span></code>, open
+<p>For a rate job (<code class="docutils literal notranslate"><span class="pre">beads</span> <span class="pre">&gt;</span> <span class="pre">0</span></code>), open
 <code class="docutils literal notranslate"><span class="pre">lineb-orbit.con</span></code> with readcon. Each frame holds one replica of the
 full ring in continuous Cartesian coordinates, including the fixed atoms.
 The fields <code class="docutils literal notranslate"><span class="pre">temperature_K</span></code> and <code class="docutils literal notranslate"><span class="pre">tau_over_beta</span></code> give the temperature and
@@ -871,6 +875,17 @@ twice the reported half period. <code class="docutils literal notranslate"><span
 the CON atom. Compare these values as the path images and bead count
 increase. A continuum residual requires differentiating the path in
 continuous imaginary time.</p>
+<p>An installation that reports <code class="docutils literal notranslate"><span class="pre">LI-NEB</span> <span class="pre">GP-assisted</span> <span class="pre">search</span></code> in
+<code class="docutils literal notranslate"><span class="pre">eonclient</span> <span class="pre">--features</span></code> accepts <code class="docutils literal notranslate"><span class="pre">search_model</span> <span class="pre">=</span> <span class="pre">gpridge</span></code> in the existing
+<code class="docutils literal notranslate"><span class="pre">[Lineb]</span></code> section. This requires rginstanton built with Cargo features
+<code class="docutils literal notranslate"><span class="pre">capi,gpridge</span></code> and the rgconf C library. rgconf resolves the shared
+search parameters for both the standalone solver and eOn. For example,
+<code class="docutils literal notranslate"><span class="pre">[band]</span> <span class="pre">max_inner_iter</span> <span class="pre">=</span> <span class="pre">6</span></code> caps the number of proposed path iterations.
+<code class="docutils literal notranslate"><span class="pre">[surrogateGp]</span> <span class="pre">maxIterations</span></code> controls hyperparameter fitting. Keep the
+potential selection and its inputs unchanged for a direct comparison.
+The CON header records search training and audit evaluations alongside
+fit and prediction counts in <code class="docutils literal notranslate"><span class="pre">lineb.search_counts</span></code>. Training and audit
+calls also contribute to the solver phase totals.</p>
 <p>The fixed-energy optimizer tests forces on the band images. The residual
 above tests the reconstructed equal-time ring used for the rate. A band
 can satisfy both optimizer tolerances while its ring exceeds the desired

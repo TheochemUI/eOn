@@ -417,12 +417,12 @@ Public Attributes</h2></td></tr>
 <div class="line"><span class="lineno">   63</span>          <span class="stringliteral">&quot;physical bath model requires v1 and frozen callback convention&quot;</span>);</div>
 <div class="line"><span class="lineno">   64</span>    PhysicalBathModel out;</div>
 <div class="line"><span class="lineno">   65</span>    out.center = <a class="code hl_function" href="#ae371ee0952a013b09173955d05e65edd">vector</a>(data.at(<span class="stringliteral">&quot;center&quot;</span>));</div>
-<div class="line"><span class="lineno">   66</span>    out.reactionBasis = <a class="code hl_function" href="#a679cf3d36d542e439c8a4ff6951cecdf">matrix</a>(data.at(<span class="stringliteral">&quot;reaction_basis&quot;</span>));</div>
-<div class="line"><span class="lineno">   67</span>    out.bathBasis = <a class="code hl_function" href="#a679cf3d36d542e439c8a4ff6951cecdf">matrix</a>(data.at(<span class="stringliteral">&quot;bath_basis&quot;</span>));</div>
+<div class="line"><span class="lineno">   66</span>    out.reactionBasis = <a class="code hl_variable" href="RingLapack_8cpp.html#ad59f1ab4b8bb2dc08044bec43b5d2729">matrix</a>(data.at(<span class="stringliteral">&quot;reaction_basis&quot;</span>));</div>
+<div class="line"><span class="lineno">   67</span>    out.bathBasis = <a class="code hl_variable" href="RingLapack_8cpp.html#ad59f1ab4b8bb2dc08044bec43b5d2729">matrix</a>(data.at(<span class="stringliteral">&quot;bath_basis&quot;</span>));</div>
 <div class="line"><span class="lineno">   68</span>    out.qualification = data.at(<span class="stringliteral">&quot;qualification&quot;</span>).get&lt;std::string&gt;();</div>
 <div class="line"><span class="lineno">   69</span>    out.stationaryTolerance = data.at(<span class="stringliteral">&quot;stationary_tolerance&quot;</span>).get&lt;<span class="keywordtype">double</span>&gt;();</div>
 <div class="line"><span class="lineno">   70</span>    out.bath = std::make_shared&lt;PhysicalQuadraticBath&gt;();</div>
-<div class="line"><span class="lineno">   71</span>    out.bath-&gt;coupling = <a class="code hl_function" href="#a679cf3d36d542e439c8a4ff6951cecdf">matrix</a>(data.at(<span class="stringliteral">&quot;coupling&quot;</span>));</div>
+<div class="line"><span class="lineno">   71</span>    out.bath-&gt;coupling = <a class="code hl_variable" href="RingLapack_8cpp.html#ad59f1ab4b8bb2dc08044bec43b5d2729">matrix</a>(data.at(<span class="stringliteral">&quot;coupling&quot;</span>));</div>
 <div class="line"><span class="lineno">   72</span>    out.bath-&gt;curvatures = <a class="code hl_function" href="#ae371ee0952a013b09173955d05e65edd">vector</a>(data.at(<span class="stringliteral">&quot;curvatures&quot;</span>));</div>
 <div class="line"><span class="lineno">   73</span>    <span class="keyword">const</span> <span class="keywordtype">long</span> r = out.reactionBasis.cols(), b = out.bathBasis.cols();</div>
 <div class="line"><span class="lineno">   74</span>    <span class="keywordflow">if</span> (out.center.size() != dimension ||</div>
@@ -449,7 +449,7 @@ Public Attributes</h2></td></tr>
 <div class="line"><span class="lineno">   95</span>      <span class="keywordflow">if</span> (spec.at(<span class="stringliteral">&quot;kind&quot;</span>) != <span class="stringliteral">&quot;convex_endpoint_blend&quot;</span>)</div>
 <div class="line"><span class="lineno">   96</span>        <span class="keywordflow">throw</span> std::invalid_argument(</div>
 <div class="line"><span class="lineno">   97</span>            <span class="stringliteral">&quot;unsupported physical bath curvature model&quot;</span>);</div>
-<div class="line"><span class="lineno">   98</span>      <span class="keyword">const</span> Eigen::MatrixXd endpoint = <a class="code hl_function" href="#a679cf3d36d542e439c8a4ff6951cecdf">matrix</a>(spec.at(<span class="stringliteral">&quot;endpoint&quot;</span>));</div>
+<div class="line"><span class="lineno">   98</span>      <span class="keyword">const</span> Eigen::MatrixXd endpoint = <a class="code hl_variable" href="RingLapack_8cpp.html#ad59f1ab4b8bb2dc08044bec43b5d2729">matrix</a>(spec.at(<span class="stringliteral">&quot;endpoint&quot;</span>));</div>
 <div class="line"><span class="lineno">   99</span>      <span class="keyword">const</span> Eigen::VectorXd coordinate = <a class="code hl_function" href="#ae371ee0952a013b09173955d05e65edd">vector</a>(spec.at(<span class="stringliteral">&quot;coordinate&quot;</span>));</div>
 <div class="line"><span class="lineno">  100</span>      <span class="keywordflow">if</span> (endpoint.rows() != b || endpoint.cols() != b ||</div>
 <div class="line"><span class="lineno">  101</span>          coordinate.size() != r ||</div>
@@ -517,8 +517,8 @@ Public Attributes</h2></td></tr>
 <div class="line"><span class="lineno">  163</span>    }</div>
 <div class="line"><span class="lineno">  164</span>    <span class="keywordflow">return</span> out;</div>
 <div class="line"><span class="lineno">  165</span>  }</div>
+<div class="ttc" id="aRingLapack_8cpp_html_ad59f1ab4b8bb2dc08044bec43b5d2729"><div class="ttname"><a href="RingLapack_8cpp.html#ad59f1ab4b8bb2dc08044bec43b5d2729">matrix</a></div><div class="ttdeci">double * matrix</div><div class="ttdef"><b>Definition</b> <a href="RingLapack_8cpp_source.html#l00017">RingLapack.cpp:17</a></div></div>
 <div class="ttc" id="aclasseonc_1_1tunneling_1_1DerivativeRbfModel_html_a7a3f8333ce1fa6b50ef75a9d552f39fa"><div class="ttname"><a href="classeonc_1_1tunneling_1_1DerivativeRbfModel.html#a7a3f8333ce1fa6b50ef75a9d552f39fa">eonc::tunneling::DerivativeRbfModel::fromJson</a></div><div class="ttdeci">static DerivativeRbfModel fromJson(const nlohmann::json &amp;data)</div><div class="ttdef"><b>Definition</b> <a href="DerivativeRbfModel_8h_source.html#l00025">DerivativeRbfModel.h:25</a></div></div>
-<div class="ttc" id="astructeonc_1_1tunneling_1_1PhysicalBathModel_html_a679cf3d36d542e439c8a4ff6951cecdf"><div class="ttname"><a href="#a679cf3d36d542e439c8a4ff6951cecdf">eonc::tunneling::PhysicalBathModel::matrix</a></div><div class="ttdeci">static Eigen::MatrixXd matrix(const nlohmann::json &amp;value, long columns=-1)</div><div class="ttdef"><b>Definition</b> <a href="PhysicalBathModel_8h_source.html#l00035">PhysicalBathModel.h:35</a></div></div>
 <div class="ttc" id="astructeonc_1_1tunneling_1_1PhysicalBathModel_html_ae371ee0952a013b09173955d05e65edd"><div class="ttname"><a href="#ae371ee0952a013b09173955d05e65edd">eonc::tunneling::PhysicalBathModel::vector</a></div><div class="ttdeci">static Eigen::VectorXd vector(const nlohmann::json &amp;value)</div><div class="ttdef"><b>Definition</b> <a href="PhysicalBathModel_8h_source.html#l00025">PhysicalBathModel.h:25</a></div></div>
 </div><!-- fragment -->
 </div>

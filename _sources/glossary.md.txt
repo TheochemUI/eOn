@@ -122,7 +122,7 @@ NEB
 
 LI-NEB
   Line-integral nudged elastic band. Fixed-energy optimal tunneling path
-  through rgsaddle (`job = lineb`).
+  through rginstanton (`job = lineb`).
   See {doc}`user_guide/lineb`.
 
 NLCG

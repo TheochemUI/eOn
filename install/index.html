@@ -256,6 +256,7 @@ data-aria-dark="Switch to auto color mode">
 </li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../releases/index.html">Releases</a><ul>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../releases/changelog.html">Changelog</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v3.7.0/index.html">eOn 3.7.0</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v3.5.0/index.html">[v3.5.0] - 2026-10-01</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../releases/v3.5.0/release-notes.html">eOn 3.5.0</a></li>
 </ul>
@@ -399,7 +400,7 @@ data-aria-dark="Switch to auto color mode">
     </span>
   </span>
 </a><div class="edit-this-page">
-  <a href="https://github.com/TheochemUI/eOn/blob/main/docs/source/install/index.md">Edit this page</a>
+  <a href="https://github.com/TheochemUI/eOn/blob/develop/docs/source/install/index.md">Edit this page</a>
 </div><div id="ethical-ad-placement" data-ea-publisher="readthedocs"></div></div>
   </aside>
   <div class="rside-overlay js-menu" role="button" aria-label="Close Table of Contents" aria-controls="rside" aria-expanded="false"></div>
@@ -611,6 +612,11 @@ readcon-core through cargo as part of the wheel.</p>
 </section>
 <section id="optional-packages">
 <h3>Optional packages<a class="headerlink" href="#optional-packages" title="Link to this heading">¶</a></h3>
+<p>For the fixed-energy instanton job, install the rginstanton C library and
+configure eOn with <code class="docutils literal notranslate"><span class="pre">-Dwith_rginstanton=true</span></code>. The
+<a class="reference internal" href="../user_guide/lineb.html"><span class="doc">LI-NEB tutorial</span></a> gives the dependency build
+commands and a Morse example. For saddle-search methods, select
+<code class="docutils literal notranslate"><span class="pre">-Dwith_rgsaddle=true</span></code>. Both options may be enabled in the same client.</p>
 <p>The full listing of options is found in the <code class="docutils literal notranslate"><span class="pre">meson_options.txt</span></code> file. These can
 all be turned on and off at the command line. As an example see the <a class="reference internal" href="../user_guide/lammps_pot.html"><span class="std std-doc">LAMMPS
 integration instructions</span></a>.</p>

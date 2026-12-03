@@ -97,6 +97,8 @@ var dir_db3a54907829b36871118d03417739cd =
     [ "ReadconDbMirror.h", "ReadconDbMirror_8h.html", "ReadconDbMirror_8h" ],
     [ "ReplicaDynamicsJob.cpp", "ReplicaDynamicsJob_8cpp.html", null ],
     [ "ReplicaExchangeJob.cpp", "ReplicaExchangeJob_8cpp.html", null ],
+    [ "RgsaddleBandRequest.h", "RgsaddleBandRequest_8h.html", "RgsaddleBandRequest_8h" ],
+    [ "RingLapack.cpp", "RingLapack_8cpp.html", "RingLapack_8cpp" ],
     [ "RpcCapabilitiesProbe.h", "RpcCapabilitiesProbe_8h.html", "RpcCapabilitiesProbe_8h" ],
     [ "RpcServerHandshake.h", "RpcServerHandshake_8h.html", "RpcServerHandshake_8h" ],
     [ "Runtime.cpp", "Runtime_8cpp.html", null ],

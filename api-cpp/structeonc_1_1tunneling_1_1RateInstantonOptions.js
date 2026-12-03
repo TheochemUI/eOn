@@ -1,5 +1,6 @@
 var structeonc_1_1tunneling_1_1RateInstantonOptions =
 [
+    [ "allowThreadedSpectrum", "structeonc_1_1tunneling_1_1RateInstantonOptions.html#aa43e8921e98cdab8881e38146e456c05", null ],
     [ "beads", "structeonc_1_1tunneling_1_1RateInstantonOptions.html#a4dd54d2fb91c1e29eef6789d544f3ebd", null ],
     [ "checkOddSector", "structeonc_1_1tunneling_1_1RateInstantonOptions.html#ae04b154ca8bc5ec2dfd7e69724320be5", null ],
     [ "collapseFraction", "structeonc_1_1tunneling_1_1RateInstantonOptions.html#a304fe3d521d2cce215364c341fae33d0", null ],

@@ -256,6 +256,7 @@ data-aria-dark="Switch to auto color mode">
 </li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../releases/index.html">Releases</a><ul>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../releases/changelog.html">Changelog</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v3.7.0/index.html">eOn 3.7.0</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v3.5.0/index.html">[v3.5.0] - 2026-10-01</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../releases/v3.5.0/release-notes.html">eOn 3.5.0</a></li>
 </ul>
@@ -403,6 +404,9 @@ data-aria-dark="Switch to auto color mode">
 <li><a class="reference internal" href="#eon.schema.RgpotPot.engine_library"><code class="docutils literal notranslate">engine_library</span></code></a></li>
 <li><a class="reference internal" href="#eon.schema.RgpotPot.model_path"><code class="docutils literal notranslate">model_path</span></code></a></li>
 <li><a class="reference internal" href="#eon.schema.RgpotPot.task_name"><code class="docutils literal notranslate">task_name</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.RgpotPot.table_path"><code class="docutils literal notranslate">table_path</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.RgpotPot.table_format"><code class="docutils literal notranslate">table_format</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.RgpotPot.neighbor_skin"><code class="docutils literal notranslate">neighbor_skin</span></code></a></li>
 <li><a class="reference internal" href="#eon.schema.RgpotPot.device"><code class="docutils literal notranslate">device</span></code></a></li>
 <li><a class="reference internal" href="#eon.schema.RgpotPot.length_unit"><code class="docutils literal notranslate">length_unit</span></code></a></li>
 <li><a class="reference internal" href="#eon.schema.RgpotPot.extensions_directory"><code class="docutils literal notranslate">extensions_directory</span></code></a></li>
@@ -563,7 +567,7 @@ data-aria-dark="Switch to auto color mode">
     </span>
   </span>
 </a><div class="edit-this-page">
-  <a href="https://github.com/TheochemUI/eOn/blob/main/docs/source/user_guide/potential.md">Edit this page</a>
+  <a href="https://github.com/TheochemUI/eOn/blob/develop/docs/source/user_guide/potential.md">Edit this page</a>
 </div><div id="ethical-ad-placement" data-ea-publisher="readthedocs"></div></div>
   </aside>
   <div class="rside-overlay js-menu" role="button" aria-label="Close Table of Contents" aria-controls="rside" aria-expanded="false"></div>
@@ -944,6 +948,9 @@ Angstrom with a 0.2 Angstrom switch:</p>
 <li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">engine_library</span> <span class="pre">(str)</span></code></p></li>
 <li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">model_path</span> <span class="pre">(str)</span></code></p></li>
 <li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">task_name</span> <span class="pre">(str)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">table_path</span> <span class="pre">(str)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">table_format</span> <span class="pre">(str)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">neighbor_skin</span> <span class="pre">(float)</span></code></p></li>
 <li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">device</span> <span class="pre">(str)</span></code></p></li>
 <li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">length_unit</span> <span class="pre">(str)</span></code></p></li>
 <li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">extensions_directory</span> <span class="pre">(str)</span></code></p></li>
@@ -975,7 +982,7 @@ Angstrom with a 0.2 Angstrom switch:</p>
 <dl class="py attribute pydantic_field">
 <dt class="sig sig-object py" id="eon.schema.RgpotPot.backend">
 <span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">backend</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'nwchemc'</span></span><a class="headerlink" href="#eon.schema.RgpotPot.backend" title="Link to this definition">¶</a></dt>
-<dd><p>In-process rgpot backend. Choose nwchemc, cpmdc, metatomic, orca, uma, or xtb. The orca backend requires params_path.</p>
+<dd><p>In-process rgpot backend. Choose nwchemc, cpmdc, eam, metatomic, orca, uma, or xtb. The orca backend requires params_path.</p>
 </dd></dl>
 
 <dl class="py attribute pydantic_field">
@@ -1090,6 +1097,24 @@ Angstrom with a 0.2 Angstrom switch:</p>
 <dt class="sig sig-object py" id="eon.schema.RgpotPot.task_name">
 <span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">task_name</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'omol'</span></span><a class="headerlink" href="#eon.schema.RgpotPot.task_name" title="Link to this definition">¶</a></dt>
 <dd><p>UMA task head when backend=uma.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.RgpotPot.table_path">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">table_path</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">''</span></span><a class="headerlink" href="#eon.schema.RgpotPot.table_path" title="Link to this definition">¶</a></dt>
+<dd><p>Path to a DYNAMO EAM table (LAMMPS funcfl, setfl, or eam/fs layout) when backend=eam.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.RgpotPot.table_format">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">table_format</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'setfl'</span></span><a class="headerlink" href="#eon.schema.RgpotPot.table_format" title="Link to this definition">¶</a></dt>
+<dd><p>Table layout when backend=eam: ‘funcfl’ (alias eam), ‘setfl’ (aliases eam/alloy, alloy), or ‘fs’ (aliases eam/fs, finnis-sinclair).</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.RgpotPot.neighbor_skin">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">neighbor_skin</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1.0</span></span><a class="headerlink" href="#eon.schema.RgpotPot.neighbor_skin" title="Link to this definition">¶</a></dt>
+<dd><p>Verlet skin of the EAM pair list in Angstrom when backend=eam. It changes when the list is rebuilt, not the result.</p>
 </dd></dl>
 
 <dl class="py attribute pydantic_field">

@@ -68,6 +68,9 @@ var hierarchy =
     [ "eonc::neb::ExtremaResult", "structeonc_1_1neb_1_1ExtremaResult.html", null ],
     [ "eonc::log::FileScoped", "structeonc_1_1log_1_1FileScoped.html", null ],
     [ "eonc::ForceCallTimer", "classeonc_1_1ForceCallTimer.html", null ],
+    [ "eonc::ForceStressProvider", "classeonc_1_1ForceStressProvider.html", [
+      [ "RgpotAdapter< RPot >", "classRgpotAdapter.html", null ]
+    ] ],
     [ "eonc::FPEGuard", "classeonc_1_1FPEGuard.html", null ],
     [ "eonc::FPEHandler", "classeonc_1_1FPEHandler.html", null ],
     [ "eonc::params_ssot::GeneratedDefaults", "structeonc_1_1params__ssot_1_1GeneratedDefaults.html", null ],
@@ -291,6 +294,9 @@ var hierarchy =
     [ "RgpotEngineGprGate", "structRgpotEngineGprGate.html", null ],
     [ "RgpotEngineNeighborOptions", "structRgpotEngineNeighborOptions.html", null ],
     [ "RGPotEngineOptions", "structRGPotEngineOptions.html", null ],
+    [ "eonc::RgpotImageProvider", "classeonc_1_1RgpotImageProvider.html", [
+      [ "RgpotAdapter< RPot >", "classRgpotAdapter.html", null ]
+    ] ],
     [ "RgpotMtaConfig", "structRgpotMtaConfig.html", null ],
     [ "RgpotMtaPot", "structRgpotMtaPot.html", null ],
     [ "RgpotXtbConfig", "structRgpotXtbConfig.html", null ],

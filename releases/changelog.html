@@ -2,7 +2,7 @@
 <html lang="en" data-accent-color="teal" data-content_root="../">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Changelog - eOn</title><link rel="shortcut icon" href="../_static/favicon.ico"/><link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="[v3.5.0] - 2026-10-01" href="v3.5.0/index.html" /><link rel="prev" title="Releases" href="index.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Changelog - eOn</title><link rel="shortcut icon" href="../_static/favicon.ico"/><link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="eOn 3.7.0" href="v3.7.0/index.html" /><link rel="prev" title="Releases" href="index.html" />
       <link rel="canonical" href="https://eondocs.org/releases/changelog.html" /><script>
     function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
     setColorMode(localStorage._theme||"auto");
@@ -256,6 +256,7 @@ data-aria-dark="Switch to auto color mode">
 </li>
 <li class="toctree-l1 current"><a class="reference internal" href="index.html">Releases</a><ul class="current">
 <li class="toctree-l2 current"><a class="current reference internal" href="#">Changelog</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="v3.7.0/index.html">eOn 3.7.0</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="v3.5.0/index.html">[v3.5.0] - 2026-10-01</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="v3.5.0/release-notes.html">eOn 3.5.0</a></li>
 </ul>
@@ -585,7 +586,7 @@ data-aria-dark="Switch to auto color mode">
     </span>
   </span>
 </a><div class="edit-this-page">
-  <a href="https://github.com/TheochemUI/eOn/blob/main/docs/source/releases/changelog.md">Edit this page</a>
+  <a href="https://github.com/TheochemUI/eOn/blob/develop/docs/source/releases/changelog.md">Edit this page</a>
 </div><div id="ethical-ad-placement" data-ea-publisher="readthedocs"></div></div>
   </aside>
   <div class="rside-overlay js-menu" role="button" aria-label="Close Table of Contents" aria-controls="rside" aria-expanded="false"></div>
@@ -662,10 +663,6 @@ data-aria-dark="Switch to auto color mode">
 <section id="added">
 <h3>Added<a class="headerlink" href="#added" title="Link to this heading">¶</a></h3>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">job</span> <span class="pre">=</span> <span class="pre">lineb</span></code> runs a fixed-energy line-integral NEB through rgsaddle’s
-<code class="docutils literal notranslate"><span class="pre">rgsaddle_lineb_solve</span></code> (Ásgeirsson et al., JCP 148, 102334): parameters in
-<code class="docutils literal notranslate"><span class="pre">[Lineb]</span></code>, docs under the user guide, and an integration test. Needs
-<code class="docutils literal notranslate"><span class="pre">-Dwith_rgsaddle=true</span></code> against rgsaddle C ABI 1.46 or a compatible later minor.</p></li>
 <li><p>A per-image potential such as ext_pot keeps its own exchange directory on each dimer image and on each process-search product minimization. An empty checkpoint lets a finite-difference Hessian share RgpotPot calculator groups. In-process results carry job_result, and cancel_state stops only a running batch. An even half-ring instanton with an odd unstable mode continues on the full ring. Structure comparison pairs atoms one to one, and Langevin and Nose-Hoover leave a frozen Cartesian component fixed.</p></li>
 <li><p>An RgpotPot run on calculator groups prints, when the driver stops the workers, each group’s evaluated systems, busy seconds and idle share, with the POP load balance, communication efficiency and parallel efficiency of the run.</p></li>
 <li><p>Dynamics movies load reactant frames from a read-only readcon-db corpus
@@ -2688,10 +2685,10 @@ module, covering theory, keywords, and practical examples.</p></li>
         <span>Previous</span><div class="title">Releases</div></div>
     </a>
   </div><div class="navigation-next">
-    <a href="v3.5.0/index.html">
+    <a href="v3.7.0/index.html">
       <div class="page-info">
         <span>Next</span>
-        <div class="title">[v3.5.0] - 2026-10-01</div>
+        <div class="title">eOn 3.7.0</div>
       </div>
       <i class="i-lucide chevron-right"></i>
     </a>
