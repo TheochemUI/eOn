@@ -324,12 +324,14 @@ The readcon metadata field `evaluation_counts.rgpot_results` gives
 and `output` under `phases`. Without an attached cache this field is null.
 For cost comparisons, record whether the database was cold or reused.
 
-For positive replica counts, `log_rate_over_reactant` is the natural
-logarithm of the rate times the reactant partition function, {math}`\ln(k Z_r)`.
-To compare with a rate in inverse seconds, subtract {math}`\ln Z_r` evaluated
-at the same temperature, energy zero and rigid-mode convention, then convert
-from the eOn time unit (about 10.18 fs). A path-only run writes NaN for this
-field. A solver failure appears in the job log with the rginstanton status. When the solver exhausts `max_steps`, the diagnostic reports both final force norms and the tolerance for each.
+For a rate calculation, `log_rate_over_reactant` gives the native log flux.
+A coordinate-mass calculation without rigid-body projection uses the reactant
+partition function at the same temperature and energy zero to obtain the rate.
+For a free molecule, the fluctuation determinant projects out translations,
+rotations and the path mode. A path-only readcon record stores a null rate.
+A solver failure appears in the job log with the rginstanton status. When the
+solver exhausts `max_steps`, the diagnostic reports both final force norms and
+their tolerances.
 
 For an unconstrained nonlinear molecule, `rgpycrumbs` can read the full
 orbit through readcon and normalize the rate. The command below pins the
@@ -347,10 +349,24 @@ uvx --from git+https://github.com/HaoZeke/rgpycrumbs.git@0c8cbb32a6060b5670af91a
     reactant_spectrum.json reactant.extxyz --confirm-same-energy-zero
 ```
 
-The `log10_rate_per_s` output includes the finite-bead harmonic reactant
-partition function and the rotational inertia ratio for a single reaction
-path. Apply any symmetry-equivalent path multiplicity separately when
-comparing to a total experimental or published rate.
+The command reports `log10_rate_per_s` for a single path. For $P$ replicas,
+write $L$ for the native log flux, $E_r$ for the reactant electronic energy,
+$\beta=1/(k_BT)$, and $t_0$ for the native time unit in seconds (about
+$1.018\times10^{-14}$ s in eOn). The natural logarithm of the rate in inverse
+seconds is
+
+$$
+\ln (k/\mathrm{s}^{-1}) = L + \beta E_r - \ln Q_{\mathrm{vib},r}^{(P)}
++ 6\ln P + \tfrac12 \ln(\det I_{\mathrm{ring}}/\det I_r) - \ln(t_0/\mathrm{s}).
+$$
+
+$Q_{\mathrm{vib},r}^{(P)}$ is the finite-bead harmonic partition function for
+the internal reactant vibrations. Each of the six rigid reactant directions
+contributes a free-ring spring factor $1/P$, giving $+6\ln P$ in the rate.
+Translation cancels at equal mass. The ring inertia uses a common center of
+mass and weights each replica by $1/P$. Apply symmetry-equivalent path
+multiplicity separately when comparing with a total rate. Linear molecules
+and constrained systems require their own rigid-mode partition functions.
 
 The readcon field `lineb.spectrum` reports the number of retained ring
 modes and the number with negative eigenvalues for a rate calculation. A path-only job records a null spectrum. A first-order instanton has one negative
