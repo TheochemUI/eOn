@@ -195,7 +195,8 @@ jobs:
         id: cfg
         shell: bash
         run: |
-          CFG=""
+          # Wheels use the built-in eigensolver and carry no BLAS runtime.
+          CFG="setup-args=-Dwith_lapacke=disabled"$'\n'
           if [[ "${{ matrix.free_threaded }}" == "true" ]]; then
             # freethreaded CPython is not abi3
             CFG+="setup-args=-Dpython.allow_limited_api=false"$'\n'
