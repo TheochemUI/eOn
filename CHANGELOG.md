@@ -2,7 +2,7 @@
 
 <!-- towncrier release notes start -->
 
-## [3.7.0](https://github.com/TheochemUI/eOn/tree/3.7.0) - 2026-12-03
+## [3.7.0](https://github.com/TheochemUI/eOn/tree/v3.7.0) - 2026-12-03
 
 ### Deprecated
 
