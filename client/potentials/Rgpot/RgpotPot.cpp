@@ -53,6 +53,9 @@ RgpotPot::RgpotPot(const eonc::Parameters &p)
   opt.xtb_charge = o.xtb_charge;
   opt.xtb_uhf = o.xtb_uhf;
   opt.task_name = o.task_name;
+  opt.table_path = o.table_path;
+  opt.table_format = o.table_format;
+  opt.neighbor_skin = o.neighbor_skin;
 
   // Env overrides (CI / benchmarks)
   if (const char *e = std::getenv("RGPOT_NWCHEM_BASIS"))
@@ -107,7 +110,12 @@ RgpotPot::RgpotPot(const eonc::Parameters &p)
   isolatedMolecule_ =
       backend_ == "orca" || (backend_ == "uma" && opt.task_name == "omol");
   driver_ = impl_->worldRank() == 0;
-  std::cout << "RgpotPot: in-process rgpot backend=" << backend_ << '\n';
+  std::cout << "RgpotPot: in-process rgpot backend=" << backend_;
+  if (backend_ == "eam")
+    std::cout << " (table: " << opt.table_path << ")";
+  else if (!opt.engine_path.empty())
+    std::cout << " (dlopen: " << opt.engine_path << ")";
+  std::cout << '\n';
   // Finalize is registered first. The grouped-exit handler is next, and
   // the stop handler is last, so exit runs stop, then Finalize, then _Exit.
   impl_->finalizeMpiAtExit();

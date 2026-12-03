@@ -148,5 +148,8 @@ struct GeneratedDefaults {
   static constexpr auto LINEB_INTERPOLATED_HESSIAN = false;
   static constexpr auto LINEB_IMAGE_HESSIAN_STEP = 0.0;
   static constexpr auto LINEB_ADJACENT_ALIGNMENT = false;
+  static constexpr auto RGPOTPOT_TABLE_PATH = std::string_view{""};
+  static constexpr auto RGPOTPOT_TABLE_FORMAT = std::string_view{"setfl"};
+  static constexpr auto RGPOTPOT_NEIGHBOR_SKIN = 1.0;
 };
 } // namespace eonc::params_ssot
