@@ -3002,6 +3002,10 @@ class HessianConfig(BaseModel):
 
 
 class LinebConfig(BaseModel):
+    search_model: Literal["direct", "gpridge"] = Field(
+        default="direct", description="Model used to propose LI-NEB path updates."
+    )
+
     model_config = ConfigDict(
         use_attribute_docstrings=True,
         allow_inf_nan=False,

@@ -1616,6 +1616,10 @@ Lineb:
             kind: bool
             default: false
 
+        search_model:
+            kind: string
+            default: direct
+
 ################################################################################
 
 Lanczos:

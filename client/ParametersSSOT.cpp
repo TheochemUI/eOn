@@ -276,6 +276,9 @@ bool ssot_has_field(const char *section, const char *key) {
 
 void validate_lineb_options(const Parameters &params, bool energy_present) {
   const auto &o = params.lineb_options();
+  if (o.search_model != "direct" && o.search_model != "gpridge") {
+    throw std::invalid_argument("[Lineb] search_model must be direct or gpridge");
+  }
   if (!std::isfinite(o.energy)) {
     throw std::invalid_argument("[Lineb] energy must be finite");
   }
