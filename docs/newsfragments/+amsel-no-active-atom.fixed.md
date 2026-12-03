@@ -1,1 +1,0 @@
-A state with no free active atom no longer stops a `direction_cover` run. It takes the `[Saddle Search]` displacement, and `[amsel] fallback` in its `info` file gives the reason. The crystal a vacancy and an interstitial leave when they recombine is such a state.

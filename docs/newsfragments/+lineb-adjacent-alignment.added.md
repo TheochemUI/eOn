@@ -1,1 +1,0 @@
-`[Lineb] adjacent_alignment = true` fits each image of a molecular band to its neighbour instead of the first image. It needs `molecular = true` and a client configured with `-Dwith_rginstanton=true`.

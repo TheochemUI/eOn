@@ -1,1 +1,0 @@
-The `lineb` job optimizes a fixed-energy tunneling path with rginstanton. The output CON frames carry the job's force-call counts alongside the image energies. The counts distinguish seeding, band optimization, turning-point preparation, quadrature, dynamics and rate evaluation.
