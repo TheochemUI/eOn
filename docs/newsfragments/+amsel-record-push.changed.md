@@ -1,1 +1,0 @@
-A search record keeps the push of its start as applied, `mode` and `magnitude`, and the reason a state takes no amsel start is a record of kind `fallback`; the state `info` file holds nothing of amsel. A server that stops after recording a start and before submitting its job sends the recorded start when it starts again.

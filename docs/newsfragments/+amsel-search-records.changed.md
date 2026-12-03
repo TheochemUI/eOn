@@ -1,1 +1,0 @@
-A `direction_cover` state keeps every start and what its search ended on in a readcon-db corpus, `states/N/searches.db`, and plans the next start from it. The `[amsel] directions_used` counter in the state `info` file is gone. `direction_cover` is rejected when `readcon_db` does not load and with `server_side_process_search`.

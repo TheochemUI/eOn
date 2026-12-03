@@ -166,6 +166,21 @@ package:
     sha256: e66288dba12326767de1aa618d3c997d83fd12949b971cd403e4d121752e5247
   category: main
   optional: false
+- name: chemfiles-lib
+  version: 0.10.4
+  manager: conda
+  platform: linux-64
+  dependencies:
+    bzip2: '>=1.0.8,<2.0a0'
+    libgcc-ng: '>=12'
+    libstdcxx-ng: '>=12'
+    xz: '>=5.2.6,<6.0a0'
+  url: https://conda.anaconda.org/conda-forge/linux-64/chemfiles-lib-0.10.4-h5ebf4e1_0.conda
+  hash:
+    md5: 9e10966ac33241a1e7cd7c27ff5c1eb6
+    sha256: 6ddbecc8fd1a38ddf5382b196ab57c4263d5f4a2dbe4a190dd58cd94d853ca3a
+  category: main
+  optional: false
 - name: cmake
   version: 4.2.0
   manager: conda
@@ -871,6 +886,20 @@ package:
     sha256: f2591c0069447bbe28d4d696b7fcb0c5bd0b4ac582769b89addbcf26fb3430d8
   category: main
   optional: false
+- name: liblzma-devel
+  version: 5.8.1
+  manager: conda
+  platform: linux-64
+  dependencies:
+    __glibc: '>=2.17,<3.0.a0'
+    libgcc: '>=13'
+    liblzma 5.8.1 hb9d3cd8_2: '*'
+  url: https://conda.anaconda.org/conda-forge/linux-64/liblzma-devel-5.8.1-hb9d3cd8_2.conda
+  hash:
+    md5: f61edadbb301530bd65a32646bd81552
+    sha256: 329e66330a8f9cbb6a8d5995005478188eb4ba8a6b6391affa849744f4968492
+  category: main
+  optional: false
 - name: libnghttp2
   version: 1.67.0
   manager: conda
@@ -1328,6 +1357,51 @@ package:
   hash:
     md5: c1c843d3c59957d6ab6161a93d89086d
     sha256: 46b01d5a26aa9d0b304b3bd96e5882083254e7688c43687fef2d066bc97c02c5
+  category: main
+  optional: false
+- name: xz
+  version: 5.8.1
+  manager: conda
+  platform: linux-64
+  dependencies:
+    __glibc: '>=2.17,<3.0.a0'
+    libgcc: '>=13'
+    liblzma 5.8.1 hb9d3cd8_2: '*'
+    liblzma-devel 5.8.1 hb9d3cd8_2: '*'
+    xz-gpl-tools 5.8.1 hbcc6ac9_2: '*'
+    xz-tools 5.8.1 hb9d3cd8_2: '*'
+  url: https://conda.anaconda.org/conda-forge/linux-64/xz-5.8.1-hbcc6ac9_2.conda
+  hash:
+    md5: 68eae977d7d1196d32b636a026dc015d
+    sha256: 802725371682ea06053971db5b4fb7fbbcaee9cb1804ec688f55e51d74660617
+  category: main
+  optional: false
+- name: xz-gpl-tools
+  version: 5.8.1
+  manager: conda
+  platform: linux-64
+  dependencies:
+    __glibc: '>=2.17,<3.0.a0'
+    libgcc: '>=13'
+    liblzma 5.8.1 hb9d3cd8_2: '*'
+  url: https://conda.anaconda.org/conda-forge/linux-64/xz-gpl-tools-5.8.1-hbcc6ac9_2.conda
+  hash:
+    md5: bf627c16aa26231720af037a2709ab09
+    sha256: 840838dca829ec53f1160f3fca6dbfc43f2388b85f15d3e867e69109b168b87b
+  category: main
+  optional: false
+- name: xz-tools
+  version: 5.8.1
+  manager: conda
+  platform: linux-64
+  dependencies:
+    __glibc: '>=2.17,<3.0.a0'
+    libgcc: '>=13'
+    liblzma 5.8.1 hb9d3cd8_2: '*'
+  url: https://conda.anaconda.org/conda-forge/linux-64/xz-tools-5.8.1-hb9d3cd8_2.conda
+  hash:
+    md5: 1bad2995c8f1c8075c6c331bf96e46fb
+    sha256: 58034f3fca491075c14e61568ad8b25de00cb3ae479de3e69be6d7ee5d3ace28
   category: main
   optional: false
 - name: yaml
@@ -2073,6 +2147,17 @@ package:
   url: https://files.pythonhosted.org/packages/01/8e/1e35281b8ab6d5d72ebe9911edcdffa3f36b04ed9d51dec6dd140396e220/scipy-1.17.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl
   hash:
     sha256: 02ae3b274fde71c5e92ac4d54bc06c42d80e399fec704383dcd99b301df37458
+  category: main
+  optional: false
+- name: readcon
+  version: 0.20.0
+  manager: pip
+  platform: linux-64
+  dependencies:
+    readcon-chemfiles: ==0.20.0 ; extra == 'chemfiles'
+  url: https://files.pythonhosted.org/packages/0b/70/75785b387d7f9c9305eb5fcc30b2f0cbff1cf3b9f915e27fe0dad7f47e31/readcon-0.20.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
+  hash:
+    sha256: 2d55eb49e6e8127cc0fa77a8fedbf3b2e9804a5689bb68ad29785df7e1feb238
   category: main
   optional: false
 - name: python-dotenv
@@ -3516,17 +3601,6 @@ package:
     sha256: 4d00e655fcef08aba35ec9610536bfe90267d7ab5ba944f7032549c55a146da1
   category: main
   optional: false
-- name: readcon
-  version: 0.15.0
-  manager: pip
-  platform: linux-64
-  dependencies:
-    readcon-chemfiles: ==0.15.0 ; extra == 'chemfiles'
-  url: https://files.pythonhosted.org/packages/d0/37/8ca2c93e329f523c6441ce29994fbd9d8783968df32755b2a4976a2d93c9/readcon-0.15.0-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl
-  hash:
-    sha256: 3cfeaccb749c383cfc124ab609b0df4cd5404ff084c5a8713f28a104dafc13bb
-  category: main
-  optional: false
 - name: asttokens
   version: 3.0.1
   manager: pip
@@ -4568,6 +4642,20 @@ package:
     sha256: 1fd96dc9abd1789d07e203ffac131edbbe773baeb8fc4038dcaf500f22c20c78
   category: main
   optional: false
+- name: chemfiles-lib
+  version: 0.10.4
+  manager: conda
+  platform: osx-64
+  dependencies:
+    bzip2: '>=1.0.8,<2.0a0'
+    libcxx: '>=8'
+    xz: '>=5.2.6,<6.0a0'
+  url: https://conda.anaconda.org/conda-forge/osx-64/chemfiles-lib-0.10.4-h59e02a7_0.conda
+  hash:
+    md5: 40287ac77f3df69a47f762cb59576473
+    sha256: 7e22481720092b2e82dbd86996f0c48d84d570296bb9333fbd5d88bd97214eba
+  category: main
+  optional: false
 - name: clang-18
   version: 18.1.8
   manager: conda
@@ -5169,6 +5257,19 @@ package:
     sha256: 7e22fd1bdb8bf4c2be93de2d4e718db5c548aa082af47a7430eb23192de6bb36
   category: main
   optional: false
+- name: liblzma-devel
+  version: 5.8.1
+  manager: conda
+  platform: osx-64
+  dependencies:
+    __osx: '>=10.13'
+    liblzma 5.8.1 hd471939_2: '*'
+  url: https://conda.anaconda.org/conda-forge/osx-64/liblzma-devel-5.8.1-hd471939_2.conda
+  hash:
+    md5: 2e16f5b4f6c92b96f6a346f98adc4e3e
+    sha256: a020ad9f1e27d4f7a522cbbb9613b99f64a5cc41f80caf62b9fdd1cf818acf18
+  category: main
+  optional: false
 - name: libnghttp2
   version: 1.67.0
   manager: conda
@@ -5627,6 +5728,48 @@ package:
   hash:
     md5: b1eb90b583a58106460de9414beea916
     sha256: 04ed726ccaba1e828449a18cc363dd0b8c73f1877e47adf8af8d3874e8a548b6
+  category: main
+  optional: false
+- name: xz
+  version: 5.8.1
+  manager: conda
+  platform: osx-64
+  dependencies:
+    __osx: '>=10.13'
+    liblzma 5.8.1 hd471939_2: '*'
+    liblzma-devel 5.8.1 hd471939_2: '*'
+    xz-gpl-tools 5.8.1 h357f2ed_2: '*'
+    xz-tools 5.8.1 hd471939_2: '*'
+  url: https://conda.anaconda.org/conda-forge/osx-64/xz-5.8.1-h357f2ed_2.conda
+  hash:
+    md5: 7eee908c7df8478c1f35b28efa2e42b1
+    sha256: 89248de6c9417522b6fec011dc26b81c25af731a31ba91e668f72f1b9aab05d7
+  category: main
+  optional: false
+- name: xz-gpl-tools
+  version: 5.8.1
+  manager: conda
+  platform: osx-64
+  dependencies:
+    __osx: '>=10.13'
+    liblzma 5.8.1 hd471939_2: '*'
+  url: https://conda.anaconda.org/conda-forge/osx-64/xz-gpl-tools-5.8.1-h357f2ed_2.conda
+  hash:
+    md5: d4044359fad6af47224e9ef483118378
+    sha256: 5cdadfff31de7f50d1b2f919dd80697c0a08d90f8d6fb89f00c93751ec135c3c
+  category: main
+  optional: false
+- name: xz-tools
+  version: 5.8.1
+  manager: conda
+  platform: osx-64
+  dependencies:
+    __osx: '>=10.13'
+    liblzma 5.8.1 hd471939_2: '*'
+  url: https://conda.anaconda.org/conda-forge/osx-64/xz-tools-5.8.1-hd471939_2.conda
+  hash:
+    md5: 349148960ad74aece88028f2b5c62c51
+    sha256: 3b1d8958f8dceaa4442100d5326b2ec9bcc2e8d7ee55345bf7101dc362fb9868
   category: main
   optional: false
 - name: yaml
@@ -6271,17 +6414,6 @@ package:
     sha256: d316bb415a2d9e2d2b3abcc4084c6502fc09240e292cd76a76afc106a1c8e04a
   category: main
   optional: false
-- name: readcon
-  version: 0.15.0
-  manager: pip
-  platform: osx-64
-  dependencies:
-    readcon-chemfiles: ==0.15.0 ; extra == 'chemfiles'
-  url: https://files.pythonhosted.org/packages/52/4a/c3e55ff3b612a83da9fa29b5f5df6cbe0fa79a2c81488f9e1e3755527a7b/readcon-0.15.0-cp312-cp312-macosx_10_12_x86_64.whl
-  hash:
-    sha256: 0523a7b635b1f1090992c8e6d6357d1b908baa919f3747ea661a70d6caa22342
-  category: main
-  optional: false
 - name: adjusttext
   version: 1.3.0
   manager: pip
@@ -6678,6 +6810,17 @@ package:
   url: https://files.pythonhosted.org/packages/92/e7/038aab64a946d535901103da16b953c8c9cc9c961dadcbf3609ed6428d23/pyzmq-27.1.0-cp312-abi3-macosx_10_15_universal2.whl
   hash:
     sha256: 452631b640340c928fa343801b0d07eb0c3789a5ffa843f6e1a9cee0ba4eb4fc
+  category: main
+  optional: false
+- name: readcon
+  version: 0.20.0
+  manager: pip
+  platform: osx-64
+  dependencies:
+    readcon-chemfiles: ==0.20.0 ; extra == 'chemfiles'
+  url: https://files.pythonhosted.org/packages/94/31/addf124a97087ac407ed96104a27951b3b2b838376faa95d9349a010ae29/readcon-0.20.0-cp312-cp312-macosx_10_12_x86_64.whl
+  hash:
+    sha256: b4a6fe9fb9198ea9214965519d8d5d48ade420972aea0a15caa4335cb382099f
   category: main
   optional: false
 - name: markdown-it-py
@@ -8292,6 +8435,20 @@ package:
     sha256: 9754bae92bfeafb1c4d724161ea402101769b0239fddbcec1de5b1612dcbae87
   category: main
   optional: false
+- name: chemfiles-lib
+  version: 0.10.4
+  manager: conda
+  platform: osx-arm64
+  dependencies:
+    bzip2: '>=1.0.8,<2.0a0'
+    libcxx: '>=8'
+    xz: '>=5.2.6,<6.0a0'
+  url: https://conda.anaconda.org/conda-forge/osx-arm64/chemfiles-lib-0.10.4-h2870b67_0.conda
+  hash:
+    md5: 61bedbfca540062ddb8010baf1a4e198
+    sha256: bfb59d3d8ac376f714ccbc06b576c4f7bf763cf7ffb9bac025f6fa293053578e
+  category: main
+  optional: false
 - name: clang-18
   version: 18.1.8
   manager: conda
@@ -8930,6 +9087,19 @@ package:
     sha256: 7bfc7ffb2d6a9629357a70d4eadeadb6f88fa26ebc28f606b1c1e5e5ed99dc7e
   category: main
   optional: false
+- name: liblzma-devel
+  version: 5.8.2
+  manager: conda
+  platform: osx-arm64
+  dependencies:
+    __osx: '>=11.0'
+    liblzma 5.8.2 h8088a28_0: '*'
+  url: https://conda.anaconda.org/conda-forge/osx-arm64/liblzma-devel-5.8.2-h8088a28_0.conda
+  hash:
+    md5: ffd253880bfba4a94d048661d57e4f79
+    sha256: 755db226a10a0b7776d4019f76c7dfe1eb6b495bc6791a143d2db88dec32ea52
+  category: main
+  optional: false
 - name: libnghttp2
   version: 1.67.0
   manager: conda
@@ -9436,6 +9606,48 @@ package:
     sha256: e954882c0f83080df66751420ef2ad391894239ed98c4e872580c8f1da186d60
   category: main
   optional: false
+- name: xz
+  version: 5.8.2
+  manager: conda
+  platform: osx-arm64
+  dependencies:
+    __osx: '>=11.0'
+    liblzma 5.8.2 h8088a28_0: '*'
+    liblzma-devel 5.8.2 h8088a28_0: '*'
+    xz-gpl-tools 5.8.2 hd0f0c4f_0: '*'
+    xz-tools 5.8.2 h8088a28_0: '*'
+  url: https://conda.anaconda.org/conda-forge/osx-arm64/xz-5.8.2-hd0f0c4f_0.conda
+  hash:
+    md5: b86b8e8daf1c8ac572bff820e6160473
+    sha256: 1f16a26d80e20db470196baa680906af92e31e6d873d2f7bc1c79c499797a261
+  category: main
+  optional: false
+- name: xz-gpl-tools
+  version: 5.8.2
+  manager: conda
+  platform: osx-arm64
+  dependencies:
+    __osx: '>=11.0'
+    liblzma 5.8.2 h8088a28_0: '*'
+  url: https://conda.anaconda.org/conda-forge/osx-arm64/xz-gpl-tools-5.8.2-hd0f0c4f_0.conda
+  hash:
+    md5: 3c8f80ff660321d5259ebc3743265566
+    sha256: 63ebc0691cb36c293b5c829237598b336efd7f368b4c75a64544e70ae6ac3582
+  category: main
+  optional: false
+- name: xz-tools
+  version: 5.8.2
+  manager: conda
+  platform: osx-arm64
+  dependencies:
+    __osx: '>=11.0'
+    liblzma 5.8.2 h8088a28_0: '*'
+  url: https://conda.anaconda.org/conda-forge/osx-arm64/xz-tools-5.8.2-h8088a28_0.conda
+  hash:
+    md5: c2650d5190be15af804ae1d8a76b0cca
+    sha256: 2059328bb4eeb8c30e9d187a67c66ca3d848fbc3025547f99f846bc7aadb6423
+  category: main
+  optional: false
 - name: yaml
   version: 0.2.5
   manager: conda
@@ -9923,6 +10135,17 @@ package:
     sha256: b953d133d98f9aeae9084b56a3563fd2519dfc6ec33f61c9cd2c61ff243fb513
   category: main
   optional: false
+- name: readcon
+  version: 0.20.0
+  manager: pip
+  platform: osx-arm64
+  dependencies:
+    readcon-chemfiles: ==0.20.0 ; extra == 'chemfiles'
+  url: https://files.pythonhosted.org/packages/42/ce/7fcf15fa6fc77671dfb128f16d8e5cf80d4e029184a90d1a8a39297c02f3/readcon-0.20.0-cp312-cp312-macosx_11_0_arm64.whl
+  hash:
+    sha256: 343d895f52df2f43ed81dae68db2d6a0b7d66ca008bde4dcdf889b8daf3867a9
+  category: main
+  optional: false
 - name: fonttools
   version: 4.62.1
   manager: pip
@@ -10256,17 +10479,6 @@ package:
   url: https://files.pythonhosted.org/packages/78/b6/6307fbef88d9b5ee7421e68d78a9f162e0da4900bc5f5793f6d3d0e34fb8/annotated_types-0.7.0-py3-none-any.whl
   hash:
     sha256: 1f02e8b43a8fbbc3f3e0d4f0f4bfc8131bcb4eebe8849b8e5c773f3a1c582a53
-  category: main
-  optional: false
-- name: readcon
-  version: 0.15.0
-  manager: pip
-  platform: osx-arm64
-  dependencies:
-    readcon-chemfiles: ==0.15.0 ; extra == 'chemfiles'
-  url: https://files.pythonhosted.org/packages/79/9e/f78b601c5a4f13f0778bb36b430bf502384aa04acc0413656050dfe456eb/readcon-0.15.0-cp312-cp312-macosx_11_0_arm64.whl
-  hash:
-    sha256: 3748bd3f41e7d902745c3587ae1fc42269e440f0c010f80d1237653e326a8ea5
   category: main
   optional: false
 - name: linkcell
@@ -12046,6 +12258,22 @@ package:
     sha256: 228ba9421f5aacfd796f23eb0abef8f1e47737fb2f2aee91fe05201915fd1db5
   category: main
   optional: false
+- name: chemfiles-lib
+  version: 0.10.4
+  manager: conda
+  platform: win-64
+  dependencies:
+    bzip2: '>=1.0.8,<2.0a0'
+    ucrt: '>=10.0.20348.0'
+    vc: '>=14.2,<15'
+    vc14_runtime: '>=14.29.30139'
+    xz: '>=5.2.6,<6.0a0'
+  url: https://conda.anaconda.org/conda-forge/win-64/chemfiles-lib-0.10.4-h7ae8300_0.conda
+  hash:
+    md5: 4e4f61845ee18422423f52db7a314954
+    sha256: 939d9055b7fb7e0146acca95c2c886d1b6a466f2fdcf549d3895af61bb12521b
+  category: main
+  optional: false
 - name: clang-19
   version: 19.1.7
   manager: conda
@@ -12490,6 +12718,21 @@ package:
   hash:
     md5: ba0bfd4c3cf73f299ffe46ff0eaeb8e3
     sha256: f25bf293f550c8ed2e0c7145eb404324611cfccff37660869d97abf526eb957c
+  category: main
+  optional: false
+- name: liblzma-devel
+  version: 5.8.2
+  manager: conda
+  platform: win-64
+  dependencies:
+    liblzma 5.8.2 hfd05255_0: '*'
+    ucrt: '>=10.0.20348.0'
+    vc: '>=14.3,<15'
+    vc14_runtime: '>=14.44.35208'
+  url: https://conda.anaconda.org/conda-forge/win-64/liblzma-devel-5.8.2-hfd05255_0.conda
+  hash:
+    md5: 8ff636be3b5f0e935649803a2d6eeeff
+    sha256: d4cfee861c08a67af3b9a686a129d4ac710df6c89773d492ad5922d039c07d2f
   category: main
   optional: false
 - name: libopenblas
@@ -12993,6 +13236,38 @@ package:
   hash:
     md5: 1d699ffd41c140b98e199ddd9787e1e1
     sha256: 05bc657625b58159bcea039a35cc89d1f8baf54bf4060019c2b559a03ba4a45e
+  category: main
+  optional: false
+- name: xz
+  version: 5.8.2
+  manager: conda
+  platform: win-64
+  dependencies:
+    liblzma 5.8.2 hfd05255_0: '*'
+    liblzma-devel 5.8.2 hfd05255_0: '*'
+    ucrt: '>=10.0.20348.0'
+    vc: '>=14.3,<15'
+    vc14_runtime: '>=14.44.35208'
+    xz-tools 5.8.2 hfd05255_0: '*'
+  url: https://conda.anaconda.org/conda-forge/win-64/xz-5.8.2-hb6c8415_0.conda
+  hash:
+    md5: 5cab33f097ff61c7c8c31146b5b8d35a
+    sha256: 95078b4835f88b9e80368dc4ecfc261f8f85da457de3eca94867b1c0862b0851
+  category: main
+  optional: false
+- name: xz-tools
+  version: 5.8.2
+  manager: conda
+  platform: win-64
+  dependencies:
+    liblzma 5.8.2 hfd05255_0: '*'
+    ucrt: '>=10.0.20348.0'
+    vc: '>=14.3,<15'
+    vc14_runtime: '>=14.44.35208'
+  url: https://conda.anaconda.org/conda-forge/win-64/xz-tools-5.8.2-hfd05255_0.conda
+  hash:
+    md5: 4ceff37d9a69e86daa8b94acfe448186
+    sha256: bdc4ce44d0dc7197363814b25c5bd4c272a2ae4f936f32e3a04db23bb48a52ad
   category: main
   optional: false
 - name: yaml
@@ -14333,17 +14608,6 @@ package:
     sha256: 84008a41e51615a49fc9966191ff91509e3c40b939176e643fd50a5c2196b8f8
   category: main
   optional: false
-- name: readcon
-  version: 0.15.0
-  manager: pip
-  platform: win-64
-  dependencies:
-    readcon-chemfiles: ==0.15.0 ; extra == 'chemfiles'
-  url: https://files.pythonhosted.org/packages/b4/1b/98eec3bb3db0fdbcf38742ebc70b5feb35da82ed49f4c0b9970a61be1cbb/readcon-0.15.0-cp312-cp312-win_amd64.whl
-  hash:
-    sha256: 588fb049c1de086aeb481ee43297b251430c7460fb77dec9079a526a066cd312
-  category: main
-  optional: false
 - name: psutil
   version: 7.2.2
   manager: pip
@@ -14534,6 +14798,17 @@ package:
   url: https://files.pythonhosted.org/packages/c1/ea/53f2148663b321f21b5a606bd5f191517cf40b7072c0497d3c92c4a13b1e/executing-2.2.1-py2.py3-none-any.whl
   hash:
     sha256: 760643d3452b4d777d295bb167ccc74c64a81df23fb5e08eff250c425a4b2017
+  category: main
+  optional: false
+- name: readcon
+  version: 0.20.0
+  manager: pip
+  platform: win-64
+  dependencies:
+    readcon-chemfiles: ==0.20.0 ; extra == 'chemfiles'
+  url: https://files.pythonhosted.org/packages/c4/1a/92ed7c686a5c44c95eea371837772d23cdd3aabbf95dd4975c42be2a9e10/readcon-0.20.0-cp312-cp312-win_amd64.whl
+  hash:
+    sha256: 4694ae8678f06dc314538131f8dcf2c29a4ff537bd8d8acbf7846a919495515d
   category: main
   optional: false
 - name: sphinx-favicon

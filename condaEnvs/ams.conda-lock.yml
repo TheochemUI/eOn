@@ -163,6 +163,21 @@ package:
     sha256: e66288dba12326767de1aa618d3c997d83fd12949b971cd403e4d121752e5247
   category: main
   optional: false
+- name: chemfiles-lib
+  version: 0.10.4
+  manager: conda
+  platform: linux-64
+  dependencies:
+    bzip2: '>=1.0.8,<2.0a0'
+    libgcc-ng: '>=12'
+    libstdcxx-ng: '>=12'
+    xz: '>=5.2.6,<6.0a0'
+  url: https://conda.anaconda.org/conda-forge/linux-64/chemfiles-lib-0.10.4-h5ebf4e1_0.conda
+  hash:
+    md5: 9e10966ac33241a1e7cd7c27ff5c1eb6
+    sha256: 6ddbecc8fd1a38ddf5382b196ab57c4263d5f4a2dbe4a190dd58cd94d853ca3a
+  category: main
+  optional: false
 - name: cmake
   version: 4.2.0
   manager: conda
@@ -1510,6 +1525,17 @@ package:
   hash: {}
   category: main
   optional: false
+- name: readcon
+  version: 0.20.0
+  manager: pip
+  platform: linux-64
+  dependencies:
+    readcon-chemfiles: ==0.20.0 ; extra == 'chemfiles'
+  url: https://files.pythonhosted.org/packages/0b/70/75785b387d7f9c9305eb5fcc30b2f0cbff1cf3b9f915e27fe0dad7f47e31/readcon-0.20.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
+  hash:
+    sha256: 2d55eb49e6e8127cc0fa77a8fedbf3b2e9804a5689bb68ad29785df7e1feb238
+  category: main
+  optional: false
 - name: xxhash
   version: 3.8.1
   manager: pip
@@ -1639,17 +1665,6 @@ package:
   url: https://files.pythonhosted.org/packages/b6/24/ef992ce7a8491b8f1e223febce36ebe1221f24bf5f60f62aa3dba69ae43b/vesin-0.6.1-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
   hash:
     sha256: 27c4d838bbe315837cf7ca62597b94581235c269dce4d1d3600749f64396e746
-  category: main
-  optional: false
-- name: readcon
-  version: 0.15.0
-  manager: pip
-  platform: linux-64
-  dependencies:
-    readcon-chemfiles: ==0.15.0 ; extra == 'chemfiles'
-  url: https://files.pythonhosted.org/packages/d0/37/8ca2c93e329f523c6441ce29994fbd9d8783968df32755b2a4976a2d93c9/readcon-0.15.0-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl
-  hash:
-    sha256: 3cfeaccb749c383cfc124ab609b0df4cd5404ff084c5a8713f28a104dafc13bb
   category: main
   optional: false
 - name: pydantic
@@ -2031,6 +2046,20 @@ package:
   hash:
     md5: 8e0c8bd08a32fe607b6e504f8e0a00b5
     sha256: 9754bae92bfeafb1c4d724161ea402101769b0239fddbcec1de5b1612dcbae87
+  category: main
+  optional: false
+- name: chemfiles-lib
+  version: 0.10.4
+  manager: conda
+  platform: osx-arm64
+  dependencies:
+    bzip2: '>=1.0.8,<2.0a0'
+    libcxx: '>=8'
+    xz: '>=5.2.6,<6.0a0'
+  url: https://conda.anaconda.org/conda-forge/osx-arm64/chemfiles-lib-0.10.4-h2870b67_0.conda
+  hash:
+    md5: 61bedbfca540062ddb8010baf1a4e198
+    sha256: bfb59d3d8ac376f714ccbc06b576c4f7bf763cf7ffb9bac025f6fa293053578e
   category: main
   optional: false
 - name: clang-18
@@ -3388,6 +3417,17 @@ package:
     sha256: b953d133d98f9aeae9084b56a3563fd2519dfc6ec33f61c9cd2c61ff243fb513
   category: main
   optional: false
+- name: readcon
+  version: 0.20.0
+  manager: pip
+  platform: osx-arm64
+  dependencies:
+    readcon-chemfiles: ==0.20.0 ; extra == 'chemfiles'
+  url: https://files.pythonhosted.org/packages/42/ce/7fcf15fa6fc77671dfb128f16d8e5cf80d4e029184a90d1a8a39297c02f3/readcon-0.20.0-cp312-cp312-macosx_11_0_arm64.whl
+  hash:
+    sha256: 343d895f52df2f43ed81dae68db2d6a0b7d66ca008bde4dcdf889b8daf3867a9
+  category: main
+  optional: false
 - name: typing-extensions
   version: 4.16.0
   manager: pip
@@ -3444,17 +3484,6 @@ package:
   url: https://files.pythonhosted.org/packages/68/0e/36720beeca8452530e50ab8a16b91e8721e34c0f97fd25e9c4ddd8b9324b/spglib-2.7.0-cp312-cp312-macosx_11_0_arm64.whl
   hash:
     sha256: ef70132e23dfcc7ab6813742e0edab3f9906e61cd11c857f014bd5610a8bc88c
-  category: main
-  optional: false
-- name: readcon
-  version: 0.15.0
-  manager: pip
-  platform: osx-arm64
-  dependencies:
-    readcon-chemfiles: ==0.15.0 ; extra == 'chemfiles'
-  url: https://files.pythonhosted.org/packages/79/9e/f78b601c5a4f13f0778bb36b430bf502384aa04acc0413656050dfe456eb/readcon-0.15.0-cp312-cp312-macosx_11_0_arm64.whl
-  hash:
-    sha256: 3748bd3f41e7d902745c3587ae1fc42269e440f0c010f80d1237653e326a8ea5
   category: main
   optional: false
 - name: linkcell
@@ -3857,6 +3886,20 @@ package:
   hash:
     md5: 4813f891c9cf3901d3c9c091000c6569
     sha256: 1fd96dc9abd1789d07e203ffac131edbbe773baeb8fc4038dcaf500f22c20c78
+  category: main
+  optional: false
+- name: chemfiles-lib
+  version: 0.10.4
+  manager: conda
+  platform: osx-64
+  dependencies:
+    bzip2: '>=1.0.8,<2.0a0'
+    libcxx: '>=8'
+    xz: '>=5.2.6,<6.0a0'
+  url: https://conda.anaconda.org/conda-forge/osx-64/chemfiles-lib-0.10.4-h59e02a7_0.conda
+  hash:
+    md5: 40287ac77f3df69a47f762cb59576473
+    sha256: 7e22481720092b2e82dbd86996f0c48d84d570296bb9333fbd5d88bd97214eba
   category: main
   optional: false
 - name: clang-18
@@ -5143,17 +5186,6 @@ package:
     sha256: 481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8
   category: main
   optional: false
-- name: readcon
-  version: 0.15.0
-  manager: pip
-  platform: osx-64
-  dependencies:
-    readcon-chemfiles: ==0.15.0 ; extra == 'chemfiles'
-  url: https://files.pythonhosted.org/packages/52/4a/c3e55ff3b612a83da9fa29b5f5df6cbe0fa79a2c81488f9e1e3755527a7b/readcon-0.15.0-cp312-cp312-macosx_10_12_x86_64.whl
-  hash:
-    sha256: 0523a7b635b1f1090992c8e6d6357d1b908baa919f3747ea661a70d6caa22342
-  category: main
-  optional: false
 - name: typing-inspection
   version: 0.4.4
   manager: pip
@@ -5163,6 +5195,17 @@ package:
   url: https://files.pythonhosted.org/packages/67/81/4add07e5172b7ac40d8ed5ff580409a7801a4fe26d529bdd915401dabfbe/typing_inspection-0.4.4-py3-none-any.whl
   hash:
     sha256: 65b8397ba37ccbce054456aaccddfc91e6e3083c92824df348d96ca832f3f147
+  category: main
+  optional: false
+- name: readcon
+  version: 0.20.0
+  manager: pip
+  platform: osx-64
+  dependencies:
+    readcon-chemfiles: ==0.20.0 ; extra == 'chemfiles'
+  url: https://files.pythonhosted.org/packages/94/31/addf124a97087ac407ed96104a27951b3b2b838376faa95d9349a010ae29/readcon-0.20.0-cp312-cp312-macosx_10_12_x86_64.whl
+  hash:
+    sha256: b4a6fe9fb9198ea9214965519d8d5d48ade420972aea0a15caa4335cb382099f
   category: main
   optional: false
 - name: annotated-types
@@ -5548,6 +5591,22 @@ package:
   hash:
     md5: 09ec4189fe7945f060f9c6d2cb0c8779
     sha256: 228ba9421f5aacfd796f23eb0abef8f1e47737fb2f2aee91fe05201915fd1db5
+  category: main
+  optional: false
+- name: chemfiles-lib
+  version: 0.10.4
+  manager: conda
+  platform: win-64
+  dependencies:
+    bzip2: '>=1.0.8,<2.0a0'
+    ucrt: '>=10.0.20348.0'
+    vc: '>=14.2,<15'
+    vc14_runtime: '>=14.29.30139'
+    xz: '>=5.2.6,<6.0a0'
+  url: https://conda.anaconda.org/conda-forge/win-64/chemfiles-lib-0.10.4-h7ae8300_0.conda
+  hash:
+    md5: 4e4f61845ee18422423f52db7a314954
+    sha256: 939d9055b7fb7e0146acca95c2c886d1b6a466f2fdcf549d3895af61bb12521b
   category: main
   optional: false
 - name: clang-19
@@ -6765,17 +6824,6 @@ package:
     sha256: d5729ff0040baae764c17249302cd99f0eb4e73449612a8c69d3e60a215f062e
   category: main
   optional: false
-- name: readcon
-  version: 0.15.0
-  manager: pip
-  platform: win-64
-  dependencies:
-    readcon-chemfiles: ==0.15.0 ; extra == 'chemfiles'
-  url: https://files.pythonhosted.org/packages/b4/1b/98eec3bb3db0fdbcf38742ebc70b5feb35da82ed49f4c0b9970a61be1cbb/readcon-0.15.0-cp312-cp312-win_amd64.whl
-  hash:
-    sha256: 588fb049c1de086aeb481ee43297b251430c7460fb77dec9079a526a066cd312
-  category: main
-  optional: false
 - name: linkcell
   version: 0.3.8
   manager: pip
@@ -6786,6 +6834,17 @@ package:
   url: https://files.pythonhosted.org/packages/ba/45/a61ca9127f47338534f16679ee163bebaf5202985262a4f41c6004ae7520/linkcell-0.3.8-cp312-abi3-win_amd64.whl
   hash:
     sha256: c268be55008f8f375d162642a20e393a890f72e900a8ee62b3e8fee1c8d1c282
+  category: main
+  optional: false
+- name: readcon
+  version: 0.20.0
+  manager: pip
+  platform: win-64
+  dependencies:
+    readcon-chemfiles: ==0.20.0 ; extra == 'chemfiles'
+  url: https://files.pythonhosted.org/packages/c4/1a/92ed7c686a5c44c95eea371837772d23cdd3aabbf95dd4975c42be2a9e10/readcon-0.20.0-cp312-cp312-win_amd64.whl
+  hash:
+    sha256: 4694ae8678f06dc314538131f8dcf2c29a4ff537bd8d8acbf7846a919495515d
   category: main
   optional: false
 - name: readcon-db

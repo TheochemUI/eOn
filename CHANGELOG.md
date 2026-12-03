@@ -2,6 +2,403 @@
 
 <!-- towncrier release notes start -->
 
+## [3.7.0](https://github.com/TheochemUI/eOn/tree/3.7.0) - 2026-12-03
+
+### Deprecated
+
+- `-Dwith_xtsci=true` is deprecated; it means `-Dwith_rgmin=enabled`.
+- `Potential::finiteCutoff()` is deprecated. Override `hessianRange()` with the distance beyond which every Hessian block is zero. The default `hessianRange()` returns `finiteCutoff()`, so an existing override still colors the finite-difference Hessian.
+
+### Added
+
+- The readme, the docs and `CITATION.cff` say how to cite eOn: the Zenodo record first, then the method papers, then the older papers. ([#764](https://github.com/TheochemUI/eOn/issues/764))
+- eOn reads XYZ, PDB, CIF, GRO, and the other chemfiles formats beside `.con`. Output stays `.con`. A cell in the file wins; otherwise `[Main] cell` is used. With neither, the run warns and builds a non-periodic box around the atoms plus 10 Å on each side. ([#780](https://github.com/TheochemUI/eOn/issues/780))
+- `[RgpotPot] backend = eam` evaluates a tabulated embedded-atom potential through rgpot. `table_path` names a LAMMPS funcfl, setfl or eam/fs table, `table_format` picks the layout (`setfl` by default), and `neighbor_skin` sets the pair-list skin in Angstrom. The three keys are in `config.yaml`, the `eon-schema` models and the INI, JSON and SSoT projections. A relative `table_path` in a `config.ini` is resolved against that file's directory when the file is loaded. ([#878](https://github.com/TheochemUI/eOn/issues/878))
+- A free cluster's rate instanton carries the ratio of the ring's rotational partition function to the reactant's, from the ring's principal moments of inertia averaged over its beads (`instanton_rotation_ratio_log`); the classical and parabolic comparisons take the saddle's ratio.
+- Serve mode implements `Potential.getCapabilities` on the single callback server and the pooled server.
+  The reply names protocol family `rgpot.potentials`, protocol major 1, schema id `0xbd1f89fa17369103`, bridge ABI major 1 and minor 0, layout 1, DLPack 1.0, operations energy and forces, and `bridgeFeatures` 0.
+  `buildVersion` is the project version. `buildRevision` is `git rev-parse --short=12`, or empty when that command fails.
+  A client that calls `getCapabilities` before `calculate` refuses a server that does not implement the method.
+- The NEB solves the band's double well exactly in one dimension (fourth-order finite differences along the mass-weighted path, walls fitted or sampled with `tunnel_wall_points`) and writes `tls_energy_dvr`, `tunnel_asymmetry_dvr` and `tunnel_splitting_dvr`.
+- The `lineb` job optimizes a fixed-energy tunneling path with rginstanton. The output CON frames carry the job's force-call counts alongside the image energies. The counts distinguish seeding, band optimization, turning-point preparation, quadrature, dynamics and rate evaluation.
+- With `[amsel] state_confidence = coverage` the server log reports, after every pass, the share of the mean time to leave the visited network that is spent in states below `[AKMC] confidence`: `amsel residence share (reported, not enforced): eta_res=...`. The run does not act on it.
+- `[AKMC] confidence_scheme = amsel` takes the state confidence from the `amsel` package. `[amsel] state_confidence` selects `heuristic`, `good-turing`, `reverse-capped` or `two-sided`, and `reverse_barrier_tolerance` sets the match energy.
+- `[Instanton] collapse_fraction` (default 1e-4) sets the fraction of the starting ring's B_N below which a collapsing rate search stops, and `[Instanton] rotation_zero_fraction` (default 0.1) the fraction of the softest vibration at or below which a reactant rotation counts as a zero mode. Both sit in the INI and JSON readers, `config.yaml`, `eon_schema.InstantonConfig` and the instanton guide.
+- `[Instanton] symmetrize = true` (the default) computes the splitting of wells of different depth on a surface levelled by a quintic switch between them, which keeps both minima and their Hessians, and reports the TLS energy from that delta0 and the zero-point-corrected asymmetry.
+- `[Lineb] adjacent_alignment = true` fits each image of a molecular band to its neighbour instead of the first image. It needs `molecular = true` and a client configured with `-Dwith_rginstanton=true`.
+- `[Main] single_threaded_client = true` runs `eonclient` on one thread for the whole job. The logger has no backend thread and the compute thread drains it, so a process search shows a single thread. It needs `parallel = false`, is read once from the first parameter file, and is off by default.
+- `[Nudged Elastic Band]` gains `band_precon`, `band_precon_mu` and `band_stepper` for the rgsaddle band. They are opt-in and experimental, and off by default. `band_precon = exp` selects rgsaddle's exponential band metric and `band_stepper = ode12r` its ODE12r stepper. Neither is the working method of Makri, Ortner and Kermode (2019) yet. That needs a fixed-atom mask for the metric and the preconditioned spring in rgsaddle. Until rgsaddle offers the mask, `exp` is refused when any atom is fixed. On `examples/neb-al`, `exp` raised the force calls of every converged case, and ODE12r stalled at a band force between 6e-3 and 1.5e-2 eV/Å, short of the default 1e-3. Both keys need eOn compiled against rgsaddle 0.3.0 or newer and a loaded library of C ABI minor 22 or newer. Otherwise eOn refuses them before it creates the band. The metric is also refused with `solid_state`, one atom per image, `energy_weighted` and `onsager_machlup`.
+- `[Optimizer] opt_backend = rgmin` runs the eOn minimizer named by `opt_method` (lbfgs, fire, cg, sd, qm) through rgmin, the Rust minimizer library, in a client that links it. Matter still evaluates every energy and force, so force-call counts keep their meaning. The NEB band and the min-mode translation step stay on eOn's optimizer. `[Xtsci] method` accepts `quickmin`.
+- `[Potential] pair_cutoff` (Angstrom, default 0) sets the cutoff of `lj`, `ljcluster` and `morse_pt` and of those terms of `expr`; 0 keeps each potential's own, 15 Angstrom for LJ and 9.5 Angstrom for Morse. The key is in the Cap'n Proto parameter schema, the INI and JSON readers, `config.yaml` and `eon_schema.PotentialConfig`. A negative or non-finite cutoff is refused.
+- `[Potential] pair_switch_width` (Angstrom, default 0) turns on rgpot's C^2 quintic cutoff switch for `lj`, `ljcluster` and `morse_pt` and for those terms of `expr`, so the pair energy, force and curvature reach zero at the cutoff instead of the force jumping there. The key is in the Cap'n Proto parameter schema, the INI and JSON readers, `config.yaml` and `eon_schema.PotentialConfig`; an rgpot without the switch refuses a nonzero width.
+- `[Process Search] known_saddles` (default true) sends each min-mode process search the saddles already found from its state, both processes and saddles whose search failed after convergence (not connected, bad prefactor, barrier out of window, unconverged minima, failed prefactor, negative barrier). A climb point with negative curvature that matches one of them in energy and structure ends the search with status 23, "Climb reached a known saddle", before the endpoint minimizations. The server counts it as a repeat of that process, or as the same failed saddle. The list travels as the job file `known_saddles.dat`; failed saddles are kept in `states/<n>/knownbad/`.
+- `[Saddle Search]` gains `irc_after`, `irc_step_size`, `irc_converged_force` and `irc_max_steps`.
+  With `irc_after = true`, rgsaddle follows the intrinsic reaction coordinate (IRC) from a converged saddle.
+  It goes downhill in both directions when the saddle has a negative eigenvalue.
+  eOn's minimizer then relaxes both ends.
+  The job writes `irc.con`, `irc.dat`, `irc_min1.con` and `irc_min2.con`, plus seven `results.dat` entries.
+  The step defaults to 0.1 amu^1/2 Angstroms, where amu is the atomic mass unit.
+  The force threshold defaults to 0.05 electronvolts/Angstrom (eV/Angstrom).
+  A branch ends at a minimum when rgsaddle reports one.
+  rgsaddle does so only after the first step and where the largest atomic force is at or below the threshold.
+  The option is off by default, and with it off a saddle search writes the same files as before.
+  It needs eOn compiled against rgsaddle C application binary interface (ABI) minor 14 or newer.
+  Other builds refuse it before the search.
+  On the systems benchmarked the IRC reached the same minima as two minimizations displaced along the mode.
+  It always cost more force calls.
+  The dense model inside the rgsaddle IRC makes it slow for many free atoms.
+- `[Saddle Search]` gains `prfo_refine`, `prfo_refine_force` and `prfo_refine_max_iterations`.
+  They are opt-in and off by default, and every job without them writes the same outputs as before.
+  With `prfo_refine = true`, a converged dimer or Lanczos saddle and its lowest mode go to the rgsaddle Sella session, which refines the saddle with partitioned rational function optimization (P-RFO) to `prfo_refine_force` in max-atom force.
+  A climbing image nudged elastic band (NEB) job refines a copy of its climbing image along the band tangent.
+  It writes the result to `sp_refined.con` and leaves the band unchanged.
+  Measured against rgsaddle 0.3.2 with its proposed P-RFO eigensolve series, `benchmarks/data/one_pt_saddle_search` (one free atom) reached 1.1e-7 eV/Å in 43 force calls, against 54 calls for a dimer search with a 1e-5 eV/Å tolerance.
+  On the Pt heptamer and the 13-atom Lennard-Jones (LJ13) cluster, the dimer converged to 1e-5 eV/Å needed fewer calls than the refinement.
+  On `benchmarks/data/neb_morse_pt` (175 free atoms) the refinement converged in 465 calls and 1207 s, against 427 calls and 3.2 s for the band converged to 1e-5 eV/Å.
+  On `examples/neb-al` (401 free atoms) it did not finish within 3600 s, because the TS-BFGS update (a Broyden-Fletcher-Goldfarb-Shanno variant for transition states) diagonalizes the whole Hessian model after every force call.
+  At the pinned rgsaddle 0.2.2 every dense eigensolve is a Jacobi solve, and neither band refinement is practical.
+  The keys need eOn built with `-Dwith_rgsaddle=true` against rgsaddle application binary interface (ABI) 1.15 or newer.
+- `[Xtsci] precon = rgmin_exp` hands the Packwood Exp preconditioner to rgmin under `opt_backend = rgmin` or `opt_method = xtsci`. eOn sends the minimum-image atom pairs within `2 r_nn`, and rgmin assembles the sparse matrix, estimates `mu` with one force call and solves it by conjugate gradients. The dense eOn `exp` kind is unchanged and stays the default path for `lbfgs_precon = exp`.
+- `[amsel] discover_wait_for_confidence` holds the `discover_decide` exit until the state meets `[AKMC] confidence`. Off, the default, an exit is taken from the first process that leaves the basin.
+- `[amsel] displacement = direction_cover` takes the saddle-search starts of an AKMC state from `amsel`: atoms from `[amsel] active_atoms` (`decaf_clustering` or `median_outlier`) and directions from its direction cover.
+- `[amsel] state_confidence = coverage` scores a `direction_cover` state from its search records: one minus the posterior probability, from `amsel.search_confidence`, that a missed exit carries more than `[amsel] relevant_rate_share` of the escape rate. Under it `[AKMC] confidence` is a probability. New keys `relevant_rate_share` (0.01) and `category_alpha` (0.5) default to the values `amsel` uses. A state with no free active atom is scored with the `new` scheme.
+- `geometric_spring = true` uses a parallel spring from the difference of squared neighbour distances. A perpendicular step does not move that force, and a denser band is softer.
+
+### Developer
+
+- On Windows, the Metatomic CI staging keeps the DLL that exports each imported symbol, so `test_relax_engine` no longer exits with `0xC0000139`. ([#772](https://github.com/TheochemUI/eOn/issues/772))
+- A CI job builds libcpmdc against pinned OpenCPMD 062582b7 and checks the Si3N4 point energy -1396.269526 eV.
+- A CI job builds the client against rgmin and rgsaddle and runs the eon test suite, with unit tests that an rgmin relaxation and an rgsaddle CI-NEB on LJ13 converge and count every force call. In that build the dimer and Lanczos rotations run in rgsaddle, so the eOn 3.5.0 min-mode force-call pins are skipped there; those cases still check convergence, exact call accounting, and that the search reaches one of the two known saddles.
+- A band at a Nudged Elastic Band temperature carries the harmonic quantum free energy with the tangent mode removed. At zero temperature that profile is the potential energy plus the perpendicular zero-point energy.
+- A batching dimer evaluates both images before it compares their energies.
+- A prepared population imbalance on an aKMC channel decays as 1 over the sum of the forward and reverse rates. A cluster has no box length, so that time is not a conductivity.
+- A rate instanton past the Newton coordinate limit is a dimer search on one ring structure. The beads of that structure are one force batch.
+- A rate instanton takes one positive weight per spring. An empty discretization leaves the uniform ring unchanged.
+- A ring on the solid-state band is one centroid and one cell. The ring springs stay inside that image.
+- A test checks the guide samples against the server allowlist and the climbing-image endpoint comparison in the client.
+- A test checks the guide's job spellings against `JobType`, the basin-hopping factor against `metropolisProbability`, and the communicator path against `tools/clusters/sge`.
+- A test checks the guide's potential flags, MPI client names, homepage command, and install version against meson, the client, and `pixi.toml`.
+- A test checks the install command, the replica loop, the displacement argv, and the sample client path against the server and the `eonclient` executable.
+- An Outcome record carries the job type and the status. Trajectories stay readcon frames, and the JSON form is a decode of that same record.
+- Dynamics force-call pins start from a reset registry. The harmonic batch check does not use the assertion macro on every call.
+- Dynamics saddle search reads the band extrema after the elastic band step. Recorded frames stay available when a crossing is refined, and a batching dimer evaluates both images together.
+- Expression potentials and preconditioned quasi-Newton steps have direct checks. Stand-in engine libraries exercise the runtime loaders.
+- Safe hyperdynamics runs on the Morse platinum cluster. The colored-noise thermostat takes one half-step, and the client prints its version.
+- Socket forces speak the i-PI handshake. A LAMMPS Morse pair and a one-step global optimization exercise those evaluators.
+- Tests hold the values of `[amsel] displacement`, `active_atoms` and `state_confidence` to one list in `config.yaml`, in the schema and in the loader.
+- The EESSI bundle README builds libcpmdc against pinned OpenCPMD and runs the Si3N4 isomer 1 point job.
+- The OpenCPMD point workflow skips the Si3N4 job when SIGE_REPRO_TOKEN is unset, and runs an in-repo H2 BLYP point calculation.
+- The Python coverage run executes the package suite. The line total is every module under eon.
+- The `[amsel]` defaults live in `config.yaml` only. `config.py` no longer repeats six of them as fallbacks.
+- The client and unit test sources outside the tunneling and instanton code follow the repository clang-format style. The only other change is include order, plus one duplicate include removed from the Matter test.
+- The in-process rgpot test uses the client runtime path.
+- The instanton guide states that the optimizer is not what keeps the path unused.
+- The manual Quill backend test waits for its helper thread to leave `/proc/self/task` before it counts threads again. `join()` can return while the kernel still lists the exiting thread, so on a loaded runner the count was one too high.
+- The metatomic pyeonclient wheels build and test against one pinned set of torch 2.10.0, metatensor-torch 0.10.8, metatomic-torch 0.1.19 and vesin 0.6.2. Unpinned, the test env could resolve an older torch than the wheel was compiled with, and the wheel failed to import.
+- The rate instanton adds a Litman friction bath. Implicit uses one eta on every bead. Explicit uses one eta per bead.
+- The rgpot guide shows one job TOML for a CPMD method. The in-process route encodes it, and the file route renders that same message.
+- The server catalog lists the path-integral keys on Dynamics and springs on Instanton, with the same defaults as the client.
+- The two-rank fault test checks that rank 0's exception includes the engine error from calculator group 1.
+- pyeonclient wheels include a win-64 base build and a win-64 metatomic build. Linux metatomic wheels stay on manylinux.
+- test_solid_state_bain runs the solid-state band on the Bain path of switched LJ in a two-atom cell and checks the climbing image against a relaxed scan of c/a (barrier 0.0590356373 eV/atom at c/a 1.09331985). The NEB guide explains why the cell has two atoms: the saddle is unstable to the k = (1/2, 0, 1/2) shuffle, and a 5 x 5 x 4 supercell band leaves the tetragonal path for a lower one.
+
+### Changed
+
+- eOn requires rgpot 3.7.0 or newer, up from 3.5.1: the eam backend uses `rgpot::EAMTablePot` and its `skin` option. rgpot 3.6.0 added the EAM table potential without `skin`. The wrap builds rgpot with `-Dwith_eam_table=true`, and an installed rgpot has to define `RGPOT_HAS_EAM_TABLE`. rgpot 3.7.0 is soversion 6, so the pyeonclient wheel bundles it as `libeon_rgpot.so.6`. ([#878](https://github.com/TheochemUI/eOn/issues/878))
+- A `direction_cover` start is planned from the search records of its state: `amsel.next_search_start` rebuilds the direction cover from what every earlier search ended on and returns the best free arm. The stateless plan gave every active atom the same direction in each round. The push is now the seed of the arm, which moves the centre atom and its neighbours, scaled to `displace_magnitude`; it was one atom moved along the direction. `direction_cover` needs an `amsel` with `next_search_start`.
+- A `direction_cover` state keeps every start and what its search ended on in a readcon-db corpus, `states/N/searches.db`, and plans the next start from it. The `[amsel] directions_used` counter in the state `info` file is gone. `direction_cover` is rejected when `readcon_db` does not load and with `server_side_process_search`.
+- A conjugate-gradient nudged elastic band takes later step lengths from the previous displacement. A jump in the band force shortens the next step, and a stall drops the search direction.
+- A nudged elastic band gives each interior image its own potential instance whenever the potential asks for one, also with `[Main] parallel = false`. The rgpot `PerInstance` kernels (EAM Al among them), LAMMPS, ASE and external programs ask. Each neighbour table then follows one image.
+- A search record keeps the push of its start as applied, `mode` and `magnitude`, and the reason a state takes no amsel start is a record of kind `fallback`; the state `info` file holds nothing of amsel. A server that stops after recording a start and before submitting its job sends the recorded start when it starts again.
+- A search record no longer copies structures eOn keeps: a start holds the atoms its push moves and the push, a result the active atoms of the end structure, and a search that landed on a process names it by `process_id`. A search of a 4000-atom state takes about 10 kB on disk, down from 260 to 390 kB. A connected saddle that eOn leaves off the table is recorded as `connected` with `off_table` set and no rate, with the active atoms of the saddle and of the far minimum as its frames.
+- CON and convel files now use binary64 round-trip spelling, so the client and the server write the same bytes.
+- Document the two NEB spring laws, Hooke's (the default) and the squared form behind `geometric_spring`, with their shared fixed point, and pin the SVN parity NEB case to the Hooke-spring run (236 force calls and its converged image energies).
+  Check the CI-NEB on the LJ13 pair against its dimer saddle (energy and RMSD) for both spring laws, and document that the two laws give the same climbing image.
+- Expand the external-potential guide with a self-contained Pixi harmonic point example and a runnable CPMD example covering `.env` paths, workstation point and NEB commands, XYZ conversion, cell warnings and explicit unit conversions. The CPMD launcher runs under the Bash 3.2 that macOS ships.
+- In a `-Dwith_rgsaddle=true` build, the nudged elastic band steps LBFGS and FIRE through the rgsaddle band. With `[Main] parallel`, that band now evaluates its images on the image pool, as the host optimizers do. Energies, forces, and iteration counts stay the same at any thread count.
+- RGPOT calculator groups no longer repeat a system to match the busiest group's engine calls, and a single request runs on one group instead of on all of them. rgpot 3.5.1, the pkg-config floor, and the wrap keep the CPMD error agreement inside each calculator.
+- The client pins readcon-core 0.20.0. An uncompressed .con append uses ConFrameWriter OpenMode::Append, and savecon uses write_con(append=True).
+- The client's logging thread sleeps 1 ms between empty polls. At 10 us it woke about 13,000 times a second beside the force loop.
+- Version 2.0 of the fast inertial relaxation engine (FIRE) now runs for `[Xtsci] method = fire2`.
+  It runs algorithm 2 of Guenole et al. (2020) with the parameters of Table 1 in that paper, and the client selects it through `rgmin_solver_set_fire_variant`.
+  Before, `fire2` ran the default rgmin `RGMIN_FIRE2` schedule with the FIRE 1.0 parameters and no half-step correction or initial delay.
+  `Optimizer::run` keeps `fire2` on the rgmin session, since `rgmin_minimize_eindir` takes no variant.
+  Against rgmin older than application binary interface (ABI) minor 27, the client refuses `fire2`.
+  `method = fire` and the native FIRE are unchanged.
+- `-Dwith_rgmin` (feature, default `auto`) replaces `-Dwith_xtsci`. The client builds against rgmin 0.4.0 (`rgmin.h`, the `rgmin_*` names), the renamed xtsci-optimize, whose install no longer ships `xts.h`. `auto` links an rgmin found by pkg-config and changes no result until an input selects it.
+- `[Main] input_format`, `cell`, `pbc`, and `default_vacuum` are stored on Parameters and round-trip through JSON, `config.yaml`, and `eon_schema.MainConfig`. Loading a config, or setting the properties from pyeonclient, still publishes them process-wide, because a structure read does not see a Parameters object.
+- `prfo_refine = true` is now refused before the first force call when the client cannot refine.
+  That covers a client built without rgsaddle, a loaded rgsaddle library older than application binary interface (ABI) 1.15, a `prfo_refine_force` that is not positive and a `prfo_refine_max_iterations` below 1.
+  The check runs for a saddle search or process search with `method = min_mode` and for a nudged elastic band (NEB) job.
+  Before, it ran only after the search converged.
+  A client without rgsaddle spent 279 force calls on the dimer search of the 13-atom Lennard-Jones (LJ13) test cluster.
+  It then reported a potential evaluation failure.
+  The band of that cluster took 283 force calls before the job stopped.
+  Runs without `prfo_refine` are unchanged.
+- eOn requires rgpot 3.5.1 or newer. rgpot 3.5.0 changed the C++ layout of PotCaps, LJConfig, LJClusterConfig and MorseConfig but kept soversion 3, and 3.5.1 installs librgpot.so.4. An older install now fails at configure time instead of in EAMAlTest. The pyeonclient wheel bundles that library as libeon_rgpot.so.4.
+
+### Fixed
+
+- With rgsaddle linked, a solid_state band with opt_method lbfgs, fire or xtsci runs on rgsaddle's solid-state band (rgsaddle ABI minor 17): the cells move with the atoms and the convergence force is rebuilt every step. It used to step the atoms with every cell fixed and report the first step's force until max_iterations. An rgsaddle older than minor 17 refuses the combination with an error. ([#solid-state-rgsaddle-band](https://github.com/TheochemUI/eOn/issues/solid-state-rgsaddle-band))
+- When the NEB in a dynamics saddle search runs zero iterations, the dimer now starts at the middle band image, so its geometry matches its mode. ([#775](https://github.com/TheochemUI/eOn/issues/775))
+- The improved dimer no longer resets its CG state on every call, and the L-BFGS initial Hessian scaling for steep modes is restored, bringing LJ38 two-TS dimer and Lanczos force-call counts back in line with EON r2549. The LJ13 saddle test pins were updated to the new values. ([#784](https://github.com/TheochemUI/eOn/issues/784))
+- A missing configuration file is reported on standard error. ([#825](https://github.com/TheochemUI/eOn/issues/825))
+- A states directory left without `state_table` no longer fails the next state count. The empty table is created with an exclusive open, and an existing table is left as it is. This applies to aKMC, parallel replica and escape rate. ([#842](https://github.com/TheochemUI/eOn/issues/842))
+- The rgsaddle band surface answers climbing-image requests for one image, and names the exception when a surface evaluation fails instead of returning a bare failure code. ([#878](https://github.com/TheochemUI/eOn/issues/878))
+- A Point or Minimization potential stays a unique_ptr until a Matter copy shares that same instance.
+- A `config.ini` section whose name differs from a known one only by case, such as `[akmc]` or `[AMSEL]`, is rejected with the spelling to use. The server read sections by exact name, let such a section through its check, and ran on the defaults.
+- A bad movie type or a missing state raises. A zero rate does not weight a graph edge.
+- A bad token in the query list no longer drops the states already recorded.
+- A band stepped through rgsaddle reports the accepted band: sp.con is the highest image of the last step, the climbing image is the session's (none until one climbs), and neb.dat uses the tangents of the final band. All three were left at the first projection, so a CI-NEB on the LJ13 pair wrote the second image (-39.2125 eV) as sp.con while its climbing image sat on the dimer saddle (-38.9637 eV).
+- A bundle that starts at config_0.ini is a parameter file. A directory with no config still stops before the logger.
+- A bundled results file whose index is past the number of results files is harvested. A gap in the numbered files no longer drops the whole job.
+- A catalogued saddle frame keeps the process mode in its readcon displacements section. The client mode file stays the sidecar.
+- A classic dimer (`improved = false`) translated with L-BFGS keeps the capped
+  mode-curvature scale when the rotation runs in rgsaddle. That build uses one
+  solver for every min-mode method, so the scale follows the dimer setting
+  rather than the solver type. Improved dimer and Lanczos stay on the
+  effective-force probe, which is the scaling the LJ13 and Pt heptamer
+  force-call counts follow.
+- A compressed con file stays out of the text corpus, including frames appended to it. The server's loadcon and loadcons skip a .gz or .zst path by name before reading it, so the check does not depend on the locale's text encoding.
+- A con file's readcon-db trajectory now starts with the frame that overwrote the file, and appended frames extend that same trajectory, in both the Python server and the client. Each overwrite starts a new trajectory, so frames from an earlier run on the same path no longer mix with the new ones. An append from a process that did not write the file catches the trajectory up with the file on disk.
+- A con written outside a job directory is not copied into a new readcon.db.
+- A coverage build of the LAMMPS worker flushes its counters before the child exits.
+- A coverage build records calculator-group counters before the grouped exit handler ends the process.
+- A displacement with a cancelled neighbor shell keeps a finite mode, and the base helper raises the builtin not-implemented exception.
+- A dynamics movie reads reactant frames from a read-only readcon-db corpus built with ingest_directory. The con files stay the authoritative copy.
+- A dynamics rewind past a transition keeps the bond boost. Copy assignment would clear it and leave the next step on the bias from before the move.
+- A finished job replaces an existing results directory instead of moving inside it. A debug copy of the same job name is replaced as well, so the harvest does not stop on the second pass.
+- A finite-cutoff Hessian colors mobile atoms so one displacement fills every column of a color. Four atoms on a line use three colors and 19 force calls.
+- A force error is printed on rank 0, which exits non-zero. Workers still stop with status 0.
+- A forced restart skips a missing state directory while it removes superbasin files.
+- A forked child of a server driver no longer deletes the run lock when the child exits. The parent keeps the lock until the parent exits.
+- A gzip or zstd con file read by the client stays out of the corpus, and that read does not create a readcon.db.
+- A header check keeps Matter and Potential off the parameter surface. Job headers still include that surface.
+- A job result records the optimizer backend, the xts ABI when that optimizer is xtsci, and the rgpot identity. Parsing of older results.dat files is unchanged.
+- A kinetic Monte Carlo draw a few ulps past the running sum of normalized rates takes the last process. A draw well past that sum does not advance the step.
+- A kinetic Monte Carlo draw that selects no process no longer advances the step count.
+- A main_directory that does not exist yet no longer stops config loading before the confirmation prompt. The prompt still runs.
+- A min-mode search that keeps crossing max_energy stops after 16 crossings and reports the high-energy status. max_energy is the limit a translation is pulled back under. The stock default stays 20.
+- A missing basin-hopping root raises. A negative initial-state pool raises before any search is built.
+- A missing escape-rate root raises.
+- A missing libreadcon_db.so logs one warning with the dlopen error. A foreign kdb import is not reported as a missing module.
+- A missing parallel-replica root raises. The log names the mean of the registered speedup values.
+- A new escape-rate product is rated from its own transition time.
+- A new modified-process row is appended as one line and synced. A torn final line is dropped, and the next append cuts that tail off first.
+- A new state is recorded by appending one line to `state_table` and syncing it. A torn final line is dropped, and the next append cuts that tail off first.
+- A nudged elastic band stepped by rgsaddle no longer aborts when the session reports a stalled step (the band left unchanged above the force tolerance); the band stays put and the run ends at `max_iterations`, as with eOn's own optimizers.
+- A nudged elastic band whose optimizer is LBFGS or FIRE steps with xts_band_step. The session owns the tangent, spring and projection. The band driver, the climbing-image controller and the spline extrema stay in the client.
+- A parallel build waits for the readcon-db shared library before it links.
+- A path in config.ini may contain a percent sign. Named substitutions still expand, and a doubled percent sign is still one percent sign.
+- A potential destroyed after its runtime no longer calls into that registry.
+- A process-search submit that returns in the same clock tick is no longer logged as a failure. An interrupt during submit is no longer swallowed.
+- A product whose geometry cannot be read is not recorded as a transition, and the time stored for that state is kept.
+- A rank that cannot read params_path stops every rank before the calculator split, and the guide keeps the two MPI build flags apart.
+- A rate instanton writes its steepest-descent path to instanton_sd_path.con. A later job that names that file as initial_path does not repeat the path force calls.
+- A request for the fastest process names both states when none connects them.
+- A requested cancel stops the next force, and the same token stops a compiled relax, NEB, saddle search and dynamics step.
+- A search record is read from the frame metadata through `readcon`. The reader had picked the JSON line out of the frame text itself.
+- A search result is appended as one line and synced. A torn final line is dropped, and the next append cuts that tail off first.
+- A search started by `amsel` counts toward the repeat counts and the confidence like a `random` or `dynamics` search. It was not counted, so the confidence of a state searched with `direction_cover` stayed at 0.
+- A server pass that stops while it creates a new state no longer hands that state's directory and reactant to the next new state. This applies to aKMC, parallel replica and escape rate. On the next pass a directory that a process of a listed state already reaches is added to `state_table`, and one that no process reaches is removed.
+- A solid-state band refuses a cell whose perpendicular width is not strictly greater than twice the cutoff of a periodic minimum-image pair potential (rgpot Lennard-Jones and Morse). At twice the cutoff a minimum-image tie is an energy cusp: the force jumps and is not the energy gradient, so FIRE halved its time step on every step and stopped with `[FIRE] m_dt is too small`, and L-BFGS ran to `max_iterations`. The band now names the cutoff and the cell width and stops before the first step. Fixed-cell bands and the optimizers are unchanged. Nonperiodic kernels, including ZBL, report no minimum-image cutoff and are not checked.
+- A solid-state band uses the Cauchy stress the potential reports with the force call. A potential that does not report that tensor is refused.
+- A start with no parameter file returns before the log thread opens. Help and version already skipped that setup.
+- A state that has used every start of its direction plan, 64 per active atom, takes the `[Saddle Search]` displacement. The next search used to fail with an `IndexError`.
+- A state with no free active atom no longer stops a `direction_cover` run. It takes the `[Saddle Search]` displacement, and `[amsel] fallback` in its `info` file gives the reason. The crystal a vacancy and an interstitial leave when they recombine is such a state.
+- A stored search result keeps its results file, so the second minimum can read the first.
+- A superbasin directory that already exists still receives a `storage` folder. Merging basins can archive the previous basin instead of failing because that folder is missing.
+- A superbasin exit draw no longer selects a column whose probability is zero.
+- A superbasin with no exit process raises before the Markov solve. A recycling target absent from the pair list names that state.
+- API docs exclude the generated version module and the test script. The OH-TST file tag sits outside the class comment.
+- AS-KMC counters in `askmc_data.txt` are replaced in one step. A write that stops partway leaves the previous counters.
+- Above the crossover a rate instanton writes the parabolic barrier factor times the quantum harmonic TST rate. The ring is not searched at that temperature.
+- Adding a process appends one line to the process table and syncs it. A torn final line is dropped, and the next append cuts that tail off first.
+- Align the canonical potentials schema with the pinned rgpot RPC and core copies.
+- Allow a single-rank serial LAMMPS runtime in MPI-enabled clients and preserve geometry-rejection behavior for invalid in-process evaluations.
+- An OCI-NEB dimer that leaves the band tangent is not a successful walk, so the trigger takes the linear penalty.
+- An aKMC step that cannot follow the target trajectory raises.
+- An absent adaptive-kinetic-Monte-Carlo root raises. An energy past the stop criterion raises instead of ending the process.
+- An empty dynamics table reopens at step zero, and the rate column is returned under that name.
+- An empty rate table does not count a kinetic Monte Carlo step. The default trajectory flag stays off.
+- An error from LAMMPS, such as a rejected line in `in.lammps`, now rejects the geometry and is written to stderr. It was ignored before: energy and forces stayed zero and the structure counted as converged.
+- An in-process AKMC search does not create the client jobs directory. The file communicator still does, and it still reads a mode from pos.con.
+- An instanton job treats a free cluster in a periodic cell as free to rotate, makes it whole across cell faces, aligns the computed steepest-descent path as a read one is, and writes the symmetry flags on every instanton.con.
+- An unknown basin-hopping displacement rule throws when the traceback logger is absent.
+- An unknown hop result throws even when the traceback logger is absent.
+- Appending a table or log row writes one full line and syncs it. A torn final line is dropped, and the next append cuts that tail off first.
+- Appending an atom extends the file-order map with the geometry. The new atom is the last row of that map.
+- Basin hopping creates the incoming job directory and a new state directory when either is already present. Parallel replica, escape rate, and the process-search explorer do the same for the incoming job directory.
+- Basin hopping draws its reactant pool from the lowest-energy minima. A pool size of 1 restarts from the lowest energy stored so far.
+- Basin hopping stores wuid.dat in the results directory and replaces it in one step. A killed rewrite leaves the previous id in place, and reset deletes that same file.
+- Basin hopping uses the ini key displacement_algorithm, default standard. The old schema key was not read by the client, and its default was the number 0.
+- Basin hopping writes a new minimum's files under `states/<n>/` before it adds the row to `state_table`. A pass killed between the two used to leave a row with no `minimum.con`, so every later pool draw or energy match on that row failed. A state directory left without a row is now overwritten by the next new minimum.
+- Bind CPMD interface coverage and its prescribed-energy checks to their deterministic typed-ABI fixture, preserving every existing assertion and branch while keeping MPI backend tests on their configured engine.
+- Boolean options in config.ini accept T, t, F, and f. Those spellings were listed as valid and then rejected while the file was read.
+- C destroy functions take the engine with unique_ptr, and the process registry stays on the heap.
+- C++ is built with floating-point contraction off unless `fast_math` is on, so the force-norm kernel gives the same bits on every SIMD target.
+- Campaign frames stay in the readcon-db corpus. The client and the Python package require the readcon floor pinned by the wrap.
+- Catch2 tests keep the combi logger on a null sink. Calling `eonc::log::get()` first installed a console logger, dimer and Lanczos lines filled the pipe Meson reads, and on Windows `test_bench_parity` blocked past its 30 second limit.
+- Classical and quantum harmonic TST refuse a reactant with a negative vibration or a saddle with a second negative curvature instead of returning NaN or a rate for the wrong stationary point.
+- Classical dimer rotation now preserves the signed `atan` limit when the
+  angle-fit denominator is near zero, so near-singular rotations take the
+  finite-angle directional update instead of collapsing to a zero-angle
+  fallback. This reduces stalled min-mode rotations in bowl-breakout saddle
+  searches.
+- Client link arguments search the build tree before the prefix libdir, so the rgpot suite loads the library it just built.
+- Continuous parallel replica on a queued communicator waits 10 seconds between passes. The wait no longer raises NameError because sleep was not imported.
+- Displacement reads `void_bias_fraction` from the saddle search configuration. The configured value, including the default of zero, is the fraction applied to the neighbor bias.
+- Documentation deploys on a push to develop. The main page names the instanton job, and the serve-mode link points at the live rgpot integration page.
+- Importing eon parks the OpenBLAS pool at one thread across os.fork and restores the previous count in the parent.
+- In-memory NEB path frames, minimization movies, and saddle climb frames are Python lists again. readcon 0.20 returns a ConFrameList, and casting that object to a list raised std::bad_cast.
+- Min-mode saddle search backtracks a translation that crosses max_energy, keeps the longest fraction of that step still under the limit, and continues. When no shorter step is legal it restores the centre and re-initialises the mode. The stock max_energy default is unchanged.
+- NWChem DFT input blocks match the theory and the exchange-correlation label without regard to case, and keep the spelling from the configuration.
+- On Windows the metatomic engine test loads torch's `uv.dll` from the torch install. The pixi prefix has another `uv.dll`, and that copy does not provide the entry point torch was linked against.
+- Optimizer decisions no longer depend on the Eigen release, the compiler, or the vector width. L-BFGS, CG, FIRE, Quickmin and steepest descent decide on correctly rounded dot products and norms (`eonc::exact`). The step caps and the norm convergence tests use them too. The mean force removed after an evaluation is an exact column sum, so that subtraction does not follow Eigen's packet width. The LJ pair loop keeps contraction off for the distance square and the 12-6 products and fuses only the explicit force update, including on ARM where the x86 FMA clone is not built. The basin-hopping LJ13 case takes 1640 force calls with Eigen 3.4 and 5.0 under gcc 14 and 15; it took 1640 and 1700 before.
+- PI-QTST takes the reactant as the lowest plane before s* and warns when s* is no barrier; the recrossing parents always sample with PILE, as Bennett-Chandler needs.
+- Parallel replica counts the transitioning search in the mean speedup.
+- Parallel replica logs the mean speedup. The register still returns the sum.
+- Pixi 0.82.1 can read the metatomic environments again. `mkeon` depended on `setupeon` in an environment named `eon`, which went away when those tasks moved onto the metatomic feature, and install stopped before the build.
+- Process search reads `pos.con` and `explorer.pickle` from the run directory and writes `searches.log` in the results directory. Those files are no longer taken from the process working directory.
+- Process searches count every prefactor force call in `force_calls_prefactors` and `total_force_calls`. With `Main.parallel` the product Hessian runs on the second minimization's own potential instance and was left out: an ext_pot LJ13 search made 455 calls and reported 428. A search that ends at a failed prefactor Hessian now counts those calls too; one made 491 calls and reported 374 with `parallel` on or off.
+- Python Parameters exposes the RgpotPot CPMD and xtb fields, including rgpot_params_path and rgpot_ranks_per_image.
+- Recycling metadata is replaced in one step. A write that stops partway leaves the previous superbasin list and the previous saddle-recycling file.
+- Require an EMT-capable rgpot dependency and pin its matching source so the client builds with the EMT potential factory.
+- Resuming a con trajectory compares every stored frame with the file, so a changed middle frame starts a new generation instead of extending the old one. Frames readcon-db stored with six decimals match the round-trip text in the file, so resuming a trajectory of two or more frames extends its generation instead of starting a duplicate, in both the Python server and the client.
+- RgpotPot names the same keys in the yaml, the model, and the ini reader, including the NWChem and xtb aliases.
+- Runtime constructs its loaders with make_unique.
+- Saddle and process searches count the force calls made through the per-image potential copies that `Main.parallel` gives the dimer and Lanczos images of ext_pot, ASE, metatomic, VASP, LAMMPS and other single-threaded backends. `total_force_calls` and `force_calls_saddle` reported only the first image: an ext_pot dimer search of an LJ38 start made 300 calls and reported 51. Batched rgpot and host-surface calls are charged to the potential's own registry rather than the process default.
+- Sampling confidence ignores a process with no repeat count. A zero prefactor leaves the dynamics confidence finite.
+- Saving a process-search result a second time reuses the result directory. The second save no longer fails because the directory already exists.
+- Seeded LJ dynamics locks its final energy, and the three-replica exchange locks its sampling force calls.
+- Server-side process search without a default prefactor, or with a bundle size other than 1, exits with status 1. The error is written to standard error.
+- Socket NWChem keys in the configuration are kept when another potential is selected.
+- Submitting a bundle id that already has a directory replaces that directory.
+- Superbasin recycling can select a process whose id is zero. The fastest-exit scan treated a zero id as missing, so a slower process was recorded instead.
+- Superbasin recycling recognizes the scheme name `mcamc`. The comparison had been spelled `mcacm`, so a configured `mcamc` run never recorded the basin it had just left.
+- Superbasin recycling stops when no trigger process exists. A zero rate stays out of the comparison.
+- TIP4P, SPC/E and water on platinum call the rgpot kernels. Source builds still pass `-Dwith_water=true`, and that option still defaults false. Water with an extra hydrogen stays on the Fortran kernel.
+- The EESSI build page loads buildenv/default-foss-2026.1 for run paths instead of an EBROOT loop, notes sites that set LMOD_EXACT_MATCH, and test_bench_parity gets a 120 s timeout.
+- The EMT potential is the rgpot effective-medium kernel. The in-tree Asap tree and the cell-list EAM sources are no longer part of this client.
+- The EON r2549 aluminium parameters are stored at single precision. rgpot develop 9e1abb3cd3eeb5cd276c3ad20a809d46fc395ec6 has that change, and its tree has diverged from the 3.5.1 pin: no EMT, no calculator groups, soversion 3. The wrap keeps checkout e40fd175f5230098d56333bf2aff38cd839dc810 and applies the literals with rgpot-eam-al-r2549-literals.patch. The extra printed digits moved the four-atom al_fcc cluster by 1.76e-6 eV.
+- The ExtPot page lists `CPMDC_RESTART`, which the CPMD wrapper reads to check a pooled `RESTART.1` against the atom count, species counts and cutoff before it seeds a call.
+- The GPR dimer converged_angle default is 0.08 and relaxation_converged_angle is 0.001, the client values. The classical dimer angle stays 5.
+- The INI loader takes a const reader. The old INIFile parser is gone, and parameter loading uses no C-style casts.
+- The KDB page names `tsase` as the package that provided `aselite`. `kdb_nf`, `kdb_dc`, and `kdb_mac` are described on that page.
+- The L-BFGS and FIRE bands stepped through rgsaddle keep the mean force of an image when any atom is fixed, as the classic band does. Removing it pushed the fixed atoms, the host pinned them back after every step, and L-BFGS turned that correction into a negative-curvature reset each step: the EAM Al vacancy band and the Pt heptamer band cycled at max_move and stopped at max_iterations (7002 and 15907 force calls). They converge again in 240 and 79.
+- The LJ13 instanton results file writes instanton_beta_asymmetry and instanton_symmetric once each.
+- The MPI build defines EONMPI before the LAMMPS library, so the loader layout matches the tests.
+- The Markov condition divides the row scale by the exit sum.
+- The Markov condition estimate uses numpy when the native library is absent.
+- The NEB image-force pool is a bounded std::thread pool. An exception from one image is rethrown after the band finishes.
+- The NumPy Markov condition follows the row-sum estimate. A zero row total stays non-finite.
+- The RGPOT page names `RGPOT_MPI_LIBRARY`, which points rgpot at its on-demand `librgpot_mpi`, beside eOn's `EON_RGPOT_MPI_LIBRARY`.
+- The RgpotPot guide names the potential `rgpot`, the same spelling as the schema literal. An ini block copied from that page validates as `RgpotPot(backend="cpmdc")`.
+- The RgpotPot guide says RGPOT_PARAMS_PATH replaces the ini key. The group-size description matches the header comment.
+- The Windows metatomic archive links the MetatomicPotential constructor without a DLL import.
+- The Windows metatomic build exports the MetatomicPotential constructor the client library calls.
+- The Windows pyeonclient build no longer passes -Wno-unused-parameter to cl.
+- The `eon-akmc` release build, which installs `eonclient`, links the pinned rginstanton shared library and installs it with the client. `eonclient --features` then reports fixed-energy LI-NEB, and `job = lineb` runs without a separate rginstanton prefix.
+- The accelerated superbasin lookup names the state when no product exists.
+- The akmc, basin hopping, parallel replica, and escape rate drivers call acquirelock.
+- The akmc, basin hopping, parallel replica, and escape rate drivers create the results directory before they open the log or the lock file.
+- The band's quantum free energy leaves out the translations and a free cluster's rotations instead of summing them as near-zero frequencies, and keeps every vibration at the end minima, so `zpe_corrected_barrier` counts the reactant's zero-point energy along the band.
+- The base communicator raises the builtin not-implemented exception.
+- The base wheel links readcon-db by the shared library path.
+- The basin-hopping reactant drawn from the stored minima follows the numpy generator seeded by random_seed. A repeated seed repeats the draw.
+- The build no longer takes Highway from a system CMake package under `/usr`, which put `/usr/include` ahead of the compiler's own headers and broke conda builds. The wrap is used instead.
+- The built-in `eam_al` adatom AKMC templates (`eon/aladatom-akmc` at 250 K and
+  `eon/standard-aladatom-akmc` at 150 K) no longer lose catalogue diversity from
+  the first min-mode L-BFGS translation step. Those rows use the classic dimer
+  (`improved = false`). A mild negative mode again keeps the capped
+  mode-curvature scale (`H0 = 1/|C_tau|`) instead of the finite-difference
+  effective-force probe. Improved-dimer and Lanczos translations still take
+  that probe, including when the mode is mild, which is the scaling the LJ13
+  and Pt heptamer force-call counts follow. A steep classic-dimer overrun still
+  uses the probe.
+- The catalog stores saddle geometry the corpus accepts. The mode stays on the catalog row.
+- The client links one Rust static library for the readcon-core, linkcell, and minimage C ABIs, instead of a separate static library for each.
+- The client links readcon-db 0.1.6 the way it links readcon-core. A missing library leaves IoStatus unchanged and fails the mirror check.
+- The cluster communicator replaces script_job_ids in one step. A truncated id file starts the run with an empty map instead of aborting.
+- The collective IDPP band objective no longer claims that its gradient is the derivative of its energy (which it returns as zero), so energy acceptance and the Zhang-Xu secant skip it.
+- The default displace_radius is 4 angstroms, the same distance the client uses when the key is omitted.
+- The default jump_max is 10 consecutive rejections, the same count the client uses when the key is omitted. A default of 0 jumped on the first rejection.
+- The displacement benchmark reads a configuration file when one is given.
+- The documentation build page no longer starts from a PDM sync. Its first command is `pixi run -e docs-mta makedocs`, after eonclient is installed into that prefix.
+- The eOn-devel bundle depends on foss/2026.1 and builds Cap'n Proto 1.4.0. One module load then provides mpicc and capnp-rpc.
+- The energy-level scheme waits to merge a product until that product has a process table. An empty table is an absorbing product with no escape yet, and merging it left a zero rate-sum so the step could not select an exit.
+- The explorer pickle and the search log are replaced in one step, so a killed save leaves the previous files.
+- The fake CPMD case requires 0.75 plus 0.001 times cell_zz. The mpirun -np 2 fault case checks the owner, the shared energy, and the engine error.
+- The finite-difference Hessian colors columns only when a potential reports `hessianRange`, the distance beyond which every block is exactly zero.
+  A cutoff on an rgpot kernel no longer turns coloring on by itself.
+- The first parallel-replica product creates its process table and its data directory.
+- The first time AS-KMC follows a process, that sighting counts toward `N_f`. When `N_f` is 1, the superbasin check runs on that visit.
+- The generated parameter header stays the schema codegen output, so a format pass does not mark it dirty.
+- The glossary accept list includes PI, the short form inside PI-QTST.
+- The improved dimer, `[Dimer] improved = true`, is the default.
+  With rgsaddle it now sends `rotation_tol = 0` to the min-mode session in place of `[Dimer] torque_min`.
+  Its rotation stops on `converged_angle` or `rotations_max`, as in eOn's own improved dimer.
+  The old value let rgsaddle stop at a rotational force of `torque_min`.
+  From rgsaddle 0.3.0 it also turned on the classic torque window, which can stop after one rotation.
+  The classic dimer and Lanczos keep `torque_min`.
+- The in-process path keeps the typed job result and does not build a results.dat buffer. Cluster adapters still format that text, and parse_results stays the reader for file workers.
+- The in-process record keeps a typed job result next to results.dat. That text file is formatted from the same record.
+- The install page says the conda-forge package does not contain the CPMD engine. `examples/rgpot_cpmd_blyp` is not in that getting-started list.
+- The instanton `newton_limit` default is the 64-bit maximum on Windows. `long` is 32 bits there, so the previous default stopped dense Newton on rings that still take it on Linux and macOS.
+- The instanton page states three limits. The rate reads the dense ring spectrum up to 4096 ring coordinates. Finite differences rebuild drifting Bofill bead blocks at most four times. A collapsed search writes `instanton_collapsed` 1 and `termination_reason` 1, and no rate. The page no longer says the rate never forms the ring Hessian.
+- The library-route exit is registered again after the engine shuts down, so process exit does not run library destructors on a live MPI world.
+- The numpy MCAMC solver copies the rate matrices and the cost vector before scaling them.
+- The optimizer page lists which eOn keys set the rgsaddle min-mode session (`[Main] finite_difference`, `[Dimer] torque_min`, `converged_angle` and `rotations_max`, `[Hessian] fd_scheme`), and `eon_schema.HessianConfig` gains `fd_scheme`, which the client already read. The `converged_angle`, `rotations_max` and `torque_min` descriptions say what the xtsci min-mode does with them.
+- The parallel-replica process table is replaced in one step, so a killed rewrite leaves the previous rows.
+- The path-integral sampler reuses its normal-mode workspace across steps.
+- The potential reference page lists RGPOT and renders `RgpotPot`, including `params_path` and `ranks_per_image`.
+- The potentials schema overlay matches the rgpot pin, including the expression tree and build identity.
+- The precision script runs the residual table and then the timing table.
+- The project documentation URL is `https://eondocs.org/`. The coarse page states that `discover_decide` does not require `use_mcamc`.
+- The pyeonclient wheel installs libreadcon_db.so beside the extension so repair can vendor it.
+- The pyeonclient wheel links the single Rust umbrella, so minimage symbols are present when Meson is forced onto the wraps.
+- The pyeonclient wheel vendors libreadcon_db.so, the cdylib the extension links.
+- The rate instanton's Newton search classifies a converged ring with finite-difference bead Hessians before accepting it, steps off a stationary ring of the wrong index, reaches the odd-sector probe of a half ring, and writes an early-stopped cooling ring under its own temperature.
+- The rate-instanton search keeps each bead block's count of negative curvatures at that of its last finite-difference version. A Bofill update that opens another negative curvature has its sign flipped. When the ring model still shows more negative curvatures than the last exact blocks, finite differences rebuild the blocks, at most four times. On a 1203-coordinate aluminium slab the plain updates had grown 11 spurious negative curvatures.
+- The readcon-db mirror loads `readcon_db.dll` on Windows, so a con file is copied into the corpus there as it is on Linux and macOS. A job test that deletes its work directory does not abort when that corpus file is still mapped.
+- The rgpot page and the CPMD BLYP example name params_path as the Strasbourg message.
+- The rgpot pkg-config floor is 3.5.1. The guide names rgpot 3.3.0 as the first release of `cpmdc_bind_calculator` and `rgpot::bindCalculators`.
+- The ring propagator takes its full step in one normal-mode multiply.
+- The test suite and the MCAMC numpy fallback set OpenBLAS to one thread before NumPy loads. OpenBLAS 0.3.30 otherwise deadlocks in its thread setup on the first solve after the client libraries are loaded.
+- The two-level-system energy of a band and of an instanton pair carries the zero-point difference of the two minima in its asymmetry, `tls_energy = sqrt((dV + dZPE)^2 + delta0^2)`, and both write `tunnel_asymmetry_zpe`.
+- The wire Geometry keeps forces, atom ids, and per-axis fixed bits, and it names the ConFrame fields it drops. An in-process job result carries those three lists.
+- The wrap install of librgpot links librgpot.so.4 from the library SONAME.
+- Transition counts and energy levels are replaced in one step. A write that stops partway leaves the previous file.
+- Two mobile atoms share a finite-difference color only when they are farther apart than the interaction cutoff.
+- Two server drivers started in one directory no longer both take the run. The lock file is created with an exclusive open, the process id is written and flushed, and a dead or truncated lock is removed once. Where fcntl is available the driver holds an flock, so a reused process id is not treated as the owner. acquirelock takes the lock, and aquirelock remains as a deprecated alias.
+- Windows pyeonclient wheels build with pixi's Eigen, pkg-config, and flang, and the client archives no longer ask MSVC for an import library it never wrote.
+- Windows pyeonclient wheels compile the chemfiles wrap as C++14. MSVC can build the string_view helpers that fail when that C++11 library inherits the project's C++20 mode, and the integer parse specializations are declared before that compiler instantiates them. The wrap renames chemfiles' VERSION file so it does not shadow the C++ version header.
+- With `[amsel] displacement = direction_cover`, the client begins each search at the start `amsel` planned. The client reads `displacement.con` only for `client_displace_type = load`; with any other value it drew its own displacement and the planned start was discarded. A job with an amsel start is sent with `load`, and a configuration that sets another value next to `direction_cover` is rejected. The client log names the file a search starts from.
+- With rgsaddle ABI minor 21 or newer, a climbing nudged elastic band on rgsaddle no longer stops with `xts_band_step: SURFACE_FAILED`. eOn turns off the session's own refinement of the climbing image, so the band stays the plain CI-NEB, and `ci_mmf` stays the OCI-NEB switch.
+- With rgsaddle ABI minor 22 or newer, `min_mode_method = dimer` on rgsaddle starts each rotation without the previous translation's rotation history, as eOn's dimer does. The Morse Pt saddle search takes 39 force calls again instead of 47.
+- With rgsaddle ABI minor 22 or newer, `min_mode_method = lanczos` on rgsaddle reads `[Lanczos] quit_early` again. When the curvature after the first Hessian action is within `tolerance` of the previous estimate, the search keeps the incoming mode and stops after that one action, as eOn's own Lanczos does.
+- With rgsaddle ABI minor 22 or newer, `min_mode_method = lanczos` on rgsaddle repeats the one-action Lanczos estimate until the curvature changes by less than `[Lanczos] tolerance`, or for `max_iterations` actions. It used to stop after one action and leave the saddle search unconverged.
+- With rgsaddle, dimer and Lanczos rotation use xts_minmode_estimate. The saddle search still climbs with its own optimizer. Davidson and the GP dimer stay their own solvers.
+- `Optimizer::run` with `opt_method = xtsci` now passes `time_step` as the time step of `fire`, `fire2` and `quickmin`, as `step()` already did.
+  With eindir-core linked, the call to `rgmin_minimize_eindir` used `max_move` instead, so `time_step` had no effect there.
+- `[Main] parallel = false` no longer starts rayon worker threads in the colored Hessian. A periodic box now takes its cutoff neighbors from `vesin` on the calling thread, where `linkcell` started a pool of workers on first use that stayed for the rest of the process.
+- `[Main] parallel` is now read from and written to JSON parameters. A JSON configuration with `parallel` set to false used to be ignored, so the dimer and the process search still started worker threads.
+- `[amsel] direction_seed` below zero is rejected when the configuration is read. It used to fail with an `OverflowError` at the first saddle search.
+- `confidence_scheme = amsel` counts as a find only a saddle search launched from the state itself. The reverse of the entry process was counted as one, so a state could be confident before any of its searches returned. A state without a find has confidence 0. A run made before this change has no record of own finds, and its states are searched again when it resumes.
+- `displace_all_listed` now moves every atom of a listed type. Previously the flag was applied only to `displace_atom_list`.
+- `lammps_threads = 1` no longer sends `package omp` to LAMMPS. A LAMMPS without the OPENMP package answered with an error, and every geometry was rejected once LAMMPS errors were checked.
+- `lbfgs_accept = energy` (and `nonmonotone`, and `lbfgs_secant = zhangxu`) no longer tests the band or min-mode saddle objective's energy, which its gradient does not descend: the band energy leaves out the springs and the climbing image goes up it, and the saddle search climbs along the mode. The test rejected good steps and spent up to ten halvings each, so the Pt heptamer bands of the optbench `eon/neb-pt-lbfgs` input averaged 3513 force calls instead of 317. Those objectives now take the plain step and log a warning. The `lbfgs.accept` and `xtsci.accept` member defaults read `energy` although every `Parameters` sets `none`; they now say `none`.
+- `ringSpectrum` removes the cycle by a spring-sized lift, the cyclic ring determinant reports a numerically singular ring, a straight ring keeps two rigid rotations, and the seed scans refuse a potential that returns the wrong count.
+- `total_force_calls` includes the calls of per-image potential instances: band images, the dimer image, and the second minimization of a process search. A `parallel = true` EAM band reported 2, the two endpoint calls.
+- `with_mpi` stays the client/server build. `with_rgpot_mpi` turns on rgpot calculator groups. The `mpirun -np 42` example names the client/server flag.
+- displace_atom_list = None is an empty list when a listed-atom displacement is selected. The value was parsed as an integer before the empty-list check, so the run stopped.
+- info.txt is replaced in one step. A failed write leaves the previous simulation metadata instead of a partial file.
+- prng.pkl is replaced in one step. A failed write leaves the previous random state instead of an empty file.
+- pyeonclient's bundled rgpot uses the private SONAME libeon_rgpot.so.4, the same kCxxSoversion the library exports.
+- savecon replaces a .con file in one step. A failed write leaves the previous file, and a compressed target stays compressed.
+- write_ini replaces config.ini in one step. A failed write leaves the previous file instead of a partial one.
+
+
 ## [3.6.0](https://github.com/TheochemUI/eOn/tree/3.6.0) - 2026-10-05
 
 ### Added
