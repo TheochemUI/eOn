@@ -2862,6 +2862,7 @@ NewtonOut newtonInstanton(std::vector<VectorXd> guess, double c,
     bool ok = false;
     std::vector<RingMode> ritz; // lowest Ritz pairs, ascending
     ColMajorXd denseOperator;
+    double denseSpectralRadius = 0.0;
     std::vector<MatrixXd> diag; // ring blocks the step solves with
     MatrixXd physicalBathHessian;
     VectorXd tau;
@@ -2982,8 +2983,16 @@ NewtonOut newtonInstanton(std::vector<VectorXd> guess, double c,
       }
       const ColMajorXd sym = 0.5 * (big + big.transpose());
       const Eigen::SelfAdjointEigenSolver<ColMajorXd> es(sym);
-      v.ritz.clear();
+      v.denseSpectralRadius = es.eigenvalues().cwiseAbs().maxCoeff();
+      // The step uses the unstable and soft eigenvectors, the climb fallback,
+      // and any mode with phase overlap above 1/2. For a normalized mode
+      // u, |lambda| |u.t() tau| <= ||H tau|| for the retained phase.
+      const double softLimit = 1e-8 * std::max(1.0, c);
+      const double phaseLimit = v.tau.size() ? 2.0 * (sym * v.tau).norm() : 0.0;
+      bool havePhysical = false;
       for (long i = 0; i < dim; ++i) {
+        if (havePhysical && es.eigenvalues()(i) > std::max(softLimit, phaseLimit))
+          break;
         RingMode m;
         m.theta = es.eigenvalues()(i);
         m.residual = 0.0;
@@ -2991,6 +3000,13 @@ NewtonOut newtonInstanton(std::vector<VectorXd> guess, double c,
         for (long j = 0; j < nb; ++j) {
           m.vector[static_cast<size_t>(j)] =
               es.eigenvectors().col(i).segment(j * f, f);
+        }
+        if (!havePhysical) {
+          const bool phase = v.tau.size() &&
+              std::abs(v.tau.dot(es.eigenvectors().col(i))) > 0.5;
+          const bool rigid = std::any_of(nullRing.begin(), nullRing.end(),
+              [&](const auto &r) { return std::abs(dot(m.vector, r)) > 0.5; });
+          havePhysical = !phase && !rigid;
         }
         v.ritz.push_back(std::move(m));
       }
@@ -3079,10 +3095,7 @@ NewtonOut newtonInstanton(std::vector<VectorXd> guess, double c,
         operatorBound += 2.0 * (*std::max_element(eta.begin(), eta.end()));
       }
       if (dim <= kDenseRing) {
-        operatorBound = 0.0;
-        for (const auto &mode : v.ritz) {
-          operatorBound = std::max(operatorBound, std::abs(mode.theta));
-        }
+        operatorBound = v.denseSpectralRadius;
       }
       const double cut =
           -64.0 * std::numeric_limits<double>::epsilon() * dim * operatorBound;
