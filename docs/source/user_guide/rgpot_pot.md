@@ -35,7 +35,8 @@ Cap'n Proto messages passed into the C ABI. The `rgpot` Meson subproject is
 `dependency('rgpot')` prefers an installed rgpot at 3.7.0 or newer that was
 built with `-Dwith_eam_table=true`. The Meson wrap is the fallback, and it
 turns that option on. A CPMD run that splits ranks uses the flag in the CPMD
-section.
+section. The calculator-group entry points `cpmdc_bind_calculator` and
+`rgpot::bindCalculators` first shipped in rgpot 3.3.0.
 
 ## Configuration
 
