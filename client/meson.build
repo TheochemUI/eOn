@@ -727,6 +727,7 @@ _deps += dl_dep
 # fails for anything the default profile skipped. Force pkg-config-only.
 _rgpot_proj = []
 _have_rgpot_wrap = false
+_bundle_rgpot_runtime = false
 # rgpot 3.7.0 is the minimum. The eam backend uses rgpot::EAMTablePot and
 # EAMTableConfig::skin: 3.6.0 added the EAMTable potential without skin, and
 # 3.5.1 has neither. 3.5.0 changed the C++ layout of PotCaps, LJConfig,
@@ -772,12 +773,17 @@ if not _rgpot_pkg.found()
         rgpot_opts += {'with_rpc': true}
     endif
     _rgpot_proj = subproject('rgpot', default_options: rgpot_opts)
-    # Wrap-built librgpot is not installed (rgpot install: not
-    # is_subproject; CI uses --skip-subprojects). eonclient's rpath
-    # looks in prefix/lib for librgpot.3.dylib.
+    _have_rgpot_wrap = true
+    _rgpot_target = _rgpot_proj.get_variable('rgpot')
+    _rgpot_path = _rgpot_target.full_path()
+    # Static libraries are linked into the consumer and have no loadable runtime.
+    _bundle_rgpot_runtime = not (_rgpot_path.endswith('.a') or _rgpot_path.endswith('.lib'))
+endif
+
+if _bundle_rgpot_runtime
     meson.add_install_script(
         find_program(meson.project_source_root() / 'scripts' / 'install_wrap_rgpot.py'),
-        _rgpot_proj.get_variable('rgpot').full_path(),
+        _rgpot_path,
         get_option('libdir'),
     )
     # meson-python packs the install plan, not copies made by an install
@@ -793,7 +799,7 @@ if not _rgpot_pkg.found()
     endif
     custom_target(
         'librgpot-soname-for-client',
-        input: _rgpot_proj.get_variable('rgpot'),
+        input: _rgpot_target,
         output: _rgpot_wheel_name,
         command: [
             py,
@@ -806,7 +812,6 @@ if not _rgpot_pkg.found()
         install_dir: host_system == 'windows' ? get_option('bindir') : get_option('libdir'),
         build_by_default: true,
     )
-    _have_rgpot_wrap = true
 endif
 
 # The compiler records the prefix libdir as DT_RPATH ahead of the $ORIGIN

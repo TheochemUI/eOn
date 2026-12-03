@@ -190,25 +190,11 @@ py.install_sources(
     subdir: 'pyeonclient',
 )
 
-# Wrap librgpot is not in the meson-python RECORD if we only copy it from
-# an install script into prefix/lib. custom_target+install ships the
-# SONAME next to _core so the wheel dlopens it. The number is
-# kCxxSoversion (librgpot.so.N / librgpot.N.dylib), not the project
-# version in the real filename librgpot.so.3.5.1. Windows has no cp -a.
-if not _rgpot_pkg.found()
-    # kCxxSoversion. rgpot 3.7.0 is 6 (librgpot.so.6). The project
-    # version is 3.7.0, so the filename major is not the SONAME.
-    _rgpot_sover = _rgpot_proj.get_variable('rgpot_cxx_soversion')
-    if host_system == 'darwin'
-        _rgpot_wheel_name = 'librgpot.' + _rgpot_sover + '.dylib'
-    elif host_system == 'windows'
-        _rgpot_wheel_name = 'rgpot.dll'
-    else
-        _rgpot_wheel_name = 'librgpot.so.' + _rgpot_sover
-    endif
+# Install the wrapped shared library beside the Python extension for dynamic loading.
+if _bundle_rgpot_runtime
     _rgpot_for_py = custom_target(
         'librgpot-soname-for-pyeonclient',
-        input: _rgpot_proj.get_variable('rgpot'),
+        input: _rgpot_target,
         output: _rgpot_wheel_name,
         command: [
             py,
