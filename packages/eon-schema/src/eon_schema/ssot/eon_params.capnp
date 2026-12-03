@@ -314,6 +314,7 @@ struct LinebOptions {
   interpolated_hessian @21 :Bool = false;
   image_hessian_step @22 :Float64 = 0.0;
   adjacent_alignment @23 :Bool = false;
+  search_model @24 :Text = "direct";
 }
 
 # ---------------------------------------------------------------------

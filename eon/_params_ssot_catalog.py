@@ -428,6 +428,13 @@ CATALOG = {
           "ordinal": 23,
           "snake": "adjacent_alignment",
           "type": "Bool"
+        },
+        {
+          "capnp": "search_model",
+          "default": "direct",
+          "ordinal": 24,
+          "snake": "search_model",
+          "type": "Text"
         }
       ],
       "json_name": "Lineb",
