@@ -6,6 +6,15 @@
   "type": "object",
   "additionalProperties": false,
   "properties": {
+    "search_model": {
+      "default": "direct",
+      "description": "Model used to propose LI-NEB path updates.",
+      "enum": [
+        "direct",
+        "gpridge"
+      ],
+      "type": "string"
+    },
     "initial_path": {
       "default": "",
       "description": "Multi-frame seed band (neb.con). Interior images must start at or above energy plus the turning width.",

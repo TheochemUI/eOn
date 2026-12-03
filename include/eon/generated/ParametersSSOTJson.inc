@@ -68,7 +68,8 @@ inline void project_ssot_json_write(json &j, const Parameters &p) {
         {"interpolated_force_clock", o.interpolated_force_clock},
         {"interpolated_hessian", o.interpolated_hessian},
         {"image_hessian_step", o.image_hessian_step},
-        {"adjacent_alignment", o.adjacent_alignment}
+        {"adjacent_alignment", o.adjacent_alignment},
+        {"search_model", o.search_model}
     };
   }
 }
@@ -154,5 +155,6 @@ inline void project_ssot_json_read(const json &j, Parameters &p) {
     if (s.contains("interpolated_hessian")) o.interpolated_hessian = s.at("interpolated_hessian").get<decltype(o.interpolated_hessian)>();
     if (s.contains("image_hessian_step")) o.image_hessian_step = s.at("image_hessian_step").get<decltype(o.image_hessian_step)>();
     if (s.contains("adjacent_alignment")) o.adjacent_alignment = s.at("adjacent_alignment").get<decltype(o.adjacent_alignment)>();
+    if (s.contains("search_model")) o.search_model = s.at("search_model").get<decltype(o.search_model)>();
   }
 }

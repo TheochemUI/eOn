@@ -65,4 +65,5 @@
     o.interpolated_hessian = GD::LINEB_INTERPOLATED_HESSIAN;
     o.image_hessian_step = GD::LINEB_IMAGE_HESSIAN_STEP;
     o.adjacent_alignment = GD::LINEB_ADJACENT_ALIGNMENT;
+    o.search_model = std::string(GD::LINEB_SEARCH_MODEL);
   }
