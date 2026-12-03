@@ -188,10 +188,14 @@ along the reaction path far enough to bracket the new turning surfaces.
 The following entries supplement `initial_path` and `energy` in the
 molecular job. They express the paper’s dimensionless-action controls
 using a reference mass of 1 amu and eOn’s default `hbar = 0.06466`.
+Section II.B aligns each molecular image with its preceding neighbor
+by a mass-weighted rigid fit. Select this convention with
+`adjacent_alignment = true`.
 
 ```ini
 [Lineb]
 molecular = true
+adjacent_alignment = true
 linear_seed = false
 endpoint_convergence = true
 projected_verlet = true
