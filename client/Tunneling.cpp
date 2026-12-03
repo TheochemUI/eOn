@@ -27,6 +27,7 @@
 #include <Eigen/LU>
 #include <Eigen/QR>
 
+#include "RingLapackConfig.h"
 #ifdef EON_RING_LAPACK_MODULE
 #include "eon/DynLib.h"
 #include <filesystem>
