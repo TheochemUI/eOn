@@ -37,10 +37,11 @@ temperature is in kelvin.
 
 ## Install the Linux client from a source distribution
 
-The `eon-akmc` source distribution built from this checkout bundles the
-pinned rginstanton library with the client. With the native build
-prerequisites in {doc}`../install/index` installed, run the following
-commands from the checkout in a fresh Python environment:
+The `eon-akmc` 3.7.0 source distribution bundles the pinned rginstanton
+library with the client. To reproduce the example from the release, use
+the `v3.7.0` eOn checkout, Rust 1.88 or newer, a C++ toolchain, and the
+native build prerequisites in {doc}`../install/index`. Run these commands
+from the checkout in a fresh Python environment:
 
 ```bash
 python -m pip install build
