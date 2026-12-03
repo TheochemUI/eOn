@@ -342,9 +342,11 @@ std::vector<std::string> LinebJob::run(void) {
 #endif
 
   if (rc != RGINSTANTON_OK) {
+    const char *solver = o.search_model == "gpridge"
+                             ? "rginstanton_lineb_solve_configured"
+                             : "rginstanton_lineb_solve_counted_rate";
     std::string message =
-        std::string("lineb: rginstanton_lineb_solve_counted_rate: ") +
-        rginstanton_status_name(rc);
+        std::string("lineb: ") + solver + ": " + rginstanton_status_name(rc);
     const char *detail = rginstanton_last_error();
     if (detail && *detail) {
       message += std::string(" (") + detail + ")";
