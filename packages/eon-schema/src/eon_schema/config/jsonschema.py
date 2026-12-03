@@ -203,6 +203,11 @@ def section_json_schema(
     required = [rename[name] for name in raw.get("required", []) if name in rename]
     if required:
         document["required"] = required
+    if "allOf" in raw:
+        # Section conditions refer to the Pydantic property names.
+        if any(src != dst for src, dst in rename.items()):
+            raise ValueError(f"conditional schema for [{section}] uses renamed INI keys")
+        document["allOf"] = raw["allOf"]
     if "$defs" in raw:
         document["$defs"] = raw["$defs"]
     return document
