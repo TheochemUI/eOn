@@ -48,12 +48,15 @@ private:
   std::vector<std::string> paths_{};
 };
 template <int Id> struct ProcessKernel {
-  rgpot::PotCaps caps() const { return {.reentrancy = rgpot::Reentrancy::ProcessSerial}; }
+  rgpot::PotCaps caps() const {
+    return {.reentrancy = rgpot::Reentrancy::ProcessSerial};
+  }
   void forceBatch(const rgpot::ForceBatch &batch) const {
-    batch.out[0].energy = std::async(std::launch::async, [] {
-      std::unique_lock lock(eonc::rgpotProcessMutex(), std::try_to_lock);
-      return lock.owns_lock() ? 0 : Id;
-    }).get();
+    batch.out[0].energy =
+        std::async(std::launch::async, [] {
+          std::unique_lock lock(eonc::rgpotProcessMutex(), std::try_to_lock);
+          return lock.owns_lock() ? 0 : Id;
+        }).get();
   }
 #ifdef RGPOT_HAS_CACHE
   void setCache(rgpot::cache::PotentialCache *) {}
