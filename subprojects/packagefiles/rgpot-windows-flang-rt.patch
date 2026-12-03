@@ -1,9 +1,9 @@
 --- a/meson.build
 +++ b/meson.build
-@@ -207,6 +207,22 @@
+@@ -287,6 +287,22 @@
              endif
-         endif
-     endforeach
+         endforeach
+     endif
 +    # Meson 1.12 passes -Werror=implicit-function-declaration to flang-new.
 +    # flang 19 rejects that flag, so find_library never sees the runtime
 +    # even when the import libraries sit beside the compiler.
@@ -20,6 +20,6 @@
 +            endforeach
 +        endforeach
 +    endif
-     # A toolchain that ships only the versioned runtime (conda's
-     # libgfortran.so.5 without the libgfortran.so link) is invisible to
-     # find_library; ask the compiler where its runtime lives and link that
+ endif
+ 
+ # --------------------- Optional dependencies

@@ -32,20 +32,11 @@ Cap'n Proto messages passed into the C ABI. The `rgpot` Meson subproject is
 `subprojects/rgpot.wrap`, and the build pulls `nwchempot_dep` and
 `cpmdpot_dep`. Serve mode uses `ptlrpc_dep` under `-Dwith_serve`.
 
-`dependency('rgpot')` prefers an installed rgpot at 3.5.1 or newer.
-`cpmdc_bind_calculator` and `rgpot::bindCalculators` first ship in rgpot
-3.3.0. rgpot 3.5.0 changed the C++ layout of PotCaps, LJConfig,
-LJClusterConfig and MorseConfig but kept soversion 3. 3.5.1 publishes
-that layout as librgpot.so.4. An older install fails at configure time.
-The Meson wrap is the fallback. The checkout is
-`e40fd175f5230098d56333bf2aff38cd839dc810` (rgpot 3.5.1 or newer,
-librgpot.so.4). rgpot develop
-`9e1abb3cd3eeb5cd276c3ad20a809d46fc395ec6` stores the EON r2549 aluminium
-parameters at single precision. That develop tree has no EMT interface,
-no calculator groups, and soversion 3, so the wrap does not check it
-out. `rgpot-eam-al-r2549-literals.patch` applies those literals on this
-checkout. A CPMD run that splits ranks uses the flag in the CPMD
-section.
+`dependency('rgpot')` prefers an installed rgpot at 3.7.0 or newer that was
+built with `-Dwith_eam_table=true`. The Meson wrap is the fallback, and it
+turns that option on. A CPMD run that splits ranks uses the flag in the CPMD
+section. The calculator-group entry points `cpmdc_bind_calculator` and
+`rgpot::bindCalculators` first shipped in rgpot 3.3.0.
 
 ## Configuration
 
@@ -122,6 +113,35 @@ params_path = orca.params
 
 For an isolated-molecule tunneling calculation, combine these sections
 with the seed and `[Lineb]` controls in [the LI-NEB guide](project:lineb.md).
+
+### EAM table
+
+`backend = eam` reads a tabulated embedded-atom potential through
+`rgpot::EAMTablePot`. It needs no engine library, and nothing in it names an
+element: the table decides which atomic numbers it covers.
+
+```{code-block} ini
+[Potential]
+potential = rgpot
+
+[RgpotPot]
+backend = eam
+table_path = /path/to/table.eam.alloy
+table_format = setfl
+neighbor_skin = 1.0
+```
+
+`table_path` is a LAMMPS table file. `table_format` is `funcfl` (alias `eam`),
+`setfl` (aliases `eam/alloy`, `alloy`), or `fs` (aliases `eam/fs`,
+`finnis-sinclair`). `neighbor_skin` is the Verlet skin of the pair list in
+angstrom. It changes when the list is rebuilt, not the result. Energies are in
+the units of the table, eV for the LAMMPS metal files. A relative `table_path`
+is resolved against the directory of the `config.ini` it was read from when
+that file is loaded, so changing the working directory afterwards does not
+move it; when the parameters come from INI text or JSON
+(`Parameters.load_ini_text`, `load_json`) there is no such directory and it is
+relative to the working directory when the potential is built. An empty or omitted `table_path`, an unreadable file, or an unknown
+`table_format` stops the run when the potential is built.
 
 ### Metatomic
 
