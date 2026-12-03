@@ -1441,6 +1441,12 @@ std::vector<double> frictionEta(const RateInstantonOptions &options,
   return {options.frictionEta};
 }
 
+bool unitLinkWeights(const std::vector<double> &weights, size_t beads) {
+  return weights.size() == beads &&
+         std::all_of(weights.begin(), weights.end(),
+                     [](double weight) { return weight == 1.0; });
+}
+
 RingEval evaluateRing(
     const std::vector<VectorXd> &x, double c, const BatchPotential &potential,
     double energyShift = 0.0, const std::vector<double> &eta = {},
@@ -4270,8 +4276,16 @@ RateInstanton optimizeRateInstanton(const VectorXd &saddle,
   if (options.newtonLimit > 0 &&
       active * saddle.size() <= options.newtonLimit &&
       (!denseBath || active * saddle.size() <= kDenseRing)) {
-    return optimizeRateByNewton(saddle, hessSaddle, beta, std::move(guess),
-                                potential, options);
+    if (unitLinkWeights(options.discretization, static_cast<size_t>(N))) {
+      // An explicit list selects a full ring. Unit weights have exactly
+      // the same action, derivatives and Newton trajectory as uniform links.
+      options.halfRing = false;
+      options.discretization.clear();
+    }
+    auto result = optimizeRateByNewton(saddle, hessSaddle, beta, std::move(guess),
+                                       potential, options);
+    result.discretization = request.discretization;
+    return result;
   }
   if (!options.discretization.empty()) {
     throw std::invalid_argument(
@@ -4869,7 +4883,8 @@ void instantonRate(RateInstanton &inst, const RingBeadHessian &hessian,
   const double c = 1.0 / (bnh * bnh);
   const MatrixXd eye = MatrixXd::Identity(f, f);
   const std::vector<double> *linkWeight =
-      inst.discretization.empty() ? nullptr : &inst.discretization;
+      inst.discretization.empty() || unitLinkWeights(inst.discretization, N)
+          ? nullptr : &inst.discretization;
 
   std::vector<MatrixXd> hBead(static_cast<size_t>(N));
   for (long j = 0; j < N; ++j) {
