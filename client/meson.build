@@ -47,6 +47,32 @@ if get_option('use_mkl')
     )
 endif
 
+# OpenBLAS and standalone LAPACKE both provide the same C eigensolver.
+_lapacke_option = get_option('with_lapacke')
+if not _lapacke_option.disabled()
+    _have_lapacke = false
+    foreach _provider : ['lapacke', 'openblas']
+        _lapacke = dependency(_provider, required: false)
+        if _lapacke.found() and cppc.links(
+            '''#include <lapacke.h>
+               int main() {
+                   double a = 1.0, w = 0.0;
+                   return LAPACKE_dsyevd(LAPACK_COL_MAJOR, 'V', 'L', 1, &a, 1, &w);
+               }''',
+            dependencies: _lapacke,
+            name: _provider + ' symmetric divide-and-conquer eigensolver',
+        )
+            _deps += _lapacke
+            _args += ['-DEON_LAPACKE']
+            _have_lapacke = true
+            break
+        endif
+    endforeach
+    if _lapacke_option.enabled() and not _have_lapacke
+        error('with_lapacke requires lapacke.h and LAPACKE_dsyevd')
+    endif
+endif
+
 # Platform detection
 host_system = host_machine.system()
 is_windows = host_system == 'windows'
