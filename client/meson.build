@@ -340,11 +340,11 @@ features_list = [
     ['WITH_RGMIN', 'rgmin minimizers'],
     ['WITH_RGSADDLE', 'rgsaddle band and min-mode'],
     ['WITH_RGSADDLE_BAND_PRECON', 'rgsaddle band exp metric and ODE12r'],
-    ['WITH_RGSADDLE_LINEB', 'rgsaddle fixed-energy LI-NEB'],
-    ['WITH_RGSADDLE_LINEB_COUNTS', 'LI-NEB phase-resolved counts'],
-    ['WITH_RGSADDLE_LINEB_ORBIT', 'LI-NEB rate orbit output'],
-    ['WITH_RGSADDLE_LINEB_TURNING', 'LI-NEB measured turning point'],
-    ['WITH_RGSADDLE_LINEB_RATE', 'LI-NEB image Hessians and rate counts'],
+    ['WITH_RGINSTANTON', 'rginstanton fixed-energy LI-NEB'],
+    ['WITH_RGINSTANTON', 'LI-NEB phase-resolved counts'],
+    ['WITH_RGINSTANTON', 'LI-NEB rate orbit output'],
+    ['WITH_RGINSTANTON', 'LI-NEB measured turning point'],
+    ['WITH_RGINSTANTON', 'LI-NEB image Hessians and rate counts'],
 ]
 
 # features_string + version.h are assembled AFTER optional with_* blocks append
@@ -410,40 +410,23 @@ if get_option('with_rgsaddle')
     endif
     _deps += rgsaddle_dep
     _args += ['-DWITH_RGSADDLE']
-    cpp = meson.get_compiler('cpp')
-    orbit_header = cpp.has_header_symbol(
-        'rgsaddle.h', 'RGSADDLE_HAS_LINEB_ORBIT', dependencies: rgsaddle_dep,
-    )
-    orbit_library = cpp.has_function('rgsaddle_lineb_solve_counted_orbit', dependencies: rgsaddle_dep)
-    if orbit_header != orbit_library
-        error('The rgsaddle.h orbit capability (RGSADDLE_HAS_LINEB_ORBIT) disagrees with the installed library (rgsaddle_lineb_solve_counted_orbit). Install matching rgsaddle headers and library.')
-    endif
     # 0.3.0: rgsaddle_band_set_exp_precon and RGSADDLE_METHOD_ODE12R.
     if rgsaddle_dep.version().version_compare('>=0.3.0')
         _args += ['-DWITH_RGSADDLE_BAND_PRECON']
     endif
-    if meson.get_compiler('cpp').has_function(
-        'rgsaddle_lineb_solve',
-        prefix: '#include <rgsaddle.h>',
-        dependencies: rgsaddle_dep,
-    )
-        _args += ['-DWITH_RGSADDLE_LINEB']
-        foreach api, flag : {
-            'rgsaddle_lineb_solve_counted': 'WITH_RGSADDLE_LINEB_COUNTS',
-            'rgsaddle_lineb_solve_counted_rate': 'WITH_RGSADDLE_LINEB_RATE',
-            'rgsaddle_lineb_solve_counted_turning': 'WITH_RGSADDLE_LINEB_TURNING',
-            'rgsaddle_lineb_solve_with_kappa': 'WITH_RGSADDLE_LINEB_KAPPA',
-        }
-            if meson.get_compiler('cpp').has_function(
-                api, prefix: '#include <rgsaddle.h>', dependencies: rgsaddle_dep,
-            )
-                _args += ['-D' + flag]
-            endif
-        endforeach
-    endif
-    if orbit_library
-        _args += ['-DWITH_RGSADDLE_LINEB_ORBIT']
-    endif
+endif
+
+if get_option('with_rginstanton')
+    rginstanton_dep = dependency('rginstanton', method: 'pkg-config', required: true)
+    foreach api : ['rginstanton_abi_stamp', 'rginstanton_lineb_solve_counted_rate']
+        if not meson.get_compiler('cpp').has_function(
+            api, prefix: '#include <rginstanton.h>', dependencies: rginstanton_dep,
+        )
+            error('Cannot link ' + api + '. Check the installed rginstanton header, library and compiler sysroot in meson-logs/meson-log.txt.')
+        endif
+    endforeach
+    _deps += rginstanton_dep
+    _args += ['-DWITH_RGINSTANTON']
 endif
 
 eigen_dep = dependency('eigen3', required: false)
@@ -2496,9 +2479,9 @@ if get_option('with_tests')
         test_array += [['test_rgsaddle_band', 'RgsaddleBandTest.cpp', 'neb_morse']]
         test_array += [['test_rgsaddle_neb', 'RgsaddleNEBTest.cpp', 'neb_lj13']]
         test_array += [['test_rgsaddle_irc', 'RgsaddleIrcTest.cpp', 'neb_lj13']]
-        test_array += [['test_lineb_job', 'LinebJobTest.cpp', 'neb_morse']]
-        test_array += [['test_lineb_seed', 'LinebSeedTest.cpp', 'neb_morse']]
     endif
+    test_array += [['test_lineb_job', 'LinebJobTest.cpp', 'neb_morse']]
+    test_array += [['test_lineb_seed', 'LinebSeedTest.cpp', 'neb_morse']]
     # Without rgsaddle it checks that prfo_refine is refused before a search.
     test_array += [['test_prfo_refine', 'PrfoRefineTest.cpp', 'neb_lj13']]
     if with_rgmin
