@@ -21,6 +21,7 @@
 #include <algorithm>
 #include <cstddef>
 #include <format>
+#include <iostream>
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -241,8 +242,10 @@ int xtsciBandSurface(void *user, void *request) {
 #endif
     // Rows carried by this request and the band image of row 0. The
     // session sends the whole band on its first evaluation, the interior
-    // images 1 .. band - 2 afterwards, or one image with
-    // RGSADDLE_REQ_ONE_IMAGE.
+    // images 1 .. band - 2 afterwards, or one image named by its band
+    // index: with RGSADDLE_REQ_ONE_IMAGE n_images stays the band length,
+    // and the min-mode refinement's RGSADDLE_REQ_CLIMBING_IMAGE request
+    // without it carries n_images = 1.
     int64_t rows = 0;
     int64_t first = 0;
     if ((req->flags & RGSADDLE_REQ_ONE_IMAGE) != 0) {
@@ -412,7 +415,12 @@ int xtsciSolidBandSurface([[maybe_unused]] void *user,
       cellToRowMajor(image.cauchyStress(), req->stresses + 9 * r);
     }
     return RGSADDLE_OK;
+  } catch (const std::exception &error) {
+    std::cerr << "rgsaddle surface evaluation failed: " << error.what() << '\n';
+    return RGSADDLE_SURFACE_FAILED;
   } catch (...) {
+    std::cerr << "rgsaddle surface evaluation failed with a non-standard "
+                 "exception\n";
     return RGSADDLE_SURFACE_FAILED;
   }
 #else

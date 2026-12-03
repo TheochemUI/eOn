@@ -1,6 +1,9 @@
 [wrap-git]
 directory = potentials-schema
 url = https://github.com/OmniPotentRPC/potentials-schema.git
-revision = 2a1d127c2dd0172fc4ea3412f267faebc942b46f
-# The canonical overlay matches the pinned rgpot RPC and core schemas.
-patch_directory = potentials-schema
+# 190fee6 is the potentials-schema commit rgpot 3.7.0 pins (upstream
+# feat/cp2k-arm: main 7fa9046 plus the CP2K arm). Its Potentials.capnp is
+# byte-identical to the one rgpot 3.7.0 vendors, which the schema-sync tests
+# of the rgpot suite compare, so the checkout needs no overlay.
+revision = 190fee68f3fb99e0b99ac200d25c7d484b7dac9e
+depth = 1

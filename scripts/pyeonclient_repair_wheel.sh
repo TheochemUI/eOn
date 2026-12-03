@@ -168,8 +168,8 @@ repair_one() {
           # still missing. Try find under search roots (SONAME or so.N.X.Y).
           resolved="$(find ${search//:/ } -maxdepth 6 \( -name "$needed" -o -name "${needed}.*" \) 2>/dev/null | head -1 || true)"
         fi
-        # rgpot 3.5.1's file is librgpot.so.3.5.1 and its SONAME is
-        # librgpot.so.4. A copy named for the project version does not
+        # rgpot 3.7.0's file is librgpot.so.3.7.0 and its SONAME is
+        # librgpot.so.6. A copy named for the project version does not
         # match the NEEDED entry. Take the file whose SONAME does.
         if [[ -z "${resolved:-}" || ! -f "$resolved" ]] && [[ "$needed" == librgpot.so.* ]]; then
           local cand soname
@@ -269,12 +269,17 @@ repair_one() {
   # librgpot.so.N the copy loaded first serves both, so `import rgpot` after
   # `import pyeonclient` failed with an undefined rgpot::D3Pot typeinfo.
   # pyeonclient bundles librgpot. It does not link the pip rgpot wheel.
-  # The bundled copy takes one private SONAME so both packages can load.
-  # N is kCxxSoversion in rgpot's CxxLayout.hpp (4 on the current pin).
-  local old_soname new_soname so
-  declare -A soname_map=(
-    [librgpot.so.4]=libeon_rgpot.so.4
-  )
+  # The bundled copy takes one private SONAME, libeon_rgpot.so.N, with the
+  # same N the link recorded. rgpot 3.7.0 records librgpot.so.6.
+  local old_soname new_soname so needed
+  declare -A soname_map=()
+  while IFS= read -r -d '' so; do
+    while IFS= read -r needed; do
+      if [[ "$needed" =~ ^librgpot\.so\.([0-9]+)$ ]]; then
+        soname_map["$needed"]="libeon_rgpot.so.${BASH_REMATCH[1]}"
+      fi
+    done < <(needed_libs "$so")
+  done < <(find "$work" -type f \( -name '*.so' -o -name '*.so.*' \) -print0)
   local src
   for old_soname in "${!soname_map[@]}"; do
     new_soname="${soname_map[$old_soname]}"
