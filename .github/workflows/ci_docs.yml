@@ -38,6 +38,9 @@ jobs:
           # gitversion.py only needs `git log -1`
           fetch-depth: 1
 
+      - name: Check tagged documentation retention
+        run: python3 -m unittest discover -s tests/release -p test_docs_publication.py
+
       - uses: prefix-dev/setup-pixi@a0af7a228712d6121d37aba47adf55c1332c9c2e # v0.9.4
         with:
           cache: true
@@ -80,7 +83,7 @@ jobs:
         env:
           NB_EXECUTION_MODE: ${{ env.NB_EXECUTION_MODE }}
           EON_DOCS_BASE_URL: ${{ startsWith(github.ref, 'refs/tags/') && format('https://eondocs.org/versions/{0}/', github.ref_name) || 'https://eondocs.org/' }}
-          EON_DOCS_SOURCE_VERSION: ${{ github.ref_name }}
+          EON_DOCS_SOURCE_VERSION: ${{ github.head_ref || github.ref_name }}
         run: |
           sphinx-build -b html -j auto docs/source docs/build/html
           pixi run -e docs-mta install-doxyhtml
