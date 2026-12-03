@@ -27,6 +27,10 @@
 #include <Eigen/LU>
 #include <Eigen/QR>
 
+#ifdef EON_LAPACKE
+#include <lapacke.h>
+#endif
+
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -798,6 +802,21 @@ constexpr long kRitzCap = 400;
 
 using ColMajorXd =
     Eigen::Matrix<double, Eigen::Dynamic, Eigen::Dynamic, Eigen::ColMajor>;
+
+std::pair<VectorXd, ColMajorXd> symmetricRingSpectrum(const ColMajorXd &matrix) {
+#ifdef EON_LAPACKE
+  if (matrix.rows() >= 128) {
+    ColMajorXd vectors(matrix);
+    VectorXd values(matrix.rows());
+    const auto n = static_cast<lapack_int>(matrix.rows());
+    if (LAPACKE_dsyevd(LAPACK_COL_MAJOR, 'V', 'L', n, vectors.data(), n,
+                       values.data()) == 0)
+      return {std::move(values), std::move(vectors)};
+  }
+#endif
+  const Eigen::SelfAdjointEigenSolver<ColMajorXd> solver(matrix);
+  return {solver.eigenvalues(), solver.eigenvectors()};
+}
 
 // The open chain J with diagonal blocks A_k, each already holding the bead
 // Hessian plus 2 c I, and -c I between neighbours.
@@ -2981,8 +3000,8 @@ NewtonOut newtonInstanton(std::vector<VectorXd> guess, double c,
         }
       }
       const ColMajorXd sym = 0.5 * (big + big.transpose());
-      const Eigen::SelfAdjointEigenSolver<ColMajorXd> es(sym);
-      v.denseSpectralRadius = es.eigenvalues().cwiseAbs().maxCoeff();
+      const auto [values, vectors] = symmetricRingSpectrum(sym);
+      v.denseSpectralRadius = values.cwiseAbs().maxCoeff();
       // The step uses the unstable and soft eigenvectors, the climb fallback,
       // and any mode with phase overlap above 1/2. For a normalized mode
       // u, |lambda| |u.t() tau| <= ||H tau|| for the retained phase.
@@ -2991,20 +3010,20 @@ NewtonOut newtonInstanton(std::vector<VectorXd> guess, double c,
       bool havePhysical = false;
       for (long i = 0; i < dim; ++i) {
         if (havePhysical &&
-            es.eigenvalues()(i) > std::max(softLimit, phaseLimit))
+            values(i) > std::max(softLimit, phaseLimit))
           break;
         RingMode m;
-        m.theta = es.eigenvalues()(i);
+        m.theta = values(i);
         m.residual = 0.0;
         m.vector.assign(static_cast<size_t>(nb), VectorXd::Zero(f));
         for (long j = 0; j < nb; ++j) {
           m.vector[static_cast<size_t>(j)] =
-              es.eigenvectors().col(i).segment(j * f, f);
+              vectors.col(i).segment(j * f, f);
         }
         if (!havePhysical) {
           const bool phase =
               v.tau.size() &&
-              std::abs(v.tau.dot(es.eigenvectors().col(i))) > 0.5;
+              std::abs(v.tau.dot(vectors.col(i))) > 0.5;
           const bool rigid =
               std::any_of(nullRing.begin(), nullRing.end(), [&](const auto &r) {
                 return std::abs(dot(m.vector, r)) > 0.5;
