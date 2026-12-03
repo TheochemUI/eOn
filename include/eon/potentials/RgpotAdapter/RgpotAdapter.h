@@ -9,6 +9,7 @@
 */
 #pragma once
 
+#include <functional>
 #include <memory>
 #include <mutex>
 #include <stdexcept>
@@ -26,12 +27,23 @@
 #include "rgpot/ForceStructs.hpp"
 #include "rgpot/pot_caps.hpp"
 
+namespace eonc {
+
+/// Recreate an independent kernel with its original construction parameters.
+class RgpotImageProvider {
+public:
+  virtual ~RgpotImageProvider() = default;
+  virtual std::shared_ptr<Potential> makeImage(const Parameters &params) const = 0;
+};
+
+} // namespace eonc
+
 /// Wraps one rgpot kernel as an eOn Potential.
 ///
 /// Scalar and batched requests use rgpot's public batch interface so its
 /// result cache and kernel accounting apply to both paths.
 template <class RPot>
-class RgpotAdapter final : public eonc::Potential, public eonc::ForceStressProvider
+class RgpotAdapter final : public eonc::Potential, public eonc::ForceStressProvider, public eonc::RgpotImageProvider
 #ifdef RGPOT_HAS_CACHE
     ,
                            public eonc::RgpotCacheProvider
@@ -52,6 +64,12 @@ public:
   RgpotAdapter(eonc::PotType ptype, const eonc::Parameters &params,
                const Cfg &cfg, eonc::IPluginLoader &loader)
       : eonc::Potential(ptype, params), pot_(cfg), loader_(loader) {
+    if constexpr (std::is_copy_constructible_v<Cfg>) {
+      imageFactory_ = [cfg](eonc::PotType type, const eonc::Parameters &p,
+                            eonc::IPluginLoader &source) {
+        return std::make_shared<RgpotAdapter>(type, p, cfg, source);
+      };
+    }
     finishConstruct(params);
   }
 
@@ -79,6 +97,14 @@ public:
       : eonc::Potential(ptype, params), pot_(std::move(kernel)),
         loader_(loader) {
     finishConstruct(params);
+  }
+
+  std::shared_ptr<eonc::Potential>
+  makeImage(const eonc::Parameters &params) const override {
+    if (imageFactory_) {
+      return imageFactory_(getType(), params, loader_);
+    }
+    return nullptr;
   }
 
 #ifdef RGPOT_HAS_CACHE
@@ -262,6 +288,9 @@ private:
     }
   }
 
+  std::function<std::shared_ptr<eonc::Potential>(
+      eonc::PotType, const eonc::Parameters &, eonc::IPluginLoader &)>
+      imageFactory_;
   RPot pot_;
   eonc::IPluginLoader &loader_;
   std::mutex kernelMutex_;
