@@ -2350,8 +2350,7 @@ VectorXd chainIndexOneStep(const std::vector<RingMode> &ritz,
                            const Climb &climb,
                            const std::vector<MatrixXd> &diag, double spring,
                            bool closed, const std::vector<VectorXd> &grad,
-                           const VectorXd &tau,
-                           const ColMajorXd &denseOperator,
+                           const VectorXd &tau, const ColMajorXd &denseOperator,
                            const std::vector<std::vector<VectorXd>> &nullRing,
                            const std::vector<double> *weight = nullptr,
                            const std::vector<double> &eta = {},
@@ -2967,8 +2966,8 @@ NewtonOut newtonInstanton(std::vector<VectorXd> guess, double c,
         const long links = half ? nb - 1 : nb;
         for (long j = 0; j < links; ++j) {
           const long next = (j + 1) % nb;
-          const double coupling = linkWeight && !linkWeight->empty()
-                                      ? c / (*linkWeight)[j] : c;
+          const double coupling =
+              linkWeight && !linkWeight->empty() ? c / (*linkWeight)[j] : c;
           big.block(j * f, next * f, f, f).diagonal().array() -= coupling;
           big.block(next * f, j * f, f, f).diagonal().array() -= coupling;
         }
@@ -2991,7 +2990,8 @@ NewtonOut newtonInstanton(std::vector<VectorXd> guess, double c,
       const double phaseLimit = v.tau.size() ? 2.0 * (sym * v.tau).norm() : 0.0;
       bool havePhysical = false;
       for (long i = 0; i < dim; ++i) {
-        if (havePhysical && es.eigenvalues()(i) > std::max(softLimit, phaseLimit))
+        if (havePhysical &&
+            es.eigenvalues()(i) > std::max(softLimit, phaseLimit))
           break;
         RingMode m;
         m.theta = es.eigenvalues()(i);
@@ -3002,10 +3002,13 @@ NewtonOut newtonInstanton(std::vector<VectorXd> guess, double c,
               es.eigenvectors().col(i).segment(j * f, f);
         }
         if (!havePhysical) {
-          const bool phase = v.tau.size() &&
+          const bool phase =
+              v.tau.size() &&
               std::abs(v.tau.dot(es.eigenvectors().col(i))) > 0.5;
-          const bool rigid = std::any_of(nullRing.begin(), nullRing.end(),
-              [&](const auto &r) { return std::abs(dot(m.vector, r)) > 0.5; });
+          const bool rigid =
+              std::any_of(nullRing.begin(), nullRing.end(), [&](const auto &r) {
+                return std::abs(dot(m.vector, r)) > 0.5;
+              });
           havePhysical = !phase && !rigid;
         }
         v.ritz.push_back(std::move(m));
@@ -3428,10 +3431,9 @@ NewtonOut newtonInstanton(std::vector<VectorXd> guess, double c,
       stalledHalf = true;
       break;
     }
-    const VectorXd step =
-        chainIndexOneStep(v.ritz, v.climb, v.diag, c, !half, cur.grad, v.tau,
-                          v.denseOperator, nullRing, linkWeight, eta,
-                          v.physicalBathHessian);
+    const VectorXd step = chainIndexOneStep(
+        v.ritz, v.climb, v.diag, c, !half, cur.grad, v.tau, v.denseOperator,
+        nullRing, linkWeight, eta, v.physicalBathHessian);
     bool moved = false;
     VectorXd dir = step;
     // Clip to the trust radius once, then halve that capped step.
