@@ -183,6 +183,28 @@ let job_pypi = {
       ls -la dist/
       test -n "$(find dist -name '*.tar.gz' -print -quit)"
     "%,
+    S.run_script "Run the installed LI-NEB example from the sdist" m%"
+      set -eu
+      venv="$RUNNER_TEMP/eon-release-install"
+      python3 -m venv "$venv"
+      "$venv/bin/python" -m pip install dist/*.tar.gz readcon
+      case_dir=$(mktemp -d)
+      cp examples/lineb-morse/seed.con "$case_dir/"
+      sed 's/^beads = 0$/beads = 8/' examples/lineb-morse/config.ini > "$case_dir/config.ini"
+      cd "$case_dir"
+      env -u LD_LIBRARY_PATH "$venv/bin/eonclient"
+      "$venv/bin/python" - <<'PYTHON'
+      import math
+      import readcon
+
+      result = readcon.read_con("lineb.con")[0].metadata
+      counts = result["evaluation_counts"]["surface_calls"]
+      assert math.isfinite(result["lineb"]["log_rate_over_reactant"])
+      assert counts["rate"] > 0
+      assert counts["total"] == sum(v for phase, v in counts.items() if phase != "total")
+      assert len(readcon.read_con("lineb-orbit.con")) == 8
+      PYTHON
+    "%,
     S.pypi_publish_step "${{ secrets.PYPI_API_TOKEN }}",
   ],
 }
