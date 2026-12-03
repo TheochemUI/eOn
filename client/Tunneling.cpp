@@ -804,9 +804,11 @@ using ColMajorXd =
     Eigen::Matrix<double, Eigen::Dynamic, Eigen::Dynamic, Eigen::ColMajor>;
 
 std::pair<VectorXd, ColMajorXd>
-symmetricRingSpectrum(const ColMajorXd &matrix) {
+symmetricRingSpectrum(const ColMajorXd &matrix, bool rigidQuotient) {
 #ifdef EON_LAPACKE
-  if (matrix.rows() >= 128) {
+  // The rigid quotient tracks individual vectors in degenerate eigenspaces.
+  // Retain its eigenbasis when the ring supplies rigid generators.
+  if (!rigidQuotient && matrix.rows() >= 128) {
     ColMajorXd vectors(matrix);
     VectorXd values(matrix.rows());
     const auto n = static_cast<lapack_int>(matrix.rows());
@@ -3007,7 +3009,7 @@ NewtonOut newtonInstanton(std::vector<VectorXd> guess, double c,
         }
       }
       const ColMajorXd sym = 0.5 * (big + big.transpose());
-      const auto [values, vectors] = symmetricRingSpectrum(sym);
+      const auto [values, vectors] = symmetricRingSpectrum(sym, !nullRing.empty());
       v.denseSpectralRadius = values.cwiseAbs().maxCoeff();
       // The step uses the unstable and soft eigenvectors, the climb fallback,
       // and any mode with phase overlap above 1/2. For a normalized mode
