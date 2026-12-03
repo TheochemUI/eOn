@@ -1,3 +1,9 @@
+---
+myst:
+  html_meta:
+    "description": "Fixed-energy LI-NEB in eOn 3.7.0: build with rginstanton, run a Morse barrier and interpret path and rate counts."
+---
+
 # eOn 3.7.0
 
 ## Fixed-energy tunneling paths and rates
@@ -14,5 +20,15 @@ metadata records separate counts for the path search, rate evaluation and
 output. Runs with an rgpot result cache also report the numbers of newly
 computed and cached results.
 
-The {doc}`Morse barrier tutorial <../../user_guide/lineb>` builds the client,
-optimizes a path, evaluates an eight-replica rate and reads its counters.
+For an existing build, install the rginstanton C library and reconfigure
+Meson with `-Dwith_rginstanton=true`. Run `eonclient --features` on the
+installed executable and look for `rginstanton fixed-energy LI-NEB: enabled`.
+A client can link both libraries when a workflow also needs rgsaddle for
+the saddle search.
+
+The {doc}`LI-NEB guide <../../user_guide/lineb>` includes a runnable Morse
+barrier and measured counts for its path-only and eight-bead calculations.
+For the molecular energy ladder it shows how to seed each band from the
+preceding energy and select the adjacent-image fits used by Ásgeirsson
+et al. Use the temperature from each computed period to compare rates,
+and check the Cartesian force residual on the reconstructed ring.
