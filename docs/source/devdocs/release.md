@@ -327,10 +327,11 @@ Defined in `cog.toml`:
 
 The **Build and Deploy Documentation** workflow (`ci_docs.yml`) builds
 Sphinx and the C++ API reference. Pull requests produce a downloadable
-`documentation` artifact. Pushes to `main`, `develop`, and tags publish
-that artifact to the root of `gh-pages` on eondocs.org. A release keeps
-its notes under `releases/vX.Y.Z/`; the unversioned user guide follows
-the source revision of the deployment.
+`documentation` artifact. Pushes to `main` and `develop` update the site root on the
+`gh-pages` branch. A version tag publishes the full site once under
+`versions/vX.Y.Z/`, including its guide, schema and assets. The file
+`versions/vX.Y.Z/.source-revision` records the tagged commit. Later
+branch deployments retain those files.
 
 After the documentation workflow for the tagged commit succeeds, open the
 version from the [release index](https://eondocs.org/releases/index.html).
