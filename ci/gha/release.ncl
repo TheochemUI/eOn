@@ -227,25 +227,14 @@ else
     -o /tmp/capnp-LICENSE
 fi
 "%,
+        # Repeated setup-args= keys: cibuildwheel turns each into a separate
+        # ``-Csetup-args=...``. A single setup-args= with spaces is mis-split into
+        # ``-C-Dwith_rginstanton=...`` and meson-python rejects those options.
         CIBW_CONFIG_SETTINGS = "setup-args=-Dwith_tests=false setup-args=-Dwith_rginstanton=true setup-args=-Dwrap_mode=forcefallback setup-args=-Dlicense_subdir=share/licenses",
-        CIBW_REPAIR_WHEEL_COMMAND_LINUX = m%"
-bash -c 'set -euo pipefail;
-export LD_LIBRARY_PATH=/usr/local/lib64:/usr/local/lib:${LD_LIBRARY_PATH:-};
-export CAPNP_LICENSE_FILE=/tmp/capnp-LICENSE;
-python3 -m pip install -q "packaging>=24";
-auditwheel repair -w {dest_dir} {wheel};
-RAW="$(ls {dest_dir}/eon_akmc-*-manylinux*.whl | head -1)";
-python3 {project}/scripts/eon_akmc_repair_wheel_rpath.py "$RAW" -o {dest_dir}/rpath.whl;
-python3 {project}/scripts/eon_akmc_embed_runtime_licenses.py
-  {dest_dir}/rpath.whl
-  -o {dest_dir}/licensed.whl
-  --project-root {project}
-  --capnp-license /tmp/capnp-LICENSE;
-mv {dest_dir}/licensed.whl "$RAW";
-rm -f {dest_dir}/rpath.whl;
-python3 {project}/scripts/eon_akmc_validate_wheel_metadata.py "$RAW";
-auditwheel show "$RAW"'
-"%,
+        # Ordinary shell script + quoted wheel/dest_dir. cibuildwheel 3.2 repair
+        # substitutes {wheel}/{dest_dir} only; Linux containers mount the project
+        # at /project (same as CIBW_BEFORE_ALL / test layout).
+        CIBW_REPAIR_WHEEL_COMMAND_LINUX = "bash /project/scripts/eon_akmc_cibw_repair_wheel.sh \"{wheel}\" \"{dest_dir}\" /project",
         CIBW_TEST_REQUIRES = "readcon",
         CIBW_TEST_COMMAND = "bash {project}/scripts/eon_akmc_cibw_test.sh {project}",
       },
@@ -256,7 +245,16 @@ auditwheel show "$RAW"'
         python3 -m auditwheel show wheelhouse/*.whl
         python3 scripts/eon_akmc_validate_wheel_metadata.py wheelhouse/*.whl
         python3 -m twine check --strict wheelhouse/*.whl
-        sha256sum wheelhouse/*.whl | tee "${RUNNER_TEMP}/wheel.sha256"
+        # Flat upload dir: wheel + SHA256SUMS at the same directory level.
+        STAGE="${RUNNER_TEMP}/manylinux-artifact"
+        rm -rf "${STAGE}"
+        mkdir -p "${STAGE}"
+        cp -a wheelhouse/eon_akmc-*-manylinux*.whl "${STAGE}/"
+        (
+          cd "${STAGE}"
+          sha256sum eon_akmc-*-manylinux*.whl | tee SHA256SUMS
+          sha256sum -c SHA256SUMS
+        )
       "%,
     },
     {
@@ -264,11 +262,7 @@ auditwheel show "$RAW"'
       uses = P.upload_artifact,
       with = {
         name = "eon-akmc-manylinux-${{ needs.gate.outputs.version }}",
-        path = m%"
-wheelhouse/*.whl
-${{ runner.temp }}/sdist.sha256
-${{ runner.temp }}/wheel.sha256
-"%,
+        path = "${{ runner.temp }}/manylinux-artifact",
         "if-no-files-found" = "error",
         "retention-days" = 30,
       },
@@ -367,14 +361,24 @@ let job_pypi = {
       },
     },
     S.run_script
-      "Stage wheel next to sdist for PyPI upload"
+      "Verify wheel artifact checksum and stage next to sdist"
       m%"
       set -euo pipefail
-      cp -a "${RUNNER_TEMP}/manylinux-wheel"/eon_akmc-*.whl dist/
+      ART="${RUNNER_TEMP}/manylinux-wheel"
+      # download-artifact places the flat upload directory contents here.
+      ls -la "${ART}"
+      test -f "${ART}/SHA256SUMS"
+      (
+        cd "${ART}"
+        sha256sum -c SHA256SUMS
+      )
+      mapfile -t WHEELS < <(find "${ART}" -maxdepth 1 -type f -name 'eon_akmc-*-manylinux*.whl' | sort)
+      test "${#WHEELS[@]}" -ge 1
+      cp -a "${WHEELS[@]}" dist/
       ls -la dist/
       python3 - <<'PY'
       from pathlib import Path
-      wheels = list(Path("dist").glob("eon_akmc-*.whl"))
+      wheels = list(Path("dist").glob("eon_akmc-*-manylinux*.whl"))
       assert wheels, "missing manylinux wheel"
       for wheel in wheels:
           assert "manylinux_2_28_x86_64" in wheel.name, wheel.name
