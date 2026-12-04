@@ -16,6 +16,7 @@ pre_bump_hooks = [
   "sed -i 's/^version = \"[^\"]*\"/version = \"{{version}}\"/' pyproject.toml",
   "sed -i 's/^version = \"[^\"]*\"/version = \"{{version}}\"/' pixi.toml",
   "sed -i 's/^version = \"[^\"]*\"/version = \"{{version}}\"/' towncrier.toml",
+  """sed -i -E 's/(records version )[^ ]+( for this checkout)/\\1{{version}}\\2/' docs/source/install/index.md""",
   "uvx pixi-to-conda-lock pixi.lock --output condaEnvs",
   "pixi r -e dev towncrier build --version {{version}} --date $(date +%Y-%m-%d) --yes",
   "python3 scripts/release_assert.py {{version}} --require-changelog",
