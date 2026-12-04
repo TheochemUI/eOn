@@ -508,6 +508,8 @@ uvx --from rgpycrumbs==1.15.0 \
     rgpycrumbs eon orbit-residual lineb-orbit.con --compare-discretizations
 ```
 
-For the eight-bead Morse example, the largest finite-bead residual is
-0.0229891 eV/Å, which agrees with the native `lineb.stationarity` field.
-Fourier differentiation on the same eight coordinates gives 0.0234458 eV/Å.
+With the eOn 3.7.1 Linux x86-64 wheel and the eight-bead Morse input,
+the largest finite-bead residual is 0.022988 eV/Å. It agrees with
+`lineb.stationarity.max_abs_eV_per_angstrom` for the same saved orbit. Fourier
+differentiation gives 0.023337 eV/Å. The diagnostic reports
+`evaluation_counts.geometry_requests = 0` because it reuses the saved gradients.
