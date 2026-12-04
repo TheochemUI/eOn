@@ -67,11 +67,15 @@ def test_missing_library_leaves_iostatus_and_fails_the_check():
     assert "bool readcon_db_mirror_ok();" in header
     assert "Failure to load the library" in header
     assert "IoStatus" in header
+    assert "release_job_corpus" in header
     assert "EON_READCON_DB_LIBRARY" in cpp
     assert "IoStatus" not in cpp
     assert "rkrdb_open" in cpp
+    assert "rkrdb_close" in cpp
+    assert "release_job_corpus" in cpp
     assert "EON_READCON_DB_VERSION" in cpp
     assert "IoStatus::Ok" in case
     assert "readcon_db_mirror_ok()" in case
+    assert "release_job_corpus" in case
     assert "/no/such/libreadcon_db.so" in case
     assert _python_pin() in case

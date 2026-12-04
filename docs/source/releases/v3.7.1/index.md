@@ -17,3 +17,7 @@ force residual with readcon.
 The standalone Python distribution is named `pyeonclient` and has its own
 version number. The tutorial includes the equivalent calculation through
 `pyeonclient.steps.run_job_in_directory`.
+
+The Python directory runner flushes the job’s buffered frames and closes
+its readcon database on return, including when a calculation raises an
+exception. Temporary job directories can then be removed on Windows.

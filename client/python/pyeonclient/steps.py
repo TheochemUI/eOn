@@ -72,6 +72,7 @@ from pyeonclient._core import (
     get_process_times,
     make_job,
     make_potential,
+    release_job_corpus,
     steady_clock_now,
 )
 
@@ -221,20 +222,27 @@ def run_job_in_directory(
     Session.write_potcall_summary → append_timing. Prefer
     :func:`minimize_workdir` when you want Matter.relax control rather than
     MinimizationJob.
+
+    Always releases the job-scoped readcon-db LMDB handle after buffered
+    frames flush (including when the job raises), so TemporaryDirectory
+    cleanup can remove ``readcon.db`` on Windows.
     """
     work = Path(workdir).resolve()
-    with chdir(work):
-        t0 = steady_clock_now()
-        if params is None:
-            params = Parameters()
-        ini = work / "config.ini"
-        if ini.is_file():
-            params.load(str(ini))
-        files = run_job(params)
-        if "_potcalls.json" not in files:
-            files.append("_potcalls.json")
-        append_timing("results.dat", t0)
-        return files
+    try:
+        with chdir(work):
+            t0 = steady_clock_now()
+            if params is None:
+                params = Parameters()
+            ini = work / "config.ini"
+            if ini.is_file():
+                params.load(str(ini))
+            files = run_job(params)
+            if "_potcalls.json" not in files:
+                files.append("_potcalls.json")
+            append_timing("results.dat", t0)
+            return files
+    finally:
+        release_job_corpus(str(work))
 
 
 def run_eon_cwd() -> list[str]:

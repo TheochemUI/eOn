@@ -9,6 +9,7 @@
 **   5. write_potcall_summary()
 **   6. append_results_timing(...)
 */
+#include "ReadconDbMirror.h"
 #include "eon/HelperFunctions.h"
 #include "eon/Job.h"
 #include "eon/Parameters.h"
@@ -147,6 +148,16 @@ void bind_jobs(nb::module_ &m) {
             .count();
       },
       "Monotonic seconds for measuring wall time around job steps.");
+
+  m.def(
+      "release_job_corpus",
+      [](const std::string &job_dir) {
+        eonc::io::release_job_corpus(job_dir);
+      },
+      nb::arg("job_dir"),
+      "Flush buffered readcon-db frames, then close the LMDB handle for "
+      "job_dir/readcon.db so the work directory can be deleted (Windows). "
+      "Other corpus handles stay open.");
 }
 
 } // namespace eonc::pybind
