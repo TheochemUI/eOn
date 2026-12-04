@@ -46,6 +46,7 @@ var namespaceeonc_1_1io =
     [ "readcon_db_loaded_version", "namespaceeonc_1_1io.html#a53595fddf895a0a3818f0cf77409209f", null ],
     [ "readcon_db_mirror_ok", "namespaceeonc_1_1io.html#a0d1cb66c52c93a1ced57ded56051ba30", null ],
     [ "readcon_db_mirror_reset", "namespaceeonc_1_1io.html#a2ed15da96ab956544a69342720cd0a4a", null ],
+    [ "release_job_corpus", "namespaceeonc_1_1io.html#a4de1f265a6a2faa83659fa8738eb024a", null ],
     [ "resetConAppendState", "namespaceeonc_1_1io.html#a43ddd666235e811420f7a04d00419e1a", null ],
     [ "set_config_cell", "namespaceeonc_1_1io.html#aeb6dda641455afb1f8e8eaf951b614ae", null ],
     [ "set_default_vacuum", "namespaceeonc_1_1io.html#af8f777838fc5489c52acabbca7a291d4", null ],

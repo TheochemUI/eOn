@@ -35,20 +35,36 @@ Energies are in eV, lengths in Å and masses in amu. Defaults for
 `hbar` and `boltzmann` match eOn's tunneling constants so the reported
 temperature is in kelvin.
 
-## Install the Linux client from a source distribution
+## Install the released Linux wheel
 
-The `eon-akmc` 3.7.0 source distribution bundles the pinned rginstanton
-library with the client. To reproduce the example from the release, use
-the `v3.7.0` eOn checkout, Rust 1.88 or newer, a C++ toolchain, and the
-native build prerequisites in {doc}`../install/index`. Run these commands
-in a fresh Python environment:
+On x86-64 Linux with glibc 2.28 or newer, the CPython 3.12 wheel includes
+the client and the rginstanton library. Create an environment and install
+the release from PyPI.
 
 ```bash
-git clone --branch v3.7.0 --depth 1 https://github.com/TheochemUI/eOn.git
+uv venv --python 3.12 .venv
+source .venv/bin/activate
+uv pip install --only-binary eon-akmc 'eon-akmc==3.7.1'
+eonclient --features
+```
+
+Keep the environment active to run the Morse example below.
+
+## Install the Linux client from the release checkout
+
+The 3.7.1 checkout and source distribution include the rgpot Lennard-Jones
+and readcon frame-cache corrections. To reproduce a calculation with
+3.7.0, build from the `v3.7.0` Git checkout as described in the
+[3.7.0 guide](https://eondocs.org/versions/v3.7.0/user_guide/lineb.html).
+The 3.7.0 PyPI source archive omitted both corrections.
+
+Use Rust 1.88 or newer, a C++ toolchain, and the native prerequisites in
+{doc}`../install/index`. Run these commands in a fresh Python environment:
+
+```bash
+git clone --branch v3.7.1 --depth 1 https://github.com/TheochemUI/eOn.git
 cd eOn
-python -m pip install build
-python -m build --sdist
-python -m pip install dist/eon_akmc-*.tar.gz readcon
+python -m pip install . readcon
 eonclient --features
 ```
 
@@ -86,11 +102,19 @@ same library that Meson checked.
 
 ## Run a Morse barrier example
 
-The example needs two files from the release: the [job settings](https://raw.githubusercontent.com/TheochemUI/eOn/v3.7.0/examples/lineb-morse/config.ini) and the [three-image seed band](https://raw.githubusercontent.com/TheochemUI/eOn/v3.7.0/examples/lineb-morse/seed.con). From the repository root, copy both files to a run directory and invoke the client with the `morse_pt` potential.
+Create a run directory for the Morse example.
 
 ```sh
 mkdir -p run/lineb-morse
-cp examples/lineb-morse/config.ini examples/lineb-morse/seed.con run/lineb-morse/
+```
+
+Save the {download}`job settings <../../../examples/lineb-morse/config.ini>`
+as `run/lineb-morse/config.ini` and the
+{download}`three-image seed band <../../../examples/lineb-morse/seed.con>`
+as `run/lineb-morse/seed.con`. From a release checkout, the same files can
+be copied from `examples/lineb-morse/`.
+
+```sh
 (cd run/lineb-morse && eonclient)
 ```
 
@@ -120,6 +144,29 @@ section and rerun the client in the same directory. The reference run
 wrote eight frames to `lineb-orbit.con`. The rate calculation added 35
 surface evaluations, giving 569 solver requests. The separate
 `potential_calls` record includes the cost of writing the image energies.
+
+### Run the same calculation from Python
+
+The in-process client reads the same `config.ini` and `seed.con` as
+`eonclient`. Use a pyeonclient build configured with rginstanton. The
+0.5.0 Linux wheel omits this backend. Run the following from the repository
+root with the example copied into `run/lineb-morse` as shown above.
+
+```python
+from pathlib import Path
+
+import pyeonclient
+import readcon
+
+work = Path("run/lineb-morse").resolve()
+pyeonclient.run_job_in_directory(work)
+frame = readcon.read_con(str(work / "lineb.con"))[0]
+print(frame.metadata["lineb"]["action"])
+print(frame.metadata["evaluation_counts"]["surface_calls"])
+```
+
+With `beads = 8`, read the eight equal-time frames from
+`work / "lineb-orbit.con"` to inspect the rate orbit.
 
 For the image-Hessian approximation in section II.D of the 2018 paper,
 set `interpolated_hessian = true` in `[Lineb]`. The solver computes
@@ -360,8 +407,8 @@ solver exhausts `max_steps`, the diagnostic reports both final force norms and
 their tolerances.
 
 For an unconstrained nonlinear molecule, `rgpycrumbs` can read the full
-orbit through readcon and normalize the rate. The command below pins the
-revision with native eOn orbit support.
+orbit through readcon and normalize the rate. Both analysis commands
+below use rgpycrumbs 1.15.0.
 Supply the optimized reactant in extended XYZ format with matching species,
 atom order and isotope masses. Its spectrum JSON supplies the electronic
 energy in `electronic_energy_eV` and the $3N-6$ positive internal frequencies
@@ -370,7 +417,7 @@ conversion for the reactant and the instanton. The native frames record the
 run's `lineb.hbar`, `lineb.boltzmann` and `lineb.molecular` settings.
 
 ```sh
-uvx --from git+https://github.com/HaoZeke/rgpycrumbs.git@0c8cbb32a6060b5670af91a93d790f234e54ef9e \
+uvx --from rgpycrumbs==1.15.0 \
     rgpycrumbs eon molecular-instanton-rate lineb-orbit.con \
     reactant_spectrum.json reactant.extxyz --confirm-same-energy-zero
 ```
@@ -457,7 +504,7 @@ in the job directory. It reads the ring through readcon and uses twice the
 recorded half-period. It requires no calculator or electronic evaluations.
 
 ```sh
-uvx --from git+https://github.com/HaoZeke/rgpycrumbs.git@0c8cbb32a6060b5670af91a93d790f234e54ef9e \
+uvx --from rgpycrumbs==1.15.0 \
     rgpycrumbs eon orbit-residual lineb-orbit.con --compare-discretizations
 ```
 

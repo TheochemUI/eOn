@@ -1,5 +1,6 @@
 var NAVTREEINDEX41 =
 {
+"xtb_8h.html#a71d8e8c70c478f53c235e16e6de90352":[6,0,1,0,3,15,1,43],
 "xtb_8h.html#a73dd4c32452929b9e94fac1f9e9867b5":[6,0,1,0,3,15,1,3],
 "xtb_8h.html#a7b4ce7b7bcce73645f7ece30659cb079":[6,0,1,0,3,15,1,11],
 "xtb_8h.html#a7e9d7f10882d3f7afca709605684dfdc":[6,0,1,0,3,15,1,7],

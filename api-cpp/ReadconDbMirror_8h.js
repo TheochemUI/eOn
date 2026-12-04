@@ -14,5 +14,6 @@ var ReadconDbMirror_8h =
     [ "eonc::io::readcon_db_loaded_version", "namespaceeonc_1_1io.html#a53595fddf895a0a3818f0cf77409209f", null ],
     [ "eonc::io::readcon_db_mirror_ok", "namespaceeonc_1_1io.html#a0d1cb66c52c93a1ced57ded56051ba30", null ],
     [ "eonc::io::readcon_db_mirror_reset", "namespaceeonc_1_1io.html#a2ed15da96ab956544a69342720cd0a4a", null ],
+    [ "eonc::io::release_job_corpus", "namespaceeonc_1_1io.html#a4de1f265a6a2faa83659fa8738eb024a", null ],
     [ "eonc::io::start_corpus_generation", "namespaceeonc_1_1io.html#a6ae5f0848caca3fa5e8b1e99cfba1c8f", null ]
 ];

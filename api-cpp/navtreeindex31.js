@@ -1,5 +1,6 @@
 var NAVTREEINDEX31 =
 {
+"structeonc_1_1VesinNeighbors_1_1Options.html":[3,0,1,185,0],
 "structeonc_1_1VesinNeighbors_1_1Options.html":[5,0,0,171,0],
 "structeonc_1_1VesinNeighbors_1_1Options.html#a0ba14204e6c1f8e91ad3417220798de6":[3,0,1,185,0,0],
 "structeonc_1_1VesinNeighbors_1_1Options.html#a0ba14204e6c1f8e91ad3417220798de6":[5,0,0,171,0,0],
@@ -248,6 +249,5 @@ var NAVTREEINDEX31 =
 "structeonc_1_1dynamics__options__t.html#a8b827446827657ebe8d4b9e559e58513":[3,0,1,56,2],
 "structeonc_1_1dynamics__options__t.html#a8b827446827657ebe8d4b9e559e58513":[5,0,0,42,2],
 "structeonc_1_1dynamics__options__t.html#a91ab155a4368e3ece0923dbcdf601236":[3,0,1,56,0],
-"structeonc_1_1dynamics__options__t.html#a91ab155a4368e3ece0923dbcdf601236":[5,0,0,42,0],
-"structeonc_1_1dynamics__options__t.html#aba31fe7fda2c33bc439fcdeca9e9f8dc":[3,0,1,56,4]
+"structeonc_1_1dynamics__options__t.html#a91ab155a4368e3ece0923dbcdf601236":[5,0,0,42,0]
 };

@@ -1,5 +1,6 @@
 var NAVTREEINDEX38 =
 {
+"structeonc_1_1prefactor__options__t.html#a4ead15133f401b93dab574d7a1c317f5":[3,0,1,153,2],
 "structeonc_1_1prefactor__options__t.html#a4ead15133f401b93dab574d7a1c317f5":[5,0,0,139,2],
 "structeonc_1_1prefactor__options__t.html#a68fb53420b5cfded75a8f49f28977b38":[3,0,1,153,4],
 "structeonc_1_1prefactor__options__t.html#a68fb53420b5cfded75a8f49f28977b38":[5,0,0,139,4],
@@ -248,6 +249,5 @@ var NAVTREEINDEX38 =
 "structeonc_1_1socket__nwchem__options__t.html#a0510fe84ee3845cc9dc549e2731df619":[3,0,1,175,3],
 "structeonc_1_1socket__nwchem__options__t.html#a0510fe84ee3845cc9dc549e2731df619":[5,0,0,161,3],
 "structeonc_1_1socket__nwchem__options__t.html#a412c81ee7d9482ff19e6bf143bb4bc37":[3,0,1,175,1],
-"structeonc_1_1socket__nwchem__options__t.html#a412c81ee7d9482ff19e6bf143bb4bc37":[5,0,0,161,1],
-"structeonc_1_1socket__nwchem__options__t.html#a77197a1dfece938f9634c33f898b220e":[3,0,1,175,2]
+"structeonc_1_1socket__nwchem__options__t.html#a412c81ee7d9482ff19e6bf143bb4bc37":[5,0,0,161,1]
 };

@@ -328,6 +328,8 @@ Functions</h2></td></tr>
 <tr class="memdesc:a5991604c23990d17cd5198a90f0c813c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Buffer one serialized frame from an append for the path's generation.  <br /></td></tr>
 <tr class="memitem:a52586b519002b3f7a3d01421452aa808" id="r_a52586b519002b3f7a3d01421452aa808"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a52586b519002b3f7a3d01421452aa808">flush_corpus_appends</a> ()</td></tr>
 <tr class="memdesc:a52586b519002b3f7a3d01421452aa808"><td class="mdescLeft">&#160;</td><td class="mdescRight">Extend every buffered batch. Called on corpus-cache teardown.  <br /></td></tr>
+<tr class="memitem:a4de1f265a6a2faa83659fa8738eb024a" id="r_a4de1f265a6a2faa83659fa8738eb024a"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a4de1f265a6a2faa83659fa8738eb024a">release_job_corpus</a> (const std::string &amp;job_dir)</td></tr>
+<tr class="memdesc:a4de1f265a6a2faa83659fa8738eb024a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Flush this job’s buffered frames, then close the LMDB handle for job_dir/readcon.db.  <br /></td></tr>
 <tr class="memitem:a2aac5a81cbe10efef71df5dff3365488" id="r_a2aac5a81cbe10efef71df5dff3365488"><td class="memItemLeft">std::size_t&#160;</td><td class="memItemRight"><a class="el" href="#a2aac5a81cbe10efef71df5dff3365488">corpus_buffered_frames</a> (const std::string &amp;path)</td></tr>
 <tr class="memdesc:a2aac5a81cbe10efef71df5dff3365488"><td class="mdescLeft">&#160;</td><td class="mdescRight">Frames waiting for the next extend of this path.  <br /></td></tr>
 <tr class="memitem:a6555e00d36af6188d6e69b1c5ac0dbdd" id="r_a6555e00d36af6188d6e69b1c5ac0dbdd"><td class="memItemLeft">std::vector&lt; std::string &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a6555e00d36af6188d6e69b1c5ac0dbdd">corpus_generation_frame_texts</a> (const std::string &amp;path)</td></tr>
@@ -857,7 +859,7 @@ Functions</h2></td></tr>
 <div class="ttc" id="anamespaceeonc_1_1io_html_a5841ade43a72a67a43ea26f80f459ae6"><div class="ttname"><a href="#a5841ade43a72a67a43ea26f80f459ae6">eonc::io::chemfiles2matter</a></div><div class="ttdeci">IoStatus chemfiles2matter(Matter &amp;, const std::string &amp;filename, const std::string &amp;)</div><div class="ttdef"><b>Definition</b> <a href="ChemfilesIO_8cpp_source.html#l00428">ChemfilesIO.cpp:428</a></div></div>
 <div class="ttc" id="anamespaceeonc_1_1io_html_a6f13ca53e923b1a8dbb98436987c984c"><div class="ttname"><a href="#a6f13ca53e923b1a8dbb98436987c984c">eonc::io::con2matter</a></div><div class="ttdeci">IoStatus con2matter(Matter &amp;m, std::string filename)</div><div class="ttdef"><b>Definition</b> <a href="ConFileIO_8cpp_source.html#l00640">ConFileIO.cpp:640</a></div></div>
 <div class="ttc" id="anamespaceeonc_1_1io_html_aa96f30005b3cd2485a5da4371602a1c9"><div class="ttname"><a href="#aa96f30005b3cd2485a5da4371602a1c9">eonc::io::IoStatus</a></div><div class="ttdeci">IoStatus</div><div class="ttdoc">Structured I/O result for the client surface (nanobind-friendly).</div><div class="ttdef"><b>Definition</b> <a href="ConFileIO_8h_source.html#l00029">ConFileIO.h:29</a></div></div>
-<div class="ttc" id="anamespaceeonc_1_1io_html_abc75e22aaffd22817956f2c37fac7bac"><div class="ttname"><a href="#abc75e22aaffd22817956f2c37fac7bac">eonc::io::mirror_con_corpus</a></div><div class="ttdeci">void mirror_con_corpus(const std::string &amp;path)</div><div class="ttdoc">Copy a con file into the run readcon-db corpus when libreadcon_db loads.</div><div class="ttdef"><b>Definition</b> <a href="ReadconDbMirror_8cpp_source.html#l00660">ReadconDbMirror.cpp:660</a></div></div>
+<div class="ttc" id="anamespaceeonc_1_1io_html_abc75e22aaffd22817956f2c37fac7bac"><div class="ttname"><a href="#abc75e22aaffd22817956f2c37fac7bac">eonc::io::mirror_con_corpus</a></div><div class="ttdeci">void mirror_con_corpus(const std::string &amp;path)</div><div class="ttdoc">Copy a con file into the run readcon-db corpus when libreadcon_db loads.</div><div class="ttdef"><b>Definition</b> <a href="ReadconDbMirror_8cpp_source.html#l00674">ReadconDbMirror.cpp:674</a></div></div>
 <div class="ttc" id="anamespaceeonc_1_1io_html_af66b2723d892a4095754f9b0354b4f78"><div class="ttname"><a href="#af66b2723d892a4095754f9b0354b4f78">eonc::io::io_ok</a></div><div class="ttdeci">constexpr bool io_ok(IoStatus s) noexcept</div><div class="ttdef"><b>Definition</b> <a href="ConFileIO_8h_source.html#l00038">ConFileIO.h:38</a></div></div>
 </div><!-- fragment -->
 </div>
@@ -940,15 +942,15 @@ Functions</h2></td></tr>
 <p>FNV-1a 64 of the canonical path, a NUL, and the con text. </p>
 <p>A whole-file blob is keyed by content because the corpus has no replace: a rewrite stores a new blob. Shared with eon/concorpus.py blob_id. </p>
 
-<p class="definition">Definition at line <a class="el" href="ReadconDbMirror_8cpp_source.html#l00634">634</a> of file <a class="el" href="ReadconDbMirror_8cpp_source.html">ReadconDbMirror.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  635</span>                                                  {</div>
-<div class="line"><span class="lineno">  636</span>  std::string bytes;</div>
-<div class="line"><span class="lineno">  637</span>  bytes.reserve(canonical_path.size() + 1 + text.size());</div>
-<div class="line"><span class="lineno">  638</span>  bytes.append(canonical_path);</div>
-<div class="line"><span class="lineno">  639</span>  bytes.push_back(<span class="charliteral">&#39;\0&#39;</span>);</div>
-<div class="line"><span class="lineno">  640</span>  bytes.append(text);</div>
-<div class="line"><span class="lineno">  641</span>  <span class="keywordflow">return</span> fnv1a(bytes);</div>
-<div class="line"><span class="lineno">  642</span>}</div>
+<p class="definition">Definition at line <a class="el" href="ReadconDbMirror_8cpp_source.html#l00648">648</a> of file <a class="el" href="ReadconDbMirror_8cpp_source.html">ReadconDbMirror.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  649</span>                                                  {</div>
+<div class="line"><span class="lineno">  650</span>  std::string bytes;</div>
+<div class="line"><span class="lineno">  651</span>  bytes.reserve(canonical_path.size() + 1 + text.size());</div>
+<div class="line"><span class="lineno">  652</span>  bytes.append(canonical_path);</div>
+<div class="line"><span class="lineno">  653</span>  bytes.push_back(<span class="charliteral">&#39;\0&#39;</span>);</div>
+<div class="line"><span class="lineno">  654</span>  bytes.append(text);</div>
+<div class="line"><span class="lineno">  655</span>  <span class="keywordflow">return</span> fnv1a(bytes);</div>
+<div class="line"><span class="lineno">  656</span>}</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -978,16 +980,16 @@ Functions</h2></td></tr>
 <p>Frames waiting for the next extend of this path. </p>
 <p>Zero when the mirror is compiled out. </p>
 
-<p class="definition">Definition at line <a class="el" href="ReadconDbMirror_8cpp_source.html#l00775">775</a> of file <a class="el" href="ReadconDbMirror_8cpp_source.html">ReadconDbMirror.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  775</span>                                                        {</div>
-<div class="line"><span class="lineno">  776</span>  <span class="keyword">const</span> std::string resolved = canonical_path(path);</div>
-<div class="line"><span class="lineno">  777</span>  std::lock_guard&lt;std::mutex&gt; guard(batch_mu());</div>
-<div class="line"><span class="lineno">  778</span>  <span class="keyword">const</span> <span class="keyword">auto</span> found = batches().find(resolved);</div>
-<div class="line"><span class="lineno">  779</span>  <span class="keywordflow">if</span> (found == batches().end()) {</div>
-<div class="line"><span class="lineno">  780</span>    <span class="keywordflow">return</span> 0;</div>
-<div class="line"><span class="lineno">  781</span>  }</div>
-<div class="line"><span class="lineno">  782</span>  <span class="keywordflow">return</span> found-&gt;second.frames.size();</div>
-<div class="line"><span class="lineno">  783</span>}</div>
+<p class="definition">Definition at line <a class="el" href="ReadconDbMirror_8cpp_source.html#l00821">821</a> of file <a class="el" href="ReadconDbMirror_8cpp_source.html">ReadconDbMirror.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  821</span>                                                        {</div>
+<div class="line"><span class="lineno">  822</span>  <span class="keyword">const</span> std::string resolved = canonical_path(path);</div>
+<div class="line"><span class="lineno">  823</span>  std::lock_guard&lt;std::mutex&gt; guard(batch_mu());</div>
+<div class="line"><span class="lineno">  824</span>  <span class="keyword">const</span> <span class="keyword">auto</span> found = batches().find(resolved);</div>
+<div class="line"><span class="lineno">  825</span>  <span class="keywordflow">if</span> (found == batches().end()) {</div>
+<div class="line"><span class="lineno">  826</span>    <span class="keywordflow">return</span> 0;</div>
+<div class="line"><span class="lineno">  827</span>  }</div>
+<div class="line"><span class="lineno">  828</span>  <span class="keywordflow">return</span> found-&gt;second.frames.size();</div>
+<div class="line"><span class="lineno">  829</span>}</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -1016,12 +1018,12 @@ Functions</h2></td></tr>
 
 <p>True when the loaded readcon-db can extend a trajectory, so a buffered append batch has somewhere to go. </p>
 
-<p class="definition">Definition at line <a class="el" href="ReadconDbMirror_8cpp_source.html#l00828">828</a> of file <a class="el" href="ReadconDbMirror_8cpp_source.html">ReadconDbMirror.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  828</span>                        {</div>
-<div class="line"><span class="lineno">  829</span>  <span class="keyword">const</span> Api &amp;fns = api();</div>
-<div class="line"><span class="lineno">  830</span>  <span class="keywordflow">return</span> !fns.missing &amp;&amp; fns.open != <span class="keyword">nullptr</span> &amp;&amp;</div>
-<div class="line"><span class="lineno">  831</span>         (fns.extend_str != <span class="keyword">nullptr</span> || fns.extend_path != <span class="keyword">nullptr</span>);</div>
-<div class="line"><span class="lineno">  832</span>}</div>
+<p class="definition">Definition at line <a class="el" href="ReadconDbMirror_8cpp_source.html#l00875">875</a> of file <a class="el" href="ReadconDbMirror_8cpp_source.html">ReadconDbMirror.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  875</span>                        {</div>
+<div class="line"><span class="lineno">  876</span>  <span class="keyword">const</span> Api &amp;fns = api();</div>
+<div class="line"><span class="lineno">  877</span>  <span class="keywordflow">return</span> !fns.missing &amp;&amp; fns.open != <span class="keyword">nullptr</span> &amp;&amp;</div>
+<div class="line"><span class="lineno">  878</span>         (fns.extend_str != <span class="keyword">nullptr</span> || fns.extend_path != <span class="keyword">nullptr</span>);</div>
+<div class="line"><span class="lineno">  879</span>}</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -1051,39 +1053,40 @@ Functions</h2></td></tr>
 <p>Frame texts of the path's current generation after a flush. </p>
 <p>Empty when this process holds no generation for the path. </p>
 
-<p class="definition">Definition at line <a class="el" href="ReadconDbMirror_8cpp_source.html#l00786">786</a> of file <a class="el" href="ReadconDbMirror_8cpp_source.html">ReadconDbMirror.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  786</span>                                                     {</div>
-<div class="line"><span class="lineno">  787</span>  <a class="code hl_function" href="#a52586b519002b3f7a3d01421452aa808">flush_corpus_appends</a>();</div>
-<div class="line"><span class="lineno">  788</span>  <span class="keyword">const</span> std::string resolved = canonical_path(path);</div>
-<div class="line"><span class="lineno">  789</span>  std::uint64_t tid = 0;</div>
-<div class="line"><span class="lineno">  790</span>  {</div>
-<div class="line"><span class="lineno">  791</span>    std::lock_guard&lt;std::mutex&gt; guard(batch_mu());</div>
-<div class="line"><span class="lineno">  792</span>    <span class="keyword">const</span> <span class="keyword">auto</span> found = generations().find(resolved);</div>
-<div class="line"><span class="lineno">  793</span>    <span class="keywordflow">if</span> (found == generations().end()) {</div>
-<div class="line"><span class="lineno">  794</span>      <span class="keywordflow">return</span> {};</div>
-<div class="line"><span class="lineno">  795</span>    }</div>
-<div class="line"><span class="lineno">  796</span>    tid = found-&gt;second;</div>
-<div class="line"><span class="lineno">  797</span>  }</div>
-<div class="line"><span class="lineno">  798</span>  <span class="keyword">const</span> <span class="keyword">auto</span> corpus = corpus_dir(resolved);</div>
-<div class="line"><span class="lineno">  799</span>  <span class="keywordflow">if</span> (!corpus) {</div>
-<div class="line"><span class="lineno">  800</span>    <span class="keywordflow">return</span> {};</div>
-<div class="line"><span class="lineno">  801</span>  }</div>
-<div class="line"><span class="lineno">  802</span>  <span class="keyword">const</span> std::size_t <span class="keywordtype">id</span> = corpus_handle(*corpus);</div>
-<div class="line"><span class="lineno">  803</span>  <span class="keywordflow">if</span> (<span class="keywordtype">id</span> == <span class="keyword">static_cast&lt;</span>std::size_t<span class="keyword">&gt;</span>(-1)) {</div>
-<div class="line"><span class="lineno">  804</span>    <span class="keywordflow">return</span> {};</div>
-<div class="line"><span class="lineno">  805</span>  }</div>
-<div class="line"><span class="lineno">  806</span>  std::vector&lt;std::string&gt; texts;</div>
-<div class="line"><span class="lineno">  807</span>  <span class="keywordflow">for</span> (std::uint32_t idx = 0; has_frame(<span class="keywordtype">id</span>, tid, idx); ++idx) {</div>
-<div class="line"><span class="lineno">  808</span>    std::optional&lt;std::string&gt; text =</div>
-<div class="line"><span class="lineno">  809</span>        whole_frame_text(<span class="keywordtype">id</span>, tid, idx, std::size_t{1} &lt;&lt; 16);</div>
-<div class="line"><span class="lineno">  810</span>    <span class="keywordflow">if</span> (!text) {</div>
-<div class="line"><span class="lineno">  811</span>      <span class="keywordflow">break</span>;</div>
-<div class="line"><span class="lineno">  812</span>    }</div>
-<div class="line"><span class="lineno">  813</span>    texts.push_back(std::move(*text));</div>
-<div class="line"><span class="lineno">  814</span>  }</div>
-<div class="line"><span class="lineno">  815</span>  <span class="keywordflow">return</span> texts;</div>
-<div class="line"><span class="lineno">  816</span>}</div>
-<div class="ttc" id="anamespaceeonc_1_1io_html_a52586b519002b3f7a3d01421452aa808"><div class="ttname"><a href="#a52586b519002b3f7a3d01421452aa808">eonc::io::flush_corpus_appends</a></div><div class="ttdeci">void flush_corpus_appends()</div><div class="ttdoc">Extend every buffered batch. Called on corpus-cache teardown.</div><div class="ttdef"><b>Definition</b> <a href="ReadconDbMirror_8cpp_source.html#l00760">ReadconDbMirror.cpp:760</a></div></div>
+<p class="definition">Definition at line <a class="el" href="ReadconDbMirror_8cpp_source.html#l00832">832</a> of file <a class="el" href="ReadconDbMirror_8cpp_source.html">ReadconDbMirror.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  832</span>                                                     {</div>
+<div class="line"><span class="lineno">  833</span>  <a class="code hl_function" href="#a52586b519002b3f7a3d01421452aa808">flush_corpus_appends</a>();</div>
+<div class="line"><span class="lineno">  834</span>  std::shared_lock lifetime(corpus_lifetime_mu());</div>
+<div class="line"><span class="lineno">  835</span>  <span class="keyword">const</span> std::string resolved = canonical_path(path);</div>
+<div class="line"><span class="lineno">  836</span>  std::uint64_t tid = 0;</div>
+<div class="line"><span class="lineno">  837</span>  {</div>
+<div class="line"><span class="lineno">  838</span>    std::lock_guard&lt;std::mutex&gt; guard(batch_mu());</div>
+<div class="line"><span class="lineno">  839</span>    <span class="keyword">const</span> <span class="keyword">auto</span> found = generations().find(resolved);</div>
+<div class="line"><span class="lineno">  840</span>    <span class="keywordflow">if</span> (found == generations().end()) {</div>
+<div class="line"><span class="lineno">  841</span>      <span class="keywordflow">return</span> {};</div>
+<div class="line"><span class="lineno">  842</span>    }</div>
+<div class="line"><span class="lineno">  843</span>    tid = found-&gt;second;</div>
+<div class="line"><span class="lineno">  844</span>  }</div>
+<div class="line"><span class="lineno">  845</span>  <span class="keyword">const</span> <span class="keyword">auto</span> corpus = corpus_dir(resolved);</div>
+<div class="line"><span class="lineno">  846</span>  <span class="keywordflow">if</span> (!corpus) {</div>
+<div class="line"><span class="lineno">  847</span>    <span class="keywordflow">return</span> {};</div>
+<div class="line"><span class="lineno">  848</span>  }</div>
+<div class="line"><span class="lineno">  849</span>  <span class="keyword">const</span> std::size_t <span class="keywordtype">id</span> = corpus_handle(*corpus);</div>
+<div class="line"><span class="lineno">  850</span>  <span class="keywordflow">if</span> (<span class="keywordtype">id</span> == <span class="keyword">static_cast&lt;</span>std::size_t<span class="keyword">&gt;</span>(-1)) {</div>
+<div class="line"><span class="lineno">  851</span>    <span class="keywordflow">return</span> {};</div>
+<div class="line"><span class="lineno">  852</span>  }</div>
+<div class="line"><span class="lineno">  853</span>  std::vector&lt;std::string&gt; texts;</div>
+<div class="line"><span class="lineno">  854</span>  <span class="keywordflow">for</span> (std::uint32_t idx = 0; has_frame(<span class="keywordtype">id</span>, tid, idx); ++idx) {</div>
+<div class="line"><span class="lineno">  855</span>    std::optional&lt;std::string&gt; text =</div>
+<div class="line"><span class="lineno">  856</span>        whole_frame_text(<span class="keywordtype">id</span>, tid, idx, std::size_t{1} &lt;&lt; 16);</div>
+<div class="line"><span class="lineno">  857</span>    <span class="keywordflow">if</span> (!text) {</div>
+<div class="line"><span class="lineno">  858</span>      <span class="keywordflow">break</span>;</div>
+<div class="line"><span class="lineno">  859</span>    }</div>
+<div class="line"><span class="lineno">  860</span>    texts.push_back(std::move(*text));</div>
+<div class="line"><span class="lineno">  861</span>  }</div>
+<div class="line"><span class="lineno">  862</span>  <span class="keywordflow">return</span> texts;</div>
+<div class="line"><span class="lineno">  863</span>}</div>
+<div class="ttc" id="anamespaceeonc_1_1io_html_a52586b519002b3f7a3d01421452aa808"><div class="ttname"><a href="#a52586b519002b3f7a3d01421452aa808">eonc::io::flush_corpus_appends</a></div><div class="ttdeci">void flush_corpus_appends()</div><div class="ttdoc">Extend every buffered batch. Called on corpus-cache teardown.</div><div class="ttdef"><b>Definition</b> <a href="ReadconDbMirror_8cpp_source.html#l00778">ReadconDbMirror.cpp:778</a></div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -1122,21 +1125,21 @@ Functions</h2></td></tr>
 <p>Trajectory id of one generation of a path whose frame 0 is first_text. </p>
 <p>Generation 0 is corpus_blob_id, so the blob an overwrite stores is the trajectory its appends extend. Later generations hash the path, a NUL, the text, a NUL and the decimal generation. A zero digest becomes 1. Shared with eon/concorpus.py generation_id. </p>
 
-<p class="definition">Definition at line <a class="el" href="ReadconDbMirror_8cpp_source.html#l00644">644</a> of file <a class="el" href="ReadconDbMirror_8cpp_source.html">ReadconDbMirror.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  646</span>                                                           {</div>
-<div class="line"><span class="lineno">  647</span>  <span class="keywordflow">if</span> (generation == 0) {</div>
-<div class="line"><span class="lineno">  648</span>    <span class="keywordflow">return</span> <a class="code hl_function" href="#a937dbb74d2b34c4c6aa40c66855cfe25">corpus_blob_id</a>(canonical_path, first_text);</div>
-<div class="line"><span class="lineno">  649</span>  }</div>
-<div class="line"><span class="lineno">  650</span>  std::string bytes;</div>
-<div class="line"><span class="lineno">  651</span>  bytes.reserve(canonical_path.size() + first_text.size() + 22);</div>
-<div class="line"><span class="lineno">  652</span>  bytes.append(canonical_path);</div>
-<div class="line"><span class="lineno">  653</span>  bytes.push_back(<span class="charliteral">&#39;\0&#39;</span>);</div>
-<div class="line"><span class="lineno">  654</span>  bytes.append(first_text);</div>
-<div class="line"><span class="lineno">  655</span>  bytes.push_back(<span class="charliteral">&#39;\0&#39;</span>);</div>
-<div class="line"><span class="lineno">  656</span>  bytes.append(std::to_string(generation));</div>
-<div class="line"><span class="lineno">  657</span>  <span class="keywordflow">return</span> fnv1a(bytes);</div>
-<div class="line"><span class="lineno">  658</span>}</div>
-<div class="ttc" id="anamespaceeonc_1_1io_html_a937dbb74d2b34c4c6aa40c66855cfe25"><div class="ttname"><a href="#a937dbb74d2b34c4c6aa40c66855cfe25">eonc::io::corpus_blob_id</a></div><div class="ttdeci">std::uint64_t corpus_blob_id(std::string_view canonical_path, std::string_view text)</div><div class="ttdoc">FNV-1a 64 of the canonical path, a NUL, and the con text.</div><div class="ttdef"><b>Definition</b> <a href="ReadconDbMirror_8cpp_source.html#l00634">ReadconDbMirror.cpp:634</a></div></div>
+<p class="definition">Definition at line <a class="el" href="ReadconDbMirror_8cpp_source.html#l00658">658</a> of file <a class="el" href="ReadconDbMirror_8cpp_source.html">ReadconDbMirror.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  660</span>                                                           {</div>
+<div class="line"><span class="lineno">  661</span>  <span class="keywordflow">if</span> (generation == 0) {</div>
+<div class="line"><span class="lineno">  662</span>    <span class="keywordflow">return</span> <a class="code hl_function" href="#a937dbb74d2b34c4c6aa40c66855cfe25">corpus_blob_id</a>(canonical_path, first_text);</div>
+<div class="line"><span class="lineno">  663</span>  }</div>
+<div class="line"><span class="lineno">  664</span>  std::string bytes;</div>
+<div class="line"><span class="lineno">  665</span>  bytes.reserve(canonical_path.size() + first_text.size() + 22);</div>
+<div class="line"><span class="lineno">  666</span>  bytes.append(canonical_path);</div>
+<div class="line"><span class="lineno">  667</span>  bytes.push_back(<span class="charliteral">&#39;\0&#39;</span>);</div>
+<div class="line"><span class="lineno">  668</span>  bytes.append(first_text);</div>
+<div class="line"><span class="lineno">  669</span>  bytes.push_back(<span class="charliteral">&#39;\0&#39;</span>);</div>
+<div class="line"><span class="lineno">  670</span>  bytes.append(std::to_string(generation));</div>
+<div class="line"><span class="lineno">  671</span>  <span class="keywordflow">return</span> fnv1a(bytes);</div>
+<div class="line"><span class="lineno">  672</span>}</div>
+<div class="ttc" id="anamespaceeonc_1_1io_html_a937dbb74d2b34c4c6aa40c66855cfe25"><div class="ttname"><a href="#a937dbb74d2b34c4c6aa40c66855cfe25">eonc::io::corpus_blob_id</a></div><div class="ttdeci">std::uint64_t corpus_blob_id(std::string_view canonical_path, std::string_view text)</div><div class="ttdoc">FNV-1a 64 of the canonical path, a NUL, and the con text.</div><div class="ttdef"><b>Definition</b> <a href="ReadconDbMirror_8cpp_source.html#l00648">ReadconDbMirror.cpp:648</a></div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -1166,16 +1169,16 @@ Functions</h2></td></tr>
 <p>Trajectory id of the path's current generation. </p>
 <p>Empty when this process holds no generation for the path. </p>
 
-<p class="definition">Definition at line <a class="el" href="ReadconDbMirror_8cpp_source.html#l00818">818</a> of file <a class="el" href="ReadconDbMirror_8cpp_source.html">ReadconDbMirror.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  818</span>                                                                     {</div>
-<div class="line"><span class="lineno">  819</span>  <span class="keyword">const</span> std::string resolved = canonical_path(path);</div>
-<div class="line"><span class="lineno">  820</span>  std::lock_guard&lt;std::mutex&gt; guard(batch_mu());</div>
-<div class="line"><span class="lineno">  821</span>  <span class="keyword">const</span> <span class="keyword">auto</span> found = generations().find(resolved);</div>
-<div class="line"><span class="lineno">  822</span>  <span class="keywordflow">if</span> (found == generations().end()) {</div>
-<div class="line"><span class="lineno">  823</span>    <span class="keywordflow">return</span> std::nullopt;</div>
-<div class="line"><span class="lineno">  824</span>  }</div>
-<div class="line"><span class="lineno">  825</span>  <span class="keywordflow">return</span> found-&gt;second;</div>
-<div class="line"><span class="lineno">  826</span>}</div>
+<p class="definition">Definition at line <a class="el" href="ReadconDbMirror_8cpp_source.html#l00865">865</a> of file <a class="el" href="ReadconDbMirror_8cpp_source.html">ReadconDbMirror.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  865</span>                                                                     {</div>
+<div class="line"><span class="lineno">  866</span>  <span class="keyword">const</span> std::string resolved = canonical_path(path);</div>
+<div class="line"><span class="lineno">  867</span>  std::lock_guard&lt;std::mutex&gt; guard(batch_mu());</div>
+<div class="line"><span class="lineno">  868</span>  <span class="keyword">const</span> <span class="keyword">auto</span> found = generations().find(resolved);</div>
+<div class="line"><span class="lineno">  869</span>  <span class="keywordflow">if</span> (found == generations().end()) {</div>
+<div class="line"><span class="lineno">  870</span>    <span class="keywordflow">return</span> std::nullopt;</div>
+<div class="line"><span class="lineno">  871</span>  }</div>
+<div class="line"><span class="lineno">  872</span>  <span class="keywordflow">return</span> found-&gt;second;</div>
+<div class="line"><span class="lineno">  873</span>}</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -1224,21 +1227,22 @@ Functions</h2></td></tr>
 
 <p>Extend every buffered batch. Called on corpus-cache teardown. </p>
 
-<p class="definition">Definition at line <a class="el" href="ReadconDbMirror_8cpp_source.html#l00760">760</a> of file <a class="el" href="ReadconDbMirror_8cpp_source.html">ReadconDbMirror.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  760</span>                            {</div>
-<div class="line"><span class="lineno">  761</span>  std::vector&lt;Batch&gt; ready;</div>
-<div class="line"><span class="lineno">  762</span>  {</div>
-<div class="line"><span class="lineno">  763</span>    std::lock_guard&lt;std::mutex&gt; guard(batch_mu());</div>
-<div class="line"><span class="lineno">  764</span>    ready.reserve(batches().size());</div>
-<div class="line"><span class="lineno">  765</span>    <span class="keywordflow">for</span> (<span class="keyword">auto</span> &amp;entry : batches()) {</div>
-<div class="line"><span class="lineno">  766</span>      <span class="keywordflow">if</span> (!entry.second.frames.empty()) {</div>
-<div class="line"><span class="lineno">  767</span>        ready.push_back(std::move(entry.second));</div>
-<div class="line"><span class="lineno">  768</span>      }</div>
-<div class="line"><span class="lineno">  769</span>    }</div>
-<div class="line"><span class="lineno">  770</span>    batches().clear();</div>
-<div class="line"><span class="lineno">  771</span>  }</div>
-<div class="line"><span class="lineno">  772</span>  flush_ready(std::move(ready));</div>
-<div class="line"><span class="lineno">  773</span>}</div>
+<p class="definition">Definition at line <a class="el" href="ReadconDbMirror_8cpp_source.html#l00778">778</a> of file <a class="el" href="ReadconDbMirror_8cpp_source.html">ReadconDbMirror.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  778</span>                            {</div>
+<div class="line"><span class="lineno">  779</span>  std::shared_lock lifetime(corpus_lifetime_mu());</div>
+<div class="line"><span class="lineno">  780</span>  std::vector&lt;Batch&gt; ready;</div>
+<div class="line"><span class="lineno">  781</span>  {</div>
+<div class="line"><span class="lineno">  782</span>    std::lock_guard&lt;std::mutex&gt; guard(batch_mu());</div>
+<div class="line"><span class="lineno">  783</span>    ready.reserve(batches().size());</div>
+<div class="line"><span class="lineno">  784</span>    <span class="keywordflow">for</span> (<span class="keyword">auto</span> &amp;entry : batches()) {</div>
+<div class="line"><span class="lineno">  785</span>      <span class="keywordflow">if</span> (!entry.second.frames.empty()) {</div>
+<div class="line"><span class="lineno">  786</span>        ready.push_back(std::move(entry.second));</div>
+<div class="line"><span class="lineno">  787</span>      }</div>
+<div class="line"><span class="lineno">  788</span>    }</div>
+<div class="line"><span class="lineno">  789</span>    batches().clear();</div>
+<div class="line"><span class="lineno">  790</span>  }</div>
+<div class="line"><span class="lineno">  791</span>  flush_ready(std::move(ready));</div>
+<div class="line"><span class="lineno">  792</span>}</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -1260,11 +1264,12 @@ Functions</h2></td></tr>
 <p>Drop the path's generation after a write that starts none, such as a multi-frame snapshot. </p>
 <p>Buffered frames go to the old generation first. </p>
 
-<p class="definition">Definition at line <a class="el" href="ReadconDbMirror_8cpp_source.html#l00719">719</a> of file <a class="el" href="ReadconDbMirror_8cpp_source.html">ReadconDbMirror.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  719</span>                                                     {</div>
-<div class="line"><span class="lineno">  720</span>  arm_corpus_flush();</div>
-<div class="line"><span class="lineno">  721</span>  retire_generation(canonical_path(path));</div>
-<div class="line"><span class="lineno">  722</span>}</div>
+<p class="definition">Definition at line <a class="el" href="ReadconDbMirror_8cpp_source.html#l00735">735</a> of file <a class="el" href="ReadconDbMirror_8cpp_source.html">ReadconDbMirror.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  735</span>                                                     {</div>
+<div class="line"><span class="lineno">  736</span>  arm_corpus_flush();</div>
+<div class="line"><span class="lineno">  737</span>  std::shared_lock lifetime(corpus_lifetime_mu());</div>
+<div class="line"><span class="lineno">  738</span>  retire_generation(canonical_path(path));</div>
+<div class="line"><span class="lineno">  739</span>}</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -1630,11 +1635,11 @@ Functions</h2></td></tr>
 <div class="line"><span class="lineno">  638</span>}</div>
 <div class="ttc" id="aEonLogger_8h_html_a3985f57d817b8b5bac1a2f71f12ea439"><div class="ttname"><a href="EonLogger_8h.html#a3985f57d817b8b5bac1a2f71f12ea439">EONC_LOG_DEBUG</a></div><div class="ttdeci">#define EONC_LOG_DEBUG(...)</div><div class="ttdef"><b>Definition</b> <a href="EonLogger_8h_source.html#l00454">EonLogger.h:454</a></div></div>
 <div class="ttc" id="aclasseonc_1_1Matter_html_a54be4d629faaa2d65e05f3735e4ec195"><div class="ttname"><a href="classeonc_1_1Matter.html#a54be4d629faaa2d65e05f3735e4ec195">eonc::Matter::applyPeriodicBoundaryIfEnabled</a></div><div class="ttdeci">void applyPeriodicBoundaryIfEnabled()</div><div class="ttdoc">Apply MIC wrap when periodic boundaries are enabled (I/O path).</div><div class="ttdef"><b>Definition</b> <a href="Matter_8h_source.html#l00351">Matter.h:351</a></div></div>
-<div class="ttc" id="anamespaceeonc_1_1io_html_a0d1cb66c52c93a1ced57ded56051ba30"><div class="ttname"><a href="#a0d1cb66c52c93a1ced57ded56051ba30">eonc::io::readcon_db_mirror_ok</a></div><div class="ttdeci">bool readcon_db_mirror_ok()</div><div class="ttdoc">True when the loaded rkrdb_open belongs to the linked readcon-db.</div><div class="ttdef"><b>Definition</b> <a href="ReadconDbMirror_8cpp_source.html#l00834">ReadconDbMirror.cpp:834</a></div></div>
-<div class="ttc" id="anamespaceeonc_1_1io_html_a5991604c23990d17cd5198a90f0c813c"><div class="ttname"><a href="#a5991604c23990d17cd5198a90f0c813c">eonc::io::note_corpus_append</a></div><div class="ttdeci">void note_corpus_append(const std::string &amp;path, const std::string &amp;frame_text, const CorpusDiskFrames &amp;disk_frames)</div><div class="ttdoc">Buffer one serialized frame from an append for the path&#39;s generation.</div><div class="ttdef"><b>Definition</b> <a href="ReadconDbMirror_8cpp_source.html#l00724">ReadconDbMirror.cpp:724</a></div></div>
-<div class="ttc" id="anamespaceeonc_1_1io_html_a6ae5f0848caca3fa5e8b1e99cfba1c8f"><div class="ttname"><a href="#a6ae5f0848caca3fa5e8b1e99cfba1c8f">eonc::io::start_corpus_generation</a></div><div class="ttdeci">void start_corpus_generation(const std::string &amp;path, const std::string &amp;text)</div><div class="ttdoc">Start the generation an overwrite of path with the one-frame text begins.</div><div class="ttdef"><b>Definition</b> <a href="ReadconDbMirror_8cpp_source.html#l00694">ReadconDbMirror.cpp:694</a></div></div>
-<div class="ttc" id="anamespaceeonc_1_1io_html_a700ab3bfc90af693db6d84d933ba9394"><div class="ttname"><a href="#a700ab3bfc90af693db6d84d933ba9394">eonc::io::corpus_extend_ok</a></div><div class="ttdeci">bool corpus_extend_ok()</div><div class="ttdoc">True when the loaded readcon-db can extend a trajectory, so a buffered append batch has somewhere to ...</div><div class="ttdef"><b>Definition</b> <a href="ReadconDbMirror_8cpp_source.html#l00828">ReadconDbMirror.cpp:828</a></div></div>
-<div class="ttc" id="anamespaceeonc_1_1io_html_ae51a7c6f13a684bdab83c315de1765af"><div class="ttname"><a href="#ae51a7c6f13a684bdab83c315de1765af">eonc::io::forget_corpus_generation</a></div><div class="ttdeci">void forget_corpus_generation(const std::string &amp;path)</div><div class="ttdoc">Drop the path&#39;s generation after a write that starts none, such as a multi-frame snapshot.</div><div class="ttdef"><b>Definition</b> <a href="ReadconDbMirror_8cpp_source.html#l00719">ReadconDbMirror.cpp:719</a></div></div>
+<div class="ttc" id="anamespaceeonc_1_1io_html_a0d1cb66c52c93a1ced57ded56051ba30"><div class="ttname"><a href="#a0d1cb66c52c93a1ced57ded56051ba30">eonc::io::readcon_db_mirror_ok</a></div><div class="ttdeci">bool readcon_db_mirror_ok()</div><div class="ttdoc">True when the loaded rkrdb_open belongs to the linked readcon-db.</div><div class="ttdef"><b>Definition</b> <a href="ReadconDbMirror_8cpp_source.html#l00881">ReadconDbMirror.cpp:881</a></div></div>
+<div class="ttc" id="anamespaceeonc_1_1io_html_a5991604c23990d17cd5198a90f0c813c"><div class="ttname"><a href="#a5991604c23990d17cd5198a90f0c813c">eonc::io::note_corpus_append</a></div><div class="ttdeci">void note_corpus_append(const std::string &amp;path, const std::string &amp;frame_text, const CorpusDiskFrames &amp;disk_frames)</div><div class="ttdoc">Buffer one serialized frame from an append for the path&#39;s generation.</div><div class="ttdef"><b>Definition</b> <a href="ReadconDbMirror_8cpp_source.html#l00741">ReadconDbMirror.cpp:741</a></div></div>
+<div class="ttc" id="anamespaceeonc_1_1io_html_a6ae5f0848caca3fa5e8b1e99cfba1c8f"><div class="ttname"><a href="#a6ae5f0848caca3fa5e8b1e99cfba1c8f">eonc::io::start_corpus_generation</a></div><div class="ttdeci">void start_corpus_generation(const std::string &amp;path, const std::string &amp;text)</div><div class="ttdoc">Start the generation an overwrite of path with the one-frame text begins.</div><div class="ttdef"><b>Definition</b> <a href="ReadconDbMirror_8cpp_source.html#l00709">ReadconDbMirror.cpp:709</a></div></div>
+<div class="ttc" id="anamespaceeonc_1_1io_html_a700ab3bfc90af693db6d84d933ba9394"><div class="ttname"><a href="#a700ab3bfc90af693db6d84d933ba9394">eonc::io::corpus_extend_ok</a></div><div class="ttdeci">bool corpus_extend_ok()</div><div class="ttdoc">True when the loaded readcon-db can extend a trajectory, so a buffered append batch has somewhere to ...</div><div class="ttdef"><b>Definition</b> <a href="ReadconDbMirror_8cpp_source.html#l00875">ReadconDbMirror.cpp:875</a></div></div>
+<div class="ttc" id="anamespaceeonc_1_1io_html_ae51a7c6f13a684bdab83c315de1765af"><div class="ttname"><a href="#ae51a7c6f13a684bdab83c315de1765af">eonc::io::forget_corpus_generation</a></div><div class="ttdeci">void forget_corpus_generation(const std::string &amp;path)</div><div class="ttdoc">Drop the path&#39;s generation after a write that starts none, such as a multi-frame snapshot.</div><div class="ttdef"><b>Definition</b> <a href="ReadconDbMirror_8cpp_source.html#l00735">ReadconDbMirror.cpp:735</a></div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -1894,40 +1899,41 @@ Functions</h2></td></tr>
 <p>Copy a con file into the run readcon-db corpus when libreadcon_db loads. </p>
 <p>Reads and multi-frame snapshots insert immediately. A .gz or .zst path is left out, and that read does not create a readcon.db. Failure to load the library or to insert the blob does not change <a class="el" href="#aa96f30005b3cd2485a5da4371602a1c9" title="Structured I/O result for the client surface (nanobind-friendly).">IoStatus</a>. </p>
 
-<p class="definition">Definition at line <a class="el" href="ReadconDbMirror_8cpp_source.html#l00660">660</a> of file <a class="el" href="ReadconDbMirror_8cpp_source.html">ReadconDbMirror.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  660</span>                                              {</div>
-<div class="line"><span class="lineno">  661</span>  arm_corpus_flush();</div>
-<div class="line"><span class="lineno">  662</span>  <span class="keywordflow">if</span> (compressed_con_path(path)) {</div>
-<div class="line"><span class="lineno">  663</span>    <span class="keywordflow">return</span>;</div>
-<div class="line"><span class="lineno">  664</span>  }</div>
-<div class="line"><span class="lineno">  665</span>  <span class="keyword">namespace </span>fs = std::filesystem;</div>
-<div class="line"><span class="lineno">  666</span>  std::error_code ec;</div>
-<div class="line"><span class="lineno">  667</span>  <span class="keywordflow">if</span> (!fs::is_regular_file(path, ec) || ec) {</div>
-<div class="line"><span class="lineno">  668</span>    <span class="keywordflow">return</span>;</div>
-<div class="line"><span class="lineno">  669</span>  }</div>
-<div class="line"><span class="lineno">  670</span>  std::ifstream in(path);</div>
-<div class="line"><span class="lineno">  671</span>  <span class="keywordflow">if</span> (!in) {</div>
-<div class="line"><span class="lineno">  672</span>    <span class="keywordflow">return</span>;</div>
-<div class="line"><span class="lineno">  673</span>  }</div>
-<div class="line"><span class="lineno">  674</span>  std::ostringstream buf;</div>
-<div class="line"><span class="lineno">  675</span>  buf &lt;&lt; in.rdbuf();</div>
-<div class="line"><span class="lineno">  676</span>  <span class="keyword">const</span> std::string text = buf.str();</div>
-<div class="line"><span class="lineno">  677</span>  <span class="keywordflow">if</span> (text.find_first_not_of(<span class="stringliteral">&quot; \t\r\n&quot;</span>) == std::string::npos) {</div>
+<p class="definition">Definition at line <a class="el" href="ReadconDbMirror_8cpp_source.html#l00674">674</a> of file <a class="el" href="ReadconDbMirror_8cpp_source.html">ReadconDbMirror.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  674</span>                                              {</div>
+<div class="line"><span class="lineno">  675</span>  arm_corpus_flush();</div>
+<div class="line"><span class="lineno">  676</span>  std::shared_lock lifetime(corpus_lifetime_mu());</div>
+<div class="line"><span class="lineno">  677</span>  <span class="keywordflow">if</span> (compressed_con_path(path)) {</div>
 <div class="line"><span class="lineno">  678</span>    <span class="keywordflow">return</span>;</div>
 <div class="line"><span class="lineno">  679</span>  }</div>
-<div class="line"><span class="lineno">  680</span>  <span class="keyword">const</span> std::string resolved = canonical_path(path);</div>
-<div class="line"><span class="lineno">  681</span>  <span class="keyword">const</span> <span class="keyword">auto</span> corpus = corpus_dir(resolved);</div>
-<div class="line"><span class="lineno">  682</span>  <span class="keywordflow">if</span> (!corpus) {</div>
+<div class="line"><span class="lineno">  680</span>  <span class="keyword">namespace </span>fs = std::filesystem;</div>
+<div class="line"><span class="lineno">  681</span>  std::error_code ec;</div>
+<div class="line"><span class="lineno">  682</span>  <span class="keywordflow">if</span> (!fs::is_regular_file(path, ec) || ec) {</div>
 <div class="line"><span class="lineno">  683</span>    <span class="keywordflow">return</span>;</div>
 <div class="line"><span class="lineno">  684</span>  }</div>
-<div class="line"><span class="lineno">  685</span>  <span class="keyword">const</span> std::size_t <span class="keywordtype">id</span> = corpus_handle(*corpus);</div>
-<div class="line"><span class="lineno">  686</span>  <span class="keywordflow">if</span> (<span class="keywordtype">id</span> == <span class="keyword">static_cast&lt;</span>std::size_t<span class="keyword">&gt;</span>(-1)) {</div>
+<div class="line"><span class="lineno">  685</span>  std::ifstream in(path);</div>
+<div class="line"><span class="lineno">  686</span>  <span class="keywordflow">if</span> (!in) {</div>
 <div class="line"><span class="lineno">  687</span>    <span class="keywordflow">return</span>;</div>
 <div class="line"><span class="lineno">  688</span>  }</div>
-<div class="line"><span class="lineno">  689</span>  <span class="keyword">const</span> std::uint64_t tid = <a class="code hl_function" href="#a937dbb74d2b34c4c6aa40c66855cfe25">corpus_blob_id</a>(resolved, text);</div>
-<div class="line"><span class="lineno">  690</span>  std::uint32_t nframes = 0;</div>
-<div class="line"><span class="lineno">  691</span>  api().append_str(<span class="keywordtype">id</span>, tid, text.c_str(), resolved.c_str(), &amp;nframes);</div>
-<div class="line"><span class="lineno">  692</span>}</div>
+<div class="line"><span class="lineno">  689</span>  std::ostringstream buf;</div>
+<div class="line"><span class="lineno">  690</span>  buf &lt;&lt; in.rdbuf();</div>
+<div class="line"><span class="lineno">  691</span>  <span class="keyword">const</span> std::string text = buf.str();</div>
+<div class="line"><span class="lineno">  692</span>  <span class="keywordflow">if</span> (text.find_first_not_of(<span class="stringliteral">&quot; \t\r\n&quot;</span>) == std::string::npos) {</div>
+<div class="line"><span class="lineno">  693</span>    <span class="keywordflow">return</span>;</div>
+<div class="line"><span class="lineno">  694</span>  }</div>
+<div class="line"><span class="lineno">  695</span>  <span class="keyword">const</span> std::string resolved = canonical_path(path);</div>
+<div class="line"><span class="lineno">  696</span>  <span class="keyword">const</span> <span class="keyword">auto</span> corpus = corpus_dir(resolved);</div>
+<div class="line"><span class="lineno">  697</span>  <span class="keywordflow">if</span> (!corpus) {</div>
+<div class="line"><span class="lineno">  698</span>    <span class="keywordflow">return</span>;</div>
+<div class="line"><span class="lineno">  699</span>  }</div>
+<div class="line"><span class="lineno">  700</span>  <span class="keyword">const</span> std::size_t <span class="keywordtype">id</span> = corpus_handle(*corpus);</div>
+<div class="line"><span class="lineno">  701</span>  <span class="keywordflow">if</span> (<span class="keywordtype">id</span> == <span class="keyword">static_cast&lt;</span>std::size_t<span class="keyword">&gt;</span>(-1)) {</div>
+<div class="line"><span class="lineno">  702</span>    <span class="keywordflow">return</span>;</div>
+<div class="line"><span class="lineno">  703</span>  }</div>
+<div class="line"><span class="lineno">  704</span>  <span class="keyword">const</span> std::uint64_t tid = <a class="code hl_function" href="#a937dbb74d2b34c4c6aa40c66855cfe25">corpus_blob_id</a>(resolved, text);</div>
+<div class="line"><span class="lineno">  705</span>  std::uint32_t nframes = 0;</div>
+<div class="line"><span class="lineno">  706</span>  api().append_str(<span class="keywordtype">id</span>, tid, text.c_str(), resolved.c_str(), &amp;nframes);</div>
+<div class="line"><span class="lineno">  707</span>}</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -1958,41 +1964,42 @@ Functions</h2></td></tr>
 <p>Buffer one serialized frame from an append for the path's generation. </p>
 <p>At 64 frames the batch is extended once. A missing extend symbol soft-skips. A path with no generation in this process resumes the newest one for the file's first frame and brings it up to disk_frames, which already hold this frame. A stored frame that disagrees with the file starts a new generation. </p>
 
-<p class="definition">Definition at line <a class="el" href="ReadconDbMirror_8cpp_source.html#l00724">724</a> of file <a class="el" href="ReadconDbMirror_8cpp_source.html">ReadconDbMirror.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  725</span>                                                             {</div>
-<div class="line"><span class="lineno">  726</span>  arm_corpus_flush();</div>
-<div class="line"><span class="lineno">  727</span>  <span class="keywordflow">if</span> (frame_text.find_first_not_of(<span class="stringliteral">&quot; \t\r\n&quot;</span>) == std::string::npos) {</div>
-<div class="line"><span class="lineno">  728</span>    <span class="keywordflow">return</span>;</div>
-<div class="line"><span class="lineno">  729</span>  }</div>
-<div class="line"><span class="lineno">  730</span>  <span class="keyword">const</span> std::string resolved = canonical_path(path);</div>
-<div class="line"><span class="lineno">  731</span>  <span class="keyword">const</span> <span class="keyword">auto</span> corpus = corpus_dir(resolved);</div>
-<div class="line"><span class="lineno">  732</span>  <span class="keywordflow">if</span> (!corpus) {</div>
-<div class="line"><span class="lineno">  733</span>    <span class="keywordflow">return</span>;</div>
-<div class="line"><span class="lineno">  734</span>  }</div>
-<div class="line"><span class="lineno">  735</span>  std::vector&lt;Batch&gt; ready;</div>
-<div class="line"><span class="lineno">  736</span>  <span class="keywordtype">bool</span> known = <span class="keyword">false</span>;</div>
-<div class="line"><span class="lineno">  737</span>  {</div>
-<div class="line"><span class="lineno">  738</span>    std::lock_guard&lt;std::mutex&gt; guard(batch_mu());</div>
-<div class="line"><span class="lineno">  739</span>    <span class="keyword">const</span> <span class="keyword">auto</span> generation = generations().find(resolved);</div>
-<div class="line"><span class="lineno">  740</span>    known = generation != generations().end();</div>
-<div class="line"><span class="lineno">  741</span>    <span class="keywordflow">if</span> (known) {</div>
-<div class="line"><span class="lineno">  742</span>      Batch &amp;slot = batches()[resolved];</div>
-<div class="line"><span class="lineno">  743</span>      slot.canonical = resolved;</div>
-<div class="line"><span class="lineno">  744</span>      slot.db = *corpus;</div>
-<div class="line"><span class="lineno">  745</span>      slot.tid = generation-&gt;second;</div>
-<div class="line"><span class="lineno">  746</span>      slot.frames.push_back(frame_text);</div>
-<div class="line"><span class="lineno">  747</span>      <span class="keywordflow">if</span> (slot.frames.size() &gt;= kCorpusGroup) {</div>
-<div class="line"><span class="lineno">  748</span>        ready.push_back(std::move(slot));</div>
-<div class="line"><span class="lineno">  749</span>        batches().erase(resolved);</div>
-<div class="line"><span class="lineno">  750</span>      }</div>
-<div class="line"><span class="lineno">  751</span>    }</div>
+<p class="definition">Definition at line <a class="el" href="ReadconDbMirror_8cpp_source.html#l00741">741</a> of file <a class="el" href="ReadconDbMirror_8cpp_source.html">ReadconDbMirror.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  742</span>                                                             {</div>
+<div class="line"><span class="lineno">  743</span>  arm_corpus_flush();</div>
+<div class="line"><span class="lineno">  744</span>  std::shared_lock lifetime(corpus_lifetime_mu());</div>
+<div class="line"><span class="lineno">  745</span>  <span class="keywordflow">if</span> (frame_text.find_first_not_of(<span class="stringliteral">&quot; \t\r\n&quot;</span>) == std::string::npos) {</div>
+<div class="line"><span class="lineno">  746</span>    <span class="keywordflow">return</span>;</div>
+<div class="line"><span class="lineno">  747</span>  }</div>
+<div class="line"><span class="lineno">  748</span>  <span class="keyword">const</span> std::string resolved = canonical_path(path);</div>
+<div class="line"><span class="lineno">  749</span>  <span class="keyword">const</span> <span class="keyword">auto</span> corpus = corpus_dir(resolved);</div>
+<div class="line"><span class="lineno">  750</span>  <span class="keywordflow">if</span> (!corpus) {</div>
+<div class="line"><span class="lineno">  751</span>    <span class="keywordflow">return</span>;</div>
 <div class="line"><span class="lineno">  752</span>  }</div>
-<div class="line"><span class="lineno">  753</span>  <span class="keywordflow">if</span> (!known) {</div>
-<div class="line"><span class="lineno">  754</span>    resume_generation(resolved, *corpus, disk_frames);</div>
-<div class="line"><span class="lineno">  755</span>    <span class="keywordflow">return</span>;</div>
-<div class="line"><span class="lineno">  756</span>  }</div>
-<div class="line"><span class="lineno">  757</span>  flush_ready(std::move(ready));</div>
-<div class="line"><span class="lineno">  758</span>}</div>
+<div class="line"><span class="lineno">  753</span>  std::vector&lt;Batch&gt; ready;</div>
+<div class="line"><span class="lineno">  754</span>  <span class="keywordtype">bool</span> known = <span class="keyword">false</span>;</div>
+<div class="line"><span class="lineno">  755</span>  {</div>
+<div class="line"><span class="lineno">  756</span>    std::lock_guard&lt;std::mutex&gt; guard(batch_mu());</div>
+<div class="line"><span class="lineno">  757</span>    <span class="keyword">const</span> <span class="keyword">auto</span> generation = generations().find(resolved);</div>
+<div class="line"><span class="lineno">  758</span>    known = generation != generations().end();</div>
+<div class="line"><span class="lineno">  759</span>    <span class="keywordflow">if</span> (known) {</div>
+<div class="line"><span class="lineno">  760</span>      Batch &amp;slot = batches()[resolved];</div>
+<div class="line"><span class="lineno">  761</span>      slot.canonical = resolved;</div>
+<div class="line"><span class="lineno">  762</span>      slot.db = *corpus;</div>
+<div class="line"><span class="lineno">  763</span>      slot.tid = generation-&gt;second;</div>
+<div class="line"><span class="lineno">  764</span>      slot.frames.push_back(frame_text);</div>
+<div class="line"><span class="lineno">  765</span>      <span class="keywordflow">if</span> (slot.frames.size() &gt;= kCorpusGroup) {</div>
+<div class="line"><span class="lineno">  766</span>        ready.push_back(std::move(slot));</div>
+<div class="line"><span class="lineno">  767</span>        batches().erase(resolved);</div>
+<div class="line"><span class="lineno">  768</span>      }</div>
+<div class="line"><span class="lineno">  769</span>    }</div>
+<div class="line"><span class="lineno">  770</span>  }</div>
+<div class="line"><span class="lineno">  771</span>  <span class="keywordflow">if</span> (!known) {</div>
+<div class="line"><span class="lineno">  772</span>    resume_generation(resolved, *corpus, disk_frames);</div>
+<div class="line"><span class="lineno">  773</span>    <span class="keywordflow">return</span>;</div>
+<div class="line"><span class="lineno">  774</span>  }</div>
+<div class="line"><span class="lineno">  775</span>  flush_ready(std::move(ready));</div>
+<div class="line"><span class="lineno">  776</span>}</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -2114,14 +2121,14 @@ Functions</h2></td></tr>
 
 <p>Version of the loaded library. Empty when the load failed. </p>
 
-<p class="definition">Definition at line <a class="el" href="ReadconDbMirror_8cpp_source.html#l00841">841</a> of file <a class="el" href="ReadconDbMirror_8cpp_source.html">ReadconDbMirror.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  841</span>                                        {</div>
-<div class="line"><span class="lineno">  842</span>  <span class="keywordflow">if</span> (!<a class="code hl_function" href="#a0d1cb66c52c93a1ced57ded56051ba30">readcon_db_mirror_ok</a>()) {</div>
-<div class="line"><span class="lineno">  843</span>    <span class="keywordflow">return</span> <span class="stringliteral">&quot;&quot;</span>;</div>
-<div class="line"><span class="lineno">  844</span>  }</div>
-<div class="line"><span class="lineno">  845</span>  <span class="keywordflow">return</span> <a class="code hl_define" href="ReadconDbMirror_8cpp.html#a21600964247d0e0c49fc25f9668eb305">EON_READCON_DB_VERSION</a>;</div>
-<div class="line"><span class="lineno">  846</span>}</div>
-<div class="ttc" id="aReadconDbMirror_8cpp_html_a21600964247d0e0c49fc25f9668eb305"><div class="ttname"><a href="ReadconDbMirror_8cpp.html#a21600964247d0e0c49fc25f9668eb305">EON_READCON_DB_VERSION</a></div><div class="ttdeci">#define EON_READCON_DB_VERSION</div><div class="ttdef"><b>Definition</b> <a href="ReadconDbMirror_8cpp_source.html#l00035">ReadconDbMirror.cpp:35</a></div></div>
+<p class="definition">Definition at line <a class="el" href="ReadconDbMirror_8cpp_source.html#l00888">888</a> of file <a class="el" href="ReadconDbMirror_8cpp_source.html">ReadconDbMirror.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  888</span>                                        {</div>
+<div class="line"><span class="lineno">  889</span>  <span class="keywordflow">if</span> (!<a class="code hl_function" href="#a0d1cb66c52c93a1ced57ded56051ba30">readcon_db_mirror_ok</a>()) {</div>
+<div class="line"><span class="lineno">  890</span>    <span class="keywordflow">return</span> <span class="stringliteral">&quot;&quot;</span>;</div>
+<div class="line"><span class="lineno">  891</span>  }</div>
+<div class="line"><span class="lineno">  892</span>  <span class="keywordflow">return</span> <a class="code hl_define" href="ReadconDbMirror_8cpp.html#a21600964247d0e0c49fc25f9668eb305">EON_READCON_DB_VERSION</a>;</div>
+<div class="line"><span class="lineno">  893</span>}</div>
+<div class="ttc" id="aReadconDbMirror_8cpp_html_a21600964247d0e0c49fc25f9668eb305"><div class="ttname"><a href="ReadconDbMirror_8cpp.html#a21600964247d0e0c49fc25f9668eb305">EON_READCON_DB_VERSION</a></div><div class="ttdeci">#define EON_READCON_DB_VERSION</div><div class="ttdef"><b>Definition</b> <a href="ReadconDbMirror_8cpp_source.html#l00036">ReadconDbMirror.cpp:36</a></div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -2143,11 +2150,11 @@ Functions</h2></td></tr>
 <p>True when the loaded rkrdb_open belongs to the linked readcon-db. </p>
 <p>A missing library returns false and does not change <a class="el" href="#aa96f30005b3cd2485a5da4371602a1c9" title="Structured I/O result for the client surface (nanobind-friendly).">IoStatus</a>. </p>
 
-<p class="definition">Definition at line <a class="el" href="ReadconDbMirror_8cpp_source.html#l00834">834</a> of file <a class="el" href="ReadconDbMirror_8cpp_source.html">ReadconDbMirror.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  834</span>                            {</div>
-<div class="line"><span class="lineno">  835</span>  <span class="keyword">const</span> Api &amp;fns = api();</div>
-<div class="line"><span class="lineno">  836</span>  <span class="keywordflow">return</span> !fns.missing &amp;&amp; fns.open != <span class="keyword">nullptr</span> &amp;&amp; fns.append_str != <span class="keyword">nullptr</span>;</div>
-<div class="line"><span class="lineno">  837</span>}</div>
+<p class="definition">Definition at line <a class="el" href="ReadconDbMirror_8cpp_source.html#l00881">881</a> of file <a class="el" href="ReadconDbMirror_8cpp_source.html">ReadconDbMirror.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  881</span>                            {</div>
+<div class="line"><span class="lineno">  882</span>  <span class="keyword">const</span> Api &amp;fns = api();</div>
+<div class="line"><span class="lineno">  883</span>  <span class="keywordflow">return</span> !fns.missing &amp;&amp; fns.open != <span class="keyword">nullptr</span> &amp;&amp; fns.append_str != <span class="keyword">nullptr</span>;</div>
+<div class="line"><span class="lineno">  884</span>}</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -2168,8 +2175,56 @@ Functions</h2></td></tr>
 
 <p>Drop a cached load so a later call reads EON_READCON_DB_LIBRARY again. </p>
 
-<p class="definition">Definition at line <a class="el" href="ReadconDbMirror_8cpp_source.html#l00839">839</a> of file <a class="el" href="ReadconDbMirror_8cpp_source.html">ReadconDbMirror.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  839</span>{ mirror_epoch()++; }</div>
+<p class="definition">Definition at line <a class="el" href="ReadconDbMirror_8cpp_source.html#l00886">886</a> of file <a class="el" href="ReadconDbMirror_8cpp_source.html">ReadconDbMirror.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  886</span>{ mirror_epoch()++; }</div>
+</div><!-- fragment -->
+</div>
+</div>
+<a id="a4de1f265a6a2faa83659fa8738eb024a" name="a4de1f265a6a2faa83659fa8738eb024a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4de1f265a6a2faa83659fa8738eb024a">&#9670;&#160;</a></span>release_job_corpus()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void eonc::io::release_job_corpus </td>
+          <td>(</td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>job_dir</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Flush this job’s buffered frames, then close the LMDB handle for job_dir/readcon.db. </p>
+<p>Other corpus handles stay open so concurrent jobs and long-lived native callers keep their mirrors. Safe to call when the job never opened a corpus, and safe after an exception. </p>
+
+<p class="definition">Definition at line <a class="el" href="ReadconDbMirror_8cpp_source.html#l00794">794</a> of file <a class="el" href="ReadconDbMirror_8cpp_source.html">ReadconDbMirror.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  794</span>                                                  {</div>
+<div class="line"><span class="lineno">  795</span>  std::unique_lock lifetime(corpus_lifetime_mu());</div>
+<div class="line"><span class="lineno">  796</span>  <span class="keyword">const</span> <span class="keyword">auto</span> db = std::filesystem::path(canonical_path(job_dir)) / <span class="stringliteral">&quot;readcon.db&quot;</span>;</div>
+<div class="line"><span class="lineno">  797</span>  std::vector&lt;Batch&gt; ready;</div>
+<div class="line"><span class="lineno">  798</span>  {</div>
+<div class="line"><span class="lineno">  799</span>    std::lock_guard&lt;std::mutex&gt; guard(batch_mu());</div>
+<div class="line"><span class="lineno">  800</span>    <span class="keywordflow">for</span> (<span class="keyword">auto</span> it = batches().begin(); it != batches().end();) {</div>
+<div class="line"><span class="lineno">  801</span>      <span class="keywordflow">if</span> (it-&gt;second.db == db) {</div>
+<div class="line"><span class="lineno">  802</span>        ready.push_back(std::move(it-&gt;second));</div>
+<div class="line"><span class="lineno">  803</span>        it = batches().erase(it);</div>
+<div class="line"><span class="lineno">  804</span>      } <span class="keywordflow">else</span> {</div>
+<div class="line"><span class="lineno">  805</span>        ++it;</div>
+<div class="line"><span class="lineno">  806</span>      }</div>
+<div class="line"><span class="lineno">  807</span>    }</div>
+<div class="line"><span class="lineno">  808</span>    std::erase_if(generations(), [&amp;](<span class="keyword">const</span> <span class="keyword">auto</span> &amp;item) {</div>
+<div class="line"><span class="lineno">  809</span>      <span class="keywordflow">return</span> corpus_dir(item.first) == db;</div>
+<div class="line"><span class="lineno">  810</span>    });</div>
+<div class="line"><span class="lineno">  811</span>  }</div>
+<div class="line"><span class="lineno">  812</span>  flush_ready(std::move(ready));</div>
+<div class="line"><span class="lineno">  813</span>  Api &amp;fns = api();</div>
+<div class="line"><span class="lineno">  814</span>  std::lock_guard&lt;std::mutex&gt; guard(handles_mu());</div>
+<div class="line"><span class="lineno">  815</span>  <span class="keyword">const</span> <span class="keyword">auto</span> found = handles().find(db.string());</div>
+<div class="line"><span class="lineno">  816</span>  <span class="keywordflow">if</span> (found != handles().end() &amp;&amp; fns.close &amp;&amp; fns.close(found-&gt;second) == 0) {</div>
+<div class="line"><span class="lineno">  817</span>    handles().erase(found);</div>
+<div class="line"><span class="lineno">  818</span>  }</div>
+<div class="line"><span class="lineno">  819</span>}</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -2343,32 +2398,33 @@ Functions</h2></td></tr>
 <p>Start the generation an overwrite of path with the one-frame text begins. </p>
 <p>Frames buffered for the previous generation go to it first. A generation that holds only this frame is reused. </p>
 
-<p class="definition">Definition at line <a class="el" href="ReadconDbMirror_8cpp_source.html#l00694">694</a> of file <a class="el" href="ReadconDbMirror_8cpp_source.html">ReadconDbMirror.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  694</span>                                                                           {</div>
-<div class="line"><span class="lineno">  695</span>  arm_corpus_flush();</div>
-<div class="line"><span class="lineno">  696</span>  <span class="keyword">const</span> std::string resolved = canonical_path(path);</div>
-<div class="line"><span class="lineno">  697</span>  retire_generation(resolved);</div>
-<div class="line"><span class="lineno">  698</span>  <span class="keywordflow">if</span> (text.find_first_not_of(<span class="stringliteral">&quot; \t\r\n&quot;</span>) == std::string::npos) {</div>
-<div class="line"><span class="lineno">  699</span>    <span class="keywordflow">return</span>;</div>
-<div class="line"><span class="lineno">  700</span>  }</div>
-<div class="line"><span class="lineno">  701</span>  <span class="keyword">const</span> <span class="keyword">auto</span> corpus = corpus_dir(resolved);</div>
-<div class="line"><span class="lineno">  702</span>  <span class="keywordflow">if</span> (!corpus) {</div>
-<div class="line"><span class="lineno">  703</span>    <span class="keywordflow">return</span>;</div>
-<div class="line"><span class="lineno">  704</span>  }</div>
-<div class="line"><span class="lineno">  705</span>  <span class="keyword">const</span> std::size_t <span class="keywordtype">id</span> = corpus_handle(*corpus);</div>
-<div class="line"><span class="lineno">  706</span>  <span class="keywordflow">if</span> (<span class="keywordtype">id</span> == <span class="keyword">static_cast&lt;</span>std::size_t<span class="keyword">&gt;</span>(-1)) {</div>
-<div class="line"><span class="lineno">  707</span>    <span class="keywordflow">return</span>;</div>
-<div class="line"><span class="lineno">  708</span>  }</div>
-<div class="line"><span class="lineno">  709</span>  std::uint64_t generation = 0;</div>
-<div class="line"><span class="lineno">  710</span>  <span class="keywordflow">while</span> (has_frame(<span class="keywordtype">id</span>, <a class="code hl_function" href="#a6b1e7ba90244d5dff728124c34fcaa05">corpus_generation_id</a>(resolved, text, generation), 1)) {</div>
-<div class="line"><span class="lineno">  711</span>    ++generation;</div>
-<div class="line"><span class="lineno">  712</span>  }</div>
-<div class="line"><span class="lineno">  713</span>  <span class="keyword">const</span> std::uint64_t tid = <a class="code hl_function" href="#a6b1e7ba90244d5dff728124c34fcaa05">corpus_generation_id</a>(resolved, text, generation);</div>
-<div class="line"><span class="lineno">  714</span>  <span class="keywordflow">if</span> (seed_trajectory(<span class="keywordtype">id</span>, tid, text, resolved)) {</div>
-<div class="line"><span class="lineno">  715</span>    remember_generation(resolved, tid);</div>
+<p class="definition">Definition at line <a class="el" href="ReadconDbMirror_8cpp_source.html#l00709">709</a> of file <a class="el" href="ReadconDbMirror_8cpp_source.html">ReadconDbMirror.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  709</span>                                                                           {</div>
+<div class="line"><span class="lineno">  710</span>  arm_corpus_flush();</div>
+<div class="line"><span class="lineno">  711</span>  std::shared_lock lifetime(corpus_lifetime_mu());</div>
+<div class="line"><span class="lineno">  712</span>  <span class="keyword">const</span> std::string resolved = canonical_path(path);</div>
+<div class="line"><span class="lineno">  713</span>  retire_generation(resolved);</div>
+<div class="line"><span class="lineno">  714</span>  <span class="keywordflow">if</span> (text.find_first_not_of(<span class="stringliteral">&quot; \t\r\n&quot;</span>) == std::string::npos) {</div>
+<div class="line"><span class="lineno">  715</span>    <span class="keywordflow">return</span>;</div>
 <div class="line"><span class="lineno">  716</span>  }</div>
-<div class="line"><span class="lineno">  717</span>}</div>
-<div class="ttc" id="anamespaceeonc_1_1io_html_a6b1e7ba90244d5dff728124c34fcaa05"><div class="ttname"><a href="#a6b1e7ba90244d5dff728124c34fcaa05">eonc::io::corpus_generation_id</a></div><div class="ttdeci">std::uint64_t corpus_generation_id(std::string_view canonical_path, std::string_view first_text, std::uint64_t generation)</div><div class="ttdoc">Trajectory id of one generation of a path whose frame 0 is first_text.</div><div class="ttdef"><b>Definition</b> <a href="ReadconDbMirror_8cpp_source.html#l00644">ReadconDbMirror.cpp:644</a></div></div>
+<div class="line"><span class="lineno">  717</span>  <span class="keyword">const</span> <span class="keyword">auto</span> corpus = corpus_dir(resolved);</div>
+<div class="line"><span class="lineno">  718</span>  <span class="keywordflow">if</span> (!corpus) {</div>
+<div class="line"><span class="lineno">  719</span>    <span class="keywordflow">return</span>;</div>
+<div class="line"><span class="lineno">  720</span>  }</div>
+<div class="line"><span class="lineno">  721</span>  <span class="keyword">const</span> std::size_t <span class="keywordtype">id</span> = corpus_handle(*corpus);</div>
+<div class="line"><span class="lineno">  722</span>  <span class="keywordflow">if</span> (<span class="keywordtype">id</span> == <span class="keyword">static_cast&lt;</span>std::size_t<span class="keyword">&gt;</span>(-1)) {</div>
+<div class="line"><span class="lineno">  723</span>    <span class="keywordflow">return</span>;</div>
+<div class="line"><span class="lineno">  724</span>  }</div>
+<div class="line"><span class="lineno">  725</span>  std::uint64_t generation = 0;</div>
+<div class="line"><span class="lineno">  726</span>  <span class="keywordflow">while</span> (has_frame(<span class="keywordtype">id</span>, <a class="code hl_function" href="#a6b1e7ba90244d5dff728124c34fcaa05">corpus_generation_id</a>(resolved, text, generation), 1)) {</div>
+<div class="line"><span class="lineno">  727</span>    ++generation;</div>
+<div class="line"><span class="lineno">  728</span>  }</div>
+<div class="line"><span class="lineno">  729</span>  <span class="keyword">const</span> std::uint64_t tid = <a class="code hl_function" href="#a6b1e7ba90244d5dff728124c34fcaa05">corpus_generation_id</a>(resolved, text, generation);</div>
+<div class="line"><span class="lineno">  730</span>  <span class="keywordflow">if</span> (seed_trajectory(<span class="keywordtype">id</span>, tid, text, resolved)) {</div>
+<div class="line"><span class="lineno">  731</span>    remember_generation(resolved, tid);</div>
+<div class="line"><span class="lineno">  732</span>  }</div>
+<div class="line"><span class="lineno">  733</span>}</div>
+<div class="ttc" id="anamespaceeonc_1_1io_html_a6b1e7ba90244d5dff728124c34fcaa05"><div class="ttname"><a href="#a6b1e7ba90244d5dff728124c34fcaa05">eonc::io::corpus_generation_id</a></div><div class="ttdeci">std::uint64_t corpus_generation_id(std::string_view canonical_path, std::string_view first_text, std::uint64_t generation)</div><div class="ttdoc">Trajectory id of one generation of a path whose frame 0 is first_text.</div><div class="ttdef"><b>Definition</b> <a href="ReadconDbMirror_8cpp_source.html#l00658">ReadconDbMirror.cpp:658</a></div></div>
 </div><!-- fragment -->
 </div>
 </div>
