@@ -101,6 +101,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l3"><a class="reference internal" href="../tutorials/systems/irc_after_saddle.html">Follow the intrinsic reaction coordinate from a saddle</a></li>
 </ul>
 </li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../tutorials/lineb.html">LI-NEB: tunneling paths and rates</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../tutorials/akmc.html">AKMC Tutorial</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../tutorials/parrep.html">Running a Parallel Replica Job</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../tutorials/displacement_scripts.html">Targeted displacement for saddle searches</a></li>
@@ -401,7 +402,7 @@ data-aria-dark="Switch to auto color mode">
     </span>
   </span>
 </a><div class="edit-this-page">
-  <a href="https://github.com/TheochemUI/eOn/blob/main/docs/source/install/index.md">Edit this page</a>
+  <a href="https://github.com/TheochemUI/eOn/blob/develop/docs/source/install/index.md">Edit this page</a>
 </div><div id="ethical-ad-placement" data-ea-publisher="readthedocs"></div></div>
   </aside>
   <div class="rside-overlay js-menu" role="button" aria-label="Close Table of Contents" aria-controls="rside" aria-expanded="false"></div>
@@ -479,6 +480,8 @@ output.</p>
 </span></pre></div>
 </div>
 <p>Those commands install the release available on conda-forge. For a source build, use the instructions below. <code class="docutils literal notranslate"><span class="pre">pixi.toml</span></code> records version 3.7.1 for this checkout. The conda-forge package does not contain the CPMD engine. It is built without <code class="docutils literal notranslate"><span class="pre">-Drgpot:with_mpi=enabled</span></code>, so it does not ship calculator groups or in-process CPMD.</p>
+<p>For a fixed-energy LI-NEB calculation on Linux x86-64 or ARM64, follow the
+<a class="reference internal" href="../tutorials/lineb.html#lineb-pixi-install"><span class="std std-ref">eOn 3.7.1 Pixi installation instructions</span></a>.</p>
 <p>The conda package is a maximalist build with the following potentials and
 features enabled:</p>
 <ul class="simple">
@@ -609,11 +612,11 @@ readcon-core through cargo as part of the wheel.</p>
 <h3>Optional packages<a class="headerlink" href="#optional-packages" title="Link to this heading">¶</a></h3>
 <p>On x86-64 Linux with glibc 2.28 or newer, the CPython 3.12 wheel for
 <code class="docutils literal notranslate"><span class="pre">eon-akmc==3.7.1</span></code> includes the fixed-energy instanton client. Follow the
-<a class="reference internal" href="../user_guide/lineb.html"><span class="doc">LI-NEB tutorial</span></a> to install it and run the
+<a class="reference internal" href="../tutorials/lineb.html"><span class="doc">LI-NEB tutorial</span></a> to install it and run the
 Morse example.</p>
 <p>For a native build of the fixed-energy job, install the rginstanton C library and
 configure eOn with <code class="docutils literal notranslate"><span class="pre">-Dwith_rginstanton=true</span></code>. The
-<a class="reference internal" href="../user_guide/lineb.html"><span class="doc">LI-NEB tutorial</span></a> gives the dependency build
+<a class="reference internal" href="../tutorials/lineb.html"><span class="doc">LI-NEB tutorial</span></a> gives the dependency build
 commands and a Morse example. The PyPI <code class="docutils literal notranslate"><span class="pre">eon-akmc</span></code> build already passes that
 option. It compiles the pinned <code class="docutils literal notranslate"><span class="pre">subprojects/rginstanton.wrap</span></code> source and
 installs <code class="docutils literal notranslate"><span class="pre">librginstanton</span></code> next to <code class="docutils literal notranslate"><span class="pre">libeonclib</span></code>, which is the library the

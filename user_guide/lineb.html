@@ -101,6 +101,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l3"><a class="reference internal" href="../tutorials/systems/irc_after_saddle.html">Follow the intrinsic reaction coordinate from a saddle</a></li>
 </ul>
 </li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../tutorials/lineb.html">LI-NEB: tunneling paths and rates</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../tutorials/akmc.html">AKMC Tutorial</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../tutorials/parrep.html">Running a Parallel Replica Job</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../tutorials/displacement_scripts.html">Targeted displacement for saddle searches</a></li>
@@ -360,16 +361,37 @@ data-aria-dark="Switch to auto color mode">
       <i class="i-lucide close"></i>
     </button>
     <div class="sy-scrollbar sy-rside-inner px-6 xl:top-16 xl:sticky xl:pl-0 pt-6 pb-4"><div class="localtoc"><h3>On this page</h3><ul>
-<li><a class="reference internal" href="#install-the-released-linux-wheel">Install the released Linux wheel</a></li>
-<li><a class="reference internal" href="#install-the-linux-client-from-the-release-checkout">Install the Linux client from the release checkout</a></li>
-<li><a class="reference internal" href="#build-the-linux-client-from-source">Build the Linux client from source</a></li>
-<li><a class="reference internal" href="#run-a-morse-barrier-example">Run a Morse barrier example</a><ul>
-<li><a class="reference internal" href="#run-the-same-calculation-from-python">Run the same calculation from Python</a></li>
+<li><a class="reference internal" href="#theory">Theory</a></li>
+<li><a class="reference internal" href="#build-and-units">Build and units</a></li>
+<li><a class="reference internal" href="#configuration">Configuration</a><ul>
+<li><a class="reference internal" href="#eon.schema.LinebConfig"><code class="docutils literal notranslate"><span class="pre">LinebConfig</span></code></a><ul>
+<li><a class="reference internal" href="#eon.schema.LinebConfig.search_model"><code class="docutils literal notranslate">search_model</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.LinebConfig.initial_path"><code class="docutils literal notranslate">initial_path</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.LinebConfig.energy"><code class="docutils literal notranslate">energy</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.LinebConfig.opt_tol"><code class="docutils literal notranslate">opt_tol</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.LinebConfig.perp_tol"><code class="docutils literal notranslate">perp_tol</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.LinebConfig.spring"><code class="docutils literal notranslate">spring</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.LinebConfig.linear_seed"><code class="docutils literal notranslate">linear_seed</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.LinebConfig.endpoint_convergence"><code class="docutils literal notranslate">endpoint_convergence</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.LinebConfig.result_cache"><code class="docutils literal notranslate">result_cache</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.LinebConfig.projected_verlet"><code class="docutils literal notranslate">projected_verlet</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.LinebConfig.interpolated_hessian"><code class="docutils literal notranslate">interpolated_hessian</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.LinebConfig.image_hessian_step"><code class="docutils literal notranslate">image_hessian_step</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.LinebConfig.interpolated_force_clock"><code class="docutils literal notranslate">interpolated_force_clock</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.LinebConfig.endpoint_kappa"><code class="docutils literal notranslate">endpoint_kappa</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.LinebConfig.endpoint_scale"><code class="docutils literal notranslate">endpoint_scale</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.LinebConfig.time_step"><code class="docutils literal notranslate">time_step</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.LinebConfig.max_move"><code class="docutils literal notranslate">max_move</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.LinebConfig.turning_width"><code class="docutils literal notranslate">turning_width</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.LinebConfig.hbar"><code class="docutils literal notranslate">hbar</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.LinebConfig.boltzmann"><code class="docutils literal notranslate">boltzmann</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.LinebConfig.quadrature_pairs"><code class="docutils literal notranslate">quadrature_pairs</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.LinebConfig.max_steps"><code class="docutils literal notranslate">max_steps</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.LinebConfig.beads"><code class="docutils literal notranslate">beads</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.LinebConfig.molecular"><code class="docutils literal notranslate">molecular</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.LinebConfig.adjacent_alignment"><code class="docutils literal notranslate">adjacent_alignment</span></code></a></li>
 </ul>
 </li>
-<li><a class="reference internal" href="#inputs">Inputs</a><ul>
-<li><a class="reference internal" href="#set-up-the-ammonia-borane-energy-ladder">Set up the ammonia-borane energy ladder</a></li>
-<li><a class="reference internal" href="#restart-from-a-saved-band">Restart from a saved band</a></li>
 </ul>
 </li>
 <li><a class="reference internal" href="#outputs">Outputs</a></li>
@@ -396,7 +418,7 @@ data-aria-dark="Switch to auto color mode">
     </span>
   </span>
 </a><div class="edit-this-page">
-  <a href="https://github.com/TheochemUI/eOn/blob/main/docs/source/user_guide/lineb.md">Edit this page</a>
+  <a href="https://github.com/TheochemUI/eOn/blob/develop/docs/source/user_guide/lineb.md">Edit this page</a>
 </div><div id="ethical-ad-placement" data-ea-publisher="readthedocs"></div></div>
   </aside>
   <div class="rside-overlay js-menu" role="button" aria-label="Close Table of Contents" aria-controls="rside" aria-expanded="false"></div>
@@ -463,9 +485,61 @@ data-aria-dark="Switch to auto color mode">
 <h1>Line-integral NEB (LI-NEB)<a class="headerlink" href="#line-integral-neb-li-neb" title="Link to this heading">¶</a></h1>
 <p><code class="docutils literal notranslate"><span class="pre">job</span> <span class="pre">=</span> <span class="pre">lineb</span></code> finds the optimal tunneling path at a fixed energy <span class="math notranslate nohighlight">\(E\)</span>
 with the line-integral nudged elastic band of Ásgeirsson, Arnaldsson and
-Jónsson, <a class="reference external" href="https://doi.org/10.1063/1.5007180">J. Chem. Phys. 148, 102334 (2018)</a>.
-The path is the mass-weighted band that minimizes the abbreviated action
-<span class="math notranslate nohighlight">\(W(E) = \int \sqrt{2(V-E)}\,ds\)</span>, with endpoints held on <span class="math notranslate nohighlight">\(V = E\)</span>.</p>
+Jónsson, <a class="reference external" href="https://doi.org/10.1063/1.5007180">J. Chem. Phys. 148, 102334 (2018)</a>,
+and can evaluate a harmonic quantum transition state theory (HQTST) rate on
+the resulting periodic orbit. The solver is the standalone
+<a class="reference external" href="https://rginstanton.rgoswami.me/guide">rginstanton</a> C library.</p>
+<div class="admonition tip">
+<p class="admonition-title">Tip</p>
+<p>To install a client and run a calculation, follow the
+<a class="reference internal" href="../tutorials/lineb.html"><span class="doc">LI-NEB tutorial</span></a>. This page describes the method,
+the <code class="docutils literal notranslate"><span class="pre">[Lineb]</span></code> keys and the output formats.</p>
+</div>
+<section id="theory">
+<h2>Theory<a class="headerlink" href="#theory" title="Link to this heading">¶</a></h2>
+<p>Write <span class="math notranslate nohighlight">\(x\)</span> for the mass-weighted coordinates of the mobile atoms
+(<span class="math notranslate nohighlight">\(x_a = \sqrt{m_a}\,r_a\)</span>) and <span class="math notranslate nohighlight">\(s\)</span> for arc length along a path
+in that space. Below the barrier, the semiclassical tunneling probability at
+energy <span class="math notranslate nohighlight">\(E\)</span> is governed by the abbreviated action</p>
+<p>$$
+W(E) = \int_{x’}^{x’’} \sqrt{2,[V(x)-E]},\mathrm{d}s ,
+$$</p>
+<p>where the turning points <span class="math notranslate nohighlight">\(x'\)</span> and <span class="math notranslate nohighlight">\(x''\)</span> lie on the surface
+<span class="math notranslate nohighlight">\(V = E\)</span> on either side of the barrier. The optimal tunneling path
+makes <span class="math notranslate nohighlight">\(W\)</span> stationary. It is the fixed-energy analogue of the minimum
+energy path, which minimizes the line integral of <span class="math notranslate nohighlight">\(V\)</span> instead.</p>
+<p>LI-NEB discretizes the path into <span class="math notranslate nohighlight">\(N\)</span> images, as a nudged elastic band
+does. Each interior image moves along the component of <span class="math notranslate nohighlight">\(-\nabla W\)</span>
+perpendicular to the band, while springs along the tangent keep the images
+evenly spaced. The two endpoint images are restrained to the turning surface,
+either by a gradient-normalized restraint (<code class="docutils literal notranslate"><span class="pre">endpoint_scale</span></code>) or by the fixed
+force coefficient of Eqs. (19) and (21) of the paper (<code class="docutils literal notranslate"><span class="pre">endpoint_kappa</span></code>).
+The integral between neighbouring images uses Gauss–Legendre quadrature with
+<code class="docutils literal notranslate"><span class="pre">quadrature_pairs</span></code> points per segment.</p>
+<p>The stationary path is traversed by a classical periodic orbit on the
+inverted surface <span class="math notranslate nohighlight">\(-V\)</span>, the instanton. Its imaginary-time period
+is <span class="math notranslate nohighlight">\(\tau(E) = -2\,\mathrm{d}W/\mathrm{d}E\)</span>, and it fixes the
+temperature at which this orbit dominates the thermal rate,
+<span class="math notranslate nohighlight">\(T = \hbar/(k_B \tau)\)</span>. eOn reports the half period, the period and
+the temperature for every run, so a single fixed-energy calculation gives one
+point on the rate curve and a ladder of energies gives the curve.</p>
+<p>For a rate (<code class="docutils literal notranslate"><span class="pre">beads</span> <span class="pre">&gt;</span> <span class="pre">0</span></code>), the orbit is propagated in imaginary time and
+sampled at <span class="math notranslate nohighlight">\(P\)</span> equally spaced times. The HQTST rate uses the action
+of the full orbit and the fluctuation determinant of the discretized ring
+polymer about it, with the path mode and, for a free molecule, rigid
+translations and rotations projected out. The image count <span class="math notranslate nohighlight">\(N\)</span> and
+the bead count <span class="math notranslate nohighlight">\(P\)</span> are independent: the band is optimized with a few
+images, and the beads are placed along the converged path afterwards.
+Ring-polymer instanton optimizers solve instead for a saddle point of
+the <span class="math notranslate nohighlight">\(P\)</span>-bead ring-polymer action at fixed temperature, so every
+optimizer step evaluates all <span class="math notranslate nohighlight">\(P\)</span> beads. The
+<a class="reference external" href="https://rginstanton.rgoswami.me/theory">rginstanton theory and comparison page</a>
+derives the fixed-energy formulation, compares it with the fixed-temperature
+ring-polymer instanton, and reports measured rates and gradient costs against
+i-PI and DL-FIND for ammonia borane.</p>
+</section>
+<section id="build-and-units">
+<h2>Build and units<a class="headerlink" href="#build-and-units" title="Link to this heading">¶</a></h2>
 <p>Run <code class="docutils literal notranslate"><span class="pre">eonclient</span> <span class="pre">--features</span></code> on the installed client. A build with
 phase-resolved counts and rate orbit output reports</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span><span data-line="1">  rginstanton fixed-energy LI-NEB: enabled
@@ -484,137 +558,305 @@ a library built for the same compiler sysroot as the client.</p>
 <p>Energies are in eV, lengths in Å and masses in amu. Defaults for
 <code class="docutils literal notranslate"><span class="pre">hbar</span></code> and <code class="docutils literal notranslate"><span class="pre">boltzmann</span></code> match eOn’s tunneling constants so the reported
 temperature is in kelvin.</p>
-<section id="install-the-released-linux-wheel">
-<h2>Install the released Linux wheel<a class="headerlink" href="#install-the-released-linux-wheel" title="Link to this heading">¶</a></h2>
-<p>On x86-64 Linux with glibc 2.28 or newer, the CPython 3.12 wheel includes
-the client and the rginstanton library. Create an environment and install
-the release from PyPI.</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">uv<span class="w"> </span>venv<span class="w"> </span>--python<span class="w"> </span><span class="m">3</span>.12<span class="w"> </span>.venv
-</span><span data-line="2"><span class="nb">source</span><span class="w"> </span>.venv/bin/activate
-</span><span data-line="3">uv<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>--only-binary<span class="w"> </span>eon-akmc<span class="w"> </span><span class="s1">&#39;eon-akmc==3.7.1&#39;</span>
-</span><span data-line="4">eonclient<span class="w"> </span>--features
-</span></pre></div>
-</div>
-<p>Keep the environment active to run the Morse example below.</p>
 </section>
-<section id="install-the-linux-client-from-the-release-checkout">
-<h2>Install the Linux client from the release checkout<a class="headerlink" href="#install-the-linux-client-from-the-release-checkout" title="Link to this heading">¶</a></h2>
-<p>The 3.7.1 checkout and source distribution include the rgpot Lennard-Jones
-and readcon frame-cache corrections. To reproduce a calculation with
-3.7.0, build from the <code class="docutils literal notranslate"><span class="pre">v3.7.0</span></code> Git checkout as described in the
-<a class="reference external" href="https://eondocs.org/versions/v3.7.0/user_guide/lineb.html">3.7.0 guide</a>.
-The 3.7.0 PyPI source archive omitted both corrections.</p>
-<p>Use Rust 1.88 or newer, a C++ toolchain, and the native prerequisites in
-<a class="reference internal" href="../install/index.html"><span class="doc">Installation</span></a>. Run these commands in a fresh Python environment:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">git<span class="w"> </span>clone<span class="w"> </span>--branch<span class="w"> </span>v3.7.1<span class="w"> </span>--depth<span class="w"> </span><span class="m">1</span><span class="w"> </span>https://github.com/TheochemUI/eOn.git
-</span><span data-line="2"><span class="nb">cd</span><span class="w"> </span>eOn
-</span><span data-line="3">python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>.<span class="w"> </span>readcon
-</span><span data-line="4">eonclient<span class="w"> </span>--features
+<section id="configuration">
+<h2>Configuration<a class="headerlink" href="#configuration" title="Link to this heading">¶</a></h2>
+<div class="highlight-ini notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="k">[Main]</span>
+</span><span data-line="2"><span class="na">job</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">lineb</span>
+</span><span data-line="3">
+</span><span data-line="4"><span class="k">[Lineb]</span>
+</span><span data-line="5"><span class="na">initial_path</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">neb.con</span>
+</span><span data-line="6"><span class="na">energy</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">-0.55436031</span>
+</span><span data-line="7"><span class="na">beads</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">8</span>
 </span></pre></div>
 </div>
-<p>The installed client can run the Morse example below directly. To use a
-separately installed rginstanton library, follow the Meson build below.</p>
-</section>
-<section id="build-the-linux-client-from-source">
-<h2>Build the Linux client from source<a class="headerlink" href="#build-the-linux-client-from-source" title="Link to this heading">¶</a></h2>
-<p>Start in the eOn checkout containing <code class="docutils literal notranslate"><span class="pre">examples/lineb-morse</span></code>. Open the
-default Pixi shell as described in <a class="reference internal" href="../install/index.html"><span class="doc">Installation</span></a>. In that shell,
-run the project’s <code class="docutils literal notranslate"><span class="pre">ensure_cbindgen</span></code> task for the readcon build, which
-requires cbindgen 0.29.0 or newer. Install the rginstanton C library under
-a private prefix with the Rust and C/C++ toolchains from that shell.</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">pixi<span class="w"> </span>run<span class="w"> </span>ensure_cbindgen
-</span><span data-line="2"><span class="nv">prefix</span><span class="o">=</span><span class="s2">&quot;</span><span class="nv">$PWD</span><span class="s2">/build-lineb-deps&quot;</span>
-</span><span data-line="3">mkdir<span class="w"> </span>-p<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$prefix</span><span class="s2">&quot;</span>
-</span><span data-line="4">git<span class="w"> </span>clone<span class="w"> </span>--branch<span class="w"> </span>v0.1.0<span class="w"> </span>--depth<span class="w"> </span><span class="m">1</span><span class="w"> </span>https://github.com/lode-org/rginstanton.git<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$prefix</span><span class="s2">/src/rginstanton&quot;</span>
-</span><span data-line="5">cargo<span class="w"> </span>install<span class="w"> </span>cargo-c<span class="w"> </span>--version<span class="w"> </span><span class="m">0</span>.10.23<span class="w"> </span>--locked<span class="w"> </span>--root<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$prefix</span><span class="s2">/tools&quot;</span>
-</span><span data-line="6"><span class="nb">export</span><span class="w"> </span><span class="nv">PATH</span><span class="o">=</span><span class="s2">&quot;</span><span class="nv">$prefix</span><span class="s2">/tools/bin:</span><span class="nv">$PATH</span><span class="s2">&quot;</span>
-</span><span data-line="7"><span class="nb">export</span><span class="w"> </span><span class="nv">CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER</span><span class="o">=</span><span class="s2">&quot;</span><span class="nv">$CC</span><span class="s2">&quot;</span>
-</span><span data-line="8"><span class="o">(</span><span class="nb">cd</span><span class="w"> </span><span class="s2">&quot;</span><span class="nv">$prefix</span><span class="s2">/src/rginstanton&quot;</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>cargo<span class="w"> </span>cinstall<span class="w"> </span>--locked<span class="w"> </span>--release<span class="w"> </span>--features<span class="w"> </span>capi<span class="w"> </span><span class="se">\</span>
-</span><span data-line="9"><span class="w">  </span>--prefix<span class="o">=</span><span class="s2">&quot;</span><span class="nv">$prefix</span><span class="s2">&quot;</span><span class="w"> </span>--libdir<span class="o">=</span><span class="s2">&quot;</span><span class="nv">$prefix</span><span class="s2">/lib&quot;</span><span class="o">)</span>
-</span><span data-line="10"><span class="nb">export</span><span class="w"> </span><span class="nv">PKG_CONFIG_PATH</span><span class="o">=</span><span class="s2">&quot;</span><span class="nv">$prefix</span><span class="s2">/lib/pkgconfig</span><span class="si">${</span><span class="nv">PKG_CONFIG_PATH</span><span class="p">:+:</span><span class="nv">$PKG_CONFIG_PATH</span><span class="si">}</span><span class="s2">&quot;</span>
-</span><span data-line="11"><span class="nb">export</span><span class="w"> </span><span class="nv">LD_LIBRARY_PATH</span><span class="o">=</span><span class="s2">&quot;</span><span class="nv">$prefix</span><span class="s2">/lib</span><span class="si">${</span><span class="nv">LD_LIBRARY_PATH</span><span class="p">:+:</span><span class="nv">$LD_LIBRARY_PATH</span><span class="si">}</span><span class="s2">&quot;</span>
-</span><span data-line="12">meson<span class="w"> </span>setup<span class="w"> </span>build-lineb<span class="w"> </span>--buildtype<span class="o">=</span>release<span class="w"> </span>-Dwith_rginstanton<span class="o">=</span><span class="nb">true</span>
-</span><span data-line="13">meson<span class="w"> </span>compile<span class="w"> </span>-C<span class="w"> </span>build-lineb
-</span><span data-line="14"><span class="nb">export</span><span class="w"> </span><span class="nv">PATH</span><span class="o">=</span><span class="s2">&quot;</span><span class="nv">$PWD</span><span class="s2">/build-lineb/client:</span><span class="nv">$PATH</span><span class="s2">&quot;</span>
-</span><span data-line="15">eonclient<span class="w"> </span>--features
-</span></pre></div>
-</div>
-<p>Keep this shell open for the Morse example so the client can load the
-same library that Meson checked.</p>
-</section>
-<section id="run-a-morse-barrier-example">
-<h2>Run a Morse barrier example<a class="headerlink" href="#run-a-morse-barrier-example" title="Link to this heading">¶</a></h2>
-<p>Create a run directory for the Morse example.</p>
-<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span data-line="1">mkdir<span class="w"> </span>-p<span class="w"> </span>run/lineb-morse
-</span></pre></div>
-</div>
-<p>Save the <a class="reference download internal" download="" href="../_downloads/bcf22fa05c8a83940e8adbf54ecbae9e/config.ini"><code class="xref download docutils literal notranslate"><span class="pre">job</span> <span class="pre">settings</span></code></a>
-as <code class="docutils literal notranslate"><span class="pre">run/lineb-morse/config.ini</span></code> and the
-<a class="reference download internal" download="" href="../_downloads/aa88a42071a153b36db450a7da86149b/seed.con"><code class="xref download docutils literal notranslate"><span class="pre">three-image</span> <span class="pre">seed</span> <span class="pre">band</span></code></a>
-as <code class="docutils literal notranslate"><span class="pre">run/lineb-morse/seed.con</span></code>. From a release checkout, the same files can
-be copied from <code class="docutils literal notranslate"><span class="pre">examples/lineb-morse/</span></code>.</p>
-<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="o">(</span><span class="nb">cd</span><span class="w"> </span>run/lineb-morse<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>eonclient<span class="o">)</span>
-</span></pre></div>
-</div>
-<p>Two fixed Pt atoms sit 10 Å apart. A third Pt atom moves between two
-equivalent binding sites. The three seed frames bracket the barrier at
-the specified energy of −0.55436031 eV. The job writes the optimized
-path to <code class="docutils literal notranslate"><span class="pre">run/lineb-morse/lineb.con</span></code>. With the counted solve API, the first frame
-gives the action and the cost for the entire band:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">import</span><span class="w"> </span><span class="nn">readcon</span>
-</span><span data-line="2">
-</span><span data-line="3"><span class="n">frame</span> <span class="o">=</span> <span class="n">readcon</span><span class="o">.</span><span class="n">read_con</span><span class="p">(</span><span class="s2">&quot;run/lineb-morse/lineb.con&quot;</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
-</span><span data-line="4"><span class="nb">print</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="n">frame</span><span class="o">.</span><span class="n">metadata</span><span class="p">[</span><span class="s2">&quot;lineb&quot;</span><span class="p">][</span><span class="s2">&quot;action&quot;</span><span class="p">],</span> <span class="mi">4</span><span class="p">))</span>
-</span><span data-line="5"><span class="n">counts</span> <span class="o">=</span> <span class="n">frame</span><span class="o">.</span><span class="n">metadata</span><span class="p">[</span><span class="s2">&quot;evaluation_counts&quot;</span><span class="p">]</span>
-</span><span data-line="6"><span class="nb">print</span><span class="p">(</span><span class="n">counts</span><span class="p">[</span><span class="s2">&quot;surface_calls&quot;</span><span class="p">])</span>
-</span><span data-line="7"><span class="nb">print</span><span class="p">(</span><span class="n">counts</span><span class="p">[</span><span class="s2">&quot;potential_calls&quot;</span><span class="p">])</span>
-</span></pre></div>
-</div>
-<p>The installed Linux client gave an action of 36.6004. Its solver requested
-534 surface evaluations, distributed across seeding (104), optimization
-(9), path preparation (119), dynamics (195), and quadrature (107).
-The example requests the path only. Its JSON rate field is null.</p>
-<p>To try the rate diagnostic, set <code class="docutils literal notranslate"><span class="pre">beads</span> <span class="pre">=</span> <span class="pre">8</span></code> in the copied <code class="docutils literal notranslate"><span class="pre">[Lineb]</span></code>
-section and rerun the client in the same directory. The reference run
-wrote eight frames to <code class="docutils literal notranslate"><span class="pre">lineb-orbit.con</span></code>. The rate calculation added 35
-surface evaluations, giving 569 solver requests. The separate
-<code class="docutils literal notranslate"><span class="pre">potential_calls</span></code> record includes the cost of writing the image energies.</p>
-<section id="run-the-same-calculation-from-python">
-<h3>Run the same calculation from Python<a class="headerlink" href="#run-the-same-calculation-from-python" title="Link to this heading">¶</a></h3>
-<p>The in-process client reads the same <code class="docutils literal notranslate"><span class="pre">config.ini</span></code> and <code class="docutils literal notranslate"><span class="pre">seed.con</span></code> as
-<code class="docutils literal notranslate"><span class="pre">eonclient</span></code>. Use a pyeonclient build configured with rginstanton. The
-0.5.0 Linux wheel omits this backend. Run the following from the repository
-root with the example copied into <code class="docutils literal notranslate"><span class="pre">run/lineb-morse</span></code> as shown above.</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
-</span><span data-line="2">
-</span><span data-line="3"><span class="kn">import</span><span class="w"> </span><span class="nn">pyeonclient</span>
-</span><span data-line="4"><span class="kn">import</span><span class="w"> </span><span class="nn">readcon</span>
-</span><span data-line="5">
-</span><span data-line="6"><span class="n">work</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s2">&quot;run/lineb-morse&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span>
-</span><span data-line="7"><span class="n">pyeonclient</span><span class="o">.</span><span class="n">run_job_in_directory</span><span class="p">(</span><span class="n">work</span><span class="p">)</span>
-</span><span data-line="8"><span class="n">frame</span> <span class="o">=</span> <span class="n">readcon</span><span class="o">.</span><span class="n">read_con</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">work</span> <span class="o">/</span> <span class="s2">&quot;lineb.con&quot;</span><span class="p">))[</span><span class="mi">0</span><span class="p">]</span>
-</span><span data-line="9"><span class="nb">print</span><span class="p">(</span><span class="n">frame</span><span class="o">.</span><span class="n">metadata</span><span class="p">[</span><span class="s2">&quot;lineb&quot;</span><span class="p">][</span><span class="s2">&quot;action&quot;</span><span class="p">])</span>
-</span><span data-line="10"><span class="nb">print</span><span class="p">(</span><span class="n">frame</span><span class="o">.</span><span class="n">metadata</span><span class="p">[</span><span class="s2">&quot;evaluation_counts&quot;</span><span class="p">][</span><span class="s2">&quot;surface_calls&quot;</span><span class="p">])</span>
-</span></pre></div>
-</div>
-<p>With <code class="docutils literal notranslate"><span class="pre">beads</span> <span class="pre">=</span> <span class="pre">8</span></code>, read the eight equal-time frames from
-<code class="docutils literal notranslate"><span class="pre">work</span> <span class="pre">/</span> <span class="pre">&quot;lineb-orbit.con&quot;</span></code> to inspect the rate orbit.</p>
-<p>For the image-Hessian approximation in section II.D of the 2018 paper,
-set <code class="docutils literal notranslate"><span class="pre">interpolated_hessian</span> <span class="pre">=</span> <span class="pre">true</span></code> in <code class="docutils literal notranslate"><span class="pre">[Lineb]</span></code>. The solver computes
-Cartesian Hessians by central differences at the optimized path images
-and interpolates them to the rate beads. The default computes the
-curvature at the beads. The choice is independent of the orbit clock.
-Set <code class="docutils literal notranslate"><span class="pre">image_hessian_step</span></code> to a positive displacement in Å to control
-the finite differences at the images. Zero selects the solver default.</p>
-<p>The job records the chosen method in <code class="docutils literal notranslate"><span class="pre">lineb.hessian</span></code>. With the counted
-rate interface, <code class="docutils literal notranslate"><span class="pre">lineb.rate_calls.curvature</span></code> and <code class="docutils literal notranslate"><span class="pre">lineb.rate_calls.bead</span></code>
-separate curvature evaluations from bead energy/gradient evaluations.
-These are subdivisions of <code class="docutils literal notranslate"><span class="pre">surface_calls.rate</span></code>. Include that rate total
-once when comparing the cost of a reactive flux.</p>
-</section>
-</section>
-<section id="inputs">
-<h2>Inputs<a class="headerlink" href="#inputs" title="Link to this heading">¶</a></h2>
+<dl class="py class pydantic_model">
+<dt class="sig sig-object py" id="eon.schema.LinebConfig">
+<span class="property"><span class="pre">pydantic</span> <span class="pre">model</span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">eon.schema.</span></span><span class="sig-name descname"><span class="pre">LinebConfig</span></span><a class="reference internal" href="../_modules/eon_schema/config/models.html#LinebConfig"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#eon.schema.LinebConfig" title="Link to this definition">¶</a></dt>
+<dd><dl class="field-list simple">
+<dt class="field-odd">Fields<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">search_model</span> <span class="pre">(Literal['direct',</span> <span class="pre">'gpridge'])</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">initial_path</span> <span class="pre">(str)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">energy</span> <span class="pre">(float)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">opt_tol</span> <span class="pre">(float)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">perp_tol</span> <span class="pre">(float)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">spring</span> <span class="pre">(float)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">linear_seed</span> <span class="pre">(bool)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">endpoint_convergence</span> <span class="pre">(bool)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">result_cache</span> <span class="pre">(str)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">projected_verlet</span> <span class="pre">(bool)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">interpolated_hessian</span> <span class="pre">(bool)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">image_hessian_step</span> <span class="pre">(float)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">interpolated_force_clock</span> <span class="pre">(bool)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">endpoint_kappa</span> <span class="pre">(float)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">endpoint_scale</span> <span class="pre">(float)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">time_step</span> <span class="pre">(float)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">max_move</span> <span class="pre">(float)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">turning_width</span> <span class="pre">(float)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">hbar</span> <span class="pre">(float)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">boltzmann</span> <span class="pre">(float)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">quadrature_pairs</span> <span class="pre">(int)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">max_steps</span> <span class="pre">(int)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">beads</span> <span class="pre">(int)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">molecular</span> <span class="pre">(bool)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">adjacent_alignment</span> <span class="pre">(bool)</span></code></p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.LinebConfig.search_model">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">search_model</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Literal" title="(in Python v3.15)"><span class="pre">Literal</span></a><span class="p"><span class="pre">[</span></span><span class="s"><span class="pre">'direct'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'gpridge'</span></span><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'direct'</span></span><a class="headerlink" href="#eon.schema.LinebConfig.search_model" title="Link to this definition">¶</a></dt>
+<dd><p>Model used to propose LI-NEB path updates.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.LinebConfig.initial_path">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">initial_path</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">''</span></span><a class="headerlink" href="#eon.schema.LinebConfig.initial_path" title="Link to this definition">¶</a></dt>
+<dd><p>Multi-frame seed band (neb.con). Interior images must start at or above energy plus the turning width.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.LinebConfig.energy">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">energy</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.0</span></span><a class="headerlink" href="#eon.schema.LinebConfig.energy" title="Link to this definition">¶</a></dt>
+<dd><p>Tunneling energy E of the equipotential endpoints, eV.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.LinebConfig.opt_tol">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">opt_tol</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.001</span></span><a class="headerlink" href="#eon.schema.LinebConfig.opt_tol" title="Link to this definition">¶</a></dt>
+<dd><p>Mass-weighted stop on the nudged force.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Constraints<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ge</strong> = 0</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.LinebConfig.perp_tol">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">perp_tol</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.001</span></span><a class="headerlink" href="#eon.schema.LinebConfig.perp_tol" title="Link to this definition">¶</a></dt>
+<dd><p>Mass-weighted stop on the perpendicular action gradient.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Constraints<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ge</strong> = 0</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.LinebConfig.spring">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">spring</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.1</span></span><a class="headerlink" href="#eon.schema.LinebConfig.spring" title="Link to this definition">¶</a></dt>
+<dd><p>Parallel spacing spring.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Constraints<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>gt</strong> = 0</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.LinebConfig.linear_seed">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">linear_seed</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">False</span></span><a class="headerlink" href="#eon.schema.LinebConfig.linear_seed" title="Link to this definition">¶</a></dt>
+<dd><p>Join the initial turning points with a straight path.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.LinebConfig.endpoint_convergence">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">endpoint_convergence</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">False</span></span><a class="headerlink" href="#eon.schema.LinebConfig.endpoint_convergence" title="Link to this definition">¶</a></dt>
+<dd><p>Apply opt_tol to the endpoints and perp_tol to the interior.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.LinebConfig.result_cache">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">result_cache</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">''</span></span><a class="headerlink" href="#eon.schema.LinebConfig.result_cache" title="Link to this definition">¶</a></dt>
+<dd><p>Path to the rgpot result cache for this LI-NEB job.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.LinebConfig.projected_verlet">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">projected_verlet</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">False</span></span><a class="headerlink" href="#eon.schema.LinebConfig.projected_verlet" title="Link to this definition">¶</a></dt>
+<dd><p>Optimize the band with velocity-projected velocity Verlet.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.LinebConfig.interpolated_hessian">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">interpolated_hessian</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">False</span></span><a class="headerlink" href="#eon.schema.LinebConfig.interpolated_hessian" title="Link to this definition">¶</a></dt>
+<dd><p>Interpolate path-image Hessians to the rate beads.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.LinebConfig.image_hessian_step">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">image_hessian_step</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.0</span></span><a class="headerlink" href="#eon.schema.LinebConfig.image_hessian_step" title="Link to this definition">¶</a></dt>
+<dd><p>Cartesian displacement in angstrom for image Hessians. Zero selects the solver default.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Constraints<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ge</strong> = 0</p></li>
+<li><p><strong>allow_inf_nan</strong> = False</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.LinebConfig.interpolated_force_clock">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">interpolated_force_clock</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">False</span></span><a class="headerlink" href="#eon.schema.LinebConfig.interpolated_force_clock" title="Link to this definition">¶</a></dt>
+<dd><p>Propagate imaginary time with velocity Verlet on the interpolated tangential image force.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.LinebConfig.endpoint_kappa">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">endpoint_kappa</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.0</span></span><a class="headerlink" href="#eon.schema.LinebConfig.endpoint_kappa" title="Link to this definition">¶</a></dt>
+<dd><p>Fixed endpoint coefficient; zero selects endpoint_scale.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Constraints<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ge</strong> = 0</p></li>
+<li><p><strong>allow_inf_nan</strong> = False</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.LinebConfig.endpoint_scale">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">endpoint_scale</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.2</span></span><a class="headerlink" href="#eon.schema.LinebConfig.endpoint_scale" title="Link to this definition">¶</a></dt>
+<dd><p>Endpoint equipotential force scale.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Constraints<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>gt</strong> = 0</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.LinebConfig.time_step">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">time_step</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.1</span></span><a class="headerlink" href="#eon.schema.LinebConfig.time_step" title="Link to this definition">¶</a></dt>
+<dd><p>Initial FIRE / quick-min time step.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Constraints<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>gt</strong> = 0</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.LinebConfig.max_move">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">max_move</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.2</span></span><a class="headerlink" href="#eon.schema.LinebConfig.max_move" title="Link to this definition">¶</a></dt>
+<dd><p>Step cap; per atom when molecular, else whole-band Euclidean length. 0 leaves the step uncapped.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Constraints<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ge</strong> = 0</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.LinebConfig.turning_width">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">turning_width</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.001</span></span><a class="headerlink" href="#eon.schema.LinebConfig.turning_width" title="Link to this definition">¶</a></dt>
+<dd><p>Fraction of the highest seed height above E; interiors stay above E+w.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Constraints<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>gt</strong> = 0</p></li>
+<li><p><strong>lt</strong> = 1</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.LinebConfig.hbar">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">hbar</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.06465415129579072</span></span><a class="headerlink" href="#eon.schema.LinebConfig.hbar" title="Link to this definition">¶</a></dt>
+<dd><p>hbar in eV^0.5 amu^0.5 Angstrom. Temperature is hbar/(k_B tau).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Constraints<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>gt</strong> = 0</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.LinebConfig.boltzmann">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">boltzmann</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">8.617333262145177e-05</span></span><a class="headerlink" href="#eon.schema.LinebConfig.boltzmann" title="Link to this definition">¶</a></dt>
+<dd><p>Boltzmann constant in eV/K.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Constraints<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>gt</strong> = 0</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.LinebConfig.quadrature_pairs">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">quadrature_pairs</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">4</span></span><a class="headerlink" href="#eon.schema.LinebConfig.quadrature_pairs" title="Link to this definition">¶</a></dt>
+<dd><p>Simpson pairs per chord for the period quadrature.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Constraints<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ge</strong> = 1</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.LinebConfig.max_steps">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">max_steps</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1000</span></span><a class="headerlink" href="#eon.schema.LinebConfig.max_steps" title="Link to this definition">¶</a></dt>
+<dd><p>Optimizer step budget.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Constraints<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ge</strong> = 1</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.LinebConfig.beads">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">beads</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0</span></span><a class="headerlink" href="#eon.schema.LinebConfig.beads" title="Link to this definition">¶</a></dt>
+<dd><p>Harmonic quantum TST replicas. 0 writes the path only (JSON rate null). Must be 0 or at least 2; beads = 1 is refused.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Constraints<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ge</strong> = 0</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.LinebConfig.molecular">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">molecular</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">False</span></span><a class="headerlink" href="#eon.schema.LinebConfig.molecular" title="Link to this definition">¶</a></dt>
+<dd><p>false expands atom masses to coordinates. true uses molecule alignment and needs every atom free.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.LinebConfig.adjacent_alignment">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">adjacent_alignment</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">False</span></span><a class="headerlink" href="#eon.schema.LinebConfig.adjacent_alignment" title="Link to this definition">¶</a></dt>
+<dd><p>With molecular = true, false fits every image to the first image and true fits each image to its neighbour along the band.</p>
+</dd></dl>
+
+</dd></dl>
+
 <div class="table-wrapper colwidths-auto docutils container">
 <table class="docutils align-default">
 <thead>
@@ -682,97 +924,18 @@ Cartesian component of the displacement from the opposite image (Å), and
 the return energy relative to the target and to the opposite image (eV).
 These measurements show how closely the propagated orbit reaches the
 optimized turning point.</p>
-<p>The eOn job uses the number of frames in <code class="docutils literal notranslate"><span class="pre">initial_path</span></code> as the number of
-LI-NEB images. For the straight initial path used for H₂/Cu(110),
-locate its two crossings of the target energy, interpolate ten frames
-along the straight line between them, and pass those frames as the seed.
-The accuracy of the crossings matters near the saddle. For the frozen
-Cu(110) reconstruction, following the intrinsic reaction coordinate
-from the saddle in both directions resolved the first pair of crossings
-at 0.05 eV below the barrier.</p>
-<section id="set-up-the-ammonia-borane-energy-ladder">
-<h3>Set up the ammonia-borane energy ladder<a class="headerlink" href="#set-up-the-ammonia-borane-energy-ladder" title="Link to this heading">¶</a></h3>
-<p>For Figure 4, start from the molecular minimum-energy path (MEP). Use the
-saddle energy measured with the same potential and energy zero as the band.
-Set <code class="docutils literal notranslate"><span class="pre">energy</span></code> to that value minus 0.05 eV for the first level. Write ten
-ordered seed frames with readcon, spanning both crossings and following
-the shape of the MEP. Keep the B, N and six H atoms mobile. At each lower
-energy, use the preceding optimized band to seed the search and extend it
-along the reaction path far enough to bracket the new turning surfaces.</p>
-<p>The following entries supplement <code class="docutils literal notranslate"><span class="pre">initial_path</span></code> and <code class="docutils literal notranslate"><span class="pre">energy</span></code> in the
-molecular job. They express the paper’s dimensionless-action controls
-using a reference mass of 1 amu and eOn’s default <code class="docutils literal notranslate"><span class="pre">hbar</span> <span class="pre">=</span> <span class="pre">0.06466</span></code>.
-Section II.B aligns each molecular image with its preceding neighbor
-by a mass-weighted rigid fit. Select this convention with
-<code class="docutils literal notranslate"><span class="pre">adjacent_alignment</span> <span class="pre">=</span> <span class="pre">true</span></code>.</p>
-<div class="highlight-ini notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="k">[Lineb]</span>
-</span><span data-line="2"><span class="na">molecular</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">true</span>
-</span><span data-line="3"><span class="na">adjacent_alignment</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">true</span>
-</span><span data-line="4"><span class="na">linear_seed</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">false</span>
-</span><span data-line="5"><span class="na">endpoint_convergence</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">true</span>
-</span><span data-line="6"><span class="na">projected_verlet</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">true</span>
-</span><span data-line="7"><span class="na">spring</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">1.2932</span>
-</span><span data-line="8"><span class="na">endpoint_kappa</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">6.466</span>
-</span><span data-line="9"><span class="na">opt_tol</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">0.0006466</span>
-</span><span data-line="10"><span class="na">perp_tol</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">0.0006466</span>
-</span><span data-line="11"><span class="na">interpolated_force_clock</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">true</span>
-</span><span data-line="12"><span class="na">beads</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">240</span>
-</span><span data-line="13"><span class="na">interpolated_hessian</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">true</span>
-</span><span data-line="14"><span class="na">image_hessian_step</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">0.005</span>
-</span></pre></div>
-</div>
-<p>The 0.005 Å displacement is a reconstruction choice for the image
-Hessians. Read the temperature for each level from the computed period.
-A fixed-temperature comparison with another instanton solver should use
-that temperature. To compare fixed energies as well, evaluate both
-orbits on the same potential and check their inferred tunneling energies.</p>
-</section>
-<section id="restart-from-a-saved-band">
-<h3>Restart from a saved band<a class="headerlink" href="#restart-from-a-saved-band" title="Link to this heading">¶</a></h3>
-<p>A saved turning point can evaluate slightly above or below the target
-when an electronic-structure calculation starts from a different orbital
-guess. If both endpoint energies are at or above the target, rginstanton
-treats the input as a prepared band and relaxes its endpoints toward
-the turning surfaces. If one end is above and the other below, the
-prepared-band restart requires both gaps to fit within the solver’s
-energy roundoff tolerance. A seed extending below the target on both
-sides lets the solver locate both crossings around the barrier.</p>
-<p>If the job reports a missing reactant- or product-side crossing,
-its error gives the target and both endpoint energies in eV. Subtract
-the target from each reported energy to see which end needs attention.</p>
-<p>To construct a bracketed seed, follow the reaction path outward on the
-affected side until its endpoint energy falls below the target. Keep an
-interior image above the target and verify the other crossing. To measure
-an endpoint separately, write that frame to <code class="docutils literal notranslate"><span class="pre">pos.con</span></code> with readcon and
-run an eOn <code class="docutils literal notranslate"><span class="pre">job</span> <span class="pre">=</span> <span class="pre">point</span></code> with the same potential and electronic-structure
-settings. Count these measurements as seed preparation when reporting
-the total cost. The LI-NEB run locates the turning points for the
-requested energy from the supplied band.</p>
-<p>For a frozen Cu substrate with two mobile hydrogen atoms of mass
-1.00793 amu, the paper uses a spring of 20 Å⁻² and an endpoint coefficient
-of 1000 eV⁻¹ Å⁻¹ for the dimensionless action. With eOn’s default
-<code class="docutils literal notranslate"><span class="pre">hbar</span></code>, the corresponding inputs for projected velocity Verlet are</p>
-<div class="highlight-ini notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="k">[Lineb]</span>
-</span><span data-line="2"><span class="na">linear_seed</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">true</span>
-</span><span data-line="3"><span class="na">endpoint_convergence</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">true</span>
-</span><span data-line="4"><span class="na">projected_verlet</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">true</span>
-</span><span data-line="5"><span class="na">spring</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">1.28291</span>
-</span><span data-line="6"><span class="na">endpoint_kappa</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">64.3993</span>
-</span><span data-line="7"><span class="na">opt_tol</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">0.000643993</span>
-</span><span data-line="8"><span class="na">perp_tol</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">0.000643993</span>
-</span></pre></div>
-</div>
-<p>Supply <code class="docutils literal notranslate"><span class="pre">initial_path</span></code> and an absolute <code class="docutils literal notranslate"><span class="pre">energy</span></code> from the same potential.
-These numbers use the fact that every mobile coordinate has the same mass.
-They convert the published controls and do not establish a converged rate.</p>
-<p>Both optimizer tolerances have units of √eV in eOn. They apply to
-derivatives of the abbreviated action with respect to mass-weighted
-coordinates. For equal mobile masses $m$, a tolerance $g$ on the
-Cartesian gradient of the dimensionless action converts to
-$g\hbar/\sqrt{m}$, as in the hydrogen example above. For a molecule
-with different atomic masses, each Cartesian gradient component carries
-its own factor $1/\sqrt{m_a}$ before the norm is taken. Use the
-force residual in <code class="docutils literal notranslate"><span class="pre">lineb-orbit.con</span></code> to check stationarity in eV/Å.</p>
+<p>For the image-Hessian approximation in section II.D of the 2018 paper,
+set <code class="docutils literal notranslate"><span class="pre">interpolated_hessian</span> <span class="pre">=</span> <span class="pre">true</span></code> in <code class="docutils literal notranslate"><span class="pre">[Lineb]</span></code>. The solver computes
+Cartesian Hessians by central differences at the optimized path images
+and interpolates them to the rate beads. The default computes the
+curvature at the beads. The choice is independent of the orbit clock.
+Set <code class="docutils literal notranslate"><span class="pre">image_hessian_step</span></code> to a positive displacement in Å to control
+the finite differences at the images. Zero selects the solver default.</p>
+<p>The job records the chosen method in <code class="docutils literal notranslate"><span class="pre">lineb.hessian</span></code>. With the counted
+rate interface, <code class="docutils literal notranslate"><span class="pre">lineb.rate_calls.curvature</span></code> and <code class="docutils literal notranslate"><span class="pre">lineb.rate_calls.bead</span></code>
+separate curvature evaluations from bead energy/gradient evaluations.
+These are subdivisions of <code class="docutils literal notranslate"><span class="pre">surface_calls.rate</span></code>. Include that rate total
+once when comparing the cost of a reactive flux.</p>
 <p>The remaining keys (<code class="docutils literal notranslate"><span class="pre">spring</span></code>, <code class="docutils literal notranslate"><span class="pre">endpoint_scale</span></code>, <code class="docutils literal notranslate"><span class="pre">time_step</span></code>, <code class="docutils literal notranslate"><span class="pre">max_move</span></code>,
 <code class="docutils literal notranslate"><span class="pre">turning_width</span></code>, <code class="docutils literal notranslate"><span class="pre">quadrature_pairs</span></code>, <code class="docutils literal notranslate"><span class="pre">max_steps</span></code>) match rginstanton’s
 <code class="docutils literal notranslate"><span class="pre">LinebConfig</span></code> defaults unless you change them.</p>
@@ -784,7 +947,17 @@ energy with a smaller positive fraction and compare the optimized band and
 temperature. For a rate run, also compare the rate and the bead force
 residual. The <code class="docutils literal notranslate"><span class="pre">endpoint_convergence</span></code> switch controls the stopping criterion
 independently of this smoothing.</p>
-</section>
+<p>An installation that reports <code class="docutils literal notranslate"><span class="pre">LI-NEB</span> <span class="pre">GP-assisted</span> <span class="pre">search</span></code> in
+<code class="docutils literal notranslate"><span class="pre">eonclient</span> <span class="pre">--features</span></code> accepts <code class="docutils literal notranslate"><span class="pre">search_model</span> <span class="pre">=</span> <span class="pre">gpridge</span></code> in the existing
+<code class="docutils literal notranslate"><span class="pre">[Lineb]</span></code> section. This requires rginstanton built with Cargo features
+<code class="docutils literal notranslate"><span class="pre">capi,gpridge</span></code> and the rgconf C library. rgconf resolves the shared
+search parameters for both the standalone solver and eOn. For example,
+<code class="docutils literal notranslate"><span class="pre">[band]</span> <span class="pre">max_inner_iter</span> <span class="pre">=</span> <span class="pre">6</span></code> caps the number of proposed path iterations.
+<code class="docutils literal notranslate"><span class="pre">[surrogateGp]</span> <span class="pre">maxIterations</span></code> controls hyperparameter fitting. Keep the
+potential selection and its inputs unchanged for a direct comparison.
+The CON header records search training and audit evaluations alongside
+fit and prediction counts in <code class="docutils literal notranslate"><span class="pre">lineb.search_counts</span></code>. Training and audit
+calls also contribute to the solver phase totals.</p>
 </section>
 <section id="outputs">
 <h2>Outputs<a class="headerlink" href="#outputs" title="Link to this heading">¶</a></h2>
@@ -870,62 +1043,17 @@ rotations and the path mode. A path-only readcon record stores a null rate.
 A solver failure appears in the job log with the rginstanton status. When the
 solver exhausts <code class="docutils literal notranslate"><span class="pre">max_steps</span></code>, the diagnostic reports both final force norms and
 their tolerances.</p>
-<p>For an unconstrained nonlinear molecule, <code class="docutils literal notranslate"><span class="pre">rgpycrumbs</span></code> can read the full
-orbit through readcon and normalize the rate. Both analysis commands
-below use rgpycrumbs 1.15.0.
-Supply the optimized reactant in extended XYZ format with matching species,
-atom order and isotope masses. Its spectrum JSON supplies the electronic
-energy in <code class="docutils literal notranslate"><span class="pre">electronic_energy_eV</span></code> and the $3N-6$ positive internal frequencies
-in <code class="docutils literal notranslate"><span class="pre">signed_wavenumbers_cm-1</span></code>. Use the same potential, energy zero and unit
-conversion for the reactant and the instanton. The native frames record the
-run’s <code class="docutils literal notranslate"><span class="pre">lineb.hbar</span></code>, <code class="docutils literal notranslate"><span class="pre">lineb.boltzmann</span></code> and <code class="docutils literal notranslate"><span class="pre">lineb.molecular</span></code> settings.</p>
-<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span data-line="1">uvx<span class="w"> </span>--from<span class="w"> </span><span class="nv">rgpycrumbs</span><span class="o">==</span><span class="m">1</span>.15.0<span class="w"> </span><span class="se">\</span>
-</span><span data-line="2"><span class="w">    </span>rgpycrumbs<span class="w"> </span>eon<span class="w"> </span>molecular-instanton-rate<span class="w"> </span>lineb-orbit.con<span class="w"> </span><span class="se">\</span>
-</span><span data-line="3"><span class="w">    </span>reactant_spectrum.json<span class="w"> </span>reactant.extxyz<span class="w"> </span>--confirm-same-energy-zero
-</span></pre></div>
-</div>
-<p>The command reports <code class="docutils literal notranslate"><span class="pre">log10_rate_per_s</span></code> for a single path. For $P$ replicas,
-write $L$ for the native log flux, $E_r$ for the reactant electronic energy,
-$\beta=1/(k_BT)$, and $t_0$ for the native time unit in seconds (about
-$1.018\times10^{-14}$ s in eOn). The natural logarithm of the rate in inverse
-seconds is</p>
-<p>$$
-\ln (k/\mathrm{s}^{-1}) = L + \beta E_r - \ln Q_{\mathrm{vib},r}^{(P)}</p>
-<ul class="simple">
-<li><p>6\ln P + \tfrac12 \ln(\det I_{\mathrm{ring}}/\det I_r) - \ln(t_0/\mathrm{s}).
-$$</p></li>
-</ul>
-<p>$Q_{\mathrm{vib},r}^{(P)}$ is the finite-bead harmonic partition function for
-the internal reactant vibrations. Each of the six rigid reactant directions
-contributes a free-ring spring factor $1/P$, giving $+6\ln P$ in the rate.
-Translation cancels at equal mass. The ring inertia uses a common center of
-mass and weights each replica by $1/P$. Apply symmetry-equivalent path
-multiplicity separately when comparing with a total rate. Linear molecules
-and constrained systems require their own rigid-mode partition functions.</p>
 <p>The readcon field <code class="docutils literal notranslate"><span class="pre">lineb.spectrum</span></code> reports the number of retained ring
 modes and the number with negative eigenvalues for a rate calculation. A path-only job records a null spectrum. A first-order instanton has one negative
 mode. Check the force residual around the ring as well as the mode count
 and rate when increasing the number of replicas.</p>
-<p>For a rate job (<code class="docutils literal notranslate"><span class="pre">beads</span> <span class="pre">&gt;</span> <span class="pre">0</span></code>), open
-<code class="docutils literal notranslate"><span class="pre">lineb-orbit.con</span></code> with readcon. Each frame holds one replica of the
-full ring in continuous Cartesian coordinates, including the fixed atoms.
-The fields <code class="docutils literal notranslate"><span class="pre">temperature_K</span></code> and <code class="docutils literal notranslate"><span class="pre">tau_over_beta</span></code> give the temperature and
-the bead’s imaginary time as a fraction of the full period.
-The second-line JSON records the energy gradients of the mobile atoms at
-those coordinates, in the order of their CON atom IDs. Returning replicas
-repeat their outbound partner’s coordinates exactly. The image-Hessian
-rate requests all bead gradients and an rgpot cache can serve the repeated
-geometries. The direct bead-Hessian rate reuses its outbound measurements. The diagnostic
-uses the potential evaluations already counted in the rate.</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">import</span><span class="w"> </span><span class="nn">readcon</span>
-</span><span data-line="2">
-</span><span data-line="3"><span class="n">ring</span> <span class="o">=</span> <span class="n">readcon</span><span class="o">.</span><span class="n">read_con</span><span class="p">(</span><span class="s2">&quot;lineb-orbit.con&quot;</span><span class="p">)</span>
-</span><span data-line="4"><span class="n">frame</span> <span class="o">=</span> <span class="n">ring</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">metadata</span>
-</span><span data-line="5"><span class="nb">print</span><span class="p">(</span><span class="n">frame</span><span class="p">[</span><span class="s2">&quot;lineb_orbit&quot;</span><span class="p">][</span><span class="s2">&quot;mobile_atom_ids&quot;</span><span class="p">])</span>
-</span><span data-line="6"><span class="nb">print</span><span class="p">(</span><span class="n">frame</span><span class="p">[</span><span class="s2">&quot;lineb_orbit&quot;</span><span class="p">][</span><span class="s2">&quot;gradients_eV_per_angstrom&quot;</span><span class="p">])</span>
-</span><span data-line="7"><span class="nb">print</span><span class="p">(</span><span class="n">frame</span><span class="p">[</span><span class="s2">&quot;lineb&quot;</span><span class="p">][</span><span class="s2">&quot;stationarity&quot;</span><span class="p">])</span>
-</span></pre></div>
-</div>
+<p>For a rate job, <code class="docutils literal notranslate"><span class="pre">lineb-orbit.con</span></code> holds one frame per replica of the full
+ring in continuous Cartesian coordinates, including the fixed atoms. The
+fields <code class="docutils literal notranslate"><span class="pre">temperature_K</span></code> and <code class="docutils literal notranslate"><span class="pre">tau_over_beta</span></code> give the temperature and the
+bead’s imaginary time as a fraction of the full period. The second-line JSON
+records the energy gradients of the mobile atoms at those coordinates, in
+the order of their CON atom IDs, together with the stationarity summary
+<code class="docutils literal notranslate"><span class="pre">lineb.stationarity</span></code>.</p>
 <p>For replica $j$ and mobile coordinate $a$, the discrete residual is
 $R_{ja}=\partial_a V(x_j)+m_a(P/\tau)^2(2x_{ja}-x_{j-1,a}-x_{j+1,a})$.
 Indices wrap around the ring, $P$ is the number of beads, and $\tau$ is
@@ -935,35 +1063,14 @@ twice the reported half period. <code class="docutils literal notranslate"><span
 the CON atom. Compare these values as the path images and bead count
 increase. A continuum residual requires differentiating the path in
 continuous imaginary time.</p>
-<p>An installation that reports <code class="docutils literal notranslate"><span class="pre">LI-NEB</span> <span class="pre">GP-assisted</span> <span class="pre">search</span></code> in
-<code class="docutils literal notranslate"><span class="pre">eonclient</span> <span class="pre">--features</span></code> accepts <code class="docutils literal notranslate"><span class="pre">search_model</span> <span class="pre">=</span> <span class="pre">gpridge</span></code> in the existing
-<code class="docutils literal notranslate"><span class="pre">[Lineb]</span></code> section. This requires rginstanton built with Cargo features
-<code class="docutils literal notranslate"><span class="pre">capi,gpridge</span></code> and the rgconf C library. rgconf resolves the shared
-search parameters for both the standalone solver and eOn. For example,
-<code class="docutils literal notranslate"><span class="pre">[band]</span> <span class="pre">max_inner_iter</span> <span class="pre">=</span> <span class="pre">6</span></code> caps the number of proposed path iterations.
-<code class="docutils literal notranslate"><span class="pre">[surrogateGp]</span> <span class="pre">maxIterations</span></code> controls hyperparameter fitting. Keep the
-potential selection and its inputs unchanged for a direct comparison.
-The CON header records search training and audit evaluations alongside
-fit and prediction counts in <code class="docutils literal notranslate"><span class="pre">lineb.search_counts</span></code>. Training and audit
-calls also contribute to the solver phase totals.</p>
 <p>The fixed-energy optimizer tests forces on the band images. The residual
 above tests the reconstructed equal-time ring used for the rate. A band
 can satisfy both optimizer tolerances while its ring exceeds the desired
 Cartesian force tolerance. For a convergence study, hold the target energy
 and potential fixed, refine the image count and bead count separately, and
-record the resulting temperature, residual and normalized rate for each run.
-Use the reported temperature when comparing to a temperature-indexed rate
-curve. Compare only within the reference curve’s temperature range.</p>
-<p>To check both residuals from the saved gradients, run the following command
-in the job directory. It reads the ring through readcon and uses twice the
-recorded half-period. It requires no calculator or electronic evaluations.</p>
-<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span data-line="1">uvx<span class="w"> </span>--from<span class="w"> </span><span class="nv">rgpycrumbs</span><span class="o">==</span><span class="m">1</span>.15.0<span class="w"> </span><span class="se">\</span>
-</span><span data-line="2"><span class="w">    </span>rgpycrumbs<span class="w"> </span>eon<span class="w"> </span>orbit-residual<span class="w"> </span>lineb-orbit.con<span class="w"> </span>--compare-discretizations
-</span></pre></div>
-</div>
-<p>For the eight-bead Morse example, the largest finite-bead residual is
-0.0229891 eV/Å, which agrees with the native <code class="docutils literal notranslate"><span class="pre">lineb.stationarity</span></code> field.
-Fourier differentiation on the same eight coordinates gives 0.0234458 eV/Å.</p>
+record the resulting temperature, residual and normalized rate for each run.</p>
+<p>The <a class="reference internal" href="../tutorials/lineb.html"><span class="doc">tutorial</span></a> normalizes a molecular rate with
+<code class="docutils literal notranslate"><span class="pre">rgpycrumbs</span></code> and checks both residuals from the saved gradients.</p>
 </section>
 </section>
 

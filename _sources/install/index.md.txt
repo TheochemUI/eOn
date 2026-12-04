@@ -33,6 +33,9 @@ micromamba install -c conda-forge eon
 
 Those commands install the release available on conda-forge. For a source build, use the instructions below. `pixi.toml` records version 3.7.1 for this checkout. The conda-forge package does not contain the CPMD engine. It is built without `-Drgpot:with_mpi=enabled`, so it does not ship calculator groups or in-process CPMD.
 
+For a fixed-energy LI-NEB calculation on Linux x86-64 or ARM64, follow the
+{ref}`eOn 3.7.1 Pixi installation instructions <lineb-pixi-install>`.
+
 The conda package is a maximalist build with the following potentials and
 features enabled:
 
@@ -186,12 +189,12 @@ readcon-core through cargo as part of the wheel.
 
 On x86-64 Linux with glibc 2.28 or newer, the CPython 3.12 wheel for
 `eon-akmc==3.7.1` includes the fixed-energy instanton client. Follow the
-{doc}`LI-NEB tutorial <../user_guide/lineb>` to install it and run the
+{doc}`LI-NEB tutorial <../tutorials/lineb>` to install it and run the
 Morse example.
 
 For a native build of the fixed-energy job, install the rginstanton C library and
 configure eOn with `-Dwith_rginstanton=true`. The
-{doc}`LI-NEB tutorial <../user_guide/lineb>` gives the dependency build
+{doc}`LI-NEB tutorial <../tutorials/lineb>` gives the dependency build
 commands and a Morse example. The PyPI `eon-akmc` build already passes that
 option. It compiles the pinned `subprojects/rginstanton.wrap` source and
 installs `librginstanton` next to `libeonclib`, which is the library the

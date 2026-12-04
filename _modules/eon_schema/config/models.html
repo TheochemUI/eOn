@@ -101,6 +101,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l3"><a class="reference internal" href="../../../tutorials/systems/irc_after_saddle.html">Follow the intrinsic reaction coordinate from a saddle</a></li>
 </ul>
 </li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../../tutorials/lineb.html">LI-NEB: tunneling paths and rates</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../../../tutorials/akmc.html">AKMC Tutorial</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../../../tutorials/parrep.html">Running a Parallel Replica Job</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../../../tutorials/displacement_scripts.html">Targeted displacement for saddle searches</a></li>
@@ -3531,6 +3532,8 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="3001">    <span class="p">)</span>
 </span><span data-line="3002">
 </span><span data-line="3003">
+<div class="viewcode-block" id="LinebConfig">
+<a class="viewcode-back" href="../../../user_guide/lineb.html#eon.schema.LinebConfig">[docs]</a>
 </span><span data-line="3004"><span class="k">class</span><span class="w"> </span><span class="nc">LinebConfig</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
 </span><span data-line="3005">    <span class="n">search_model</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">&quot;direct&quot;</span><span class="p">,</span> <span class="s2">&quot;gpridge&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
 </span><span data-line="3006">        <span class="n">default</span><span class="o">=</span><span class="s2">&quot;direct&quot;</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">&quot;Model used to propose LI-NEB path updates.&quot;</span>
@@ -3662,7 +3665,8 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="3132">            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
 </span><span data-line="3133">                <span class="s2">&quot;beads must be 0 (path only) or at least 2 (harmonic QTST)&quot;</span>
 </span><span data-line="3134">            <span class="p">)</span>
-</span><span data-line="3135">        <span class="k">return</span> <span class="n">v</span>
+</span><span data-line="3135">        <span class="k">return</span> <span class="n">v</span></div>
+
 </span><span data-line="3136">
 </span><span data-line="3137">
 </span><span data-line="3138"><span class="k">class</span><span class="w"> </span><span class="nc">InstantonConfig</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
