@@ -37,17 +37,17 @@ temperature is in kelvin.
 
 ## Install the Linux client from the release checkout
 
-Build the native client directly from the `v3.7.0` checkout. Meson applies
-eOn's pinned dependency patches during configuration. The `eon-akmc`
-3.7.0 source archive on PyPI contains the original rgpot Lennard-Jones
-and readcon frame-cache implementations. Building from the checkout
-includes the release's corrections to both.
+The 3.7.1 checkout and source distribution include the rgpot Lennard-Jones
+and readcon frame-cache corrections. To reproduce a calculation with
+3.7.0, build from the `v3.7.0` Git checkout as described in the
+[3.7.0 guide](https://eondocs.org/versions/v3.7.0/user_guide/lineb.html).
+The 3.7.0 PyPI source archive omitted both corrections.
 
 Use Rust 1.88 or newer, a C++ toolchain, and the native prerequisites in
 {doc}`../install/index`. Run these commands in a fresh Python environment:
 
 ```bash
-git clone --branch v3.7.0 --depth 1 https://github.com/TheochemUI/eOn.git
+git clone --branch v3.7.1 --depth 1 https://github.com/TheochemUI/eOn.git
 cd eOn
 python -m pip install . readcon
 eonclient --features
@@ -87,7 +87,7 @@ same library that Meson checked.
 
 ## Run a Morse barrier example
 
-The example needs two files from the release: the [job settings](https://raw.githubusercontent.com/TheochemUI/eOn/v3.7.0/examples/lineb-morse/config.ini) and the [three-image seed band](https://raw.githubusercontent.com/TheochemUI/eOn/v3.7.0/examples/lineb-morse/seed.con). From the repository root, copy both files to a run directory and invoke the client with the `morse_pt` potential.
+The example needs two files from the release: the {download}`job settings <../../../examples/lineb-morse/config.ini>` and the {download}`three-image seed band <../../../examples/lineb-morse/seed.con>`. From the repository root, copy both files to a run directory and invoke the client with the `morse_pt` potential.
 
 ```sh
 mkdir -p run/lineb-morse
