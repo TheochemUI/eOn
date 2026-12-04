@@ -58,6 +58,7 @@ command -v rustc || true
 
 SETUP_ARGS=(
   "-Dwith_pyeonclient=true"
+  "-Dwith_rginstanton=true"
   "-Dinstall_eon_server=false"
   "-Dwith_tests=false"
   "-Dwith_ase=false"
