@@ -304,7 +304,7 @@ neb_config = {
     "Debug": {"write_movies": True},
 }
 write_eon_config(neb_dir, neb_config)
-run_eon(neb_dir)
+run_eon(neb_dir, timeout=600)
 print(f"NEB done: {len(list(neb_dir.glob('neb_*.dat')))} steps")
 ```
 
