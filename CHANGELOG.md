@@ -2,6 +2,14 @@
 
 <!-- towncrier release notes start -->
 
+## [3.7.1](https://github.com/TheochemUI/eOn/tree/v3.7.1) - 2026-12-04
+
+### Fixed
+
+- Source distributions include eOn's configured dependency sources, including the rgpot and readcon-core patches used for checkout builds.
+- The pyeonclient wheels bundle rginstanton for fixed-energy LI-NEB path and rate jobs through `run_job_in_directory`.
+
+
 ## [3.7.0](https://github.com/TheochemUI/eOn/tree/v3.7.0) - 2026-12-03
 
 ### Deprecated
