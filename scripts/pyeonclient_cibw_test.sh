@@ -88,4 +88,5 @@ with TemporaryDirectory() as directory:
     assert metadata["lineb"]["action"] > 0
     assert metadata["evaluation_counts"]["surface_calls"]["rate"] > 0
     assert len(readcon.read_con(str(work / "lineb-orbit.con"))) == 8
+    assert (work / "readcon.db" / "data.mdb").stat().st_size > 0
 PY
