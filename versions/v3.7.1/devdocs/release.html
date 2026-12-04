@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="en" data-accent-color="teal" data-content_root="../">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Release workflow - eOn</title><link rel="shortcut icon" href="../_static/favicon.ico"/><link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="Client design" href="design/client/index.html" /><link rel="prev" title="Tracking changes" href="tracking-changes.html" />
+      <link rel="canonical" href="https://eondocs.org/versions/v3.7.1/devdocs/release.html" /><script>
+    function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
+    setColorMode(localStorage._theme||"auto");
+  </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=e1a1ceaf" />
+    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=44020203" />
+    <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="../_static/togglebutton.css?v=9c3e77be" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx_contributors.css?v=fe9086e2" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/autodoc_pydantic.css" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link media="print" rel="stylesheet" type="text/css" href="../_static/print.css?v=20ff2c19" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=c1ed689c" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --sy-f-text: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+  --sy-f-heading: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+}
+</style>
+    <meta property="og:type" content="website"/>
+  <meta property="og:url" content="https://eondocs.org/versions/v3.7.1/devdocs/release.html"/>
+  <meta property="og:title" content="Release workflow"/>
+    <meta name="twitter:card" content="summary"/>
+  <!-- Antics analytics -->
+<script defer src="https://antics-api.turtletech.us/antics.js"></script>
+<script>window.antics=window.antics||{event:function(){}};document.addEventListener('click',function(e){var a=e.target.closest('a');if(a&&a.hostname&&a.hostname!==location.hostname)antics.event('Outbound Link',{url:a.href})});</script></head>
+<body><div class="sy-head">
+  <div class="sy-head-blur"></div>
+  <div class="sy-head-inner sy-container mx-auto">
+    <a class="sy-head-brand" href="../index.html">
+      <img class="light-logo" src="../_static/logo/eon_v3_light.svg" alt="eOn" height="28" loading="lazy" />
+      <img class="dark-logo" src="../_static/logo/eon_v3_dark.svg" alt="eOn" height="28" loading="lazy" />
+      <strong>eOn</strong>
+    </a>
+    <div class="sy-head-nav" id="head-nav">
+      <nav class="sy-head-links"><ul><li class="link"><a href="/api-cpp/index.html">C++ API</a></li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-2" aria-controls="nav-children-2">
+            <span>Ecosystem</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-2" aria-labelledby="nav-trigger-2"><li><a href="https://rgpycrumbs.rgoswami.me">
+                <span>rgpycrumbs</span>
+                <small>Python helpers for eOn workflows</small>
+              </a></li><li><a href="https://chemparseplot.rgoswami.me">
+                <span>chemparseplot</span>
+                <small>Parsing and plotting for computational chemistry</small>
+              </a></li></ul>
+      </li></ul></nav>
+      <div class="sy-head-extra flex items-center print:hidden"><form class="searchbox flex items-center" action="../search.html" method="get">
+  <input type="text" name="q" placeholder="Search" />
+  <kbd>/</kbd>
+</form><div class="sy-head-socials">
+  <a href="https://github.com/TheochemUI/eOn" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div></div>
+    </div>
+    <div class="sy-head-actions flex items-center shrink-0 print:hidden"><button class="js-theme theme-switch flex items-center"
+data-aria-auto="Switch to light color mode"
+data-aria-light="Switch to dark color mode"
+data-aria-dark="Switch to auto color mode">
+<i class="i-lucide theme-icon"></i>
+</button><button class="md:hidden flex items-center js-menu" aria-label="Menu" type="button" aria-controls="head-nav" aria-expanded="false">
+        <div class="hamburger">
+          <span class="hamburger_1"></span>
+          <span class="hamburger_2"></span>
+          <span class="hamburger_3"></span>
+        </div>
+      </button>
+    </div>
+  </div>
+</div>
+<div class="sy-page sy-container flex mx-auto">
+  <aside id="lside" class="sy-lside md:w-72 md:shrink-0 print:hidden">
+    <div class="sy-lside-inner md:sticky">
+      <div class="sy-scrollbar p-6">
+        <div class="globaltoc" data-expand-depth="2"><p class="caption" role="heading" aria-level="3"><span class="caption-text">Contents</span></p>
+<ul class="current">
+<li class="toctree-l1 _expand"><a class="reference internal" href="../team.html">eOn team</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../citing.html">Citing eOn</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../install/index.html">Installation</a><ul>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../install/eessi.html">Build develop on EESSI</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../install/lammps.html">LAMMPS</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../install/index.html#obtaining-sources">Obtaining sources</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../install/index.html#european-environment-for-scientific-software-installations-eessi">European environment for scientific software installations (EESSI)</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../install/index.html#licenses">Licenses</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../tutorials/index.html">Tutorials</a><ul>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../tutorials/systems/index.html">Real systems for documentation</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/systems/morse_pt_neb.html">Morse Pt NEB (built-in potential)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/systems/lj_minimization.html">LJ cluster minimization (built-in potential)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/systems/pt_saddle.html">Morse Pt saddle search (built-in potential)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/systems/irc_after_saddle.html">Follow the intrinsic reaction coordinate from a saddle</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../tutorials/akmc.html">AKMC Tutorial</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../tutorials/parrep.html">Running a Parallel Replica Job</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../tutorials/displacement_scripts.html">Targeted displacement for saddle searches</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../tutorials/dict_config.html">Dictionary-Style Configuration</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../tutorials/visualization.html">Visualizing optimization trajectories</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../tutorials/CECAM_LTS_MAP_2024/index.html">CECAM Workshop 2024</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../tutorials/CECAM_LTS_MAP_2024/troubleshooting.html">Virtualbox Troublshooting</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../user_guide/index.html">User guide</a><ul>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../user_guide/pyeonclient.html">pyeonclient</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../user_guide/neighbor_lists.html">Neighbor lists</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../user_guide/aiida.html">AiiDA (<code class="docutils literal notranslate"><span class="pre">aiida-eon</span></code>)</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../user_guide/ext_pot.html">External Potential</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../user_guide/lammps_pot.html">LAMMPS Potential</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../user_guide/ase_pot.html">ASE interface</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../user_guide/metatomic_pot.html">Metatomic interface</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../user_guide/quip.html">QUIP with LAMMPS</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../user_guide/mpi_potential.html">MPI potential</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../user_guide/algorithm_selection.html">Choosing an algorithm</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../user_guide/main.html">General simulation parameters</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../user_guide/structure_input.html">Structure input formats</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../user_guide/potential.html">Potential</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../user_guide/structure_comparison.html">Structure comparison</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../user_guide/optimizer.html">Optimizer</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../user_guide/minimization.html">Minimization</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../user_guide/neb.html">Nudged elastic band</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../user_guide/dimer.html">Dimer method</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../user_guide/lanczos.html">Lanczos</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../user_guide/artn.html">ARTn (Activation-Relaxation Technique nouveau)</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../user_guide/hessian.html">Hessian</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../user_guide/finite_difference.html">Finite-difference curvature</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../user_guide/lineb.html">Line-integral NEB (LI-NEB)</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../user_guide/instanton.html">Tunnelling splittings</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../user_guide/prefactor.html">Prefactor</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../user_guide/akmc.html">Adaptive kinetic Monte Carlo</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../user_guide/saddle_search.html">Saddle search</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../user_guide/basin_hopping.html">Basin hopping</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../user_guide/global_optimization.html">Minima hopping</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../user_guide/monte_carlo.html">Monte Carlo</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../user_guide/replica_exchange.html">Replica exchange</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../user_guide/process_search.html">Process search</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../user_guide/recycling.html">Recycling</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../user_guide/coarse_graining.html">Coarse graining</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../user_guide/dynamics.html">Dynamics</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../user_guide/parallel_replica.html">Parallel replica</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../user_guide/hyperdynamics.html">Hyperdynamics</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../user_guide/tad.html">Temperature accelerated dynamics</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../user_guide/oh_tst.html">Optimal hyperplane transition state theory</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../user_guide/communicator.html">Communicator</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../user_guide/debug.html">Debug</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../user_guide/paths.html">Paths</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../user_guide/stdpar.html">nvc++ stdpar (NEB image forces)</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../user_guide/kdb.html">Kinetic database</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../user_guide/rgpot_integration.html">rgpot integration (three roles)</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../user_guide/rgpot_pot.html">RgpotPot (direct in-process rgpot)</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../user_guide/rgpot_metatomic.html">Metatomic backends (fat, RGPOT, ASE)</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../user_guide/serve_mode.html">Serve mode</a></li>
+</ul>
+</li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Development documentation</a><ul class="current">
+<li class="toctree-l2 _expand"><a class="reference internal" href="testing.html">Tests</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="benchmarks.html">Benchmarks</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="parallel-potentials.html">Parallel force evaluation</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="library-api.html">Library API</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="in-process.html">In-process jobs (no file IPC)</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="abi-surface.html">Public C++ surface</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="relax-engine.html">Relax engine library</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="rgpot-migration.html">rgpot kernel inventory</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="porting_potentials.html">Porting potentials</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="hessian.html">Hessian range</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="docbuild.html">Working with the documentation</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="svn.html">Subversion</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="svn-migration.html">Migrating from SVN</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="tracking-changes.html">Tracking changes</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Release workflow</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="design/client/index.html">Client design</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="design/client/types.html">Type system</a></li>
+<li class="toctree-l3"><a class="reference internal" href="design/client/safemath.html">SafeMath utilities</a></li>
+<li class="toctree-l3"><a class="reference internal" href="design/client/exact-reduction.html">Exact reductions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="design/client/parameters.html">Parameters system</a></li>
+<li class="toctree-l3"><a class="reference internal" href="design/client/neb-modularization.html">NEB modularization</a></li>
+<li class="toctree-l3"><a class="reference internal" href="design/client/confile.html">CON file I/O via readcon-core</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="pyeonclient.html">pyeonclient (nanobind client bindings)</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="eon-schema.html">eon-schema (shared parameter package)</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="pyeonclient-pypi.html">pyeonclient on PyPI</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../apidocs/index.html">API Reference</a><ul>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../apidocs/eon/eon.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.mcamc.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.mcamc</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../apidocs/eon/eon.mcamc.mcamc.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.mcamc.mcamc</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.contracts.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.contracts</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../apidocs/eon/eon.contracts.load_outcome.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.contracts.load_outcome</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.geometry.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.geometry</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../apidocs/eon/eon.geometry.cell.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.geometry.cell</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../apidocs/eon/eon.geometry.pbc.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.geometry.pbc</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../apidocs/eon/eon.geometry.wire.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.geometry.wire</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../apidocs/eon/eon.geometry.neighbors.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.geometry.neighbors</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../apidocs/eon/eon.geometry.process.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.geometry.process</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.communicator_inprocess.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.communicator_inprocess</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.process_id.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.process_id</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.params_ssot.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.params_ssot</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.prstatelist.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.prstatelist</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.parallelreplica.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.parallelreplica</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.server.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.server</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.cancel.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.cancel</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.akmcstatelist.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.akmcstatelist</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.concorpus.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.concorpus</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.amsel_residence.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.amsel_residence</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.askmc.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.askmc</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.amsel_superbasin_gate.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.amsel_superbasin_gate</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.mpiwait.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.mpiwait</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.atoms.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.atoms</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.approach.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.approach</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.amsel_confidence.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.amsel_confidence</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.state.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.state</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.recycling.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.recycling</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.fileio.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.fileio</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.structure.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.structure</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.job_result.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.job_result</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.basinhopping.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.basinhopping</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.explorer.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.explorer</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.amsel_records.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.amsel_records</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.statelist.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.statelist</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.akmc.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.akmc</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.movie.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.movie</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.prstate.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.prstate</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.akmcstate.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.akmcstate</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.superbasinscheme.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.superbasinscheme</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.displace.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.displace</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.process_catalog.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.process_catalog</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.pyeonclient_bridge.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.pyeonclient_bridge</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.amsel_search.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.amsel_search</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.locking.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.locking</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.communicator.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.communicator</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.escaperate.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.escaperate</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.superbasin.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.superbasin</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.config.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.config</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../releases/index.html">Releases</a><ul>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/changelog.html">Changelog</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v3.7.1/index.html">eOn 3.7.1</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v3.7.0/index.html">eOn 3.7.0</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v3.5.0/index.html">[v3.5.0] - 2026-10-01</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../releases/v3.5.0/release-notes.html">eOn 3.5.0</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v3.4.0/index.html">[v3.4.0] - 2026-09-29</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../releases/v3.4.0/release-notes.html">eOn 3.4.0</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v3.3.1/index.html">[v3.3.1] - 2026-09-27</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../releases/v3.3.1/release-notes.html">eOn 3.3.1</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v3.3.0/index.html">[v3.3.0] - 2026-09-15</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../releases/v3.3.0/release-notes.html">eOn 3.3.0</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v3.2.1/index.html">[v3.2.1] - 2026-09-13</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../releases/v3.2.1/release-notes.html">eOn 3.2.1</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v3.2.0/index.html">[v3.2.0] - 2026-08-16</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../releases/v3.2.0/release-notes.html">eOn 3.2.0</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v2.17.0/release-notes.html">eOn 2.17.0</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v2.16.0/index.html">[v2.16.0] - 2026-07-03</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../releases/v2.16.0/release-notes.html">Release notes</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v2.15.0/index.html">[v2.15.0] - 2026-06-24</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../releases/v2.15.0/release-notes.html">Release notes</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v2.14.0/index.html">[v2.14.0] - 2026-04-24</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../releases/v2.14.0/release-notes.html">Release notes</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v2.13.0/index.html">[v2.13.0] - 2026-04-18</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../releases/v2.13.0/release-notes.html">Release notes</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v2.12.0/index.html">[v2.12.0] - 2026-03-08</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../releases/v2.12.0/release-notes.html">Release notes</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v2.11.2/index.html">[v2.11.2] - 2026-03-02</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../releases/v2.11.2/release-notes.html">Release notes</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v2.11.1/index.html">[v2.11.1] - 2026-03-01</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../releases/v2.11.1/release-notes.html">Release notes</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v2.11.0/index.html">[v2.11.0] - 2026-02-24</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../releases/v2.11.0/release-notes.html">Release notes</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v2.10.2/index.html">[v2.10.2] - 2026-02-22</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../releases/v2.10.2/release-notes.html">Release notes</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v2.10.1/index.html">[v2.10.1] - 2026-02-18</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../releases/v2.10.1/release-notes.html">Release notes</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v2.10.0/index.html">[v2.10.0] - 2026-02-15</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../releases/v2.10.0/release-notes.html">Release notes</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v2.9.0/index.html">[v2.9.0] - 2026-01-27</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../releases/v2.9.0/release-notes.html">Release notes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../releases/v2.9.0/publications.html">Related publications</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v2.8.2/index.html">[v2.8.2] - 2025-12-01</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../releases/v2.8.2/release-notes.html">Release notes</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v2.8.1/index.html">[v2.8.1] - 2025-11-03</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../releases/v2.8.1/release-notes.html">Release notes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../releases/v2.8.1/publications.html">Related Publications</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../releases/v2.8.0/index.html">[v2.8.0] - 2025-09-04</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../releases/v2.8.0/release-notes.html">Release notes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../releases/v2.8.0/publications.html">Related publications</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../glossary.html">Glossary</a></li>
+</ul>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="lside-overlay js-menu" role="button" aria-label="Close left sidebar" aria-controls="lside" aria-expanded="false"></div>
+  <aside id="rside" class="sy-rside pb-3 w-64 shrink-0 order-last">
+    <button class="rside-close js-menu xl:hidden" aria-label="Close Table of Contents" type="button" aria-controls="rside" aria-expanded="false">
+      <i class="i-lucide close"></i>
+    </button>
+    <div class="sy-scrollbar sy-rside-inner px-6 xl:top-16 xl:sticky xl:pl-0 pt-6 pb-4"><div class="localtoc"><h3>On this page</h3><ul>
+<li><a class="reference internal" href="#version-surfaces-single-semver">Version surfaces (single semver)</a></li>
+<li><a class="reference internal" href="#tooling-map">Tooling map</a></li>
+<li><a class="reference internal" href="#ci-generation-nickel-rgpot-style">CI generation (Nickel, rgpot-style)</a></li>
+<li><a class="reference internal" href="#maintainer-secrets-one-time-setup">Maintainer secrets / one-time setup</a></li>
+<li><a class="reference internal" href="#multi-package-monorepo-fat-tarball-vs-splits">Multi-package monorepo: fat tarball vs splits</a><ul>
+<li><a class="reference internal" href="#fat-tarball-feedstock-path">Fat tarball (feedstock path)</a></li>
+<li><a class="reference internal" href="#split-pypi-packages">Split PyPI packages</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#windows-and-conda-forge-issue-15">Windows and conda-forge (issue #15)</a></li>
+<li><a class="reference internal" href="#pre-release-checklist">1. Pre-release checklist</a></li>
+<li><a class="reference internal" href="#running-cog-bump">2. Running <code class="docutils literal notranslate"><span class="pre">cog</span> <span class="pre">bump</span></code></a><ul>
+<li><a class="reference internal" href="#what-cog-bump-does">What <code class="docutils literal notranslate"><span class="pre">cog</span> <span class="pre">bump</span></code> does</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#post-bump-actions">3. Post-bump actions</a><ul>
+<li><a class="reference internal" href="#verify-the-published-documentation">Verify the published documentation</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#conda-forge-feedstock-bump">4. conda-forge feedstock bump</a></li>
+<li><a class="reference internal" href="#incomplete-stuck-releases">5. Incomplete / stuck releases</a><ul>
+<li><a class="reference internal" href="#decision-tree">Decision tree</a></li>
+<li><a class="reference internal" href="#finalize-a-stuck-vn-m-p-no-new-semver">Finalize a stuck <code class="docutils literal notranslate">M.P</span></code> (no new semver)</a></li>
+<li><a class="reference internal" href="#supersede-with-a-new-semver">Supersede with a new semver</a></li>
+<li><a class="reference internal" href="#anti-patterns">Anti-patterns</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#pre-release-rc-tags">6. Pre-release / RC tags</a></li>
+<li><a class="reference internal" href="#manual-fallback-cog-unavailable">7. Manual fallback (cog unavailable)</a></li>
+<li><a class="reference internal" href="#api-doxygen-documentation-check">8. API / Doxygen documentation check</a></li>
+<li><a class="reference internal" href="#paper-tags">9. Paper tags</a></li>
+<li><a class="reference internal" href="#changelog-fragments-every-user-facing-pr">10. Changelog fragments (every user-facing PR)</a></li>
+<li><a class="reference internal" href="#how-to-verify-this-release-process-pr-no-live-cut-required">11. How to verify this release-process PR (no live cut required)</a></li>
+</ul>
+</div><a class="js-repo-stats repo-stats flex items-center" href="https://github.com/TheochemUI/eOn"
+  data-type="github" data-user="TheochemUI" data-repo="eOn">
+  <span class="w-8 flex items-center justify-around shrink-0 text-3xl">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </span>
+  <span class="flex-grow px-2 break-all">
+    
+    
+      <span>TheochemUI/eOn</span>
+    
+    <span class="flex text-sm repo-stats-count">
+      <span class="flex items-center pr-3">
+        <iconify-icon icon="lucide:star"></iconify-icon>
+        <strong class="js-repo-stars ml-1">0</strong>
+      </span>
+      <span class="flex items-center">
+        <iconify-icon icon="lucide:git-fork"></iconify-icon>
+        <strong class="js-repo-forks ml-1">0</strong>
+      </span>
+    </span>
+  </span>
+</a><div class="edit-this-page">
+  <a href="https://github.com/TheochemUI/eOn/blob/v3.7.1/docs/source/devdocs/release.md">Edit this page</a>
+</div><div id="ethical-ad-placement" data-ea-publisher="readthedocs"></div></div>
+  </aside>
+  <div class="rside-overlay js-menu" role="button" aria-label="Close Table of Contents" aria-controls="rside" aria-expanded="false"></div>
+  <main class="sy-main w-full max-sm:max-w-full print:pt-6">
+<div class="sy-breadcrumbs" role="navigation">
+  <div class="sy-breadcrumbs-inner flex items-center">
+    <div class="md:hidden mr-3">
+      <button class="js-menu" aria-label="Menu" type="button" aria-controls="lside" aria-expanded="false">
+        <i class="i-lucide menu"></i>
+      </button>
+    </div>
+    <ol class="flex-1" itemscope itemtype="https://schema.org/BreadcrumbList"><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="../index.html"><span itemprop="name">eOn</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="1" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="index.html"><span itemprop="name">Development documentation</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="2" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <strong itemprop="name">Release workflow</strong>
+        <meta itemprop="position" content="3" />
+      </li></ol>
+    <div class="xl:hidden ml-1">
+      <button class="js-menu" aria-label="Show table of contents" type="button" aria-controls="rside"
+        aria-expanded="false">
+        <i class="i-lucide outdent"></i>
+      </button>
+    </div>
+  </div>
+</div><div class="flex flex-col break-words justify-between">
+      <div class="relative min-w-0 max-w-6xl px-6 pb-6 pt-8 xl:px-12">
+  <div class="copy-page-wrapper relative pb-4 lg:absolute lg:top-8 lg:right-6 xl:right-12">
+  <div id="copy-page-trigger">
+    <button
+      type="button"
+      class="js-copy px-3 py-1 inline-flex items-center gap-1"
+      data-url="https://eondocs.org/versions/v3.7.1/_sources/devdocs/release.md.txt"
+    >
+      <i class="i-lucide" data-icon="copy"></i>
+      <span>Copy page</span>
+    </button>
+    <button class="js-menu px-2 py-1" type="button" aria-label="More actions"
+      aria-haspopup="menu" aria-expanded="false" aria-controls="copy-page-content">
+      <i class="i-lucide chevron-down"></i>
+    </button>
+  </div>
+  <div id="copy-page-content" role="menu" aria-orientation="vertical" aria-hidden="true">
+    <div role="presentation">
+      <div class="flex flex-col" role="group">
+        <button class="js-copy" type="button" role="menuitem"
+          data-url="https://eondocs.org/versions/v3.7.1/_sources/devdocs/release.md.txt">
+          <span class="iconify-icon">
+            <i class="i-lucide" data-icon="copy"></i>
+          </span>
+          <span>Copy page</span>
+        </button>
+        <a role="menuitem" href="https://eondocs.org/versions/v3.7.1/_sources/devdocs/release.md.txt" target="_blank" rel="nofollow"><iconify-icon icon="bi:markdown"></iconify-icon>
+            <span>View as Markdown</span></a><a role="menuitem" href="https://chatgpt.com/?hints=search&q=Read%20https%3A//eondocs.org/versions/v3.7.1/_sources/devdocs/release.md.txt%20so%20I%20can%20ask%20questions%20about%20it." target="_blank" rel="nofollow">
+          <iconify-icon icon="bi:openai"></iconify-icon>
+          <span>Open in ChatGPT</span>
+        </a><a role="menuitem" href="https://claude.ai/new?q=Read%20https%3A//eondocs.org/versions/v3.7.1/_sources/devdocs/release.md.txt%20so%20I%20can%20ask%20questions%20about%20it." target="_blank" rel="nofollow">
+          <iconify-icon icon="bi:claude"></iconify-icon>
+          <span>Open in Claude</span>
+        </a></div>
+    </div>
+  </div>
+</div><article class="yue dark-code" role="main">
+          <section id="release-workflow">
+<h1>Release workflow<a class="headerlink" href="#release-workflow" title="Link to this heading">¶</a></h1>
+<p>eOn releases use <a class="reference external" href="https://docs.cocogitto.io/">cocogitto (<code class="docutils literal notranslate"><span class="pre">cog</span></code>)</a> 7+ to derive the
+next semver tag from the conventional-commit log, run the mechanical bump
+steps, create an atomic signed tag, and emit the source tarball. Towncrier owns
+<code class="docutils literal notranslate"><span class="pre">CHANGELOG.md</span></code>. Tag push triggers <code class="docutils literal notranslate"><span class="pre">.github/workflows/release.yml</span></code> (GitHub
+Release + tarball asset + optional PyPI). Maintainers then open a
+<a class="reference external" href="https://github.com/conda-forge/eon-feedstock">conda-forge/eon-feedstock</a> PR.</p>
+<p>This page is the maintainer source of truth. Patterns are adapted from rgpot
+(<code class="docutils literal notranslate"><span class="pre">release</span> <span class="pre">assert</span></code> / <code class="docutils literal notranslate"><span class="pre">release-prepare</span></code> / towncrier CI / staged <code class="docutils literal notranslate"><span class="pre">release.yml</span></code>) to
+eOn surfaces (<code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code>, <code class="docutils literal notranslate"><span class="pre">pixi.toml</span></code>, <code class="docutils literal notranslate"><span class="pre">condaEnvs/</span></code>, meson via
+<code class="docutils literal notranslate"><span class="pre">client/get_version.py</span></code>).</p>
+<section id="version-surfaces-single-semver">
+<h2>Version surfaces (single semver)<a class="headerlink" href="#version-surfaces-single-semver" title="Link to this heading">¶</a></h2>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Surface</p></th>
+<th class="head"><p>Role</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code> <code class="docutils literal notranslate"><span class="pre">project.version</span></code></p></td>
+<td><p><strong>Source of truth</strong> for Python/meson-python; docs <code class="docutils literal notranslate"><span class="pre">conf.py</span></code>, <code class="docutils literal notranslate"><span class="pre">client/get_version.py</span></code>, meson/CMake read here</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">pixi.toml</span></code> <code class="docutils literal notranslate"><span class="pre">version</span></code></p></td>
+<td><p>Lockstep mirror (cog <code class="docutils literal notranslate"><span class="pre">sed</span></code> on bump)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">CHANGELOG.md</span></code></p></td>
+<td><p>Towncrier-only; <code class="docutils literal notranslate"><span class="pre">##</span> <span class="pre">[X.Y.Z](...)</span></code> section per cut</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">docs/source/releases/vX.Y.Z/</span></code></p></td>
+<td><p>Curated Sphinx release notes</p></td>
+</tr>
+<tr class="row-even"><td><p>Git tag <code class="docutils literal notranslate"><span class="pre">vX.Y.Z</span></code></p></td>
+<td><p>Annotated (prefer signed) tag; drives <code class="docutils literal notranslate"><span class="pre">release.yml</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>GH asset <code class="docutils literal notranslate"><span class="pre">eon-vX.Y.Z.tar.xz</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">archive</span></code> tarball (hash-stable)</p></td>
+</tr>
+<tr class="row-even"><td><p>PyPI project <code class="docutils literal notranslate"><span class="pre">eon-akmc</span></code></p></td>
+<td><p>Wheel/sdist via meson-python. PyPI <code class="docutils literal notranslate"><span class="pre">eon</span></code> is EoN epidemics. Import package stays <code class="docutils literal notranslate"><span class="pre">eon/</span></code>. Config: <code class="docutils literal notranslate"><span class="pre">ci/gha/pypi.ncl</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>conda-forge <code class="docutils literal notranslate"><span class="pre">eon</span></code></p></td>
+<td><p>Feedstock consumes GH tarball URL + sha256</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Towncrier writes the <code class="docutils literal notranslate"><span class="pre">##</span> <span class="pre">[X.Y.Z]</span></code> block from fragments under
+<code class="docutils literal notranslate"><span class="pre">docs/newsfragments/</span></code>.</p>
+<p>Run <code class="docutils literal notranslate"><span class="pre">release_assert.py</span></code> locally or in CI:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">python3<span class="w"> </span>scripts/release_assert.py<span class="w">              </span><span class="c1"># pyproject == pixi semver</span>
+</span><span data-line="2">python3<span class="w"> </span>scripts/release_assert.py<span class="w"> </span><span class="m">2</span>.14.0<span class="w"> </span>--require-changelog
+</span><span data-line="3">python3<span class="w"> </span>scripts/release_assert.py<span class="w"> </span><span class="m">2</span>.14.0<span class="w"> </span>--notes<span class="w"> </span>/tmp/release_notes.md
+</span></pre></div>
+</div>
+</section>
+<section id="tooling-map">
+<h2>Tooling map<a class="headerlink" href="#tooling-map" title="Link to this heading">¶</a></h2>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Tool</p></th>
+<th class="head"><p>Role</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference external" href="https://docs.cocogitto.io">cocogitto</a> (<code class="docutils literal notranslate"><span class="pre">cog</span></code>) 7+</p></td>
+<td><p>Bump, version commit, annotated tag</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference external" href="https://towncrier.readthedocs.io">towncrier</a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">CHANGELOG.md</span></code> from <code class="docutils literal notranslate"><span class="pre">docs/newsfragments/</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">scripts/release_assert.py</span></code></p></td>
+<td><p>Lockstep + optional CHANGELOG section check (rgpot <code class="docutils literal notranslate"><span class="pre">potctl</span> <span class="pre">release</span> <span class="pre">assert</span></code> analogue)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">.github/workflows/release.yml</span></code></p></td>
+<td><p>On <code class="docutils literal notranslate"><span class="pre">v*</span></code>: <code class="docutils literal notranslate"><span class="pre">release_assert</span></code> → tarball → GH release → PyPI (stable only)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">.github/workflows/release-prepare.yml</span></code></p></td>
+<td><p>Advisory dry-run on PRs / <code class="docutils literal notranslate"><span class="pre">workflow_dispatch</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">.github/workflows/towncrier.yml</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">towncrier</span> <span class="pre">check</span></code> when listed paths change</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">SECURITY.md</span></code></p></td>
+<td><p>Supported versions + report path</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">.github/CODEOWNERS</span></code></p></td>
+<td><p>Release-surface review hints</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="ci-generation-nickel-rgpot-style">
+<h2>CI generation (Nickel, rgpot-style)<a class="headerlink" href="#ci-generation-nickel-rgpot-style" title="Link to this heading">¶</a></h2>
+<p>Release-related Actions workflows are <strong>authored in Nickel</strong> under <code class="docutils literal notranslate"><span class="pre">ci/gha/</span></code> and
+exported to <code class="docutils literal notranslate"><span class="pre">.github/workflows/</span></code> (same contract as rgpot’s <code class="docutils literal notranslate"><span class="pre">ci/gha/workflow.ncl</span></code>
+→ <code class="docutils literal notranslate"><span class="pre">build.yml</span></code>; eOn applies it to <strong>release</strong> workflows since we do not yet own
+a combinatorial build matrix in Nickel). Internal write-up context:
+rgpot <code class="docutils literal notranslate"><span class="pre">release_process_v1.2.0_lockstep_potctl_cog_towncrier.org</span></code> (Nickel section:
+matrix is Nickel-owned; release publish can stay YAML in rgpot — here release
+publish is Nickel-owned so the process PR cannot drift from hand-edited YAML).</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Nickel</p></th>
+<th class="head"><p>Generated (commit the Nickel source and the YAML together)</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ci/gha/common.ncl</span></code></p></td>
+<td><p>shared pins/helpers</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ci/gha/release.ncl</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">.github/workflows/release.yml</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ci/gha/release_prepare.ncl</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">.github/workflows/release-prepare.yml</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ci/gha/towncrier_check.ncl</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">.github/workflows/towncrier.yml</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">./ci/gha/gen.sh
+</span><span data-line="2"><span class="c1"># or: pixi r -e cigen gen-gha   # once cigen env/lock is available</span>
+</span><span data-line="3">nickel<span class="w"> </span><span class="nb">export</span><span class="w"> </span>--format<span class="w"> </span>yaml<span class="w"> </span>ci/gha/release.ncl<span class="w"> </span>-o<span class="w"> </span>.github/workflows/release.yml
+</span></pre></div>
+</div>
+<p>See <code class="docutils literal notranslate"><span class="pre">ci/gha/README.md</span></code>. Other <code class="docutils literal notranslate"><span class="pre">ci_*.yml</span></code> workflows remain hand-maintained until ported.</p>
+</section>
+<section id="maintainer-secrets-one-time-setup">
+<h2>Maintainer secrets / one-time setup<a class="headerlink" href="#maintainer-secrets-one-time-setup" title="Link to this heading">¶</a></h2>
+<p>Do once per GitHub repo (Settings):</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Secret / config</p></th>
+<th class="head"><p>Used by</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">PYPI_API_TOKEN</span></code> or trusted publisher (PyPI → GitHub, environment <code class="docutils literal notranslate"><span class="pre">release</span></code>)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">release.yml</span></code> job <code class="docutils literal notranslate"><span class="pre">pypi</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Optional environment <code class="docutils literal notranslate"><span class="pre">release</span></code> with required reviewers</p></td>
+<td><p>Required reviewers before publish</p></td>
+</tr>
+<tr class="row-even"><td><p>GPG/signing keys on maintainer machines</p></td>
+<td><p>Prefer <code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">tag</span> <span class="pre">-s</span></code> / signed commits. GHA signing is a separate channel.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>PyPI first-time (<code class="docutils literal notranslate"><span class="pre">eon-akmc</span></code>; PyPI <code class="docutils literal notranslate"><span class="pre">eon</span></code> is EoN epidemics):</strong></p>
+<ol class="arabic">
+<li><p>Create account at <a class="reference external" href="https://pypi.org">pypi.org</a>; enable 2FA.</p></li>
+<li><p>Preferred: configure <a class="reference external" href="https://docs.pypi.org/trusted-publishers/">Trusted Publishing</a>
+for owner/repo <code class="docutils literal notranslate"><span class="pre">TheochemUI/eOn</span></code> (or your fork), workflow <code class="docutils literal notranslate"><span class="pre">release.yml</span></code>,
+environment <code class="docutils literal notranslate"><span class="pre">release</span></code>, project name <code class="docutils literal notranslate"><span class="pre">eon-akmc</span></code> (see <code class="docutils literal notranslate"><span class="pre">ci/gha/pypi.ncl</span></code>). Then <code class="docutils literal notranslate"><span class="pre">release.yml</span></code> uses
+<code class="docutils literal notranslate"><span class="pre">pypa/gh-action-pypi-publish</span></code> with OIDC (no long-lived token).</p></li>
+<li><p>Fallback: create API token scoped to project <code class="docutils literal notranslate"><span class="pre">eon-akmc</span></code>, store as repo secret
+<code class="docutils literal notranslate"><span class="pre">PYPI_API_TOKEN</span></code> (<code class="docutils literal notranslate"><span class="pre">pypi-...</span></code> prefix).</p></li>
+<li><p>Local dry-run (no upload):</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">python3<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>build<span class="w"> </span>twine
+</span><span data-line="2">python3<span class="w"> </span>-m<span class="w"> </span>build
+</span><span data-line="3">twine<span class="w"> </span>check<span class="w"> </span>dist/*
+</span></pre></div>
+</div>
+</li>
+<li><p>Never <code class="docutils literal notranslate"><span class="pre">twine</span> <span class="pre">upload</span></code> by hand unless CI is down; the tag workflow is the
+source of truth for stable tags.</p></li>
+</ol>
+</section>
+<section id="multi-package-monorepo-fat-tarball-vs-splits">
+<h2>Multi-package monorepo: fat tarball vs splits<a class="headerlink" href="#multi-package-monorepo-fat-tarball-vs-splits" title="Link to this heading">¶</a></h2>
+<p>One monorepo, two distribution shapes (both can publish from the same tag train):</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Shape</p></th>
+<th class="head"><p>Artifact</p></th>
+<th class="head"><p>Primary consumer</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>Fat tree</strong></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">eon-vX.Y.Z.tar.xz</span></code> (<code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">archive</span></code> of the full tag)</p></td>
+<td><p><strong>conda-forge <code class="docutils literal notranslate"><span class="pre">eon-feedstock</span></code></strong>, EasyBuild, source builds</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Splits</strong></p></td>
+<td><p>PyPI <code class="docutils literal notranslate"><span class="pre">eon-akmc</span></code>, <code class="docutils literal notranslate"><span class="pre">pyeonclient</span></code>, <code class="docutils literal notranslate"><span class="pre">eon-schema</span></code>, …</p></td>
+<td><p>pip/uv focused installs</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Schema/package layout may be cleaned up over time. The release rule is:
+<strong>always produce one complete fat archive for the conda-forge recipe</strong>, and
+<strong>also</strong> publish splits when those packages have independent consumers.</p>
+<section id="fat-tarball-feedstock-path">
+<h3>Fat tarball (feedstock path)<a class="headerlink" href="#fat-tarball-feedstock-path" title="Link to this heading">¶</a></h3>
+<ul class="simple">
+<li><p>Built by <code class="docutils literal notranslate"><span class="pre">release.yml</span></code>: <code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">archive</span> <span class="pre">--format=tar</span> <span class="pre">&quot;$TAG&quot;</span> <span class="pre">|</span> <span class="pre">xz</span> <span class="pre">-9</span> <span class="pre">&gt;</span> <span class="pre">eon-v….tar.xz</span></code></p></li>
+<li><p>Must be a <strong>complete monorepo</strong> snapshot the feedstock can build (<code class="docutils literal notranslate"><span class="pre">schema/</span></code>,
+<code class="docutils literal notranslate"><span class="pre">eon/</span></code>, <code class="docutils literal notranslate"><span class="pre">client/</span></code>, tools, meson, and any <code class="docutils literal notranslate"><span class="pre">packages/</span></code> the tree uses).</p></li>
+<li><p>Cap’n Proto <strong>authoring:</strong> <code class="docutils literal notranslate"><span class="pre">schema/eon_params.capnp</span></code>. After edits:
+<code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">tools/params_ssot/codegen.py</span></code> then
+<code class="docutils literal notranslate"><span class="pre">./packages/eon-schema/scripts/sync_ssot_into_package.sh</span></code> (vendors into the
+split for PyPI). Commit generated outputs so the fat archive is self-contained.</p></li>
+<li><p>Feedstock continues to use only the fat tarball URL + sha256 — <strong>no new
+conda package required</strong> when adding PyPI splits.</p></li>
+</ul>
+</section>
+<section id="split-pypi-packages">
+<h3>Split PyPI packages<a class="headerlink" href="#split-pypi-packages" title="Link to this heading">¶</a></h3>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Project</p></th>
+<th class="head"><p>Location</p></th>
+<th class="head"><p>Notes</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">eon-akmc</span></code></p></td>
+<td><p>root (import <code class="docutils literal notranslate"><span class="pre">eon</span></code>)</p></td>
+<td><p>Full-tree tag release job</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">pyeonclient</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">pyproject-pyeonclient.toml</span></code></p></td>
+<td><p>Wheel CI; optional <code class="docutils literal notranslate"><span class="pre">[models]</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">eon-schema</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">packages/eon-schema/</span></code></p></td>
+<td><p>Independent <code class="docutils literal notranslate"><span class="pre">0.y.z</span></code>; vendored SSoT; see package <code class="docutils literal notranslate"><span class="pre">PUBLISHING.md</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Detail: <a class="reference external" href="https://github.com/TheochemUI/eOn/blob/develop/packages/eon-schema/PUBLISHING.md"><code class="docutils literal notranslate"><span class="pre">packages/eon-schema/PUBLISHING.md</span></code></a>.</p>
+<p>Monorepo developer docs (package map, CI matrix) can expand later under
+<code class="docutils literal notranslate"><span class="pre">docs/source/devdocs/</span></code> without changing this fat/split release contract.</p>
+<p><strong>conda-forge first-time:</strong> feedstock already exists at
+<a class="reference external" href="https://github.com/conda-forge/eon-feedstock">conda-forge/eon-feedstock</a>. New
+maintainers request access via the feedstock <code class="docutils literal notranslate"><span class="pre">recipe/recipe.yaml</span></code> maintainers
+list / staged recipes process.</p>
+</section>
+</section>
+<section id="windows-and-conda-forge-issue-15">
+<h2>Windows and conda-forge (issue #15)<a class="headerlink" href="#windows-and-conda-forge-issue-15" title="Link to this heading">¶</a></h2>
+<p>win-64 includes <strong>in-tree Fortran</strong> (EAM/GAGAFE-class pots). See
+<a class="reference external" href="https://github.com/conda-forge/eon-feedstock/issues/15">conda-forge/eon-feedstock#15</a>,
+feedstock <code class="docutils literal notranslate"><span class="pre">build.bat</span></code>, and <a class="reference external" href="https://rgoswami.me/posts/windows-compat-sci-cpp/">Windows Compatibility and Scientific Computing</a>
+(stack sizes, MinGW/MSVC ABI, xtb import libs).</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Platform</p></th>
+<th class="head"><p><code class="docutils literal notranslate"><span class="pre">compiler('fortran')</span></code></p></th>
+<th class="head"><p>meson (feedstock / GHA Windows)</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>linux / osx</p></td>
+<td><p>yes</p></td>
+<td><p>defaults (<code class="docutils literal notranslate"><span class="pre">with_fortran</span></code> on unless opted out)</p></td>
+</tr>
+<tr class="row-odd"><td><p>win-64</p></td>
+<td><p><strong>yes</strong> (m2w64 gfortran; no MSVC Fortran)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">--default-library=static</span> <span class="pre">-Dwith_fortran=true</span> <span class="pre">-Dwith_cuh2=true</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<ul class="simple">
+<li><p>Meson already adds <strong><code class="docutils literal notranslate"><span class="pre">/STACK:16777216</span></code></strong> on MSVC links (Windows 1 MB default
+overflows large Fortran stack arrays; Linux is ~8 MB).</p></li>
+<li><p>MinGW-built <strong>xtb</strong> still needs the <strong>dumpbin / <code class="docutils literal notranslate"><span class="pre">lib</span> <span class="pre">/DEF:</span></code></strong> MSVC import library
+step in feedstock <code class="docutils literal notranslate"><span class="pre">build.bat</span></code> (C++/torch stay MSVC).</p></li>
+<li><p><strong>CuH2</strong> is on with the rest of in-tree Fortran (iso_c_binding via m2w64 gfortran).</p></li>
+<li><p>Runtime pot <strong>DLLs</strong> (<code class="docutils literal notranslate"><span class="pre">LoadLibrary</span></code>) sit beside in-tree Fortran in the
+conda package.</p></li>
+<li><p>Before feedstock go-live after a cut: confirm Azure <strong>win-64</strong> is green with
+<code class="docutils literal notranslate"><span class="pre">with_fortran=true</span></code> and <code class="docutils literal notranslate"><span class="pre">with_cuh2=true</span></code> on the version/sha256 PR.</p></li>
+</ul>
+</section>
+<section id="pre-release-checklist">
+<h2>1. Pre-release checklist<a class="headerlink" href="#pre-release-checklist" title="Link to this heading">¶</a></h2>
+<p>Before invoking <code class="docutils literal notranslate"><span class="pre">cog</span> <span class="pre">bump</span></code>, verify:</p>
+<ul>
+<li><p>[ ] Every PR intended for the release is merged into <code class="docutils literal notranslate"><span class="pre">main</span></code>.</p></li>
+<li><p>[ ] <code class="docutils literal notranslate"><span class="pre">CHANGELOG.md</span></code> is up to date <em>through the previous release only</em> —
+towncrier will prepend the new section from <code class="docutils literal notranslate"><span class="pre">docs/newsfragments/*</span></code>. If
+fragments are missing for user-facing changes, add them first
+(<code class="docutils literal notranslate"><span class="pre">uvx</span> <span class="pre">towncrier</span> <span class="pre">create</span></code> or see <code class="docutils literal notranslate"><span class="pre">docs/newsfragments/README.md</span></code>).</p></li>
+<li><p>[ ] Preview fragments: <code class="docutils literal notranslate"><span class="pre">uvx</span> <span class="pre">towncrier</span> <span class="pre">build</span> <span class="pre">--draft</span></code> (or
+<code class="docutils literal notranslate"><span class="pre">pixi</span> <span class="pre">r</span> <span class="pre">-e</span> <span class="pre">dev</span> <span class="pre">towncrier</span> <span class="pre">build</span> <span class="pre">--draft</span></code> if the env has towncrier).</p></li>
+<li><p>[ ] <code class="docutils literal notranslate"><span class="pre">docs/source/releases/v&lt;X.Y.Z&gt;/release-notes.md</span></code> and <code class="docutils literal notranslate"><span class="pre">index.md</span></code> exist
+and are linked from <code class="docutils literal notranslate"><span class="pre">docs/source/releases/index.md</span></code> (cog cannot generate
+these — they are curated).</p></li>
+<li><p>[ ] CI is green on <code class="docutils literal notranslate"><span class="pre">main</span></code> (build, docs, pre-commit, serve/xtb/metatomic as
+relevant).</p></li>
+<li><p>[ ] <code class="docutils literal notranslate"><span class="pre">pixi</span> <span class="pre">install</span> <span class="pre">--locked</span></code> succeeds cleanly (so the lockfile regeneration
+hook has something stable to work from).</p></li>
+<li><p>[ ] <code class="docutils literal notranslate"><span class="pre">python3</span> <span class="pre">scripts/release_assert.py</span></code> passes (surfaces already agree, or
+you are about to let cog set both).</p></li>
+<li><p>[ ] PyPI dry-run considered: <code class="docutils literal notranslate"><span class="pre">python3</span> <span class="pre">-m</span> <span class="pre">build</span> <span class="pre">&amp;&amp;</span> <span class="pre">twine</span> <span class="pre">check</span> <span class="pre">dist/*</span></code> on a
+clean tree (optional but recommended before first-ever PyPI cut).</p></li>
+<li><p>[ ] <strong>Incomplete prior release reconciled</strong> — see
+<a class="reference internal" href="#incomplete-stuck-releases"><span class="std std-ref">§ Incomplete / stuck releases</span></a>. Reconcile
+<code class="docutils literal notranslate"><span class="pre">vN.M.P</span></code> (finalize or supersede) before a new semver if the GH asset, PyPI,
+or feedstock is still unfinished.</p></li>
+<li><p>[ ] <strong>Downstream integration test passes</strong> (blocking for metatomic consumers).
+The <a class="reference external" href="https://github.com/lab-cosmo/atomistic-cookbook">lab-cosmo/atomistic-cookbook</a>
+example <code class="docutils literal notranslate"><span class="pre">eon-pet-neb</span></code> exercises eOn + PET-MAD on the oxadiazole NEB. Point a
+cookbook checkout at the prospective release commit (override <code class="docutils literal notranslate"><span class="pre">eon</span></code> in its
+<code class="docutils literal notranslate"><span class="pre">environment.yml</span></code>, or <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">-e</span></code> the eOn tree) and run:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">nox<span class="w"> </span>-e<span class="w"> </span>eon-pet-neb
+</span></pre></div>
+</div>
+<p>Pass = nox exits 0, gallery artefacts regenerate, <code class="docutils literal notranslate"><span class="pre">client_traceback.log</span></code> in
+the example dir is empty. A regression blocks the release.</p>
+</li>
+</ul>
+</section>
+<section id="running-cog-bump">
+<h2>2. Running <code class="docutils literal notranslate"><span class="pre">cog</span> <span class="pre">bump</span></code><a class="headerlink" href="#running-cog-bump" title="Link to this heading">¶</a></h2>
+<p>Happy path on <code class="docutils literal notranslate"><span class="pre">main</span></code> (cocogitto 7+):</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">cog<span class="w"> </span>bump<span class="w"> </span>--auto<span class="w"> </span>--annotated<span class="w"> </span><span class="s1">&#39;Release v&lt;X.Y.Z&gt;</span>
+</span><span data-line="2">
+</span><span data-line="3"><span class="s1">&lt;one-paragraph body listing main features&gt;</span>
+</span><span data-line="4"><span class="s1">See CHANGELOG.md.&#39;</span>
+</span></pre></div>
+</div>
+<p>Override inference with <code class="docutils literal notranslate"><span class="pre">--minor</span></code>, <code class="docutils literal notranslate"><span class="pre">--major</span></code>, or <code class="docutils literal notranslate"><span class="pre">--version</span> <span class="pre">X.Y.Z</span></code> when needed
+(e.g. only <code class="docutils literal notranslate"><span class="pre">feat(docs)</span></code> since last tag but you want a patch).</p>
+<p>Dry-run first (also available via Actions → <strong>Release prepare</strong> workflow
+dispatch):</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">cog<span class="w"> </span>bump<span class="w"> </span>--auto<span class="w"> </span>--dry-run
+</span><span data-line="2"><span class="c1"># or pin: cog bump --version 2.15.0 --dry-run</span>
+</span></pre></div>
+</div>
+<section id="what-cog-bump-does">
+<h3>What <code class="docutils literal notranslate"><span class="pre">cog</span> <span class="pre">bump</span></code> does<a class="headerlink" href="#what-cog-bump-does" title="Link to this heading">¶</a></h3>
+<p>Defined in <code class="docutils literal notranslate"><span class="pre">cog.toml</span></code>:</p>
+<ol class="arabic simple">
+<li><p>Picks the next version (semver from conventional commits since last tag, or
+from the flag).</p></li>
+<li><p>Runs <code class="docutils literal notranslate"><span class="pre">pre_bump_hooks</span></code>:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">sed</span></code> the new version into <code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code> and <code class="docutils literal notranslate"><span class="pre">pixi.toml</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">uvx</span> <span class="pre">pixi-to-conda-lock</span> <span class="pre">pixi.lock</span> <span class="pre">--output</span> <span class="pre">condaEnvs</span></code> regenerates
+<code class="docutils literal notranslate"><span class="pre">condaEnvs/*.conda-lock.yml</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">pixi</span> <span class="pre">r</span> <span class="pre">-e</span> <span class="pre">dev</span> <span class="pre">towncrier</span> <span class="pre">build</span> <span class="pre">--version</span> <span class="pre">{{version}}</span> <span class="pre">--date</span> <span class="pre">$(date</span> <span class="pre">+%Y-%m-%d)</span> <span class="pre">--yes</span></code> consumes <code class="docutils literal notranslate"><span class="pre">docs/newsfragments/</span></code> and prepends <code class="docutils literal notranslate"><span class="pre">CHANGELOG.md</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">python3</span> <span class="pre">scripts/release_assert.py</span> <span class="pre">{{version}}</span> <span class="pre">--require-changelog</span></code> fails
+the bump if surfaces diverged or the new section is missing.</p></li>
+</ul>
+</li>
+<li><p>Stages the diff and writes the release commit
+(<code class="docutils literal notranslate"><span class="pre">chore(version):</span> <span class="pre">&lt;X.Y.Z&gt;</span></code> by default).</p></li>
+<li><p>Creates the annotated tag <code class="docutils literal notranslate"><span class="pre">v&lt;X.Y.Z&gt;</span></code> (configure local git for signed tags if
+policy requires).</p></li>
+<li><p>Runs <code class="docutils literal notranslate"><span class="pre">post_bump_hooks</span></code>:</p>
+<ul class="simple">
+<li><p>Prints reminder that <code class="docutils literal notranslate"><span class="pre">release.yml</span></code> on tag push builds the tarball, creates
+the GH release, and publishes PyPI (stable only).</p></li>
+<li><p>Optional local tarball (also produced in CI):
+<code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">archive</span> <span class="pre">--format=tar</span> <span class="pre">v{{version}}</span> <span class="pre">|</span> <span class="pre">xz</span> <span class="pre">-9</span> <span class="pre">&gt;</span> <span class="pre">eon-v{{version}}.tar.xz</span></code></p></li>
+</ul>
+</li>
+</ol>
+<p><code class="docutils literal notranslate"><span class="pre">cog.toml</span></code> sets <code class="docutils literal notranslate"><span class="pre">disable_changelog</span> <span class="pre">=</span> <span class="pre">true</span></code> (towncrier owns <code class="docutils literal notranslate"><span class="pre">CHANGELOG.md</span></code>) and
+<code class="docutils literal notranslate"><span class="pre">branch_whitelist</span> <span class="pre">=</span> <span class="pre">[&quot;main&quot;]</span></code> so <code class="docutils literal notranslate"><span class="pre">cog</span> <span class="pre">bump</span></code> refuses non-main branches.</p>
+</section>
+</section>
+<section id="post-bump-actions">
+<span id="id1"></span><h2>3. Post-bump actions<a class="headerlink" href="#post-bump-actions" title="Link to this heading">¶</a></h2>
+<ol class="arabic">
+<li><p>Inspect the release commit:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">git<span class="w"> </span>show<span class="w"> </span>HEAD
+</span><span data-line="2">python3<span class="w"> </span>scripts/release_assert.py<span class="w"> </span>--print-version
+</span></pre></div>
+</div>
+<p>Expect: version bumps in <code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code>/<code class="docutils literal notranslate"><span class="pre">pixi.toml</span></code>, regenerated
+<code class="docutils literal notranslate"><span class="pre">condaEnvs/*.conda-lock.yml</span></code>, new <code class="docutils literal notranslate"><span class="pre">CHANGELOG.md</span></code> section, consumed
+newsfragments deleted, plus your curated <code class="docutils literal notranslate"><span class="pre">docs/source/releases/vX.Y.Z/</span></code>
+pages if you added them in the same commit or the one before it.</p>
+</li>
+<li><p>Push the commit and tag together:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">git<span class="w"> </span>push<span class="w"> </span>origin<span class="w"> </span>main<span class="w"> </span>--follow-tags
+</span></pre></div>
+</div>
+</li>
+<li><p><strong>GitHub Actions</strong> (<code class="docutils literal notranslate"><span class="pre">release.yml</span></code>) on the tag:</p>
+<ul class="simple">
+<li><p><strong>release_assert</strong>: checkout, <code class="docutils literal notranslate"><span class="pre">release_assert.py</span> <span class="pre">$VERSION</span> <span class="pre">--require-changelog</span></code>, emit
+notes artifact (CHANGELOG section or curated <code class="docutils literal notranslate"><span class="pre">release-notes.md</span></code>).</p></li>
+<li><p><strong>tarball</strong>: <code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">archive</span></code> → <code class="docutils literal notranslate"><span class="pre">eon-vX.Y.Z.tar.xz</span></code> artifact.</p></li>
+<li><p><strong>gh-release</strong>: create/update GitHub Release with tarball attached and
+notes body (idempotent if release already exists — uploads asset if missing).</p></li>
+<li><p><strong>pypi</strong> (stable tags <code class="docutils literal notranslate"><span class="pre">X.Y.Z</span></code> only): build + publish via trusted
+publisher or <code class="docutils literal notranslate"><span class="pre">PYPI_API_TOKEN</span></code>.</p></li>
+</ul>
+<p>Manual fallback if Actions is unavailable:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">git<span class="w"> </span>archive<span class="w"> </span>--format<span class="o">=</span>tar<span class="w"> </span>v&lt;X.Y.Z&gt;<span class="w"> </span><span class="p">|</span><span class="w"> </span>xz<span class="w"> </span>-9<span class="w"> </span>&gt;<span class="w"> </span>eon-v&lt;X.Y.Z&gt;.tar.xz
+</span><span data-line="2">gh<span class="w"> </span>release<span class="w"> </span>create<span class="w"> </span>v&lt;X.Y.Z&gt;<span class="w"> </span>eon-v&lt;X.Y.Z&gt;.tar.xz<span class="w"> </span><span class="se">\</span>
+</span><span data-line="3"><span class="w">  </span>--title<span class="w"> </span>v&lt;X.Y.Z&gt;<span class="w"> </span><span class="se">\</span>
+</span><span data-line="4"><span class="w">  </span>--notes-file<span class="w"> </span>docs/source/releases/v&lt;X.Y.Z&gt;/release-notes.md
+</span></pre></div>
+</div>
+<p>The feedstock URL requires this exact asset name.</p>
+</li>
+<li><p>Confirm channels before feedstock PR:</p>
+<ul class="simple">
+<li><p>[ ] GitHub release <code class="docutils literal notranslate"><span class="pre">vX.Y.Z</span></code> exists with asset <code class="docutils literal notranslate"><span class="pre">eon-vX.Y.Z.tar.xz</span></code></p></li>
+<li><p>[ ] <code class="docutils literal notranslate"><span class="pre">python3</span> <span class="pre">scripts/release_assert.py</span> <span class="pre">X.Y.Z</span> <span class="pre">--require-changelog</span></code> on the
+tagged commit</p></li>
+<li><p>[ ] PyPI shows <code class="docutils literal notranslate"><span class="pre">eon-akmc==X.Y.Z</span></code> (stable only; check
+<code class="docutils literal notranslate"><span class="pre">https://pypi.org/project/eon-akmc/X.Y.Z/</span></code>) <strong>or</strong> document intentional skip
+for this cut</p></li>
+<li><p>[ ] Then proceed to <a class="reference internal" href="#conda-forge-feedstock-bump"><span class="std std-ref">§4 conda-forge</span></a></p></li>
+</ul>
+</li>
+</ol>
+<section id="verify-the-published-documentation">
+<h3>Verify the published documentation<a class="headerlink" href="#verify-the-published-documentation" title="Link to this heading">¶</a></h3>
+<p>The <strong>Build and Deploy Documentation</strong> workflow (<code class="docutils literal notranslate"><span class="pre">ci_docs.yml</span></code>) builds
+Sphinx and the C++ API reference. Pull requests produce a downloadable
+<code class="docutils literal notranslate"><span class="pre">documentation</span></code> artifact. Pushes to <code class="docutils literal notranslate"><span class="pre">main</span></code> and <code class="docutils literal notranslate"><span class="pre">develop</span></code> update the site root on the
+<code class="docutils literal notranslate"><span class="pre">gh-pages</span></code> branch. A version tag publishes the full site once under
+<code class="docutils literal notranslate"><span class="pre">versions/vX.Y.Z/</span></code>, including its guide, schema and assets. The file
+<code class="docutils literal notranslate"><span class="pre">versions/vX.Y.Z/.source-revision</span></code> records the tagged commit. Later
+branch deployments retain those files.</p>
+<p>After the documentation workflow for the tagged commit succeeds, open the
+version from the <a class="reference external" href="https://eondocs.org/releases/index.html">release index</a>.
+Check that its link opens the user guide for the released interface. For
+the LI-NEB release, the <a class="reference external" href="https://eondocs.org/versions/v3.7.0/user_guide/lineb.html">v3.7.0 guide</a>
+shows the rginstanton build option and the <code class="docutils literal notranslate"><span class="pre">eonclient</span> <span class="pre">--features</span></code> output
+for the fixed-energy solver. The <a class="reference external" href="https://eondocs.org/versions/v3.7.0/schema/lineb.json">v3.7.0 configuration schema</a>
+lists the <code class="docutils literal notranslate"><span class="pre">Lineb</span></code> settings.</p>
+</section>
+</section>
+<section id="conda-forge-feedstock-bump">
+<span id="id2"></span><h2>4. conda-forge feedstock bump<a class="headerlink" href="#conda-forge-feedstock-bump" title="Link to this heading">¶</a></h2>
+<p>Once the GitHub release is published (asset URL resolves), update
+<a class="reference external" href="https://github.com/conda-forge/eon-feedstock">conda-forge/eon-feedstock</a>:</p>
+<ol class="arabic">
+<li><p>Fork/clone feedstock; branch <code class="docutils literal notranslate"><span class="pre">release-&lt;X.Y.Z&gt;</span></code> off <code class="docutils literal notranslate"><span class="pre">main</span></code>.</p></li>
+<li><p>In <code class="docutils literal notranslate"><span class="pre">recipe/recipe.yaml</span></code>, set <code class="docutils literal notranslate"><span class="pre">context.version</span></code> to <code class="docutils literal notranslate"><span class="pre">&quot;&lt;X.Y.Z&gt;&quot;</span></code>.</p></li>
+<li><p>Compute tarball sha256 and replace the first <code class="docutils literal notranslate"><span class="pre">source[].sha256</span></code>:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">curl<span class="w"> </span>-sSL<span class="w"> </span><span class="s2">&quot;https://github.com/TheochemUI/eOn/releases/download/v&lt;X.Y.Z&gt;/eon-v&lt;X.Y.Z&gt;.tar.xz&quot;</span><span class="w"> </span><span class="se">\</span>
+</span><span data-line="2"><span class="w">  </span><span class="p">|</span><span class="w"> </span>sha256sum
+</span></pre></div>
+</div>
+</li>
+<li><p>Reset <code class="docutils literal notranslate"><span class="pre">build.number:</span> <span class="pre">0</span></code> (or <code class="docutils literal notranslate"><span class="pre">0</span></code> under <code class="docutils literal notranslate"><span class="pre">build:</span></code> per recipe schema).</p></li>
+<li><p>Verify patches still apply (<code class="docutils literal notranslate"><span class="pre">fix_vesin_const.patch</span></code>, <code class="docutils literal notranslate"><span class="pre">fix_capnpc.patch</span></code>,
+or current recipe patch set); regenerate against the new tree if not.</p></li>
+<li><p>Commit, push, open PR against <code class="docutils literal notranslate"><span class="pre">conda-forge/eon-feedstock</span></code> (title e.g.
+<code class="docutils literal notranslate"><span class="pre">eon</span> <span class="pre">&lt;X.Y.Z&gt;</span></code>).</p></li>
+<li><p>Watch Azure Pipelines (linux-64, osx-64, osx-arm64, win-64) via
+<code class="docutils literal notranslate"><span class="pre">cf-ci</span> <span class="pre">watch</span> <span class="pre">conda-forge/eon-feedstock#&lt;N&gt;</span></code> or the PR checks UI.</p></li>
+<li><p>After merge, verify <code class="docutils literal notranslate"><span class="pre">conda</span> <span class="pre">install</span> <span class="pre">-c</span> <span class="pre">conda-forge</span> <span class="pre">eon=&lt;X.Y.Z&gt;</span></code> in a clean env.</p></li>
+</ol>
+<p>Paste-ready PR body template (fill version/sha256):</p>
+<div class="highlight-markdown notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="gu">## eon &lt;X.Y.Z&gt;</span>
+</span><span data-line="2">
+</span><span data-line="3">Bump eon to &lt;X.Y.Z&gt; from upstream GitHub release.
+</span><span data-line="4">
+</span><span data-line="5"><span class="k">-</span><span class="w"> </span>Source: https://github.com/TheochemUI/eOn/releases/download/v&lt;X.Y.Z&gt;/eon-v&lt;X.Y.Z&gt;.tar.xz
+</span><span data-line="6"><span class="k">-</span><span class="w"> </span>sha256: &lt;PASTE&gt;
+</span><span data-line="7"><span class="k">-</span><span class="w"> </span>build number reset to 0
+</span><span data-line="8"><span class="k">-</span><span class="w"> </span>Patches: verified apply / updated as needed
+</span><span data-line="9">
+</span><span data-line="10">Checklist:
+</span><span data-line="11"><span class="k">- [ ]</span> context.version == &lt;X.Y.Z&gt;
+</span><span data-line="12"><span class="k">- [ ]</span> source sha256 matches tarball
+</span><span data-line="13"><span class="k">- [ ]</span> build.number 0
+</span><span data-line="14"><span class="k">- [ ]</span> patches apply
+</span><span data-line="15"><span class="k">- [ ]</span> CI matrix green
+</span></pre></div>
+</div>
+</section>
+<section id="incomplete-stuck-releases">
+<span id="id3"></span><h2>5. Incomplete / stuck releases<a class="headerlink" href="#incomplete-stuck-releases" title="Link to this heading">¶</a></h2>
+<p>eOn has had cuts where <strong>version / tag / CHANGELOG / release-notes exist</strong> but
+<strong>GitHub release asset, PyPI, and/or feedstock were never finished</strong>, and/or
+<strong>commits reached <code class="docutils literal notranslate"><span class="pre">main</span></code> after the version chore</strong> without a new semver.</p>
+<p>Example state at process-nail-down time: tip may report <code class="docutils literal notranslate"><span class="pre">2.14.0</span></code> in
+<code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code>/<code class="docutils literal notranslate"><span class="pre">pixi.toml</span></code> with tag <code class="docutils literal notranslate"><span class="pre">v2.14.0</span></code> and a <code class="docutils literal notranslate"><span class="pre">CHANGELOG</span></code> section, while
+post-tag commits (fixes/features) sit on <code class="docutils literal notranslate"><span class="pre">main</span></code> and newsfragments may be empty
+again. Treat that as <strong>incomplete multi-channel state</strong>.</p>
+<section id="decision-tree">
+<h3>Decision tree<a class="headerlink" href="#decision-tree" title="Link to this heading">¶</a></h3>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span><span data-line="1">Is there a tag vN.M.P on origin?
+</span><span data-line="2">├─ NO  → normal path: fragments + curated notes + cog bump (§1–3)
+</span><span data-line="3">└─ YES
+</span><span data-line="4">   ├─ Are ALL channels done for N.M.P?
+</span><span data-line="5">   │    (GH release + eon-vN.M.P.tar.xz asset + PyPI eon==N.M.P [stable] + feedstock PR/merge)
+</span><span data-line="6">   │    ├─ YES, and main == tag tip (or only docs/ci after tag)
+</span><span data-line="7">   │    │    → start next semver (fragments for post-tag user-facing work)
+</span><span data-line="8">   │    └─ YES, but main has user-facing commits after tag
+</span><span data-line="9">   │         → next semver (do NOT retag N.M.P; add fragments for post-tag work)
+</span><span data-line="10">   └─ NO (missing GH asset and/or PyPI and/or feedstock)
+</span><span data-line="11">        ├─ main tip is still the release commit (or only trivial fixes you accept as N.M.P)
+</span><span data-line="12">        │    → FINALIZE N.M.P (below); do not cog-bump a new version yet
+</span><span data-line="13">        └─ main has diverged with commits that must cut as a newer semver
+</span><span data-line="14">             → SUPERSEDE: document N.M.P as partially published; cut N.M.P+1 (or minor)
+</span><span data-line="15">               with fragments covering post-tag work; finalize missing N.M.P channels
+</span><span data-line="16">               only if consumers need that exact tag (usually: finish tarball/GH for
+</span><span data-line="17">               historical accuracy, skip re-PyPI if you never uploaded, feedstock only
+</span><span data-line="18">               for the version you intend conda users to get)
+</span></pre></div>
+</div>
+</section>
+<section id="finalize-a-stuck-vn-m-p-no-new-semver">
+<h3>Finalize a stuck <code class="docutils literal notranslate"><span class="pre">vN.M.P</span></code> (no new semver)<a class="headerlink" href="#finalize-a-stuck-vn-m-p-no-new-semver" title="Link to this heading">¶</a></h3>
+<p>On the tagged commit (detached or temporary branch at the tag):</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">git<span class="w"> </span>fetch<span class="w"> </span>origin<span class="w"> </span>tag<span class="w"> </span>vN.M.P
+</span><span data-line="2">git<span class="w"> </span>switch<span class="w"> </span>--detach<span class="w"> </span>vN.M.P
+</span><span data-line="3">python3<span class="w"> </span>scripts/release_assert.py<span class="w"> </span>N.M.P<span class="w"> </span>--require-changelog
+</span><span data-line="4">git<span class="w"> </span>archive<span class="w"> </span>--format<span class="o">=</span>tar<span class="w"> </span>vN.M.P<span class="w"> </span><span class="p">|</span><span class="w"> </span>xz<span class="w"> </span>-9<span class="w"> </span>&gt;<span class="w"> </span>eon-vN.M.P.tar.xz
+</span><span data-line="5"><span class="c1"># If GH release missing or asset missing:</span>
+</span><span data-line="6">gh<span class="w"> </span>release<span class="w"> </span>create<span class="w"> </span>vN.M.P<span class="w"> </span>eon-vN.M.P.tar.xz<span class="w"> </span>--title<span class="w"> </span>vN.M.P<span class="w"> </span><span class="se">\</span>
+</span><span data-line="7"><span class="w">  </span>--notes-file<span class="w"> </span>docs/source/releases/vN.M.P/release-notes.md
+</span><span data-line="8"><span class="c1"># or: gh release upload vN.M.P eon-vN.M.P.tar.xz --clobber</span>
+</span></pre></div>
+</div>
+<p>PyPI: only if <code class="docutils literal notranslate"><span class="pre">N.M.P</span></code> was never uploaded and you still want that exact version
+on the index (metadata must match the tag tree). If post-tag <code class="docutils literal notranslate"><span class="pre">main</span></code> differs and
+you already decided to supersede, <strong>skip</strong> PyPI for <code class="docutils literal notranslate"><span class="pre">N.M.P</span></code> and publish only the
+new semver.</p>
+<p>Feedstock: open/update PR only for the version you want conda-forge to publish
+(usually the semver you fully finalized, often the newest complete cut).</p>
+</section>
+<section id="supersede-with-a-new-semver">
+<h3>Supersede with a new semver<a class="headerlink" href="#supersede-with-a-new-semver" title="Link to this heading">¶</a></h3>
+<ol class="arabic simple">
+<li><p>List post-tag commits: <code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">log</span> <span class="pre">vN.M.P..main</span> <span class="pre">--oneline</span></code>.</p></li>
+<li><p>Add <code class="docutils literal notranslate"><span class="pre">docs/newsfragments/*</span></code> for user-facing post-tag changes (and any that
+lacked fragments at <code class="docutils literal notranslate"><span class="pre">N.M.P</span></code> time if they still lack a changelog voice).</p></li>
+<li><p>Add <code class="docutils literal notranslate"><span class="pre">docs/source/releases/v&lt;NEW&gt;/</span></code> pages; link from <code class="docutils literal notranslate"><span class="pre">releases/index.md</span></code>.</p></li>
+<li><p>On <code class="docutils literal notranslate"><span class="pre">main</span></code>: <code class="docutils literal notranslate"><span class="pre">cog</span> <span class="pre">bump</span> <span class="pre">--version</span> <span class="pre">&lt;NEW&gt;</span></code> (or <code class="docutils literal notranslate"><span class="pre">--auto</span></code> / <code class="docutils literal notranslate"><span class="pre">--patch</span></code> / <code class="docutils literal notranslate"><span class="pre">--minor</span></code>).</p></li>
+<li><p>Complete <a class="reference internal" href="#post-bump-actions"><span class="std std-ref">§3</span></a> and <a class="reference internal" href="#conda-forge-feedstock-bump"><span class="std std-ref">§4</span></a>
+for <strong>NEW</strong> only.</p></li>
+<li><p>Optionally still attach <code class="docutils literal notranslate"><span class="pre">eon-vN.M.P.tar.xz</span></code> to the old GH release for
+reproducibility; do not double-publish conflicting PyPI/conda builds.</p></li>
+</ol>
+</section>
+<section id="anti-patterns">
+<h3>Anti-patterns<a class="headerlink" href="#anti-patterns" title="Link to this heading">¶</a></h3>
+<ul class="simple">
+<li><p>Retagging <code class="docutils literal notranslate"><span class="pre">vN.M.P</span></code> to a different commit (breaks tarball/sha256 consumers).</p></li>
+<li><p>Running <code class="docutils literal notranslate"><span class="pre">cog</span> <span class="pre">bump</span></code> while intending to finalize an incomplete same version
+(creates <code class="docutils literal notranslate"><span class="pre">N.M.P+1</span></code> or fails assert if versions already at next).</p></li>
+<li><p>Opening a feedstock PR before the GH asset URL returns 200.</p></li>
+<li><p>Publishing PyPI from a dirty/unreleased tree that does not match the tag.</p></li>
+</ul>
+</section>
+</section>
+<section id="pre-release-rc-tags">
+<h2>6. Pre-release / RC tags<a class="headerlink" href="#pre-release-rc-tags" title="Link to this heading">¶</a></h2>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">cog<span class="w"> </span>bump<span class="w"> </span>--version<span class="w"> </span><span class="m">2</span>.15.0-rc.1
+</span><span data-line="2">git<span class="w"> </span>push<span class="w"> </span>origin<span class="w"> </span>main<span class="w"> </span>--follow-tags
+</span></pre></div>
+</div>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">release.yml</span></code> creates a <strong>prerelease</strong> GitHub Release.</p></li>
+<li><p><strong>Skips PyPI</strong> (stable index only; avoid yanking/pollution).</p></li>
+<li><p>Promote with a normal stable bump to <code class="docutils literal notranslate"><span class="pre">2.15.0</span></code> and full fragment set as needed.</p></li>
+</ul>
+</section>
+<section id="manual-fallback-cog-unavailable">
+<h2>7. Manual fallback (cog unavailable)<a class="headerlink" href="#manual-fallback-cog-unavailable" title="Link to this heading">¶</a></h2>
+<p>When <code class="docutils literal notranslate"><span class="pre">cog</span> <span class="pre">bump</span></code> fails mid-run (hook error, unexpected prompt) no commit is
+written yet — fix and re-run. Hand sequence (reference commits like
+<code class="docutils literal notranslate"><span class="pre">1edaf4d8</span> <span class="pre">chore:</span> <span class="pre">release</span> <span class="pre">v2.12.0</span></code>):</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">sed<span class="w"> </span>-i<span class="w"> </span><span class="s1">&#39;s/^version = &quot;[^&quot;]*&quot;/version = &quot;&lt;X.Y.Z&gt;&quot;/&#39;</span><span class="w"> </span>pyproject.toml<span class="w"> </span>pixi.toml
+</span><span data-line="2">uvx<span class="w"> </span>pixi-to-conda-lock<span class="w"> </span>pixi.lock<span class="w"> </span>--output<span class="w"> </span>condaEnvs
+</span><span data-line="3">pixi<span class="w"> </span>r<span class="w"> </span>-e<span class="w"> </span>dev<span class="w"> </span>towncrier<span class="w"> </span>build<span class="w"> </span>--version<span class="w"> </span>&lt;X.Y.Z&gt;<span class="w"> </span><span class="se">\</span>
+</span><span data-line="4"><span class="w">  </span>--date<span class="w"> </span><span class="s2">&quot;</span><span class="k">$(</span>date<span class="w"> </span>+%Y-%m-%d<span class="k">)</span><span class="s2">&quot;</span><span class="w"> </span>--yes
+</span><span data-line="5"><span class="c1"># Curate docs/source/releases/v&lt;X.Y.Z&gt;/{index.md,release-notes.md} + toctree</span>
+</span><span data-line="6">python3<span class="w"> </span>scripts/release_assert.py<span class="w"> </span>&lt;X.Y.Z&gt;<span class="w"> </span>--require-changelog
+</span><span data-line="7">git<span class="w"> </span>add<span class="w"> </span>-A
+</span><span data-line="8">git<span class="w"> </span>commit<span class="w"> </span>-m<span class="w"> </span><span class="s2">&quot;chore: release v&lt;X.Y.Z&gt;&quot;</span>
+</span><span data-line="9">git<span class="w"> </span>tag<span class="w"> </span>-s<span class="w"> </span>-a<span class="w"> </span>v&lt;X.Y.Z&gt;<span class="w"> </span>-m<span class="w"> </span><span class="s2">&quot;Release v&lt;X.Y.Z&gt;</span>
+</span><span data-line="10">
+</span><span data-line="11"><span class="s2">&lt;body&gt;&quot;</span>
+</span><span data-line="12">git<span class="w"> </span>archive<span class="w"> </span>--format<span class="o">=</span>tar<span class="w"> </span>v&lt;X.Y.Z&gt;<span class="w"> </span><span class="p">|</span><span class="w"> </span>xz<span class="w"> </span>-9<span class="w"> </span>&gt;<span class="w"> </span>eon-v&lt;X.Y.Z&gt;.tar.xz
+</span></pre></div>
+</div>
+<p>Then <a class="reference internal" href="#post-bump-actions"><span class="std std-ref">§3</span></a> push and channel completion.</p>
+</section>
+<section id="api-doxygen-documentation-check">
+<h2>8. API / Doxygen documentation check<a class="headerlink" href="#api-doxygen-documentation-check" title="Link to this heading">¶</a></h2>
+<p>Python API docs stay on Sphinx autodoc/autodoc2. The C++ <code class="docutils literal notranslate"><span class="pre">client/</span></code> tree is
+a sibling doxyYoda HTML site at <code class="docutils literal notranslate"><span class="pre">/api-cpp/</span></code> (<code class="docutils literal notranslate"><span class="pre">docs/source/Doxyfile_doxyyoda.cfg</span></code>,
+<code class="docutils literal notranslate"><span class="pre">pixi</span> <span class="pre">run</span> <span class="pre">-e</span> <span class="pre">docs</span> <span class="pre">install-doxyhtml</span></code>, wired in <code class="docutils literal notranslate"><span class="pre">ci_docs.yml</span></code>).</p>
+<p><strong>Release check (current policy):</strong></p>
+<ul class="simple">
+<li><p>[ ] Sphinx docs build is green on <code class="docutils literal notranslate"><span class="pre">main</span></code> (<code class="docutils literal notranslate"><span class="pre">ci_docs.yml</span></code> or local
+<code class="docutils literal notranslate"><span class="pre">pixi</span> <span class="pre">r</span> <span class="pre">-e</span> <span class="pre">docs</span> <span class="pre">…</span></code> / project-documented doc target).</p></li>
+<li><p>[ ] <code class="docutils literal notranslate"><span class="pre">docs/build/html/api-cpp/index.html</span></code> exists after <code class="docutils literal notranslate"><span class="pre">install-doxyhtml</span></code>.</p></li>
+<li><p>[ ] Curated release notes exist under <code class="docutils literal notranslate"><span class="pre">docs/source/releases/vX.Y.Z/</span></code>.</p></li>
+</ul>
+</section>
+<section id="paper-tags">
+<h2>9. Paper tags<a class="headerlink" href="#paper-tags" title="Link to this heading">¶</a></h2>
+<p>Preprints and paper-related tags do not need the release machinery; lightweight
+annotated tags only:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">git<span class="w"> </span>tag<span class="w"> </span>-a<span class="w"> </span>arXiv_2510.06030v3<span class="w"> </span>45c077cb
+</span><span data-line="2"><span class="c1"># feat(arxiv): descriptive one-line summary</span>
+</span><span data-line="3"><span class="c1">#</span>
+</span><span data-line="4"><span class="c1"># body, including the arXiv link</span>
+</span></pre></div>
+</div>
+</section>
+<section id="changelog-fragments-every-user-facing-pr">
+<h2>10. Changelog fragments (every user-facing PR)<a class="headerlink" href="#changelog-fragments-every-user-facing-pr" title="Link to this heading">¶</a></h2>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">uvx<span class="w"> </span>towncrier<span class="w"> </span>create<span class="w"> </span>--content<span class="w"> </span><span class="s2">&quot;Short user-facing note.&quot;</span><span class="w"> </span><span class="m">42</span>.added.md
+</span><span data-line="2"><span class="c1"># or interactive:</span>
+</span><span data-line="3">uvx<span class="w"> </span>towncrier<span class="w"> </span>create
+</span></pre></div>
+</div>
+<p>Types (<code class="docutils literal notranslate"><span class="pre">towncrier.toml</span></code>): <code class="docutils literal notranslate"><span class="pre">security</span></code>, <code class="docutils literal notranslate"><span class="pre">removed</span></code>, <code class="docutils literal notranslate"><span class="pre">deprecated</span></code>, <code class="docutils literal notranslate"><span class="pre">added</span></code>, <code class="docutils literal notranslate"><span class="pre">dev</span></code>,
+<code class="docutils literal notranslate"><span class="pre">changed</span></code>, <code class="docutils literal notranslate"><span class="pre">fixed</span></code>. Preview: <code class="docutils literal notranslate"><span class="pre">uvx</span> <span class="pre">towncrier</span> <span class="pre">build</span> <span class="pre">--draft</span></code>.</p>
+<p>CI runs <code class="docutils literal notranslate"><span class="pre">towncrier</span> <span class="pre">check</span></code> on PRs when listed paths change (<code class="docutils literal notranslate"><span class="pre">towncrier.yml</span></code>).
+Pure <code class="docutils literal notranslate"><span class="pre">docs</span></code> / <code class="docutils literal notranslate"><span class="pre">ci</span></code> / <code class="docutils literal notranslate"><span class="pre">chore</span></code> commits may omit fragments if they avoid those
+paths.</p>
+</section>
+<section id="how-to-verify-this-release-process-pr-no-live-cut-required">
+<h2>11. How to verify this release-process PR (no live cut required)<a class="headerlink" href="#how-to-verify-this-release-process-pr-no-live-cut-required" title="Link to this heading">¶</a></h2>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">python3<span class="w"> </span>scripts/release_assert.py
+</span><span data-line="2">python3<span class="w"> </span>scripts/release_assert.py<span class="w"> </span><span class="m">2</span>.14.0<span class="w"> </span>--require-changelog
+</span><span data-line="3">python3<span class="w"> </span>-m<span class="w"> </span>pytest<span class="w"> </span>tests/release/<span class="w"> </span>-q
+</span><span data-line="4">uvx<span class="w"> </span>towncrier<span class="w"> </span>build<span class="w"> </span>--draft<span class="w">   </span><span class="c1"># ok if no fragments (empty output / skip)</span>
+</span><span data-line="5">python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">&quot;import tomllib, pathlib; tomllib.loads(pathlib.Path(&#39;cog.toml&#39;).read_text()); print(&#39;cog.toml ok&#39;)&quot;</span>
+</span><span data-line="6"><span class="c1"># optional if build deps present:</span>
+</span><span data-line="7"><span class="c1"># python3 -m build &amp;&amp; twine check dist/*</span>
+</span></pre></div>
+</div>
+<p>Confirm docs name GH release/tarball, PyPI, and conda-forge/eon-feedstock;
+incomplete-release recovery (§5); and Doxygen deferral (§8).</p>
+</section>
+</section>
+
+        </article><button class="back-to-top" type="button">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+  </svg>
+  <span>Back to top</span>
+</button><div class="navigation flex print:hidden"><div class="navigation-prev">
+    <a href="tracking-changes.html">
+      <i class="i-lucide chevron-left"></i>
+      <div class="page-info">
+        <span>Previous</span><div class="title">Tracking changes</div></div>
+    </a>
+  </div><div class="navigation-next">
+    <a href="design/client/index.html">
+      <div class="page-info">
+        <span>Next</span>
+        <div class="title">Client design</div>
+      </div>
+      <i class="i-lucide chevron-right"></i>
+    </a>
+  </div></div></div>
+    </div>
+  </main>
+</div>
+<footer class="sy-foot">
+  <div class="sy-foot-inner sy-container mx-auto">
+    <div
+      style="
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        margin-bottom: 1.5rem;
+        color: var(--sy-c-text-weak);
+        font-size: 0.9em;
+      "
+    >
+      <div
+        style="
+          display: flex;
+          flex-wrap: wrap;
+          justify-content: center;
+          gap: 1rem;
+          align-items: center;
+        "
+      >
+        
+        <span style="display: inline-flex; align-items: center; gap: 0.3em">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="1em"
+            height="1em"
+            viewBox="0 0 24 24"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <path d="M7,20H4V4h3V20z M14,20h-3V12h3V20z M21,20h-3V8h3V20z" />
+          </svg>
+          <span
+            >Analytics by
+            <a
+              href="https://antics.turtletech.us/"
+              target="_blank"
+              rel="noopener noreferrer"
+              style="color: inherit; text-decoration: underline"
+              >antics</a
+            ></span
+          >
+        </span>
+
+        
+        <span style="display: inline-flex; align-items: center; gap: 0.3em">
+          <span>provided by</span>
+          <span style="display: inline-flex; align-items: center; gap: 0.3em">
+            <svg xmlns="http://www.w3.org/2000/svg" width="1.4em" height="1.4em" viewBox="0 0 64 64" aria-hidden="true"><g fill-rule="evenodd"><ellipse cx="32" cy="11" fill="#80D25B" rx="7" ry="9"/><path fill="#80D25B" d="M20.3,46c0,0-3.2,9.9.3,13.8c3.5,3.9 6.1,3.4 6.1-6C26.8,44.3 20.3,46 20.3,46Z"/><path fill="#80D25B" d="M38.3,46c0,0-3.2,9.9.4,13.8c3.5,3.9 6.1,3.4 6.1-6C44.8,44.3 38.3,46 38.3,46Z" transform="matrix(-1 0 0 1 81.8 0)"/><path fill="#80D25B" d="M20.6,21.2c0,0-6.7-5.8-10.5-5.2C6.2,16.7 6,22.2 6,24c0,1.8 1.8,13.3 3.8,12.5c2-0.8 4-8.5 4-8.5c1.9,2.3 4.8,2.5 4.8,2.5L20.6,21.2Z"/><path fill="#80D25B" d="M57.6,21.2c0,0-6.6-5.8-10.5-5.2C43.2,16.7 43,22.2 43,24c0,1.8 1.8,13.3 3.8,12.5c2-0.8 4-8.5 4-8.5c1.9,2.3 4.8,2.5 4.8,2.5L57.6,21.2Z" transform="matrix(-1 0 0 1 100.623 0)"/><path fill="#BD7575" stroke="#595959" stroke-linecap="round" stroke-width="2" d="M32,53C40.8,53 48,44.5 48,34C48,23.5 46.7,17 32,17C17.3,17 16,23.5 16,34C16,44.5 23.2,53 32,53Z"/><polygon fill="#BD7575" stroke="#595959" stroke-linecap="round" stroke-width="2" points="32 22 38.9 26 38.9 34 32 38 25.1 34 25.1 26"/><path stroke="#595959" stroke-linecap="round" stroke-width="2" d="M30,8C28.9,8 28,8.9 28,10"/><path stroke="#595959" stroke-linecap="round" stroke-width="2" d="M36,8C34.9,8 34,8.9 34,10" transform="matrix(-1 0 0 1 70 0)"/><path stroke="#595959" stroke-linecap="round" stroke-width="2" d="M32.1,38.2L32.1,52.4M32,21.7L32,17M25.2,26L17.7,23.1M25.1,34.2L16.8,38.9"/><path stroke="#595959" stroke-linecap="round" stroke-width="2" d="M46.2,26L38.7,23.1" transform="matrix(-1 0 0 1 84.951 0)"/><path stroke="#595959" stroke-linecap="round" stroke-width="2" d="M47.1,34.2L38.8,38.9" transform="matrix(-1 0 0 1 85.891 0)"/></g></svg>
+            <a
+              href="https://turtletech.us/"
+              target="_blank"
+              rel="noopener noreferrer"
+              style="color: inherit; text-decoration: underline"
+              >TurtleTech ehf</a
+            >
+          </span>
+        </span>
+
+        
+        <span style="display: inline-flex; align-items: center; gap: 0.3em">
+          <span>hosted by</span>
+          <a
+            href="https://www.netlify.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            style="color: inherit; text-decoration: underline"
+            >Netlify</a
+          >
+        </span>
+      </div>
+    </div>
+
+    
+    <div class="sy-foot-reserved md:flex justify-between items-center">
+      <div class="sy-foot-copyright"><p>2026, the eOn developers</p>
+  
+  <p>
+    Made with
+    
+    <a href="https://www.sphinx-doc.org/">Sphinx</a> and
+    
+    <a href="https://shibuya.lepture.com">Shibuya theme</a>.
+  </p>
+</div> <div class="sy-foot-socials">
+<a href="https://github.com/TheochemUI/eOn" aria-label="GitHub">
+  <iconify-icon icon="simple-icons:github"></iconify-icon>
+</a></div>
+    </div>
+  </div>
+</footer>
+      <script src="../_static/documentation_options.js?v=86e43a22"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=f281be69"></script>
+      <script>let toggleHintShow = 'Click to show';</script>
+      <script>let toggleHintHide = 'Click to hide';</script>
+      <script>let toggleOpenOnPrint = 'true';</script>
+      <script src="../_static/togglebutton.js?v=1ae7504c"></script>
+      <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+      <script src="../_static/design-tabs.js?v=f930bc37"></script>
+      <script src="../_static/shibuya.js?v=cac61aee"></script></body>
+</html>

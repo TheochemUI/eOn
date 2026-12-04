@@ -1,0 +1,1113 @@
+<!DOCTYPE html>
+<html lang="en" data-accent-color="teal" data-content_root="../../">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>eon.config - eOn</title><link rel="shortcut icon" href="../../_static/favicon.ico"/><link rel="index" title="Index" href="../../genindex.html" /><link rel="search" title="Search" href="../../search.html" />
+      <link rel="canonical" href="https://eondocs.org/versions/v3.7.1/_modules/eon/config.html" /><script>
+    function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
+    setColorMode(localStorage._theme||"auto");
+  </script><link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=e1a1ceaf" />
+    <link rel="stylesheet" type="text/css" href="../../_static/shibuya.css?v=44020203" />
+    <link rel="stylesheet" type="text/css" href="../../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="../../_static/togglebutton.css?v=9c3e77be" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx_contributors.css?v=fe9086e2" />
+    <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../../_static/autodoc_pydantic.css" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link media="print" rel="stylesheet" type="text/css" href="../../_static/print.css?v=20ff2c19" />
+    <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=c1ed689c" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --sy-f-text: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+  --sy-f-heading: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+}
+</style>
+    <meta property="og:type" content="website"/>
+  <meta property="og:url" content="https://eondocs.org/versions/v3.7.1/_modules/eon/config.html"/>
+  <meta property="og:title" content="eon.config"/>
+    <meta name="twitter:card" content="summary"/>
+  <!-- Antics analytics -->
+<script defer src="https://antics-api.turtletech.us/antics.js"></script>
+<script>window.antics=window.antics||{event:function(){}};document.addEventListener('click',function(e){var a=e.target.closest('a');if(a&&a.hostname&&a.hostname!==location.hostname)antics.event('Outbound Link',{url:a.href})});</script></head>
+<body><div class="sy-head">
+  <div class="sy-head-blur"></div>
+  <div class="sy-head-inner sy-container mx-auto">
+    <a class="sy-head-brand" href="../../index.html">
+      <img class="light-logo" src="../../_static/logo/eon_v3_light.svg" alt="eOn" height="28" loading="lazy" />
+      <img class="dark-logo" src="../../_static/logo/eon_v3_dark.svg" alt="eOn" height="28" loading="lazy" />
+      <strong>eOn</strong>
+    </a>
+    <div class="sy-head-nav" id="head-nav">
+      <nav class="sy-head-links"><ul><li class="link"><a href="/api-cpp/index.html">C++ API</a></li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-2" aria-controls="nav-children-2">
+            <span>Ecosystem</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-2" aria-labelledby="nav-trigger-2"><li><a href="https://rgpycrumbs.rgoswami.me">
+                <span>rgpycrumbs</span>
+                <small>Python helpers for eOn workflows</small>
+              </a></li><li><a href="https://chemparseplot.rgoswami.me">
+                <span>chemparseplot</span>
+                <small>Parsing and plotting for computational chemistry</small>
+              </a></li></ul>
+      </li></ul></nav>
+      <div class="sy-head-extra flex items-center print:hidden"><form class="searchbox flex items-center" action="../../search.html" method="get">
+  <input type="text" name="q" placeholder="Search" />
+  <kbd>/</kbd>
+</form><div class="sy-head-socials">
+  <a href="https://github.com/TheochemUI/eOn" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div></div>
+    </div>
+    <div class="sy-head-actions flex items-center shrink-0 print:hidden"><button class="js-theme theme-switch flex items-center"
+data-aria-auto="Switch to light color mode"
+data-aria-light="Switch to dark color mode"
+data-aria-dark="Switch to auto color mode">
+<i class="i-lucide theme-icon"></i>
+</button><button class="md:hidden flex items-center js-menu" aria-label="Menu" type="button" aria-controls="head-nav" aria-expanded="false">
+        <div class="hamburger">
+          <span class="hamburger_1"></span>
+          <span class="hamburger_2"></span>
+          <span class="hamburger_3"></span>
+        </div>
+      </button>
+    </div>
+  </div>
+</div>
+<div class="sy-page sy-container flex mx-auto">
+  <aside id="lside" class="sy-lside md:w-72 md:shrink-0 print:hidden">
+    <div class="sy-lside-inner md:sticky">
+      <div class="sy-scrollbar p-6">
+        <div class="globaltoc" data-expand-depth="2"><p class="caption" role="heading" aria-level="3"><span class="caption-text">Contents</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../team.html">eOn team</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../citing.html">Citing eOn</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../install/index.html">Installation</a><ul>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../install/eessi.html">Build develop on EESSI</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../install/lammps.html">LAMMPS</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../install/index.html#obtaining-sources">Obtaining sources</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../install/index.html#european-environment-for-scientific-software-installations-eessi">European environment for scientific software installations (EESSI)</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../install/index.html#licenses">Licenses</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../tutorials/index.html">Tutorials</a><ul>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../tutorials/systems/index.html">Real systems for documentation</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../tutorials/systems/morse_pt_neb.html">Morse Pt NEB (built-in potential)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../tutorials/systems/lj_minimization.html">LJ cluster minimization (built-in potential)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../tutorials/systems/pt_saddle.html">Morse Pt saddle search (built-in potential)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../tutorials/systems/irc_after_saddle.html">Follow the intrinsic reaction coordinate from a saddle</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../tutorials/akmc.html">AKMC Tutorial</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../tutorials/parrep.html">Running a Parallel Replica Job</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../tutorials/displacement_scripts.html">Targeted displacement for saddle searches</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../tutorials/dict_config.html">Dictionary-Style Configuration</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../tutorials/visualization.html">Visualizing optimization trajectories</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../tutorials/CECAM_LTS_MAP_2024/index.html">CECAM Workshop 2024</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../tutorials/CECAM_LTS_MAP_2024/troubleshooting.html">Virtualbox Troublshooting</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../user_guide/index.html">User guide</a><ul>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../user_guide/pyeonclient.html">pyeonclient</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../user_guide/neighbor_lists.html">Neighbor lists</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../user_guide/aiida.html">AiiDA (<code class="docutils literal notranslate"><span class="pre">aiida-eon</span></code>)</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../user_guide/ext_pot.html">External Potential</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../user_guide/lammps_pot.html">LAMMPS Potential</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../user_guide/ase_pot.html">ASE interface</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../user_guide/metatomic_pot.html">Metatomic interface</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../user_guide/quip.html">QUIP with LAMMPS</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../user_guide/mpi_potential.html">MPI potential</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../user_guide/algorithm_selection.html">Choosing an algorithm</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../user_guide/main.html">General simulation parameters</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../user_guide/structure_input.html">Structure input formats</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../user_guide/potential.html">Potential</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../user_guide/structure_comparison.html">Structure comparison</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../user_guide/optimizer.html">Optimizer</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../user_guide/minimization.html">Minimization</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../user_guide/neb.html">Nudged elastic band</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../user_guide/dimer.html">Dimer method</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../user_guide/lanczos.html">Lanczos</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../user_guide/artn.html">ARTn (Activation-Relaxation Technique nouveau)</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../user_guide/hessian.html">Hessian</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../user_guide/finite_difference.html">Finite-difference curvature</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../user_guide/lineb.html">Line-integral NEB (LI-NEB)</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../user_guide/instanton.html">Tunnelling splittings</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../user_guide/prefactor.html">Prefactor</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../user_guide/akmc.html">Adaptive kinetic Monte Carlo</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../user_guide/saddle_search.html">Saddle search</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../user_guide/basin_hopping.html">Basin hopping</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../user_guide/global_optimization.html">Minima hopping</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../user_guide/monte_carlo.html">Monte Carlo</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../user_guide/replica_exchange.html">Replica exchange</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../user_guide/process_search.html">Process search</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../user_guide/recycling.html">Recycling</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../user_guide/coarse_graining.html">Coarse graining</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../user_guide/dynamics.html">Dynamics</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../user_guide/parallel_replica.html">Parallel replica</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../user_guide/hyperdynamics.html">Hyperdynamics</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../user_guide/tad.html">Temperature accelerated dynamics</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../user_guide/oh_tst.html">Optimal hyperplane transition state theory</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../user_guide/communicator.html">Communicator</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../user_guide/debug.html">Debug</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../user_guide/paths.html">Paths</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../user_guide/stdpar.html">nvc++ stdpar (NEB image forces)</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../user_guide/kdb.html">Kinetic database</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../user_guide/rgpot_integration.html">rgpot integration (three roles)</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../user_guide/rgpot_pot.html">RgpotPot (direct in-process rgpot)</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../user_guide/rgpot_metatomic.html">Metatomic backends (fat, RGPOT, ASE)</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../user_guide/serve_mode.html">Serve mode</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../devdocs/index.html">Development documentation</a><ul>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../devdocs/testing.html">Tests</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../devdocs/benchmarks.html">Benchmarks</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../devdocs/parallel-potentials.html">Parallel force evaluation</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../devdocs/library-api.html">Library API</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../devdocs/in-process.html">In-process jobs (no file IPC)</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../devdocs/abi-surface.html">Public C++ surface</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../devdocs/relax-engine.html">Relax engine library</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../devdocs/rgpot-migration.html">rgpot kernel inventory</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../devdocs/porting_potentials.html">Porting potentials</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../devdocs/hessian.html">Hessian range</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../devdocs/docbuild.html">Working with the documentation</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../devdocs/svn.html">Subversion</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../devdocs/svn-migration.html">Migrating from SVN</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../devdocs/tracking-changes.html">Tracking changes</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../devdocs/release.html">Release workflow</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../devdocs/design/client/index.html">Client design</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../devdocs/design/client/types.html">Type system</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../devdocs/design/client/safemath.html">SafeMath utilities</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../devdocs/design/client/exact-reduction.html">Exact reductions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../devdocs/design/client/parameters.html">Parameters system</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../devdocs/design/client/neb-modularization.html">NEB modularization</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../devdocs/design/client/confile.html">CON file I/O via readcon-core</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../devdocs/pyeonclient.html">pyeonclient (nanobind client bindings)</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../devdocs/eon-schema.html">eon-schema (shared parameter package)</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../devdocs/pyeonclient-pypi.html">pyeonclient on PyPI</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../apidocs/index.html">API Reference</a><ul>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../apidocs/eon/eon.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../apidocs/eon/eon.mcamc.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.mcamc</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../apidocs/eon/eon.mcamc.mcamc.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.mcamc.mcamc</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../apidocs/eon/eon.contracts.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.contracts</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../apidocs/eon/eon.contracts.load_outcome.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.contracts.load_outcome</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../apidocs/eon/eon.geometry.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.geometry</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../apidocs/eon/eon.geometry.cell.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.geometry.cell</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../apidocs/eon/eon.geometry.pbc.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.geometry.pbc</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../apidocs/eon/eon.geometry.wire.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.geometry.wire</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../apidocs/eon/eon.geometry.neighbors.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.geometry.neighbors</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../apidocs/eon/eon.geometry.process.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.geometry.process</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../apidocs/eon/eon.communicator_inprocess.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.communicator_inprocess</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../apidocs/eon/eon.process_id.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.process_id</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../apidocs/eon/eon.params_ssot.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.params_ssot</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../apidocs/eon/eon.prstatelist.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.prstatelist</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../apidocs/eon/eon.parallelreplica.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.parallelreplica</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../apidocs/eon/eon.server.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.server</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../apidocs/eon/eon.cancel.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.cancel</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../apidocs/eon/eon.akmcstatelist.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.akmcstatelist</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../apidocs/eon/eon.concorpus.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.concorpus</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../apidocs/eon/eon.amsel_residence.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.amsel_residence</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../apidocs/eon/eon.askmc.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.askmc</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../apidocs/eon/eon.amsel_superbasin_gate.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.amsel_superbasin_gate</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../apidocs/eon/eon.mpiwait.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.mpiwait</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../apidocs/eon/eon.atoms.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.atoms</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../apidocs/eon/eon.approach.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.approach</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../apidocs/eon/eon.amsel_confidence.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.amsel_confidence</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../apidocs/eon/eon.state.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.state</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../apidocs/eon/eon.recycling.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.recycling</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../apidocs/eon/eon.fileio.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.fileio</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../apidocs/eon/eon.structure.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.structure</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../apidocs/eon/eon.job_result.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.job_result</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../apidocs/eon/eon.basinhopping.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.basinhopping</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../apidocs/eon/eon.explorer.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.explorer</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../apidocs/eon/eon.amsel_records.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.amsel_records</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../apidocs/eon/eon.statelist.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.statelist</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../apidocs/eon/eon.akmc.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.akmc</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../apidocs/eon/eon.movie.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.movie</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../apidocs/eon/eon.prstate.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.prstate</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../apidocs/eon/eon.akmcstate.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.akmcstate</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../apidocs/eon/eon.superbasinscheme.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.superbasinscheme</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../apidocs/eon/eon.displace.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.displace</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../apidocs/eon/eon.process_catalog.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.process_catalog</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../apidocs/eon/eon.pyeonclient_bridge.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.pyeonclient_bridge</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../apidocs/eon/eon.amsel_search.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.amsel_search</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../apidocs/eon/eon.locking.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.locking</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../apidocs/eon/eon.communicator.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.communicator</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../apidocs/eon/eon.escaperate.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.escaperate</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../apidocs/eon/eon.superbasin.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.superbasin</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../apidocs/eon/eon.config.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.config</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../releases/index.html">Releases</a><ul>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../releases/changelog.html">Changelog</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../releases/v3.7.1/index.html">eOn 3.7.1</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../releases/v3.7.0/index.html">eOn 3.7.0</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../releases/v3.5.0/index.html">[v3.5.0] - 2026-10-01</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../releases/v3.5.0/release-notes.html">eOn 3.5.0</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../releases/v3.4.0/index.html">[v3.4.0] - 2026-09-29</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../releases/v3.4.0/release-notes.html">eOn 3.4.0</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../releases/v3.3.1/index.html">[v3.3.1] - 2026-09-27</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../releases/v3.3.1/release-notes.html">eOn 3.3.1</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../releases/v3.3.0/index.html">[v3.3.0] - 2026-09-15</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../releases/v3.3.0/release-notes.html">eOn 3.3.0</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../releases/v3.2.1/index.html">[v3.2.1] - 2026-09-13</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../releases/v3.2.1/release-notes.html">eOn 3.2.1</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../releases/v3.2.0/index.html">[v3.2.0] - 2026-08-16</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../releases/v3.2.0/release-notes.html">eOn 3.2.0</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../releases/v2.17.0/release-notes.html">eOn 2.17.0</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../releases/v2.16.0/index.html">[v2.16.0] - 2026-07-03</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../releases/v2.16.0/release-notes.html">Release notes</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../releases/v2.15.0/index.html">[v2.15.0] - 2026-06-24</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../releases/v2.15.0/release-notes.html">Release notes</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../releases/v2.14.0/index.html">[v2.14.0] - 2026-04-24</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../releases/v2.14.0/release-notes.html">Release notes</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../releases/v2.13.0/index.html">[v2.13.0] - 2026-04-18</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../releases/v2.13.0/release-notes.html">Release notes</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../releases/v2.12.0/index.html">[v2.12.0] - 2026-03-08</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../releases/v2.12.0/release-notes.html">Release notes</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../releases/v2.11.2/index.html">[v2.11.2] - 2026-03-02</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../releases/v2.11.2/release-notes.html">Release notes</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../releases/v2.11.1/index.html">[v2.11.1] - 2026-03-01</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../releases/v2.11.1/release-notes.html">Release notes</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../releases/v2.11.0/index.html">[v2.11.0] - 2026-02-24</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../releases/v2.11.0/release-notes.html">Release notes</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../releases/v2.10.2/index.html">[v2.10.2] - 2026-02-22</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../releases/v2.10.2/release-notes.html">Release notes</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../releases/v2.10.1/index.html">[v2.10.1] - 2026-02-18</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../releases/v2.10.1/release-notes.html">Release notes</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../releases/v2.10.0/index.html">[v2.10.0] - 2026-02-15</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../releases/v2.10.0/release-notes.html">Release notes</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../releases/v2.9.0/index.html">[v2.9.0] - 2026-01-27</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../releases/v2.9.0/release-notes.html">Release notes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../releases/v2.9.0/publications.html">Related publications</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../releases/v2.8.2/index.html">[v2.8.2] - 2025-12-01</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../releases/v2.8.2/release-notes.html">Release notes</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../releases/v2.8.1/index.html">[v2.8.1] - 2025-11-03</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../releases/v2.8.1/release-notes.html">Release notes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../releases/v2.8.1/publications.html">Related Publications</a></li>
+</ul>
+</li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../releases/v2.8.0/index.html">[v2.8.0] - 2025-09-04</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../releases/v2.8.0/release-notes.html">Release notes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../releases/v2.8.0/publications.html">Related publications</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../glossary.html">Glossary</a></li>
+</ul>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="lside-overlay js-menu" role="button" aria-label="Close left sidebar" aria-controls="lside" aria-expanded="false"></div>
+  <aside id="rside" class="sy-rside pb-3 w-64 shrink-0 order-last">
+    <button class="rside-close js-menu xl:hidden" aria-label="Close Table of Contents" type="button" aria-controls="rside" aria-expanded="false">
+      <i class="i-lucide close"></i>
+    </button>
+    <div class="sy-scrollbar sy-rside-inner px-6 xl:top-16 xl:sticky xl:pl-0 pt-6 pb-4"><a class="js-repo-stats repo-stats flex items-center" href="https://github.com/TheochemUI/eOn"
+  data-type="github" data-user="TheochemUI" data-repo="eOn">
+  <span class="w-8 flex items-center justify-around shrink-0 text-3xl">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </span>
+  <span class="flex-grow px-2 break-all">
+    
+    
+      <span>TheochemUI/eOn</span>
+    
+    <span class="flex text-sm repo-stats-count">
+      <span class="flex items-center pr-3">
+        <iconify-icon icon="lucide:star"></iconify-icon>
+        <strong class="js-repo-stars ml-1">0</strong>
+      </span>
+      <span class="flex items-center">
+        <iconify-icon icon="lucide:git-fork"></iconify-icon>
+        <strong class="js-repo-forks ml-1">0</strong>
+      </span>
+    </span>
+  </span>
+</a><div id="ethical-ad-placement" data-ea-publisher="readthedocs"></div></div>
+  </aside>
+  <div class="rside-overlay js-menu" role="button" aria-label="Close Table of Contents" aria-controls="rside" aria-expanded="false"></div>
+  <main class="sy-main w-full max-sm:max-w-full print:pt-6">
+<div class="sy-breadcrumbs" role="navigation">
+  <div class="sy-breadcrumbs-inner flex items-center">
+    <div class="md:hidden mr-3">
+      <button class="js-menu" aria-label="Menu" type="button" aria-controls="lside" aria-expanded="false">
+        <i class="i-lucide menu"></i>
+      </button>
+    </div>
+    <ol class="flex-1" itemscope itemtype="https://schema.org/BreadcrumbList"><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="../../index.html"><span itemprop="name">eOn</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="1" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="../index.html"><span itemprop="name">Module code</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="2" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <strong itemprop="name">eon.config</strong>
+        <meta itemprop="position" content="3" />
+      </li></ol>
+    <div class="xl:hidden ml-1">
+      <button class="js-menu" aria-label="Show table of contents" type="button" aria-controls="rside"
+        aria-expanded="false">
+        <i class="i-lucide outdent"></i>
+      </button>
+    </div>
+  </div>
+</div><div class="flex flex-col break-words justify-between">
+      <div class="relative min-w-0 max-w-6xl px-6 pb-6 pt-8 xl:px-12">
+  <article class="yue dark-code" role="main">
+          <h1>Source code for eon.config</h1><div class="highlight"><pre>
+<span></span><span data-line="1"><span class="kn">import</span><span class="w"> </span><span class="nn">ast</span>
+</span><span data-line="2"><span class="kn">import</span><span class="w"> </span><span class="nn">configparser</span>
+</span><span data-line="3"><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+</span><span data-line="4"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+</span><span data-line="5"><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+</span><span data-line="6">
+</span><span data-line="7"><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+</span><span data-line="8"><span class="kn">import</span><span class="w"> </span><span class="nn">yaml</span>
+</span><span data-line="9">
+</span><span data-line="10">
+<div class="viewcode-block" id="LiteralPercentInterpolation">
+<a class="viewcode-back" href="../../apidocs/eon/eon.config.html#eon.config.LiteralPercentInterpolation">[docs]</a>
+</span><span data-line="11"><span class="k">class</span><span class="w"> </span><span class="nc">LiteralPercentInterpolation</span><span class="p">(</span><span class="n">configparser</span><span class="o">.</span><span class="n">BasicInterpolation</span><span class="p">):</span>
+</span><span data-line="12"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Basic interpolation that keeps a lone percent sign.</span>
+</span><span data-line="13">
+</span><span data-line="14"><span class="sd">    ``%(name)s`` still expands and ``%%`` is still one percent sign. A</span>
+</span><span data-line="15"><span class="sd">    percent that is neither of those is the character itself, so a path</span>
+</span><span data-line="16"><span class="sd">    such as ``/tmp/a%b`` can be a main_directory.</span>
+</span><span data-line="17"><span class="sd">    &quot;&quot;&quot;</span>
+</span><span data-line="18">
+</span><span data-line="19">    <span class="k">def</span><span class="w"> </span><span class="nf">_interpolate_some</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">parser</span><span class="p">,</span> <span class="n">option</span><span class="p">,</span> <span class="n">accum</span><span class="p">,</span> <span class="n">rest</span><span class="p">,</span> <span class="n">section</span><span class="p">,</span> <span class="nb">map</span><span class="p">,</span> <span class="n">depth</span><span class="p">):</span>
+</span><span data-line="20">        <span class="n">rawval</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">section</span><span class="p">,</span> <span class="n">option</span><span class="p">,</span> <span class="n">raw</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">fallback</span><span class="o">=</span><span class="n">rest</span><span class="p">)</span>
+</span><span data-line="21">        <span class="k">if</span> <span class="n">depth</span> <span class="o">&gt;</span> <span class="n">configparser</span><span class="o">.</span><span class="n">MAX_INTERPOLATION_DEPTH</span><span class="p">:</span>
+</span><span data-line="22">            <span class="k">raise</span> <span class="n">configparser</span><span class="o">.</span><span class="n">InterpolationDepthError</span><span class="p">(</span><span class="n">option</span><span class="p">,</span> <span class="n">section</span><span class="p">,</span> <span class="n">rawval</span><span class="p">)</span>
+</span><span data-line="23">        <span class="k">while</span> <span class="n">rest</span><span class="p">:</span>
+</span><span data-line="24">            <span class="n">p</span> <span class="o">=</span> <span class="n">rest</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="s2">&quot;%&quot;</span><span class="p">)</span>
+</span><span data-line="25">            <span class="k">if</span> <span class="n">p</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
+</span><span data-line="26">                <span class="n">accum</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">rest</span><span class="p">)</span>
+</span><span data-line="27">                <span class="k">return</span>
+</span><span data-line="28">            <span class="k">if</span> <span class="n">p</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+</span><span data-line="29">                <span class="n">accum</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">rest</span><span class="p">[:</span><span class="n">p</span><span class="p">])</span>
+</span><span data-line="30">                <span class="n">rest</span> <span class="o">=</span> <span class="n">rest</span><span class="p">[</span><span class="n">p</span><span class="p">:]</span>
+</span><span data-line="31">            <span class="n">c</span> <span class="o">=</span> <span class="n">rest</span><span class="p">[</span><span class="mi">1</span><span class="p">:</span><span class="mi">2</span><span class="p">]</span>
+</span><span data-line="32">            <span class="k">if</span> <span class="n">c</span> <span class="o">==</span> <span class="s2">&quot;%&quot;</span><span class="p">:</span>
+</span><span data-line="33">                <span class="n">accum</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">&quot;%&quot;</span><span class="p">)</span>
+</span><span data-line="34">                <span class="n">rest</span> <span class="o">=</span> <span class="n">rest</span><span class="p">[</span><span class="mi">2</span><span class="p">:]</span>
+</span><span data-line="35">            <span class="k">elif</span> <span class="n">c</span> <span class="o">==</span> <span class="s2">&quot;(&quot;</span><span class="p">:</span>
+</span><span data-line="36">                <span class="n">m</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_KEYCRE</span><span class="o">.</span><span class="n">match</span><span class="p">(</span><span class="n">rest</span><span class="p">)</span>
+</span><span data-line="37">                <span class="k">if</span> <span class="n">m</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="38">                    <span class="k">raise</span> <span class="n">configparser</span><span class="o">.</span><span class="n">InterpolationSyntaxError</span><span class="p">(</span>
+</span><span data-line="39">                        <span class="n">option</span><span class="p">,</span> <span class="n">section</span><span class="p">,</span>
+</span><span data-line="40">                        <span class="s2">&quot;bad interpolation variable reference </span><span class="si">%r</span><span class="s2">&quot;</span> <span class="o">%</span> <span class="n">rest</span><span class="p">)</span>
+</span><span data-line="41">                <span class="n">var</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">optionxform</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span>
+</span><span data-line="42">                <span class="n">rest</span> <span class="o">=</span> <span class="n">rest</span><span class="p">[</span><span class="n">m</span><span class="o">.</span><span class="n">end</span><span class="p">():]</span>
+</span><span data-line="43">                <span class="k">try</span><span class="p">:</span>
+</span><span data-line="44">                    <span class="n">v</span> <span class="o">=</span> <span class="nb">map</span><span class="p">[</span><span class="n">var</span><span class="p">]</span>
+</span><span data-line="45">                <span class="k">except</span> <span class="ne">KeyError</span><span class="p">:</span>
+</span><span data-line="46">                    <span class="k">raise</span> <span class="n">configparser</span><span class="o">.</span><span class="n">InterpolationMissingOptionError</span><span class="p">(</span>
+</span><span data-line="47">                        <span class="n">option</span><span class="p">,</span> <span class="n">section</span><span class="p">,</span> <span class="n">rawval</span><span class="p">,</span> <span class="n">var</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="kc">None</span>
+</span><span data-line="48">                <span class="k">if</span> <span class="s2">&quot;%&quot;</span> <span class="ow">in</span> <span class="n">v</span><span class="p">:</span>
+</span><span data-line="49">                    <span class="bp">self</span><span class="o">.</span><span class="n">_interpolate_some</span><span class="p">(</span>
+</span><span data-line="50">                        <span class="n">parser</span><span class="p">,</span> <span class="n">option</span><span class="p">,</span> <span class="n">accum</span><span class="p">,</span> <span class="n">v</span><span class="p">,</span> <span class="n">section</span><span class="p">,</span> <span class="nb">map</span><span class="p">,</span> <span class="n">depth</span> <span class="o">+</span> <span class="mi">1</span>
+</span><span data-line="51">                    <span class="p">)</span>
+</span><span data-line="52">                <span class="k">else</span><span class="p">:</span>
+</span><span data-line="53">                    <span class="n">accum</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">v</span><span class="p">)</span>
+</span><span data-line="54">            <span class="k">else</span><span class="p">:</span>
+</span><span data-line="55">                <span class="n">accum</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">&quot;%&quot;</span><span class="p">)</span>
+</span><span data-line="56">                <span class="n">rest</span> <span class="o">=</span> <span class="n">rest</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span></div>
+
+</span><span data-line="57">
+</span><span data-line="58">
+<div class="viewcode-block" id="canonical_listed_value">
+<a class="viewcode-back" href="../../apidocs/eon/eon.config.html#eon.config.canonical_listed_value">[docs]</a>
+</span><span data-line="59"><span class="k">def</span><span class="w"> </span><span class="nf">canonical_listed_value</span><span class="p">(</span><span class="n">raw</span><span class="p">,</span> <span class="n">values</span><span class="p">):</span>
+</span><span data-line="60"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Return the listed spelling.</span>
+</span><span data-line="61">
+</span><span data-line="62"><span class="sd">    An exact entry wins. Otherwise the first entry with the same casefold</span>
+</span><span data-line="63"><span class="sd">    matches. None when nothing matches.</span>
+</span><span data-line="64"><span class="sd">    &quot;&quot;&quot;</span>
+</span><span data-line="65">    <span class="k">if</span> <span class="n">raw</span> <span class="ow">in</span> <span class="n">values</span><span class="p">:</span>
+</span><span data-line="66">        <span class="k">return</span> <span class="n">raw</span>
+</span><span data-line="67">    <span class="n">folded</span> <span class="o">=</span> <span class="n">raw</span><span class="o">.</span><span class="n">casefold</span><span class="p">()</span>
+</span><span data-line="68">    <span class="k">for</span> <span class="n">token</span> <span class="ow">in</span> <span class="n">values</span><span class="p">:</span>
+</span><span data-line="69">        <span class="k">if</span> <span class="n">token</span><span class="o">.</span><span class="n">casefold</span><span class="p">()</span> <span class="o">==</span> <span class="n">folded</span><span class="p">:</span>
+</span><span data-line="70">            <span class="k">return</span> <span class="n">token</span>
+</span><span data-line="71">    <span class="k">return</span> <span class="kc">None</span></div>
+
+</span><span data-line="72">
+</span><span data-line="73">
+<div class="viewcode-block" id="ConfigSection">
+<a class="viewcode-back" href="../../apidocs/eon/eon.config.html#eon.config.ConfigSection">[docs]</a>
+</span><span data-line="74"><span class="k">class</span><span class="w"> </span><span class="nc">ConfigSection</span><span class="p">:</span>
+</span><span data-line="75">    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">):</span>
+</span><span data-line="76">        <span class="bp">self</span><span class="o">.</span><span class="n">name</span> <span class="o">=</span> <span class="n">name</span>
+</span><span data-line="77">        <span class="bp">self</span><span class="o">.</span><span class="n">keys</span> <span class="o">=</span> <span class="p">[]</span></div>
+
+</span><span data-line="78">
+<div class="viewcode-block" id="ConfigKey">
+<a class="viewcode-back" href="../../apidocs/eon/eon.config.html#eon.config.ConfigKey">[docs]</a>
+</span><span data-line="79"><span class="k">class</span><span class="w"> </span><span class="nc">ConfigKey</span><span class="p">:</span>
+</span><span data-line="80">    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">kind</span><span class="p">,</span> <span class="n">default</span><span class="p">):</span>
+</span><span data-line="81">        <span class="bp">self</span><span class="o">.</span><span class="n">name</span> <span class="o">=</span> <span class="n">name</span>
+</span><span data-line="82">        <span class="bp">self</span><span class="o">.</span><span class="n">kind</span> <span class="o">=</span> <span class="n">kind</span>
+</span><span data-line="83">        <span class="bp">self</span><span class="o">.</span><span class="n">default</span> <span class="o">=</span> <span class="n">default</span>
+</span><span data-line="84">        <span class="bp">self</span><span class="o">.</span><span class="n">values</span> <span class="o">=</span> <span class="p">[]</span></div>
+
+</span><span data-line="85">
+<div class="viewcode-block" id="ConfigClass">
+<a class="viewcode-back" href="../../apidocs/eon/eon.config.html#eon.config.ConfigClass">[docs]</a>
+</span><span data-line="86"><span class="k">class</span><span class="w"> </span><span class="nc">ConfigClass</span><span class="p">:</span>
+</span><span data-line="87">    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+</span><span data-line="88">        <span class="bp">self</span><span class="o">.</span><span class="n">init_done</span> <span class="o">=</span> <span class="kc">False</span>
+</span><span data-line="89">        <span class="bp">self</span><span class="o">.</span><span class="n">format</span> <span class="o">=</span> <span class="p">[]</span>
+</span><span data-line="90">
+</span><span data-line="91">        <span class="n">y</span> <span class="o">=</span> <span class="n">yaml</span><span class="o">.</span><span class="n">load</span><span class="p">(</span>
+</span><span data-line="92">            <span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">parent</span> <span class="o">/</span> <span class="s2">&quot;config.yaml&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">read_text</span><span class="p">(),</span>
+</span><span data-line="93">            <span class="n">Loader</span><span class="o">=</span><span class="n">yaml</span><span class="o">.</span><span class="n">BaseLoader</span><span class="p">,</span>
+</span><span data-line="94">        <span class="p">)</span>
+</span><span data-line="95">
+</span><span data-line="96">        <span class="k">for</span> <span class="n">section_name</span> <span class="ow">in</span> <span class="n">y</span><span class="p">:</span>
+</span><span data-line="97">            <span class="n">section</span> <span class="o">=</span> <span class="n">ConfigSection</span><span class="p">(</span><span class="n">section_name</span><span class="p">)</span>
+</span><span data-line="98">            <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">y</span><span class="p">[</span><span class="n">section_name</span><span class="p">][</span><span class="s1">&#39;options&#39;</span><span class="p">]:</span>
+</span><span data-line="99">                <span class="n">key_attr</span> <span class="o">=</span> <span class="n">y</span><span class="p">[</span><span class="n">section_name</span><span class="p">][</span><span class="s1">&#39;options&#39;</span><span class="p">][</span><span class="n">key</span><span class="p">]</span>
+</span><span data-line="100">                <span class="n">ck</span> <span class="o">=</span> <span class="n">ConfigKey</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="n">key_attr</span><span class="p">[</span><span class="s1">&#39;kind&#39;</span><span class="p">],</span> <span class="n">key_attr</span><span class="p">[</span><span class="s1">&#39;default&#39;</span><span class="p">])</span>
+</span><span data-line="101">                <span class="n">section</span><span class="o">.</span><span class="n">keys</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">ck</span><span class="p">)</span>
+</span><span data-line="102">                <span class="k">if</span> <span class="s1">&#39;values&#39;</span> <span class="ow">in</span> <span class="n">key_attr</span><span class="p">:</span>
+</span><span data-line="103">                    <span class="k">for</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">key_attr</span><span class="p">[</span><span class="s1">&#39;values&#39;</span><span class="p">]:</span>
+</span><span data-line="104">                        <span class="n">ck</span><span class="o">.</span><span class="n">values</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+</span><span data-line="105">            <span class="bp">self</span><span class="o">.</span><span class="n">format</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">section</span><span class="p">)</span>
+</span><span data-line="106">
+<div class="viewcode-block" id="ConfigClass.init">
+<a class="viewcode-back" href="../../apidocs/eon/eon.config.html#eon.config.ConfigClass.init">[docs]</a>
+</span><span data-line="107">    <span class="k">def</span><span class="w"> </span><span class="nf">init</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">config_file</span> <span class="o">=</span> <span class="s2">&quot;&quot;</span><span class="p">):</span>
+</span><span data-line="108">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">init_done</span><span class="p">:</span>
+</span><span data-line="109">            <span class="k">return</span> <span class="kc">None</span>
+</span><span data-line="110">        <span class="bp">self</span><span class="o">.</span><span class="n">init_done</span> <span class="o">=</span> <span class="kc">True</span>
+</span><span data-line="111">
+</span><span data-line="112">        <span class="n">parser</span> <span class="o">=</span> <span class="n">configparser</span><span class="o">.</span><span class="n">ConfigParser</span><span class="p">(</span>
+</span><span data-line="113">            <span class="n">interpolation</span><span class="o">=</span><span class="n">LiteralPercentInterpolation</span><span class="p">()</span>
+</span><span data-line="114">        <span class="p">)</span>
+</span><span data-line="115">
+</span><span data-line="116">        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">format</span><span class="p">)):</span>
+</span><span data-line="117">            <span class="n">parser</span><span class="o">.</span><span class="n">add_section</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">format</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
+</span><span data-line="118">            <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">format</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">keys</span><span class="p">:</span>
+</span><span data-line="119">                <span class="n">parser</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">format</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">j</span><span class="o">.</span><span class="n">name</span><span class="p">,</span><span class="nb">str</span> <span class="p">(</span><span class="n">j</span><span class="o">.</span><span class="n">default</span><span class="p">))</span>
+</span><span data-line="120">
+</span><span data-line="121">        <span class="n">gave_config</span> <span class="o">=</span> <span class="kc">True</span>
+</span><span data-line="122">        <span class="n">config_path_read</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="123">        <span class="k">if</span> <span class="n">config_file</span> <span class="o">!=</span> <span class="s2">&quot;&quot;</span><span class="p">:</span>
+</span><span data-line="124">            <span class="n">config_path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">config_file</span><span class="p">)</span>
+</span><span data-line="125">            <span class="k">if</span> <span class="n">config_path</span><span class="o">.</span><span class="n">is_file</span><span class="p">():</span>
+</span><span data-line="126">                <span class="n">parser</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">config_path</span><span class="p">))</span>
+</span><span data-line="127">                <span class="bp">self</span><span class="o">.</span><span class="n">config_path</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">config_path</span><span class="o">.</span><span class="n">resolve</span><span class="p">())</span>
+</span><span data-line="128">                <span class="n">config_path_read</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">config_path</span>
+</span><span data-line="129">            <span class="k">else</span><span class="p">:</span>
+</span><span data-line="130">                <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Specified configuration file </span><span class="si">%s</span><span class="s2"> does not exist&quot;</span> <span class="o">%</span> <span class="n">config_file</span><span class="p">,</span> <span class="n">file</span><span class="o">=</span><span class="n">sys</span><span class="o">.</span><span class="n">stderr</span><span class="p">)</span>
+</span><span data-line="131">                <span class="n">sys</span><span class="o">.</span><span class="n">exit</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+</span><span data-line="132">        <span class="k">elif</span> <span class="n">Path</span><span class="p">(</span><span class="s2">&quot;config.ini&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">is_file</span><span class="p">():</span>
+</span><span data-line="133">            <span class="n">parser</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="s2">&quot;config.ini&quot;</span><span class="p">)</span>
+</span><span data-line="134">            <span class="bp">self</span><span class="o">.</span><span class="n">config_path</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="s2">&quot;config.ini&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">resolve</span><span class="p">())</span>
+</span><span data-line="135">            <span class="n">config_path_read</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">config_path</span>
+</span><span data-line="136">            <span class="n">gave_config</span> <span class="o">=</span> <span class="kc">False</span>
+</span><span data-line="137">        <span class="k">else</span><span class="p">:</span>
+</span><span data-line="138">            <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;You must provide a configuration file either by providing its name as a command line argument or by placing a config.ini in the current directory&quot;</span><span class="p">,</span> <span class="n">file</span><span class="o">=</span><span class="n">sys</span><span class="o">.</span><span class="n">stderr</span><span class="p">)</span>
+</span><span data-line="139">            <span class="n">sys</span><span class="o">.</span><span class="n">exit</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+</span><span data-line="140">        <span class="n">sections</span> <span class="o">=</span> <span class="kc">False</span>
+</span><span data-line="141">        <span class="n">options</span> <span class="o">=</span> <span class="kc">False</span>
+</span><span data-line="142">
+</span><span data-line="143">        <span class="c1"># A section is read by its exact name. A name that differs from a</span>
+</span><span data-line="144">        <span class="c1"># known one only by case would pass a lowercased comparison and then</span>
+</span><span data-line="145">        <span class="c1"># never be read, so it is an error here and names the spelling.</span>
+</span><span data-line="146">        <span class="n">fsections</span> <span class="o">=</span> <span class="p">[</span><span class="n">j</span><span class="o">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">format</span><span class="p">]</span>
+</span><span data-line="147">        <span class="n">by_lower</span> <span class="o">=</span> <span class="p">{</span><span class="n">name</span><span class="o">.</span><span class="n">lower</span><span class="p">():</span> <span class="n">name</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">fsections</span><span class="p">}</span>
+</span><span data-line="148">
+</span><span data-line="149">        <span class="c1"># checks all sections in config.ini are in configparser</span>
+</span><span data-line="150">        <span class="n">config_error</span> <span class="o">=</span> <span class="kc">False</span>
+</span><span data-line="151">        <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">parser</span><span class="o">.</span><span class="n">sections</span><span class="p">():</span>
+</span><span data-line="152">            <span class="k">if</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">fsections</span><span class="p">:</span>
+</span><span data-line="153">                <span class="k">continue</span>
+</span><span data-line="154">            <span class="n">config_error</span> <span class="o">=</span> <span class="kc">True</span>
+</span><span data-line="155">            <span class="k">if</span> <span class="n">s</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="ow">in</span> <span class="n">by_lower</span><span class="p">:</span>
+</span><span data-line="156">                <span class="n">sys</span><span class="o">.</span><span class="n">stderr</span><span class="o">.</span><span class="n">write</span><span class="p">(</span>
+</span><span data-line="157">                    <span class="s1">&#39;section &quot;[</span><span class="si">%s</span><span class="s1">]&quot; must be written &quot;[</span><span class="si">%s</span><span class="s1">]&quot;; &#39;</span>
+</span><span data-line="158">                    <span class="s1">&#39;section names are case-sensitive</span><span class="se">\n</span><span class="s1">&#39;</span> <span class="o">%</span> <span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="n">by_lower</span><span class="p">[</span><span class="n">s</span><span class="o">.</span><span class="n">lower</span><span class="p">()]))</span>
+</span><span data-line="159">            <span class="k">else</span><span class="p">:</span>
+</span><span data-line="160">                <span class="n">sys</span><span class="o">.</span><span class="n">stderr</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s1">&#39;unknown section &quot;</span><span class="si">%s</span><span class="s1">&quot;</span><span class="se">\n</span><span class="s1">&#39;</span> <span class="o">%</span> <span class="n">s</span><span class="p">)</span>
+</span><span data-line="161">
+</span><span data-line="162">        <span class="c1"># checks all options in config.ini are in configparser</span>
+</span><span data-line="163">        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">parser</span><span class="o">.</span><span class="n">sections</span><span class="p">():</span>
+</span><span data-line="164">            <span class="n">b</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">options</span><span class="p">(</span><span class="n">i</span><span class="p">)</span>
+</span><span data-line="165">            <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">b</span><span class="p">)):</span>
+</span><span data-line="166">                <span class="n">b</span><span class="p">[</span><span class="n">a</span><span class="p">]</span> <span class="o">=</span> <span class="n">b</span><span class="p">[</span><span class="n">a</span><span class="p">]</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span>
+</span><span data-line="167">            <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">format</span><span class="p">:</span>
+</span><span data-line="168">                <span class="k">if</span> <span class="n">k</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="n">i</span><span class="p">:</span>
+</span><span data-line="169">                    <span class="n">foptions</span> <span class="o">=</span> <span class="p">[</span><span class="n">j</span><span class="o">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="n">k</span><span class="o">.</span><span class="n">keys</span><span class="p">]</span>
+</span><span data-line="170">                    <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">foptions</span><span class="p">)):</span>
+</span><span data-line="171">                        <span class="n">foptions</span><span class="p">[</span><span class="n">a</span><span class="p">]</span> <span class="o">=</span> <span class="n">foptions</span><span class="p">[</span><span class="n">a</span><span class="p">]</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span>
+</span><span data-line="172">                    <span class="k">for</span> <span class="n">o</span> <span class="ow">in</span> <span class="n">b</span><span class="p">:</span>
+</span><span data-line="173">                        <span class="k">if</span> <span class="n">o</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">foptions</span><span class="p">:</span>
+</span><span data-line="174">                            <span class="n">config_error</span> <span class="o">=</span> <span class="kc">True</span>
+</span><span data-line="175">                            <span class="n">sys</span><span class="o">.</span><span class="n">stderr</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s1">&#39;unknown option &quot;</span><span class="si">%s</span><span class="s1">&quot; in section &quot;</span><span class="si">%s</span><span class="s1">&quot;</span><span class="se">\n</span><span class="s1">&#39;</span> <span class="o">%</span> <span class="p">(</span><span class="n">o</span><span class="p">,</span> <span class="n">k</span><span class="o">.</span><span class="n">name</span><span class="p">))</span>
+</span><span data-line="176">
+</span><span data-line="177">        <span class="c1"># checks all options are the right type and if parser option has values config.ini is using one of those values</span>
+</span><span data-line="178">        <span class="k">for</span> <span class="n">psection</span> <span class="ow">in</span> <span class="n">parser</span><span class="o">.</span><span class="n">sections</span><span class="p">():</span>
+</span><span data-line="179">            <span class="n">poptions</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">options</span><span class="p">(</span><span class="n">psection</span><span class="p">)</span>
+</span><span data-line="180">            <span class="k">for</span> <span class="n">fsection</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">format</span><span class="p">:</span>
+</span><span data-line="181">                <span class="k">if</span> <span class="n">psection</span> <span class="o">==</span> <span class="n">fsection</span><span class="o">.</span><span class="n">name</span><span class="p">:</span>
+</span><span data-line="182">                    <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">fsection</span><span class="o">.</span><span class="n">keys</span><span class="p">:</span>
+</span><span data-line="183">                        <span class="k">for</span> <span class="n">o</span> <span class="ow">in</span> <span class="n">poptions</span><span class="p">:</span>
+</span><span data-line="184">                            <span class="k">if</span> <span class="n">o</span> <span class="o">==</span> <span class="n">k</span><span class="o">.</span><span class="n">name</span><span class="p">:</span>
+</span><span data-line="185">                                <span class="k">if</span> <span class="n">k</span><span class="o">.</span><span class="n">kind</span> <span class="o">==</span> <span class="s2">&quot;int&quot;</span><span class="p">:</span>
+</span><span data-line="186">                                    <span class="k">try</span><span class="p">:</span>
+</span><span data-line="187">                                        <span class="n">x</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">parser</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">psection</span><span class="p">,</span><span class="n">k</span><span class="o">.</span><span class="n">name</span><span class="p">))</span>
+</span><span data-line="188">                                    <span class="k">except</span><span class="p">:</span>
+</span><span data-line="189">                                        <span class="n">config_error</span> <span class="o">=</span> <span class="kc">True</span>
+</span><span data-line="190">                                        <span class="n">sys</span><span class="o">.</span><span class="n">stderr</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s1">&#39;option &quot;</span><span class="si">%s</span><span class="s1">&quot; in section &quot;</span><span class="si">%s</span><span class="s1">&quot; should be an integer</span><span class="se">\n</span><span class="s1">&#39;</span> <span class="o">%</span> <span class="p">(</span><span class="n">o</span><span class="p">,</span><span class="n">psection</span><span class="p">))</span>
+</span><span data-line="191">                                <span class="k">elif</span> <span class="n">k</span><span class="o">.</span><span class="n">kind</span> <span class="o">==</span> <span class="s2">&quot;float&quot;</span><span class="p">:</span>
+</span><span data-line="192">                                    <span class="k">try</span><span class="p">:</span>
+</span><span data-line="193">                                        <span class="n">x</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">parser</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">psection</span><span class="p">,</span> <span class="n">k</span><span class="o">.</span><span class="n">name</span><span class="p">))</span>
+</span><span data-line="194">                                    <span class="k">except</span><span class="p">:</span>
+</span><span data-line="195">                                        <span class="n">config_error</span> <span class="o">=</span> <span class="kc">True</span>
+</span><span data-line="196">                                        <span class="n">sys</span><span class="o">.</span><span class="n">stderr</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s1">&#39;option &quot;</span><span class="si">%s</span><span class="s1">&quot; of section &quot;</span><span class="si">%s</span><span class="s1">&quot; should be a float</span><span class="se">\n</span><span class="s1">&#39;</span> <span class="o">%</span><span class="p">(</span><span class="n">o</span><span class="p">,</span><span class="n">psection</span><span class="p">))</span>
+</span><span data-line="197">                                <span class="k">elif</span> <span class="n">k</span><span class="o">.</span><span class="n">kind</span> <span class="o">==</span> <span class="s2">&quot;boolean&quot;</span><span class="p">:</span>
+</span><span data-line="198">                                    <span class="n">booleans</span> <span class="o">=</span> <span class="p">[</span><span class="s1">&#39;True&#39;</span><span class="p">,</span> <span class="s1">&#39;true&#39;</span><span class="p">,</span> <span class="s1">&#39;T&#39;</span><span class="p">,</span> <span class="s1">&#39;t&#39;</span><span class="p">,</span> <span class="s1">&#39;0&#39;</span><span class="p">,</span> <span class="s1">&#39;False&#39;</span><span class="p">,</span> <span class="s1">&#39;false&#39;</span><span class="p">,</span> <span class="s1">&#39;F&#39;</span><span class="p">,</span> <span class="s1">&#39;f&#39;</span><span class="p">,</span> <span class="s1">&#39;1&#39;</span><span class="p">]</span>
+</span><span data-line="199">                                    <span class="n">raw_bool</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">psection</span><span class="p">,</span> <span class="n">k</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
+</span><span data-line="200">                                    <span class="k">if</span> <span class="n">raw_bool</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">booleans</span><span class="p">:</span>
+</span><span data-line="201">                                        <span class="n">config_error</span> <span class="o">=</span> <span class="kc">True</span>
+</span><span data-line="202">                                        <span class="n">sys</span><span class="o">.</span><span class="n">stderr</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s1">&#39;option &quot;</span><span class="si">%s</span><span class="s1">&quot; of section &quot;</span><span class="si">%s</span><span class="s1">&quot; should be boolean</span><span class="se">\n</span><span class="s1">&#39;</span> <span class="o">%</span><span class="p">(</span><span class="n">o</span><span class="p">,</span><span class="n">psection</span><span class="p">))</span>
+</span><span data-line="203">                                    <span class="k">elif</span> <span class="n">raw_bool</span> <span class="ow">in</span> <span class="p">(</span><span class="s1">&#39;T&#39;</span><span class="p">,</span> <span class="s1">&#39;t&#39;</span><span class="p">):</span>
+</span><span data-line="204">                                        <span class="n">parser</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">psection</span><span class="p">,</span> <span class="n">k</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="s1">&#39;true&#39;</span><span class="p">)</span>
+</span><span data-line="205">                                    <span class="k">elif</span> <span class="n">raw_bool</span> <span class="ow">in</span> <span class="p">(</span><span class="s1">&#39;F&#39;</span><span class="p">,</span> <span class="s1">&#39;f&#39;</span><span class="p">):</span>
+</span><span data-line="206">                                        <span class="n">parser</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">psection</span><span class="p">,</span> <span class="n">k</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="s1">&#39;false&#39;</span><span class="p">)</span>
+</span><span data-line="207">                                <span class="k">elif</span> <span class="n">k</span><span class="o">.</span><span class="n">kind</span> <span class="o">==</span> <span class="s2">&quot;string&quot;</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">k</span><span class="o">.</span><span class="n">values</span><span class="p">)</span> <span class="o">!=</span><span class="mi">0</span><span class="p">:</span>
+</span><span data-line="208">                                    <span class="n">values</span> <span class="o">=</span> <span class="n">k</span><span class="o">.</span><span class="n">values</span>
+</span><span data-line="209">                                    <span class="n">raw</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">psection</span><span class="p">,</span> <span class="n">k</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
+</span><span data-line="210">                                    <span class="k">if</span> <span class="n">k</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="s2">&quot;potential&quot;</span><span class="p">:</span>
+</span><span data-line="211">                                        <span class="n">chosen</span> <span class="o">=</span> <span class="n">canonical_listed_value</span><span class="p">(</span><span class="n">raw</span><span class="p">,</span> <span class="n">values</span><span class="p">)</span>
+</span><span data-line="212">                                    <span class="k">else</span><span class="p">:</span>
+</span><span data-line="213">                                        <span class="n">chosen</span> <span class="o">=</span> <span class="n">raw</span> <span class="k">if</span> <span class="n">raw</span> <span class="ow">in</span> <span class="n">values</span> <span class="k">else</span> <span class="kc">None</span>
+</span><span data-line="214">                                    <span class="k">if</span> <span class="n">chosen</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="215">                                        <span class="n">Vnames</span> <span class="o">=</span> <span class="s2">&quot;, &quot;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">k</span><span class="o">.</span><span class="n">values</span><span class="p">)</span>
+</span><span data-line="216">                                        <span class="n">config_error</span> <span class="o">=</span> <span class="kc">True</span>
+</span><span data-line="217">                                        <span class="n">sys</span><span class="o">.</span><span class="n">stderr</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s1">&#39;option &quot;</span><span class="si">%s</span><span class="s1">&quot; should be one of: </span><span class="si">%s</span><span class="se">\n</span><span class="s1">&#39;</span> <span class="o">%</span><span class="p">(</span><span class="n">raw</span><span class="p">,</span> <span class="n">Vnames</span><span class="p">))</span>
+</span><span data-line="218">                                    <span class="k">elif</span> <span class="n">chosen</span> <span class="o">!=</span> <span class="n">raw</span><span class="p">:</span>
+</span><span data-line="219">                                        <span class="n">parser</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">psection</span><span class="p">,</span> <span class="n">k</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">chosen</span><span class="p">)</span>
+</span><span data-line="220">
+</span><span data-line="221">        <span class="n">config_error</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_check_amsel</span><span class="p">(</span><span class="n">parser</span><span class="p">,</span> <span class="n">config_path_read</span><span class="p">)</span> <span class="ow">or</span> <span class="n">config_error</span>
+</span><span data-line="222">
+</span><span data-line="223">        <span class="k">if</span> <span class="n">config_error</span><span class="p">:</span>
+</span><span data-line="224">            <span class="n">sys</span><span class="o">.</span><span class="n">stderr</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">&quot;aborting: could not parse config.ini</span><span class="se">\n</span><span class="s2">&quot;</span><span class="p">)</span>
+</span><span data-line="225">            <span class="n">sys</span><span class="o">.</span><span class="n">exit</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+</span><span data-line="226">
+</span><span data-line="227">        <span class="c1"># Main options</span>
+</span><span data-line="228">        <span class="bp">self</span><span class="o">.</span><span class="n">main_job</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;Main&#39;</span><span class="p">,</span> <span class="s1">&#39;job&#39;</span><span class="p">)</span>
+</span><span data-line="229">        <span class="bp">self</span><span class="o">.</span><span class="n">main_temperature</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">getfloat</span><span class="p">(</span><span class="s1">&#39;Main&#39;</span><span class="p">,</span> <span class="s1">&#39;temperature&#39;</span><span class="p">)</span>
+</span><span data-line="230">        <span class="bp">self</span><span class="o">.</span><span class="n">main_checkpoint</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">getboolean</span><span class="p">(</span><span class="s1">&#39;Main&#39;</span><span class="p">,</span> <span class="s1">&#39;checkpoint&#39;</span><span class="p">)</span>
+</span><span data-line="231">
+</span><span data-line="232">        <span class="bp">self</span><span class="o">.</span><span class="n">main_random_seed</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">getint</span><span class="p">(</span><span class="s1">&#39;Main&#39;</span><span class="p">,</span> <span class="s1">&#39;random_seed&#39;</span><span class="p">)</span>
+</span><span data-line="233">
+</span><span data-line="234">        <span class="c1"># Structure Comparison options</span>
+</span><span data-line="235">        <span class="bp">self</span><span class="o">.</span><span class="n">comp_eps_e</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">getfloat</span><span class="p">(</span><span class="s1">&#39;Structure Comparison&#39;</span><span class="p">,</span> <span class="s1">&#39;energy_difference&#39;</span><span class="p">)</span>
+</span><span data-line="236">        <span class="bp">self</span><span class="o">.</span><span class="n">comp_eps_r</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">getfloat</span><span class="p">(</span><span class="s1">&#39;Structure Comparison&#39;</span><span class="p">,</span> <span class="s1">&#39;distance_difference&#39;</span><span class="p">)</span>
+</span><span data-line="237">        <span class="bp">self</span><span class="o">.</span><span class="n">comp_use_identical</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">getboolean</span><span class="p">(</span><span class="s1">&#39;Structure Comparison&#39;</span><span class="p">,</span> <span class="s1">&#39;indistinguishable_atoms&#39;</span><span class="p">)</span>
+</span><span data-line="238">        <span class="bp">self</span><span class="o">.</span><span class="n">comp_check_rotation</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">getboolean</span><span class="p">(</span><span class="s1">&#39;Structure Comparison&#39;</span><span class="p">,</span> <span class="s1">&#39;check_rotation&#39;</span><span class="p">)</span>
+</span><span data-line="239">        <span class="bp">self</span><span class="o">.</span><span class="n">comp_brute_neighbors</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">getboolean</span><span class="p">(</span><span class="s1">&#39;Structure Comparison&#39;</span><span class="p">,</span> <span class="s1">&#39;brute_neighbors&#39;</span><span class="p">)</span>
+</span><span data-line="240">        <span class="bp">self</span><span class="o">.</span><span class="n">comp_neighbor_cutoff</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">getfloat</span><span class="p">(</span><span class="s1">&#39;Structure Comparison&#39;</span><span class="p">,</span> <span class="s1">&#39;neighbor_cutoff&#39;</span><span class="p">)</span>
+</span><span data-line="241">        <span class="bp">self</span><span class="o">.</span><span class="n">comp_use_covalent</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">getboolean</span><span class="p">(</span><span class="s1">&#39;Structure Comparison&#39;</span><span class="p">,</span> <span class="s1">&#39;use_covalent&#39;</span><span class="p">)</span>
+</span><span data-line="242">        <span class="bp">self</span><span class="o">.</span><span class="n">comp_covalent_scale</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">getfloat</span><span class="p">(</span><span class="s1">&#39;Structure Comparison&#39;</span><span class="p">,</span> <span class="s1">&#39;covalent_scale&#39;</span><span class="p">)</span>
+</span><span data-line="243">        <span class="bp">self</span><span class="o">.</span><span class="n">comp_remove_translation</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">getboolean</span><span class="p">(</span><span class="s1">&#39;Structure Comparison&#39;</span><span class="p">,</span> <span class="s1">&#39;remove_translation&#39;</span><span class="p">)</span>
+</span><span data-line="244">
+</span><span data-line="245">        <span class="c1"># AKMC options</span>
+</span><span data-line="246">        <span class="bp">self</span><span class="o">.</span><span class="n">akmc_confidence</span>                 <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">getfloat</span><span class="p">(</span><span class="s1">&#39;AKMC&#39;</span><span class="p">,</span> <span class="s1">&#39;confidence&#39;</span><span class="p">)</span>
+</span><span data-line="247">        <span class="bp">self</span><span class="o">.</span><span class="n">akmc_server_side_process_search</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">getboolean</span><span class="p">(</span><span class="s1">&#39;AKMC&#39;</span><span class="p">,</span> <span class="s1">&#39;server_side_process_search&#39;</span><span class="p">)</span>
+</span><span data-line="248">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">akmc_server_side_process_search</span><span class="p">:</span>
+</span><span data-line="249">            <span class="k">if</span> <span class="n">parser</span><span class="o">.</span><span class="n">getfloat</span><span class="p">(</span><span class="s1">&#39;Prefactor&#39;</span><span class="p">,</span> <span class="s1">&#39;default_value&#39;</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+</span><span data-line="250">                <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Error: you must provide a default prefactor when using server-side process search mode.&quot;</span><span class="p">,</span> <span class="n">file</span><span class="o">=</span><span class="n">sys</span><span class="o">.</span><span class="n">stderr</span><span class="p">)</span>
+</span><span data-line="251">                <span class="n">sys</span><span class="o">.</span><span class="n">exit</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+</span><span data-line="252">            <span class="k">if</span> <span class="n">parser</span><span class="o">.</span><span class="n">getint</span><span class="p">(</span><span class="s1">&#39;Communicator&#39;</span><span class="p">,</span> <span class="s1">&#39;jobs_per_bundle&#39;</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">1</span><span class="p">:</span>
+</span><span data-line="253">                <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Error: you cannot use a bundle size other than 1 when using server-side process search mode.&quot;</span><span class="p">,</span> <span class="n">file</span><span class="o">=</span><span class="n">sys</span><span class="o">.</span><span class="n">stderr</span><span class="p">)</span>
+</span><span data-line="254">                <span class="n">sys</span><span class="o">.</span><span class="n">exit</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+</span><span data-line="255">        <span class="bp">self</span><span class="o">.</span><span class="n">akmc_thermal_window</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">getfloat</span><span class="p">(</span><span class="s1">&#39;AKMC&#39;</span><span class="p">,</span> <span class="s1">&#39;thermally_accessible_window&#39;</span><span class="p">)</span>
+</span><span data-line="256">        <span class="bp">self</span><span class="o">.</span><span class="n">akmc_max_thermal_window</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">getfloat</span><span class="p">(</span><span class="s1">&#39;AKMC&#39;</span><span class="p">,</span> <span class="s1">&#39;thermally_accessible_buffer&#39;</span><span class="p">)</span>
+</span><span data-line="257">        <span class="bp">self</span><span class="o">.</span><span class="n">akmc_max_kmc_steps</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">getint</span><span class="p">(</span><span class="s1">&#39;AKMC&#39;</span><span class="p">,</span> <span class="s1">&#39;max_kmc_steps&#39;</span><span class="p">)</span>
+</span><span data-line="258">        <span class="bp">self</span><span class="o">.</span><span class="n">akmc_confidence_scheme</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;AKMC&#39;</span><span class="p">,</span> <span class="s1">&#39;confidence_scheme&#39;</span><span class="p">)</span>
+</span><span data-line="259">        <span class="bp">self</span><span class="o">.</span><span class="n">akmc_confidence_correction</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">getboolean</span><span class="p">(</span><span class="s1">&#39;AKMC&#39;</span><span class="p">,</span> <span class="s2">&quot;confidence_correction&quot;</span><span class="p">)</span>
+</span><span data-line="260">        <span class="bp">self</span><span class="o">.</span><span class="n">akmc_max_rate</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">getfloat</span><span class="p">(</span><span class="s1">&#39;AKMC&#39;</span><span class="p">,</span> <span class="s2">&quot;max_rate&quot;</span><span class="p">)</span>
+</span><span data-line="261">        <span class="bp">self</span><span class="o">.</span><span class="n">akmc_eq_rate</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">getfloat</span><span class="p">(</span><span class="s1">&#39;AKMC&#39;</span><span class="p">,</span> <span class="s2">&quot;eq_rate&quot;</span><span class="p">)</span>
+</span><span data-line="262">
+</span><span data-line="263">        <span class="c1"># Basin Hopping options</span>
+</span><span data-line="264">        <span class="bp">self</span><span class="o">.</span><span class="n">bh_initial_random_structure_probability</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">getfloat</span><span class="p">(</span><span class="s1">&#39;Basin Hopping&#39;</span><span class="p">,</span> <span class="s1">&#39;initial_random_structure_probability&#39;</span><span class="p">)</span>
+</span><span data-line="265">        <span class="bp">self</span><span class="o">.</span><span class="n">bh_initial_state_pool_size</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">getint</span><span class="p">(</span><span class="s1">&#39;Basin Hopping&#39;</span><span class="p">,</span> <span class="s1">&#39;initial_state_pool_size&#39;</span><span class="p">)</span>
+</span><span data-line="266">
+</span><span data-line="267">        <span class="c1"># Path options</span>
+</span><span data-line="268">        <span class="bp">self</span><span class="o">.</span><span class="n">path_root</span>         <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;Paths&#39;</span><span class="p">,</span> <span class="s1">&#39;main_directory&#39;</span><span class="p">)</span>
+</span><span data-line="269">        <span class="bp">self</span><span class="o">.</span><span class="n">path_jobs_out</span>     <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;Paths&#39;</span><span class="p">,</span> <span class="s1">&#39;jobs_out&#39;</span><span class="p">)</span>
+</span><span data-line="270">        <span class="bp">self</span><span class="o">.</span><span class="n">path_jobs_in</span>      <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;Paths&#39;</span><span class="p">,</span> <span class="s1">&#39;jobs_in&#39;</span><span class="p">)</span>
+</span><span data-line="271">        <span class="bp">self</span><span class="o">.</span><span class="n">path_incomplete</span>   <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;Paths&#39;</span><span class="p">,</span> <span class="s1">&#39;incomplete&#39;</span><span class="p">)</span>
+</span><span data-line="272">        <span class="bp">self</span><span class="o">.</span><span class="n">path_states</span>       <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;Paths&#39;</span><span class="p">,</span> <span class="s1">&#39;states&#39;</span><span class="p">)</span>
+</span><span data-line="273">        <span class="bp">self</span><span class="o">.</span><span class="n">path_results</span>      <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;Paths&#39;</span><span class="p">,</span> <span class="s1">&#39;results&#39;</span><span class="p">)</span>
+</span><span data-line="274">        <span class="bp">self</span><span class="o">.</span><span class="n">path_pot</span>          <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;Paths&#39;</span><span class="p">,</span> <span class="s1">&#39;potential_files&#39;</span><span class="p">)</span>
+</span><span data-line="275">        <span class="bp">self</span><span class="o">.</span><span class="n">path_bh_minima</span>    <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;Paths&#39;</span><span class="p">,</span> <span class="s1">&#39;bh_minima&#39;</span><span class="p">)</span>
+</span><span data-line="276">
+</span><span data-line="277">        <span class="c1"># Rye-requested check</span>
+</span><span data-line="278">        <span class="c1"># Should we have some kind of sanity-check module/function somewhere?</span>
+</span><span data-line="279">        <span class="k">try</span><span class="p">:</span>
+</span><span data-line="280">            <span class="n">root_is_here</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">path_root</span><span class="p">)</span><span class="o">.</span><span class="n">samefile</span><span class="p">(</span><span class="n">Path</span><span class="o">.</span><span class="n">cwd</span><span class="p">())</span>
+</span><span data-line="281">        <span class="k">except</span> <span class="ne">OSError</span><span class="p">:</span>
+</span><span data-line="282">            <span class="n">root_is_here</span> <span class="o">=</span> <span class="kc">False</span>
+</span><span data-line="283">        <span class="k">if</span> <span class="ow">not</span> <span class="n">gave_config</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">root_is_here</span><span class="p">:</span>
+</span><span data-line="284">            <span class="n">res</span> <span class="o">=</span> <span class="nb">input</span><span class="p">(</span><span class="s2">&quot;The config.ini file in the current directory does not point to the current directory. Are you sure you want to continue? (y/N) &quot;</span><span class="p">)</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span>
+</span><span data-line="285">            <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">res</span><span class="p">)</span><span class="o">&gt;</span><span class="mi">0</span> <span class="ow">and</span> <span class="n">res</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="s1">&#39;y&#39;</span><span class="p">:</span>
+</span><span data-line="286">                <span class="k">pass</span>
+</span><span data-line="287">            <span class="k">else</span><span class="p">:</span>
+</span><span data-line="288">                <span class="n">sys</span><span class="o">.</span><span class="n">exit</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+</span><span data-line="289">
+</span><span data-line="290">        <span class="k">if</span> <span class="nb">int</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">main_random_seed</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="mi">0</span><span class="p">:</span>
+</span><span data-line="291">            <span class="kn">from</span><span class="w"> </span><span class="nn">eon</span><span class="w"> </span><span class="kn">import</span> <span class="n">fileio</span> <span class="k">as</span> <span class="n">io</span>
+</span><span data-line="292">            <span class="n">prng_path</span> <span class="o">=</span> <span class="n">io</span><span class="o">.</span><span class="n">prng_state_path</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
+</span><span data-line="293">            <span class="k">if</span> <span class="n">Path</span><span class="p">(</span><span class="n">prng_path</span><span class="p">)</span><span class="o">.</span><span class="n">is_file</span><span class="p">():</span>
+</span><span data-line="294">                <span class="n">io</span><span class="o">.</span><span class="n">get_prng_state</span><span class="p">(</span><span class="n">prng_path</span><span class="p">)</span>
+</span><span data-line="295">            <span class="k">else</span><span class="p">:</span>
+</span><span data-line="296">                <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">seed</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">main_random_seed</span><span class="p">)</span>
+</span><span data-line="297">        <span class="k">else</span><span class="p">:</span>
+</span><span data-line="298">            <span class="bp">self</span><span class="o">.</span><span class="n">main_random_seed</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="299">
+</span><span data-line="300">        <span class="c1"># Communicator options</span>
+</span><span data-line="301">        <span class="bp">self</span><span class="o">.</span><span class="n">comm_type</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;Communicator&#39;</span><span class="p">,</span> <span class="s1">&#39;type&#39;</span><span class="p">)</span>
+</span><span data-line="302">        <span class="bp">self</span><span class="o">.</span><span class="n">comm_job_bundle_size</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">getint</span><span class="p">(</span><span class="s1">&#39;Communicator&#39;</span><span class="p">,</span> <span class="s1">&#39;jobs_per_bundle&#39;</span><span class="p">)</span>
+</span><span data-line="303">        <span class="bp">self</span><span class="o">.</span><span class="n">comm_job_buffer_size</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">getint</span><span class="p">(</span><span class="s1">&#39;Communicator&#39;</span><span class="p">,</span> <span class="s1">&#39;num_jobs&#39;</span><span class="p">)</span>
+</span><span data-line="304">        <span class="bp">self</span><span class="o">.</span><span class="n">comm_job_max_size</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">getint</span><span class="p">(</span><span class="s1">&#39;Communicator&#39;</span><span class="p">,</span> <span class="s1">&#39;max_jobs&#39;</span><span class="p">)</span>
+</span><span data-line="305">        <span class="bp">self</span><span class="o">.</span><span class="n">path_scratch</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;Paths&#39;</span><span class="p">,</span> <span class="s1">&#39;scratch&#39;</span><span class="p">)</span>
+</span><span data-line="306">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">comm_type</span> <span class="o">==</span> <span class="s1">&#39;local&#39;</span><span class="p">:</span>
+</span><span data-line="307">            <span class="bp">self</span><span class="o">.</span><span class="n">comm_local_client</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;Communicator&#39;</span><span class="p">,</span> <span class="s1">&#39;client_path&#39;</span><span class="p">)</span>
+</span><span data-line="308">            <span class="bp">self</span><span class="o">.</span><span class="n">comm_local_ncpus</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">getint</span><span class="p">(</span><span class="s1">&#39;Communicator&#39;</span><span class="p">,</span> <span class="s1">&#39;number_of_CPUs&#39;</span><span class="p">)</span>
+</span><span data-line="309">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">comm_type</span> <span class="o">==</span> <span class="s1">&#39;cluster&#39;</span><span class="p">:</span>
+</span><span data-line="310">            <span class="bp">self</span><span class="o">.</span><span class="n">comm_script_path</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;Communicator&#39;</span><span class="p">,</span> <span class="s1">&#39;script_path&#39;</span><span class="p">)</span>
+</span><span data-line="311">            <span class="bp">self</span><span class="o">.</span><span class="n">comm_script_name_prefix</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;Communicator&#39;</span><span class="p">,</span> <span class="s1">&#39;name_prefix&#39;</span><span class="p">)</span>
+</span><span data-line="312">            <span class="bp">self</span><span class="o">.</span><span class="n">comm_script_queued_jobs_cmd</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;Communicator&#39;</span><span class="p">,</span> <span class="s1">&#39;queued_jobs&#39;</span><span class="p">)</span>
+</span><span data-line="313">            <span class="bp">self</span><span class="o">.</span><span class="n">comm_script_cancel_job_cmd</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;Communicator&#39;</span><span class="p">,</span> <span class="s1">&#39;cancel_job&#39;</span><span class="p">)</span>
+</span><span data-line="314">            <span class="bp">self</span><span class="o">.</span><span class="n">comm_script_submit_job_cmd</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;Communicator&#39;</span><span class="p">,</span> <span class="s1">&#39;submit_job&#39;</span><span class="p">)</span>
+</span><span data-line="315">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">comm_type</span> <span class="o">==</span> <span class="s1">&#39;mpi&#39;</span><span class="p">:</span>
+</span><span data-line="316">            <span class="k">def</span><span class="w"> </span><span class="nf">mpiexcepthook</span><span class="p">(</span><span class="nb">type</span><span class="p">,</span> <span class="n">value</span><span class="p">,</span> <span class="n">traceback</span><span class="p">):</span>
+</span><span data-line="317">                <span class="n">sys</span><span class="o">.</span><span class="n">__excepthook__</span><span class="p">(</span><span class="nb">type</span><span class="p">,</span> <span class="n">value</span><span class="p">,</span> <span class="n">traceback</span><span class="p">)</span>
+</span><span data-line="318">                <span class="kn">from</span><span class="w"> </span><span class="nn">mpi4py</span><span class="w"> </span><span class="kn">import</span> <span class="n">MPI</span>
+</span><span data-line="319">                <span class="n">sys</span><span class="o">.</span><span class="n">stderr</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">&quot;exception occured on rank </span><span class="si">%i</span><span class="se">\n</span><span class="s2">&quot;</span> <span class="o">%</span> <span class="n">MPI</span><span class="o">.</span><span class="n">COMM_WORLD</span><span class="o">.</span><span class="n">rank</span><span class="p">);</span>
+</span><span data-line="320">                <span class="n">MPI</span><span class="o">.</span><span class="n">COMM_WORLD</span><span class="o">.</span><span class="n">Abort</span><span class="p">()</span>
+</span><span data-line="321">            <span class="n">sys</span><span class="o">.</span><span class="n">excepthook</span> <span class="o">=</span> <span class="n">mpiexcepthook</span>
+</span><span data-line="322">
+</span><span data-line="323">        <span class="c1"># Process Search options</span>
+</span><span data-line="324">        <span class="bp">self</span><span class="o">.</span><span class="n">process_search_minimization_offset</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">getfloat</span><span class="p">(</span><span class="s1">&#39;Process Search&#39;</span><span class="p">,</span> <span class="s1">&#39;minimization_offset&#39;</span><span class="p">)</span>
+</span><span data-line="325">        <span class="bp">self</span><span class="o">.</span><span class="n">process_search_default_prefactor</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">getfloat</span><span class="p">(</span><span class="s1">&#39;Prefactor&#39;</span><span class="p">,</span> <span class="s1">&#39;default_value&#39;</span><span class="p">)</span>
+</span><span data-line="326">        <span class="bp">self</span><span class="o">.</span><span class="n">process_search_minimize_first</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">getboolean</span><span class="p">(</span><span class="s1">&#39;Process Search&#39;</span><span class="p">,</span> <span class="s1">&#39;minimize_first&#39;</span><span class="p">)</span>
+</span><span data-line="327">        <span class="bp">self</span><span class="o">.</span><span class="n">process_search_known_saddles</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">getboolean</span><span class="p">(</span><span class="s1">&#39;Process Search&#39;</span><span class="p">,</span> <span class="s1">&#39;known_saddles&#39;</span><span class="p">)</span>
+</span><span data-line="328">
+</span><span data-line="329">        <span class="c1"># Saddle Search options</span>
+</span><span data-line="330">        <span class="bp">self</span><span class="o">.</span><span class="n">saddle_method</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;Saddle Search&#39;</span><span class="p">,</span> <span class="s1">&#39;method&#39;</span><span class="p">)</span>
+</span><span data-line="331">        <span class="bp">self</span><span class="o">.</span><span class="n">saddle_search_max_iterations</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">getint</span><span class="p">(</span><span class="s1">&#39;Saddle Search&#39;</span><span class="p">,</span> <span class="s1">&#39;max_iterations&#39;</span><span class="p">)</span>
+</span><span data-line="332">        <span class="bp">self</span><span class="o">.</span><span class="n">saddle_dynamics_temperature</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">getfloat</span><span class="p">(</span><span class="s1">&#39;Saddle Search&#39;</span><span class="p">,</span> <span class="s1">&#39;dynamics_temperature&#39;</span><span class="p">)</span>
+</span><span data-line="333">        <span class="bp">self</span><span class="o">.</span><span class="n">displace_random_weight</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">getfloat</span><span class="p">(</span><span class="s1">&#39;Saddle Search&#39;</span><span class="p">,</span> <span class="s1">&#39;displace_random_weight&#39;</span><span class="p">)</span>
+</span><span data-line="334">        <span class="bp">self</span><span class="o">.</span><span class="n">displace_listed_atom_weight</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">getfloat</span><span class="p">(</span><span class="s1">&#39;Saddle Search&#39;</span><span class="p">,</span> <span class="s1">&#39;displace_listed_atom_weight&#39;</span><span class="p">)</span>
+</span><span data-line="335">        <span class="bp">self</span><span class="o">.</span><span class="n">displace_atom_kmc_state_script</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;Saddle Search&#39;</span><span class="p">,</span> <span class="s1">&#39;displace_atom_kmc_state_script&#39;</span><span class="p">)</span>
+</span><span data-line="336">        <span class="bp">self</span><span class="o">.</span><span class="n">displace_listed_type_weight</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">getfloat</span><span class="p">(</span><span class="s1">&#39;Saddle Search&#39;</span><span class="p">,</span> <span class="s1">&#39;displace_listed_type_weight&#39;</span><span class="p">)</span>
+</span><span data-line="337">        <span class="bp">self</span><span class="o">.</span><span class="n">displace_all_listed</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">getboolean</span><span class="p">(</span><span class="s1">&#39;Saddle Search&#39;</span><span class="p">,</span> <span class="s1">&#39;displace_all_listed&#39;</span><span class="p">)</span>
+</span><span data-line="338">        <span class="bp">self</span><span class="o">.</span><span class="n">displace_under_coordinated_weight</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">getfloat</span><span class="p">(</span><span class="s1">&#39;Saddle Search&#39;</span><span class="p">,</span> <span class="s1">&#39;displace_under_coordinated_weight&#39;</span><span class="p">)</span>
+</span><span data-line="339">        <span class="bp">self</span><span class="o">.</span><span class="n">displace_least_coordinated_weight</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">getfloat</span><span class="p">(</span><span class="s1">&#39;Saddle Search&#39;</span><span class="p">,</span> <span class="s1">&#39;displace_least_coordinated_weight&#39;</span><span class="p">)</span>
+</span><span data-line="340">        <span class="bp">self</span><span class="o">.</span><span class="n">displace_not_FCC_HCP_weight</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">getfloat</span><span class="p">(</span><span class="s1">&#39;Saddle Search&#39;</span><span class="p">,</span> <span class="s1">&#39;displace_not_FCC_HCP_weight&#39;</span><span class="p">)</span>
+</span><span data-line="341">        <span class="bp">self</span><span class="o">.</span><span class="n">displace_not_TCP_BCC_weight</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">getfloat</span><span class="p">(</span><span class="s1">&#39;Saddle Search&#39;</span><span class="p">,</span> <span class="s1">&#39;displace_not_TCP_BCC_weight&#39;</span><span class="p">)</span>
+</span><span data-line="342">        <span class="bp">self</span><span class="o">.</span><span class="n">displace_not_TCP_weight</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">getfloat</span><span class="p">(</span><span class="s1">&#39;Saddle Search&#39;</span><span class="p">,</span> <span class="s1">&#39;displace_not_TCP_weight&#39;</span><span class="p">)</span>
+</span><span data-line="343">        <span class="bp">self</span><span class="o">.</span><span class="n">displace_water_weight</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">getfloat</span><span class="p">(</span><span class="s1">&#39;Saddle Search&#39;</span><span class="p">,</span> <span class="s1">&#39;displace_water_weight&#39;</span><span class="p">)</span> <span class="c1"># undocumented</span>
+</span><span data-line="344">        <span class="bp">self</span><span class="o">.</span><span class="n">stdev_translation</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">getfloat</span><span class="p">(</span><span class="s1">&#39;Saddle Search&#39;</span><span class="p">,</span> <span class="s1">&#39;stdev_translation&#39;</span><span class="p">)</span> <span class="c1"># undocumented</span>
+</span><span data-line="345">        <span class="bp">self</span><span class="o">.</span><span class="n">stdev_rotation</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">getfloat</span><span class="p">(</span><span class="s1">&#39;Saddle Search&#39;</span><span class="p">,</span> <span class="s1">&#39;stdev_rotation&#39;</span><span class="p">)</span> <span class="c1"># undocumented</span>
+</span><span data-line="346">        <span class="bp">self</span><span class="o">.</span><span class="n">molecule_list</span> <span class="o">=</span> <span class="n">ast</span><span class="o">.</span><span class="n">literal_eval</span><span class="p">(</span><span class="n">parser</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;Saddle Search&#39;</span><span class="p">,</span> <span class="s1">&#39;molecule_list&#39;</span><span class="p">))</span> <span class="c1"># undocumented</span>
+</span><span data-line="347">        <span class="bp">self</span><span class="o">.</span><span class="n">disp_at_random</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">getint</span><span class="p">(</span><span class="s1">&#39;Saddle Search&#39;</span><span class="p">,</span> <span class="s1">&#39;disp_at_random&#39;</span><span class="p">)</span> <span class="c1"># undocumented</span>
+</span><span data-line="348">        <span class="bp">self</span><span class="o">.</span><span class="n">disp_magnitude</span><span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">getfloat</span><span class="p">(</span><span class="s1">&#39;Saddle Search&#39;</span><span class="p">,</span> <span class="s1">&#39;displace_magnitude&#39;</span><span class="p">)</span>
+</span><span data-line="349">        <span class="bp">self</span><span class="o">.</span><span class="n">disp_radius</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">getfloat</span><span class="p">(</span><span class="s1">&#39;Saddle Search&#39;</span><span class="p">,</span> <span class="s1">&#39;displace_radius&#39;</span><span class="p">)</span>
+</span><span data-line="350">        <span class="bp">self</span><span class="o">.</span><span class="n">disp_min_norm</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">getfloat</span><span class="p">(</span><span class="s1">&#39;Saddle Search&#39;</span><span class="p">,</span> <span class="s1">&#39;displace_min_norm&#39;</span><span class="p">)</span>
+</span><span data-line="351">        <span class="bp">self</span><span class="o">.</span><span class="n">void_bias_fraction</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">getfloat</span><span class="p">(</span><span class="s1">&#39;Saddle Search&#39;</span><span class="p">,</span> <span class="s1">&#39;void_bias_fraction&#39;</span><span class="p">)</span>
+</span><span data-line="352">        <span class="bp">self</span><span class="o">.</span><span class="n">disp_max_coord</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">getint</span><span class="p">(</span><span class="s1">&#39;Saddle Search&#39;</span><span class="p">,</span> <span class="s1">&#39;displace_max_coordination&#39;</span><span class="p">)</span>
+</span><span data-line="353">        <span class="bp">self</span><span class="o">.</span><span class="n">random_mode</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">getboolean</span><span class="p">(</span><span class="s1">&#39;Saddle Search&#39;</span><span class="p">,</span> <span class="s1">&#39;random_mode&#39;</span><span class="p">)</span>
+</span><span data-line="354">        <span class="c1"># Static INI lists are original .con file-order. Explorer flips this</span>
+</span><span data-line="355">        <span class="c1"># when injecting displace_atom_kmc_state_script Structure-row output.</span>
+</span><span data-line="356">        <span class="bp">self</span><span class="o">.</span><span class="n">disp_listed_from_script</span> <span class="o">=</span> <span class="kc">False</span>
+</span><span data-line="357">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">displace_listed_atom_weight</span> <span class="o">!=</span> <span class="mf">0.0</span><span class="p">:</span>
+</span><span data-line="358">            <span class="n">raw_atoms</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;Saddle Search&#39;</span><span class="p">,</span> <span class="s1">&#39;displace_atom_list&#39;</span><span class="p">)</span>
+</span><span data-line="359">            <span class="n">tokens</span> <span class="o">=</span> <span class="p">[</span><span class="n">c</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">raw_atoms</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s1">&#39;,&#39;</span><span class="p">)</span> <span class="k">if</span> <span class="n">c</span><span class="o">.</span><span class="n">strip</span><span class="p">()]</span>
+</span><span data-line="360">            <span class="k">if</span> <span class="n">tokens</span> <span class="o">==</span> <span class="p">[</span><span class="s1">&#39;None&#39;</span><span class="p">]</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">tokens</span><span class="p">:</span>
+</span><span data-line="361">                <span class="bp">self</span><span class="o">.</span><span class="n">disp_listed_atoms</span> <span class="o">=</span> <span class="p">[]</span>
+</span><span data-line="362">            <span class="k">else</span><span class="p">:</span>
+</span><span data-line="363">                <span class="bp">self</span><span class="o">.</span><span class="n">disp_listed_atoms</span> <span class="o">=</span> <span class="p">[</span><span class="nb">int</span><span class="p">(</span><span class="n">c</span><span class="p">)</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">tokens</span><span class="p">]</span>
+</span><span data-line="364">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">displace_listed_type_weight</span> <span class="o">!=</span> <span class="mf">0.0</span><span class="p">:</span>
+</span><span data-line="365">            <span class="bp">self</span><span class="o">.</span><span class="n">disp_listed_types</span> <span class="o">=</span> <span class="p">[</span> <span class="p">(</span><span class="n">c</span><span class="o">.</span><span class="n">lstrip</span><span class="p">())</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">parser</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;Saddle Search&#39;</span><span class="p">,</span> <span class="s1">&#39;displace_type_list&#39;</span><span class="p">)</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s1">&#39;,&#39;</span><span class="p">)</span> <span class="p">]</span>
+</span><span data-line="366">            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">disp_listed_types</span> <span class="o">==</span> <span class="p">[</span><span class="s1">&#39;None&#39;</span><span class="p">]:</span>
+</span><span data-line="367">                <span class="bp">self</span><span class="o">.</span><span class="n">disp_listed_types</span> <span class="o">=</span> <span class="p">[]</span>
+</span><span data-line="368">        <span class="bp">self</span><span class="o">.</span><span class="n">displace_1d</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">getboolean</span><span class="p">(</span><span class="s1">&#39;Saddle Search&#39;</span><span class="p">,</span> <span class="s1">&#39;displace_1d&#39;</span><span class="p">)</span>
+</span><span data-line="369">        <span class="bp">self</span><span class="o">.</span><span class="n">dynamics_max_init_curvature</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">getfloat</span><span class="p">(</span><span class="s1">&#39;Saddle Search&#39;</span><span class="p">,</span> <span class="s1">&#39;dynamics_max_init_curvature&#39;</span><span class="p">)</span>
+</span><span data-line="370">        <span class="bp">self</span><span class="o">.</span><span class="n">zero_mode_abort_curvature</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">getfloat</span><span class="p">(</span><span class="s1">&#39;Saddle Search&#39;</span><span class="p">,</span> <span class="s1">&#39;zero_mode_abort_curvature&#39;</span><span class="p">)</span>
+</span><span data-line="371">
+</span><span data-line="372">        <span class="c1"># KDB</span>
+</span><span data-line="373">        <span class="bp">self</span><span class="o">.</span><span class="n">kdb_on</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">getboolean</span><span class="p">(</span><span class="s1">&#39;KDB&#39;</span><span class="p">,</span> <span class="s1">&#39;use_kdb&#39;</span><span class="p">)</span>
+</span><span data-line="374">        <span class="bp">self</span><span class="o">.</span><span class="n">kdb_only</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">getboolean</span><span class="p">(</span><span class="s1">&#39;KDB&#39;</span><span class="p">,</span> <span class="s1">&#39;kdb_only&#39;</span><span class="p">)</span>
+</span><span data-line="375">        <span class="bp">self</span><span class="o">.</span><span class="n">kdb_scratch_path</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;Paths&#39;</span><span class="p">,</span> <span class="s1">&#39;kdb_scratch&#39;</span><span class="p">)</span>
+</span><span data-line="376">        <span class="bp">self</span><span class="o">.</span><span class="n">kdb_path</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;Paths&#39;</span><span class="p">,</span> <span class="s1">&#39;kdb&#39;</span><span class="p">)</span>
+</span><span data-line="377">        <span class="bp">self</span><span class="o">.</span><span class="n">kdb_nodupes</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">getboolean</span><span class="p">(</span><span class="s1">&#39;KDB&#39;</span><span class="p">,</span> <span class="s1">&#39;remove_duplicates&#39;</span><span class="p">)</span>
+</span><span data-line="378">        <span class="bp">self</span><span class="o">.</span><span class="n">kdb_name</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;KDB&#39;</span><span class="p">,</span> <span class="s1">&#39;kdb_name&#39;</span><span class="p">)</span>
+</span><span data-line="379">        <span class="bp">self</span><span class="o">.</span><span class="n">kdb_nf</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">parser</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;KDB&#39;</span><span class="p">,</span> <span class="s1">&#39;kdb_nf&#39;</span><span class="p">))</span>
+</span><span data-line="380">        <span class="bp">self</span><span class="o">.</span><span class="n">kdb_dc</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">parser</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;KDB&#39;</span><span class="p">,</span> <span class="s1">&#39;kdb_dc&#39;</span><span class="p">))</span>
+</span><span data-line="381">        <span class="bp">self</span><span class="o">.</span><span class="n">kdb_mac</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">parser</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;KDB&#39;</span><span class="p">,</span> <span class="s1">&#39;kdb_mac&#39;</span><span class="p">))</span>
+</span><span data-line="382">
+</span><span data-line="383">        <span class="c1"># Recycling</span>
+</span><span data-line="384">        <span class="bp">self</span><span class="o">.</span><span class="n">recycling_on</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">getboolean</span><span class="p">(</span><span class="s1">&#39;Recycling&#39;</span><span class="p">,</span> <span class="s1">&#39;use_recycling&#39;</span><span class="p">)</span>
+</span><span data-line="385">        <span class="bp">self</span><span class="o">.</span><span class="n">recycling_save_sugg</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">getboolean</span><span class="p">(</span><span class="s1">&#39;Recycling&#39;</span><span class="p">,</span> <span class="s1">&#39;save_suggestions&#39;</span><span class="p">)</span>
+</span><span data-line="386">        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">recycling_on</span><span class="p">:</span>
+</span><span data-line="387">            <span class="bp">self</span><span class="o">.</span><span class="n">disp_moved_only</span> <span class="o">=</span> <span class="kc">False</span>
+</span><span data-line="388">        <span class="k">else</span><span class="p">:</span>
+</span><span data-line="389">            <span class="bp">self</span><span class="o">.</span><span class="n">disp_moved_only</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">getboolean</span><span class="p">(</span><span class="s1">&#39;Recycling&#39;</span><span class="p">,</span> <span class="s1">&#39;displace_moved_only&#39;</span><span class="p">)</span>
+</span><span data-line="390">        <span class="bp">self</span><span class="o">.</span><span class="n">recycling_move_distance</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">getfloat</span><span class="p">(</span><span class="s1">&#39;Recycling&#39;</span><span class="p">,</span> <span class="s1">&#39;move_distance&#39;</span><span class="p">)</span>
+</span><span data-line="391">        <span class="bp">self</span><span class="o">.</span><span class="n">recycling_active_region</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">getfloat</span><span class="p">(</span><span class="s1">&#39;Recycling&#39;</span><span class="p">,</span> <span class="s1">&#39;active_region&#39;</span><span class="p">)</span>
+</span><span data-line="392">        <span class="bp">self</span><span class="o">.</span><span class="n">recycling_mass_weight_factor</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">getfloat</span><span class="p">(</span><span class="s1">&#39;Recycling&#39;</span><span class="p">,</span> <span class="s1">&#39;mass_weight_factor&#39;</span><span class="p">)</span>
+</span><span data-line="393">        <span class="bp">self</span><span class="o">.</span><span class="n">sb_recycling_on</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">getboolean</span><span class="p">(</span><span class="s1">&#39;Recycling&#39;</span><span class="p">,</span><span class="s1">&#39;use_sb_recycling&#39;</span><span class="p">)</span>
+</span><span data-line="394">        <span class="bp">self</span><span class="o">.</span><span class="n">sb_recycling_path</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="395">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">sb_recycling_on</span><span class="p">:</span>
+</span><span data-line="396">            <span class="bp">self</span><span class="o">.</span><span class="n">sb_recycling_path</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;Paths&#39;</span><span class="p">,</span> <span class="s1">&#39;superbasin_recycling&#39;</span><span class="p">)</span>
+</span><span data-line="397">
+</span><span data-line="398">        <span class="c1"># Coarse Graining</span>
+</span><span data-line="399">        <span class="bp">self</span><span class="o">.</span><span class="n">sb_on</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">getboolean</span><span class="p">(</span><span class="s1">&#39;Coarse Graining&#39;</span><span class="p">,</span> <span class="s1">&#39;use_mcamc&#39;</span><span class="p">)</span>
+</span><span data-line="400">        <span class="bp">self</span><span class="o">.</span><span class="n">sb_state_file</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;Coarse Graining&#39;</span><span class="p">,</span> <span class="s1">&#39;state_file&#39;</span><span class="p">)</span>
+</span><span data-line="401">        <span class="bp">self</span><span class="o">.</span><span class="n">sb_path</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="402">        <span class="bp">self</span><span class="o">.</span><span class="n">sb_path</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;Paths&#39;</span><span class="p">,</span> <span class="s1">&#39;superbasins&#39;</span><span class="p">)</span>
+</span><span data-line="403">        <span class="bp">self</span><span class="o">.</span><span class="n">sb_scheme</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;Coarse Graining&#39;</span><span class="p">,</span> <span class="s1">&#39;superbasin_scheme&#39;</span><span class="p">)</span>
+</span><span data-line="404">        <span class="bp">self</span><span class="o">.</span><span class="n">sb_max_size</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">getint</span><span class="p">(</span><span class="s1">&#39;Coarse Graining&#39;</span><span class="p">,</span> <span class="s1">&#39;max_size&#39;</span><span class="p">)</span>
+</span><span data-line="405">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">sb_scheme</span> <span class="o">==</span> <span class="s1">&#39;transition_counting&#39;</span><span class="p">:</span>
+</span><span data-line="406">            <span class="bp">self</span><span class="o">.</span><span class="n">sb_tc_ntrans</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">getint</span><span class="p">(</span><span class="s1">&#39;Coarse Graining&#39;</span><span class="p">,</span> <span class="s1">&#39;number_of_transitions&#39;</span><span class="p">)</span>
+</span><span data-line="407">        <span class="k">elif</span> <span class="bp">self</span><span class="o">.</span><span class="n">sb_scheme</span> <span class="o">==</span> <span class="s1">&#39;energy_level&#39;</span><span class="p">:</span>
+</span><span data-line="408">            <span class="bp">self</span><span class="o">.</span><span class="n">sb_el_energy_increment</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">getfloat</span><span class="p">(</span><span class="s1">&#39;Coarse Graining&#39;</span><span class="p">,</span> <span class="s1">&#39;energy_increment&#39;</span><span class="p">)</span>
+</span><span data-line="409">        <span class="k">elif</span> <span class="bp">self</span><span class="o">.</span><span class="n">sb_scheme</span> <span class="o">==</span> <span class="s1">&#39;rate&#39;</span><span class="p">:</span>
+</span><span data-line="410">            <span class="bp">self</span><span class="o">.</span><span class="n">sb_rt_rate_threshold</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">getfloat</span><span class="p">(</span><span class="s1">&#39;Coarse Graining&#39;</span><span class="p">,</span> <span class="s1">&#39;rate_threshold&#39;</span><span class="p">)</span>
+</span><span data-line="411">        <span class="bp">self</span><span class="o">.</span><span class="n">sb_superbasin_confidence</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">getboolean</span><span class="p">(</span><span class="s1">&#39;Coarse Graining&#39;</span><span class="p">,</span> <span class="s1">&#39;superbasin_confidence&#39;</span><span class="p">)</span>
+</span><span data-line="412">
+</span><span data-line="413">        <span class="c1"># [amsel] optional discover_decide gate before Superbasin.step (default off).</span>
+</span><span data-line="414">        <span class="c1"># config.yaml holds the defaults; the parser already carries them.</span>
+</span><span data-line="415">        <span class="bp">self</span><span class="o">.</span><span class="n">amsel_discover_decide</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">getboolean</span><span class="p">(</span><span class="s1">&#39;amsel&#39;</span><span class="p">,</span> <span class="s1">&#39;discover_decide&#39;</span><span class="p">)</span>
+</span><span data-line="416">        <span class="bp">self</span><span class="o">.</span><span class="n">amsel_e_min_init</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">getfloat</span><span class="p">(</span><span class="s1">&#39;amsel&#39;</span><span class="p">,</span> <span class="s1">&#39;e_min_init&#39;</span><span class="p">)</span>
+</span><span data-line="417">        <span class="bp">self</span><span class="o">.</span><span class="n">amsel_e_min_step</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">getfloat</span><span class="p">(</span><span class="s1">&#39;amsel&#39;</span><span class="p">,</span> <span class="s1">&#39;e_min_step&#39;</span><span class="p">)</span>
+</span><span data-line="418">        <span class="bp">self</span><span class="o">.</span><span class="n">amsel_e_min_floor</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">getfloat</span><span class="p">(</span><span class="s1">&#39;amsel&#39;</span><span class="p">,</span> <span class="s1">&#39;e_min_floor&#39;</span><span class="p">)</span>
+</span><span data-line="419">        <span class="bp">self</span><span class="o">.</span><span class="n">amsel_cv_threshold</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">getfloat</span><span class="p">(</span><span class="s1">&#39;amsel&#39;</span><span class="p">,</span> <span class="s1">&#39;cv_threshold&#39;</span><span class="p">)</span>
+</span><span data-line="420">        <span class="bp">self</span><span class="o">.</span><span class="n">amsel_on_error</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;amsel&#39;</span><span class="p">,</span> <span class="s1">&#39;on_error&#39;</span><span class="p">)</span>
+</span><span data-line="421">        <span class="bp">self</span><span class="o">.</span><span class="n">amsel_state_confidence</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;amsel&#39;</span><span class="p">,</span> <span class="s1">&#39;state_confidence&#39;</span><span class="p">)</span>
+</span><span data-line="422">        <span class="bp">self</span><span class="o">.</span><span class="n">amsel_reverse_barrier_tolerance</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">getfloat</span><span class="p">(</span>
+</span><span data-line="423">            <span class="s1">&#39;amsel&#39;</span><span class="p">,</span> <span class="s1">&#39;reverse_barrier_tolerance&#39;</span><span class="p">)</span>
+</span><span data-line="424">        <span class="bp">self</span><span class="o">.</span><span class="n">amsel_relevant_rate_share</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">getfloat</span><span class="p">(</span><span class="s1">&#39;amsel&#39;</span><span class="p">,</span> <span class="s1">&#39;relevant_rate_share&#39;</span><span class="p">)</span>
+</span><span data-line="425">        <span class="bp">self</span><span class="o">.</span><span class="n">amsel_category_alpha</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">getfloat</span><span class="p">(</span><span class="s1">&#39;amsel&#39;</span><span class="p">,</span> <span class="s1">&#39;category_alpha&#39;</span><span class="p">)</span>
+</span><span data-line="426">        <span class="bp">self</span><span class="o">.</span><span class="n">amsel_displacement</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;amsel&#39;</span><span class="p">,</span> <span class="s1">&#39;displacement&#39;</span><span class="p">)</span>
+</span><span data-line="427">        <span class="bp">self</span><span class="o">.</span><span class="n">amsel_active_atoms</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;amsel&#39;</span><span class="p">,</span> <span class="s1">&#39;active_atoms&#39;</span><span class="p">)</span>
+</span><span data-line="428">        <span class="bp">self</span><span class="o">.</span><span class="n">amsel_direction_seed</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">getint</span><span class="p">(</span><span class="s1">&#39;amsel&#39;</span><span class="p">,</span> <span class="s1">&#39;direction_seed&#39;</span><span class="p">)</span>
+</span><span data-line="429">        <span class="bp">self</span><span class="o">.</span><span class="n">amsel_discover_wait_for_confidence</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">getboolean</span><span class="p">(</span>
+</span><span data-line="430">            <span class="s1">&#39;amsel&#39;</span><span class="p">,</span> <span class="s1">&#39;discover_wait_for_confidence&#39;</span><span class="p">)</span>
+</span><span data-line="431">        <span class="c1"># Back-compat aliases used by Superbasin.step getattr</span>
+</span><span data-line="432">        <span class="bp">self</span><span class="o">.</span><span class="n">sb_amsel_discover_decide</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">amsel_discover_decide</span>
+</span><span data-line="433">        <span class="bp">self</span><span class="o">.</span><span class="n">sb_amsel_e_min_init</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">amsel_e_min_init</span>
+</span><span data-line="434">        <span class="bp">self</span><span class="o">.</span><span class="n">sb_amsel_e_min_step</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">amsel_e_min_step</span>
+</span><span data-line="435">        <span class="bp">self</span><span class="o">.</span><span class="n">sb_amsel_e_min_floor</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">amsel_e_min_floor</span>
+</span><span data-line="436">        <span class="bp">self</span><span class="o">.</span><span class="n">sb_amsel_cv_threshold</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">amsel_cv_threshold</span>
+</span><span data-line="437">
+</span><span data-line="438">        <span class="bp">self</span><span class="o">.</span><span class="n">askmc_on</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">getboolean</span><span class="p">(</span><span class="s1">&#39;Coarse Graining&#39;</span><span class="p">,</span><span class="s1">&#39;use_askmc&#39;</span><span class="p">)</span>
+</span><span data-line="439">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">askmc_on</span><span class="p">:</span>
+</span><span data-line="440">            <span class="bp">self</span><span class="o">.</span><span class="n">askmc_confidence</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">getfloat</span><span class="p">(</span><span class="s1">&#39;Coarse Graining&#39;</span><span class="p">,</span><span class="s1">&#39;askmc_confidence&#39;</span><span class="p">)</span>
+</span><span data-line="441">            <span class="bp">self</span><span class="o">.</span><span class="n">askmc_alpha</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">getfloat</span><span class="p">(</span><span class="s1">&#39;Coarse Graining&#39;</span><span class="p">,</span><span class="s1">&#39;askmc_barrier_raise_param&#39;</span><span class="p">)</span>
+</span><span data-line="442">            <span class="bp">self</span><span class="o">.</span><span class="n">askmc_gamma</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">getfloat</span><span class="p">(</span><span class="s1">&#39;Coarse Graining&#39;</span><span class="p">,</span><span class="s1">&#39;askmc_high_barrier_def&#39;</span><span class="p">)</span>
+</span><span data-line="443">            <span class="bp">self</span><span class="o">.</span><span class="n">askmc_barrier_test_on</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">getboolean</span><span class="p">(</span><span class="s1">&#39;Coarse Graining&#39;</span><span class="p">,</span><span class="s1">&#39;askmc_barrier_test_on&#39;</span><span class="p">)</span>
+</span><span data-line="444">            <span class="bp">self</span><span class="o">.</span><span class="n">askmc_connections_test_on</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">getboolean</span><span class="p">(</span><span class="s1">&#39;Coarse Graining&#39;</span><span class="p">,</span><span class="s1">&#39;askmc_connections_test_on&#39;</span><span class="p">)</span>
+</span><span data-line="445">
+</span><span data-line="446">        <span class="c1"># Optimizers</span>
+</span><span data-line="447">        <span class="bp">self</span><span class="o">.</span><span class="n">optimizers_max_iterations</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">getint</span><span class="p">(</span><span class="s1">&#39;Optimizer&#39;</span><span class="p">,</span> <span class="s1">&#39;max_iterations&#39;</span><span class="p">)</span>
+</span><span data-line="448">
+</span><span data-line="449">        <span class="c1"># Debug options</span>
+</span><span data-line="450">        <span class="bp">self</span><span class="o">.</span><span class="n">debug_interactive_shell</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">getboolean</span><span class="p">(</span><span class="s1">&#39;Debug&#39;</span><span class="p">,</span> <span class="s1">&#39;interactive_shell&#39;</span><span class="p">)</span>
+</span><span data-line="451">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">debug_interactive_shell</span><span class="p">:</span>
+</span><span data-line="452">            <span class="kn">import</span><span class="w"> </span><span class="nn">code</span>
+</span><span data-line="453">            <span class="kn">import</span><span class="w"> </span><span class="nn">signal</span>
+</span><span data-line="454">            <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">signal</span><span class="p">,</span> <span class="s1">&#39;SIGQUIT&#39;</span><span class="p">):</span>
+</span><span data-line="455">                <span class="n">signal</span><span class="o">.</span><span class="n">signal</span><span class="p">(</span><span class="n">signal</span><span class="o">.</span><span class="n">SIGQUIT</span><span class="p">,</span> <span class="k">lambda</span> <span class="n">signum</span><span class="p">,</span> <span class="n">frame</span><span class="p">:</span> <span class="n">code</span><span class="o">.</span><span class="n">interact</span><span class="p">(</span><span class="n">local</span><span class="o">=</span><span class="nb">locals</span><span class="p">()))</span>
+</span><span data-line="456">        <span class="bp">self</span><span class="o">.</span><span class="n">debug_keep_bad_saddles</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">getboolean</span><span class="p">(</span><span class="s1">&#39;Debug&#39;</span><span class="p">,</span> <span class="s1">&#39;keep_bad_saddles&#39;</span><span class="p">)</span>
+</span><span data-line="457">        <span class="bp">self</span><span class="o">.</span><span class="n">debug_keep_all_results</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">getboolean</span><span class="p">(</span><span class="s1">&#39;Debug&#39;</span><span class="p">,</span> <span class="s1">&#39;keep_all_result_files&#39;</span><span class="p">)</span>
+</span><span data-line="458">        <span class="bp">self</span><span class="o">.</span><span class="n">debug_results_path</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;Debug&#39;</span><span class="p">,</span> <span class="s1">&#39;result_files_path&#39;</span><span class="p">)</span>
+</span><span data-line="459">        <span class="bp">self</span><span class="o">.</span><span class="n">debug_register_extra_results</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">getboolean</span><span class="p">(</span><span class="s1">&#39;Debug&#39;</span><span class="p">,</span> <span class="s1">&#39;register_extra_results&#39;</span><span class="p">)</span>
+</span><span data-line="460">        <span class="bp">self</span><span class="o">.</span><span class="n">debug_use_mean_time</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">getboolean</span><span class="p">(</span><span class="s1">&#39;Debug&#39;</span><span class="p">,</span> <span class="s1">&#39;use_mean_time&#39;</span><span class="p">)</span>
+</span><span data-line="461">        <span class="bp">self</span><span class="o">.</span><span class="n">debug_target_trajectory</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;Debug&#39;</span><span class="p">,</span> <span class="s1">&#39;target_trajectory&#39;</span><span class="p">)</span>
+</span><span data-line="462">        <span class="bp">self</span><span class="o">.</span><span class="n">debug_stop_criterion</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">getfloat</span><span class="p">(</span><span class="s1">&#39;Debug&#39;</span><span class="p">,</span> <span class="s1">&#39;stop_criterion&#39;</span><span class="p">)</span>
+</span><span data-line="463">
+</span><span data-line="464">        <span class="bp">self</span><span class="o">.</span><span class="n">mpi_poll_period</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">getfloat</span><span class="p">(</span><span class="s1">&#39;Potential&#39;</span><span class="p">,</span> <span class="s1">&#39;mpi_poll_period&#39;</span><span class="p">)</span>
+</span><span data-line="465">
+</span><span data-line="466">        <span class="k">del</span> <span class="n">parser</span></div>
+
+</span><span data-line="467">
+</span><span data-line="468">    <span class="nd">@staticmethod</span>
+</span><span data-line="469">    <span class="k">def</span><span class="w"> </span><span class="nf">_check_amsel</span><span class="p">(</span><span class="n">parser</span><span class="p">,</span> <span class="n">config_path</span><span class="p">):</span>
+</span><span data-line="470"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Checks of ``[amsel]`` that a type or a value list cannot express.</span>
+</span><span data-line="471">
+</span><span data-line="472"><span class="sd">        Returns true when the configuration is wrong. The reasons go to</span>
+</span><span data-line="473"><span class="sd">        stderr with the other configuration errors.</span>
+</span><span data-line="474"><span class="sd">        &quot;&quot;&quot;</span>
+</span><span data-line="475">        <span class="n">wrong</span> <span class="o">=</span> <span class="kc">False</span>
+</span><span data-line="476">        <span class="k">try</span><span class="p">:</span>
+</span><span data-line="477">            <span class="n">seed</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">getint</span><span class="p">(</span><span class="s1">&#39;amsel&#39;</span><span class="p">,</span> <span class="s1">&#39;direction_seed&#39;</span><span class="p">)</span>
+</span><span data-line="478">        <span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>
+</span><span data-line="479">            <span class="n">seed</span> <span class="o">=</span> <span class="mi">0</span>  <span class="c1"># reported by the type check</span>
+</span><span data-line="480">        <span class="k">if</span> <span class="n">seed</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
+</span><span data-line="481">            <span class="n">wrong</span> <span class="o">=</span> <span class="kc">True</span>
+</span><span data-line="482">            <span class="n">sys</span><span class="o">.</span><span class="n">stderr</span><span class="o">.</span><span class="n">write</span><span class="p">(</span>
+</span><span data-line="483">                <span class="s1">&#39;option &quot;direction_seed&quot; of section &quot;amsel&quot; should not be &#39;</span>
+</span><span data-line="484">                <span class="s1">&#39;negative: it seeds an unsigned generator</span><span class="se">\n</span><span class="s1">&#39;</span><span class="p">)</span>
+</span><span data-line="485">        <span class="k">try</span><span class="p">:</span>
+</span><span data-line="486">            <span class="n">share</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">getfloat</span><span class="p">(</span><span class="s1">&#39;amsel&#39;</span><span class="p">,</span> <span class="s1">&#39;relevant_rate_share&#39;</span><span class="p">)</span>
+</span><span data-line="487">            <span class="n">alpha</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">getfloat</span><span class="p">(</span><span class="s1">&#39;amsel&#39;</span><span class="p">,</span> <span class="s1">&#39;category_alpha&#39;</span><span class="p">)</span>
+</span><span data-line="488">        <span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>
+</span><span data-line="489">            <span class="n">share</span><span class="p">,</span> <span class="n">alpha</span> <span class="o">=</span> <span class="mf">0.01</span><span class="p">,</span> <span class="mf">0.5</span>  <span class="c1"># reported by the type check</span>
+</span><span data-line="490">        <span class="k">if</span> <span class="ow">not</span> <span class="mf">0.0</span> <span class="o">&lt;</span> <span class="n">share</span> <span class="o">&lt;</span> <span class="mf">1.0</span><span class="p">:</span>
+</span><span data-line="491">            <span class="n">wrong</span> <span class="o">=</span> <span class="kc">True</span>
+</span><span data-line="492">            <span class="n">sys</span><span class="o">.</span><span class="n">stderr</span><span class="o">.</span><span class="n">write</span><span class="p">(</span>
+</span><span data-line="493">                <span class="s1">&#39;option &quot;relevant_rate_share&quot; of section &quot;amsel&quot; should lie &#39;</span>
+</span><span data-line="494">                <span class="s1">&#39;strictly between 0 and 1: it is a share of the escape rate</span><span class="se">\n</span><span class="s1">&#39;</span><span class="p">)</span>
+</span><span data-line="495">        <span class="k">if</span> <span class="ow">not</span> <span class="n">alpha</span> <span class="o">&gt;</span> <span class="mf">0.0</span><span class="p">:</span>
+</span><span data-line="496">            <span class="n">wrong</span> <span class="o">=</span> <span class="kc">True</span>
+</span><span data-line="497">            <span class="n">sys</span><span class="o">.</span><span class="n">stderr</span><span class="o">.</span><span class="n">write</span><span class="p">(</span>
+</span><span data-line="498">                <span class="s1">&#39;option &quot;category_alpha&quot; of section &quot;amsel&quot; should be positive: &#39;</span>
+</span><span data-line="499">                <span class="s1">&#39;it is a Dirichlet concentration</span><span class="se">\n</span><span class="s1">&#39;</span><span class="p">)</span>
+</span><span data-line="500">        <span class="k">if</span> <span class="p">(</span><span class="n">parser</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;amsel&#39;</span><span class="p">,</span> <span class="s1">&#39;state_confidence&#39;</span><span class="p">)</span> <span class="o">==</span> <span class="s1">&#39;coverage&#39;</span>
+</span><span data-line="501">                <span class="ow">and</span> <span class="n">parser</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;AKMC&#39;</span><span class="p">,</span> <span class="s1">&#39;confidence_scheme&#39;</span><span class="p">)</span> <span class="o">==</span> <span class="s1">&#39;amsel&#39;</span>
+</span><span data-line="502">                <span class="ow">and</span> <span class="n">parser</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;amsel&#39;</span><span class="p">,</span> <span class="s1">&#39;displacement&#39;</span><span class="p">)</span> <span class="o">!=</span> <span class="s1">&#39;direction_cover&#39;</span><span class="p">):</span>
+</span><span data-line="503">            <span class="n">wrong</span> <span class="o">=</span> <span class="kc">True</span>
+</span><span data-line="504">            <span class="n">sys</span><span class="o">.</span><span class="n">stderr</span><span class="o">.</span><span class="n">write</span><span class="p">(</span>
+</span><span data-line="505">                <span class="s1">&#39;[amsel] state_confidence = coverage scores the searches of &#39;</span>
+</span><span data-line="506">                <span class="s1">&#39;[amsel] displacement = direction_cover and needs it: there &#39;</span>
+</span><span data-line="507">                <span class="s1">&#39;are no search records to score otherwise</span><span class="se">\n</span><span class="s1">&#39;</span><span class="p">)</span>
+</span><span data-line="508">        <span class="k">if</span> <span class="n">parser</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;amsel&#39;</span><span class="p">,</span> <span class="s1">&#39;displacement&#39;</span><span class="p">)</span> <span class="o">==</span> <span class="s1">&#39;direction_cover&#39;</span><span class="p">:</span>
+</span><span data-line="509">            <span class="kn">from</span><span class="w"> </span><span class="nn">eon.amsel_records</span><span class="w"> </span><span class="kn">import</span> <span class="n">corpus_error</span>
+</span><span data-line="510">            <span class="n">reason</span> <span class="o">=</span> <span class="n">corpus_error</span><span class="p">()</span>
+</span><span data-line="511">            <span class="k">if</span> <span class="n">reason</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="512">                <span class="n">wrong</span> <span class="o">=</span> <span class="kc">True</span>
+</span><span data-line="513">                <span class="n">sys</span><span class="o">.</span><span class="n">stderr</span><span class="o">.</span><span class="n">write</span><span class="p">(</span>
+</span><span data-line="514">                    <span class="s1">&#39;[amsel] displacement = direction_cover keeps its search &#39;</span>
+</span><span data-line="515">                    <span class="s1">&#39;records in a readcon-db corpus and the readcon_db module &#39;</span>
+</span><span data-line="516">                    <span class="s1">&#39;does not load (</span><span class="si">%s</span><span class="s1">). Install readcon-db or set &#39;</span>
+</span><span data-line="517">                    <span class="s1">&#39;displacement = eon</span><span class="se">\n</span><span class="s1">&#39;</span> <span class="o">%</span> <span class="n">reason</span><span class="p">)</span>
+</span><span data-line="518">            <span class="k">if</span> <span class="n">parser</span><span class="o">.</span><span class="n">getboolean</span><span class="p">(</span><span class="s1">&#39;AKMC&#39;</span><span class="p">,</span> <span class="s1">&#39;server_side_process_search&#39;</span><span class="p">):</span>
+</span><span data-line="519">                <span class="n">wrong</span> <span class="o">=</span> <span class="kc">True</span>
+</span><span data-line="520">                <span class="n">sys</span><span class="o">.</span><span class="n">stderr</span><span class="o">.</span><span class="n">write</span><span class="p">(</span>
+</span><span data-line="521">                    <span class="s1">&#39;[amsel] displacement = direction_cover does not run with &#39;</span>
+</span><span data-line="522">                    <span class="s1">&#39;[AKMC] server_side_process_search = true: that path keeps &#39;</span>
+</span><span data-line="523">                    <span class="s1">&#39;no search records</span><span class="se">\n</span><span class="s1">&#39;</span><span class="p">)</span>
+</span><span data-line="524">            <span class="c1"># Only what the file says counts. The default in config.yaml is</span>
+</span><span data-line="525">            <span class="c1"># never sent to the client.</span>
+</span><span data-line="526">            <span class="n">given</span> <span class="o">=</span> <span class="n">configparser</span><span class="o">.</span><span class="n">ConfigParser</span><span class="p">(</span>
+</span><span data-line="527">                <span class="n">interpolation</span><span class="o">=</span><span class="n">LiteralPercentInterpolation</span><span class="p">())</span>
+</span><span data-line="528">            <span class="n">given</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="n">config_path</span><span class="p">)</span>
+</span><span data-line="529">            <span class="n">kind</span> <span class="o">=</span> <span class="n">given</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;Saddle Search&#39;</span><span class="p">,</span> <span class="s1">&#39;client_displace_type&#39;</span><span class="p">,</span>
+</span><span data-line="530">                             <span class="n">fallback</span><span class="o">=</span><span class="s1">&#39;load&#39;</span><span class="p">)</span>
+</span><span data-line="531">            <span class="k">if</span> <span class="n">kind</span> <span class="o">!=</span> <span class="s1">&#39;load&#39;</span><span class="p">:</span>
+</span><span data-line="532">                <span class="n">wrong</span> <span class="o">=</span> <span class="kc">True</span>
+</span><span data-line="533">                <span class="n">sys</span><span class="o">.</span><span class="n">stderr</span><span class="o">.</span><span class="n">write</span><span class="p">(</span>
+</span><span data-line="534">                    <span class="s1">&#39;[amsel] displacement = direction_cover needs &#39;</span>
+</span><span data-line="535">                    <span class="s1">&#39;[Saddle Search] client_displace_type = load, not &quot;</span><span class="si">%s</span><span class="s1">&quot;: &#39;</span>
+</span><span data-line="536">                    <span class="s1">&#39;with any other value the client draws its own &#39;</span>
+</span><span data-line="537">                    <span class="s1">&#39;displacement and discards the start amsel planned. &#39;</span>
+</span><span data-line="538">                    <span class="s1">&#39;Remove the key or set it to load</span><span class="se">\n</span><span class="s1">&#39;</span> <span class="o">%</span> <span class="n">kind</span><span class="p">)</span>
+</span><span data-line="539">        <span class="k">return</span> <span class="n">wrong</span>
+</span><span data-line="540">
+<div class="viewcode-block" id="ConfigClass.init_from_cli">
+<a class="viewcode-back" href="../../apidocs/eon/eon.config.html#eon.config.ConfigClass.init_from_cli">[docs]</a>
+</span><span data-line="541">    <span class="k">def</span><span class="w"> </span><span class="nf">init_from_cli</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">args</span><span class="p">):</span>
+</span><span data-line="542"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Load config from the first positional path, or config.ini in CWD.</span>
+</span><span data-line="543">
+</span><span data-line="544"><span class="sd">        Does not rewrite sys.argv. If path_root is still &#39;.&#39;, it becomes</span>
+</span><span data-line="545"><span class="sd">        the directory that contains the given config file.</span>
+</span><span data-line="546"><span class="sd">        &quot;&quot;&quot;</span>
+</span><span data-line="547">        <span class="k">if</span> <span class="n">args</span><span class="p">:</span>
+</span><span data-line="548">            <span class="n">cfg</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">args</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+</span><span data-line="549">            <span class="bp">self</span><span class="o">.</span><span class="n">init</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">cfg</span><span class="p">))</span>
+</span><span data-line="550">            <span class="k">if</span> <span class="nb">str</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">path_root</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="o">==</span> <span class="s2">&quot;.&quot;</span><span class="p">:</span>
+</span><span data-line="551">                <span class="bp">self</span><span class="o">.</span><span class="n">path_root</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">cfg</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span><span class="o">.</span><span class="n">parent</span><span class="p">)</span>
+</span><span data-line="552">                <span class="n">os</span><span class="o">.</span><span class="n">chdir</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">path_root</span><span class="p">)</span>
+</span><span data-line="553">        <span class="k">else</span><span class="p">:</span>
+</span><span data-line="554">            <span class="bp">self</span><span class="o">.</span><span class="n">init</span><span class="p">()</span></div>
+</div>
+
+</span><span data-line="555">
+</span><span data-line="556"><span class="c1"># Process-edge default instance for CLI / ``python -m eon`` only.</span>
+</span><span data-line="557"><span class="c1"># Library code must take ConfigClass via parameter injection.</span>
+</span><span data-line="558"><span class="c1"># Prefer: cfg = ConfigClass(); cfg.init(path); runner(cfg)</span>
+</span><span data-line="559"><span class="n">config</span> <span class="o">=</span> <span class="n">ConfigClass</span><span class="p">()</span>
+</span></pre></div>
+        </article><button class="back-to-top" type="button">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+  </svg>
+  <span>Back to top</span>
+</button><div class="navigation flex print:hidden"></div></div>
+    </div>
+  </main>
+</div>
+<footer class="sy-foot">
+  <div class="sy-foot-inner sy-container mx-auto">
+    <div
+      style="
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        margin-bottom: 1.5rem;
+        color: var(--sy-c-text-weak);
+        font-size: 0.9em;
+      "
+    >
+      <div
+        style="
+          display: flex;
+          flex-wrap: wrap;
+          justify-content: center;
+          gap: 1rem;
+          align-items: center;
+        "
+      >
+        
+        <span style="display: inline-flex; align-items: center; gap: 0.3em">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="1em"
+            height="1em"
+            viewBox="0 0 24 24"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <path d="M7,20H4V4h3V20z M14,20h-3V12h3V20z M21,20h-3V8h3V20z" />
+          </svg>
+          <span
+            >Analytics by
+            <a
+              href="https://antics.turtletech.us/"
+              target="_blank"
+              rel="noopener noreferrer"
+              style="color: inherit; text-decoration: underline"
+              >antics</a
+            ></span
+          >
+        </span>
+
+        
+        <span style="display: inline-flex; align-items: center; gap: 0.3em">
+          <span>provided by</span>
+          <span style="display: inline-flex; align-items: center; gap: 0.3em">
+            <svg xmlns="http://www.w3.org/2000/svg" width="1.4em" height="1.4em" viewBox="0 0 64 64" aria-hidden="true"><g fill-rule="evenodd"><ellipse cx="32" cy="11" fill="#80D25B" rx="7" ry="9"/><path fill="#80D25B" d="M20.3,46c0,0-3.2,9.9.3,13.8c3.5,3.9 6.1,3.4 6.1-6C26.8,44.3 20.3,46 20.3,46Z"/><path fill="#80D25B" d="M38.3,46c0,0-3.2,9.9.4,13.8c3.5,3.9 6.1,3.4 6.1-6C44.8,44.3 38.3,46 38.3,46Z" transform="matrix(-1 0 0 1 81.8 0)"/><path fill="#80D25B" d="M20.6,21.2c0,0-6.7-5.8-10.5-5.2C6.2,16.7 6,22.2 6,24c0,1.8 1.8,13.3 3.8,12.5c2-0.8 4-8.5 4-8.5c1.9,2.3 4.8,2.5 4.8,2.5L20.6,21.2Z"/><path fill="#80D25B" d="M57.6,21.2c0,0-6.6-5.8-10.5-5.2C43.2,16.7 43,22.2 43,24c0,1.8 1.8,13.3 3.8,12.5c2-0.8 4-8.5 4-8.5c1.9,2.3 4.8,2.5 4.8,2.5L57.6,21.2Z" transform="matrix(-1 0 0 1 100.623 0)"/><path fill="#BD7575" stroke="#595959" stroke-linecap="round" stroke-width="2" d="M32,53C40.8,53 48,44.5 48,34C48,23.5 46.7,17 32,17C17.3,17 16,23.5 16,34C16,44.5 23.2,53 32,53Z"/><polygon fill="#BD7575" stroke="#595959" stroke-linecap="round" stroke-width="2" points="32 22 38.9 26 38.9 34 32 38 25.1 34 25.1 26"/><path stroke="#595959" stroke-linecap="round" stroke-width="2" d="M30,8C28.9,8 28,8.9 28,10"/><path stroke="#595959" stroke-linecap="round" stroke-width="2" d="M36,8C34.9,8 34,8.9 34,10" transform="matrix(-1 0 0 1 70 0)"/><path stroke="#595959" stroke-linecap="round" stroke-width="2" d="M32.1,38.2L32.1,52.4M32,21.7L32,17M25.2,26L17.7,23.1M25.1,34.2L16.8,38.9"/><path stroke="#595959" stroke-linecap="round" stroke-width="2" d="M46.2,26L38.7,23.1" transform="matrix(-1 0 0 1 84.951 0)"/><path stroke="#595959" stroke-linecap="round" stroke-width="2" d="M47.1,34.2L38.8,38.9" transform="matrix(-1 0 0 1 85.891 0)"/></g></svg>
+            <a
+              href="https://turtletech.us/"
+              target="_blank"
+              rel="noopener noreferrer"
+              style="color: inherit; text-decoration: underline"
+              >TurtleTech ehf</a
+            >
+          </span>
+        </span>
+
+        
+        <span style="display: inline-flex; align-items: center; gap: 0.3em">
+          <span>hosted by</span>
+          <a
+            href="https://www.netlify.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            style="color: inherit; text-decoration: underline"
+            >Netlify</a
+          >
+        </span>
+      </div>
+    </div>
+
+    
+    <div class="sy-foot-reserved md:flex justify-between items-center">
+      <div class="sy-foot-copyright"><p>2026, the eOn developers</p>
+  
+  <p>
+    Made with
+    
+    <a href="https://www.sphinx-doc.org/">Sphinx</a> and
+    
+    <a href="https://shibuya.lepture.com">Shibuya theme</a>.
+  </p>
+</div> <div class="sy-foot-socials">
+<a href="https://github.com/TheochemUI/eOn" aria-label="GitHub">
+  <iconify-icon icon="simple-icons:github"></iconify-icon>
+</a></div>
+    </div>
+  </div>
+</footer>
+      <script src="../../_static/documentation_options.js?v=86e43a22"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../_static/copybutton.js?v=f281be69"></script>
+      <script>let toggleHintShow = 'Click to show';</script>
+      <script>let toggleHintHide = 'Click to hide';</script>
+      <script>let toggleOpenOnPrint = 'true';</script>
+      <script src="../../_static/togglebutton.js?v=1ae7504c"></script>
+      <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+      <script src="../../_static/design-tabs.js?v=f930bc37"></script>
+      <script src="../../_static/shibuya.js?v=cac61aee"></script></body>
+</html>

@@ -1,0 +1,1442 @@
+<!-- Copyright 2020–2026 Rohit Goswami <rog32@hi.is>
+     Licensed under the Apache License, Version 2.0 (the "License");
+     you may not use this file except in compliance with the License.
+     You may obtain a copy of the License at
+     http://www.apache.org/licenses/LICENSE-2.0
+     Unless required by applicable law or agreed to in writing, software
+     distributed under the License is distributed on an "AS IS" BASIS,
+     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+     See the License for the specific language governing permissions and
+     limitations under the License. -->
+<!-- HTML header for doxygen >= 1.17 (tested with 1.17.0 and 1.18.0) -->
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="generator" content="Doxygen 1.17.0"/>
+<title>eOn: eonc::XtsciBand Class Reference</title>
+<link href="tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="dynsections.js"></script>
+<script type="text/javascript" src="codefolding.js"></script>
+<link href="navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+<script type="text/javascript" src="cookie.js"></script>
+<link href="search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="search/searchdata.js"></script>
+<script type="text/javascript" src="search/search.js"></script>
+<script type="text/javascript">
+window.MathJax = {
+  options: {
+    ignoreHtmlClass: 'tex2jax_ignore',
+    processHtmlClass: 'tex2jax_process'
+  }
+};
+</script>
+<script type="text/javascript" id="MathJax-script" async="async" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<script type="module">
+import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+const theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'default';
+mermaid.initialize({ startOnLoad: true, theme: theme });
+</script>
+<!-- Antics analytics -->
+<script defer src="https://antics-api.turtletech.us/antics.js"></script>
+<script>window.antics=window.antics||{event:function(){}};document.addEventListener("click",function(e){var a=e.target.closest("a");if(a&&a.hostname!==location.hostname)antics.event("Outbound Link",{url:a.href});});</script>
+<!-- doxyYoda owns presentation; stock doxygen.css is not linked (theme SCSS covers Doxygen classes). -->
+<link href="doxyYoda.min.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript">
+/* doxyYoda theme boot: apply stored or OS preference before first paint */
+(function () {
+  try {
+    var stored = localStorage.getItem("doxyYoda-theme");
+    var root = document.documentElement;
+    if (stored === "dark") {
+      root.classList.add("dark");
+      root.classList.add("dark-mode");
+    } else if (stored === "light") {
+      root.classList.add("light");
+    } else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+      root.classList.add("dark");
+      root.classList.add("dark-mode");
+    }
+  } catch (e) { /* private mode */ }
+})();
+</script>
+</head>
+<body>
+<div class="grid-contents">
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<nav class="title_area" aria-label="Project">
+<div class="title_area__start"></div>
+<div class="title_area__center">
+<span class="project_info">eOn 3.2.0</span>
+<span class="project_brief">Long-timescale dynamics: aKMC, NEB, parallel replica</span>
+</div>
+<div class="title_area__end">
+<button type="button" class="dark-mode-toggle" id="darkModeToggle" title="Toggle dark mode" aria-label="Toggle dark mode" aria-pressed="false">&#9790;</button>
+</div>
+</nav>
+<!-- end header part -->
+<script type="text/javascript">
+/* doxyYoda interactive: foldable fragments, copy buttons, dark-mode toggle */
+document.addEventListener("DOMContentLoaded", function () {
+  function prefersDark() {
+    return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+  }
+  function isDarkMode() {
+    var root = document.documentElement;
+    if (root.classList.contains("dark") || root.classList.contains("dark-mode")) return true;
+    if (root.classList.contains("light")) return false;
+    return prefersDark();
+  }
+  // Optional folding: wrap .fragment in open <details class="code-details">.
+  // Skip fragments already inside details and native Doxygen .foldopen listings.
+  document.querySelectorAll(".fragment").forEach(function (frag) {
+    if (frag.closest("details.code-details")) return;
+    if (frag.querySelector(".foldopen")) return;
+    var details = document.createElement("details");
+    details.className = "code-details";
+    details.open = true;
+    var summary = document.createElement("summary");
+    summary.textContent = "Code";
+    frag.parentNode.insertBefore(details, frag);
+    details.appendChild(summary);
+    details.appendChild(frag);
+  });
+  // Copy-to-clipboard on div.fragment (themed .copy-btn only)
+  document.querySelectorAll("div.fragment").forEach(function (frag) {
+    if (frag.querySelector(".copy-btn")) return;
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "copy-btn";
+    btn.textContent = "Copy";
+    btn.setAttribute("aria-label", "Copy code");
+    btn.addEventListener("click", function (ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      var clone = frag.cloneNode(true);
+      var extra = clone.querySelector(".copy-btn");
+      if (extra) extra.remove();
+      var lines = clone.querySelectorAll(".line");
+      var text = lines.length
+        ? Array.prototype.map.call(lines, function (l) { return l.textContent; }).join("\n")
+        : clone.textContent;
+      var done = function () {
+        btn.textContent = "Copied!";
+        setTimeout(function () { btn.textContent = "Copy"; }, 2000);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(function () {
+          /* ignore */
+        });
+      }
+    });
+    frag.appendChild(btn);
+  });
+  // Dark mode toggle
+  var toggle = document.getElementById("darkModeToggle");
+  if (toggle) {
+    function updateIcon() {
+      var dark = isDarkMode();
+      toggle.innerHTML = dark ? "&#9788;" : "&#9790;";
+      toggle.setAttribute("aria-pressed", dark ? "true" : "false");
+    }
+    updateIcon();
+    toggle.addEventListener("click", function () {
+      var root = document.documentElement;
+      var nextDark = !isDarkMode();
+      root.classList.toggle("dark", nextDark);
+      root.classList.toggle("dark-mode", nextDark);
+      root.classList.toggle("light", !nextDark);
+      try {
+        localStorage.setItem("doxyYoda-theme", nextDark ? "dark" : "light");
+      } catch (e) { /* private mode */ }
+      updateIcon();
+    });
+  }
+});
+</script>
+<!-- Generated by Doxygen 1.17.0 -->
+<script type="text/javascript">
+let searchBox = new SearchBox("searchBox", "search/",'.html');
+</script>
+<script type="text/javascript">
+document.addEventListener('DOMContentLoaded', codefold.init);
+</script>
+<script type="text/javascript" src="menudata.js"></script>
+<script type="text/javascript" src="menu.js"></script>
+<script type="text/javascript">
+document.addEventListener('DOMContentLoaded', () => {
+  initMenu('',true);
+  init_search();
+});
+</script>
+<div id="main-nav-mobile">
+<div class="sm sm-dox"><input id="main-menu-state" type="checkbox"/>
+<label class="main-menu-btn" for="main-menu-state">
+<span class="main-menu-btn-icon"></span> Toggle main menu visibility</label>
+<span id="searchBoxPos1" style="position:absolute;right:8px;top:8px;height:36px;"></span>
+</div>
+</div><!-- main-nav-mobile -->
+<div id="main-nav">
+  <ul class="sm sm-dox" id="main-menu">
+    <li id="searchBoxPos2" style="float:right">
+        <div id="MSearchBox" class="MSearchBoxInactive">
+        <span class="left">
+          <span id="MSearchSelect" class="search-icon" onmouseover="return searchBox.OnSearchSelectShow()" onmouseout="return searchBox.OnSearchSelectHide()"><span class="search-icon-dropdown"></span></span>
+          <input type="text" id="MSearchField" value="" placeholder="Search" accesskey="S"
+               onfocus="searchBox.OnSearchFieldFocus(true)" 
+               onblur="searchBox.OnSearchFieldFocus(false)" 
+               onkeyup="searchBox.OnSearchFieldChange(event)"/>
+          </span><span class="right">
+            <a id="MSearchClose" href="javascript:searchBox.CloseResultsWindow()"><div id="MSearchCloseImg" class="close-icon"></div></a>
+          </span>
+        </div>
+    </li>
+  </ul>
+</div><!-- main-nav -->
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+document.addEventListener('DOMContentLoaded',() => { initNavTree('classeonc_1_1XtsciBand.html','','classeonc_1_1XtsciBand-members'); });
+</script>
+<div id="container">
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<div id="MSearchResults">
+<div class="SRPage">
+<div id="SRIndex">
+<div id="SRResults"></div>
+<div class="SRStatus" id="Loading">Loading...</div>
+<div class="SRStatus" id="Searching">Searching...</div>
+<div class="SRStatus" id="NoMatches">No Matches</div>
+</div>
+</div>
+</div>
+</div>
+
+<div class="header">
+  <div class="headertitle"><div class="title">eonc::XtsciBand Class Reference</div></div>
+</div><!--header-->
+<div class="contents">
+
+<p>One rgsaddle band step.  
+ <a href="#details">More...</a></p>
+
+<p><code>#include &lt;<a class="el" href="XtsciBand_8h_source.html">XtsciBand.h</a>&gt;</code></p>
+<table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
+Public Member Functions</h2></td></tr>
+<tr class="memitem:ab57f4bb2ffdb9aa74a6a048bb0dcff5e" id="r_ab57f4bb2ffdb9aa74a6a048bb0dcff5e"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ab57f4bb2ffdb9aa74a6a048bb0dcff5e">XtsciBand</a> (<a class="el" href="classNudgedElasticBand.html">NudgedElasticBand</a> &amp;neb, const <a class="el" href="classParameters.html">Parameters</a> &amp;params)</td></tr>
+<tr class="memitem:a9ab802e841910b20874ad20d626ad111" id="r_a9ab802e841910b20874ad20d626ad111"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a9ab802e841910b20874ad20d626ad111">~XtsciBand</a> ()</td></tr>
+<tr class="memitem:acfc36c65ec32d2ecab3d57c430ee7e9f" id="r_acfc36c65ec32d2ecab3d57c430ee7e9f"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#acfc36c65ec32d2ecab3d57c430ee7e9f">XtsciBand</a> (const XtsciBand &amp;)=delete</td></tr>
+<tr class="memitem:a033af3b1c0fd021498f0bbb7213c656b" id="r_a033af3b1c0fd021498f0bbb7213c656b"><td class="memItemLeft"><a class="el" href="#ab57f4bb2ffdb9aa74a6a048bb0dcff5e">XtsciBand</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#a033af3b1c0fd021498f0bbb7213c656b">operator=</a> (const <a class="el" href="#ab57f4bb2ffdb9aa74a6a048bb0dcff5e">XtsciBand</a> &amp;)=delete</td></tr>
+<tr class="memitem:adb3d7ad08e840078dd00888d86a6f2a7" id="r_adb3d7ad08e840078dd00888d86a6f2a7"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#adb3d7ad08e840078dd00888d86a6f2a7">syncFromPath</a> ()</td></tr>
+<tr class="memdesc:adb3d7ad08e840078dd00888d86a6f2a7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Copy the current path into the session.  <br /></td></tr>
+<tr class="memitem:a5d3b79c18a2bbd2ad75bbb2db0913260" id="r_a5d3b79c18a2bbd2ad75bbb2db0913260"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a5d3b79c18a2bbd2ad75bbb2db0913260">reset</a> ()</td></tr>
+<tr class="memdesc:a5d3b79c18a2bbd2ad75bbb2db0913260"><td class="mdescLeft">&#160;</td><td class="mdescRight">Drop stepper history after a host reparameterization.  <br /></td></tr>
+<tr class="memitem:ad408c3a923557280fb150318d2fbf057" id="r_ad408c3a923557280fb150318d2fbf057"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ad408c3a923557280fb150318d2fbf057">step</a> (double maxMove)</td></tr>
+<tr class="memdesc:ad408c3a923557280fb150318d2fbf057"><td class="mdescLeft">&#160;</td><td class="mdescRight">Assemble the band force and take one stepper step.  <br /></td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pri-methods" class="groupheader"><a id="pri-methods" name="pri-methods"></a>
+Private Member Functions</h2></td></tr>
+<tr class="memitem:a3367658d5f0340df5f77e00cfd89f61a" id="r_a3367658d5f0340df5f77e00cfd89f61a"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a3367658d5f0340df5f77e00cfd89f61a">stepSolid</a> ()</td></tr>
+<tr class="memitem:a0129886a46261e78b12523cff96061d4" id="r_a0129886a46261e78b12523cff96061d4"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a0129886a46261e78b12523cff96061d4">sessionMatchesPath</a> () const</td></tr>
+<tr class="memitem:a966ea52b513b113a5c908172ba1d51aa" id="r_a966ea52b513b113a5c908172ba1d51aa"><td class="memTemplParams" colspan="2">template&lt;typename Work&gt; </td></tr>
+<tr class="memitem:a966ea52b513b113a5c908172ba1d51aa template"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a966ea52b513b113a5c908172ba1d51aa">forImages</a> (int64_t n, Work &amp;&amp;work)</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pri-attribs" class="groupheader"><a id="pri-attribs" name="pri-attribs"></a>
+Private Attributes</h2></td></tr>
+<tr class="memitem:a0926f776e6dc24a017b26048d53c458d" id="r_a0926f776e6dc24a017b26048d53c458d"><td class="memItemLeft"><a class="el" href="classNudgedElasticBand.html">NudgedElasticBand</a> *&#160;</td><td class="memItemRight"><a class="el" href="#a0926f776e6dc24a017b26048d53c458d">m_neb</a></td></tr>
+<tr class="memitem:a81b2c74c485f46df6c0351b87a00e119" id="r_a81b2c74c485f46df6c0351b87a00e119"><td class="memItemLeft">RgsaddleBand *&#160;</td><td class="memItemRight"><a class="el" href="#a81b2c74c485f46df6c0351b87a00e119">m_band</a> {nullptr}</td></tr>
+<tr class="memitem:ae5a31d96b67529efdb7ec9aa46db27bc" id="r_ae5a31d96b67529efdb7ec9aa46db27bc"><td class="memItemLeft">std::vector&lt; double &gt;&#160;</td><td class="memItemRight"><a class="el" href="#ae5a31d96b67529efdb7ec9aa46db27bc">m_springKs</a></td></tr>
+<tr class="memitem:aac517071ca7242491e3853f459db0b0a" id="r_aac517071ca7242491e3853f459db0b0a"><td class="memItemLeft">std::vector&lt; double &gt;&#160;</td><td class="memItemRight"><a class="el" href="#aac517071ca7242491e3853f459db0b0a">m_cell</a></td></tr>
+<tr class="memitem:ac074e61dba4a60ed4c896533bb5118bf" id="r_ac074e61dba4a60ed4c896533bb5118bf"><td class="memItemLeft">std::vector&lt; <a class="el" href="Eigen_8h.html#aea209ab15a3a73f26fa44267131921dd">AtomMatrix</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#ac074e61dba4a60ed4c896533bb5118bf">m_fixed</a></td></tr>
+<tr class="memitem:ac8856358569d1d02eea8adde44078f79" id="r_ac8856358569d1d02eea8adde44078f79"><td class="memItemLeft">double&#160;</td><td class="memItemRight"><a class="el" href="#ac8856358569d1d02eea8adde44078f79">m_maxMove</a> {0.2}</td></tr>
+<tr class="memitem:ab5582ada971e2d0ff80a80dc74f12c00" id="r_ab5582ada971e2d0ff80a80dc74f12c00"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#ab5582ada971e2d0ff80a80dc74f12c00">m_solid</a> {false}</td></tr>
+<tr class="memitem:a579c608b422f303ff67051eca4a2adf2" id="r_a579c608b422f303ff67051eca4a2adf2"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a579c608b422f303ff67051eca4a2adf2">m_threads</a> {false}</td></tr>
+<tr class="memitem:a3f0d3095c693ac4d24e7a4759a3d33b4" id="r_a3f0d3095c693ac4d24e7a4759a3d33b4"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="#a3f0d3095c693ac4d24e7a4759a3d33b4">m_surfaceError</a></td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-friends" class="groupheader"><a id="friends" name="friends"></a>
+Friends</h2></td></tr>
+<tr class="memitem:a58dd62d9064c58a1e4bf7343009cebc1" id="r_a58dd62d9064c58a1e4bf7343009cebc1"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#a58dd62d9064c58a1e4bf7343009cebc1">xtsciBandSurface</a> (void *user, void *request)</td></tr>
+<tr class="memitem:a50de03d5bb93ee10d905e3c022557d59" id="r_a50de03d5bb93ee10d905e3c022557d59"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#a50de03d5bb93ee10d905e3c022557d59">xtsciSolidBandSurface</a> (void *user, void *request)</td></tr>
+</table>
+<a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>One rgsaddle band step. </p>
+<p><a class="el" href="classeonc_1_1Matter.html">Matter</a> owns positions; the session owns the projected-force assembly and the inner stepper. </p>
+
+<p class="definition">Definition at line <a class="el" href="XtsciBand_8h_source.html#l00029">29</a> of file <a class="el" href="XtsciBand_8h_source.html">XtsciBand.h</a>.</p>
+</div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
+<a id="ab57f4bb2ffdb9aa74a6a048bb0dcff5e" name="ab57f4bb2ffdb9aa74a6a048bb0dcff5e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab57f4bb2ffdb9aa74a6a048bb0dcff5e">&#9670;&#160;</a></span>XtsciBand() <span class="overload">[1/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">eonc::XtsciBand::XtsciBand </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classNudgedElasticBand.html">NudgedElasticBand</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>neb</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="classParameters.html">Parameters</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>params</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="XtsciBand_8cpp_source.html#l00429">429</a> of file <a class="el" href="XtsciBand_8cpp_source.html">XtsciBand.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  430</span>    : <a class="code hl_variable" href="#a0926f776e6dc24a017b26048d53c458d">m_neb</a>{&amp;neb},</div>
+<div class="line"><span class="lineno">  431</span>      <a class="code hl_variable" href="#ac8856358569d1d02eea8adde44078f79">m_maxMove</a>{params.<a class="code hl_function" href="classParameters.html#ae491b6ef463ab273a332843a66f9bdb8">optimizer_options</a>().<a class="code hl_variable" href="structeonc_1_1optimizer__options__t.html#ac66493c6be3d64dc0b86430b71abcade">max_move</a>},</div>
+<div class="line"><span class="lineno">  432</span>      <a class="code hl_variable" href="#a579c608b422f303ff67051eca4a2adf2">m_threads</a>{params.<a class="code hl_function" href="classParameters.html#a59bac76bd6b84cbdc50887d30346e129">main_options</a>().<a class="code hl_variable" href="structeonc_1_1main__options__t.html#a75af4b974ecda59c75b5425a71001e32">parallel</a>} {</div>
+<div class="line"><span class="lineno">  433</span>  rgsaddle_version_t stamp{};</div>
+<div class="line"><span class="lineno">  434</span>  checkStatus(rgsaddle_abi_stamp(&amp;stamp), <span class="stringliteral">&quot;rgsaddle_abi_stamp&quot;</span>);</div>
+<div class="line"><span class="lineno">  435</span>  <span class="keywordflow">if</span> (stamp.major != RGSADDLE_ABI_MAJOR) {</div>
+<div class="line"><span class="lineno">  436</span>    <span class="keywordflow">throw</span> std::runtime_error(<span class="stringliteral">&quot;incompatible rgsaddle ABI&quot;</span>);</div>
+<div class="line"><span class="lineno">  437</span>  }</div>
+<div class="line"><span class="lineno">  438</span>  <span class="keyword">const</span> <span class="keyword">auto</span> &amp;nebOpt = params.<a class="code hl_function" href="classParameters.html#a2bbe0a1457405761938b27193a002c47">neb_options</a>();</div>
+<div class="line"><span class="lineno">  439</span>  checkBandOptions(neb, nebOpt, stamp);</div>
+<div class="line"><span class="lineno">  440</span>  <span class="keyword">const</span> <span class="keyword">auto</span> nImages = <span class="keyword">static_cast&lt;</span>int64_t<span class="keyword">&gt;</span>(neb.<a class="code hl_variable" href="classNudgedElasticBand.html#a6cf868fd45b0fe9709dbe1ef19d5a7a9">numImages</a> + 2);</div>
+<div class="line"><span class="lineno">  441</span>  <span class="keyword">const</span> <span class="keyword">auto</span> nAtoms = <span class="keyword">static_cast&lt;</span>int64_t<span class="keyword">&gt;</span>(neb.<a class="code hl_variable" href="classNudgedElasticBand.html#a63b58bf79fe5352c34c9e9b76200b8e4">atoms</a>);</div>
+<div class="line"><span class="lineno">  442</span>  <span class="keywordflow">if</span> (nImages &lt; 3 || nAtoms &lt; 1) {</div>
+<div class="line"><span class="lineno">  443</span>    <span class="keywordflow">throw</span> std::runtime_error(<span class="stringliteral">&quot;rgsaddle band needs at least 3 images&quot;</span>);</div>
+<div class="line"><span class="lineno">  444</span>  }</div>
+<div class="line"><span class="lineno">  445</span>  <span class="keywordflow">if</span> (springKind(nebOpt) == RGSADDLE_SPRING_WEIGHTED) {</div>
+<div class="line"><span class="lineno">  446</span>    <a class="code hl_variable" href="#ae5a31d96b67529efdb7ec9aa46db27bc">m_springKs</a>.assign(<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(nImages - 1), nebOpt.spring.constant);</div>
+<div class="line"><span class="lineno">  447</span>  }</div>
+<div class="line"><span class="lineno">  448</span>  rgsaddle_band_config_t config{};</div>
+<div class="line"><span class="lineno">  449</span>  config.version = RGSADDLE_VERSION_INIT;</div>
+<div class="line"><span class="lineno">  450</span>  <span class="comment">// eOn removes the mean force of an image only when every atom is free</span></div>
+<div class="line"><span class="lineno">  451</span>  <span class="comment">// (eonc::neb::zeroTranslation). With a fixed atom the mean stays, so the</span></div>
+<div class="line"><span class="lineno">  452</span>  <span class="comment">// session never pushes fixed atoms that the host pins back after the step.</span></div>
+<div class="line"><span class="lineno">  453</span>  config.flags = 0;</div>
+<div class="line"><span class="lineno">  454</span>  <span class="keywordflow">if</span> (!neb.<a class="code hl_variable" href="classNudgedElasticBand.html#a439335bce7cd4472ee77291be8e0dafa">path</a>.empty() &amp;&amp;</div>
+<div class="line"><span class="lineno">  455</span>      neb.<a class="code hl_variable" href="classNudgedElasticBand.html#a439335bce7cd4472ee77291be8e0dafa">path</a>[0]-&gt;numberOfFreeAtoms() &lt; neb.<a class="code hl_variable" href="classNudgedElasticBand.html#a439335bce7cd4472ee77291be8e0dafa">path</a>[0]-&gt;numberOfAtoms()) {</div>
+<div class="line"><span class="lineno">  456</span>    config.flags |= RGSADDLE_BAND_KEEP_TRANSLATION;</div>
+<div class="line"><span class="lineno">  457</span>  }</div>
+<div class="line"><span class="lineno">  458</span><span class="preprocessor">#if RGSADDLE_ABI_MINOR &gt;= 21</span></div>
+<div class="line"><span class="lineno">  459</span>  <span class="comment">// From minor 21 a climbing session refines its climbing image alone</span></div>
+<div class="line"><span class="lineno">  460</span>  <span class="comment">// unless told not to. eOn&#39;s own controller runs OCI-NEB (ci_mmf), so</span></div>
+<div class="line"><span class="lineno">  461</span>  <span class="comment">// the session stays the plain CI-NEB, and every request keeps a band</span></div>
+<div class="line"><span class="lineno">  462</span>  <span class="comment">// shape the surface callback reads.</span></div>
+<div class="line"><span class="lineno">  463</span>  config.flags |= RGSADDLE_BAND_NO_MIN_MODE;</div>
+<div class="line"><span class="lineno">  464</span><span class="preprocessor">#endif</span></div>
+<div class="line"><span class="lineno">  465</span>  config.tangent = tangentKind(nebOpt);</div>
+<div class="line"><span class="lineno">  466</span>  config.spring = springKind(nebOpt);</div>
+<div class="line"><span class="lineno">  467</span>  config.projection = projectionKind(nebOpt);</div>
+<div class="line"><span class="lineno">  468</span>  config.method = methodKind(params);</div>
+<div class="line"><span class="lineno">  469</span>  config.spring_k = nebOpt.spring.om.enabled</div>
+<div class="line"><span class="lineno">  470</span>                        ? nebOpt.spring.constant * nebOpt.spring.om.k_scale</div>
+<div class="line"><span class="lineno">  471</span>                        : nebOpt.spring.constant;</div>
+<div class="line"><span class="lineno">  472</span>  config.spring_ks = <a class="code hl_variable" href="#ae5a31d96b67529efdb7ec9aa46db27bc">m_springKs</a>.empty() ? nullptr : <a class="code hl_variable" href="#ae5a31d96b67529efdb7ec9aa46db27bc">m_springKs</a>.data();</div>
+<div class="line"><span class="lineno">  473</span>  <span class="keywordflow">if</span> (nebOpt.climbing_image.enabled) {</div>
+<div class="line"><span class="lineno">  474</span><span class="preprocessor">#if RGSADDLE_ABI_MINOR &gt;= 17</span></div>
+<div class="line"><span class="lineno">  475</span>    <span class="comment">// eOn&#39;s ci_after and ci_after_rel as given; either may be 0.</span></div>
+<div class="line"><span class="lineno">  476</span>    config.flags |= RGSADDLE_BAND_CI_AFTER;</div>
+<div class="line"><span class="lineno">  477</span>    config.ci_trigger_factor = nebOpt.climbing_image.trigger_factor;</div>
+<div class="line"><span class="lineno">  478</span><span class="preprocessor">#else</span></div>
+<div class="line"><span class="lineno">  479</span>    config.ci_trigger_factor = nebOpt.climbing_image.trigger_factor &gt; 0.0</div>
+<div class="line"><span class="lineno">  480</span>                                   ? nebOpt.climbing_image.trigger_factor</div>
+<div class="line"><span class="lineno">  481</span>                                   : 1.0e-300;</div>
+<div class="line"><span class="lineno">  482</span><span class="preprocessor">#endif</span></div>
+<div class="line"><span class="lineno">  483</span>    config.ci_trigger_force = nebOpt.climbing_image.trigger_force;</div>
+<div class="line"><span class="lineno">  484</span>  } <span class="keywordflow">else</span> {</div>
+<div class="line"><span class="lineno">  485</span>    config.ci_trigger_factor = 0.0;</div>
+<div class="line"><span class="lineno">  486</span>    config.ci_trigger_force = 0.0;</div>
+<div class="line"><span class="lineno">  487</span>  }</div>
+<div class="line"><span class="lineno">  488</span>  <a class="code hl_variable" href="#ab5582ada971e2d0ff80a80dc74f12c00">m_solid</a> = neb.<a class="code hl_function" href="classNudgedElasticBand.html#ac2eb7f0347cd3635da7883fa6c87f1e6">solidState</a>();</div>
+<div class="line"><span class="lineno">  489</span>  <span class="keywordflow">if</span> (!<a class="code hl_variable" href="#ab5582ada971e2d0ff80a80dc74f12c00">m_solid</a> &amp;&amp; !neb.<a class="code hl_variable" href="classNudgedElasticBand.html#a439335bce7cd4472ee77291be8e0dafa">path</a>.empty() &amp;&amp; neb.<a class="code hl_variable" href="classNudgedElasticBand.html#a439335bce7cd4472ee77291be8e0dafa">path</a>[0]-&gt;getPeriodic()) {</div>
+<div class="line"><span class="lineno">  490</span>    <span class="keyword">const</span> <a class="code hl_typedef" href="Eigen_8h.html#a5a21583e98df78e5b867b370291714d0">Matrix3d</a> cell = neb.<a class="code hl_variable" href="classNudgedElasticBand.html#a439335bce7cd4472ee77291be8e0dafa">path</a>[0]-&gt;getCell();</div>
+<div class="line"><span class="lineno">  491</span>    <a class="code hl_variable" href="#aac517071ca7242491e3853f459db0b0a">m_cell</a>.assign(cell.data(), cell.data() + 9);</div>
+<div class="line"><span class="lineno">  492</span>    config.cell = <a class="code hl_variable" href="#aac517071ca7242491e3853f459db0b0a">m_cell</a>.data();</div>
+<div class="line"><span class="lineno">  493</span>  }</div>
+<div class="line"><span class="lineno">  494</span>  config.force_tol = nebOpt.force_tolerance;</div>
+<div class="line"><span class="lineno">  495</span>  config.max_move = <a class="code hl_variable" href="#ac8856358569d1d02eea8adde44078f79">m_maxMove</a> &gt; 0.0 ? <a class="code hl_variable" href="#ac8856358569d1d02eea8adde44078f79">m_maxMove</a> : 0.2;</div>
+<div class="line"><span class="lineno">  496</span>  config.memory = std::max&lt;long&gt;(1, params.<a class="code hl_function" href="classParameters.html#ae491b6ef463ab273a332843a66f9bdb8">optimizer_options</a>().<a class="code hl_variable" href="structeonc_1_1optimizer__options__t.html#aecd561f518b5642e657026cf221610f3">lbfgs</a>.<a class="code hl_variable" href="structeonc_1_1optimizer__options__t_1_1lbfgs__t.html#a50370f0adc5e4b6dec99a21ec7970a20">memory</a>);</div>
+<div class="line"><span class="lineno">  497</span> </div>
+<div class="line"><span class="lineno">  498</span>  std::vector&lt;double&gt; positions(<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(nImages * 3 * nAtoms), 0.0);</div>
+<div class="line"><span class="lineno">  499</span>  <span class="keywordflow">for</span> (int64_t i = 0; i &lt; nImages; ++i) {</div>
+<div class="line"><span class="lineno">  500</span>    <span class="keyword">const</span> <a class="code hl_typedef" href="Eigen_8h.html#aea209ab15a3a73f26fa44267131921dd">AtomMatrix</a> &amp;pos = neb.<a class="code hl_variable" href="classNudgedElasticBand.html#a439335bce7cd4472ee77291be8e0dafa">path</a>[i]-&gt;getPositions();</div>
+<div class="line"><span class="lineno">  501</span>    std::copy(pos.data(), pos.data() + pos.size(),</div>
+<div class="line"><span class="lineno">  502</span>              positions.begin() + <span class="keyword">static_cast&lt;</span>std::ptrdiff_t<span class="keyword">&gt;</span>(i * pos.size()));</div>
+<div class="line"><span class="lineno">  503</span>  }</div>
+<div class="line"><span class="lineno">  504</span>  <span class="keywordflow">if</span> (<a class="code hl_variable" href="#ab5582ada971e2d0ff80a80dc74f12c00">m_solid</a>) {</div>
+<div class="line"><span class="lineno">  505</span><span class="preprocessor">#if RGSADDLE_ABI_MINOR &gt;= 17</span></div>
+<div class="line"><span class="lineno">  506</span>    <span class="comment">// Each image keeps its cell; prepareSolidState already put every cell</span></div>
+<div class="line"><span class="lineno">  507</span>    <span class="comment">// in lower-triangular form, which rgsaddle requires.</span></div>
+<div class="line"><span class="lineno">  508</span>    std::vector&lt;double&gt; cells(<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(nImages * 9), 0.0);</div>
+<div class="line"><span class="lineno">  509</span>    <span class="keywordflow">for</span> (int64_t i = 0; i &lt; nImages; ++i) {</div>
+<div class="line"><span class="lineno">  510</span>      cellToRowMajor(neb.<a class="code hl_variable" href="classNudgedElasticBand.html#a439335bce7cd4472ee77291be8e0dafa">path</a>[i]-&gt;getCell(), cells.data() + 9 * i);</div>
+<div class="line"><span class="lineno">  511</span>    }</div>
+<div class="line"><span class="lineno">  512</span>    <span class="keyword">const</span> <span class="keyword">auto</span> &amp;solid = nebOpt.solid_state;</div>
+<div class="line"><span class="lineno">  513</span>    <a class="code hl_variable" href="#a81b2c74c485f46df6c0351b87a00e119">m_band</a> =</div>
+<div class="line"><span class="lineno">  514</span>        rgsaddle_band_create_solid(&amp;config, nImages, nAtoms, positions.data(),</div>
+<div class="line"><span class="lineno">  515</span>                                   cells.data(), solid.pressure, solid.weight);</div>
+<div class="line"><span class="lineno">  516</span>    <span class="keywordflow">if</span> (<a class="code hl_variable" href="#a81b2c74c485f46df6c0351b87a00e119">m_band</a> == <span class="keyword">nullptr</span>) {</div>
+<div class="line"><span class="lineno">  517</span>      <span class="keywordflow">throw</span> std::runtime_error(<span class="stringliteral">&quot;rgsaddle_band_create_solid failed&quot;</span>);</div>
+<div class="line"><span class="lineno">  518</span>    }</div>
+<div class="line"><span class="lineno">  519</span>    <span class="keywordflow">return</span>;</div>
+<div class="line"><span class="lineno">  520</span><span class="preprocessor">#else</span></div>
+<div class="line"><span class="lineno">  521</span>    <span class="keywordflow">throw</span> std::runtime_error(</div>
+<div class="line"><span class="lineno">  522</span>        <span class="stringliteral">&quot;solid_state NEB on the rgsaddle band needs rgsaddle ABI minor 17 &quot;</span></div>
+<div class="line"><span class="lineno">  523</span>        <span class="stringliteral">&quot;or newer (built against minor &quot;</span> +</div>
+<div class="line"><span class="lineno">  524</span>        std::to_string(RGSADDLE_ABI_MINOR) +</div>
+<div class="line"><span class="lineno">  525</span>        <span class="stringliteral">&quot;); the older band keeps every cell fixed. Use a newer rgsaddle or &quot;</span></div>
+<div class="line"><span class="lineno">  526</span>        <span class="stringliteral">&quot;an eOn optimizer for opt_method&quot;</span>);</div>
+<div class="line"><span class="lineno">  527</span><span class="preprocessor">#endif</span></div>
+<div class="line"><span class="lineno">  528</span>  }</div>
+<div class="line"><span class="lineno">  529</span>  <a class="code hl_variable" href="#a81b2c74c485f46df6c0351b87a00e119">m_band</a> = rgsaddle_band_create(&amp;config, nImages, nAtoms, positions.data());</div>
+<div class="line"><span class="lineno">  530</span>  <span class="keywordflow">if</span> (<a class="code hl_variable" href="#a81b2c74c485f46df6c0351b87a00e119">m_band</a> == <span class="keyword">nullptr</span>) {</div>
+<div class="line"><span class="lineno">  531</span>    <span class="keywordflow">throw</span> std::runtime_error(<span class="stringliteral">&quot;rgsaddle_band_create failed&quot;</span>);</div>
+<div class="line"><span class="lineno">  532</span>  }</div>
+<div class="line"><span class="lineno">  533</span><span class="preprocessor">#if RGSADDLE_ABI_MINOR &gt;= 40</span></div>
+<div class="line"><span class="lineno">  534</span>  <span class="comment">// Plain CI-NEB stops on the band force. The optional curvature</span></div>
+<div class="line"><span class="lineno">  535</span>  <span class="comment">// certification displaces the climbing image to probe its Hessian.</span></div>
+<div class="line"><span class="lineno">  536</span>  <span class="keywordflow">if</span> (stamp.minor &gt;= 40 &amp;&amp; !nebOpt.climbing_image.ocineb.use_mmf) {</div>
+<div class="line"><span class="lineno">  537</span>    <span class="keyword">const</span> <span class="keywordtype">int</span> rc = rgsaddle_band_set_saddle_check(<a class="code hl_variable" href="#a81b2c74c485f46df6c0351b87a00e119">m_band</a>, <span class="keyword">nullptr</span>);</div>
+<div class="line"><span class="lineno">  538</span>    <span class="keywordflow">if</span> (rc != RGSADDLE_OK) {</div>
+<div class="line"><span class="lineno">  539</span>      rgsaddle_band_free(<a class="code hl_variable" href="#a81b2c74c485f46df6c0351b87a00e119">m_band</a>);</div>
+<div class="line"><span class="lineno">  540</span>      <a class="code hl_variable" href="#a81b2c74c485f46df6c0351b87a00e119">m_band</a> = <span class="keyword">nullptr</span>;</div>
+<div class="line"><span class="lineno">  541</span>      checkStatus(rc, <span class="stringliteral">&quot;rgsaddle_band_set_saddle_check&quot;</span>);</div>
+<div class="line"><span class="lineno">  542</span>    }</div>
+<div class="line"><span class="lineno">  543</span>  }</div>
+<div class="line"><span class="lineno">  544</span><span class="preprocessor">#endif</span></div>
+<div class="line"><span class="lineno">  545</span><span class="preprocessor">#ifdef WITH_RGSADDLE_BAND_PRECON</span></div>
+<div class="line"><span class="lineno">  546</span>  <span class="keywordflow">if</span> (nebOpt.band.precon == <span class="stringliteral">&quot;exp&quot;</span>) {</div>
+<div class="line"><span class="lineno">  547</span>    <span class="comment">// a, c_stab and r_cut_factor at 0 take rgsaddle&#39;s 3, 0.1 and 2.</span></div>
+<div class="line"><span class="lineno">  548</span>    <span class="keyword">const</span> <span class="keywordtype">int</span> rc = rgsaddle_band_set_exp_precon(<a class="code hl_variable" href="#a81b2c74c485f46df6c0351b87a00e119">m_band</a>, 0.0, 0.0,</div>
+<div class="line"><span class="lineno">  549</span>                                                nebOpt.band.precon_mu, 0.0);</div>
+<div class="line"><span class="lineno">  550</span>    <span class="keywordflow">if</span> (rc != RGSADDLE_OK) {</div>
+<div class="line"><span class="lineno">  551</span>      rgsaddle_band_free(<a class="code hl_variable" href="#a81b2c74c485f46df6c0351b87a00e119">m_band</a>);</div>
+<div class="line"><span class="lineno">  552</span>      <a class="code hl_variable" href="#a81b2c74c485f46df6c0351b87a00e119">m_band</a> = <span class="keyword">nullptr</span>;</div>
+<div class="line"><span class="lineno">  553</span>      checkStatus(rc, <span class="stringliteral">&quot;rgsaddle_band_set_exp_precon&quot;</span>);</div>
+<div class="line"><span class="lineno">  554</span>    }</div>
+<div class="line"><span class="lineno">  555</span>  }</div>
+<div class="line"><span class="lineno">  556</span><span class="preprocessor">#endif</span></div>
+<div class="line"><span class="lineno">  557</span>}</div>
+<div class="ttc" id="aEigen_8h_html_a5a21583e98df78e5b867b370291714d0"><div class="ttname"><a href="Eigen_8h.html#a5a21583e98df78e5b867b370291714d0">Matrix3d</a></div><div class="ttdeci">Eigen::Matrix&lt; double, 3, 3, eOnStorageOrder &gt; Matrix3d</div><div class="ttdef"><b>Definition</b> <a href="Eigen_8h_source.html#l00035">Eigen.h:35</a></div></div>
+<div class="ttc" id="aEigen_8h_html_aea209ab15a3a73f26fa44267131921dd"><div class="ttname"><a href="Eigen_8h.html#aea209ab15a3a73f26fa44267131921dd">AtomMatrix</a></div><div class="ttdeci">Eigen::Matrix&lt; double, Eigen::Dynamic, 3, eOnStorageOrder &gt; AtomMatrix</div><div class="ttdef"><b>Definition</b> <a href="Eigen_8h_source.html#l00037">Eigen.h:37</a></div></div>
+<div class="ttc" id="aclassNudgedElasticBand_html_a439335bce7cd4472ee77291be8e0dafa"><div class="ttname"><a href="classNudgedElasticBand.html#a439335bce7cd4472ee77291be8e0dafa">NudgedElasticBand::path</a></div><div class="ttdeci">std::vector&lt; std::shared_ptr&lt; Matter &gt; &gt; path</div><div class="ttdef"><b>Definition</b> <a href="NudgedElasticBand_8h_source.html#l00109">NudgedElasticBand.h:109</a></div></div>
+<div class="ttc" id="aclassNudgedElasticBand_html_a63b58bf79fe5352c34c9e9b76200b8e4"><div class="ttname"><a href="classNudgedElasticBand.html#a63b58bf79fe5352c34c9e9b76200b8e4">NudgedElasticBand::atoms</a></div><div class="ttdeci">int atoms</div><div class="ttdef"><b>Definition</b> <a href="NudgedElasticBand_8h_source.html#l00104">NudgedElasticBand.h:104</a></div></div>
+<div class="ttc" id="aclassNudgedElasticBand_html_a6cf868fd45b0fe9709dbe1ef19d5a7a9"><div class="ttname"><a href="classNudgedElasticBand.html#a6cf868fd45b0fe9709dbe1ef19d5a7a9">NudgedElasticBand::numImages</a></div><div class="ttdeci">long numImages</div><div class="ttdef"><b>Definition</b> <a href="NudgedElasticBand_8h_source.html#l00105">NudgedElasticBand.h:105</a></div></div>
+<div class="ttc" id="aclassNudgedElasticBand_html_ac2eb7f0347cd3635da7883fa6c87f1e6"><div class="ttname"><a href="classNudgedElasticBand.html#ac2eb7f0347cd3635da7883fa6c87f1e6">NudgedElasticBand::solidState</a></div><div class="ttdeci">bool solidState() const noexcept</div><div class="ttdef"><b>Definition</b> <a href="NudgedElasticBand_8h_source.html#l00062">NudgedElasticBand.h:62</a></div></div>
+<div class="ttc" id="aclassParameters_html_a2bbe0a1457405761938b27193a002c47"><div class="ttname"><a href="classParameters.html#a2bbe0a1457405761938b27193a002c47">Parameters::neb_options</a></div><div class="ttdeci">const neb_options_t &amp; neb_options() const</div><div class="ttdef"><b>Definition</b> <a href="ParametersAccess_8cpp_source.html#l00180">ParametersAccess.cpp:180</a></div></div>
+<div class="ttc" id="aclassParameters_html_a59bac76bd6b84cbdc50887d30346e129"><div class="ttname"><a href="classParameters.html#a59bac76bd6b84cbdc50887d30346e129">Parameters::main_options</a></div><div class="ttdeci">const main_options_t &amp; main_options() const</div><div class="ttdef"><b>Definition</b> <a href="ParametersAccess_8cpp_source.html#l00075">ParametersAccess.cpp:75</a></div></div>
+<div class="ttc" id="aclassParameters_html_ae491b6ef463ab273a332843a66f9bdb8"><div class="ttname"><a href="classParameters.html#ae491b6ef463ab273a332843a66f9bdb8">Parameters::optimizer_options</a></div><div class="ttdeci">const optimizer_options_t &amp; optimizer_options() const</div><div class="ttdef"><b>Definition</b> <a href="ParametersAccess_8cpp_source.html#l00131">ParametersAccess.cpp:131</a></div></div>
+<div class="ttc" id="aclasseonc_1_1XtsciBand_html_a0926f776e6dc24a017b26048d53c458d"><div class="ttname"><a href="#a0926f776e6dc24a017b26048d53c458d">eonc::XtsciBand::m_neb</a></div><div class="ttdeci">NudgedElasticBand * m_neb</div><div class="ttdef"><b>Definition</b> <a href="XtsciBand_8h_source.html#l00054">XtsciBand.h:54</a></div></div>
+<div class="ttc" id="aclasseonc_1_1XtsciBand_html_a579c608b422f303ff67051eca4a2adf2"><div class="ttname"><a href="#a579c608b422f303ff67051eca4a2adf2">eonc::XtsciBand::m_threads</a></div><div class="ttdeci">bool m_threads</div><div class="ttdef"><b>Definition</b> <a href="XtsciBand_8h_source.html#l00063">XtsciBand.h:63</a></div></div>
+<div class="ttc" id="aclasseonc_1_1XtsciBand_html_a81b2c74c485f46df6c0351b87a00e119"><div class="ttname"><a href="#a81b2c74c485f46df6c0351b87a00e119">eonc::XtsciBand::m_band</a></div><div class="ttdeci">RgsaddleBand * m_band</div><div class="ttdef"><b>Definition</b> <a href="XtsciBand_8h_source.html#l00055">XtsciBand.h:55</a></div></div>
+<div class="ttc" id="aclasseonc_1_1XtsciBand_html_aac517071ca7242491e3853f459db0b0a"><div class="ttname"><a href="#aac517071ca7242491e3853f459db0b0a">eonc::XtsciBand::m_cell</a></div><div class="ttdeci">std::vector&lt; double &gt; m_cell</div><div class="ttdef"><b>Definition</b> <a href="XtsciBand_8h_source.html#l00057">XtsciBand.h:57</a></div></div>
+<div class="ttc" id="aclasseonc_1_1XtsciBand_html_ab5582ada971e2d0ff80a80dc74f12c00"><div class="ttname"><a href="#ab5582ada971e2d0ff80a80dc74f12c00">eonc::XtsciBand::m_solid</a></div><div class="ttdeci">bool m_solid</div><div class="ttdef"><b>Definition</b> <a href="XtsciBand_8h_source.html#l00061">XtsciBand.h:61</a></div></div>
+<div class="ttc" id="aclasseonc_1_1XtsciBand_html_ac8856358569d1d02eea8adde44078f79"><div class="ttname"><a href="#ac8856358569d1d02eea8adde44078f79">eonc::XtsciBand::m_maxMove</a></div><div class="ttdeci">double m_maxMove</div><div class="ttdef"><b>Definition</b> <a href="XtsciBand_8h_source.html#l00059">XtsciBand.h:59</a></div></div>
+<div class="ttc" id="aclasseonc_1_1XtsciBand_html_ae5a31d96b67529efdb7ec9aa46db27bc"><div class="ttname"><a href="#ae5a31d96b67529efdb7ec9aa46db27bc">eonc::XtsciBand::m_springKs</a></div><div class="ttdeci">std::vector&lt; double &gt; m_springKs</div><div class="ttdef"><b>Definition</b> <a href="XtsciBand_8h_source.html#l00056">XtsciBand.h:56</a></div></div>
+<div class="ttc" id="astructeonc_1_1main__options__t_html_a75af4b974ecda59c75b5425a71001e32"><div class="ttname"><a href="structeonc_1_1main__options__t.html#a75af4b974ecda59c75b5425a71001e32">eonc::main_options_t::parallel</a></div><div class="ttdeci">bool parallel</div><div class="ttdef"><b>Definition</b> <a href="ParametersOptions_8h_source.html#l00093">ParametersOptions.h:93</a></div></div>
+<div class="ttc" id="astructeonc_1_1optimizer__options__t_1_1lbfgs__t_html_a50370f0adc5e4b6dec99a21ec7970a20"><div class="ttname"><a href="structeonc_1_1optimizer__options__t_1_1lbfgs__t.html#a50370f0adc5e4b6dec99a21ec7970a20">eonc::optimizer_options_t::lbfgs_t::memory</a></div><div class="ttdeci">long memory</div><div class="ttdef"><b>Definition</b> <a href="ParametersOptions_8h_source.html#l00360">ParametersOptions.h:360</a></div></div>
+<div class="ttc" id="astructeonc_1_1optimizer__options__t_html_ac66493c6be3d64dc0b86430b71abcade"><div class="ttname"><a href="structeonc_1_1optimizer__options__t.html#ac66493c6be3d64dc0b86430b71abcade">eonc::optimizer_options_t::max_move</a></div><div class="ttdeci">double max_move</div><div class="ttdef"><b>Definition</b> <a href="ParametersOptions_8h_source.html#l00349">ParametersOptions.h:349</a></div></div>
+<div class="ttc" id="astructeonc_1_1optimizer__options__t_html_aecd561f518b5642e657026cf221610f3"><div class="ttname"><a href="structeonc_1_1optimizer__options__t.html#aecd561f518b5642e657026cf221610f3">eonc::optimizer_options_t::lbfgs</a></div><div class="ttdeci">struct eonc::optimizer_options_t::lbfgs_t lbfgs</div></div>
+</div><!-- fragment -->
+</div>
+</div>
+<a id="a9ab802e841910b20874ad20d626ad111" name="a9ab802e841910b20874ad20d626ad111"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9ab802e841910b20874ad20d626ad111">&#9670;&#160;</a></span>~XtsciBand()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">eonc::XtsciBand::~XtsciBand </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="XtsciBand_8cpp_source.html#l00559">559</a> of file <a class="el" href="XtsciBand_8cpp_source.html">XtsciBand.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  559</span>{ rgsaddle_band_free(<a class="code hl_variable" href="#a81b2c74c485f46df6c0351b87a00e119">m_band</a>); }</div>
+</div><!-- fragment -->
+</div>
+</div>
+<a id="acfc36c65ec32d2ecab3d57c430ee7e9f" name="acfc36c65ec32d2ecab3d57c430ee7e9f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#acfc36c65ec32d2ecab3d57c430ee7e9f">&#9670;&#160;</a></span>XtsciBand() <span class="overload">[2/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">eonc::XtsciBand::XtsciBand </td>
+          <td>(</td>
+          <td class="paramtype">const XtsciBand &amp;</td>          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel delete">delete</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="a966ea52b513b113a5c908172ba1d51aa" name="a966ea52b513b113a5c908172ba1d51aa"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a966ea52b513b113a5c908172ba1d51aa">&#9670;&#160;</a></span>forImages()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename Work&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void eonc::XtsciBand::forImages </td>
+          <td>(</td>
+          <td class="paramtype">int64_t</td>          <td class="paramname"><span class="paramname"><em>n</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">Work &amp;&amp;</td>          <td class="paramname"><span class="paramname"><em>work</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="XtsciBand_8cpp_source.html#l00561">561</a> of file <a class="el" href="XtsciBand_8cpp_source.html">XtsciBand.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  561</span>                                                                         {</div>
+<div class="line"><span class="lineno">  562</span>  <span class="keywordflow">if</span> (<a class="code hl_variable" href="#a579c608b422f303ff67051eca4a2adf2">m_threads</a> &amp;&amp; n &gt; 1) {</div>
+<div class="line"><span class="lineno">  563</span>    <a class="code hl_function" href="namespaceeonc.html#ab3bf7e08fbd5f88088ee9d8f84d60927">eonc::forEachImage</a>(<span class="keyword">static_cast&lt;</span><span class="keywordtype">long</span><span class="keyword">&gt;</span>(n),</div>
+<div class="line"><span class="lineno">  564</span>                       [&amp;](<span class="keywordtype">long</span> k) { work(<span class="keyword">static_cast&lt;</span>int64_t<span class="keyword">&gt;</span>(k - 1)); });</div>
+<div class="line"><span class="lineno">  565</span>    <span class="keywordflow">return</span>;</div>
+<div class="line"><span class="lineno">  566</span>  }</div>
+<div class="line"><span class="lineno">  567</span>  <span class="keywordflow">for</span> (int64_t i = 0; i &lt; n; ++i) {</div>
+<div class="line"><span class="lineno">  568</span>    work(i);</div>
+<div class="line"><span class="lineno">  569</span>  }</div>
+<div class="line"><span class="lineno">  570</span>}</div>
+<div class="ttc" id="anamespaceeonc_html_ab3bf7e08fbd5f88088ee9d8f84d60927"><div class="ttname"><a href="namespaceeonc.html#ab3bf7e08fbd5f88088ee9d8f84d60927">eonc::forEachImage</a></div><div class="ttdeci">void forEachImage(long n, Work &amp;&amp;work)</div><div class="ttdef"><b>Definition</b> <a href="ForEachImage_8h_source.html#l00191">ForEachImage.h:191</a></div></div>
+</div><!-- fragment -->
+</div>
+</div>
+<a id="a033af3b1c0fd021498f0bbb7213c656b" name="a033af3b1c0fd021498f0bbb7213c656b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a033af3b1c0fd021498f0bbb7213c656b">&#9670;&#160;</a></span>operator=()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="#ab57f4bb2ffdb9aa74a6a048bb0dcff5e">XtsciBand</a> &amp; eonc::XtsciBand::operator= </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="#ab57f4bb2ffdb9aa74a6a048bb0dcff5e">XtsciBand</a> &amp;</td>          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel delete">delete</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a5d3b79c18a2bbd2ad75bbb2db0913260" name="a5d3b79c18a2bbd2ad75bbb2db0913260"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5d3b79c18a2bbd2ad75bbb2db0913260">&#9670;&#160;</a></span>reset()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void eonc::XtsciBand::reset </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Drop stepper history after a host reparameterization. </p>
+
+<p class="definition">Definition at line <a class="el" href="XtsciBand_8cpp_source.html#l00584">584</a> of file <a class="el" href="XtsciBand_8cpp_source.html">XtsciBand.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  584</span>                      {</div>
+<div class="line"><span class="lineno">  585</span><span class="preprocessor">#if RGSADDLE_ABI_MINOR &gt;= 5</span></div>
+<div class="line"><span class="lineno">  586</span>  <span class="comment">// Same surface: drop the optimizer history and climbing state, keep the</span></div>
+<div class="line"><span class="lineno">  587</span>  <span class="comment">// endpoint energies and the last evaluation.</span></div>
+<div class="line"><span class="lineno">  588</span>  checkStatus(rgsaddle_band_restart(<a class="code hl_variable" href="#a81b2c74c485f46df6c0351b87a00e119">m_band</a>), <span class="stringliteral">&quot;rgsaddle_band_restart&quot;</span>);</div>
+<div class="line"><span class="lineno">  589</span><span class="preprocessor">#else</span></div>
+<div class="line"><span class="lineno">  590</span>  checkStatus(rgsaddle_band_reset(<a class="code hl_variable" href="#a81b2c74c485f46df6c0351b87a00e119">m_band</a>), <span class="stringliteral">&quot;rgsaddle_band_reset&quot;</span>);</div>
+<div class="line"><span class="lineno">  591</span><span class="preprocessor">#endif</span></div>
+<div class="line"><span class="lineno">  592</span>}</div>
+</div><!-- fragment -->
+</div>
+</div>
+<a id="a0129886a46261e78b12523cff96061d4" name="a0129886a46261e78b12523cff96061d4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0129886a46261e78b12523cff96061d4">&#9670;&#160;</a></span>sessionMatchesPath()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool eonc::XtsciBand::sessionMatchesPath </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="XtsciBand_8cpp_source.html#l00738">738</a> of file <a class="el" href="XtsciBand_8cpp_source.html">XtsciBand.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  738</span>                                         {</div>
+<div class="line"><span class="lineno">  739</span>  <span class="keyword">const</span> <span class="keyword">auto</span> nImages = <span class="keyword">static_cast&lt;</span>int64_t<span class="keyword">&gt;</span>(<a class="code hl_variable" href="#a0926f776e6dc24a017b26048d53c458d">m_neb</a>-&gt;numImages + 2);</div>
+<div class="line"><span class="lineno">  740</span>  <span class="keyword">const</span> <span class="keyword">auto</span> nAtoms = <span class="keyword">static_cast&lt;</span>int64_t<span class="keyword">&gt;</span>(<a class="code hl_variable" href="#a0926f776e6dc24a017b26048d53c458d">m_neb</a>-&gt;atoms);</div>
+<div class="line"><span class="lineno">  741</span>  std::vector&lt;double&gt; positions(<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(nImages * 3 * nAtoms));</div>
+<div class="line"><span class="lineno">  742</span>  <span class="keywordflow">if</span> (rgsaddle_band_positions(<a class="code hl_variable" href="#a81b2c74c485f46df6c0351b87a00e119">m_band</a>, positions.data()) != RGSADDLE_OK) {</div>
+<div class="line"><span class="lineno">  743</span>    <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><span class="lineno">  744</span>  }</div>
+<div class="line"><span class="lineno">  745</span>  <span class="keyword">const</span> <span class="keyword">auto</span> dof = <span class="keyword">static_cast&lt;</span>std::ptrdiff_t<span class="keyword">&gt;</span>(3 * nAtoms);</div>
+<div class="line"><span class="lineno">  746</span>  <span class="keywordflow">for</span> (int64_t i = 0; i &lt; nImages; ++i) {</div>
+<div class="line"><span class="lineno">  747</span>    <span class="keyword">const</span> <a class="code hl_typedef" href="Eigen_8h.html#aea209ab15a3a73f26fa44267131921dd">AtomMatrix</a> &amp;pos = <a class="code hl_variable" href="#a0926f776e6dc24a017b26048d53c458d">m_neb</a>-&gt;path[<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(i)]-&gt;getPositions();</div>
+<div class="line"><span class="lineno">  748</span>    <span class="keywordflow">if</span> (!std::equal(pos.data(), pos.data() + dof,</div>
+<div class="line"><span class="lineno">  749</span>                    positions.begin() + i * dof)) {</div>
+<div class="line"><span class="lineno">  750</span>      <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><span class="lineno">  751</span>    }</div>
+<div class="line"><span class="lineno">  752</span>  }</div>
+<div class="line"><span class="lineno">  753</span>  <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
+<div class="line"><span class="lineno">  754</span>}</div>
+</div><!-- fragment -->
+</div>
+</div>
+<a id="ad408c3a923557280fb150318d2fbf057" name="ad408c3a923557280fb150318d2fbf057"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad408c3a923557280fb150318d2fbf057">&#9670;&#160;</a></span>step()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void eonc::XtsciBand::step </td>
+          <td>(</td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>maxMove</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Assemble the band force and take one stepper step. </p>
+
+<p class="definition">Definition at line <a class="el" href="XtsciBand_8cpp_source.html#l00594">594</a> of file <a class="el" href="XtsciBand_8cpp_source.html">XtsciBand.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  594</span>                                   {</div>
+<div class="line"><span class="lineno">  595</span>  <span class="keywordflow">if</span> (maxMove &gt; 0.0) {</div>
+<div class="line"><span class="lineno">  596</span>    <a class="code hl_variable" href="#ac8856358569d1d02eea8adde44078f79">m_maxMove</a> = maxMove;</div>
+<div class="line"><span class="lineno">  597</span>  }</div>
+<div class="line"><span class="lineno">  598</span>  <span class="keywordflow">if</span> (<a class="code hl_variable" href="#ab5582ada971e2d0ff80a80dc74f12c00">m_solid</a>) {</div>
+<div class="line"><span class="lineno">  599</span>    <a class="code hl_function" href="#a3367658d5f0340df5f77e00cfd89f61a">stepSolid</a>();</div>
+<div class="line"><span class="lineno">  600</span>    <span class="keywordflow">return</span>;</div>
+<div class="line"><span class="lineno">  601</span>  }</div>
+<div class="line"><span class="lineno">  602</span>  <span class="keyword">const</span> <span class="keyword">auto</span> nImages = <span class="keyword">static_cast&lt;</span>int64_t<span class="keyword">&gt;</span>(<a class="code hl_variable" href="#a0926f776e6dc24a017b26048d53c458d">m_neb</a>-&gt;numImages + 2);</div>
+<div class="line"><span class="lineno">  603</span>  <a class="code hl_variable" href="#ac074e61dba4a60ed4c896533bb5118bf">m_fixed</a>.resize(<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(nImages));</div>
+<div class="line"><span class="lineno">  604</span>  <a class="code hl_function" href="#a966ea52b513b113a5c908172ba1d51aa">forImages</a>(nImages, [&amp;](int64_t i) {</div>
+<div class="line"><span class="lineno">  605</span>    <a class="code hl_variable" href="#ac074e61dba4a60ed4c896533bb5118bf">m_fixed</a>[<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(i)] =</div>
+<div class="line"><span class="lineno">  606</span>        <a class="code hl_variable" href="#a0926f776e6dc24a017b26048d53c458d">m_neb</a>-&gt;path[<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(i)]-&gt;getPositions();</div>
+<div class="line"><span class="lineno">  607</span>  });</div>
+<div class="line"><span class="lineno">  608</span>  <span class="comment">// The session holds the band of the last step. Resending it drops the</span></div>
+<div class="line"><span class="lineno">  609</span>  <span class="comment">// session&#39;s cached endpoint and start-point evaluations, so only a band</span></div>
+<div class="line"><span class="lineno">  610</span>  <span class="comment">// moved outside the session (a reparameterization) is resent.</span></div>
+<div class="line"><span class="lineno">  611</span><span class="preprocessor">#if RGSADDLE_ABI_MINOR &gt;= 5</span></div>
+<div class="line"><span class="lineno">  612</span>  <span class="comment">// Unchanged rows cost nothing: the session keeps its cached values.</span></div>
+<div class="line"><span class="lineno">  613</span>  <a class="code hl_function" href="#adb3d7ad08e840078dd00888d86a6f2a7">syncFromPath</a>();</div>
+<div class="line"><span class="lineno">  614</span><span class="preprocessor">#else</span></div>
+<div class="line"><span class="lineno">  615</span>  <span class="keywordflow">if</span> (!<a class="code hl_function" href="#a0129886a46261e78b12523cff96061d4">sessionMatchesPath</a>()) {</div>
+<div class="line"><span class="lineno">  616</span>    <a class="code hl_function" href="#adb3d7ad08e840078dd00888d86a6f2a7">syncFromPath</a>();</div>
+<div class="line"><span class="lineno">  617</span>  }</div>
+<div class="line"><span class="lineno">  618</span><span class="preprocessor">#endif</span></div>
+<div class="line"><span class="lineno">  619</span>  rgsaddle_report_t report{};</div>
+<div class="line"><span class="lineno">  620</span>  <span class="keyword">const</span> <span class="keywordtype">int</span> rc = xts_band_step(<a class="code hl_variable" href="#a81b2c74c485f46df6c0351b87a00e119">m_band</a>, surfaceCallback, <span class="keyword">this</span>, &amp;report);</div>
+<div class="line"><span class="lineno">  621</span><span class="preprocessor">#if RGSADDLE_ABI_MINOR &gt;= 17</span></div>
+<div class="line"><span class="lineno">  622</span>  <span class="comment">// A stalled step leaves the band as it was. The NEB loop then runs into</span></div>
+<div class="line"><span class="lineno">  623</span>  <span class="comment">// max_iterations, as it does when a host optimizer stops making progress.</span></div>
+<div class="line"><span class="lineno">  624</span>  <span class="keywordflow">if</span> (rc == RGSADDLE_STALLED) {</div>
+<div class="line"><span class="lineno">  625</span>    <span class="keywordflow">return</span>;</div>
+<div class="line"><span class="lineno">  626</span>  }</div>
+<div class="line"><span class="lineno">  627</span><span class="preprocessor">#endif</span></div>
+<div class="line"><span class="lineno">  628</span>  checkStatus(rc, <span class="stringliteral">&quot;xts_band_step&quot;</span>);</div>
+<div class="line"><span class="lineno">  629</span>  <span class="keyword">const</span> <span class="keyword">auto</span> dof = <span class="keyword">static_cast&lt;</span>std::ptrdiff_t<span class="keyword">&gt;</span>(<a class="code hl_variable" href="#ac074e61dba4a60ed4c896533bb5118bf">m_fixed</a>[0].size());</div>
+<div class="line"><span class="lineno">  630</span>  std::vector&lt;double&gt; positions(<a class="code hl_variable" href="#ac074e61dba4a60ed4c896533bb5118bf">m_fixed</a>.size() * <span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(dof), 0.0);</div>
+<div class="line"><span class="lineno">  631</span>  checkStatus(rgsaddle_band_positions(<a class="code hl_variable" href="#a81b2c74c485f46df6c0351b87a00e119">m_band</a>, positions.data()),</div>
+<div class="line"><span class="lineno">  632</span>              <span class="stringliteral">&quot;rgsaddle_band_positions&quot;</span>);</div>
+<div class="line"><span class="lineno">  633</span>  <span class="comment">// The session reports -1 until an image climbs; the host then holds no</span></div>
+<div class="line"><span class="lineno">  634</span>  <span class="comment">// climbing image either, so its convergence test reads the whole band.</span></div>
+<div class="line"><span class="lineno">  635</span>  <a class="code hl_variable" href="#a0926f776e6dc24a017b26048d53c458d">m_neb</a>-&gt;climbingImage = report.ci_index &gt; 0 ? report.ci_index : 0;</div>
+<div class="line"><span class="lineno">  636</span>  <span class="keyword">const</span> int64_t interior = nImages - 2;</div>
+<div class="line"><span class="lineno">  637</span><span class="preprocessor">#if RGSADDLE_ABI_MINOR &gt;= 5</span></div>
+<div class="line"><span class="lineno">  638</span>  <span class="comment">// The session&#39;s evaluation of the accepted band and its projected force.</span></div>
+<div class="line"><span class="lineno">  639</span>  <span class="comment">// An image whose last evaluation was elsewhere (the solver backed off to</span></div>
+<div class="line"><span class="lineno">  640</span>  <span class="comment">// a point it evaluated earlier) takes that evaluation instead of a fresh</span></div>
+<div class="line"><span class="lineno">  641</span>  <span class="comment">// force call, and the host convergence check reads the session&#39;s force.</span></div>
+<div class="line"><span class="lineno">  642</span>  std::vector&lt;double&gt; energies(<a class="code hl_variable" href="#ac074e61dba4a60ed4c896533bb5118bf">m_fixed</a>.size());</div>
+<div class="line"><span class="lineno">  643</span>  std::vector&lt;double&gt; gradients(<a class="code hl_variable" href="#ac074e61dba4a60ed4c896533bb5118bf">m_fixed</a>.size() * <span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(dof));</div>
+<div class="line"><span class="lineno">  644</span>  <span class="keyword">const</span> <span class="keywordtype">bool</span> evaluated =</div>
+<div class="line"><span class="lineno">  645</span>      rgsaddle_band_evaluation(<a class="code hl_variable" href="#a81b2c74c485f46df6c0351b87a00e119">m_band</a>, energies.data(), gradients.data(),</div>
+<div class="line"><span class="lineno">  646</span>                               <span class="keyword">nullptr</span>) == RGSADDLE_OK;</div>
+<div class="line"><span class="lineno">  647</span>  std::vector&lt;double&gt; projected(<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(interior * dof));</div>
+<div class="line"><span class="lineno">  648</span>  <span class="keyword">const</span> <span class="keywordtype">bool</span> haveProjection =</div>
+<div class="line"><span class="lineno">  649</span>      rgsaddle_band_evaluation(<a class="code hl_variable" href="#a81b2c74c485f46df6c0351b87a00e119">m_band</a>, <span class="keyword">nullptr</span>, <span class="keyword">nullptr</span>, projected.data()) ==</div>
+<div class="line"><span class="lineno">  650</span>      RGSADDLE_OK;</div>
+<div class="line"><span class="lineno">  651</span><span class="preprocessor">#endif</span></div>
+<div class="line"><span class="lineno">  652</span>  <span class="comment">// Endpoints are fixed by the session. Each interior image takes the</span></div>
+<div class="line"><span class="lineno">  653</span>  <span class="comment">// accepted point; interior fixed atoms stay put. The accepted point is</span></div>
+<div class="line"><span class="lineno">  654</span>  <span class="comment">// usually the band&#39;s last evaluation, which the image still holds.</span></div>
+<div class="line"><span class="lineno">  655</span>  <a class="code hl_function" href="#a966ea52b513b113a5c908172ba1d51aa">forImages</a>(interior, [&amp;](int64_t k) {</div>
+<div class="line"><span class="lineno">  656</span>    <span class="keyword">const</span> <span class="keyword">auto</span> i = <span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(k + 1);</div>
+<div class="line"><span class="lineno">  657</span>    Matter &amp;image = *<a class="code hl_variable" href="#a0926f776e6dc24a017b26048d53c458d">m_neb</a>-&gt;path[i];</div>
+<div class="line"><span class="lineno">  658</span>    <a class="code hl_typedef" href="Eigen_8h.html#aea209ab15a3a73f26fa44267131921dd">AtomMatrix</a> pos =</div>
+<div class="line"><span class="lineno">  659</span>        AtomMatrix::Map(positions.data() + <span class="keyword">static_cast&lt;</span>std::ptrdiff_t<span class="keyword">&gt;</span>(i) * dof,</div>
+<div class="line"><span class="lineno">  660</span>                        <a class="code hl_variable" href="#a0926f776e6dc24a017b26048d53c458d">m_neb</a>-&gt;atoms, 3);</div>
+<div class="line"><span class="lineno">  661</span>    pinRows(<a class="code hl_variable" href="#ac074e61dba4a60ed4c896533bb5118bf">m_fixed</a>[i], image, &amp;pos);</div>
+<div class="line"><span class="lineno">  662</span>    moveTo(image, pos);</div>
+<div class="line"><span class="lineno">  663</span><span class="preprocessor">#if RGSADDLE_ABI_MINOR &gt;= 5</span></div>
+<div class="line"><span class="lineno">  664</span>    <span class="keywordflow">if</span> (evaluated &amp;&amp; image.<a class="code hl_function" href="classMatter.html#aa093532bd3da96f1e556173582439ba8">needsForceUpdate</a>()) {</div>
+<div class="line"><span class="lineno">  665</span>      <span class="keyword">const</span> <a class="code hl_typedef" href="Eigen_8h.html#aea209ab15a3a73f26fa44267131921dd">AtomMatrix</a> grad = AtomMatrix::Map(</div>
+<div class="line"><span class="lineno">  666</span>          gradients.data() + <span class="keyword">static_cast&lt;</span>std::ptrdiff_t<span class="keyword">&gt;</span>(i) * dof, <a class="code hl_variable" href="#a0926f776e6dc24a017b26048d53c458d">m_neb</a>-&gt;atoms,</div>
+<div class="line"><span class="lineno">  667</span>          3);</div>
+<div class="line"><span class="lineno">  668</span>      image.<a class="code hl_function" href="classMatter.html#ae8f48b323344180bbaa6277617a0f069">setEvaluation</a>(-grad, energies[i]);</div>
+<div class="line"><span class="lineno">  669</span>    }</div>
+<div class="line"><span class="lineno">  670</span>    <span class="keywordflow">if</span> (haveProjection) {</div>
+<div class="line"><span class="lineno">  671</span>      *<a class="code hl_variable" href="#a0926f776e6dc24a017b26048d53c458d">m_neb</a>-&gt;projectedForce[i] = AtomMatrix::Map(</div>
+<div class="line"><span class="lineno">  672</span>          projected.data() + <span class="keyword">static_cast&lt;</span>std::ptrdiff_t<span class="keyword">&gt;</span>(k) * dof, <a class="code hl_variable" href="#a0926f776e6dc24a017b26048d53c458d">m_neb</a>-&gt;atoms,</div>
+<div class="line"><span class="lineno">  673</span>          3);</div>
+<div class="line"><span class="lineno">  674</span>    }</div>
+<div class="line"><span class="lineno">  675</span><span class="preprocessor">#endif</span></div>
+<div class="line"><span class="lineno">  676</span>  });</div>
+<div class="line"><span class="lineno">  677</span><span class="preprocessor">#if RGSADDLE_ABI_MINOR &gt;= 5</span></div>
+<div class="line"><span class="lineno">  678</span>  <span class="keywordflow">if</span> (haveProjection) {</div>
+<div class="line"><span class="lineno">  679</span>    <span class="comment">// The session already projected the force. The host convergence</span></div>
+<div class="line"><span class="lineno">  680</span>    <span class="comment">// check reads that force and does not rebuild it, so the highest</span></div>
+<div class="line"><span class="lineno">  681</span>    <span class="comment">// image (sp.con), the climbing image and the tangents (neb.dat) are</span></div>
+<div class="line"><span class="lineno">  682</span>    <span class="comment">// refreshed here from the accepted band.</span></div>
+<div class="line"><span class="lineno">  683</span>    <a class="code hl_variable" href="#a0926f776e6dc24a017b26048d53c458d">m_neb</a>-&gt;adoptSessionProjection(report.ci_index);</div>
+<div class="line"><span class="lineno">  684</span>    <a class="code hl_variable" href="#a0926f776e6dc24a017b26048d53c458d">m_neb</a>-&gt;movedAfterForceCall = <span class="keyword">false</span>;</div>
+<div class="line"><span class="lineno">  685</span>    <span class="keywordflow">return</span>;</div>
+<div class="line"><span class="lineno">  686</span>  }</div>
+<div class="line"><span class="lineno">  687</span><span class="preprocessor">#endif</span></div>
+<div class="line"><span class="lineno">  688</span>  <a class="code hl_variable" href="#a0926f776e6dc24a017b26048d53c458d">m_neb</a>-&gt;movedAfterForceCall = <span class="keyword">true</span>;</div>
+<div class="line"><span class="lineno">  689</span>}</div>
+<div class="ttc" id="aclassMatter_html_aa093532bd3da96f1e556173582439ba8"><div class="ttname"><a href="classMatter.html#aa093532bd3da96f1e556173582439ba8">Matter::needsForceUpdate</a></div><div class="ttdeci">bool needsForceUpdate() const</div><div class="ttdoc">Whether forces need recomputation (positions or surface epoch changed).</div><div class="ttdef"><b>Definition</b> <a href="Matter_8h_source.html#l00220">Matter.h:220</a></div></div>
+<div class="ttc" id="aclassMatter_html_ae8f48b323344180bbaa6277617a0f069"><div class="ttname"><a href="classMatter.html#ae8f48b323344180bbaa6277617a0f069">Matter::setEvaluation</a></div><div class="ttdeci">void setEvaluation(const AtomMatrix &amp;forces, double energy)</div><div class="ttdoc">Puts a known evaluation back after a position reset: the forces and energy of a geometry this object ...</div><div class="ttdef"><b>Definition</b> <a href="Matter_8h_source.html#l00238">Matter.h:238</a></div></div>
+<div class="ttc" id="aclasseonc_1_1XtsciBand_html_a0129886a46261e78b12523cff96061d4"><div class="ttname"><a href="#a0129886a46261e78b12523cff96061d4">eonc::XtsciBand::sessionMatchesPath</a></div><div class="ttdeci">bool sessionMatchesPath() const</div><div class="ttdef"><b>Definition</b> <a href="XtsciBand_8cpp_source.html#l00738">XtsciBand.cpp:738</a></div></div>
+<div class="ttc" id="aclasseonc_1_1XtsciBand_html_a3367658d5f0340df5f77e00cfd89f61a"><div class="ttname"><a href="#a3367658d5f0340df5f77e00cfd89f61a">eonc::XtsciBand::stepSolid</a></div><div class="ttdeci">void stepSolid()</div><div class="ttdef"><b>Definition</b> <a href="XtsciBand_8cpp_source.html#l00691">XtsciBand.cpp:691</a></div></div>
+<div class="ttc" id="aclasseonc_1_1XtsciBand_html_a966ea52b513b113a5c908172ba1d51aa"><div class="ttname"><a href="#a966ea52b513b113a5c908172ba1d51aa">eonc::XtsciBand::forImages</a></div><div class="ttdeci">void forImages(int64_t n, Work &amp;&amp;work)</div><div class="ttdef"><b>Definition</b> <a href="XtsciBand_8cpp_source.html#l00561">XtsciBand.cpp:561</a></div></div>
+<div class="ttc" id="aclasseonc_1_1XtsciBand_html_ac074e61dba4a60ed4c896533bb5118bf"><div class="ttname"><a href="#ac074e61dba4a60ed4c896533bb5118bf">eonc::XtsciBand::m_fixed</a></div><div class="ttdeci">std::vector&lt; AtomMatrix &gt; m_fixed</div><div class="ttdef"><b>Definition</b> <a href="XtsciBand_8h_source.html#l00058">XtsciBand.h:58</a></div></div>
+<div class="ttc" id="aclasseonc_1_1XtsciBand_html_adb3d7ad08e840078dd00888d86a6f2a7"><div class="ttname"><a href="#adb3d7ad08e840078dd00888d86a6f2a7">eonc::XtsciBand::syncFromPath</a></div><div class="ttdeci">void syncFromPath()</div><div class="ttdoc">Copy the current path into the session.</div><div class="ttdef"><b>Definition</b> <a href="XtsciBand_8cpp_source.html#l00572">XtsciBand.cpp:572</a></div></div>
+</div><!-- fragment -->
+</div>
+</div>
+<a id="a3367658d5f0340df5f77e00cfd89f61a" name="a3367658d5f0340df5f77e00cfd89f61a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3367658d5f0340df5f77e00cfd89f61a">&#9670;&#160;</a></span>stepSolid()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void eonc::XtsciBand::stepSolid </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="XtsciBand_8cpp_source.html#l00691">691</a> of file <a class="el" href="XtsciBand_8cpp_source.html">XtsciBand.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  691</span>                          {</div>
+<div class="line"><span class="lineno">  692</span><span class="preprocessor">#if RGSADDLE_ABI_MINOR &gt;= 17</span></div>
+<div class="line"><span class="lineno">  693</span>  <span class="keyword">const</span> <span class="keyword">auto</span> nImages = <span class="keyword">static_cast&lt;</span>int64_t<span class="keyword">&gt;</span>(<a class="code hl_variable" href="#a0926f776e6dc24a017b26048d53c458d">m_neb</a>-&gt;numImages + 2);</div>
+<div class="line"><span class="lineno">  694</span>  <span class="keyword">const</span> <span class="keyword">auto</span> nAtoms = <span class="keyword">static_cast&lt;</span>int64_t<span class="keyword">&gt;</span>(<a class="code hl_variable" href="#a0926f776e6dc24a017b26048d53c458d">m_neb</a>-&gt;atoms);</div>
+<div class="line"><span class="lineno">  695</span>  <a class="code hl_variable" href="#ac074e61dba4a60ed4c896533bb5118bf">m_fixed</a>.resize(<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(nImages));</div>
+<div class="line"><span class="lineno">  696</span>  <span class="keywordflow">for</span> (int64_t i = 0; i &lt; nImages; ++i) {</div>
+<div class="line"><span class="lineno">  697</span>    <a class="code hl_variable" href="#ac074e61dba4a60ed4c896533bb5118bf">m_fixed</a>[<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(i)] = <a class="code hl_variable" href="#a0926f776e6dc24a017b26048d53c458d">m_neb</a>-&gt;path[i]-&gt;getPositions();</div>
+<div class="line"><span class="lineno">  698</span>  }</div>
+<div class="line"><span class="lineno">  699</span>  <a class="code hl_variable" href="#a3f0d3095c693ac4d24e7a4759a3d33b4">m_surfaceError</a>.clear();</div>
+<div class="line"><span class="lineno">  700</span>  rgsaddle_report_t report{};</div>
+<div class="line"><span class="lineno">  701</span>  <span class="keyword">const</span> <span class="keywordtype">int</span> rc =</div>
+<div class="line"><span class="lineno">  702</span>      rgsaddle_band_step_solid(<a class="code hl_variable" href="#a81b2c74c485f46df6c0351b87a00e119">m_band</a>, solidSurfaceCallback, <span class="keyword">this</span>, &amp;report);</div>
+<div class="line"><span class="lineno">  703</span>  <span class="keywordflow">if</span> (rc == RGSADDLE_STALLED &amp;&amp; <a class="code hl_variable" href="#a3f0d3095c693ac4d24e7a4759a3d33b4">m_surfaceError</a>.empty()) {</div>
+<div class="line"><span class="lineno">  704</span>    <span class="keywordflow">return</span>;</div>
+<div class="line"><span class="lineno">  705</span>  }</div>
+<div class="line"><span class="lineno">  706</span>  <span class="comment">// A refused trial is an invalid_argument, the same error the host</span></div>
+<div class="line"><span class="lineno">  707</span>  <span class="comment">// band raises, rather than a bare surface-failure status.</span></div>
+<div class="line"><span class="lineno">  708</span>  <span class="keywordflow">if</span> (!<a class="code hl_variable" href="#a3f0d3095c693ac4d24e7a4759a3d33b4">m_surfaceError</a>.empty()) {</div>
+<div class="line"><span class="lineno">  709</span>    <span class="keywordflow">throw</span> std::invalid_argument(<a class="code hl_variable" href="#a3f0d3095c693ac4d24e7a4759a3d33b4">m_surfaceError</a>);</div>
+<div class="line"><span class="lineno">  710</span>  }</div>
+<div class="line"><span class="lineno">  711</span>  checkStatus(rc, <span class="stringliteral">&quot;rgsaddle_band_step_solid&quot;</span>);</div>
+<div class="line"><span class="lineno">  712</span>  <span class="keyword">const</span> <span class="keyword">auto</span> dof = <span class="keyword">static_cast&lt;</span>std::ptrdiff_t<span class="keyword">&gt;</span>(3 * nAtoms);</div>
+<div class="line"><span class="lineno">  713</span>  std::vector&lt;double&gt; positions(<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(nImages * dof));</div>
+<div class="line"><span class="lineno">  714</span>  std::vector&lt;double&gt; cells(<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(nImages * 9));</div>
+<div class="line"><span class="lineno">  715</span>  checkStatus(rgsaddle_band_positions(<a class="code hl_variable" href="#a81b2c74c485f46df6c0351b87a00e119">m_band</a>, positions.data()),</div>
+<div class="line"><span class="lineno">  716</span>              <span class="stringliteral">&quot;rgsaddle_band_positions&quot;</span>);</div>
+<div class="line"><span class="lineno">  717</span>  checkStatus(rgsaddle_band_cells(<a class="code hl_variable" href="#a81b2c74c485f46df6c0351b87a00e119">m_band</a>, cells.data()), <span class="stringliteral">&quot;rgsaddle_band_cells&quot;</span>);</div>
+<div class="line"><span class="lineno">  718</span>  <span class="keywordflow">for</span> (int64_t i = 1; i + 1 &lt; nImages; ++i) {</div>
+<div class="line"><span class="lineno">  719</span>    Matter &amp;image = *<a class="code hl_variable" href="#a0926f776e6dc24a017b26048d53c458d">m_neb</a>-&gt;path[<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(i)];</div>
+<div class="line"><span class="lineno">  720</span>    <a class="code hl_typedef" href="Eigen_8h.html#aea209ab15a3a73f26fa44267131921dd">AtomMatrix</a> pos =</div>
+<div class="line"><span class="lineno">  721</span>        AtomMatrix::Map(positions.data() + i * dof, <a class="code hl_variable" href="#a0926f776e6dc24a017b26048d53c458d">m_neb</a>-&gt;atoms, 3);</div>
+<div class="line"><span class="lineno">  722</span>    pinRows(<a class="code hl_variable" href="#ac074e61dba4a60ed4c896533bb5118bf">m_fixed</a>[<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(i)], image, &amp;pos);</div>
+<div class="line"><span class="lineno">  723</span>    <span class="keyword">const</span> <a class="code hl_typedef" href="Eigen_8h.html#a5a21583e98df78e5b867b370291714d0">Matrix3d</a> cell = cellFromRowMajor(cells.data() + 9 * i);</div>
+<div class="line"><span class="lineno">  724</span>    <span class="keywordflow">if</span> (image.<a class="code hl_function" href="classMatter.html#a527727dfd88d55bc617c3633a1ca5776">getCell</a>() != cell) {</div>
+<div class="line"><span class="lineno">  725</span>      image.<a class="code hl_function" href="classMatter.html#a3c4002006e09f4e4b7fa2ffbf191db26">setCell</a>(cell);</div>
+<div class="line"><span class="lineno">  726</span>    }</div>
+<div class="line"><span class="lineno">  727</span>    moveTo(image, pos);</div>
+<div class="line"><span class="lineno">  728</span>  }</div>
+<div class="line"><span class="lineno">  729</span>  <span class="keywordflow">if</span> (report.ci_index &gt;= 0) {</div>
+<div class="line"><span class="lineno">  730</span>    <a class="code hl_variable" href="#a0926f776e6dc24a017b26048d53c458d">m_neb</a>-&gt;climbingImage = report.ci_index;</div>
+<div class="line"><span class="lineno">  731</span>  }</div>
+<div class="line"><span class="lineno">  732</span>  <span class="comment">// eOn&#39;s convergence force reads its own joint projection of the moved</span></div>
+<div class="line"><span class="lineno">  733</span>  <span class="comment">// band (projectedForce and projectedCellForce); rebuild it there.</span></div>
+<div class="line"><span class="lineno">  734</span>  <a class="code hl_variable" href="#a0926f776e6dc24a017b26048d53c458d">m_neb</a>-&gt;movedAfterForceCall = <span class="keyword">true</span>;</div>
+<div class="line"><span class="lineno">  735</span><span class="preprocessor">#endif</span></div>
+<div class="line"><span class="lineno">  736</span>}</div>
+<div class="ttc" id="aclassMatter_html_a3c4002006e09f4e4b7fa2ffbf191db26"><div class="ttname"><a href="classMatter.html#a3c4002006e09f4e4b7fa2ffbf191db26">Matter::setCell</a></div><div class="ttdeci">void setCell(const Matrix3d &amp;newCell)</div><div class="ttdef"><b>Definition</b> <a href="Matter_8cpp_source.html#l00347">Matter.cpp:347</a></div></div>
+<div class="ttc" id="aclassMatter_html_a527727dfd88d55bc617c3633a1ca5776"><div class="ttname"><a href="classMatter.html#a527727dfd88d55bc617c3633a1ca5776">Matter::getCell</a></div><div class="ttdeci">Matrix3d getCell() const</div><div class="ttdef"><b>Definition</b> <a href="Matter_8cpp_source.html#l00345">Matter.cpp:345</a></div></div>
+<div class="ttc" id="aclasseonc_1_1XtsciBand_html_a3f0d3095c693ac4d24e7a4759a3d33b4"><div class="ttname"><a href="#a3f0d3095c693ac4d24e7a4759a3d33b4">eonc::XtsciBand::m_surfaceError</a></div><div class="ttdeci">std::string m_surfaceError</div><div class="ttdef"><b>Definition</b> <a href="XtsciBand_8h_source.html#l00066">XtsciBand.h:66</a></div></div>
+</div><!-- fragment -->
+</div>
+</div>
+<a id="adb3d7ad08e840078dd00888d86a6f2a7" name="adb3d7ad08e840078dd00888d86a6f2a7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#adb3d7ad08e840078dd00888d86a6f2a7">&#9670;&#160;</a></span>syncFromPath()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void eonc::XtsciBand::syncFromPath </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Copy the current path into the session. </p>
+
+<p class="definition">Definition at line <a class="el" href="XtsciBand_8cpp_source.html#l00572">572</a> of file <a class="el" href="XtsciBand_8cpp_source.html">XtsciBand.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  572</span>                             {</div>
+<div class="line"><span class="lineno">  573</span>  <span class="keyword">const</span> <span class="keyword">auto</span> nImages = <span class="keyword">static_cast&lt;</span>int64_t<span class="keyword">&gt;</span>(<a class="code hl_variable" href="#a0926f776e6dc24a017b26048d53c458d">m_neb</a>-&gt;numImages + 2);</div>
+<div class="line"><span class="lineno">  574</span>  <span class="keyword">const</span> <span class="keyword">auto</span> dof = <span class="keyword">static_cast&lt;</span>std::ptrdiff_t<span class="keyword">&gt;</span>(3 * <a class="code hl_variable" href="#a0926f776e6dc24a017b26048d53c458d">m_neb</a>-&gt;atoms);</div>
+<div class="line"><span class="lineno">  575</span>  std::vector&lt;double&gt; positions(<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(nImages * dof), 0.0);</div>
+<div class="line"><span class="lineno">  576</span>  <a class="code hl_function" href="#a966ea52b513b113a5c908172ba1d51aa">forImages</a>(nImages, [&amp;](int64_t i) {</div>
+<div class="line"><span class="lineno">  577</span>    <span class="keyword">const</span> <a class="code hl_typedef" href="Eigen_8h.html#aea209ab15a3a73f26fa44267131921dd">AtomMatrix</a> &amp;pos = <a class="code hl_variable" href="#a0926f776e6dc24a017b26048d53c458d">m_neb</a>-&gt;path[<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(i)]-&gt;getPositions();</div>
+<div class="line"><span class="lineno">  578</span>    std::copy(pos.data(), pos.data() + dof, positions.begin() + i * dof);</div>
+<div class="line"><span class="lineno">  579</span>  });</div>
+<div class="line"><span class="lineno">  580</span>  checkStatus(rgsaddle_band_set_positions(<a class="code hl_variable" href="#a81b2c74c485f46df6c0351b87a00e119">m_band</a>, positions.data()),</div>
+<div class="line"><span class="lineno">  581</span>              <span class="stringliteral">&quot;rgsaddle_band_set_positions&quot;</span>);</div>
+<div class="line"><span class="lineno">  582</span>}</div>
+</div><!-- fragment -->
+</div>
+</div>
+<a name="doc-related-members" id="doc-related-members"></a><h2 id="header-doc-related-members" class="groupheader">Friends And Related Symbol Documentation</h2>
+<a id="a58dd62d9064c58a1e4bf7343009cebc1" name="a58dd62d9064c58a1e4bf7343009cebc1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a58dd62d9064c58a1e4bf7343009cebc1">&#9670;&#160;</a></span>xtsciBandSurface</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">int xtsciBandSurface </td>
+          <td>(</td>
+          <td class="paramtype">void *</td>          <td class="paramname"><span class="paramname"><em>user</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">void *</td>          <td class="paramname"><span class="paramname"><em>request</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel friend">friend</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="XtsciBand_8cpp_source.html#l00211">211</a> of file <a class="el" href="XtsciBand_8cpp_source.html">XtsciBand.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  211</span>                                                {</div>
+<div class="line"><span class="lineno">  212</span>  <span class="keyword">auto</span> *self = <span class="keyword">static_cast&lt;</span><a class="code hl_function" href="#ab57f4bb2ffdb9aa74a6a048bb0dcff5e">XtsciBand</a> *<span class="keyword">&gt;</span>(user);</div>
+<div class="line"><span class="lineno">  213</span>  <span class="keyword">auto</span> *req = <span class="keyword">static_cast&lt;</span>rgsaddle_surface_request_t *<span class="keyword">&gt;</span>(request);</div>
+<div class="line"><span class="lineno">  214</span>  <span class="keywordflow">if</span> (self == <span class="keyword">nullptr</span> || req == <span class="keyword">nullptr</span> || req-&gt;positions == <span class="keyword">nullptr</span> ||</div>
+<div class="line"><span class="lineno">  215</span>      req-&gt;energies == <span class="keyword">nullptr</span> || req-&gt;gradients == <span class="keyword">nullptr</span>) {</div>
+<div class="line"><span class="lineno">  216</span>    <span class="keywordflow">return</span> RGSADDLE_SURFACE_FAILED;</div>
+<div class="line"><span class="lineno">  217</span>  }</div>
+<div class="line"><span class="lineno">  218</span>  <span class="keywordflow">try</span> {</div>
+<div class="line"><span class="lineno">  219</span>    <span class="keyword">auto</span> *neb = self-&gt;m_neb;</div>
+<div class="line"><span class="lineno">  220</span>    <span class="keyword">const</span> <span class="keyword">auto</span> band = <span class="keyword">static_cast&lt;</span>int64_t<span class="keyword">&gt;</span>(neb-&gt;numImages + 2);</div>
+<div class="line"><span class="lineno">  221</span>    <span class="keyword">const</span> <span class="keyword">auto</span> nAtoms = <span class="keyword">static_cast&lt;</span>int64_t<span class="keyword">&gt;</span>(neb-&gt;atoms);</div>
+<div class="line"><span class="lineno">  222</span>    <span class="keywordflow">if</span> (req-&gt;version.major != RGSADDLE_ABI_MAJOR) {</div>
+<div class="line"><span class="lineno">  223</span>      <span class="keywordflow">return</span> RGSADDLE_ABI_MISMATCH;</div>
+<div class="line"><span class="lineno">  224</span>    }</div>
+<div class="line"><span class="lineno">  225</span>    <span class="keywordflow">if</span> (req-&gt;n_atoms != nAtoms) {</div>
+<div class="line"><span class="lineno">  226</span>      <span class="keywordflow">return</span> RGSADDLE_SHAPE;</div>
+<div class="line"><span class="lineno">  227</span>    }</div>
+<div class="line"><span class="lineno">  228</span>    <span class="keywordflow">if</span> ((req-&gt;flags &amp; <a class="code hl_define" href="RgsaddleBandRequest_8h.html#aa61f53518fb0b3b99ea2d857faccc736">RGSADDLE_REQ_CLIMBING_IMAGE</a>) != 0) {</div>
+<div class="line"><span class="lineno">  229</span>      <span class="keyword">const</span> <span class="keywordtype">bool</span> perImage = (req-&gt;flags &amp; RGSADDLE_REQ_ONE_IMAGE) != 0;</div>
+<div class="line"><span class="lineno">  230</span>      <span class="keywordflow">if</span> (req-&gt;n_images != (perImage ? band : 1) || req-&gt;image &lt; 0 ||</div>
+<div class="line"><span class="lineno">  231</span>          req-&gt;image &gt;= band) {</div>
+<div class="line"><span class="lineno">  232</span>        <span class="keywordflow">return</span> RGSADDLE_SHAPE;</div>
+<div class="line"><span class="lineno">  233</span>      }</div>
+<div class="line"><span class="lineno">  234</span>      <span class="comment">// The curvature probe displaces the climbing image off the band.</span></div>
+<div class="line"><span class="lineno">  235</span>      Matter probe(*neb-&gt;path[<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(req-&gt;image)]);</div>
+<div class="line"><span class="lineno">  236</span>      moveTo(probe, AtomMatrix::Map(req-&gt;positions, nAtoms, 3));</div>
+<div class="line"><span class="lineno">  237</span>      req-&gt;energies[0] = probe.getPotentialEnergy();</div>
+<div class="line"><span class="lineno">  238</span>      AtomMatrix::Map(req-&gt;gradients, nAtoms, 3) = -probe.getForces();</div>
+<div class="line"><span class="lineno">  239</span>      <span class="keywordflow">return</span> RGSADDLE_OK;</div>
+<div class="line"><span class="lineno">  240</span>    }</div>
+<div class="line"><span class="lineno">  241</span>    <span class="comment">// Rows carried by this request and the band image of row 0. The</span></div>
+<div class="line"><span class="lineno">  242</span>    <span class="comment">// session sends the whole band on its first evaluation, the interior</span></div>
+<div class="line"><span class="lineno">  243</span>    <span class="comment">// images 1 .. band - 2 afterwards, or one image named by its band</span></div>
+<div class="line"><span class="lineno">  244</span>    <span class="comment">// index: with RGSADDLE_REQ_ONE_IMAGE n_images stays the band length,</span></div>
+<div class="line"><span class="lineno">  245</span>    <span class="comment">// and the min-mode refinement&#39;s RGSADDLE_REQ_CLIMBING_IMAGE request</span></div>
+<div class="line"><span class="lineno">  246</span>    <span class="comment">// without it carries n_images = 1.</span></div>
+<div class="line"><span class="lineno">  247</span>    int64_t rows = 0;</div>
+<div class="line"><span class="lineno">  248</span>    int64_t first = 0;</div>
+<div class="line"><span class="lineno">  249</span>    <span class="keywordflow">if</span> ((req-&gt;flags &amp; RGSADDLE_REQ_ONE_IMAGE) != 0) {</div>
+<div class="line"><span class="lineno">  250</span>      <span class="keywordflow">if</span> (req-&gt;n_images != band || req-&gt;image &lt; 0 || req-&gt;image &gt;= band) {</div>
+<div class="line"><span class="lineno">  251</span>        <span class="keywordflow">return</span> RGSADDLE_SHAPE;</div>
+<div class="line"><span class="lineno">  252</span>      }</div>
+<div class="line"><span class="lineno">  253</span>      rows = 1;</div>
+<div class="line"><span class="lineno">  254</span>      first = req-&gt;image;</div>
+<div class="line"><span class="lineno">  255</span>    } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (req-&gt;n_images == band) {</div>
+<div class="line"><span class="lineno">  256</span>      rows = band;</div>
+<div class="line"><span class="lineno">  257</span>    } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (req-&gt;n_images == band - 2) {</div>
+<div class="line"><span class="lineno">  258</span>      rows = band - 2;</div>
+<div class="line"><span class="lineno">  259</span>      first = 1;</div>
+<div class="line"><span class="lineno">  260</span>    } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (req-&gt;n_images == 1) {</div>
+<div class="line"><span class="lineno">  261</span>      <span class="comment">// With RGSADDLE_BAND_NO_MIN_MODE set, only the estimate of the band</span></div>
+<div class="line"><span class="lineno">  262</span>      <span class="comment">// metric&#39;s energy scale sends one row: a point off the band near</span></div>
+<div class="line"><span class="lineno">  263</span>      <span class="comment">// image 1. A copy of image 1 takes it, so no band image moves. That</span></div>
+<div class="line"><span class="lineno">  264</span>      <span class="comment">// row comes batched, with image -1 and no flags.</span></div>
+<div class="line"><span class="lineno">  265</span>      <span class="keywordflow">if</span> (req-&gt;image &gt;= 0 || req-&gt;flags != 0) {</div>
+<div class="line"><span class="lineno">  266</span>        <span class="keywordflow">return</span> RGSADDLE_SHAPE;</div>
+<div class="line"><span class="lineno">  267</span>      }</div>
+<div class="line"><span class="lineno">  268</span>      Matter probe(*neb-&gt;path[1]);</div>
+<div class="line"><span class="lineno">  269</span>      moveTo(probe, AtomMatrix::Map(req-&gt;positions, nAtoms, 3));</div>
+<div class="line"><span class="lineno">  270</span>      req-&gt;energies[0] = probe.getPotentialEnergy();</div>
+<div class="line"><span class="lineno">  271</span>      <span class="keyword">const</span> <span class="keywordtype">double</span> *src = probe.getForces().data();</div>
+<div class="line"><span class="lineno">  272</span>      <span class="keywordflow">for</span> (int64_t k = 0; k &lt; 3 * nAtoms; ++k) {</div>
+<div class="line"><span class="lineno">  273</span>        req-&gt;gradients[k] = -src[k];</div>
+<div class="line"><span class="lineno">  274</span>      }</div>
+<div class="line"><span class="lineno">  275</span>      <span class="keywordflow">return</span> RGSADDLE_OK;</div>
+<div class="line"><span class="lineno">  276</span>    } <span class="keywordflow">else</span> {</div>
+<div class="line"><span class="lineno">  277</span>      <span class="keywordflow">return</span> RGSADDLE_SHAPE;</div>
+<div class="line"><span class="lineno">  278</span>    }</div>
+<div class="line"><span class="lineno">  279</span>    <span class="keyword">const</span> <span class="keyword">auto</span> dof = <span class="keyword">static_cast&lt;</span>Eigen::Index<span class="keyword">&gt;</span>(3 * nAtoms);</div>
+<div class="line"><span class="lineno">  280</span>    std::vector&lt;Matter *&gt; carried;</div>
+<div class="line"><span class="lineno">  281</span>    std::vector&lt;long&gt; owners;</div>
+<div class="line"><span class="lineno">  282</span>    carried.reserve(<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(rows));</div>
+<div class="line"><span class="lineno">  283</span>    owners.reserve(<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(rows));</div>
+<div class="line"><span class="lineno">  284</span>    <span class="keywordflow">for</span> (int64_t r = 0; r &lt; rows; ++r) {</div>
+<div class="line"><span class="lineno">  285</span>      <span class="keyword">const</span> <span class="keyword">auto</span> i = <span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(first + r);</div>
+<div class="line"><span class="lineno">  286</span>      carried.push_back(neb-&gt;path[i].get());</div>
+<div class="line"><span class="lineno">  287</span>      owners.push_back(neb-&gt;imageOwner(i));</div>
+<div class="line"><span class="lineno">  288</span>    }</div>
+<div class="line"><span class="lineno">  289</span>    <span class="comment">// Row r: the session&#39;s coordinates onto its image. The fixed endpoints</span></div>
+<div class="line"><span class="lineno">  290</span>    <span class="comment">// and a start point the band already evaluated come back from the</span></div>
+<div class="line"><span class="lineno">  291</span>    <span class="comment">// image&#39;s own cache.</span></div>
+<div class="line"><span class="lineno">  292</span>    <span class="keyword">auto</span> place = [&amp;](int64_t r) {</div>
+<div class="line"><span class="lineno">  293</span>      <span class="keyword">const</span> <span class="keyword">auto</span> i = <span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(first + r);</div>
+<div class="line"><span class="lineno">  294</span>      <a class="code hl_typedef" href="Eigen_8h.html#aea209ab15a3a73f26fa44267131921dd">AtomMatrix</a> pos = AtomMatrix::Map(req-&gt;positions + r * dof, nAtoms, 3);</div>
+<div class="line"><span class="lineno">  295</span>      <span class="keywordflow">if</span> (i &lt; self-&gt;<a class="code hl_variable" href="#ac074e61dba4a60ed4c896533bb5118bf">m_fixed</a>.size()) {</div>
+<div class="line"><span class="lineno">  296</span>        pinRows(self-&gt;m_fixed[i], *neb-&gt;path[i], &amp;pos);</div>
+<div class="line"><span class="lineno">  297</span>      }</div>
+<div class="line"><span class="lineno">  298</span>      moveTo(*neb-&gt;path[i], pos);</div>
+<div class="line"><span class="lineno">  299</span>    };</div>
+<div class="line"><span class="lineno">  300</span>    <span class="keyword">auto</span> report = [&amp;](int64_t r) {</div>
+<div class="line"><span class="lineno">  301</span>      Matter &amp;image = *carried[<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(r)];</div>
+<div class="line"><span class="lineno">  302</span>      req-&gt;energies[r] = image.<a class="code hl_function" href="classMatter.html#a991745c4fb760027221d419b8cf6fd8e">getPotentialEnergy</a>();</div>
+<div class="line"><span class="lineno">  303</span>      <span class="keyword">const</span> <span class="keywordtype">double</span> *src = image.<a class="code hl_function" href="classMatter.html#ae062745fc2cd388a6d4bd4ad1e76b615">getForces</a>().data();</div>
+<div class="line"><span class="lineno">  304</span>      <span class="keywordtype">double</span> *grad = req-&gt;gradients + r * dof;</div>
+<div class="line"><span class="lineno">  305</span>      <span class="keywordflow">for</span> (Eigen::Index k = 0; k &lt; dof; ++k) {</div>
+<div class="line"><span class="lineno">  306</span>        grad[k] = -src[k];</div>
+<div class="line"><span class="lineno">  307</span>      }</div>
+<div class="line"><span class="lineno">  308</span>    };</div>
+<div class="line"><span class="lineno">  309</span>    Potential &amp;pot = *carried.front()-&gt;getPotential();</div>
+<div class="line"><span class="lineno">  310</span>    <span class="keywordflow">if</span> (self-&gt;m_threads &amp;&amp; rows &gt; 1 &amp;&amp; !pot.supportsBatchEvaluation() &amp;&amp;</div>
+<div class="line"><span class="lineno">  311</span>        <a class="code hl_function" href="namespaceeonc.html#afa25d65889a01852246fe4d2033b3e44">eonc::canComputeConcurrently</a>(carried)) {</div>
+<div class="line"><span class="lineno">  312</span>      <span class="comment">// One pass on the image pool: each row is placed, evaluated and</span></div>
+<div class="line"><span class="lineno">  313</span>      <span class="comment">// read back on the thread that took it.</span></div>
+<div class="line"><span class="lineno">  314</span>      <a class="code hl_function" href="namespaceeonc.html#ab3bf7e08fbd5f88088ee9d8f84d60927">eonc::forEachImage</a>(<span class="keyword">static_cast&lt;</span><span class="keywordtype">long</span><span class="keyword">&gt;</span>(rows), [&amp;](<span class="keywordtype">long</span> k) {</div>
+<div class="line"><span class="lineno">  315</span>        <span class="keyword">const</span> <span class="keyword">auto</span> r = <span class="keyword">static_cast&lt;</span>int64_t<span class="keyword">&gt;</span>(k - 1);</div>
+<div class="line"><span class="lineno">  316</span>        place(r);</div>
+<div class="line"><span class="lineno">  317</span>        Matter &amp;image = *carried[<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(r)];</div>
+<div class="line"><span class="lineno">  318</span>        <span class="keywordflow">if</span> (image.<a class="code hl_function" href="classMatter.html#aa093532bd3da96f1e556173582439ba8">needsForceUpdate</a>()) {</div>
+<div class="line"><span class="lineno">  319</span>          image.<a class="code hl_function" href="classMatter.html#a745e4751aa4e6822a3931e8e9e3c9f0f">getForcesRaw</a>();</div>
+<div class="line"><span class="lineno">  320</span>        }</div>
+<div class="line"><span class="lineno">  321</span>        report(r);</div>
+<div class="line"><span class="lineno">  322</span>      });</div>
+<div class="line"><span class="lineno">  323</span>    } <span class="keywordflow">else</span> {</div>
+<div class="line"><span class="lineno">  324</span>      <span class="keywordflow">for</span> (int64_t r = 0; r &lt; rows; ++r) {</div>
+<div class="line"><span class="lineno">  325</span>        place(r);</div>
+<div class="line"><span class="lineno">  326</span>      }</div>
+<div class="line"><span class="lineno">  327</span>      <span class="comment">// One batch for every carried image, so calculator groups or a</span></div>
+<div class="line"><span class="lineno">  328</span>      <span class="comment">// batched model take them together; otherwise in turn. Each image</span></div>
+<div class="line"><span class="lineno">  329</span>      <span class="comment">// carries its band identity, as in the classic update.</span></div>
+<div class="line"><span class="lineno">  330</span>      <a class="code hl_function" href="namespaceeonc.html#abcb215950a62dd0c90c82213b53be033">eonc::evaluateTogether</a>(pot, carried, <span class="keyword">false</span>, owners);</div>
+<div class="line"><span class="lineno">  331</span>      <span class="keywordflow">for</span> (int64_t r = 0; r &lt; rows; ++r) {</div>
+<div class="line"><span class="lineno">  332</span>        report(r);</div>
+<div class="line"><span class="lineno">  333</span>      }</div>
+<div class="line"><span class="lineno">  334</span>    }</div>
+<div class="line"><span class="lineno">  335</span>    <span class="keywordflow">return</span> RGSADDLE_OK;</div>
+<div class="line"><span class="lineno">  336</span>  } <span class="keywordflow">catch</span> (...) {</div>
+<div class="line"><span class="lineno">  337</span>    <span class="keywordflow">return</span> RGSADDLE_SURFACE_FAILED;</div>
+<div class="line"><span class="lineno">  338</span>  }</div>
+<div class="line"><span class="lineno">  339</span>}</div>
+<div class="ttc" id="aRgsaddleBandRequest_8h_html_aa61f53518fb0b3b99ea2d857faccc736"><div class="ttname"><a href="RgsaddleBandRequest_8h.html#aa61f53518fb0b3b99ea2d857faccc736">RGSADDLE_REQ_CLIMBING_IMAGE</a></div><div class="ttdeci">#define RGSADDLE_REQ_CLIMBING_IMAGE</div><div class="ttdef"><b>Definition</b> <a href="RgsaddleBandRequest_8h_source.html#l00010">RgsaddleBandRequest.h:10</a></div></div>
+<div class="ttc" id="aclassMatter_html_a745e4751aa4e6822a3931e8e9e3c9f0f"><div class="ttname"><a href="classMatter.html#a745e4751aa4e6822a3931e8e9e3c9f0f">Matter::getForcesRaw</a></div><div class="ttdeci">const AtomMatrix &amp; getForcesRaw() const</div><div class="ttdef"><b>Definition</b> <a href="Matter_8cpp_source.html#l00497">Matter.cpp:497</a></div></div>
+<div class="ttc" id="aclassMatter_html_a991745c4fb760027221d419b8cf6fd8e"><div class="ttname"><a href="classMatter.html#a991745c4fb760027221d419b8cf6fd8e">Matter::getPotentialEnergy</a></div><div class="ttdeci">double getPotentialEnergy() const</div><div class="ttdef"><b>Definition</b> <a href="Matter_8cpp_source.html#l00628">Matter.cpp:628</a></div></div>
+<div class="ttc" id="aclassMatter_html_ae062745fc2cd388a6d4bd4ad1e76b615"><div class="ttname"><a href="classMatter.html#ae062745fc2cd388a6d4bd4ad1e76b615">Matter::getForces</a></div><div class="ttdeci">const AtomMatrix &amp; getForces() const</div><div class="ttdef"><b>Definition</b> <a href="Matter_8cpp_source.html#l00486">Matter.cpp:486</a></div></div>
+<div class="ttc" id="aclasseonc_1_1XtsciBand_html_ab57f4bb2ffdb9aa74a6a048bb0dcff5e"><div class="ttname"><a href="#ab57f4bb2ffdb9aa74a6a048bb0dcff5e">eonc::XtsciBand::XtsciBand</a></div><div class="ttdeci">XtsciBand(NudgedElasticBand &amp;neb, const Parameters &amp;params)</div><div class="ttdef"><b>Definition</b> <a href="XtsciBand_8cpp_source.html#l00429">XtsciBand.cpp:429</a></div></div>
+<div class="ttc" id="anamespaceeonc_html_abcb215950a62dd0c90c82213b53be033"><div class="ttname"><a href="namespaceeonc.html#abcb215950a62dd0c90c82213b53be033">eonc::evaluateTogether</a></div><div class="ttdeci">void evaluateTogether(Potential &amp;pot, std::span&lt; Matter *const &gt; systems, bool threads, std::span&lt; const long &gt; owners)</div><div class="ttdoc">Evaluates every system that needs a force update.</div><div class="ttdef"><b>Definition</b> <a href="Matter_8cpp_source.html#l01022">Matter.cpp:1022</a></div></div>
+<div class="ttc" id="anamespaceeonc_html_afa25d65889a01852246fe4d2033b3e44"><div class="ttname"><a href="namespaceeonc.html#afa25d65889a01852246fe4d2033b3e44">eonc::canComputeConcurrently</a></div><div class="ttdeci">bool canComputeConcurrently(std::span&lt; Matter *const &gt; systems)</div><div class="ttdoc">True when the systems can compute on separate threads at once: every potential instance that two of t...</div><div class="ttdef"><b>Definition</b> <a href="Matter_8cpp_source.html#l01005">Matter.cpp:1005</a></div></div>
+</div><!-- fragment -->
+</div>
+</div>
+<a id="a50de03d5bb93ee10d905e3c022557d59" name="a50de03d5bb93ee10d905e3c022557d59"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a50de03d5bb93ee10d905e3c022557d59">&#9670;&#160;</a></span>xtsciSolidBandSurface</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">int xtsciSolidBandSurface </td>
+          <td>(</td>
+          <td class="paramtype">void *</td>          <td class="paramname"><span class="paramname"><em>user</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">void *</td>          <td class="paramname"><span class="paramname"><em>request</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel friend">friend</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="XtsciBand_8cpp_source.html#l00341">341</a> of file <a class="el" href="XtsciBand_8cpp_source.html">XtsciBand.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  342</span>                                                          {</div>
+<div class="line"><span class="lineno">  343</span><span class="preprocessor">#if RGSADDLE_ABI_MINOR &gt;= 17</span></div>
+<div class="line"><span class="lineno">  344</span>  <span class="keyword">auto</span> *self = <span class="keyword">static_cast&lt;</span><a class="code hl_function" href="#ab57f4bb2ffdb9aa74a6a048bb0dcff5e">XtsciBand</a> *<span class="keyword">&gt;</span>(user);</div>
+<div class="line"><span class="lineno">  345</span>  <span class="keyword">auto</span> *req = <span class="keyword">static_cast&lt;</span>rgsaddle_solid_surface_request_t *<span class="keyword">&gt;</span>(request);</div>
+<div class="line"><span class="lineno">  346</span>  <span class="keywordflow">if</span> (self == <span class="keyword">nullptr</span> || req == <span class="keyword">nullptr</span> || req-&gt;positions == <span class="keyword">nullptr</span> ||</div>
+<div class="line"><span class="lineno">  347</span>      req-&gt;cells == <span class="keyword">nullptr</span> || req-&gt;energies == <span class="keyword">nullptr</span> ||</div>
+<div class="line"><span class="lineno">  348</span>      req-&gt;gradients == <span class="keyword">nullptr</span> || req-&gt;stresses == <span class="keyword">nullptr</span>) {</div>
+<div class="line"><span class="lineno">  349</span>    <span class="keywordflow">return</span> RGSADDLE_SURFACE_FAILED;</div>
+<div class="line"><span class="lineno">  350</span>  }</div>
+<div class="line"><span class="lineno">  351</span>  <span class="keywordflow">try</span> {</div>
+<div class="line"><span class="lineno">  352</span>    <span class="keyword">auto</span> *neb = self-&gt;m_neb;</div>
+<div class="line"><span class="lineno">  353</span>    <span class="keyword">const</span> <span class="keyword">auto</span> band = <span class="keyword">static_cast&lt;</span>int64_t<span class="keyword">&gt;</span>(neb-&gt;numImages + 2);</div>
+<div class="line"><span class="lineno">  354</span>    <span class="keyword">const</span> <span class="keyword">auto</span> nAtoms = <span class="keyword">static_cast&lt;</span>int64_t<span class="keyword">&gt;</span>(neb-&gt;atoms);</div>
+<div class="line"><span class="lineno">  355</span>    <span class="keywordflow">if</span> (req-&gt;version.major != RGSADDLE_ABI_MAJOR) {</div>
+<div class="line"><span class="lineno">  356</span>      <span class="keywordflow">return</span> RGSADDLE_ABI_MISMATCH;</div>
+<div class="line"><span class="lineno">  357</span>    }</div>
+<div class="line"><span class="lineno">  358</span>    <span class="keywordflow">if</span> (req-&gt;n_atoms != nAtoms) {</div>
+<div class="line"><span class="lineno">  359</span>      <span class="keywordflow">return</span> RGSADDLE_SHAPE;</div>
+<div class="line"><span class="lineno">  360</span>    }</div>
+<div class="line"><span class="lineno">  361</span>    int64_t rows = 0;</div>
+<div class="line"><span class="lineno">  362</span>    int64_t first = 0;</div>
+<div class="line"><span class="lineno">  363</span>    <span class="keywordflow">if</span> ((req-&gt;flags &amp; RGSADDLE_REQ_ONE_IMAGE) != 0) {</div>
+<div class="line"><span class="lineno">  364</span>      <span class="keywordflow">if</span> (req-&gt;n_images != band || req-&gt;image &lt; 0 || req-&gt;image &gt;= band) {</div>
+<div class="line"><span class="lineno">  365</span>        <span class="keywordflow">return</span> RGSADDLE_SHAPE;</div>
+<div class="line"><span class="lineno">  366</span>      }</div>
+<div class="line"><span class="lineno">  367</span>      rows = 1;</div>
+<div class="line"><span class="lineno">  368</span>      first = req-&gt;image;</div>
+<div class="line"><span class="lineno">  369</span>    } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (req-&gt;n_images == band) {</div>
+<div class="line"><span class="lineno">  370</span>      rows = band;</div>
+<div class="line"><span class="lineno">  371</span>    } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (req-&gt;n_images == band - 2) {</div>
+<div class="line"><span class="lineno">  372</span>      rows = band - 2;</div>
+<div class="line"><span class="lineno">  373</span>      first = 1;</div>
+<div class="line"><span class="lineno">  374</span>    } <span class="keywordflow">else</span> {</div>
+<div class="line"><span class="lineno">  375</span>      <span class="keywordflow">return</span> RGSADDLE_SHAPE;</div>
+<div class="line"><span class="lineno">  376</span>    }</div>
+<div class="line"><span class="lineno">  377</span>    self-&gt;m_surfaceError.clear();</div>
+<div class="line"><span class="lineno">  378</span>    <span class="keyword">const</span> <span class="keyword">auto</span> dof = <span class="keyword">static_cast&lt;</span>Eigen::Index<span class="keyword">&gt;</span>(3 * nAtoms);</div>
+<div class="line"><span class="lineno">  379</span>    <span class="keywordflow">for</span> (int64_t r = 0; r &lt; rows; ++r) {</div>
+<div class="line"><span class="lineno">  380</span>      <span class="keyword">const</span> <span class="keyword">auto</span> i = <span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(first + r);</div>
+<div class="line"><span class="lineno">  381</span>      Matter &amp;image = *neb-&gt;path[i];</div>
+<div class="line"><span class="lineno">  382</span>      <span class="keyword">const</span> <a class="code hl_typedef" href="Eigen_8h.html#a5a21583e98df78e5b867b370291714d0">Matrix3d</a> cell = cellFromRowMajor(req-&gt;cells + 9 * r);</div>
+<div class="line"><span class="lineno">  383</span>      <span class="comment">// A trial cell is refused before the image moves. At a tie the</span></div>
+<div class="line"><span class="lineno">  384</span>      <span class="comment">// force jumps, and that force must not enter the line search. The</span></div>
+<div class="line"><span class="lineno">  385</span>      <span class="comment">// accepted cell is checked again in projectSolidState.</span></div>
+<div class="line"><span class="lineno">  386</span>      <span class="keywordflow">if</span> (<span class="keyword">const</span> <span class="keyword">auto</span> potential = image.<a class="code hl_function" href="classMatter.html#a1b35c15c02181e789aedbb0e946a5ea0">getPotential</a>()) {</div>
+<div class="line"><span class="lineno">  387</span>        <span class="keywordflow">try</span> {</div>
+<div class="line"><span class="lineno">  388</span>          <a class="code hl_function" href="namespaceeonc_1_1neb.html#abd010626e0317ac7c12c1d8141da2d61">eonc::neb::requireMinimumImageCell</a>(cell,</div>
+<div class="line"><span class="lineno">  389</span>                                             potential-&gt;minimumImageCutoff(),</div>
+<div class="line"><span class="lineno">  390</span>                                             std::format(<span class="stringliteral">&quot;band image {}&quot;</span>, i));</div>
+<div class="line"><span class="lineno">  391</span>        } <span class="keywordflow">catch</span> (<span class="keyword">const</span> std::invalid_argument &amp;err) {</div>
+<div class="line"><span class="lineno">  392</span>          self-&gt;m_surfaceError = err.what();</div>
+<div class="line"><span class="lineno">  393</span>          <span class="keywordflow">return</span> RGSADDLE_SURFACE_FAILED;</div>
+<div class="line"><span class="lineno">  394</span>        }</div>
+<div class="line"><span class="lineno">  395</span>      }</div>
+<div class="line"><span class="lineno">  396</span>      <a class="code hl_typedef" href="Eigen_8h.html#aea209ab15a3a73f26fa44267131921dd">AtomMatrix</a> pos = AtomMatrix::Map(req-&gt;positions + r * dof, nAtoms, 3);</div>
+<div class="line"><span class="lineno">  397</span>      <span class="keywordflow">if</span> (i &lt; self-&gt;<a class="code hl_variable" href="#ac074e61dba4a60ed4c896533bb5118bf">m_fixed</a>.size()) {</div>
+<div class="line"><span class="lineno">  398</span>        pinRows(self-&gt;m_fixed[i], image, &amp;pos);</div>
+<div class="line"><span class="lineno">  399</span>      }</div>
+<div class="line"><span class="lineno">  400</span>      <span class="keywordflow">if</span> (image.<a class="code hl_function" href="classMatter.html#a527727dfd88d55bc617c3633a1ca5776">getCell</a>() != cell) {</div>
+<div class="line"><span class="lineno">  401</span>        image.<a class="code hl_function" href="classMatter.html#a3c4002006e09f4e4b7fa2ffbf191db26">setCell</a>(cell);</div>
+<div class="line"><span class="lineno">  402</span>      }</div>
+<div class="line"><span class="lineno">  403</span>      moveTo(image, pos);</div>
+<div class="line"><span class="lineno">  404</span>      <span class="comment">// One image at a time: Matter keeps the stress that came with its</span></div>
+<div class="line"><span class="lineno">  405</span>      <span class="comment">// own force call, so the stress read below costs no second call.</span></div>
+<div class="line"><span class="lineno">  406</span>      <span class="keyword">const</span> <a class="code hl_typedef" href="Eigen_8h.html#aea209ab15a3a73f26fa44267131921dd">AtomMatrix</a> &amp;force = image.<a class="code hl_function" href="classMatter.html#ae062745fc2cd388a6d4bd4ad1e76b615">getForces</a>();</div>
+<div class="line"><span class="lineno">  407</span>      req-&gt;energies[r] = image.<a class="code hl_function" href="classMatter.html#a991745c4fb760027221d419b8cf6fd8e">getPotentialEnergy</a>();</div>
+<div class="line"><span class="lineno">  408</span>      <span class="keywordtype">double</span> *grad = req-&gt;gradients + r * dof;</div>
+<div class="line"><span class="lineno">  409</span>      <span class="keyword">const</span> <span class="keywordtype">double</span> *src = force.data();</div>
+<div class="line"><span class="lineno">  410</span>      <span class="keywordflow">for</span> (Eigen::Index k = 0; k &lt; dof; ++k) {</div>
+<div class="line"><span class="lineno">  411</span>        grad[k] = -src[k];</div>
+<div class="line"><span class="lineno">  412</span>      }</div>
+<div class="line"><span class="lineno">  413</span>      cellToRowMajor(image.<a class="code hl_function" href="classMatter.html#a5d503321498352c73a7fc921921db1d2">cauchyStress</a>(), req-&gt;stresses + 9 * r);</div>
+<div class="line"><span class="lineno">  414</span>    }</div>
+<div class="line"><span class="lineno">  415</span>    <span class="keywordflow">return</span> RGSADDLE_OK;</div>
+<div class="line"><span class="lineno">  416</span>  } <span class="keywordflow">catch</span> (<span class="keyword">const</span> std::exception &amp;error) {</div>
+<div class="line"><span class="lineno">  417</span>    std::cerr &lt;&lt; <span class="stringliteral">&quot;rgsaddle surface evaluation failed: &quot;</span> &lt;&lt; <a class="code hl_function" href="namespaceeonc_1_1dynlib.html#a793e2f7806f01afcc170a5b8054f4e6f">error</a>.what() &lt;&lt; <span class="charliteral">&#39;\n&#39;</span>;</div>
+<div class="line"><span class="lineno">  418</span>    <span class="keywordflow">return</span> RGSADDLE_SURFACE_FAILED;</div>
+<div class="line"><span class="lineno">  419</span>  } <span class="keywordflow">catch</span> (...) {</div>
+<div class="line"><span class="lineno">  420</span>    std::cerr &lt;&lt; <span class="stringliteral">&quot;rgsaddle surface evaluation failed with a non-standard &quot;</span></div>
+<div class="line"><span class="lineno">  421</span>                 <span class="stringliteral">&quot;exception\n&quot;</span>;</div>
+<div class="line"><span class="lineno">  422</span>    <span class="keywordflow">return</span> RGSADDLE_SURFACE_FAILED;</div>
+<div class="line"><span class="lineno">  423</span>  }</div>
+<div class="line"><span class="lineno">  424</span><span class="preprocessor">#else</span></div>
+<div class="line"><span class="lineno">  425</span>  <span class="keywordflow">return</span> RGSADDLE_SURFACE_FAILED;</div>
+<div class="line"><span class="lineno">  426</span><span class="preprocessor">#endif</span></div>
+<div class="line"><span class="lineno">  427</span>}</div>
+<div class="ttc" id="aclassMatter_html_a1b35c15c02181e789aedbb0e946a5ea0"><div class="ttname"><a href="classMatter.html#a1b35c15c02181e789aedbb0e946a5ea0">Matter::getPotential</a></div><div class="ttdeci">std::shared_ptr&lt; Potential &gt; getPotential()</div><div class="ttdef"><b>Definition</b> <a href="Matter_8cpp_source.html#l00962">Matter.cpp:962</a></div></div>
+<div class="ttc" id="aclassMatter_html_a5d503321498352c73a7fc921921db1d2"><div class="ttname"><a href="classMatter.html#a5d503321498352c73a7fc921921db1d2">Matter::cauchyStress</a></div><div class="ttdeci">Matrix3d cauchyStress()</div><div class="ttdoc">Cauchy stress in eV/Angstrom^3.</div><div class="ttdef"><b>Definition</b> <a href="Matter_8cpp_source.html#l00934">Matter.cpp:934</a></div></div>
+<div class="ttc" id="anamespaceeonc_1_1dynlib_html_a793e2f7806f01afcc170a5b8054f4e6f"><div class="ttname"><a href="namespaceeonc_1_1dynlib.html#a793e2f7806f01afcc170a5b8054f4e6f">eonc::dynlib::error</a></div><div class="ttdeci">std::string error()</div><div class="ttdef"><b>Definition</b> <a href="DynLib_8h_source.html#l00082">DynLib.h:82</a></div></div>
+<div class="ttc" id="anamespaceeonc_1_1neb_html_abd010626e0317ac7c12c1d8141da2d61"><div class="ttname"><a href="namespaceeonc_1_1neb.html#abd010626e0317ac7c12c1d8141da2d61">eonc::neb::requireMinimumImageCell</a></div><div class="ttdeci">void requireMinimumImageCell(const Matrix3d &amp;cell, double cutoff, const std::string &amp;label)</div><div class="ttdoc">A kernel that sums one minimum image per pair is differentiable only when twice its cutoff is strictl...</div><div class="ttdef"><b>Definition</b> <a href="SolidStateNEB_8cpp_source.html#l00147">SolidStateNEB.cpp:147</a></div></div>
+</div><!-- fragment -->
+</div>
+</div>
+<a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
+<a id="a81b2c74c485f46df6c0351b87a00e119" name="a81b2c74c485f46df6c0351b87a00e119"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a81b2c74c485f46df6c0351b87a00e119">&#9670;&#160;</a></span>m_band</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">RgsaddleBand* eonc::XtsciBand::m_band {nullptr}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="XtsciBand_8h_source.html#l00055">55</a> of file <a class="el" href="XtsciBand_8h_source.html">XtsciBand.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">   55</span>{<span class="keyword">nullptr</span>};</div>
+</div><!-- fragment -->
+</div>
+</div>
+<a id="aac517071ca7242491e3853f459db0b0a" name="aac517071ca7242491e3853f459db0b0a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aac517071ca7242491e3853f459db0b0a">&#9670;&#160;</a></span>m_cell</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::vector&lt;double&gt; eonc::XtsciBand::m_cell</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="XtsciBand_8h_source.html#l00057">57</a> of file <a class="el" href="XtsciBand_8h_source.html">XtsciBand.h</a>.</p>
+
+</div>
+</div>
+<a id="ac074e61dba4a60ed4c896533bb5118bf" name="ac074e61dba4a60ed4c896533bb5118bf"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac074e61dba4a60ed4c896533bb5118bf">&#9670;&#160;</a></span>m_fixed</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::vector&lt;<a class="el" href="Eigen_8h.html#aea209ab15a3a73f26fa44267131921dd">AtomMatrix</a>&gt; eonc::XtsciBand::m_fixed</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="XtsciBand_8h_source.html#l00058">58</a> of file <a class="el" href="XtsciBand_8h_source.html">XtsciBand.h</a>.</p>
+
+</div>
+</div>
+<a id="ac8856358569d1d02eea8adde44078f79" name="ac8856358569d1d02eea8adde44078f79"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac8856358569d1d02eea8adde44078f79">&#9670;&#160;</a></span>m_maxMove</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">double eonc::XtsciBand::m_maxMove {0.2}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="XtsciBand_8h_source.html#l00059">59</a> of file <a class="el" href="XtsciBand_8h_source.html">XtsciBand.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">   59</span>{0.2};</div>
+</div><!-- fragment -->
+</div>
+</div>
+<a id="a0926f776e6dc24a017b26048d53c458d" name="a0926f776e6dc24a017b26048d53c458d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0926f776e6dc24a017b26048d53c458d">&#9670;&#160;</a></span>m_neb</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classNudgedElasticBand.html">NudgedElasticBand</a>* eonc::XtsciBand::m_neb</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="XtsciBand_8h_source.html#l00054">54</a> of file <a class="el" href="XtsciBand_8h_source.html">XtsciBand.h</a>.</p>
+
+</div>
+</div>
+<a id="ab5582ada971e2d0ff80a80dc74f12c00" name="ab5582ada971e2d0ff80a80dc74f12c00"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab5582ada971e2d0ff80a80dc74f12c00">&#9670;&#160;</a></span>m_solid</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool eonc::XtsciBand::m_solid {false}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="XtsciBand_8h_source.html#l00061">61</a> of file <a class="el" href="XtsciBand_8h_source.html">XtsciBand.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">   61</span>{<span class="keyword">false</span>};</div>
+</div><!-- fragment -->
+</div>
+</div>
+<a id="ae5a31d96b67529efdb7ec9aa46db27bc" name="ae5a31d96b67529efdb7ec9aa46db27bc"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae5a31d96b67529efdb7ec9aa46db27bc">&#9670;&#160;</a></span>m_springKs</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::vector&lt;double&gt; eonc::XtsciBand::m_springKs</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="XtsciBand_8h_source.html#l00056">56</a> of file <a class="el" href="XtsciBand_8h_source.html">XtsciBand.h</a>.</p>
+
+</div>
+</div>
+<a id="a3f0d3095c693ac4d24e7a4759a3d33b4" name="a3f0d3095c693ac4d24e7a4759a3d33b4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3f0d3095c693ac4d24e7a4759a3d33b4">&#9670;&#160;</a></span>m_surfaceError</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::string eonc::XtsciBand::m_surfaceError</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="XtsciBand_8h_source.html#l00066">66</a> of file <a class="el" href="XtsciBand_8h_source.html">XtsciBand.h</a>.</p>
+
+</div>
+</div>
+<a id="a579c608b422f303ff67051eca4a2adf2" name="a579c608b422f303ff67051eca4a2adf2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a579c608b422f303ff67051eca4a2adf2">&#9670;&#160;</a></span>m_threads</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool eonc::XtsciBand::m_threads {false}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="XtsciBand_8h_source.html#l00063">63</a> of file <a class="el" href="XtsciBand_8h_source.html">XtsciBand.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">   63</span>{<span class="keyword">false</span>};</div>
+</div><!-- fragment -->
+</div>
+</div>
+<hr/>The documentation for this class was generated from the following files:<ul>
+<li>/home/runner/work/eOn/eOn/include/eon/<a class="el" href="XtsciBand_8h_source.html">XtsciBand.h</a></li>
+<li>/home/runner/work/eOn/eOn/client/<a class="el" href="XtsciBand_8cpp_source.html">XtsciBand.cpp</a></li>
+</ul>
+</div><!-- contents -->
+</div><!-- doc-content -->
+<div id="page-nav" class="page-nav-panel">
+<div id="page-nav-resize-handle"></div>
+<div id="page-nav-tree">
+<div id="page-nav-contents">
+</div><!-- page-nav-contents -->
+</div><!-- page-nav-tree -->
+</div><!-- page-nav -->
+</div><!-- container -->
+<!-- Copyright 2020–2026 Rohit Goswami <rog32@hi.is>
+     Licensed under the Apache License, Version 2.0 (the "License");
+     you may not use this file except in compliance with the License.
+     You may obtain a copy of the License at
+     http://www.apache.org/licenses/LICENSE-2.0
+     Unless required by applicable law or agreed to in writing, software
+     distributed under the License is distributed on an "AS IS" BASIS,
+     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+     See the License for the specific language governing permissions and
+     limitations under the License. -->
+<!-- HTML footer for doxygen >= 1.17 (tested with 1.17.0 and 1.18.0) -->
+<!-- Doxygen already closed #doc-content and #container before this template. -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a href="namespaceeonc.html">eonc</a></li><li class="navelem"><a href="classeonc_1_1XtsciBand.html">XtsciBand</a></li>
+    <li class="footer">Generated by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.17.0 </li>
+  </ul>
+</div>
+<div class="doxyyoda-attrib" role="contentinfo">
+  <span class="doxyyoda-attrib__item">
+    <span>Generated by <a href="https://www.doxygen.org/index.html">Doxygen 1.17.0</a></span>
+  </span>
+  <span class="doxyyoda-attrib__item">
+    <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7,20H4V4h3V20z M14,20h-3V12h3V20z M21,20h-3V8h3V20z"/></svg>
+    <span>Analytics by <a href="https://antics.turtletech.us/" target="_blank" rel="noopener noreferrer">Antics</a></span>
+  </span>
+  <span class="doxyyoda-attrib__item">
+    <span>provided by</span>
+    <span class="doxyyoda-attrib__brand">
+      <svg xmlns="http://www.w3.org/2000/svg" width="1.4em" height="1.4em" viewBox="0 0 64 64" aria-hidden="true"><g fill-rule="evenodd"><ellipse cx="32" cy="11" fill="#80D25B" rx="7" ry="9"/><path fill="#80D25B" d="M20.3,46c0,0-3.2,9.9.3,13.8c3.5,3.9 6.1,3.4 6.1-6C26.8,44.3 20.3,46 20.3,46Z"/><path fill="#80D25B" d="M38.3,46c0,0-3.2,9.9.4,13.8c3.5,3.9 6.1,3.4 6.1-6C44.8,44.3 38.3,46 38.3,46Z" transform="matrix(-1 0 0 1 81.8 0)"/><path fill="#80D25B" d="M20.6,21.2c0,0-6.7-5.8-10.5-5.2C6.2,16.7 6,22.2 6,24c0,1.8 1.8,13.3 3.8,12.5c2-0.8 4-8.5 4-8.5c1.9,2.3 4.8,2.5 4.8,2.5L20.6,21.2Z"/><path fill="#80D25B" d="M57.6,21.2c0,0-6.6-5.8-10.5-5.2C43.2,16.7 43,22.2 43,24c0,1.8 1.8,13.3 3.8,12.5c2-0.8 4-8.5 4-8.5c1.9,2.3 4.8,2.5 4.8,2.5L57.6,21.2Z" transform="matrix(-1 0 0 1 100.623 0)"/><path fill="#BD7575" stroke="#595959" stroke-linecap="round" stroke-width="2" d="M32,53C40.8,53 48,44.5 48,34C48,23.5 46.7,17 32,17C17.3,17 16,23.5 16,34C16,44.5 23.2,53 32,53Z"/><polygon fill="#BD7575" stroke="#595959" stroke-linecap="round" stroke-width="2" points="32 22 38.9 26 38.9 34 32 38 25.1 34 25.1 26"/><path stroke="#595959" stroke-linecap="round" stroke-width="2" d="M30,8C28.9,8 28,8.9 28,10"/><path stroke="#595959" stroke-linecap="round" stroke-width="2" d="M36,8C34.9,8 34,8.9 34,10" transform="matrix(-1 0 0 1 70 0)"/><path stroke="#595959" stroke-linecap="round" stroke-width="2" d="M32.1,38.2L32.1,52.4M32,21.7L32,17M25.2,26L17.7,23.1M25.1,34.2L16.8,38.9"/><path stroke="#595959" stroke-linecap="round" stroke-width="2" d="M46.2,26L38.7,23.1" transform="matrix(-1 0 0 1 84.951 0)"/><path stroke="#595959" stroke-linecap="round" stroke-width="2" d="M47.1,34.2L38.8,38.9" transform="matrix(-1 0 0 1 85.891 0)"/></g></svg>
+      <a href="https://turtletech.us/" target="_blank" rel="noopener noreferrer">TurtleTech ehf</a>
+    </span>
+  </span>
+</div>
+</div><!-- close .grid-contents (opened in header.html) -->
+</body>
+</html>
