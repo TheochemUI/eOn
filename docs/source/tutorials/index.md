@@ -29,6 +29,7 @@ minimization, Pt dimer saddle).
 :caption: Contents
 
 systems/index
+lineb
 akmc
 parrep
 displacement_scripts
