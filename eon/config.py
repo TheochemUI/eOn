@@ -541,13 +541,14 @@ class ConfigClass:
     def init_from_cli(self, args):
         """Load config from the first positional path, or config.ini in CWD.
 
-        Does not rewrite sys.argv. If path_root is still '.', it becomes
-        the directory that contains the given config file.
+        Does not rewrite sys.argv. If path_root is still '.' or './' (the
+        schema default), it becomes the directory that contains the given
+        config file.
         """
         if args:
             cfg = Path(args[0])
             self.init(str(cfg))
-            if str(self.path_root).strip() == ".":
+            if Path(str(self.path_root).strip()) == Path("."):
                 self.path_root = str(cfg.resolve().parent)
                 os.chdir(self.path_root)
         else:

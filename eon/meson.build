@@ -28,6 +28,7 @@ py.install_sources(
         '__main__.py',
         'locking.py',
         'process_id.py',
+        'runner_cli.py',
         'server.py',
         'structure.py',
         'geometry/__init__.py',

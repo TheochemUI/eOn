@@ -10,11 +10,13 @@ Entry points:
 from __future__ import annotations
 
 import shutil
+import sys
 from io import StringIO
 from pathlib import Path
 from typing import Callable
 
 from eon.config import ConfigClass
+from eon.runner_cli import positional_config_args
 
 
 def select_job_runner(job: str) -> Callable[[ConfigClass], None] | None:
@@ -43,6 +45,11 @@ def select_job_runner(job: str) -> Callable[[ConfigClass], None] | None:
     return None
 
 
+def _cli_config_args(argv: list[str] | None = None) -> list[str]:
+    """Positional config paths for ``init_from_cli``; leaves ``sys.argv`` intact."""
+    return positional_config_args(sys.argv[1:] if argv is None else argv)
+
+
 def _warn_pos_con_in_potfiles(config: ConfigClass) -> None:
     fnames = [p.name for p in Path(config.path_pot).glob("*")]
     if "pos.con" in fnames:
@@ -54,26 +61,32 @@ def _warn_pos_con_in_potfiles(config: ConfigClass) -> None:
 
 
 def _fallback_single_job(config: ConfigClass) -> None:
-    """Submit the current working directory as one client job via communicator."""
+    """Submit the job directory as one client job via communicator."""
     from eon import communicator
 
     config.path_scratch = config.path_root
     comm = communicator.get_communicator(config)
 
+    root = Path(config.path_root)
     job: dict = {}
-    for path in Path(".").iterdir():
+    for path in root.iterdir():
         if not path.is_file():
             continue
         name = path.name
-        with path.open() as fh:
-            if len(name.split(".")) > 1:
-                f_passed = name.split(".")[0] + "." + name.split(".")[1]
-                job[f_passed] = StringIO(fh.read())
+        if len(name.split(".")) > 1:
+            f_passed = name.split(".")[0] + "." + name.split(".")[1]
+            job[f_passed] = StringIO(path.read_text(encoding="utf-8", errors="surrogateescape"))
+    # eonclient always loads config.ini: copy the resolved server config bytes
+    # (wins over a conflicting config.ini under main_directory).
+    cfg_path = getattr(config, "config_path", None)
+    if cfg_path:
+        raw = Path(cfg_path).read_bytes()
+        job["config.ini"] = StringIO(raw.decode("utf-8", errors="surrogateescape"))
     job["id"] = "output"
-    if Path("output_old").is_dir():
-        shutil.rmtree("output_old")
-    if Path("output").is_dir():
-        shutil.move("output", "output_old")
+    if (root / "output_old").is_dir():
+        shutil.rmtree(root / "output_old")
+    if (root / "output").is_dir():
+        shutil.move(str(root / "output"), str(root / "output_old"))
     comm.submit_jobs([job], {})
 
 
@@ -99,7 +112,9 @@ def server(config: ConfigClass | None = None) -> None:
 
 def main() -> None:
     """Console-script entry point for ``eon-server``."""
-    server()
+    config = ConfigClass()
+    config.init_from_cli(_cli_config_args())
+    server(config)
 
 
 if __name__ == "__main__":

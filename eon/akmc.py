@@ -6,7 +6,6 @@ import configparser
 import shutil
 from time import sleep
 import time as unix_time
-import optparse
 import logging
 import logging.handlers
 logger = logging.getLogger('akmc')
@@ -471,16 +470,9 @@ def kmc_step(current_state, states, time, kT, superbasining, steps=0, config: Co
 def main(config: ConfigClass = None):
     if config is None:
         config = ConfigClass()
-    optpar = optparse.OptionParser(usage = "usage: %prog [options] config.ini")
-    optpar.add_option("-C", "--continuous", action="store_true", dest="continuous", default=False, help="don't quit")
-    optpar.add_option("-R", "--reset", action="store_true", dest="reset", default = False, help="reset the aKMC simulation, discarding all data")
-    optpar.add_option("-f", "--force", action="store_true", dest="force", default = False, help="force a reset, no questions asked")
-    optpar.add_option("-r", "--restart", action="store_true", dest="restart", default = False, help="restart the aKMC simulations from a clean dynamics.txt file")
-    optpar.add_option("-s", "--status", action="store_true", dest="print_status", default = False, help = "print the status of the simulation and currently running jobs")
-    optpar.add_option("-q", "--quiet", action="store_true", dest="quiet", default=False,help="only write to the log file")
-    optpar.add_option("-m", "--movie", action="store", dest="movie_type", default = "", help="Specify the type of movie to make [dynamics, states, fastestpath, fastestfullpath, graph, processes]. Process movies are specified like so: --movie processes,statenumber,processlimit. Where processes is the string processes, statenumber is the number of the state that you want to view, and process limit is the maximum number of processes you would like in the movie. The returned processes are reverse sorted by rate such that the fastest processes is the first in the movie.")
-    optpar.add_option("-M", "--separate-movie-files", action="store_true", dest="separate_movie_files", default=False, help="Do not write the movie into a single file but use a separate POSCAR for every state. These are created in the \"movies\" directory. Only useful in conjunction with --movie.")
-    optpar.add_option("-n", "--no-submit", action="store_true", dest="no_submit", default=False,help="don't submit searches; only register finished results")
+    from eon.runner_cli import make_runner_parser
+
+    optpar = make_runner_parser(usage="usage: %prog [options] config.ini")
     (options, args) = optpar.parse_args()
     if len(args) > 1:
         print("akmc.py takes only one positional argument")
