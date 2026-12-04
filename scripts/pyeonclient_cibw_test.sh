@@ -28,6 +28,7 @@ if [ -n "${EXTRA_LIBS}" ]; then
   echo "cibw-test EXTRA_LIBS=${EXTRA_LIBS}"
 fi
 python - <<'PY'
+from importlib.metadata import version
 import pathlib
 import shutil
 import subprocess
@@ -42,6 +43,9 @@ print(
     "rgpot",
     p.built_with_rgpot(),
 )
+installed_version = version("pyeonclient")
+assert installed_version == p.__version__, (installed_version, p.__version__)
+assert installed_version.endswith("+metatomic") == p.built_with_metatomic()
 # WITH_RGPOT is the NWChem/CPMD dlopen path, which the Windows build skips.
 if sys.platform == "win32":
     assert p.built_with_rgpot() is False
