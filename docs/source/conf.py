@@ -274,5 +274,13 @@ def _generate_docs_figures(app):
         log.warning("metatomic backend figure failed: %s", exc)
 
 
+def _keep_local_page_actions(app, pagename, templatename, context, doctree):
+    """Keep the theme's copy and source actions local to the manual."""
+    for option in context:
+        if option.startswith("theme_open_in_"):
+            context[option] = False
+
+
 def setup(app):
     app.connect("builder-inited", _generate_docs_figures)
+    app.connect("html-page-context", _keep_local_page_actions)
