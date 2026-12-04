@@ -59,9 +59,12 @@ for attempt in 1 2 3 4; do
     else
         git read-tree "$artifact"
         if [[ -n "$base" ]]; then
-            if git cat-file -e "$base:versions" 2>/dev/null; then
-                git read-tree --prefix=versions/ "$base:versions"
-            fi
+            # Tagged manuals and the ASV dashboard have separate publishers.
+            for directory in versions bench; do
+                if git cat-file -e "$base:$directory" 2>/dev/null; then
+                    git read-tree --prefix="$directory/" "$base:$directory"
+                fi
+            done
             git ls-tree "$base" -- CNAME | git update-index --index-info
         fi
     fi
