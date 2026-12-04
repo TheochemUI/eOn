@@ -210,12 +210,17 @@
     "10313": "fix(packaging): install only loadable rgpot libraries as runtimes",
     "10314": "fix(windows): install the rgpot DLL under its loader and wheel names",
     "10315": "chore(version): v3.7.0",
-    "10322": "build(pyeonclient): prepare version 0.5.0 for the eOn 3.7 bindings",
-    "10330": "fix(packaging): preserve the bindings project metadata in the source archive",
-    "10331": "fix(packaging): check the optional GROMACS include path in source builds",
-    "10332": "fix(wheels): load the bundled readcon database on Windows",
-    "10333": "fix(dist): preserve configured Git wrap sources in release archives",
-    "10334": "docs(lineb): install the 3.7.0 client with its dependency fixes"
+    "10321": "build(pyeonclient): prepare version 0.5.0 for the eOn 3.7 bindings",
+    "10329": "fix(packaging): preserve the bindings project metadata in the source archive",
+    "10330": "fix(packaging): check the optional GROMACS include path in source builds",
+    "10331": "fix(wheels): load the bundled readcon database on Windows",
+    "10332": "fix(dist): preserve configured Git wrap sources in release archives",
+    "10333": "docs(lineb): install the 3.7.0 client with its dependency fixes",
+    "10337": "test(client): verify job database cleanup in isolated directories",
+    "10338": "fix(client): keep readcon handles live during concurrent mirror operations",
+    "10339": "docs(lineb): bundle the Morse inputs with the release tutorial",
+    "10340": "style(client): format corpus lifetime handling",
+    "10341": "fix(release): synchronize the install guide and identify variant tagging"
   },
   "dcbade17ecc8386a4ee5804354b4994c8ba1d6d8": "update lammps webpage",
   "292bc143343709b10fb7ed150ae5bb493748b289": "gitig: Update",
@@ -432,5 +437,10 @@
   "d047eab37a300a0da1ae6702f904cc5c78424e8a": "fix(packaging): check the optional GROMACS include path in source builds",
   "3062e26049cf58266bd3dbd181d5ede3b0149ff4": "fix(wheels): load the bundled readcon database on Windows",
   "0436dc42345a1e2a298b61b8a8ad81a5865c5119": "fix(dist): preserve configured Git wrap sources in release archives",
-  "b585bfab742182e6a49eaee39e65b0022b027f3d": "docs(lineb): install the 3.7.0 client with its dependency fixes"
+  "b585bfab742182e6a49eaee39e65b0022b027f3d": "docs(lineb): install the 3.7.0 client with its dependency fixes",
+  "fe43b9ed2043c218e094284727455360746b74a6": "test(client): verify job database cleanup in isolated directories",
+  "8d42c329f54ef12c785dbdeee7ebe02ae1cf08cc": "fix(client): keep readcon handles live during concurrent mirror operations",
+  "47a6e24d54f534819d10fde0ceb5ed1d9b23b8f4": "docs(lineb): bundle the Morse inputs with the release tutorial",
+  "4ef90168b8e791ae3dafa9e4143744a689182f11": "style(client): format corpus lifetime handling",
+  "74f19102dc215926e549d5a9cdd19b938c884744": "fix(release): synchronize the install guide and identify variant tagging"
 }
