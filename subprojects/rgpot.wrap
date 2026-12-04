@@ -8,4 +8,4 @@ url = https://github.com/OmniPotentRPC/rgpot.git
 # librgpot_pot.so.
 revision = 672aef430855036125c902ace024756d682e180a
 depth = 1
-diff_files = rgpot-capnp-includes.patch, rgpot-lj-row-forces.patch, rgpot-windows-link-whole.patch, rgpot-windows-flang-rt.patch, rgpot-cache-open.patch, rgpot-cache-hash.patch
+diff_files = rgpot-capnp-includes.patch, rgpot-lj-row-forces.patch, rgpot-windows-link-whole.patch, rgpot-windows-flang-rt.patch, rgpot-cache-open.patch, rgpot-cache-hash.patch, rgpot-gromacs-include-dir.patch
