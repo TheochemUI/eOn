@@ -6,7 +6,7 @@ The source distribution includes the rginstanton 0.1.0 solver and the
 rgpot and readcon-core patches used by eOn. This matters for builds
 from a downloaded archive, where Meson uses the bundled sources directly.
 
-Run the [Morse barrier tutorial](../../user_guide/lineb.md) to check an
+Run the [Morse barrier tutorial](../../tutorials/lineb.md) to check an
 installation. The path calculation gives an action of approximately 36.6004
 at 4.945 K. With eight beads, the rate calculation writes the orbit and
 its gradients to `lineb-orbit.con`. The example uses 534 surface calls for

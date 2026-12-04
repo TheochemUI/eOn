@@ -26,7 +26,7 @@ installed executable and look for `rginstanton fixed-energy LI-NEB: enabled`.
 A client can link both libraries when a workflow also needs rgsaddle for
 the saddle search.
 
-The {doc}`LI-NEB guide <../../user_guide/lineb>` includes a runnable Morse
+The {doc}`LI-NEB tutorial <../../tutorials/lineb>` includes a runnable Morse
 barrier and measured counts for its path-only and eight-bead calculations.
 For the molecular energy ladder it shows how to seed each band from the
 preceding energy and select the adjacent-image fits used by Ásgeirsson
