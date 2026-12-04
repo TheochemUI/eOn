@@ -210,7 +210,8 @@ print(counts)
 ```
 
 The six disjoint counts sum to `total`.
-Each surface call evaluates one atomic configuration.
+Each surface call requests an energy and gradient for one atomic configuration.
+A batch contributes one request per configuration.
 
 | Key | Evaluations counted |
 |---|---|
@@ -234,6 +235,22 @@ The readcon metadata field `evaluation_counts.rgpot_results` gives
 `computed` and `served` for the job and for each of `setup`, `solve`,
 and `output` under `phases`. Without an attached cache this field is null.
 For cost comparisons, record whether the database was cold or reused.
+A continuation can start from a converged band with an empty cache, so
+record the source of the starting band separately.
+
+For an electronic-structure backend, count executable launches and completed
+calculations from the backend logs. For example, an ORCA energy-gradient run
+can report both the number of launches and the number that reached SCF
+convergence. A numerical Hessian can require several displaced electronic
+gradients. Count those gradients in the electronic total and report the
+number of Hessians separately. A rate computed from stored Hessians and
+gradients can reuse both without launching the electronic backend.
+
+When reporting a cost per temperature, quote the search and rate phases,
+the cache results, and the electronic total with its unit. Keep independent
+validation and any reactant or starting-path preparation identifiable.
+Adding the solver requests to the electronic total counts the same work
+at two interfaces.
 
 For a rate calculation, `log_rate_over_reactant` gives the native log flux.
 A coordinate-mass calculation without rigid-body projection uses the reactant
