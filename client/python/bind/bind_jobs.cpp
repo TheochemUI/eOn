@@ -151,9 +151,7 @@ void bind_jobs(nb::module_ &m) {
 
   m.def(
       "release_job_corpus",
-      [](const std::string &job_dir) {
-        eonc::io::release_job_corpus(job_dir);
-      },
+      [](const std::string &job_dir) { eonc::io::release_job_corpus(job_dir); },
       nb::arg("job_dir"),
       "Flush buffered readcon-db frames, then close the LMDB handle for "
       "job_dir/readcon.db so the work directory can be deleted (Windows). "
