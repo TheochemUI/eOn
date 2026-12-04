@@ -53,6 +53,14 @@ class TestDocsPublication(unittest.TestCase):
             (html / "CNAME").write_text("eondocs.org")
             (html / "obsolete.html").touch()
             deploy("refs/heads/main")
+            dashboard = root / "dashboard"
+            invoke("git", "clone", "--branch", "gh-pages", origin, dashboard)
+            (dashboard / "bench").mkdir()
+            (dashboard / "bench/index.json").write_text('{"benchmarks": []}')
+            invoke("git", "-C", dashboard, "add", "bench")
+            invoke("git", "-C", dashboard, "commit", "-m", "Publish dashboard")
+            invoke("git", "-C", dashboard, "push", "origin", "gh-pages")
+            dashboard_tree = invoke("git", "--git-dir", origin, "rev-parse", "gh-pages:bench").stdout
             deploy("refs/tags/v3.7.0")
             archived = invoke("git", "--git-dir", origin, "rev-parse", "gh-pages:versions/v3.7.0").stdout
             (html / guide).write_text("development guide")
@@ -62,6 +70,7 @@ class TestDocsPublication(unittest.TestCase):
             invoke("git", "commit", "--allow-empty", "-m", "Development source")
             deploy("refs/heads/develop")
             deploy("refs/tags/v3.8.0")
+            self.assertEqual(dashboard_tree, invoke("git", "--git-dir", origin, "rev-parse", "gh-pages:bench").stdout)
             self.assertNotEqual(deploy("refs/tags/v3.7.0", check=False).returncode, 0)
             self.assertEqual(published(guide), "development guide")
             self.assertEqual(published("CNAME"), "eondocs.org")
@@ -73,3 +82,5 @@ class TestDocsPublication(unittest.TestCase):
             self.assertEqual(archived, invoke("git", "--git-dir", origin, "rev-parse", "gh-pages:versions/v3.7.0").stdout)
             stale = invoke("git", "--git-dir", origin, "cat-file", "-e", "gh-pages:obsolete.html", check=False)
             self.assertNotEqual(stale.returncode, 0)
+            (html / "bench").mkdir()
+            self.assertNotEqual(deploy("refs/tags/v3.9.0", check=False).returncode, 0)
