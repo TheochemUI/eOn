@@ -161,23 +161,7 @@ jobs:
         CIBW_CONFIG_SETTINGS: setup-args=-Dwith_tests=false setup-args=-Dwith_rginstanton=true setup-args=-Dwrap_mode=forcefallback setup-args=-Dlicense_subdir=share/licenses
         CIBW_ENVIRONMENT_LINUX: PATH=/root/.cargo/bin:$PATH CARGO_HOME=/root/.cargo LD_LIBRARY_PATH=/usr/local/lib64:/usr/local/lib:$LD_LIBRARY_PATH PKG_CONFIG_PATH=/usr/local/lib64/pkgconfig:/usr/local/lib/pkgconfig:$PKG_CONFIG_PATH CMAKE_PREFIX_PATH=/usr/share/eigen3:/usr/local CAPNP_LICENSE_FILE=/tmp/capnp-LICENSE
         CIBW_MANYLINUX_X86_64_IMAGE: manylinux_2_28
-        CIBW_REPAIR_WHEEL_COMMAND_LINUX: |-
-          bash -c 'set -euo pipefail;
-          export LD_LIBRARY_PATH=/usr/local/lib64:/usr/local/lib:${LD_LIBRARY_PATH:-};
-          export CAPNP_LICENSE_FILE=/tmp/capnp-LICENSE;
-          python3 -m pip install -q "packaging>=24";
-          auditwheel repair -w {dest_dir} {wheel};
-          RAW="$(ls {dest_dir}/eon_akmc-*-manylinux*.whl | head -1)";
-          python3 {project}/scripts/eon_akmc_repair_wheel_rpath.py "$RAW" -o {dest_dir}/rpath.whl;
-          python3 {project}/scripts/eon_akmc_embed_runtime_licenses.py
-            {dest_dir}/rpath.whl
-            -o {dest_dir}/licensed.whl
-            --project-root {project}
-            --capnp-license /tmp/capnp-LICENSE;
-          mv {dest_dir}/licensed.whl "$RAW";
-          rm -f {dest_dir}/rpath.whl;
-          python3 {project}/scripts/eon_akmc_validate_wheel_metadata.py "$RAW";
-          auditwheel show "$RAW"'
+        CIBW_REPAIR_WHEEL_COMMAND_LINUX: bash /project/scripts/eon_akmc_cibw_repair_wheel.sh "{wheel}" "{dest_dir}" /project
         CIBW_SKIP: pp* *-musllinux*
         CIBW_TEST_COMMAND: bash {project}/scripts/eon_akmc_cibw_test.sh {project}
         CIBW_TEST_REQUIRES: readcon
@@ -189,16 +173,22 @@ jobs:
         python3 -m auditwheel show wheelhouse/*.whl
         python3 scripts/eon_akmc_validate_wheel_metadata.py wheelhouse/*.whl
         python3 -m twine check --strict wheelhouse/*.whl
-        sha256sum wheelhouse/*.whl | tee "${RUNNER_TEMP}/wheel.sha256"
+        # Flat upload dir: wheel + SHA256SUMS at the same directory level.
+        STAGE="${RUNNER_TEMP}/manylinux-artifact"
+        rm -rf "${STAGE}"
+        mkdir -p "${STAGE}"
+        cp -a wheelhouse/eon_akmc-*-manylinux*.whl "${STAGE}/"
+        (
+          cd "${STAGE}"
+          sha256sum eon_akmc-*-manylinux*.whl | tee SHA256SUMS
+          sha256sum -c SHA256SUMS
+        )
     - name: Upload manylinux wheel
       uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
       with:
         if-no-files-found: error
         name: eon-akmc-manylinux-${{ needs.gate.outputs.version }}
-        path: |-
-          wheelhouse/*.whl
-          ${{ runner.temp }}/sdist.sha256
-          ${{ runner.temp }}/wheel.sha256
+        path: ${{ runner.temp }}/manylinux-artifact
         retention-days: 30
   pypi:
     environment:
@@ -285,14 +275,24 @@ jobs:
       with:
         name: eon-akmc-manylinux-${{ needs.gate.outputs.version }}
         path: ${{ runner.temp }}/manylinux-wheel
-    - name: Stage wheel next to sdist for PyPI upload
+    - name: Verify wheel artifact checksum and stage next to sdist
       run: |-
         set -euo pipefail
-        cp -a "${RUNNER_TEMP}/manylinux-wheel"/eon_akmc-*.whl dist/
+        ART="${RUNNER_TEMP}/manylinux-wheel"
+        # download-artifact places the flat upload directory contents here.
+        ls -la "${ART}"
+        test -f "${ART}/SHA256SUMS"
+        (
+          cd "${ART}"
+          sha256sum -c SHA256SUMS
+        )
+        mapfile -t WHEELS < <(find "${ART}" -maxdepth 1 -type f -name 'eon_akmc-*-manylinux*.whl' | sort)
+        test "${#WHEELS[@]}" -ge 1
+        cp -a "${WHEELS[@]}" dist/
         ls -la dist/
         python3 - <<'PY'
         from pathlib import Path
-        wheels = list(Path("dist").glob("eon_akmc-*.whl"))
+        wheels = list(Path("dist").glob("eon_akmc-*-manylinux*.whl"))
         assert wheels, "missing manylinux wheel"
         for wheel in wheels:
             assert "manylinux_2_28_x86_64" in wheel.name, wheel.name
