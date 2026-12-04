@@ -384,8 +384,8 @@ solver exhausts `max_steps`, the diagnostic reports both final force norms and
 their tolerances.
 
 For an unconstrained nonlinear molecule, `rgpycrumbs` can read the full
-orbit through readcon and normalize the rate. The command below pins the
-revision with native eOn orbit support.
+orbit through readcon and normalize the rate. Both analysis commands
+below use rgpycrumbs 1.15.0.
 Supply the optimized reactant in extended XYZ format with matching species,
 atom order and isotope masses. Its spectrum JSON supplies the electronic
 energy in `electronic_energy_eV` and the $3N-6$ positive internal frequencies
@@ -394,7 +394,7 @@ conversion for the reactant and the instanton. The native frames record the
 run's `lineb.hbar`, `lineb.boltzmann` and `lineb.molecular` settings.
 
 ```sh
-uvx --from git+https://github.com/HaoZeke/rgpycrumbs.git@0c8cbb32a6060b5670af91a93d790f234e54ef9e \
+uvx --from rgpycrumbs==1.15.0 \
     rgpycrumbs eon molecular-instanton-rate lineb-orbit.con \
     reactant_spectrum.json reactant.extxyz --confirm-same-energy-zero
 ```
@@ -481,7 +481,7 @@ in the job directory. It reads the ring through readcon and uses twice the
 recorded half-period. It requires no calculator or electronic evaluations.
 
 ```sh
-uvx --from git+https://github.com/HaoZeke/rgpycrumbs.git@0c8cbb32a6060b5670af91a93d790f234e54ef9e \
+uvx --from rgpycrumbs==1.15.0 \
     rgpycrumbs eon orbit-residual lineb-orbit.con --compare-discretizations
 ```
 
