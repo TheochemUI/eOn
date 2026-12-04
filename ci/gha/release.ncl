@@ -240,19 +240,22 @@ fi
       },
       run = m%"
         set -euo pipefail
-        python3 -m cibuildwheel --output-dir wheelhouse dist/*.tar.gz
+        # Exact meson-python sdist bytes fed to cibuildwheel (no '.' project fallback).
+        mapfile -t SDISTS < <(compgen -G 'dist/*.tar.gz')
+        test "${#SDISTS[@]}" -eq 1
+        python3 -m cibuildwheel --output-dir wheelhouse "${SDISTS[0]}"
         ls -la wheelhouse/
         python3 -m auditwheel show wheelhouse/*.whl
         python3 scripts/eon_akmc_validate_wheel_metadata.py wheelhouse/*.whl
         python3 -m twine check --strict wheelhouse/*.whl
-        # Flat upload dir: wheel + SHA256SUMS at the same directory level.
+        # Flat upload dir: the same sdist + wheel + SHA256SUMS (publish these bytes).
         STAGE="${RUNNER_TEMP}/manylinux-artifact"
-        rm -rf "${STAGE}"
         mkdir -p "${STAGE}"
+        cp -a "${SDISTS[0]}" "${STAGE}/"
         cp -a wheelhouse/eon_akmc-*-manylinux*.whl "${STAGE}/"
         (
           cd "${STAGE}"
-          sha256sum eon_akmc-*-manylinux*.whl | tee SHA256SUMS
+          sha256sum ./*.tar.gz eon_akmc-*-manylinux*.whl | tee SHA256SUMS
           sha256sum -c SHA256SUMS
         )
       "%,
@@ -286,7 +289,7 @@ let job_pypi = {
   steps = [
     S.checkout_full,
     S.setup_python_nocache,
-    S.run_script "Install build frontend" "python3 -m pip install --upgrade pip build",
+    S.run_script "Install install-time build deps" "python3 -m pip install --upgrade pip",
     S.run_script
       "Install sdist build deps"
       m%"
@@ -302,27 +305,60 @@ let job_pypi = {
       echo "CMAKE_PREFIX_PATH=/usr/local" >> "$GITHUB_ENV"
       pkg-config --modversion quill
     "%,
-    # pyproject.toml setup args enable -Dwith_rginstanton=true. meson setup
-    # builds subprojects/rginstanton.wrap (the pinned cdylib) while packing
-    # the sdist. This job still publishes that sdist plus the manylinux wheel.
+    # Package-gate assertion only — do not rebuild the sdist; publish the bytes
+    # transferred from manylinux-wheel (same archive cibuildwheel consumed).
     S.run_script
-      "Build sdist (meson-python)"
+      "Assert lockstep + CHANGELOG (package gate)"
       m%"
-      set -o pipefail
       python3 scripts/release_assert.py "${{ needs.gate.outputs.version }}" --require-changelog
-      python3 -m build --sdist 2>&1 | tee "${RUNNER_TEMP}/pypi-build.log"
+    "%,
+    {
+      name = "Download manylinux artifact (sdist + wheel)",
+      uses = P.download_artifact,
+      with = {
+        name = "eon-akmc-manylinux-${{ needs.gate.outputs.version }}",
+        path = "${{ runner.temp }}/manylinux-wheel",
+      },
+    },
+    S.run_script
+      "Verify artifact checksums and stage sdist+wheel for publish"
+      m%"
+      set -euo pipefail
+      ART="${RUNNER_TEMP}/manylinux-wheel"
+      ls -la "${ART}"
+      test -f "${ART}/SHA256SUMS"
+      (
+        cd "${ART}"
+        sha256sum -c SHA256SUMS
+      )
+      mapfile -t SDISTS < <(find "${ART}" -maxdepth 1 -type f -name '*.tar.gz' | sort)
+      mapfile -t WHEELS < <(find "${ART}" -maxdepth 1 -type f -name 'eon_akmc-*-manylinux*.whl' | sort)
+      test "${#SDISTS[@]}" -eq 1
+      test "${#WHEELS[@]}" -ge 1
+      mkdir -p dist
+      cp -a "${SDISTS[0]}" "${WHEELS[@]}" dist/
       ls -la dist/
-      test -n "$(find dist -name '*.tar.gz' -print -quit)"
+      python3 - <<'PY'
+      from pathlib import Path
+      sdists = list(Path("dist").glob("*.tar.gz"))
+      wheels = list(Path("dist").glob("eon_akmc-*-manylinux*.whl"))
+      assert len(sdists) == 1, sdists
+      assert wheels, "missing manylinux wheel"
+      for wheel in wheels:
+          assert "manylinux_2_28_x86_64" in wheel.name, wheel.name
+      print("staged", sdists[0].name, *(w.name for w in wheels))
+      PY
     "%,
     S.run_script
-      "Run the installed LI-NEB example from the sdist"
+      "Run the installed LI-NEB example from the transferred sdist"
       m%"
       set -eu
       venv="$RUNNER_TEMP/eon-release-install"
       python3 -m venv "$venv"
-      "$venv/bin/python" -m pip install dist/*.tar.gz readcon
-      sdist=(dist/*.tar.gz)
-      "$venv/bin/python" - "${sdist[0]}" <<'LICENSES'
+      mapfile -t SDISTS < <(compgen -G 'dist/*.tar.gz')
+      test "${#SDISTS[@]}" -eq 1
+      "$venv/bin/python" -m pip install "${SDISTS[0]}" readcon
+      "$venv/bin/python" - "${SDISTS[0]}" <<'LICENSES'
       import sys
       import tarfile
       from pathlib import Path
@@ -352,41 +388,9 @@ let job_pypi = {
       assert len(readcon.read_con("lineb-orbit.con")) == 8
       PYTHON
     "%,
-    {
-      name = "Download manylinux wheel",
-      uses = P.download_artifact,
-      with = {
-        name = "eon-akmc-manylinux-${{ needs.gate.outputs.version }}",
-        path = "${{ runner.temp }}/manylinux-wheel",
-      },
-    },
-    S.run_script
-      "Verify wheel artifact checksum and stage next to sdist"
-      m%"
-      set -euo pipefail
-      ART="${RUNNER_TEMP}/manylinux-wheel"
-      # download-artifact places the flat upload directory contents here.
-      ls -la "${ART}"
-      test -f "${ART}/SHA256SUMS"
-      (
-        cd "${ART}"
-        sha256sum -c SHA256SUMS
-      )
-      mapfile -t WHEELS < <(find "${ART}" -maxdepth 1 -type f -name 'eon_akmc-*-manylinux*.whl' | sort)
-      test "${#WHEELS[@]}" -ge 1
-      cp -a "${WHEELS[@]}" dist/
-      ls -la dist/
-      python3 - <<'PY'
-      from pathlib import Path
-      wheels = list(Path("dist").glob("eon_akmc-*-manylinux*.whl"))
-      assert wheels, "missing manylinux wheel"
-      for wheel in wheels:
-          assert "manylinux_2_28_x86_64" in wheel.name, wheel.name
-      print("staged", *(w.name for w in wheels))
-      PY
-    "%,
     # Registered eon-akmc publisher: repository secret PYPI_API_TOKEN (and OIDC
     # id-token remains available for Trusted Publishing when configured).
+    # Publishes the transferred sdist+wheel bytes (same as cibuildwheel input/output).
     S.pypi_publish_step "${{ secrets.PYPI_API_TOKEN }}",
   ],
 }
