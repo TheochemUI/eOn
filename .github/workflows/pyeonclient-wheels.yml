@@ -323,6 +323,14 @@ jobs:
               for name in ("pyproject.toml", "pyproject-pyeonclient.toml"):
                   if source.extractfile(f"{root}/{name}").read() != selected:
                       raise SystemExit(f"{archive.name} has incorrect {name}")
+              for name in (
+                  "subprojects/rgpot/engines/meson.build",
+                  "subprojects/rgpot/CppCore/rgpot/PotentialCache.cc",
+                  "subprojects/readcon-core/include/readcon-core.hpp",
+                  "subprojects/readcon-core/meson.build",
+              ):
+                  if source.extractfile(f"{root}/{name}").read() != Path(name).read_bytes():
+                      raise SystemExit(f"{name} differs from the configured source")
           PYARCHIVE
           ls -la dist/
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
