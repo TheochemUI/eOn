@@ -63,8 +63,10 @@ images, and the beads are placed along the converged path afterwards.
 Ring-polymer instanton optimizers solve instead for a saddle point of
 the {math}`P`-bead ring-polymer action at fixed temperature, so every
 optimizer step evaluates all {math}`P` beads. The
-[rginstanton guide](https://rginstanton.rgoswami.me/guide) compares the two
-formulations and their costs in detail.
+[rginstanton theory and comparison page](https://rginstanton.rgoswami.me/theory)
+derives the fixed-energy formulation, compares it with the fixed-temperature
+ring-polymer instanton, and reports measured rates and gradient costs against
+i-PI and DL-FIND for ammonia borane.
 
 ## Build and units
 

@@ -12,7 +12,9 @@ Morse barrier, and then shows how to set up and check the molecular and
 surface calculations of Ásgeirsson, Arnaldsson and Jónsson,
 [J. Chem. Phys. 148, 102334 (2018)](https://doi.org/10.1063/1.5007180).
 The method, every `[Lineb]` key and the output formats are described in
-the {doc}`LI-NEB reference <../user_guide/lineb>`.
+the {doc}`LI-NEB reference <../user_guide/lineb>`. The
+[rginstanton theory and comparison page](https://rginstanton.rgoswami.me/theory)
+covers the theory and the measured comparison with i-PI and DL-FIND.
 
 Run `eonclient --features` on the installed client. A build with
 phase-resolved counts and rate orbit output reports
