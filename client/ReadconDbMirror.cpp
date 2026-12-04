@@ -24,6 +24,7 @@
 #include <format>
 #include <fstream>
 #include <mutex>
+#include <shared_mutex>
 #include <optional>
 #include <sstream>
 #include <string>
@@ -271,6 +272,13 @@ Api &api() {
     out.missing = true;
   }
   return out;
+}
+
+// Each mirror operation keeps its database handle valid through its last ABI
+// call. Closing a job waits for operations that could still use that handle.
+std::shared_mutex &corpus_lifetime_mu() {
+  static std::shared_mutex mu;
+  return mu;
 }
 
 std::mutex &handles_mu() {
@@ -619,6 +627,7 @@ void arm_corpus_flush() {
   static_cast<void>(batch_mu());
   static_cast<void>(batches());
   static_cast<void>(generations());
+  static_cast<void>(corpus_lifetime_mu());
   static_cast<void>(handles_mu());
   static_cast<void>(handles());
   static_cast<void>(api());
@@ -664,6 +673,7 @@ std::uint64_t corpus_generation_id(std::string_view canonical_path,
 
 void mirror_con_corpus(const std::string &path) {
   arm_corpus_flush();
+  std::shared_lock lifetime(corpus_lifetime_mu());
   if (compressed_con_path(path)) {
     return;
   }
@@ -698,6 +708,7 @@ void mirror_con_corpus(const std::string &path) {
 
 void start_corpus_generation(const std::string &path, const std::string &text) {
   arm_corpus_flush();
+  std::shared_lock lifetime(corpus_lifetime_mu());
   const std::string resolved = canonical_path(path);
   retire_generation(resolved);
   if (text.find_first_not_of(" \t\r\n") == std::string::npos) {
@@ -723,12 +734,14 @@ void start_corpus_generation(const std::string &path, const std::string &text) {
 
 void forget_corpus_generation(const std::string &path) {
   arm_corpus_flush();
+  std::shared_lock lifetime(corpus_lifetime_mu());
   retire_generation(canonical_path(path));
 }
 
 void note_corpus_append(const std::string &path, const std::string &frame_text,
                         const CorpusDiskFrames &disk_frames) {
   arm_corpus_flush();
+  std::shared_lock lifetime(corpus_lifetime_mu());
   if (frame_text.find_first_not_of(" \t\r\n") == std::string::npos) {
     return;
   }
@@ -763,6 +776,7 @@ void note_corpus_append(const std::string &path, const std::string &frame_text,
 }
 
 void flush_corpus_appends() {
+  std::shared_lock lifetime(corpus_lifetime_mu());
   std::vector<Batch> ready;
   {
     std::lock_guard<std::mutex> guard(batch_mu());
@@ -778,6 +792,7 @@ void flush_corpus_appends() {
 }
 
 void release_job_corpus(const std::string &job_dir) {
+  std::unique_lock lifetime(corpus_lifetime_mu());
   const auto db = std::filesystem::path(canonical_path(job_dir)) / "readcon.db";
   std::vector<Batch> ready;
   {
@@ -816,6 +831,7 @@ std::size_t corpus_buffered_frames(const std::string &path) {
 std::vector<std::string>
 corpus_generation_frame_texts(const std::string &path) {
   flush_corpus_appends();
+  std::shared_lock lifetime(corpus_lifetime_mu());
   const std::string resolved = canonical_path(path);
   std::uint64_t tid = 0;
   {
