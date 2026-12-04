@@ -35,6 +35,21 @@ Energies are in eV, lengths in Å and masses in amu. Defaults for
 `hbar` and `boltzmann` match eOn's tunneling constants so the reported
 temperature is in kelvin.
 
+## Install the released Linux wheel
+
+On x86-64 Linux with glibc 2.28 or newer, the CPython 3.12 wheel includes
+the client and the rginstanton library. Create an environment and install
+the release from PyPI.
+
+```bash
+uv venv --python 3.12 .venv
+source .venv/bin/activate
+uv pip install --only-binary eon-akmc 'eon-akmc==3.7.1'
+eonclient --features
+```
+
+Keep the environment active to run the Morse example below.
+
 ## Install the Linux client from the release checkout
 
 The 3.7.1 checkout and source distribution include the rgpot Lennard-Jones
@@ -87,11 +102,19 @@ same library that Meson checked.
 
 ## Run a Morse barrier example
 
-The example needs two files from the release: the {download}`job settings <../../../examples/lineb-morse/config.ini>` and the {download}`three-image seed band <../../../examples/lineb-morse/seed.con>`. From the repository root, copy both files to a run directory and invoke the client with the `morse_pt` potential.
+Create a run directory for the Morse example.
 
 ```sh
 mkdir -p run/lineb-morse
-cp examples/lineb-morse/config.ini examples/lineb-morse/seed.con run/lineb-morse/
+```
+
+Save the {download}`job settings <../../../examples/lineb-morse/config.ini>`
+as `run/lineb-morse/config.ini` and the
+{download}`three-image seed band <../../../examples/lineb-morse/seed.con>`
+as `run/lineb-morse/seed.con`. From a release checkout, the same files can
+be copied from `examples/lineb-morse/`.
+
+```sh
 (cd run/lineb-morse && eonclient)
 ```
 

@@ -184,7 +184,12 @@ readcon-core through cargo as part of the wheel.
 
 ### Optional packages
 
-For the fixed-energy instanton job, install the rginstanton C library and
+On x86-64 Linux with glibc 2.28 or newer, the CPython 3.12 wheel for
+`eon-akmc==3.7.1` includes the fixed-energy instanton client. Follow the
+{doc}`LI-NEB tutorial <../user_guide/lineb>` to install it and run the
+Morse example.
+
+For a native build of the fixed-energy job, install the rginstanton C library and
 configure eOn with `-Dwith_rginstanton=true`. The
 {doc}`LI-NEB tutorial <../user_guide/lineb>` gives the dependency build
 commands and a Morse example. The PyPI `eon-akmc` build already passes that
