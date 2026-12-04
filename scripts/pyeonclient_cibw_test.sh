@@ -63,3 +63,29 @@ if core.suffix == ".so" and shutil.which("readelf"):
         raise SystemExit(out)
     print("NEEDED_OK")
 PY
+python - "$(dirname "$0")/../examples/lineb-morse" <<'PY'
+import configparser
+from pathlib import Path
+import shutil
+import sys
+from tempfile import TemporaryDirectory
+
+import readcon
+from pyeonclient.steps import run_job_in_directory
+
+fixture = Path(sys.argv[1]).resolve()
+with TemporaryDirectory() as directory:
+    work = Path(directory)
+    shutil.copyfile(fixture / "seed.con", work / "seed.con")
+    settings = configparser.ConfigParser()
+    with (fixture / "config.ini").open() as stream:
+        settings.read_file(stream)
+    settings["Lineb"]["beads"] = "8"
+    with (work / "config.ini").open("w") as stream:
+        settings.write(stream)
+    run_job_in_directory(work)
+    metadata = readcon.read_con(str(work / "lineb.con"))[0].metadata
+    assert metadata["lineb"]["action"] > 0
+    assert metadata["evaluation_counts"]["surface_calls"]["rate"] > 0
+    assert len(readcon.read_con(str(work / "lineb-orbit.con"))) == 8
+PY
