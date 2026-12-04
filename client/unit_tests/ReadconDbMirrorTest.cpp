@@ -18,6 +18,7 @@
 #include "eon/Matter.h"
 #include "eon/Parameters.h"
 
+#include <chrono>
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
@@ -74,15 +75,13 @@ TEST_CASE("release_job_corpus closes the job LMDB handle after flush",
   namespace fs = std::filesystem;
   set_library_override(nullptr);
   eonc::io::readcon_db_mirror_reset();
-  if (!eonc::io::readcon_db_mirror_ok()) {
-    SKIP("libreadcon_db is not loaded");
-  }
+  REQUIRE(eonc::io::readcon_db_mirror_ok());
 
-  const auto dir =
-      fs::temp_directory_path() / "eon-release-job-corpus-mirror";
+  const auto suffix = std::to_string(
+      std::chrono::steady_clock::now().time_since_epoch().count());
+  const auto dir = fs::temp_directory_path() / ("eon-release-job-" + suffix);
   std::error_code ec;
-  fs::remove_all(dir, ec);
-  fs::create_directories(dir);
+  REQUIRE(fs::create_directory(dir));
   std::ofstream(dir / "config.ini") << "[Main]\n";
 
   Parameters params;
@@ -106,10 +105,8 @@ TEST_CASE("release_job_corpus closes the job LMDB handle after flush",
   REQUIRE(fs::is_regular_file(dir / "readcon.db" / "data.mdb"));
 
   // A second job keeps its own handle so release is path-scoped.
-  const auto other =
-      fs::temp_directory_path() / "eon-release-job-corpus-other";
-  fs::remove_all(other, ec);
-  fs::create_directories(other);
+  const auto other = fs::temp_directory_path() / ("eon-other-job-" + suffix);
+  REQUIRE(fs::create_directory(other));
   std::ofstream(other / "config.ini") << "[Main]\n";
   const auto other_con = (other / "movie.con").string();
   REQUIRE(eonc::io::io_ok(matter.matter2con(other_con, false)));

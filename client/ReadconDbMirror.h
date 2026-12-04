@@ -80,7 +80,7 @@ void note_corpus_append(const std::string &path, const std::string &frame_text,
 /// Extend every buffered batch. Called on corpus-cache teardown.
 void flush_corpus_appends();
 
-/// Flush buffered frames for every path, then close the LMDB handle for
+/// Flush this job’s buffered frames, then close the LMDB handle for
 /// job_dir/readcon.db. Other corpus handles stay open so concurrent jobs
 /// and long-lived native callers keep their mirrors. Safe to call when
 /// the job never opened a corpus, and safe after an exception.
