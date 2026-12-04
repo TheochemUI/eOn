@@ -35,20 +35,21 @@ Energies are in eV, lengths in Å and masses in amu. Defaults for
 `hbar` and `boltzmann` match eOn's tunneling constants so the reported
 temperature is in kelvin.
 
-## Install the Linux client from a source distribution
+## Install the Linux client from the release checkout
 
-The `eon-akmc` 3.7.0 source distribution bundles the pinned rginstanton
-library with the client. To reproduce the example from the release, use
-the `v3.7.0` eOn checkout, Rust 1.88 or newer, a C++ toolchain, and the
-native build prerequisites in {doc}`../install/index`. Run these commands
-in a fresh Python environment:
+Build the native client directly from the `v3.7.0` checkout. Meson applies
+eOn's pinned dependency patches during configuration. The `eon-akmc`
+3.7.0 source archive on PyPI contains the original rgpot Lennard-Jones
+and readcon frame-cache implementations. Building from the checkout
+includes the release's corrections to both.
+
+Use Rust 1.88 or newer, a C++ toolchain, and the native prerequisites in
+{doc}`../install/index`. Run these commands in a fresh Python environment:
 
 ```bash
 git clone --branch v3.7.0 --depth 1 https://github.com/TheochemUI/eOn.git
 cd eOn
-python -m pip install build
-python -m build --sdist
-python -m pip install dist/eon_akmc-*.tar.gz readcon
+python -m pip install . readcon
 eonclient --features
 ```
 
