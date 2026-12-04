@@ -1,0 +1,15 @@
+--- a/engines/meson.build
++++ b/engines/meson.build
+@@ -638,7 +638,11 @@
+ endif
+ # A prefix inside the consumer source tree makes include_directories()
+ # reject the path before the header check. Skip it; the test is optional.
+-if gromacs_inc != '' and not gromacs_inc.startswith(meson.global_source_root())
++if (
++    gromacs_inc != ''
++    and fs.is_dir(gromacs_inc)
++    and not gromacs_inc.startswith(meson.global_source_root())
++)
+     gromacs_headers = include_directories(
+         gromacs_inc.startswith(project_root + '/') ? fs.relative_to(
+             gromacs_inc,
