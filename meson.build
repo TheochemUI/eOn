@@ -140,6 +140,8 @@ install_subdir(
     install_dir: get_option('includedir'),
 )
 
+meson.add_dist_script(py, files('scripts/dist_git_wraps.py'))
+
 # eon main package (AKMC server). Skip for standalone pyeonclient wheels.
 if get_option('install_eon_server')
     subdir('eon')
