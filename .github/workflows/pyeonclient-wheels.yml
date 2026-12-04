@@ -148,7 +148,7 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Activate pyeonclient pyproject
+      - name: Tag metatomic wheels and select the variant metadata
         if: steps.gate.outputs.skip != 'true'
         shell: bash
         run: bash scripts/pyeonclient_prepare_pyproject.sh ${{ matrix.variant }}
