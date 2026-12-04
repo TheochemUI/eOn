@@ -121,6 +121,29 @@ wrote eight frames to `lineb-orbit.con`. The rate calculation added 35
 surface evaluations, giving 569 solver requests. The separate
 `potential_calls` record includes the cost of writing the image energies.
 
+### Run the same calculation from Python
+
+The in-process client reads the same `config.ini` and `seed.con` as
+`eonclient`. Use a pyeonclient build configured with rginstanton. The
+0.5.0 Linux wheel omits this backend. Run the following from the repository
+root with the example copied into `run/lineb-morse` as shown above.
+
+```python
+from pathlib import Path
+
+import pyeonclient
+import readcon
+
+work = Path("run/lineb-morse").resolve()
+pyeonclient.run_job_in_directory(work)
+frame = readcon.read_con(str(work / "lineb.con"))[0]
+print(frame.metadata["lineb"]["action"])
+print(frame.metadata["evaluation_counts"]["surface_calls"])
+```
+
+With `beads = 8`, read the eight equal-time frames from
+`work / "lineb-orbit.con"` to inspect the rate orbit.
+
 For the image-Hessian approximation in section II.D of the 2018 paper,
 set `interpolated_hessian = true` in `[Lineb]`. The solver computes
 Cartesian Hessians by central differences at the optimized path images
