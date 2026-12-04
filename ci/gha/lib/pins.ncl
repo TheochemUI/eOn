@@ -12,8 +12,8 @@
   upload_artifact = "actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
   # actions/download-artifact@v4.3.0
   download_artifact = "actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093",
-  # pypa/gh-action-pypi-publish@v1.9.0
-  pypi_publish = "pypa/gh-action-pypi-publish@ec4db0b4ddc65acdf4bff5fa45ac92d78b56bdf0",
+  # pypa/gh-action-pypi-publish@v1.14.2 (matches prior release.yml pin)
+  pypi_publish = "pypa/gh-action-pypi-publish@dc37677b2e1c63e2034f94d8a5b11f265b73ba33",
 
   # --- defaults for generated jobs ---
   python_version = "3.12",
