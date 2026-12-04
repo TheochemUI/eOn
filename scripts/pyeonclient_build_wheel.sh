@@ -17,20 +17,8 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 VARIANT="${PYEONCLIENT_VARIANT:-base}"
 
-bash scripts/pyeonclient_prepare_pyproject.sh
-
-cleanup() {
-  # restore version rewrite if any
-  if [[ -f pyproject-pyeonclient.toml.bak-version ]]; then
-    mv -f pyproject-pyeonclient.toml.bak-version pyproject-pyeonclient.toml
-    # re-activate after restore if still in prepare mode
-    if [[ -f pyproject.eon-akmc.toml.bak ]]; then
-      cp -a pyproject-pyeonclient.toml pyproject.toml
-    fi
-  fi
-  bash scripts/pyeonclient_prepare_pyproject.sh restore || true
-}
-trap cleanup EXIT
+trap 'bash scripts/pyeonclient_prepare_pyproject.sh restore' EXIT
+bash scripts/pyeonclient_prepare_pyproject.sh "$VARIANT"
 
 python -m pip install -U pip build 'nanobind>=2.4,<3' 'numpy>=1.26.4' meson ninja meson-python
 
@@ -67,31 +55,6 @@ if ! command -v cbindgen >/dev/null 2>&1; then
 fi
 command -v cbindgen
 command -v rustc || true
-
-# Metatomic builds: PEP 440 local version so filenames never clobber base 0.X.Y
-# wheels in a shared wheelhouse. Local versions are NOT uploaded to PyPI.
-if [[ "$VARIANT" == "metatomic" ]]; then
-  cp -a pyproject-pyeonclient.toml pyproject-pyeonclient.toml.bak-version
-  python3 - <<'PY'
-from pathlib import Path
-p = Path("pyproject-pyeonclient.toml")
-t = p.read_text()
-# version = "0.3.0" -> version = "0.3.0+metatomic"
-import re
-t2, n = re.subn(
-    r'(?m)^version = "([^"+]+)"\s*$',
-    r'version = "\1+metatomic"',
-    t,
-    count=1,
-)
-if n != 1:
-    raise SystemExit(f"failed to rewrite version (n={n})")
-p.write_text(t2)
-print("version ->", re.search(r'^version = "(.*)"', t2, re.M).group(1))
-PY
-  # re-copy into active pyproject
-  cp -a pyproject-pyeonclient.toml pyproject.toml
-fi
 
 SETUP_ARGS=(
   "-Dwith_pyeonclient=true"

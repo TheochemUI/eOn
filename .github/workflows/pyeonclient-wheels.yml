@@ -146,7 +146,7 @@ jobs:
       - name: Activate pyeonclient pyproject
         if: steps.gate.outputs.skip != 'true'
         shell: bash
-        run: bash scripts/pyeonclient_prepare_pyproject.sh
+        run: bash scripts/pyeonclient_prepare_pyproject.sh ${{ matrix.variant }}
 
       - name: Install host build deps
         if: steps.gate.outputs.skip != 'true' && runner.os != 'Windows'
@@ -270,20 +270,6 @@ jobs:
             --exclude "libmetatensor*.so*" --exclude "libmetatomic*.so*"'
           CIBW_TEST_REQUIRES: ${{ matrix.variant == 'metatomic' && format('pytest numpy {0}', env.METATOMIC_PINS) || 'pytest numpy' }}
           CIBW_TEST_COMMAND: bash {project}/scripts/pyeonclient_cibw_test.sh
-
-      - name: Tag metatomic wheels with local version (never collide with base)
-        if: steps.gate.outputs.skip != 'true' && matrix.variant == 'metatomic'
-        shell: bash
-        run: |
-          mkdir -p wheelhouse-tagged
-          for w in wheelhouse/*.whl; do
-            base=$(basename "$w")
-            tagged=$(echo "$base" | sed -E 's/^(pyeonclient-[0-9]+\.[0-9]+\.[0-9]+)-/\1+metatomic-/')
-            cp -v "$w" "wheelhouse-tagged/$tagged"
-          done
-          rm -f wheelhouse/*.whl
-          mv wheelhouse-tagged/* wheelhouse/
-          ls -la wheelhouse/
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: steps.gate.outputs.skip != 'true'
