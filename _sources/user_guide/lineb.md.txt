@@ -24,7 +24,7 @@ phase-resolved counts and rate orbit output reports
   LI-NEB image Hessians and rate counts: enabled
 ```
 
-The search uses the standalone rginstanton C library. Configure eOn with
+The search uses the standalone rginstanton C library. To check the solver against an analytic action in reduced units, follow the [rginstanton Eckart barrier tutorial](https://rginstanton.rgoswami.me/guide#build-the-rust-example). Configure eOn with
 `-Dwith_rginstanton=true`. The independent `with_rgsaddle` option
 enables saddle-search methods. Meson checks that the selected C++ toolchain
 can link both `rginstanton_abi_version` and `rginstanton_lineb_solve_counted_rate`.
@@ -34,6 +34,26 @@ a library built for the same compiler sysroot as the client.
 Energies are in eV, lengths in Å and masses in amu. Defaults for
 `hbar` and `boltzmann` match eOn's tunneling constants so the reported
 temperature is in kelvin.
+
+## Install the Linux client from a source distribution
+
+The `eon-akmc` 3.7.0 source distribution bundles the pinned rginstanton
+library with the client. To reproduce the example from the release, use
+the `v3.7.0` eOn checkout, Rust 1.88 or newer, a C++ toolchain, and the
+native build prerequisites in {doc}`../install/index`. Run these commands
+in a fresh Python environment:
+
+```bash
+git clone --branch v3.7.0 --depth 1 https://github.com/TheochemUI/eOn.git
+cd eOn
+python -m pip install build
+python -m build --sdist
+python -m pip install dist/eon_akmc-*.tar.gz readcon
+eonclient --features
+```
+
+The installed client can run the Morse example below directly. To use a
+separately installed rginstanton library, follow the Meson build below.
 
 ## Build the Linux client from source
 
@@ -47,8 +67,7 @@ a private prefix with the Rust and C/C++ toolchains from that shell.
 pixi run ensure_cbindgen
 prefix="$PWD/build-lineb-deps"
 mkdir -p "$prefix"
-git clone https://github.com/lode-org/rginstanton.git "$prefix/src/rginstanton"
-git -C "$prefix/src/rginstanton" checkout --detach d8612e51cf7fb8f34df74bf89e67f3a73faa75cf
+git clone --branch v0.1.0 --depth 1 https://github.com/lode-org/rginstanton.git "$prefix/src/rginstanton"
 cargo install cargo-c --version 0.10.23 --locked --root "$prefix/tools"
 export PATH="$prefix/tools/bin:$PATH"
 export CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER="$CC"
@@ -67,12 +86,11 @@ same library that Meson checked.
 
 ## Run a Morse barrier example
 
-From the repository root, copy the example to a run directory and invoke
-the client built with rginstanton and the `morse_pt` potential.
+The example needs two files from the release: the [job settings](https://raw.githubusercontent.com/TheochemUI/eOn/v3.7.0/examples/lineb-morse/config.ini) and the [three-image seed band](https://raw.githubusercontent.com/TheochemUI/eOn/v3.7.0/examples/lineb-morse/seed.con). From the repository root, copy both files to a run directory and invoke the client with the `morse_pt` potential.
 
 ```sh
 mkdir -p run/lineb-morse
-cp examples/lineb-morse/{config.ini,seed.con} run/lineb-morse/
+cp examples/lineb-morse/config.ini examples/lineb-morse/seed.con run/lineb-morse/
 (cd run/lineb-morse && eonclient)
 ```
 
@@ -87,17 +105,21 @@ import readcon
 
 frame = readcon.read_con("run/lineb-morse/lineb.con")[0]
 print(round(frame.metadata["lineb"]["action"], 4))
-print(frame.metadata["evaluation_counts"]["potential_calls"])
+counts = frame.metadata["evaluation_counts"]
+print(counts["surface_calls"])
+print(counts["potential_calls"])
 ```
 
-A reference run gave an action of 36.6004 and used 1084 potential
-evaluations for the solve and three to write the image energies.
+The installed Linux client gave an action of 36.6004. Its solver requested
+534 surface evaluations, distributed across seeding (104), optimization
+(9), path preparation (119), dynamics (195), and quadrature (107).
 The example requests the path only. Its JSON rate field is null.
 
 To try the rate diagnostic, set `beads = 8` in the copied `[Lineb]`
-section and run the client in the same directory. The reference run
-wrote eight frames to `lineb-orbit.con`. It used 35 rate evaluations,
-bringing the solver total to 1,119 and the job total to 1,122.
+section and rerun the client in the same directory. The reference run
+wrote eight frames to `lineb-orbit.con`. The rate calculation added 35
+surface evaluations, giving 569 solver requests. The separate
+`potential_calls` record includes the cost of writing the image energies.
 
 For the image-Hessian approximation in section II.D of the 2018 paper,
 set `interpolated_hessian = true` in `[Lineb]`. The solver computes

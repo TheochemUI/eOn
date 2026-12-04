@@ -187,7 +187,13 @@ readcon-core through cargo as part of the wheel.
 For the fixed-energy instanton job, install the rginstanton C library and
 configure eOn with `-Dwith_rginstanton=true`. The
 {doc}`LI-NEB tutorial <../user_guide/lineb>` gives the dependency build
-commands and a Morse example. For saddle-search methods, select
+commands and a Morse example. The PyPI `eon-akmc` build already passes that
+option. It compiles the pinned `subprojects/rginstanton.wrap` source and
+installs `librginstanton` next to `libeonclib`, which is the library the
+installed `eonclient` loads for `job = lineb`. A `pip install` of that
+build finds the library in `site-packages/.eon_akmc.mesonpy.libs`. A build that finds
+`rginstanton` with pkg-config keeps that library when `wrap_mode` is not
+`forcefallback`. For saddle-search methods, select
 `-Dwith_rgsaddle=true`. Both options may be enabled in the same client.
 
 The full listing of options is found in the `meson_options.txt` file. These can
