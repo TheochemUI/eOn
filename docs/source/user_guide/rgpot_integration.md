@@ -69,6 +69,8 @@ support.
 
 Select the in-process rgpot engine in `config.ini` using the path to
 the `orca_engine` Meson target and a flat Cap’n Proto `OrcaParams` message.
+The [ORCA backend guide](project:rgpot_pot.md)
+identifies the matching plugin source and parameter schema for eOn 3.7.1.
 
 ```ini
 [Potential]

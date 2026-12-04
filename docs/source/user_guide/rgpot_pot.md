@@ -86,6 +86,15 @@ plugin and executable have separate paths. Supply the electronic method,
 basis, charge, multiplicity and executable in a serialized `OrcaParams`
 message. Use the `Potentials.capnp` installed with the plugin.
 
+For eOn 3.7.1, the tested plugin source is
+[potlib revision `2032366a`](https://github.com/HaoZeke/potlib/tree/2032366ae66b3a99a8fbf0c5468d95884a1b5cc7).
+Its Meson build generates the effective schema and builds the `orca_engine`
+target with `-Dwith_rpc=true -Dwith_cache=true`. This plugin is a separate
+installation requirement. The rgpot 3.8.0 distribution provides a different
+ORCA interface with a root type named `ORCAParams`. Its fields have different
+wire positions. Encoding the same settings with that type produces a message
+this eOn backend cannot interpret correctly.
+
 For example, the conventional-exchange ammonia-borane calculation uses
 the following neutral singlet setup. Set `RGPOT_PREFIX` to the plugin's
 installation prefix and replace `/opt/orca/orca` with the executable at
