@@ -4,7 +4,7 @@
 set -euo pipefail
 html=$(realpath "${1:?expected documentation artifact}")
 ref=${2:?expected source ref}
-[[ -f "$html/index.html" && ! -e "$html/versions" ]]
+[[ -f "$html/index.html" && ! -e "$html/versions" && ! -e "$html/bench" ]]
 case "$ref" in
     refs/heads/main|refs/heads/develop) tag='' ;;
     refs/tags/v*)
