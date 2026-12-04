@@ -108,6 +108,7 @@ std::string canonical_path(const std::filesystem::path &con_path) {
 }
 
 using OpenFn = int (*)(const char *, std::size_t *);
+using CloseFn = int (*)(std::size_t);
 using AppendFn = int (*)(std::size_t, std::uint64_t, const char *, const char *,
                          std::uint32_t *);
 using ExtendPathFn = int (*)(std::size_t, std::uint64_t, const char *,
@@ -122,6 +123,7 @@ using FrameTextFn = int (*)(std::size_t, std::uint64_t, std::uint32_t, char *,
 struct Api {
   LibHandle lib = nullptr;
   OpenFn open = nullptr;
+  CloseFn close = nullptr;
   AppendFn append_str = nullptr;
   ExtendPathFn extend_path = nullptr;
   ExtendStrFn extend_str = nullptr;
@@ -180,6 +182,7 @@ void clear_api(Api &out) {
 
 void clear_symbols(Api &out) {
   out.open = nullptr;
+  out.close = nullptr;
   out.append_str = nullptr;
   out.extend_path = nullptr;
   out.extend_str = nullptr;
@@ -189,9 +192,11 @@ void clear_symbols(Api &out) {
 
 // The extend and lookup entry points are optional. Older readcon-db builds
 // lack them: appended frames then skip the corpus, and without a lookup
-// every overwrite reuses generation 0.
+// every overwrite reuses generation 0. rkrdb_close is part of the 0.1.6
+// C ABI; without it a job cannot unmap data.mdb before deleting its dir.
 bool resolve_symbols(Api &out, LibHandle handle) {
   out.open = reinterpret_cast<OpenFn>(symbol(handle, "rkrdb_open"));
+  out.close = reinterpret_cast<CloseFn>(symbol(handle, "rkrdb_close"));
   out.append_str =
       reinterpret_cast<AppendFn>(symbol(handle, "rkrdb_append_trajectory_str"));
   out.extend_path =
@@ -770,6 +775,32 @@ void flush_corpus_appends() {
     batches().clear();
   }
   flush_ready(std::move(ready));
+}
+
+void release_job_corpus(const std::string &job_dir) {
+  const auto db = std::filesystem::path(canonical_path(job_dir)) / "readcon.db";
+  std::vector<Batch> ready;
+  {
+    std::lock_guard<std::mutex> guard(batch_mu());
+    for (auto it = batches().begin(); it != batches().end();) {
+      if (it->second.db == db) {
+        ready.push_back(std::move(it->second));
+        it = batches().erase(it);
+      } else {
+        ++it;
+      }
+    }
+    std::erase_if(generations(), [&](const auto &item) {
+      return corpus_dir(item.first) == db;
+    });
+  }
+  flush_ready(std::move(ready));
+  Api &fns = api();
+  std::lock_guard<std::mutex> guard(handles_mu());
+  const auto found = handles().find(db.string());
+  if (found != handles().end() && fns.close && fns.close(found->second) == 0) {
+    handles().erase(found);
+  }
 }
 
 std::size_t corpus_buffered_frames(const std::string &path) {

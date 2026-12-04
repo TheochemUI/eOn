@@ -19,6 +19,8 @@
 #include "eon/Parameters.h"
 
 #include <cstdlib>
+#include <filesystem>
+#include <fstream>
 #include <string>
 
 namespace tests {
@@ -65,6 +67,66 @@ TEST_CASE("missing readcon-db leaves IoStatus unchanged", "[readcon-db]") {
       matter.con2matter(std::string("reactant.con"));
   REQUIRE(status == eonc::io::IoStatus::Ok);
   REQUIRE_FALSE(eonc::io::readcon_db_mirror_ok());
+}
+
+TEST_CASE("release_job_corpus closes the job LMDB handle after flush",
+          "[readcon-db]") {
+  namespace fs = std::filesystem;
+  set_library_override(nullptr);
+  eonc::io::readcon_db_mirror_reset();
+  if (!eonc::io::readcon_db_mirror_ok()) {
+    SKIP("libreadcon_db is not loaded");
+  }
+
+  const auto dir =
+      fs::temp_directory_path() / "eon-release-job-corpus-mirror";
+  std::error_code ec;
+  fs::remove_all(dir, ec);
+  fs::create_directories(dir);
+  std::ofstream(dir / "config.ini") << "[Main]\n";
+
+  Parameters params;
+  ParametersLoadAccess::potential_options(params).potential = PotType::LJ;
+  auto pot = eonc::helpers::sharePotential(
+      eonc::helpers::makePotential(PotType::LJ, params));
+  Matter matter(pot, params);
+  matter.resize(1);
+  matter.setPeriodic(false);
+  matter.setCell(Matrix3d::Identity() * 10.0);
+  matter.setAtomicNr(0, 29);
+  matter.setMass(0, 63.546);
+  matter.setAtomIndex(0, 1);
+  matter.setFixed(0, false);
+  matter.setPosition(0, 0, 1.0);
+  matter.setPosition(0, 1, 2.0);
+  matter.setPosition(0, 2, 3.0);
+
+  const auto con = (dir / "movie.con").string();
+  REQUIRE(eonc::io::io_ok(matter.matter2con(con, false)));
+  REQUIRE(fs::is_regular_file(dir / "readcon.db" / "data.mdb"));
+
+  // A second job keeps its own handle so release is path-scoped.
+  const auto other =
+      fs::temp_directory_path() / "eon-release-job-corpus-other";
+  fs::remove_all(other, ec);
+  fs::create_directories(other);
+  std::ofstream(other / "config.ini") << "[Main]\n";
+  const auto other_con = (other / "movie.con").string();
+  REQUIRE(eonc::io::io_ok(matter.matter2con(other_con, false)));
+  REQUIRE(fs::is_regular_file(other / "readcon.db" / "data.mdb"));
+
+  eonc::io::release_job_corpus(dir.string());
+  // Idempotent when the handle is already gone.
+  eonc::io::release_job_corpus(dir.string());
+
+  fs::remove_all(dir, ec);
+  REQUIRE_FALSE(ec);
+  REQUIRE_FALSE(fs::exists(dir));
+  // The other job's corpus stays mapped and readable.
+  REQUIRE(fs::is_regular_file(other / "readcon.db" / "data.mdb"));
+  eonc::io::release_job_corpus(other.string());
+  fs::remove_all(other, ec);
+  REQUIRE_FALSE(ec);
 }
 
 } // namespace tests
