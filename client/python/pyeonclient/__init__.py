@@ -25,10 +25,11 @@ Docs: https://eondocs.org/user_guide/pyeonclient.html
 
 from __future__ import annotations
 
-# Load these before _core. Each name is the DLL the import lib records.
+# Load the corpus library and the native dependencies before _core.
 # metatensor-torch and metatomic-torch ship one DLL per torch minor under
 # torch-X.Y/bin; an older tree exports a different set of symbols.
 _WINDOWS_DLL_PRELOAD = (
+    "readcon_db.dll",
     "libiomp5md.dll",
     "uv.dll",
     "c10.dll",
