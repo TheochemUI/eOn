@@ -382,7 +382,10 @@ class Communicator:
                         filename = basename
                     else:
                         filename = "%s_%d.%s" % (splitname[0], n, splitname[1])
-                    (job_path / filename).write_text(job[basename].getvalue())
+                    payload = job[basename].getvalue()
+                    (job_path / filename).write_bytes(
+                        payload.encode("utf-8", errors="surrogateescape")
+                    )
                 n += 1
 
             # Returns the jobpath to the new bigger workunit.
