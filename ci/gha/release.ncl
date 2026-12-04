@@ -1,7 +1,11 @@
-# Tag-triggered release: gate → tarball → GitHub Release → PyPI (stable only).
+# Tag-triggered release: gate → tarball → GitHub Release → manylinux wheel → PyPI.
 # Source of truth; regenerate: pixi r -e cigen gen-gha   OR   ./ci/gha/gen.sh
 # See docs/source/devdocs/release.md and ci/gha/README.md.
 # Mirrors rgpot staged release.yml; eOn uses scripts/release_assert.py (not potctl).
+#
+# Wheel repair/embed/validate scripts ship on the same commit as this workflow.
+# Releases are tag-push only: a workflow_dispatch checkout of an older tag would
+# not contain those scripts, so manual re-dispatch of published tags is omitted.
 let S = import "./lib/steps.ncl" in
 let P = S.pins in
 let Pypi = import "./pypi.ncl" in
@@ -15,7 +19,9 @@ let job_gate = {
   },
   steps = [
     S.checkout_full,
-    S.run_script "Tag / version meta" m%"
+    S.run_script
+      "Tag / version meta"
+      m%"
       TAG="${GITHUB_REF#refs/tags/}"
       VERSION="${TAG#v}"
       echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
@@ -23,7 +29,9 @@ let job_gate = {
       echo "Release gate for ${TAG} (${VERSION})"
     "%
     & { id = "meta" },
-    S.run_script "Assert lockstep + CHANGELOG section" m%"
+    S.run_script
+      "Assert lockstep + CHANGELOG section"
+      m%"
       VERSION="${{ steps.meta.outputs.version }}"
       python3 scripts/release_assert.py "$VERSION" --require-changelog
       NOTES="${RUNNER_TEMP}/release_notes.md"
@@ -44,7 +52,9 @@ let job_gate = {
         "retention-days" = 5,
       },
     },
-    S.run_script "Detect pre-release (RC) tag" m%"
+    S.run_script
+      "Detect pre-release (RC) tag"
+      m%"
       VERSION="${{ steps.meta.outputs.version }}"
       if [[ "$VERSION" == *-* ]]; then
         echo "is_prerelease=true" >> "$GITHUB_OUTPUT"
@@ -63,7 +73,9 @@ let job_tarball = {
   "runs-on" = P.ubuntu,
   steps = [
     S.checkout_full,
-    S.run_script "Build source tarball (git archive, not GitHub auto-archive)" m%"
+    S.run_script
+      "Build source tarball (git archive, not GitHub auto-archive)"
+      m%"
       TAG="${{ needs.gate.outputs.tag }}"
       VERSION="${{ needs.gate.outputs.version }}"
       OUT="eon-v${VERSION}.tar.xz"
@@ -144,8 +156,129 @@ let job_gh_release = {
 }
 in
 
+# Portable cp312 manylinux_2_28 wheel + runtime redistribution notices.
+# Scripts invoked here are on the tagged commit that triggered this workflow.
+let job_manylinux_wheel = {
+  needs = ["gate"],
+  "runs-on" = P.ubuntu,
+  steps = [
+    S.checkout_full,
+    S.setup_python_nocache,
+    S.run_script
+      "Install host helpers"
+      m%"
+      set -euo pipefail
+      python3 -m pip install --upgrade pip build cibuildwheel==3.2.1 auditwheel \
+        'packaging>=24' twine
+      sudo apt-get update
+      sudo apt-get install -y --no-install-recommends \
+        patchelf libeigen3-dev gfortran ninja-build cmake pkg-config zlib1g-dev build-essential
+      bash scripts/pyeonclient_manylinux_deps.sh
+      echo "/usr/local/lib" | sudo tee /etc/ld.so.conf.d/usr-local.conf
+      echo "/usr/local/lib64" | sudo tee -a /etc/ld.so.conf.d/usr-local.conf
+      sudo ldconfig
+      echo "LD_LIBRARY_PATH=/usr/local/lib64:/usr/local/lib:${LD_LIBRARY_PATH:-}" >> "$GITHUB_ENV"
+      echo "PKG_CONFIG_PATH=/usr/local/lib64/pkgconfig:/usr/local/lib/pkgconfig:${PKG_CONFIG_PATH:-}" >> "$GITHUB_ENV"
+      echo "CMAKE_PREFIX_PATH=/usr/local" >> "$GITHUB_ENV"
+    "%,
+    # Cap'n Proto LICENSE for embed (host + container); avoid committing stamps.
+    S.run_script
+      "Fetch Cap'n Proto LICENSE for wheel notices"
+      m%"
+      set -euo pipefail
+      if [[ -f /tmp/capnp-src/LICENSE ]]; then
+        cp -a /tmp/capnp-src/LICENSE "${RUNNER_TEMP}/capnp-LICENSE"
+      else
+        curl -fsSL \
+          https://raw.githubusercontent.com/capnproto/capnproto/v1.0.2/LICENSE \
+          -o "${RUNNER_TEMP}/capnp-LICENSE"
+      fi
+      echo "CAPNP_LICENSE_FILE=${RUNNER_TEMP}/capnp-LICENSE" >> "$GITHUB_ENV"
+    "%,
+    S.run_script
+      "Build sdist (meson-python; with_rginstanton via pyproject)"
+      m%"
+      set -o pipefail
+      python3 scripts/release_assert.py "${{ needs.gate.outputs.version }}" --require-changelog
+      python3 -m build --sdist 2>&1 | tee "${RUNNER_TEMP}/wheel-sdist-build.log"
+      ls -la dist/
+      test -n "$(find dist -name '*.tar.gz' -print -quit)"
+      sha256sum dist/*.tar.gz | tee "${RUNNER_TEMP}/sdist.sha256"
+    "%,
+    {
+      name = "Build + repair manylinux wheel",
+      env = {
+        CIBW_BUILD = "cp312-manylinux_x86_64",
+        CIBW_SKIP = "pp* *-musllinux*",
+        CIBW_ARCHS = "native",
+        CIBW_MANYLINUX_X86_64_IMAGE = "manylinux_2_28",
+        CIBW_ENVIRONMENT_LINUX = "PATH=/root/.cargo/bin:$PATH CARGO_HOME=/root/.cargo LD_LIBRARY_PATH=/usr/local/lib64:/usr/local/lib:$LD_LIBRARY_PATH PKG_CONFIG_PATH=/usr/local/lib64/pkgconfig:/usr/local/lib/pkgconfig:$PKG_CONFIG_PATH CMAKE_PREFIX_PATH=/usr/share/eigen3:/usr/local CAPNP_LICENSE_FILE=/tmp/capnp-LICENSE",
+        CIBW_BEFORE_ALL_LINUX = m%"
+set -euo pipefail
+yum install -y eigen3-devel gcc-gfortran cmake zlib-devel
+yum install -y epel-release || true
+yum install -y patchelf
+/opt/python/cp312-cp312/bin/python -m pip install -q 'packaging>=24'
+bash {project}/scripts/pyeonclient_manylinux_deps.sh
+if [[ -f /tmp/capnp-src/LICENSE ]]; then
+  cp -a /tmp/capnp-src/LICENSE /tmp/capnp-LICENSE
+else
+  curl -fsSL https://raw.githubusercontent.com/capnproto/capnproto/v1.0.2/LICENSE \
+    -o /tmp/capnp-LICENSE
+fi
+"%,
+        CIBW_CONFIG_SETTINGS = "setup-args=-Dwith_tests=false setup-args=-Dwith_rginstanton=true setup-args=-Dwrap_mode=forcefallback setup-args=-Dlicense_subdir=share/licenses",
+        CIBW_REPAIR_WHEEL_COMMAND_LINUX = m%"
+bash -c 'set -euo pipefail;
+export LD_LIBRARY_PATH=/usr/local/lib64:/usr/local/lib:${LD_LIBRARY_PATH:-};
+export CAPNP_LICENSE_FILE=/tmp/capnp-LICENSE;
+python3 -m pip install -q "packaging>=24";
+auditwheel repair -w {dest_dir} {wheel};
+RAW="$(ls {dest_dir}/eon_akmc-*-manylinux*.whl | head -1)";
+python3 {project}/scripts/eon_akmc_repair_wheel_rpath.py "$RAW" -o {dest_dir}/rpath.whl;
+python3 {project}/scripts/eon_akmc_embed_runtime_licenses.py
+  {dest_dir}/rpath.whl
+  -o {dest_dir}/licensed.whl
+  --project-root {project}
+  --capnp-license /tmp/capnp-LICENSE;
+mv {dest_dir}/licensed.whl "$RAW";
+rm -f {dest_dir}/rpath.whl;
+python3 {project}/scripts/eon_akmc_validate_wheel_metadata.py "$RAW";
+auditwheel show "$RAW"'
+"%,
+        CIBW_TEST_REQUIRES = "readcon",
+        CIBW_TEST_COMMAND = "bash {project}/scripts/eon_akmc_cibw_test.sh {project}",
+      },
+      run = m%"
+        set -euo pipefail
+        python3 -m cibuildwheel --output-dir wheelhouse dist/*.tar.gz
+        ls -la wheelhouse/
+        python3 -m auditwheel show wheelhouse/*.whl
+        python3 scripts/eon_akmc_validate_wheel_metadata.py wheelhouse/*.whl
+        python3 -m twine check --strict wheelhouse/*.whl
+        sha256sum wheelhouse/*.whl | tee "${RUNNER_TEMP}/wheel.sha256"
+      "%,
+    },
+    {
+      name = "Upload manylinux wheel",
+      uses = P.upload_artifact,
+      with = {
+        name = "eon-akmc-manylinux-${{ needs.gate.outputs.version }}",
+        path = m%"
+wheelhouse/*.whl
+${{ runner.temp }}/sdist.sha256
+${{ runner.temp }}/wheel.sha256
+"%,
+        "if-no-files-found" = "error",
+        "retention-days" = 30,
+      },
+    },
+  ],
+}
+in
+
 let job_pypi = {
-  needs = ["gate", "tarball", "gh-release"],
+  needs = ["gate", "tarball", "gh-release", "manylinux-wheel"],
   "if" = "needs.gate.outputs.is_prerelease != 'true'",
   "runs-on" = P.ubuntu,
   environment = {
@@ -160,7 +293,9 @@ let job_pypi = {
     S.checkout_full,
     S.setup_python_nocache,
     S.run_script "Install build frontend" "python3 -m pip install --upgrade pip build",
-    S.run_script "Install sdist build deps" m%"
+    S.run_script
+      "Install sdist build deps"
+      m%"
       set -euo pipefail
       sudo apt-get update
       sudo apt-get install -y --no-install-recommends libeigen3-dev gfortran ninja-build cmake pkg-config zlib1g-dev build-essential
@@ -175,15 +310,19 @@ let job_pypi = {
     "%,
     # pyproject.toml setup args enable -Dwith_rginstanton=true. meson setup
     # builds subprojects/rginstanton.wrap (the pinned cdylib) while packing
-    # the sdist. This job still publishes only that sdist.
-    S.run_script "Build sdist (meson-python)" m%"
+    # the sdist. This job still publishes that sdist plus the manylinux wheel.
+    S.run_script
+      "Build sdist (meson-python)"
+      m%"
       set -o pipefail
       python3 scripts/release_assert.py "${{ needs.gate.outputs.version }}" --require-changelog
       python3 -m build --sdist 2>&1 | tee "${RUNNER_TEMP}/pypi-build.log"
       ls -la dist/
       test -n "$(find dist -name '*.tar.gz' -print -quit)"
     "%,
-    S.run_script "Run the installed LI-NEB example from the sdist" m%"
+    S.run_script
+      "Run the installed LI-NEB example from the sdist"
+      m%"
       set -eu
       venv="$RUNNER_TEMP/eon-release-install"
       python3 -m venv "$venv"
@@ -219,19 +358,47 @@ let job_pypi = {
       assert len(readcon.read_con("lineb-orbit.con")) == 8
       PYTHON
     "%,
+    {
+      name = "Download manylinux wheel",
+      uses = P.download_artifact,
+      with = {
+        name = "eon-akmc-manylinux-${{ needs.gate.outputs.version }}",
+        path = "${{ runner.temp }}/manylinux-wheel",
+      },
+    },
+    S.run_script
+      "Stage wheel next to sdist for PyPI upload"
+      m%"
+      set -euo pipefail
+      cp -a "${RUNNER_TEMP}/manylinux-wheel"/eon_akmc-*.whl dist/
+      ls -la dist/
+      python3 - <<'PY'
+      from pathlib import Path
+      wheels = list(Path("dist").glob("eon_akmc-*.whl"))
+      assert wheels, "missing manylinux wheel"
+      for wheel in wheels:
+          assert "manylinux_2_28_x86_64" in wheel.name, wheel.name
+      print("staged", *(w.name for w in wheels))
+      PY
+    "%,
+    # Registered eon-akmc publisher: repository secret PYPI_API_TOKEN (and OIDC
+    # id-token remains available for Trusted Publishing when configured).
     S.pypi_publish_step "${{ secrets.PYPI_API_TOKEN }}",
   ],
 }
 in
 
 let job_pypi_skip_rc = {
-  needs = ["gate", "tarball", "gh-release"],
+  needs = ["gate", "tarball", "gh-release", "manylinux-wheel"],
   "if" = "needs.gate.outputs.is_prerelease == 'true'",
   "runs-on" = P.ubuntu,
   steps = [
-    S.run_script "Skip PyPI for RC" m%"
+    S.run_script
+      "Skip PyPI for RC"
+      m%"
       echo "Skipped PyPI for pre-release ${{ needs.gate.outputs.tag }}."
       echo "GitHub Release created as prerelease with tarball asset."
+      echo "manylinux wheel artifact retained for testing."
     "%,
   ],
 }
@@ -251,6 +418,7 @@ in
     gate = job_gate,
     tarball = job_tarball,
     "gh-release" = job_gh_release,
+    "manylinux-wheel" = job_manylinux_wheel,
     pypi = job_pypi,
     "pypi-skip-rc" = job_pypi_skip_rc,
   },

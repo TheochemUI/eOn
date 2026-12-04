@@ -50,8 +50,10 @@ release/prepare/towncrier YAML cannot merge unnoticed on paths that install tool
   `towncrier_check.ncl`. Bump versions in `lib/pins.ncl` once.
 - **Caching**: `setup_python_default` sets `cache: pip` so pytest/towncrier/build
   pip installs on prepare/release are faster without new workflow families.
-- **Staged `release.ncl` jobs**: `gate` → `tarball` → `gh-release` → `pypi` |
-  `pypi-skip-rc` (RC tags skip PyPI; stable uses environment `release` + OIDC/token).
+- **Staged `release.ncl` jobs**: `gate` → `tarball` → `gh-release` /
+  `manylinux-wheel` → `pypi` | `pypi-skip-rc` (RC tags skip PyPI; stable uses
+  environment `release` + `secrets.PYPI_API_TOKEN`, with OIDC `id-token` also
+  enabled). Tag-push only — wheel repair scripts must exist on the tagged commit.
 - **Gate uses** `scripts/release_assert.py` (lockstep + CHANGELOG), not rgpot `potctl`.
 - **`release_prepare.ncl`**: PR + `workflow_dispatch` dry-run (drift, assert, pytest,
   towncrier draft, optional cog); path filters include `ci/gha/**`.
