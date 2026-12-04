@@ -312,6 +312,18 @@ jobs:
           python -m pip install -U pip build 'nanobind>=2.4,<3' numpy meson ninja meson-python
           # sdist configures the project; quill/capnp must resolve
           python -m build --sdist
+          python - <<'PYARCHIVE'
+          import tarfile
+          from pathlib import Path
+
+          archive, = Path("dist").glob("pyeonclient-*.tar.gz")
+          root = archive.name.removesuffix(".tar.gz")
+          selected = Path("pyproject-pyeonclient.toml").read_bytes()
+          with tarfile.open(archive) as source:
+              for name in ("pyproject.toml", "pyproject-pyeonclient.toml"):
+                  if source.extractfile(f"{root}/{name}").read() != selected:
+                      raise SystemExit(f"{archive.name} has incorrect {name}")
+          PYARCHIVE
           ls -la dist/
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:

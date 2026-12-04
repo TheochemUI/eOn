@@ -143,4 +143,8 @@ install_subdir(
 # eon main package (AKMC server). Skip for standalone pyeonclient wheels.
 if get_option('install_eon_server')
     subdir('eon')
+elif get_option('with_pyeonclient')
+    # Meson archives tracked sources. Select the bindings metadata in the
+    # distribution tree so builds from the tarball also produce pyeonclient.
+    meson.add_dist_script(py, files('scripts/pyeonclient_dist_metadata.py'))
 endif
