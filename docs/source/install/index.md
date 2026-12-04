@@ -33,6 +33,9 @@ micromamba install -c conda-forge eon
 
 Those commands install the release available on conda-forge. For a source build, use the instructions below. `pixi.toml` records version 3.7.1 for this checkout. The conda-forge package does not contain the CPMD engine. It is built without `-Drgpot:with_mpi=enabled`, so it does not ship calculator groups or in-process CPMD.
 
+For a fixed-energy LI-NEB calculation on Linux x86-64 or ARM64, follow the
+{ref}`eOn 3.7.1 Pixi installation instructions <lineb-pixi-install>`.
+
 The conda package is a maximalist build with the following potentials and
 features enabled:
 

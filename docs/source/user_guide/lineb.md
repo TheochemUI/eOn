@@ -35,6 +35,24 @@ Energies are in eV, lengths in Å and masses in amu. Defaults for
 `hbar` and `boltzmann` match eOn's tunneling constants so the reported
 temperature is in kelvin.
 
+(lineb-pixi-install)=
+## Install the Linux client with Pixi
+
+On Linux x86-64 and ARM64, the `rg-forge` channel provides eOn 3.7.1
+with LI-NEB enabled. In an empty directory, create a Pixi workspace
+and install the client and the readcon Python bindings used to inspect
+the orbit.
+
+```bash
+pixi init --channel https://prefix.dev/rg-forge --channel conda-forge
+pixi add 'eon==3.7.1' 'readcon==0.23.2'
+pixi run eonclient --features
+pixi shell
+```
+
+Run the Morse example in that shell. Keep `pixi.lock` with the calculation
+to record the package builds.
+
 ## Install the released Linux wheel
 
 On x86-64 Linux with glibc 2.28 or newer, the CPython 3.12 wheel includes
