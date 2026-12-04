@@ -1,0 +1,16 @@
+--- a/external/CMakeLists.txt
++++ b/external/CMakeLists.txt
+@@ -138,2 +138,13 @@
+ external_library(fmt)
++# The fmt 6 C++11 char8_t polyfill has no char_traits specialization in
++# libc++. Measure the original char string for the sized view constructor.
++set(_fmt_header "${CMAKE_CURRENT_BINARY_DIR}/fmt/include/fmt/format.h")
++file(READ "${_fmt_header}" _fmt_source)
++string(REPLACE
++    "basic_string_view<char8_t>(reinterpret_cast<const char8_t*>(s)) {}"
++    "basic_string_view<char8_t>(reinterpret_cast<const char8_t*>(s), std::char_traits<char>::length(s)) {}"
++    _fmt_patched "${_fmt_source}")
++if(NOT _fmt_source STREQUAL _fmt_patched)
++    file(WRITE "${_fmt_header}" "${_fmt_patched}")
++endif()
+ list(APPEND EXTERNAL_INCLUDES ${CMAKE_CURRENT_BINARY_DIR}/fmt/include/)
