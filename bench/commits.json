@@ -220,7 +220,13 @@
     "10338": "fix(client): keep readcon handles live during concurrent mirror operations",
     "10339": "docs(lineb): bundle the Morse inputs with the release tutorial",
     "10340": "style(client): format corpus lifetime handling",
-    "10341": "fix(release): synchronize the install guide and identify variant tagging"
+    "10341": "fix(release): synchronize the install guide and identify variant tagging",
+    "10355": "fix(docs): reserve the dashboard directory in release manuals",
+    "10359": "docs(lineb): install the Linux release with Pixi",
+    "10361": "docs(lineb): move the walkthrough to the tutorials and keep a reference page",
+    "10362": "docs(lineb): link the rginstanton theory and comparison page",
+    "10365": "docs(lineb): let the schema describe the configuration keys",
+    "10366": "docs(changelog): record the LI-NEB schema-only key list"
   },
   "dcbade17ecc8386a4ee5804354b4994c8ba1d6d8": "update lammps webpage",
   "292bc143343709b10fb7ed150ae5bb493748b289": "gitig: Update",
@@ -442,5 +448,11 @@
   "8d42c329f54ef12c785dbdeee7ebe02ae1cf08cc": "fix(client): keep readcon handles live during concurrent mirror operations",
   "47a6e24d54f534819d10fde0ceb5ed1d9b23b8f4": "docs(lineb): bundle the Morse inputs with the release tutorial",
   "4ef90168b8e791ae3dafa9e4143744a689182f11": "style(client): format corpus lifetime handling",
-  "74f19102dc215926e549d5a9cdd19b938c884744": "fix(release): synchronize the install guide and identify variant tagging"
+  "74f19102dc215926e549d5a9cdd19b938c884744": "fix(release): synchronize the install guide and identify variant tagging",
+  "8452f7492a2d34aeb38ceeeccfd382e7858b2d1e": "fix(docs): reserve the dashboard directory in release manuals",
+  "bb5093c1e3f4ca5b88b76bad96954086f72a587b": "docs(lineb): install the Linux release with Pixi",
+  "89264e45215fc54ef4f4ef27a20f039bcc7b46cc": "docs(lineb): move the walkthrough to the tutorials and keep a reference page",
+  "73199a0d529ffcecce61ea9a6442353eed92986f": "docs(lineb): link the rginstanton theory and comparison page",
+  "1bad655b086d9787678b03e2569bc9e642ba026d": "docs(lineb): let the schema describe the configuration keys",
+  "a183a3359344bab53c4977413220dbf410bff899": "docs(changelog): record the LI-NEB schema-only key list"
 }
