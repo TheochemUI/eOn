@@ -3003,7 +3003,12 @@ class HessianConfig(BaseModel):
 
 class LinebConfig(BaseModel):
     search_model: Literal["direct", "gpridge"] = Field(
-        default="direct", description="Model used to propose LI-NEB path updates."
+        default="direct",
+        description=(
+            "Model used to propose LI-NEB path updates. direct evaluates each update"
+            " with the configured potential. gpridge proposes updates from a Gaussian"
+            " process and evaluates convergence and the rate on the same potential."
+        ),
     )
 
     model_config = ConfigDict(
@@ -3026,7 +3031,8 @@ class LinebConfig(BaseModel):
     initial_path: str = Field(
         default="",
         description=(
-            "Multi-frame seed band (neb.con). Interior images must start at or"
+            "Multi-frame seed band (neb.con) with at least three images. Interior"
+            " images must start at or"
             " above energy plus the turning width."
         ),
     )
