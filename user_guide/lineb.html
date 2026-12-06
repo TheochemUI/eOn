@@ -607,13 +607,13 @@ temperature is in kelvin.</p>
 <dl class="py attribute pydantic_field">
 <dt class="sig sig-object py" id="eon.schema.LinebConfig.search_model">
 <span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">search_model</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Literal" title="(in Python v3.15)"><span class="pre">Literal</span></a><span class="p"><span class="pre">[</span></span><span class="s"><span class="pre">'direct'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'gpridge'</span></span><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'direct'</span></span><a class="headerlink" href="#eon.schema.LinebConfig.search_model" title="Link to this definition">¶</a></dt>
-<dd><p>Model used to propose LI-NEB path updates.</p>
+<dd><p>Model used to propose LI-NEB path updates. direct evaluates each update with the configured potential. gpridge proposes updates from a Gaussian process and evaluates convergence and the rate on the same potential.</p>
 </dd></dl>
 
 <dl class="py attribute pydantic_field">
 <dt class="sig sig-object py" id="eon.schema.LinebConfig.initial_path">
 <span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">initial_path</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">''</span></span><a class="headerlink" href="#eon.schema.LinebConfig.initial_path" title="Link to this definition">¶</a></dt>
-<dd><p>Multi-frame seed band (neb.con). Interior images must start at or above energy plus the turning width.</p>
+<dd><p>Multi-frame seed band (neb.con) with at least three images. Interior images must start at or above energy plus the turning width.</p>
 </dd></dl>
 
 <dl class="py attribute pydantic_field">
@@ -857,38 +857,6 @@ temperature is in kelvin.</p>
 
 </dd></dl>
 
-<div class="table-wrapper colwidths-auto docutils container">
-<table class="docutils align-default">
-<thead>
-<tr class="row-odd"><th class="head"><p>File / key</p></th>
-<th class="head"><p>Role</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">[Main]</span> <span class="pre">job</span> <span class="pre">=</span> <span class="pre">lineb</span></code></p></td>
-<td><p>Select the job</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">[Lineb]</span> <span class="pre">initial_path</span></code></p></td>
-<td><p>Multi-frame seed band (for example <code class="docutils literal notranslate"><span class="pre">neb.con</span></code>), at least three images, interior images above <code class="docutils literal notranslate"><span class="pre">energy</span></code></p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">[Lineb]</span> <span class="pre">energy</span></code></p></td>
-<td><p>Required tunneling energy <span class="math notranslate nohighlight">\(E\)</span> in eV</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">[Lineb]</span> <span class="pre">beads</span></code></p></td>
-<td><p>At least two harmonic quantum TST replicas, or <code class="docutils literal notranslate"><span class="pre">0</span></code> for the path only (JSON rate is null)</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">[Lineb]</span> <span class="pre">search_model</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">direct</span></code> evaluates search updates with the configured potential. <code class="docutils literal notranslate"><span class="pre">gpridge</span></code> lets rginstanton propose path updates with a Gaussian process and evaluates convergence and rate on that same potential.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">[Lineb]</span> <span class="pre">molecular</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">false</span></code> expands atom masses to coordinates (adsorbate / fixed field); <code class="docutils literal notranslate"><span class="pre">true</span></code> uses molecule alignment and needs every atom free</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">[Lineb]</span> <span class="pre">adjacent_alignment</span></code></p></td>
-<td><p>With <code class="docutils literal notranslate"><span class="pre">molecular</span> <span class="pre">=</span> <span class="pre">true</span></code>: <code class="docutils literal notranslate"><span class="pre">false</span></code> fits every image to the first image; <code class="docutils literal notranslate"><span class="pre">true</span></code> fits each image to its neighbour along the band, the alignment of Ásgeirsson et al. (2018)</p></td>
-</tr>
-</tbody>
-</table>
-</div>
 <p>The force tolerances <code class="docutils literal notranslate"><span class="pre">opt_tol</span></code> and <code class="docutils literal notranslate"><span class="pre">perp_tol</span></code> and the displacement cap
 <code class="docutils literal notranslate"><span class="pre">max_move</span></code> may be zero. A zero cap leaves the step uncapped. The spring,
 endpoint scale, time step, <code class="docutils literal notranslate"><span class="pre">hbar</span></code> and <code class="docutils literal notranslate"><span class="pre">boltzmann</span></code> must be positive.
