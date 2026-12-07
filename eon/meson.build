@@ -18,6 +18,8 @@ py.install_sources(
         'concorpus.py',
         'config.py',
         'config.yaml',
+        'contracts/__init__.py',
+        'contracts/load_outcome.py',
         'displace.py',
         'process_catalog.py',
         'escaperate.py',
@@ -36,6 +38,7 @@ py.install_sources(
         'geometry/neighbors.py',
         'geometry/pbc.py',
         'geometry/process.py',
+        'geometry/wire.py',
         'schema.py',
         # TODO(rg): Spin mcamc out and use as a dependency
         # This will only use the python variant for now
