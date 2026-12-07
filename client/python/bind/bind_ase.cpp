@@ -125,23 +125,57 @@ void bind_ase(nb::module_ &m) {
           const size_t nc = nb::len(constraints);
           for (size_t ci = 0; ci < nc; ++ci) {
             nb::object c = constraints[nb::int_(ci)];
-            if (nb::hasattr(c, "mask") && nb::hasattr(c, "a")) {
-              const long i = nb::cast<long>(c.attr("a"));
-              if (i < 0 || i >= n) {
-                continue;
+            if (nb::hasattr(c, "mask") &&
+                (nb::hasattr(c, "a") || nb::hasattr(c, "index"))) {
+              std::vector<long> indices;
+              if (nb::hasattr(c, "a")) {
+                indices.push_back(nb::cast<long>(c.attr("a")));
+              } else {
+                nb::object idx_attr = c.attr("index");
+                try {
+                  indices.push_back(nb::cast<long>(idx_attr));
+                } catch (...) {
+                  nb::object idx_o = np_contig(idx_attr, "int64");
+                  ArrI64 idx = nb::cast<ArrI64>(idx_o);
+                  if (idx.ndim() == 1) {
+                    indices.reserve(idx.shape(0));
+                    for (size_t k = 0; k < idx.shape(0); ++k) {
+                      indices.push_back(static_cast<long>(idx.data()[k]));
+                    }
+                  }
+                }
               }
               nb::object mask_o = np_contig(c.attr("mask"), "int64");
               ArrI64 mask = nb::cast<ArrI64>(mask_o);
-              if (mask.ndim() != 1 || mask.shape(0) != 3) {
-                continue;
-              }
-              auto cur = matter->getFixedMask(i);
-              for (size_t ax = 0; ax < 3; ++ax) {
-                if (mask.data()[ax] != 0) {
-                  cur[ax] = true;
+              if (mask.ndim() == 1 && mask.shape(0) == 3) {
+                for (long i : indices) {
+                  if (i < 0 || i >= n) {
+                    continue;
+                  }
+                  auto cur = matter->getFixedMask(i);
+                  for (size_t ax = 0; ax < 3; ++ax) {
+                    if (mask.data()[ax] != 0) {
+                      cur[ax] = true;
+                    }
+                  }
+                  matter->setFixedMask(i, cur);
+                }
+              } else if (mask.ndim() == 2 && mask.shape(1) == 3 &&
+                         mask.shape(0) == indices.size()) {
+                for (size_t k = 0; k < indices.size(); ++k) {
+                  const long i = indices[k];
+                  if (i < 0 || i >= n) {
+                    continue;
+                  }
+                  auto cur = matter->getFixedMask(i);
+                  for (size_t ax = 0; ax < 3; ++ax) {
+                    if (mask.data()[k * 3 + ax] != 0) {
+                      cur[ax] = true;
+                    }
+                  }
+                  matter->setFixedMask(i, cur);
                 }
               }
-              matter->setFixedMask(i, cur);
               continue;
             }
             // Only FixAtoms. FixBondLengths and FixedLine also have

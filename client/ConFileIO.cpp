@@ -656,9 +656,51 @@ IoStatus con2matter(Matter &m, std::string filename) {
   }
 }
 
+std::optional<std::string>
+single_axis_fixed_warning(const readcon::ConFrame &frame) {
+  const uint32_t spec = frame.spec_version();
+  if (spec < 2) {
+    return std::nullopt;
+  }
+  size_t x_only = 0;
+  size_t y_only = 0;
+  size_t z_only = 0;
+  for (const auto &atom : frame.atoms()) {
+    const auto fixed = atom.fixed_mask();
+    const int n_fixed =
+        static_cast<int>(fixed[0]) + static_cast<int>(fixed[1]) +
+        static_cast<int>(fixed[2]);
+    if (n_fixed == 1) {
+      if (fixed[0]) {
+        ++x_only;
+      } else if (fixed[1]) {
+        ++y_only;
+      } else if (fixed[2]) {
+        ++z_only;
+      }
+    }
+  }
+  const size_t total = x_only + y_only + z_only;
+  // A handful of single-axis constraints can be intentional (e.g. pinning a
+  // symmetry plane), whereas fixing a single axis on many atoms almost always
+  // reflects a legacy 0/1 flag written into a spec >= 2 frame.
+  if (total <= 3) {
+    return std::nullopt;
+  }
+  return std::format(
+      "Spec-{} .con frame has {} atoms with a single-axis fixed mask "
+      "(x-only={}, y-only={}, z-only={}). Under con_spec_version >= 2, column "
+      "4 is an xyz bitmask (0 = free, 1 = x, 2 = y, 4 = z, 7 = xyz fixed); "
+      "a legacy 1 only fixes x and leaves y and z free to relax.",
+      spec, total, x_only, y_only, z_only);
+}
+
 IoStatus con2matter(Matter &m, const readcon::ConFrame &frame,
                     ConFrameMetadata *out_metadata) {
   try {
+    if (auto warn = single_axis_fixed_warning(frame)) {
+      EONC_LOG_WARNING("{}", *warn);
+    }
     const auto &atoms = frame.atoms();
     const auto &lengths = frame.cell();
     const auto &angles_deg = frame.angles();

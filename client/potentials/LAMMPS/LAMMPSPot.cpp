@@ -200,6 +200,18 @@ void rejectGeometry(double *U, double *F, long N) {
   }
 }
 
+bool rejectIfNonFinite(double *U, double *F, long N) {
+  bool nonfinite = !std::isfinite(*U);
+  for (long i = 0; i < 3 * N && !nonfinite; ++i) {
+    nonfinite = !std::isfinite(F[i]);
+  }
+  if (nonfinite) {
+    EONC_LOG_WARNING("[LAMMPSPot] non-finite force or energy; rejecting "
+                     "geometry");
+    rejectGeometry(U, F, N);
+  }
+  return nonfinite;
+}
 } // namespace
 
 #if !defined(EONMPI) && !defined(IS_WINDOWS)
@@ -444,6 +456,7 @@ void LAMMPSPot::force(long N, const double *R, const int *atomicNrs, double *F,
   std::lock_guard<std::mutex> stateLock(workerMutex);
   try {
     forceLocal(N, R, atomicNrs, F, U, box);
+    rejectIfNonFinite(U, F, N);
   } catch (const std::exception &error) {
     EONC_LOG_WARNING("[LAMMPSPot] evaluation failed; rejecting geometry: {}",
                      error.what());
@@ -567,15 +580,7 @@ void LAMMPSPot::force(long N, const double *R, const int *atomicNrs, double *F,
   // with it. A large finite energy with zeroed forces reads to the
   // optimiser as an impassable wall, so it backs out of the step and the
   // search abandons this configuration and carries on.
-  bool nonfinite = !std::isfinite(*U);
-  for (long i = 0; i < 3 * N && !nonfinite; ++i) {
-    nonfinite = !std::isfinite(F[i]);
-  }
-  if (nonfinite) {
-    EONC_LOG_WARNING("[LAMMPSPot] non-finite force or energy; rejecting "
-                     "geometry");
-    rejectGeometry(U, F, N);
-  }
+  rejectIfNonFinite(U, F, N);
 #endif
 }
 
