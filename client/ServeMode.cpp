@@ -150,6 +150,12 @@ void serveReplicated(const Parameters &params, const std::string &host,
     EONC_LOG_ERROR("Replicas must be >= 1");
     return;
   }
+  if (static_cast<uint64_t>(base_port) + replicas - 1 > 65535) {
+    EONC_LOG_ERROR(
+        "Replicated port range {}-{} exceeds maximum TCP port 65535",
+        base_port, static_cast<uint64_t>(base_port) + replicas - 1);
+    return;
+  }
   if (replicas == 1) {
     serveMode(params, host, base_port);
     return;
@@ -285,6 +291,29 @@ std::vector<ServeEndpoint> parseServeSpec(const std::string &spec) {
       continue;
     }
 
+    auto parse_port = [](const std::string &raw, uint16_t &out) -> bool {
+      const size_t first = raw.find_first_not_of(" \t");
+      if (first == std::string::npos) {
+        return false;
+      }
+      const size_t last = raw.find_last_not_of(" \t");
+      const std::string s = raw.substr(first, last - first + 1);
+      if (s.empty() || s[0] == '-' || s[0] == '+') {
+        return false;
+      }
+      try {
+        size_t consumed = 0;
+        const unsigned long v = std::stoul(s, &consumed, 10);
+        if (consumed != s.size() || v == 0 || v > 65535UL) {
+          return false;
+        }
+        out = static_cast<uint16_t>(v);
+        return true;
+      } catch (...) {
+        return false;
+      }
+    };
+
     size_t second_colon = rest.find(':');
     if (second_colon != std::string::npos) {
       // "host:port" format
@@ -294,11 +323,17 @@ std::vector<ServeEndpoint> parseServeSpec(const std::string &spec) {
       std::string port_str = rest.substr(second_colon + 1);
       port_str.erase(0, port_str.find_first_not_of(" \t"));
       port_str.erase(port_str.find_last_not_of(" \t") + 1);
-      ep.port = static_cast<uint16_t>(std::stoi(port_str));
+      if (!parse_port(port_str, ep.port)) {
+        EONC_LOG_ERROR("Invalid port '{}' in serve spec '{}'", port_str, item);
+        continue;
+      }
     } else {
       // "port" only
       ep.host = "localhost";
-      ep.port = static_cast<uint16_t>(std::stoi(rest));
+      if (!parse_port(rest, ep.port)) {
+        EONC_LOG_ERROR("Invalid port '{}' in serve spec '{}'", rest, item);
+        continue;
+      }
     }
 
     QUILL_LOG_INFO(eonc::log::get(), "Parsed endpoint: {} on {}:{}",

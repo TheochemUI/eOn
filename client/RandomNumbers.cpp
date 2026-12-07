@@ -11,6 +11,7 @@
 */
 #include "eon/RandomNumbers.h"
 
+#include <algorithm>
 #include <cmath>
 
 namespace {
@@ -84,7 +85,13 @@ double eonc::rng::randomDouble(long max) {
 double eonc::rng::randomDouble(double dmax) { return (dmax * randomDouble()); }
 
 long eonc::rng::randomInt(int lower, int upper) {
-  return lround((upper - lower) * randomDouble() + lower);
+  if (upper <= lower) {
+    return static_cast<long>(lower);
+  }
+  const long span = static_cast<long>(upper) - static_cast<long>(lower) + 1L;
+  const long offset = static_cast<long>(
+      std::floor(randomDouble() * static_cast<double>(span)));
+  return static_cast<long>(lower) + std::min(span - 1L, std::max(0L, offset));
 }
 
 double eonc::rng::gaussRandom(double avg, double std) {

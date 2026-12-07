@@ -154,15 +154,29 @@ void LAMMPSPot::applySetforce(long N) {
   }
 }
 
-void LAMMPSPot::cleanMemory() {
-#if !defined(EONMPI) && !defined(IS_WINDOWS)
-  stopWorker();
-#endif
+void LAMMPSPot::closeLammpsInstance() {
   if (LAMMPSObj != nullptr) {
     drainLammpsScreen();
     loader_.close(LAMMPSObj);
     LAMMPSObj = nullptr;
   }
+#ifdef EONMPI
+  if (instComm_ != MPI_COMM_NULL) {
+    int finalized = 0;
+    MPI_Finalized(&finalized);
+    if (!finalized) {
+      MPI_Comm_free(&instComm_);
+    }
+    instComm_ = MPI_COMM_NULL;
+  }
+#endif
+}
+
+void LAMMPSPot::cleanMemory() {
+#if !defined(EONMPI) && !defined(IS_WINDOWS)
+  stopWorker();
+#endif
+  closeLammpsInstance();
 }
 
 namespace {
@@ -695,10 +709,7 @@ void LAMMPSPot::forceLocal(long N, const double *R, const int *atomicNrs,
   } catch (...) {
     // The next call rebuilds: an instance that failed part way keeps its box
     // and atom count and would be taken as ready.
-    if (LAMMPSObj != nullptr) {
-      loader_.close(LAMMPSObj);
-      LAMMPSObj = nullptr;
-    }
+    closeLammpsInstance();
     numberOfAtoms = 0;
     fpeh.restore_fpe();
     throw;
@@ -760,11 +771,7 @@ void LAMMPSPot::makeNewLAMMPS(long N, const double *R, const int *atomicNrs,
   numberOfAtoms = N;
   std::memcpy(oldBox, box, 9 * sizeof(double));
 
-  if (LAMMPSObj != nullptr) {
-    drainLammpsScreen();
-    loader_.close(LAMMPSObj);
-    LAMMPSObj = nullptr;
-  }
+  closeLammpsInstance();
 
   // Map atomic numbers to LAMMPS type indices (1-based)
   std::map<int, int> type_map;
@@ -803,9 +810,11 @@ void LAMMPSPot::makeNewLAMMPS(long N, const double *R, const int *atomicNrs,
   int lmpargc = static_cast<int>(argPtrs.size());
 #ifdef EONMPI
   if (useMpi) {
-    MPI_Comm inst_comm = MPI_COMM_NULL;
-    MPI_Comm_dup(mpiComm, &inst_comm); // private comm per per-image instance
-    LAMMPSObj = lmp.open_mpi(lmpargc, argPtrs.data(), inst_comm, nullptr);
+    MPI_Comm_dup(mpiComm, &instComm_); // private comm per per-image instance
+    LAMMPSObj = lmp.open_mpi(lmpargc, argPtrs.data(), instComm_, nullptr);
+    if (!LAMMPSObj) {
+      closeLammpsInstance();
+    }
   } else
 #endif
   {
@@ -833,11 +842,7 @@ void LAMMPSPot::makeNewLAMMPS(long N, const double *R, const int *atomicNrs,
       }
     }
   } else {
-    if (LAMMPSObj != nullptr) {
-      drainLammpsScreen();
-      lmp.close(LAMMPSObj);
-      LAMMPSObj = nullptr;
-    }
+    closeLammpsInstance();
     throw std::runtime_error(
         "LAMMPS: in.lammps not found in working directory");
   }

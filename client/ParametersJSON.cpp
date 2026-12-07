@@ -876,6 +876,39 @@ void from_json(const json &j, Parameters &p) {
              ParametersLoadAccess::debug_options(p).write_deprecated_outs);
   }
 
+  // [Prefactor]
+  if (j.contains("Prefactor")) {
+    auto &s = j.at("Prefactor");
+    auto &pf = ParametersLoadAccess::prefactor_options(p);
+    JSON_OPT(s, "default_value", pf.default_value);
+    JSON_OPT(s, "max_value", pf.max_value);
+    JSON_OPT(s, "min_value", pf.min_value);
+  }
+
+  // [Lanczos]
+  if (j.contains("Lanczos")) {
+    auto &s = j.at("Lanczos");
+    auto &l = ParametersLoadAccess::lanczos_options(p);
+    JSON_OPT(s, "tolerance", l.tolerance);
+    JSON_OPT(s, "max_iterations", l.max_iterations);
+    JSON_OPT(s, "quit_early", l.quit_early);
+    if (s.contains("phva_atoms")) {
+      l.phva_atoms = lowerCopy(s.at("phva_atoms").get<std::string>());
+    }
+  }
+
+  // [Davidson]
+  if (j.contains("Davidson")) {
+    auto &s = j.at("Davidson");
+    auto &d = ParametersLoadAccess::davidson_options(p);
+    JSON_OPT(s, "tolerance", d.tolerance);
+    JSON_OPT(s, "max_iterations", d.max_iterations);
+    JSON_OPT(s, "diagonal_preconditioner", d.diagonal_preconditioner);
+    if (s.contains("phva_atoms")) {
+      d.phva_atoms = lowerCopy(s.at("phva_atoms").get<std::string>());
+    }
+  }
+
   // [Hessian] phva_atoms wins over the legacy atom_list, as in the ini.
   if (j.contains("Hessian")) {
     auto &s = j.at("Hessian");

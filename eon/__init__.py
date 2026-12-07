@@ -9,7 +9,7 @@ except ModuleNotFoundError:
     from importlib.metadata import PackageNotFoundError, version as _pkg_version
 
     try:
-        __version__ = _pkg_version("eon")
+        __version__ = _pkg_version("eon-akmc")
     except PackageNotFoundError:
         __version__ = "0.0.0+unknown"
 
