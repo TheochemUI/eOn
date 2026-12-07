@@ -58,6 +58,7 @@ class AseCalcPotential final : public eonc::Potential {
   nb::object changes_empty_;     // []
   std::vector<int> z_cache_;
   long n_cached_{-1};
+  bool pbc_cached_{true};
   bool modules_ready_{false};
 
   // Bound Matter (not owned). Cache state is binding-local only.
@@ -102,11 +103,18 @@ class AseCalcPotential final : public eonc::Potential {
     if (!z_changed) {
       z_changed = !std::equal(z_cache_.begin(), z_cache_.end(), atomicNrs);
     }
-    if (!size_changed && !z_changed && atoms_.is_valid() && !atoms_.is_none())
+    if (!size_changed && !z_changed && atoms_.is_valid() && !atoms_.is_none()) {
+      if (pbc_cached_ != pbc) {
+        atoms_.attr("set_pbc")(pbc);
+        pbc_cached_ = pbc;
+        ever_calculated_ = false;
+      }
       return;
+    }
 
     z_cache_.assign(atomicNrs, atomicNrs + n);
     n_cached_ = nAtoms;
+    pbc_cached_ = pbc;
     shared_positions_ = false;
     cell_synced_ = false;
     ever_calculated_ = false;

@@ -80,7 +80,7 @@ while True:
     positions = numpy.zeros(3*natoms, 'd')
     cell = numpy.zeros(9, 'd')
     pbc = numpy.array((0,), 'i')
-    logdir = numpy.zeros(1024, 'l')
+    logdir = numpy.zeros(1024, dtype=numpy.int32)
     if my_comm.rank == 0:
         world.receive(atomic_numbers, my_client_rank, tag=0)
         world.receive(positions,      my_client_rank, tag=0)
@@ -102,7 +102,7 @@ while True:
 
     #XXX: is this really needed? Why did it happen...?
     while not Path(logdir).is_dir():
-        sys.stderr("error: logdir: %s didn't exist somehow\n" % logdir)
+        sys.stderr.write("error: logdir: %s didn't exist somehow\n" % logdir)
         time.sleep(0.1)
 
     if pbc == 1:

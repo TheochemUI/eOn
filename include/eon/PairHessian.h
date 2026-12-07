@@ -28,7 +28,7 @@ inline void addPairBlock(Eigen::MatrixXd &P, int i, int j,
                          const Eigen::Vector3d &rij, double k_par,
                          double k_perp) {
   const double r = rij.norm();
-  if (r < 1.0e-14 || (!std::isfinite(k_par) && !std::isfinite(k_perp))) {
+  if (r < 1.0e-14 || !std::isfinite(k_par) || !std::isfinite(k_perp)) {
     return;
   }
   if (k_par == 0.0 && k_perp == 0.0) {

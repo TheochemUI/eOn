@@ -259,7 +259,8 @@ void bind_neb(nb::module_ &m) {
          long n_intermediate) {
         auto path = eonc::helpers::neb_paths::linearPath(
             initial, final_state, static_cast<size_t>(n_intermediate));
-        return matter_path_to_python(std::move(path), matter_object(initial));
+        return matter_path_to_python(std::move(path), matter_object(initial),
+                                     matter_object(final_state));
       },
       nb::arg("initial"), nb::arg("final"), nb::arg("n_intermediate"),
       "Linear interpolate n_intermediate images between endpoints "
@@ -273,7 +274,8 @@ void bind_neb(nb::module_ &m) {
         auto path = eonc::helpers::neb_paths::idppPath(
             initial, final_state, static_cast<size_t>(n_intermediate), params,
             use_zbl);
-        return matter_path_to_python(std::move(path), matter_object(initial));
+        return matter_path_to_python(std::move(path), matter_object(initial),
+                                     matter_object(final_state));
       },
       nb::arg("initial"), nb::arg("final"), nb::arg("n_intermediate"),
       nb::arg("parameters"), nb::arg("use_zbl") = false,
@@ -287,7 +289,8 @@ void bind_neb(nb::module_ &m) {
         auto path = eonc::helpers::neb_paths::idppCollectivePath(
             initial, final_state, static_cast<size_t>(n_intermediate), params,
             use_zbl);
-        return matter_path_to_python(std::move(path), matter_object(initial));
+        return matter_path_to_python(std::move(path), matter_object(initial),
+                                     matter_object(final_state));
       },
       nb::arg("initial"), nb::arg("final"), nb::arg("n_intermediate"),
       nb::arg("parameters"), nb::arg("use_zbl") = false,
@@ -300,7 +303,8 @@ void bind_neb(nb::module_ &m) {
         auto path = eonc::helpers::neb_paths::sidppPath(
             initial, final_state, static_cast<size_t>(n_intermediate), params,
             use_zbl);
-        return matter_path_to_python(std::move(path), matter_object(initial));
+        return matter_path_to_python(std::move(path), matter_object(initial),
+                                     matter_object(final_state));
       },
       nb::arg("initial"), nb::arg("final"), nb::arg("n_intermediate"),
       nb::arg("parameters"), nb::arg("use_zbl") = false,
@@ -340,7 +344,8 @@ void bind_neb(nb::module_ &m) {
           path = eonc::helpers::neb_paths::linearPath(initial, final_state, n);
           break;
         }
-        return matter_path_to_python(std::move(path), matter_object(initial));
+        return matter_path_to_python(std::move(path), matter_object(initial),
+                                     matter_object(final_state));
       },
       nb::arg("initial"), nb::arg("final"), nb::arg("n_intermediate"),
       nb::arg("parameters"),

@@ -2145,8 +2145,6 @@ void validate_and_link(Parameters &params) {
   // Cross-group defaults
   ParametersLoadAccess::process_search_options(params).minimization_offset =
       ParametersLoadAccess::optimizer_options(params).max_move;
-  ParametersLoadAccess::neb_options(params).force_tolerance =
-      ParametersLoadAccess::optimizer_options(params).converged_force;
 }
 
 } // namespace eonc::config

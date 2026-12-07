@@ -86,6 +86,7 @@ void bind_matter(nb::module_ &m) {
       .def(
           "set_positions_free",
           [](Matter &self, const NpF64 &arr) {
+            require_n3(arr, self.numberOfFreeAtoms());
             self.setPositionsFree(atom_matrix_from_numpy(arr));
           },
           nb::arg("positions"))
@@ -258,7 +259,13 @@ void bind_matter(nb::module_ &m) {
           },
           "Potential energy (GIL released for metatomic/torch autograd)")
       .def_prop_ro("kinetic_energy", &Matter::getKineticEnergy)
-      .def_prop_ro("mechanical_energy", &Matter::getMechanicalEnergy)
+      .def_prop_ro(
+          "mechanical_energy",
+          [](Matter &self) {
+            nb::gil_scoped_release release;
+            return self.getMechanicalEnergy();
+          },
+          "Mechanical energy (GIL released for metatomic/torch autograd)")
       .def_prop_ro("energy_variance", &Matter::getEnergyVariance)
       .def_prop_ro(
           "max_force",

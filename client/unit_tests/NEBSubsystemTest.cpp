@@ -714,4 +714,13 @@ TEST_CASE("findSplineExtrema: no real stationary point stores nothing",
   REQUIRE(result.numExtrema == 0);
 }
 
+TEST_CASE("zeroTranslation preserves force for single-atom systems", "[neb]") {
+  AtomMatrix f(1, 3);
+  f << 1.5, -2.0, 0.75;
+  eonc::neb::zeroTranslation(f, 1, 1);
+  REQUIRE(f(0, 0) == Catch::Approx(1.5));
+  REQUIRE(f(0, 1) == Catch::Approx(-2.0));
+  REQUIRE(f(0, 2) == Catch::Approx(0.75));
+}
+
 } // namespace tests

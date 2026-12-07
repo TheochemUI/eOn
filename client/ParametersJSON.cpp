@@ -696,6 +696,16 @@ void from_json(const json &j, Parameters &p) {
       auto &x = s.at("Xtsci");
       JSON_OPT(x, "method",
                ParametersLoadAccess::optimizer_options(p).xtsci.method);
+      JSON_OPT(x, "qn_step",
+               ParametersLoadAccess::optimizer_options(p).xtsci.qn_step);
+      JSON_OPT(x, "precon",
+               ParametersLoadAccess::optimizer_options(p).xtsci.precon);
+      JSON_OPT(x, "accept",
+               ParametersLoadAccess::optimizer_options(p).xtsci.accept);
+      JSON_OPT(x, "highs",
+               ParametersLoadAccess::optimizer_options(p).xtsci.highs);
+      JSON_OPT(x, "manifold",
+               ParametersLoadAccess::optimizer_options(p).xtsci.manifold);
     }
     JSON_OPT(s, "xtsci_method",
              ParametersLoadAccess::optimizer_options(p).xtsci.method);
@@ -717,6 +727,10 @@ void from_json(const json &j, Parameters &p) {
   }
 
   // [Nudged Elastic Band]
+  // Default force_tolerance from Optimizer.converged_force unless explicitly
+  // set in [Nudged Elastic Band].
+  ParametersLoadAccess::neb_options(p).force_tolerance =
+      ParametersLoadAccess::optimizer_options(p).converged_force;
   if (j.contains("Nudged Elastic Band")) {
     auto &s = j.at("Nudged Elastic Band");
     JSON_OPT(s, "images", ParametersLoadAccess::neb_options(p).image_count);

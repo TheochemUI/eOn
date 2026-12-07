@@ -299,4 +299,36 @@ TEST_CASE("SteepestDescent optimizer converges on quadratic",
   CHECK(status == 1);
 }
 
+TEST_CASE("SteepestDescent two_point falls back to sd.alpha on zero BB alpha",
+          "[optimizer][sd]") {
+  // Constant linear slope: dg = 0 so dot(dx, dg) == 0 -> safe_div returns 0.0.
+  class LinearObjectiveFunction : public ObjectiveFunction {
+    VectorXd pos;
+
+  public:
+    explicit LinearObjectiveFunction(const Parameters &p)
+        : ObjectiveFunction(p), pos(VectorXd::Ones(3)) {}
+    double getEnergy() override { return pos.sum(); }
+    VectorXd getGradient(bool = false) override { return VectorXd::Ones(3); }
+    void setPositions(const VectorXd &x) override { pos = x; }
+    VectorXd getPositions() override { return pos; }
+    int degreesOfFreedom() override { return 3; }
+    bool isConverged() override { return false; }
+    double getConvergence() override { return 1.0; }
+    VectorXd difference(const VectorXd &a, const VectorXd &b) override {
+      return a - b;
+    }
+  };
+  auto params = makeOptParams();
+  ParametersLoadAccess::optimizer_options(params).sd.two_point = true;
+  ParametersLoadAccess::optimizer_options(params).sd.alpha = 0.05;
+  auto objf = std::make_shared<LinearObjectiveFunction>(params);
+  SteepestDescent opt(objf, params);
+  opt.step(0.5);
+  const VectorXd after_first = objf->getPositions();
+  opt.step(0.5);
+  const VectorXd after_second = objf->getPositions();
+  REQUIRE((after_first - after_second).norm() > 1e-4);
+}
+
 } /* namespace tests */

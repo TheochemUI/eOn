@@ -123,6 +123,7 @@ void ASEOrcaPot::force(long nAtoms, const double *R, const int *atomicNrs,
   if (variance != nullptr) {
     *variance = 0.0;
   }
+  py::gil_scoped_acquire gil;
   try {
     const Eigen::Map<const AtomMatrix> positions(R, nAtoms, 3);
     const Eigen::Map<const RotationMatrix> boxx(box);

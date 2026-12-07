@@ -31,6 +31,7 @@ CatLearnPot::CatLearnPot(const eonc::Parameters &a_params)
 
 void CatLearnPot::train_optimize(const MatrixXd &features,
                                  const MatrixXd &targets) {
+  py::gil_scoped_acquire gil;
   m_gpmod.attr("optimize")(features, targets, py::arg("retrain") = true);
   return;
 }

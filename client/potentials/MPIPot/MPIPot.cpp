@@ -58,7 +58,15 @@ void MPIPot::force(long N, const double *R, const int *atomicNrs, double *F,
   for (std::size_t i = 0; i < cwd.size(); ++i) {
     icwd[i] = static_cast<int>(static_cast<unsigned char>(cwd[i]));
   }
-  int pbc = 1;
+  int pbc = 0;
+  if (box != nullptr) {
+    for (int i = 0; i < 9; ++i) {
+      if (box[i] != 0.0) {
+        pbc = 1;
+        break;
+      }
+    }
+  }
   int failed = 0;
   const int intn = static_cast<int>(N);
   mpi_check(MPI_Send(&intn, 1, MPI_INT, potentialRank, 0, MPI_COMM_WORLD),

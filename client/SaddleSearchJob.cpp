@@ -96,9 +96,12 @@ SaddleSearchJob::runFromMatter(std::shared_ptr<Matter> seed) {
   initial->setPotential(pot);
   displacement = std::make_shared<Matter>(pot, params);
   saddle = std::make_shared<Matter>(pot, params);
+  const bool standaloneARTn = params.saddle_search_options().method == "artn";
   AtomMatrix mode = AtomMatrix::Zero(initial->numberOfAtoms(), 3);
-  if (!eonc::helpers::applyClientDisplacement(*saddle, *initial, params,
-                                              &mode)) {
+  if (!standaloneARTn && eonc::helpers::applyClientDisplacement(
+                             *saddle, *initial, params, &mode)) {
+    // listed_atoms / random / last_atom / least_coordinated / not_fcc_hcp
+  } else {
     *saddle = *initial;
   }
   *displacement = *saddle;
