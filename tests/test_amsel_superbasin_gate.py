@@ -242,3 +242,98 @@ def test_cutoff_is_not_lifted_above_the_barriers(monkeypatch):
     assert decision["status"] == "accepted"
     assert seen["e_init"] == 0.2
     assert max(seen["barriers"]) > seen["e_init"]
+
+
+def test_apply_gate_fallback_single_raises_reject():
+    """fallback_single must raise AmselSuperbasinReject so AKMC falls back to single-state KMC."""
+    sb = _fake_superbasin()
+    entry = SimpleNamespace(number=0)
+    with pytest.raises(AmselSuperbasinReject) as exc_info:
+        apply_gate_to_superbasin(
+            sb,
+            entry,
+            {
+                "available": True,
+                "status": "fallback_single",
+                "primary_transient": None,
+                "reason": "RuntimeError: kernel failed",
+            },
+        )
+    assert exc_info.value.status == "fallback_single"
+    assert "RuntimeError: kernel failed" in str(exc_info.value)
+
+
+@pytest.mark.parametrize(
+    "status",
+    ["rejected_no_metastable_basin", "rejected", "fallback_single"],
+)
+def test_persisted_split_cache_does_not_mask_reject_or_fallback(tmp_path, status):
+    """A stale .amsel_split.json cache must never suppress rejection or fallback_single."""
+    from eon.amsel_superbasin_gate import persist_split
+
+    sb = _fake_superbasin()
+    sb.path = str(tmp_path / "sb_0")
+    persist_split(sb, [0])
+
+    entry = SimpleNamespace(number=0)
+    with pytest.raises(AmselSuperbasinReject) as exc_info:
+        apply_gate_to_superbasin(
+            sb,
+            entry,
+            {
+                "available": True,
+                "status": status,
+                "primary_transient": None,
+                "reason": "current graph fails gate",
+            },
+        )
+    assert exc_info.value.status == status
+    assert sb.state_numbers == [0, 1]
+
+
+def test_persisted_split_cache_still_applies_on_split_required_and_prunes_dict(tmp_path):
+    """Cached splits still short-circuit split_required and keep state_dict consistent."""
+    from eon.amsel_superbasin_gate import persist_split
+
+    sb = _fake_superbasin()
+    sb.path = str(tmp_path / "sb_1")
+    persist_split(sb, [0])
+
+    entry = SimpleNamespace(number=0)
+    status = apply_gate_to_superbasin(
+        sb,
+        entry,
+        {
+            "available": True,
+            "status": "split_required",
+            "primary_transient": [0, 1],
+            "reason": "",
+        },
+    )
+    assert status == "split_cached"
+    assert sb.state_numbers == [0]
+    assert list(sb.state_dict.keys()) == [0]
+
+
+def test_superbasin_step_fallback_single_raises_before_mcamc(tmp_path, monkeypatch):
+    """End-to-end Superbasin.step raises AmselSuperbasinReject when amsel fails under fallback_single."""
+    from eon.superbasin import Superbasin
+
+    def boom(*args, **kwargs):
+        raise RuntimeError("amsel crash")
+
+    _install_fake_amsel(monkeypatch, boom)
+    sb_data = _fake_superbasin()
+    cfg = SimpleNamespace(
+        amsel_discover_decide=True,
+        amsel_on_error="fallback_single",
+        amsel_e_min_init=0.5,
+        amsel_e_min_step=0.05,
+        amsel_e_min_floor=0.05,
+        amsel_cv_threshold=10.0,
+    )
+    sb = Superbasin(str(tmp_path), 1, state_list=sb_data.states, config=cfg)
+    with pytest.raises(AmselSuperbasinReject) as exc_info:
+        sb.step(sb_data.states[0], lambda _n, _pid: None)
+    assert exc_info.value.status == "fallback_single"
+

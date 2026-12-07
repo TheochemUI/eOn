@@ -237,7 +237,7 @@ def apply_gate_to_superbasin(
     entry_state: Any,
     decision: Mapping[str, Any],
 ) -> str:
-    """Mutate superbasin in-place for split_required; raise on reject.
+    """Mutate superbasin in-place for split_required; raise on reject/fallback.
 
     Returns the status string for logging.
     """
@@ -246,17 +246,32 @@ def apply_gate_to_superbasin(
         "unavailable",
         "accepted",
         "retightened",
-        "fallback_single",
     ):
         return status
-    cached = load_persisted_split(superbasin)
-    if cached:
-        keep = [n for n in superbasin.state_numbers if int(n) in set(cached)]
-        if keep and keep != list(superbasin.state_numbers):
-            superbasin.state_numbers = keep
-            superbasin.states = [superbasin.state_dict[n] for n in keep]
-        return "split_cached"
+    if status in ("rejected_no_metastable_basin", "rejected", "fallback_single"):
+        raise AmselSuperbasinReject(
+            status,
+            "amsel discover_decide %s for superbasin %s (entry %s): %s"
+            % (
+                status,
+                superbasin.state_numbers,
+                entry_state.number,
+                decision.get("reason", ""),
+            ),
+        )
     if status == "split_required":
+        cached = load_persisted_split(superbasin)
+        if cached:
+            cached_set = set(int(x) for x in cached)
+            cached_set.add(int(entry_state.number))
+            keep = [n for n in superbasin.state_numbers if int(n) in cached_set]
+            if keep and keep != list(superbasin.state_numbers):
+                superbasin.state_numbers = keep
+                superbasin.states = [superbasin.state_dict[n] for n in keep]
+                for n in list(superbasin.state_dict.keys()):
+                    if n not in keep:
+                        del superbasin.state_dict[n]
+            return "split_cached"
         primary = decision.get("primary_transient") or []
         if not primary:
             logger.warning(
@@ -294,12 +309,6 @@ def apply_gate_to_superbasin(
                 logger.warning("amsel split: write_data failed: %s", exc)
         persist_split(superbasin, [int(n) for n in keep])
         return status
-    if status in ("rejected_no_metastable_basin", "rejected"):
-        raise AmselSuperbasinReject(
-            status,
-            "amsel discover_decide rejected superbasin %s (entry %s): %s"
-            % (superbasin.state_numbers, entry_state.number, decision.get("reason", "")),
-        )
     return status
 
 
@@ -689,9 +698,10 @@ def amsel_discover_exit(
     # absorbing states are the products, and the transient set is the entry.
     # A missing package stays ``unavailable`` and does not hop.
     direct = None
-    if str(decision.get("status", "unavailable")) != "unavailable" and not _has_in_basin_edge(
-        view, knobs["e_min_init"]
-    ):
+    if str(decision.get("status", "unavailable")) not in (
+        "unavailable",
+        "fallback_single",
+    ) and not _has_in_basin_edge(view, knobs["e_min_init"]):
         direct = _direct_escape_partition(view, entry, knobs["e_min_init"])
     if direct is not None:
         transient, absorbing, rates = direct

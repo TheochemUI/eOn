@@ -569,3 +569,45 @@ def test_missing_amsel_does_not_step_below_confidence(tmp_path, monkeypatch, cap
     assert current.number == 0
     assert time == 0.0
     assert any("status=unavailable" in message for message in caplog.messages)
+
+
+def test_failed_discover_decide_on_lone_barrier_returns_fallback_single(
+    tmp_path, monkeypatch, caplog
+):
+    """A failing discover_decide_status call must not be rewritten to accepted direct exit."""
+    def boom(*_args, **_kwargs):
+        raise RuntimeError("amsel crashed")
+
+    def mrm(*_args, **_kwargs):
+        raise AssertionError("MRM must not run after fallback_single failure")
+
+    _install_mrm(monkeypatch, boom, mrm)
+    cfg = _config(
+        tmp_path,
+        """
+        [amsel]
+        discover_decide = true
+        e_min_init = 0.25
+        """,
+        confidence=0.6,
+    )
+    state0 = _State(
+        0,
+        {4: {"rate": 1.0e2, "product": 1, "barrier": 0.30, "prefactor": 1.0e12}},
+        confidence=0.0,
+    )
+    state1 = _State(1, {}, confidence=0.0)
+    caplog.set_level(logging.INFO, logger="superbasin.amsel_gate")
+    current, _previous, time, steps = kmc_step(
+        state0,
+        _States({0: state0, 1: state1}),
+        0.0,
+        0.025,
+        None,
+        config=cfg,
+    )
+    assert steps == 0
+    assert current.number == 0
+    assert time == 0.0
+    assert any("status=fallback_single" in message for message in caplog.messages)
+
