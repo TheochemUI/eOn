@@ -214,6 +214,38 @@ TEST_CASE("JSON round-trip preserves debug compatibility flags",
   REQUIRE(p2.debug_options().write_deprecated_outs == true);
 }
 
+TEST_CASE("JSON round-trip preserves Prefactor, Lanczos, and Davidson sections",
+          "[params][json]") {
+  Parameters p1;
+  ParametersLoadAccess::prefactor_options(p1).default_value = 2.5e12;
+  ParametersLoadAccess::prefactor_options(p1).max_value = 1e18;
+  ParametersLoadAccess::prefactor_options(p1).min_value = 1e8;
+  ParametersLoadAccess::lanczos_options(p1).tolerance = 1e-4;
+  ParametersLoadAccess::lanczos_options(p1).max_iterations = 42;
+  ParametersLoadAccess::lanczos_options(p1).quit_early = false;
+  ParametersLoadAccess::lanczos_options(p1).phva_atoms = "0,1,2";
+  ParametersLoadAccess::davidson_options(p1).tolerance = 5e-4;
+  ParametersLoadAccess::davidson_options(p1).max_iterations = 77;
+  ParametersLoadAccess::davidson_options(p1).diagonal_preconditioner = false;
+  ParametersLoadAccess::davidson_options(p1).phva_atoms = "free";
+
+  auto j = eonc::config::to_json(p1);
+  Parameters p2;
+  eonc::config::from_json(j, p2);
+
+  REQUIRE(p2.prefactor_options().default_value == Catch::Approx(2.5e12));
+  REQUIRE(p2.prefactor_options().max_value == Catch::Approx(1e18));
+  REQUIRE(p2.prefactor_options().min_value == Catch::Approx(1e8));
+  REQUIRE(p2.lanczos_options().tolerance == Catch::Approx(1e-4));
+  REQUIRE(p2.lanczos_options().max_iterations == 42);
+  REQUIRE(p2.lanczos_options().quit_early == false);
+  REQUIRE(p2.lanczos_options().phva_atoms == "0,1,2");
+  REQUIRE(p2.davidson_options().tolerance == Catch::Approx(5e-4));
+  REQUIRE(p2.davidson_options().max_iterations == 77);
+  REQUIRE(p2.davidson_options().diagonal_preconditioner == false);
+  REQUIRE(p2.davidson_options().phva_atoms == "free");
+}
+
 TEST_CASE("Parameters INI load handles all sections", "[params][ini]") {
   auto tmppath = std::filesystem::temp_directory_path() / "_test_full.ini";
   std::string tmpfile = tmppath.string();

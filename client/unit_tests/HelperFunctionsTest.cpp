@@ -22,6 +22,7 @@
 #include "eon/Potential.h"
 #include "eon/RandomNumbers.h"
 
+#include <array>
 #include <atomic>
 #include <cmath>
 #include <cstdio>
@@ -314,12 +315,23 @@ TEST_CASE("HelperFunctions: randomDouble(max) respects upper bound",
   REQUIRE(r <= 5.0);
 }
 
-TEST_CASE("HelperFunctions: randomInt(lo, hi) respects bounds", "[helpers]") {
-  for (int trial = 0; trial < 100; trial++) {
+TEST_CASE("HelperFunctions: randomInt(lo, hi) respects bounds and uniformity",
+          "[helpers]") {
+  eonc::rng::random(42);
+  std::array<int, 4> counts{0, 0, 0, 0};
+  constexpr int N = 4000;
+  for (int trial = 0; trial < N; trial++) {
     long r = eonc::rng::randomInt(1, 4);
     REQUIRE(r >= 1);
     REQUIRE(r <= 4);
+    counts[static_cast<size_t>(r - 1)]++;
   }
+  // Exact uniform sampling puts ~1000 in each bucket (lround gave ~667 on ends).
+  for (int c : counts) {
+    REQUIRE(c > 850);
+    REQUIRE(c < 1150);
+  }
+  REQUIRE(eonc::rng::randomInt(5, 5) == 5);
 }
 
 TEST_CASE("ran2 streams are independent across threads", "[helpers][rng]") {

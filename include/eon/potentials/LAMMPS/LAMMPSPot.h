@@ -108,10 +108,12 @@ private:
   bool workerChild_{false};
 #ifdef EONMPI
   MPI_Comm mpiComm;
+  MPI_Comm instComm_{MPI_COMM_NULL};
 #endif
   long numberOfAtoms{0};
   double oldBox[9]{};
   void *LAMMPSObj{nullptr};
+  void closeLammpsInstance();
   void makeNewLAMMPS(long N, const double *R, const int *atomicNrs,
                      const double *box);
   void applySetforce(long N);

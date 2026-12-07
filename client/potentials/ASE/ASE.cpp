@@ -30,6 +30,7 @@ namespace py = pybind11;
 ASE::ASE(const eonc::Parameters &a_params)
     : eonc::Potential(eonc::PotType::ASE_POT, a_params) {
   eonc::ensure_interpreter();
+  py::gil_scoped_acquire gil;
   counter = 1;
   std::string py_file = a_params.potential_options().extPotPath;
 

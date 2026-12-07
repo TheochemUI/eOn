@@ -430,20 +430,16 @@ void bind_neb(nb::module_ &m) {
             "(WITH_GP_SURROGATE); built_with_gp_surrogate()==False");
 #endif
       }
+      // Metatomic/torch autograd must not run while holding the GIL; Python
+      // potentials acquire the GIL inside force().
+      nb::gil_scoped_release release;
       if (has_path) {
         band = std::make_shared<eonc::NudgedElasticBand>(path, params, pot);
       } else {
         band = std::make_shared<eonc::NudgedElasticBand>(initial, final_state,
                                                          params, pot);
       }
-      eonc::NudgedElasticBand::NEBStatus st;
-      if (pot->isThreadSafe()) {
-        nb::gil_scoped_release release;
-        st = band->compute();
-      } else {
-        st = band->compute();
-      }
-      return st;
+      return band->compute();
     }
   };
 

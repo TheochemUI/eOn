@@ -218,6 +218,20 @@ TEST_CASE("parseServeSpec case insensitive", "[serve]") {
   CHECK(eps[0].potential == PotType::LJ);
 }
 
+TEST_CASE("parseServeSpec invalid and out-of-range ports are rejected",
+          "[serve]") {
+  CHECK(parseServeSpec("lj:abc").empty());
+  CHECK(parseServeSpec("lj:0").empty());
+  CHECK(parseServeSpec("lj:-1").empty());
+  CHECK(parseServeSpec("lj:70000").empty());
+  CHECK(parseServeSpec("lj:0.0.0.0:70000").empty());
+  CHECK(parseServeSpec("lj:12345abc").empty());
+  auto eps = parseServeSpec("lj:70000,eam_al:12346");
+  REQUIRE(eps.size() == 1);
+  CHECK(eps[0].potential == PotType::EAM_AL);
+  CHECK(eps[0].port == 12346);
+}
+
 TEST_CASE("ServeEndpoint struct members", "[serve]") {
   ServeEndpoint ep;
   ep.potential = PotType::LJ;

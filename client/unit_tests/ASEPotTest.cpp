@@ -86,13 +86,14 @@ TEST_CASE_METHOD(ASEPotTest, "ASE forceBatch hook matches two force calls",
   AtomMatrix f0 = MatrixXd::Zero(n, 3);
   AtomMatrix f1 = MatrixXd::Zero(n, 3);
   double e0 = 0.0;
-  const double *pos[2] = {matter->getPositions().data(),
-                          matter->getPositions().data()};
-  const int *z[2] = {matter->getAtomicNrs().data(),
-                     matter->getAtomicNrs().data()};
+  const auto positions = matter->getPositions();
+  const auto atomic_nrs = matter->getAtomicNrs();
+  const auto cell = matter->getCell();
+  const double *pos[2] = {positions.data(), positions.data()};
+  const int *z[2] = {atomic_nrs.data(), atomic_nrs.data()};
   double *frc[2] = {f0.data(), f1.data()};
   double energies[2] = {0.0, 0.0};
-  const double *boxes[2] = {matter->getCell().data(), matter->getCell().data()};
+  const double *boxes[2] = {cell.data(), cell.data()};
 
   pot->force(n, pos[0], z[0], f0.data(), &e0, nullptr, boxes[0]);
   pot->forceBatch(2, n, pos, z, frc, energies, nullptr, boxes);

@@ -91,8 +91,7 @@ MetatomicPotential::MetatomicPotential(
                    "(faster, may diverge across runs / NEB images)");
   }
 
-  eonc::FPEHandler fpeh;
-  fpeh.eat_fpe();
+  eonc::FPEGuard fpe_guard;
 
   QUILL_LOG_INFO(m_log, "[MetatomicPotential] Initializing...");
 
@@ -301,8 +300,6 @@ MetatomicPotential::MetatomicPotential(
 
   this->check_consistency_ = m_metatomic_opts.check_consistency;
   QUILL_LOG_INFO(m_log, "[MetatomicPotential] Initialization complete.");
-
-  fpeh.restore_fpe();
 }
 
 MetatomicPotential::MetatomicPotential(const MetatomicPotential &src, CloneTag)
@@ -363,8 +360,7 @@ void MetatomicPotential::force(long nAtoms, const double *positions,
   // Module instance is not thread-safe
   std::lock_guard<std::mutex> lock(inference_mutex_);
 
-  eonc::FPEHandler fpeh;
-  fpeh.eat_fpe();
+  eonc::FPEGuard fpe_guard;
 
   if (!atomicNrs) {
     throw std::runtime_error(
@@ -568,8 +564,6 @@ void MetatomicPotential::force(long nAtoms, const double *positions,
 
   std::memcpy(forces, forces_acc.contiguous().data_ptr<double>(),
               nAtoms * 3 * sizeof(double));
-
-  fpeh.restore_fpe();
 }
 
 // --- MetatomicPotential::computeNeighbors (helper) ---
@@ -705,8 +699,7 @@ void MetatomicPotential::forceBatchNative(long nSystems, long nAtoms,
                                           const double *const *boxes) {
   std::lock_guard<std::mutex> lock(inference_mutex_);
 
-  eonc::FPEHandler fpeh;
-  fpeh.eat_fpe();
+  eonc::FPEGuard fpe_guard;
 
   auto f64_options =
       torch::TensorOptions().dtype(torch::kFloat64).device(torch::kCPU);
@@ -827,6 +820,4 @@ void MetatomicPotential::forceBatchNative(long nSystems, long nAtoms,
       variances[s] = 0.0;
     }
   }
-
-  fpeh.restore_fpe();
 }

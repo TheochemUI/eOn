@@ -60,6 +60,7 @@ ASEOrcaPot::ASEOrcaPot(const eonc::Parameters &a_params)
     : eonc::Potential(eonc::PotType::ASE_ORCA, a_params) {
   using namespace pybind11::literals;
   eonc::ensure_interpreter();
+  py::gil_scoped_acquire gil;
   counter = 0;
   py::module_ sys = py::module_::import("sys");
   // Fix for gh-184, see
@@ -98,6 +99,8 @@ ASEOrcaPot::ASEOrcaPot(const eonc::Parameters &a_params)
         ORCA("profile"_a = OrcaProfile(py::str(orcpth)),
              "orcasimpleinput"_a = orca_simpleinput,
              "orcablocks"_a = py::str(std::format("%pal nprocs {} end", nproc)),
+             "charge"_a = a_params.ase_orca_options().charge,
+             "mult"_a = a_params.ase_orca_options().multiplicity,
              "directory"_a = workDir.string());
   } catch (...) {
     std::error_code ec;
@@ -129,10 +132,9 @@ void ASEOrcaPot::force(long nAtoms, const double *R, const int *atomicNrs,
     const Eigen::Map<const RotationMatrix> boxx(box);
     const Eigen::Map<const Eigen::VectorXi> atmnmrs(atomicNrs, nAtoms);
     py::object atoms = this->ase.attr("Atoms")(
-        "symbols"_a = atmnmrs, "positions"_a = positions, "cell"_a = boxx,
-        "charge"_a = params.ase_orca_options().charge);
+        "symbols"_a = atmnmrs, "positions"_a = positions, "cell"_a = boxx);
     atoms.attr("set_calculator")(this->calc);
-    atoms.attr("set_pbc")(std::tuple<bool, bool, bool>(true, true, true));
+    atoms.attr("set_pbc")(std::tuple<bool, bool, bool>(false, false, false));
     double py_e = py::cast<double>(atoms.attr("get_potential_energy")());
     Eigen::MatrixXd py_force =
         py::cast<Eigen::MatrixXd>(atoms.attr("get_forces")());

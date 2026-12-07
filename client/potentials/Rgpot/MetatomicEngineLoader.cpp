@@ -92,7 +92,8 @@ MetatomicEngineLoader::MetatomicEngineLoader(
   m_force = reinterpret_cast<force_fn>(load_sym(m_lib, "rgpot_mta_force"));
   if (!abi || !m_create || !m_destroy || !m_force ||
       abi() != RGPOT_MTA_ABI_VERSION) {
-    close_lib(m_lib);
+    // Do not dlclose libmetatomic_engine.so: torch/metatomic static teardown
+    // after dlclose routinely SEGV on process exit.
     m_lib = nullptr;
     throw std::runtime_error("RGPOT(metatomic): engine C ABI missing/mismatch");
   }
@@ -107,7 +108,6 @@ MetatomicEngineLoader::MetatomicEngineLoader(
   cfg.torch_determinism_strict = opt.torch_determinism_strict ? 1 : 0;
   m_pot = m_create(&cfg, err, sizeof err);
   if (!m_pot) {
-    close_lib(m_lib);
     m_lib = nullptr;
     throw std::runtime_error(std::string("RGPOT(metatomic): create failed: ") +
                              err);

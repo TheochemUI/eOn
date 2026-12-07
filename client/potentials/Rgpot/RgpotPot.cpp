@@ -92,9 +92,10 @@ RgpotPot::RgpotPot(const eonc::Parameters &p)
       opt.engine_path = e;
     else if (const char *e = std::getenv("XTB_ENGINE"))
       opt.engine_path = e;
-    if (opt.xtb_paramset.empty() || opt.xtb_paramset == "GFN2xTB") {
-      if (!p.xtb_options().paramset.empty())
-        opt.xtb_paramset = p.xtb_options().paramset;
+    if (opt.xtb_paramset.empty()) {
+      opt.xtb_paramset = !p.xtb_options().paramset.empty()
+                             ? p.xtb_options().paramset
+                             : "GFN2xTB";
     }
   }
 
