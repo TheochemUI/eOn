@@ -74,6 +74,11 @@ void AtomicGPDimer::compute(std::shared_ptr<Matter> matter,
                             AtomMatrix initialDirectionAtomMatrix) {
   // Saddle search moves this Matter after the solver is constructed.
   *matterCenter = *matter;
+  const Matrix3d cell =
+      matter->getPeriodic() ? matter->getCell() : Matrix3d::Zero();
+  for (int i = 0; i < 9; i++) {
+    p.cell_dimensions.value[i] = cell.data()[i];
+  }
   atoms_config = eonc::helpers::eon_matter_to_atmconf(matter.get());
   copyAtomMatrixToCoord(matter->getPositionsFree(), R_init);
   init_middle_point.clear();

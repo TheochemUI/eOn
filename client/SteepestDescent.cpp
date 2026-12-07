@@ -29,7 +29,7 @@ int SteepestDescent::step(double a_maxMove) {
     Eigen::VectorXd dg = -f + m_fPrev;
     alpha = eonc::safemath::safe_div(eonc::exact::squaredNorm(dx),
                                      eonc::exact::dot(dx, dg), 0.0);
-    if (alpha < 0) {
+    if (!(alpha > 0.0) || !std::isfinite(alpha)) {
       alpha = m_optConfig.opts.sd.alpha;
     }
     QUILL_LOG_DEBUG(m_log, "[SD] alpha: {:.4e}", alpha);

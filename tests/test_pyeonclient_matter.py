@@ -234,3 +234,18 @@ def test_eon_bridge_module(matter_h2, pot, lj_params):
     s = br.from_matter(matter_h2)
     m2 = br.to_matter(s, pot, lj_params)
     assert m2.n_atoms == matter_h2.n_atoms
+
+
+def test_set_positions_free_rejects_wrong_row_count(matter_h2):
+    # All 2 atoms are free; passing only 1 row must raise instead of reading OOB.
+    with pytest.raises((ValueError, RuntimeError)):
+        matter_h2.set_positions_free(np.zeros((1, 3), dtype=np.float64))
+    with pytest.raises((ValueError, RuntimeError)):
+        matter_h2.set_positions_free(np.zeros((3, 3), dtype=np.float64))
+
+
+def test_mechanical_energy_finite(matter_h2):
+    e_pot = float(matter_h2.potential_energy)
+    e_kin = float(matter_h2.kinetic_energy)
+    e_mech = float(matter_h2.mechanical_energy)
+    assert np.isclose(e_mech, e_pot + e_kin, atol=1e-12)

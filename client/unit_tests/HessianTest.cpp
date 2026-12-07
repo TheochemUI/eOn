@@ -1299,7 +1299,9 @@ TEST_CASE("Opted-in kernels match the serial matrix at the declared range",
       // Fe-Fe density cuts at 4.2. A taller zig-zag keeps the 2.48 bond
       // and puts a shared neighbour of an (rc, 2 rc) pair inside 4.2.
       {"FEHE", PotType::FEHE, 26, 2, 2.48, 1.40, 5.4, true},
+#ifdef CUH2_POT
       {"CUH2", PotType::CUH2, 29, 1, 2.55, 0.0, 6.1, true},
+#endif
       {"ZBL", PotType::ZBL, 14, 0, 1.50, 0.0, 2.5, false},
   };
 

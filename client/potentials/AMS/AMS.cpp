@@ -521,9 +521,6 @@ std::string AMS::generate_run(const eonc::Parameters &p) {
     if (resources.empty()) {
       throw std::runtime_error("DFTB need resources\n");
     }
-    std::ranges::transform(resources, resources.begin(), [](unsigned char c) {
-      return static_cast<char>(std::toupper(c));
-    });
     std::string engine_formatter = R"(
    Engine {}
      ResourcesDir {}
@@ -531,13 +528,10 @@ std::string AMS::generate_run(const eonc::Parameters &p) {
   )";
     engine_block = std::format(engine_formatter, engine, resources);
     return engine_block;
-  } else if (engine == "reaxff") {
+  } else if (engine == "REAXFF") {
     if (forcefield.empty()) {
       throw std::runtime_error("REAXFF needs a forcefield\n");
     }
-    std::ranges::transform(forcefield, forcefield.begin(), [](unsigned char c) {
-      return static_cast<char>(std::toupper(c));
-    });
 
     std::string engine_formatter = R"(
    Engine {}

@@ -49,7 +49,7 @@ void bind_analysis(nb::module_ &m) {
             }
             return matrix_to_numpy(H);
           },
-          nb::arg("matter"), nb::arg("atoms"),
+          nb::arg("matter"), nb::arg("atoms"), nb::keep_alive<1, 2>(),
           "Cartesian Hessian for atom indices (int64 1-d). Returns (3n,3n).")
       .def(
           "get_freqs",
@@ -62,7 +62,7 @@ void bind_analysis(nb::module_ &m) {
             }
             return vector_to_numpy(f);
           },
-          nb::arg("matter"), nb::arg("atoms"),
+          nb::arg("matter"), nb::arg("atoms"), nb::keep_alive<1, 2>(),
           "Mass-weighted frequencies for atom indices (int64 1-d)")
       .def(
           "remove_zero_freqs",

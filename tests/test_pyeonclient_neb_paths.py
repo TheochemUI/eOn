@@ -119,3 +119,28 @@ def test_sidpp_path_keeps_fixed_atoms():
     path = pyec.neb_sidpp_path(initial, final, 3, params)
     assert len(path) == 5
     _assert_fixed_unmoved(path, initial)
+
+
+def test_neb_linear_path_keeps_final_parameters_alive():
+    import gc
+
+    p1 = pyec.Parameters()
+    p2 = pyec.Parameters()
+    pot = pyec.make_potential("lj", p1)
+    initial = pyec.Matter(pot, p1)
+    initial.resize(2)
+    initial.atomic_numbers = np.array([1, 1], dtype=np.int32)
+    initial.cell = np.eye(3) * 20.0
+    initial.positions = np.array([[0.0, 0.0, 0.0], [1.0, 0.0, 0.0]])
+
+    final = pyec.Matter(pot, p2)
+    final.resize(2)
+    final.atomic_numbers = np.array([1, 1], dtype=np.int32)
+    final.cell = np.eye(3) * 20.0
+    final.positions = np.array([[0.0, 0.0, 0.0], [2.0, 0.0, 0.0]])
+
+    path = pyec.neb_linear_path(initial, final, 2)
+    del final, p2
+    gc.collect()
+    assert len(path) == 4
+    assert np.isfinite(float(path[-1].potential_energy))

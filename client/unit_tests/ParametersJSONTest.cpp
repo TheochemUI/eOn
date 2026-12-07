@@ -690,4 +690,47 @@ TEST_CASE("Closed ring seed filename round trips through INI and JSON",
   REQUIRE(restored.instanton_options().initial_path.empty());
 }
 
+TEST_CASE("NEB converged_force survives JSON load and validate_and_link",
+          "[params][json][neb]") {
+  Parameters configured;
+  REQUIRE(configured.load_ini_text(
+              "[Optimizer]\nconverged_force = 0.05\n"
+              "[Nudged Elastic Band]\nconverged_force = 0.0025\n") == 0);
+  REQUIRE(configured.optimizer_options().converged_force ==
+          Catch::Approx(0.05));
+  REQUIRE(configured.neb_options().force_tolerance == Catch::Approx(0.0025));
+
+  Parameters restored;
+  REQUIRE(restored.load_json(configured.to_json()) == 0);
+  REQUIRE(restored.optimizer_options().converged_force == Catch::Approx(0.05));
+  REQUIRE(restored.neb_options().force_tolerance == Catch::Approx(0.0025));
+
+  Parameters fallback;
+  const nlohmann::json j = {{"Optimizer", {{"converged_force", 0.03}}}};
+  REQUIRE(fallback.load_json(j.dump()) == 0);
+  REQUIRE(fallback.neb_options().force_tolerance == Catch::Approx(0.03));
+}
+
+TEST_CASE("Optimizer.Xtsci subfields round trip through JSON",
+          "[params][json][xtsci]") {
+  const nlohmann::json j = {
+      {"Optimizer",
+       {{"Xtsci",
+         {{"method", "rfo"},
+          {"qn_step", "sr1"},
+          {"precon", "lindh"},
+          {"accept", "trust"},
+          {"highs", true},
+          {"manifold", "cartesian"}}}}}};
+  Parameters restored;
+  REQUIRE(restored.load_json(j.dump()) == 0);
+  const auto &x = restored.optimizer_options().xtsci;
+  REQUIRE(x.method == "rfo");
+  REQUIRE(x.qn_step == "sr1");
+  REQUIRE(x.precon == "lindh");
+  REQUIRE(x.accept == "trust");
+  REQUIRE(x.highs);
+  REQUIRE(x.manifold == "cartesian");
+}
+
 } /* namespace tests */

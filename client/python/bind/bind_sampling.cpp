@@ -387,12 +387,14 @@ void bind_sampling(nb::module_ &m) {
             nb::gil_scoped_release release;
             return self.runFromMatter(std::move(seed));
           },
-          nb::arg("matter"),
+          nb::arg("matter"), nb::keep_alive<0, 1>(), nb::keep_alive<1, 2>(),
           "Run the job on an in-memory Matter. Returns product (min2).")
-      .def_prop_ro("min1", &ProcessSearchJob::getMin1)
-      .def_prop_ro("min2", &ProcessSearchJob::getMin2)
-      .def_prop_ro("saddle", &ProcessSearchJob::getSaddle)
-      .def_prop_ro("initial", &ProcessSearchJob::getInitial)
+      .def_prop_ro("min1", &ProcessSearchJob::getMin1, nb::keep_alive<0, 1>())
+      .def_prop_ro("min2", &ProcessSearchJob::getMin2, nb::keep_alive<0, 1>())
+      .def_prop_ro("saddle", &ProcessSearchJob::getSaddle,
+                   nb::keep_alive<0, 1>())
+      .def_prop_ro("initial", &ProcessSearchJob::getInitial,
+                   nb::keep_alive<0, 1>())
       .def_prop_ro("prefactor_forward", &ProcessSearchJob::prefactorForward)
       .def_prop_ro("prefactor_reverse", &ProcessSearchJob::prefactorReverse)
       .def_prop_ro("barrier_forward", &ProcessSearchJob::barrierForward)

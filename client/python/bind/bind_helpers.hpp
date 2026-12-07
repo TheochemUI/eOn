@@ -61,14 +61,18 @@ inline void tie_lifetime(nb::handle nurse, nb::handle patient) {
 /// never seen it.
 inline nb::object matter_object(const eonc::Matter &m) { return nb::find(m); }
 
-/// Cast a freshly built path to a list, tying each frame to the object whose
+/// Cast a freshly built path to a list, tying each frame to the object(s) whose
 /// Parameters the frames point at.
 inline nb::list matter_path_to_python(std::vector<eonc::Matter> path,
-                                      nb::handle owner) {
+                                      nb::handle owner,
+                                      nb::handle secondary_owner = nb::handle()) {
   nb::list out;
   for (auto &frame : path) {
     nb::object obj = nb::cast(std::move(frame));
     tie_lifetime(obj, owner);
+    if (secondary_owner.is_valid()) {
+      tie_lifetime(obj, secondary_owner);
+    }
     out.append(obj);
   }
   return out;

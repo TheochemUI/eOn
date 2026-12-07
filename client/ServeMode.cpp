@@ -103,23 +103,32 @@ void serveMultiple(const std::vector<ServeEndpoint> &endpoints,
 
   for (const auto &ep : endpoints) {
     threads.emplace_back([&base_params, ep]() {
-      auto params = base_params;
-      ParametersLoadAccess::potential_options(params).potential = ep.potential;
-      auto pot_name = std::string(magic_enum::enum_name(ep.potential));
+      try {
+        auto params = base_params;
+        ParametersLoadAccess::potential_options(params).potential =
+            ep.potential;
+        auto pot_name = std::string(magic_enum::enum_name(ep.potential));
 
-      EONC_LOG_INFO("[{}:{}] Creating potential: {}", ep.host, ep.port,
-                    pot_name);
+        EONC_LOG_INFO("[{}:{}] Creating potential: {}", ep.host, ep.port,
+                      pot_name);
 
-      auto eon_pot =
-          eonc::helpers::sharePotential(eonc::helpers::makePotential(params));
-      if (!eon_pot) {
-        EONC_LOG_ERROR("[{}:{}] Failed to create potential {}", ep.host,
-                       ep.port, pot_name);
-        return;
+        auto eon_pot =
+            eonc::helpers::sharePotential(eonc::helpers::makePotential(params));
+        if (!eon_pot) {
+          EONC_LOG_ERROR("[{}:{}] Failed to create potential {}", ep.host,
+                         ep.port, pot_name);
+          return;
+        }
+
+        auto callback = makeForceCallback(std::move(eon_pot));
+        startRpcServer(std::move(callback), ep.host, ep.port);
+      } catch (const std::exception &e) {
+        EONC_LOG_ERROR("[{}:{}] Serve endpoint failed: {}", ep.host, ep.port,
+                       e.what());
+      } catch (...) {
+        EONC_LOG_ERROR("[{}:{}] Serve endpoint failed with unknown exception",
+                       ep.host, ep.port);
       }
-
-      auto callback = makeForceCallback(std::move(eon_pot));
-      startRpcServer(std::move(callback), ep.host, ep.port);
     });
   }
 

@@ -103,7 +103,7 @@ AtomMatrix computeDNEB(const AtomMatrix &forceSpring, const AtomMatrix &tangent,
 }
 
 void zeroTranslation(AtomMatrix &projectedForce, int nFreeAtoms, int nAtoms) {
-  if (nFreeAtoms == nAtoms) {
+  if (nFreeAtoms == nAtoms && projectedForce.rows() > 1) {
     for (int j = 0; j <= 2; j++) {
       double translationMag = projectedForce.col(j).sum();
       int natoms = projectedForce.col(j).size();
