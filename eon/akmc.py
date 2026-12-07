@@ -410,18 +410,22 @@ def kmc_step(current_state, states, time, kT, superbasining, steps=0, config: Co
 
         time += step_time
 
-        # Pass transition information to extension schemes
-        if config.askmc_on:
-            asKMC.register_transition(current_state, next_state)
-        if config.sb_on:
-            superbasining.register_transition(current_state, next_state)
-
         if amsel_exit is not None:
             proc_id_out = amsel_exit.proc_id
         elif config.sb_on and sb:
             proc_id_out = -1
         else:
             proc_id_out = rate_table[nsid][0]
+
+        # Pass transition information to extension schemes
+        if config.askmc_on:
+            asKMC.register_transition(
+                current_state,
+                next_state,
+                process_id=proc_id_out if proc_id_out != -1 else None,
+            )
+        if config.sb_on:
+            superbasining.register_transition(current_state, next_state)
 
         # Write data to disk
         dynamics = io.Dynamics(str(Path(config.path_results) / "dynamics.txt"))

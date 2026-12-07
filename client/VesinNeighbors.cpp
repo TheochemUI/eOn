@@ -77,6 +77,9 @@ void VesinNeighbors::compute(const double *R, std::size_t n, const double *box,
   int status =
       vesin_neighbors(reinterpret_cast<const double (*)[3]>(R), n, box33,
                       periodic, cpu, vopt, &list_, &error_message);
+  // vesin_neighbors may allocate opaque state inside list_ before returning an
+  // error on a first build; mark ownership before free_list() so it is freed.
+  owns_ = true;
   if (status != EXIT_SUCCESS) {
     std::string err = "vesin_neighbors failed";
     if (error_message != nullptr) {
@@ -86,7 +89,6 @@ void VesinNeighbors::compute(const double *R, std::size_t n, const double *box,
     free_list();
     throw std::runtime_error(err);
   }
-  owns_ = true;
 }
 
 VesinNeighborList *VesinNeighbors::release() {

@@ -124,7 +124,13 @@ void VASP::removeStaleFiles() {
 }
 
 void VASP::cleanMemory(void) {
-  vaspRunCount--;
+  if (cleaned_) {
+    return;
+  }
+  cleaned_ = true;
+  if (vaspRunCount > 0) {
+    vaspRunCount--;
+  }
   if (vaspRunCount < 1) {
     // Runs from a destructor, so it reports rather than throws.
     std::ofstream stopcar(kStopCarFile, std::ios::trunc);
@@ -245,7 +251,6 @@ void VASP::force(long N, const double *R, const int *atomicNrs, double *F,
     throw std::runtime_error(std::format("Could not remove {}: {}", kForceFile,
                                          ec ? ec.message() : "already gone"));
   }
-  vaspRunCount++;
   return;
 }
 

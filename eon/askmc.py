@@ -218,7 +218,7 @@ class ASKMC:
             raise ValueError(f"unknown process lookup {flag}")
         return next_state_process_id
 
-    def register_transition(self, current_state, next_state):
+    def register_transition(self, current_state, next_state, process_id=None):
         """ Whenever there is a move (in KMC), update the view_count, and potentially
             lower rate constants and raise the corresponding transition state energies.
             If superbasin recycling is on, and a superbasin has just been exited from,
@@ -228,13 +228,25 @@ class ASKMC:
             return
         sb_check_count, num_rate_changes = self.get_askmc_metadata()
         current_state_mod_procs = self.get_modified_process_table(current_state)
-        # Determine if the process is new -- Try to find the process_id in the modified process table.
-        next_state_process_id = self.get_process_id(current_state_mod_procs, next_state.number, "try")
+        # Prefer the exact process id fired by KMC so parallel processes to the
+        # same product state keep distinct visit counts and rate scalings.
+        if process_id is not None:
+            next_state_process_id = (
+                process_id if process_id in current_state_mod_procs else None
+            )
+        else:
+            next_state_process_id = self.get_process_id(
+                current_state_mod_procs, next_state.number, "try"
+            )
         # If we've never been along this path before, add it to our modified list
         if next_state_process_id is None:
-            # Find the find the process id from the real process table
             current_state_real_procs = self.get_real_process_table(current_state)
-            next_state_process_id = self.get_process_id(current_state_real_procs, next_state.number, "find")
+            if process_id is not None and process_id in current_state_real_procs:
+                next_state_process_id = process_id
+            else:
+                next_state_process_id = self.get_process_id(
+                    current_state_real_procs, next_state.number, "find"
+                )
             # Get the info from the actual process table
             procs = current_state_real_procs[next_state_process_id]
             saddle_energy = procs["saddle_energy"]

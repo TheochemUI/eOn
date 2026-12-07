@@ -96,6 +96,12 @@ struct ConFrameMetadata {
 /// Extract known frame-level fields from a parsed readcon frame.
 ConFrameMetadata metadata_from_frame(const readcon::ConFrame &frame);
 
+/// Warn when a spec >= 2 .con frame fixes only a single axis (column-4 values
+/// 1, 2, or 4) on more than a few atoms, which commonly happens when a legacy
+/// writer emits 1 intending a fully fixed atom (7 in spec >= 2).
+[[nodiscard]] std::optional<std::string>
+single_axis_fixed_warning(const readcon::ConFrame &frame);
+
 /**
  * Whether written .con frames carry "Forces of Component" sections.
  *

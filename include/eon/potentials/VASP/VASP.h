@@ -53,4 +53,5 @@ private:
   static bool firstRun;
   static long vaspRunCount;
   static pid_t vaspPID;
+  bool cleaned_{false};
 };
