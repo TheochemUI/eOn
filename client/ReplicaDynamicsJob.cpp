@@ -148,6 +148,8 @@ void ReplicaDynamicsJob::dephase() {
       break;
     }
     loop++;
+    Matter preLoopState(pot, params);
+    preLoopState = *current;
     std::vector<std::shared_ptr<Matter>> dephaseBuffer(dephaseBufferLength);
 
     for (long i = 0; i < dephaseBufferLength; i++) {
@@ -160,6 +162,7 @@ void ReplicaDynamicsJob::dephase() {
 
     if (transitionFlag) {
       if (dephaseBuffer.size() < 2) {
+        current->assignKeepingBias(preLoopState);
         AtomMatrix velocity = current->getVelocities();
         velocity = velocity * (-1);
         current->setVelocities(velocity);
@@ -167,7 +170,10 @@ void ReplicaDynamicsJob::dephase() {
         long dephaseRefineStep = refine(dephaseBuffer, reactant.get());
         QUILL_LOG_DEBUG(log, "loop = {}; dephase refine step = {}", loop,
                         dephaseRefineStep);
-        long ts = dephaseRefineStep - 1;
+        const bool openingStepLeftReactant =
+            dephaseRefineStep <= 1 &&
+            checkState(dephaseBuffer[0].get(), reactant.get());
+        long ts = openingStepLeftReactant ? 0 : dephaseRefineStep - 1;
         ts = (ts > 0) ? ts : 0;
         QUILL_LOG_DEBUG(
             log,
@@ -176,7 +182,11 @@ void ReplicaDynamicsJob::dephase() {
             step + ts);
         // A bond boost attached before dephase names current. The restarted
         // steps read it through that pointer; copy assignment would clear it.
-        current->assignKeepingBias(*dephaseBuffer[ts]);
+        if (openingStepLeftReactant) {
+          current->assignKeepingBias(preLoopState);
+        } else {
+          current->assignKeepingBias(*dephaseBuffer[ts]);
+        }
         AtomMatrix velocity = current->getVelocities();
         velocity = velocity * (-1);
         current->setVelocities(velocity);

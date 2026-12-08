@@ -1111,8 +1111,16 @@ TEST_CASE("short accelerated dynamics records a transition",
 }
 
 struct RefineProbe : eonc::TADJob {
+  using eonc::ReplicaDynamicsJob::checkState;
+  using eonc::ReplicaDynamicsJob::current;
+  using eonc::ReplicaDynamicsJob::dephase;
+  using eonc::ReplicaDynamicsJob::reactant;
   using eonc::ReplicaDynamicsJob::refine;
   using TADJob::TADJob;
+
+  void attachPotential(std::shared_ptr<eonc::Potential> p) {
+    this->pot = std::move(p);
+  }
 };
 
 TEST_CASE("band tangents and a transition refine stay finite",
@@ -1181,6 +1189,43 @@ TEST_CASE("band tangents and a transition refine stay finite",
   const long frame = probe.refine(buff, reactant.get());
   REQUIRE(frame >= 1);
   REQUIRE(frame < static_cast<long>(buff.size()));
+}
+
+TEST_CASE("dephase reloads pre-loop reactant when opening step escapes",
+          "[job][replica][dephase]") {
+  Workdir work;
+  static_cast<void>(work);
+  for (double dephaseTime : {2.0, 1.0}) {
+    Parameters params = ljParams();
+    ParametersLoadAccess::optimizer_options(params).max_iterations = 0;
+    ParametersLoadAccess::dynamics_options(params).time_step = 1.0;
+    ParametersLoadAccess::thermostat_options(params).kind = "none";
+    ParametersLoadAccess::parallel_replica_options(params).dephase_time =
+        dephaseTime;
+    ParametersLoadAccess::parallel_replica_options(params).dephase_loop_max = 1;
+    ParametersLoadAccess::structure_comparison_options(params)
+        .distance_difference = 0.05;
+    auto pot = eonc::helpers::sharePotential(
+        eonc::helpers::makePotential(PotType::LJ, params));
+    auto reactant = loadReactant(params, pot);
+    auto current = std::make_shared<Matter>(*reactant);
+    AtomMatrix vel = AtomMatrix::Zero(current->numberOfAtoms(), 3);
+    vel(0, 0) = 10.0;
+    current->setVelocities(vel);
+    const AtomMatrix startPos = current->getPositions();
+
+    eonc::Runtime runtime;
+    auto owned = std::make_unique<Parameters>(params);
+    RefineProbe probe(std::move(owned), runtime);
+    probe.attachPotential(pot);
+    probe.reactant = reactant;
+    probe.current = current;
+    probe.dephase();
+
+    REQUIRE_FALSE(probe.checkState(probe.current.get(), probe.reactant.get()));
+    REQUIRE(probe.current->getPositions().isApprox(startPos, 1e-12));
+    REQUIRE(probe.current->getVelocities()(0, 0) < 0.0);
+  }
 }
 
 TEST_CASE("a nearly symmetric instanton records the splitting",

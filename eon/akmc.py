@@ -66,11 +66,6 @@ def akmc(config: ConfigClass = None, steps=0):
     states = get_statelist(kT, config=config)
     current_state = states.get_state(start_state_num)
 
-    # --- START: DYNAMIC ATOM LIST SCRIPT EXECUTION ---
-    if config.displace_atom_kmc_state_script:
-        current_state.get_displacement_atom_list(config)
-    # --- END: DYNAMIC ATOM LIST SCRIPT EXECUTION ---
-
     if first_run:
         previous_temperature = config.main_temperature
 
@@ -106,6 +101,11 @@ def akmc(config: ConfigClass = None, steps=0):
         superbasining = None
         sb = None
         explore_state = current_state
+
+    # --- START: DYNAMIC ATOM LIST SCRIPT EXECUTION ---
+    if config.displace_atom_kmc_state_script:
+        explore_state.get_displacement_atom_list(config)
+    # --- END: DYNAMIC ATOM LIST SCRIPT EXECUTION ---
 
     state_explorer = explorer.get_minmodexplorer(config)(
         states, previous_state, explore_state, superbasin=sb, config=config)
