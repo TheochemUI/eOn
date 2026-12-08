@@ -201,6 +201,8 @@ void bind_sampling(nb::module_ &m) {
     using SeededAlgo::SeededAlgo;
     std::shared_ptr<Matter> run(bool inplace) {
       auto work = matter_work(seed, inplace);
+      if (pot)
+        work->setPotential(pot);
       MonteCarlo mc(work, params);
       int steps = params.monte_carlo_options().steps;
       if (steps <= 0)

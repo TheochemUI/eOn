@@ -293,8 +293,8 @@ class ASKMC:
         """ Compile a list of state numbers from the current edgelist with no repeats. """
         state_nums = []
         for edge in self.edgelist:
-            ref_state_a_num = edge[0]
-            ref_state_b_num = edge[1]
+            ref_state_a_num = int(edge[0])
+            ref_state_b_num = int(edge[1])
             if ref_state_a_num not in state_nums:
                 state_nums.append(ref_state_a_num)
             if ref_state_b_num not in state_nums:
