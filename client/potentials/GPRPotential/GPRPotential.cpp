@@ -46,8 +46,10 @@ void GPRPotential::force(long N, const double *R, const int *atomicNrs,
 
   // Copy R points. Note, R should correspond to the moving atoms only.
   observation.R.resize(1, N * 3);
-  for (int i = 0; i < N; i++) {
-    observation.R.set(i, {R[3 * i], R[3 * i + 1], R[3 * i + 2]});
+  for (long i = 0; i < N; i++) {
+    observation.R(0, 3 * i) = R[3 * i];
+    observation.R(0, 3 * i + 1) = R[3 * i + 1];
+    observation.R(0, 3 * i + 2) = R[3 * i + 2];
   }
 
   // Note, the following functions should be called before calling for
@@ -57,14 +59,18 @@ void GPRPotential::force(long N, const double *R, const int *atomicNrs,
   // and force gpr_model->calculatePosteriorMeanPrediction() - no arguments
   gpr_model->calculatePotential(observation);
 
-  for (int i = 0; i < N; i++) {
-    F[3 * i] = observation.G[3 * i];
-    F[3 * i + 1] = observation.G[3 * i + 1];
-    F[3 * i + 2] = observation.G[3 * i + 2];
+  if (observation.G.rows() < 1 || observation.G.cols() < N * 3) {
+    throw std::runtime_error(
+        "GPRPotential: invalid gradient dimensions from GPR model");
+  }
+  for (long i = 0; i < N; i++) {
+    F[3 * i] = -observation.G(0, 3 * i);
+    F[3 * i + 1] = -observation.G(0, 3 * i + 1);
+    F[3 * i + 2] = -observation.G(0, 3 * i + 2);
   }
 
-  if (observation.E.size() < 1) {
+  if (observation.E.rows() < 1 || observation.E.cols() < 1) {
     throw std::runtime_error("GPRPotential: empty energy from GPR model");
   }
-  *U = observation.E[0];
+  *U = observation.E(0, 0);
 }

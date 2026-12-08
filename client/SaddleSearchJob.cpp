@@ -36,11 +36,13 @@ std::vector<std::string> SaddleSearchJob::run() {
   std::string displacementFilename("displacement.con");
   std::string modeFilename("direction.dat");
 
+  bool resumedFromCheckpoint = false;
   if (params.main_options().checkpoint) {
     if (std::filesystem::exists("displacement_cp.con") &&
         std::filesystem::exists("mode_cp.dat")) {
       displacementFilename = "displacement_cp.con";
       modeFilename = "mode_cp.dat";
+      resumedFromCheckpoint = true;
       QUILL_LOG_DEBUG(log, "Resuming from checkpoint");
     } else {
       QUILL_LOG_DEBUG(log, "No checkpoint files found");
@@ -59,8 +61,10 @@ std::vector<std::string> SaddleSearchJob::run() {
   const bool standaloneARTn = params.saddle_search_options().method == "artn";
 
   AtomMatrix mode = AtomMatrix::Zero(initial->numberOfAtoms(), 3);
-  if (!standaloneARTn && params.saddle_search_options().displace_type ==
-                             eonc::EpiCenters::DISP_LOAD) {
+  if (!standaloneARTn &&
+      (resumedFromCheckpoint ||
+       params.saddle_search_options().displace_type ==
+           eonc::EpiCenters::DISP_LOAD)) {
     // Load displacement.con, or synthesize from pos.con + direction.dat (#79).
     if (!eonc::helpers::loadOrSynthesizeDisplacement(
             *saddle, *initial, displacementFilename, modeFilename,

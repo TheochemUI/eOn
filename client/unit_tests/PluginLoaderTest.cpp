@@ -19,6 +19,7 @@
 #include "eon/potentials/RgpotAdapter/RgpotAdapter.h"
 #include "rgpot/LennardJones/LJPot.hpp"
 
+#include <algorithm>
 #include <atomic>
 #include <future>
 #include <thread>
@@ -122,6 +123,23 @@ TEST_CASE("PluginLoader: search_paths snapshot is safe under concurrent adds",
   }
   stop.store(true, std::memory_order_relaxed);
   reader.join();
+}
+
+TEST_CASE("PluginLoader: add_config_paths promotes existing path to front",
+          "[plugin][loader][priority]") {
+  auto &loader = eonc::PluginLoader::instance();
+  const std::string dirA = "/tmp/eon_plugin_order_test_A";
+  const std::string dirB = "/tmp/eon_plugin_order_test_B";
+  loader.add_config_paths(dirA + ":" + dirB);
+  // Now configure dirB alone: it must move ahead of dirA with no duplicate.
+  loader.add_config_paths(dirB);
+  const auto paths = loader.search_paths();
+  auto itA = std::find(paths.begin(), paths.end(), dirA);
+  auto itB = std::find(paths.begin(), paths.end(), dirB);
+  REQUIRE(itA != paths.end());
+  REQUIRE(itB != paths.end());
+  REQUIRE(itB < itA);
+  REQUIRE(std::count(paths.begin(), paths.end(), dirB) == 1);
 }
 
 } // namespace tests

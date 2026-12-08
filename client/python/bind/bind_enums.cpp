@@ -137,10 +137,7 @@ void bind_enums(nb::module_ &m) {
       .value("LBFGS", eonc::OptType::LBFGS)
       .value("FIRE", eonc::OptType::FIRE)
       .value("SD", eonc::OptType::SD)
-#ifdef WITH_RGMIN
-      .value("XTSCI", eonc::OptType::XTSCI)
-#endif
-      ;
+      .value("XTSCI", eonc::OptType::XTSCI);
 
   nb::enum_<eonc::NEBInit>(m, "NEBInit")
       .value("LINEAR", eonc::NEBInit::LINEAR)

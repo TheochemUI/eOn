@@ -194,8 +194,11 @@ std::vector<Matter> idppCollectivePath(const Matter &initImg,
   int checkInterval = 40;
 
   while (currentStep < maxSteps) {
-    optim->run(checkInterval, params.optimizer_options().max_move);
-    currentStep += checkInterval;
+    const int chunk = std::min(checkInterval, maxSteps - currentStep);
+    for (int s = 0; s < chunk && !idpp_objf->isConverged(); ++s) {
+      optim->step(params.optimizer_options().max_move);
+      ++currentStep;
+    }
 
     if (idpp_objf->isConverged()) {
       QUILL_LOG_INFO(log,
@@ -266,12 +269,8 @@ std::vector<Matter> sidppPath(const Matter &initImg, const Matter &finalImg,
   auto relaxPath = [&](int maxSteps) -> double {
     auto objf = makeIDPP();
     auto optim = eonc::helpers::create::mkOptim(objf, init.opt_method, params);
-    int step = 0;
-    while (step < maxSteps) {
-      optim->run(5, init.max_move);
-      step += 5;
-      if (objf->isConverged())
-        break;
+    for (int step = 0; step < maxSteps && !objf->isConverged(); ++step) {
+      optim->step(init.max_move);
     }
     return objf->getConvergence();
   };

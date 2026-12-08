@@ -140,4 +140,43 @@ TEST_CASE("logFreqs appends a wrapped frequency table", "[prefactor]") {
   REQUIRE(text.find("6.000000") != std::string::npos);
 }
 
+TEST_CASE("movedAtomsPct excludes reactant-frozen atoms from denominator and "
+          "within_radius neighbors",
+          "[prefactor][frozen]") {
+  auto [min1, params] = makeLJCluster();
+  auto pot = min1->getPotential();
+  auto saddle = std::make_shared<Matter>(pot, params);
+  auto min2 = std::make_shared<Matter>(pot, params);
+  *saddle = *min1;
+  *min2 = *min1;
+
+  // Freeze atom 0 in min1 only, leave it free in saddle, and displace it
+  // heavily alongside a small displacement on free atom 1.
+  min1->setFixed(0, true);
+  AtomMatrix pos = saddle->getPositions();
+  pos.row(0) += Eigen::RowVector3d(5.0, 0.0, 0.0);
+  pos.row(1) += Eigen::RowVector3d(0.5, 0.0, 0.0);
+  saddle->setPositions(pos);
+
+  ParametersLoadAccess::prefactor_options(params).filter_scheme =
+      eonc::Prefactor::FILTER_FRACTION;
+  ParametersLoadAccess::prefactor_options(params).filter_fraction = 0.9;
+  ParametersLoadAccess::prefactor_options(params).within_radius = 100.0;
+
+  VectorXi moved = eonc::Prefactor::movedAtomsPct(params, min1.get(),
+                                                  saddle.get(), min2.get());
+  REQUIRE(moved.size() >= 1);
+  for (int i = 0; i < moved.size(); ++i) {
+    REQUIRE(moved[i] != 0);
+  }
+
+  // Also verify with within_radius = 0 that only atom 1 is selected (not
+  // unmoved atoms pulled in by an inflated denominator).
+  ParametersLoadAccess::prefactor_options(params).within_radius = 0.0;
+  VectorXi movedOnly = eonc::Prefactor::movedAtomsPct(
+      params, min1.get(), saddle.get(), min2.get());
+  REQUIRE(movedOnly.size() == 1);
+  REQUIRE(movedOnly[0] == 1);
+}
+
 } /* namespace tests */

@@ -27,6 +27,7 @@
 #include <filesystem>
 #include <format>
 #include <fstream>
+#include <mutex>
 #include <string>
 #include <vector>
 
@@ -37,6 +38,7 @@ public:
   ~AMS();
   void initialize() {};
   void cleanMemory(void);
+  [[nodiscard]] bool isThreadSafe() const noexcept override { return false; }
   void force(long N, const double *R, const int *atomicNrs, double *F,
              double *U, double *variance, const double *box);
 
@@ -58,8 +60,8 @@ private:
   std::string engine_setup, engine_lower;
   // Generate run configuration
   std::string generate_run(const eonc::Parameters &p);
-  // Environment
-  boost::process::native_environment nativenv;
+  // Detached child environment copy (avoids mutating process environ via setenv)
+  boost::process::environment nativenv;
   int amsevals{0};
   bool first_run, can_restart;
   std::string cjob, pjob;

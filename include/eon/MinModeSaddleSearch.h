@@ -117,6 +117,7 @@ public:
   int getStatus() const override { return status; }
   int getIterationCount() const override { return iteration; }
   int getForceCalls() const override { return forcecalls; }
+  [[nodiscard]] std::shared_ptr<Matter> getMatter() const { return matter; }
 
   int run() override;
   int run(long max_iterations_override);
