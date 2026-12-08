@@ -82,8 +82,14 @@ std::vector<std::string> PrefactorJob::run() {
       throw std::runtime_error("failed to load prefactor geometries");
     }
 
-    atoms = eonc::Prefactor::movedAtoms(params, reactant.get(), saddle.get(),
-                                        product.get());
+    if (params.prefactor_options().filter_scheme ==
+        eonc::Prefactor::FILTER_FRACTION) {
+      atoms = eonc::Prefactor::movedAtomsPct(params, reactant.get(),
+                                             saddle.get(), product.get());
+    } else {
+      atoms = eonc::Prefactor::movedAtoms(params, reactant.get(), saddle.get(),
+                                          product.get());
+    }
   }
   bool failed = (prefStatus == -1) || (atoms.rows() == 0);
 

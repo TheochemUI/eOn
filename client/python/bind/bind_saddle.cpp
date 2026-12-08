@@ -108,21 +108,33 @@ void bind_saddle(nb::module_ &m) {
           "__init__",
           [](MinModeSaddleSearch *self, std::shared_ptr<Matter> matter,
              const NpF64 &mode, double reactant_energy,
-             const Parameters &params, std::shared_ptr<Potential> pot) {
+             const Parameters &params, std::shared_ptr<Potential> pot,
+             bool inplace) {
             AtomMatrix mode_am = atom_matrix_from_numpy(mode);
-            // Always construct on a private working copy; run(inplace) decides.
-            auto work = std::make_shared<Matter>(*matter);
+            auto work =
+                inplace ? std::move(matter) : std::make_shared<Matter>(*matter);
             new (self)
                 MinModeSaddleSearch(std::move(work), mode_am, reactant_energy,
                                     params, std::move(pot));
-            // stash original shared_ptr for inplace path via custom holder?
-            // Keep simple: store only working copy; run returns that.
           },
           nb::arg("matter"), nb::arg("mode"), nb::arg("reactant_energy"),
-          nb::arg("parameters"), nb::arg("potential"), nb::keep_alive<1, 2>(),
+          nb::arg("parameters"), nb::arg("potential"),
+          nb::arg("inplace") = false, nb::keep_alive<1, 2>(),
           nb::keep_alive<1, 5>(), nb::keep_alive<1, 6>(),
-          "Constructs on a **copy** of matter (never mutates the argument). "
-          "run() returns the working Matter + status.")
+          "Constructs on a copy of matter by default (set inplace=True to "
+          "mutate matter in place). Access the converged geometry via .matter "
+          "or .positions.")
+      .def_prop_ro(
+          "matter",
+          [](const MinModeSaddleSearch &self) { return self.getMatter(); },
+          "Working Matter holding the current / converged saddle geometry.")
+      .def_prop_ro(
+          "positions",
+          [](const MinModeSaddleSearch &self) {
+            return matrix_to_numpy(self.getMatter()->getPositions());
+          },
+          nb::rv_policy::move,
+          "Current / converged saddle atomic positions (N x 3).")
       .def(
           "run",
           [](MinModeSaddleSearch &self) {
@@ -133,9 +145,8 @@ void bind_saddle(nb::module_ &m) {
             }
             return status;
           },
-          "Run saddle search on the internal working Matter (copy of input). "
-          "Returns status int. Working geometry is the bound matter used at "
-          "construct (a copy).")
+          "Run saddle search on the working Matter. Returns status int; "
+          "read converged geometry from .matter or .positions.")
       .def(
           "run_retain_frames",
           [](MinModeSaddleSearch &self, long max_iterations) {

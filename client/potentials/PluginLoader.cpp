@@ -11,6 +11,7 @@
 */
 #include "eon/potentials/PluginLoader.h"
 
+#include <algorithm>
 #include <cstdlib>
 #include <filesystem>
 #include <sstream>
@@ -70,7 +71,8 @@ void PluginLoader::add_config_paths(const std::string &colon_paths) {
   if (colon_paths.empty())
     return;
   std::lock_guard<std::mutex> lock(m_mutex);
-  // Config paths have higher priority than env-var paths: insert at front.
+  // Config paths have higher priority than env-var paths: promote existing
+  // entries and insert new entries at the front in config order.
   std::vector<std::string> new_paths;
 #ifdef _WIN32
   const char sep = ';';
@@ -84,15 +86,12 @@ void PluginLoader::add_config_paths(const std::string &colon_paths) {
       pos = colon_paths.size();
     if (pos > start) {
       std::string p = colon_paths.substr(start, pos - start);
-      bool dup = false;
-      for (const auto &existing : m_search_paths) {
-        if (existing == p) {
-          dup = true;
-          break;
-        }
-      }
-      if (!dup)
+      if (std::find(new_paths.begin(), new_paths.end(), p) == new_paths.end()) {
+        m_search_paths.erase(
+            std::remove(m_search_paths.begin(), m_search_paths.end(), p),
+            m_search_paths.end());
         new_paths.push_back(std::move(p));
+      }
     }
     start = pos + 1;
   }

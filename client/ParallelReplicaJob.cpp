@@ -168,6 +168,15 @@ ParallelReplicaJob::runFromMatter(std::shared_ptr<Matter> initial) {
         if (params.parallel_replica_options().refine_transition &&
             !mdSnapshots.empty() && !mdTimes.empty()) {
           QUILL_LOG_DEBUG(log, "[ParallelReplica] Refining transition time");
+          // Include the detecting frame if it was not already recorded so
+          // binary-search refinement never rewinds the product back into the
+          // reactant basin when every earlier snapshot still relaxes to reactant.
+          if (mdTimes.back() < simulationTime) {
+            auto detSnap = std::make_shared<Matter>(pot, params);
+            *detSnap = *trajectory;
+            mdSnapshots.push_back(std::move(detSnap));
+            mdTimes.push_back(simulationTime);
+          }
           int snapshotIndex;
           {
             eonc::ForceCallTimer timer(refineForceCalls, *pot);
@@ -178,9 +187,16 @@ ParallelReplicaJob::runFromMatter(std::shared_ptr<Matter> initial) {
           if (snapshotIndex >= static_cast<int>(mdSnapshots.size()))
             snapshotIndex = static_cast<int>(mdSnapshots.size()) - 1;
 
-          transitionTime = mdTimes[static_cast<size_t>(snapshotIndex)];
-          transitionStructure =
-              *mdSnapshots[static_cast<size_t>(snapshotIndex)];
+          Matter refinedCheck(*mdSnapshots[static_cast<size_t>(snapshotIndex)]);
+          refinedCheck.relax(true);
+          if (!refinedCheck.compare(*reactant)) {
+            transitionTime = mdTimes[static_cast<size_t>(snapshotIndex)];
+            transitionStructure =
+                *mdSnapshots[static_cast<size_t>(snapshotIndex)];
+          } else {
+            transitionStructure = *trajectory;
+            transitionTime = simulationTime;
+          }
         } else {
           transitionStructure = *trajectory;
           transitionTime = simulationTime;

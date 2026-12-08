@@ -37,26 +37,24 @@ AMS::AMS(const eonc::Parameters &p)
   this->resources = p.ams_options().resources;
   this->basis = p.ams_options().basis;
   this->engine_setup = generate_run(p);
-  // Environment
-  // TODO: Add more checks for how this can be set
-  if (p.ams_options().env.amshome.empty() &&
-      p.ams_options().env.scm_tmpdir.empty() &&
-      p.ams_options().env.scmlicense.empty() &&
-      p.ams_options().env.scm_pythondir.empty() &&
-      p.ams_options().env.amsbin.empty() &&
-      p.ams_options().env.amsresources.empty()) {
-    nativenv = boost::this_process::environment();
-  } else {
-    nativenv = boost::this_process::environment();
-    // Some of these can derive from the others
-    nativenv["AMSHOME"] = p.ams_options().env.amshome;
-    nativenv["SCM_TMPDIR"] = p.ams_options().env.scm_tmpdir;
-    nativenv["SCMLICENSE"] = p.ams_options().env.scmlicense;
-    nativenv["SCM_PYTHONDIR"] = p.ams_options().env.scm_pythondir;
-    nativenv["AMSBIN"] = p.ams_options().env.amsbin;
-    nativenv["AMSRESOURCES"] = p.ams_options().env.amsresources;
-    nativenv["PATH"] += p.ams_options().env.amsbin;
+  // Environment (detached copy so per-potential config does not clobber the
+  // process environment, and only override keys that are explicitly set)
+  nativenv = boost::process::environment(boost::this_process::environment());
+  const auto &ams_env = p.ams_options().env;
+  if (!ams_env.amshome.empty())
+    nativenv["AMSHOME"] = ams_env.amshome;
+  if (!ams_env.scm_tmpdir.empty())
+    nativenv["SCM_TMPDIR"] = ams_env.scm_tmpdir;
+  if (!ams_env.scmlicense.empty())
+    nativenv["SCMLICENSE"] = ams_env.scmlicense;
+  if (!ams_env.scm_pythondir.empty())
+    nativenv["SCM_PYTHONDIR"] = ams_env.scm_pythondir;
+  if (!ams_env.amsbin.empty()) {
+    nativenv["AMSBIN"] = ams_env.amsbin;
+    nativenv["PATH"] += ams_env.amsbin;
   }
+  if (!ams_env.amsresources.empty())
+    nativenv["AMSRESOURCES"] = ams_env.amsresources;
   // Do not pass "" in the config files
   amsevals = 0;
   // TODO: Optimize and reuse existing files Currently each Matter will
@@ -344,6 +342,8 @@ void AMS::copyForces(long N, const std::vector<double> &frc, double *F) {
 
 void AMS::force(long N, const double *R, const int *atomicNrs, double *F,
                 double *U, double *variance, const double *box) {
+  static std::mutex s_ams_workdir_mutex;
+  std::lock_guard<std::mutex> lock(s_ams_workdir_mutex);
   variance = nullptr;
   if (not can_restart or first_run) {
     // This holds true for all engines with no restart Also if an

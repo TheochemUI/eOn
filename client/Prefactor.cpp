@@ -205,6 +205,9 @@ VectorXi eonc::Prefactor::movedAtoms(const Parameters &parameters, Matter *min1,
 
   int nMoved = 0;
   for (int i = 0; i < nAtoms; i++) {
+    if (min1->getFixed(i) || saddle->getFixed(i)) {
+      continue;
+    }
     if ((diffMin1.row(i).norm() >
          parameters.prefactor_options().min_displacement) ||
         (diffMin2.row(i).norm() >
@@ -220,7 +223,7 @@ VectorXi eonc::Prefactor::movedAtoms(const Parameters &parameters, Matter *min1,
         double diffRSaddle = saddle->distance(i, j);
 
         if (diffRSaddle < parameters.prefactor_options().within_radius &&
-            (!saddle->getFixed(j))) {
+            (!min1->getFixed(j)) && (!saddle->getFixed(j))) {
           if (std::find(moved.data(), moved.data() + nMoved, j) ==
               moved.data() + nMoved) {
             moved[nMoved] = j;
@@ -237,7 +240,12 @@ VectorXi eonc::Prefactor::movedAtomsPct(const Parameters &parameters,
                                         Matter *min1, Matter *saddle,
                                         Matter *min2) {
   long nAtoms = saddle->numberOfAtoms();
-  long nFree = saddle->numberOfFreeAtoms();
+  long nFree = 0;
+  for (int i = 0; i < nAtoms; i++) {
+    if (!min1->getFixed(i) && !saddle->getFixed(i)) {
+      nFree++;
+    }
+  }
 
   VectorXi moved(nAtoms);
   moved.setConstant(-1);
@@ -260,6 +268,9 @@ VectorXi eonc::Prefactor::movedAtomsPct(const Parameters &parameters,
   double sum = 0.0;
   int mini = 0;
   for (int i = 0; i < nAtoms; i++) {
+    if (min1->getFixed(i) || saddle->getFixed(i)) {
+      continue;
+    }
     diff[i] = std::max(diffMin1.row(i).norm(), diffMin2.row(i).norm());
     sum += diff[i];
     if (diff[i] <= diff[mini]) {
@@ -306,7 +317,7 @@ VectorXi eonc::Prefactor::movedAtomsPct(const Parameters &parameters,
       double diffRSaddle = saddle->distance(moved[i], j);
 
       if (diffRSaddle < parameters.prefactor_options().within_radius &&
-          (!saddle->getFixed(j))) {
+          (!min1->getFixed(j)) && (!saddle->getFixed(j))) {
 
         if (std::find(moved.data(), moved.data() + totalAtoms, j) ==
             moved.data() + totalAtoms) {
