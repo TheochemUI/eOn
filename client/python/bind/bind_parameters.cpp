@@ -305,6 +305,8 @@ void bind_parameters(nb::module_ &m) {
                     .max_iterations);
           },
           [](eonc::Parameters &s, long v) {
+            if (v < 0)
+              throw nb::value_error("opt_max_iterations must be non-negative");
             eonc::ParametersLoadAccess::optimizer_options(s).max_iterations =
                 static_cast<size_t>(v);
           })

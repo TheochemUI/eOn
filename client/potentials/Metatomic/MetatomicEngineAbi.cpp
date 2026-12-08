@@ -46,7 +46,7 @@ RgpotMtaPot *rgpot_mta_create(const RgpotMtaConfig *cfg, char *errbuf,
     o.extensions_directory = nz(cfg->extensions_directory);
     o.check_consistency = cfg->check_consistency != 0;
     o.uncertainty_threshold = cfg->uncertainty_threshold;
-    o.deterministic = !cfg->torch_determinism_strict; // map: strict => det
+    o.deterministic = true; // default deterministic; strict upgrades warn -> error
     o.deterministic_strict = cfg->torch_determinism_strict != 0;
     auto pot = std::make_unique<RgpotMtaPot>();
     pot->impl = std::make_unique<MetatomicPotential>(p);

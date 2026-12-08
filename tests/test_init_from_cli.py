@@ -64,3 +64,15 @@ def test_server_accepts_cpmd_cutoff_and_functional_aliases(tmp_path, monkeypatch
             cfg = ConfigClass()
             cfg.init(str(cfgfile))
             assert cfg.init_done
+
+
+@pytest.mark.parametrize("main_dir", [".", "./", "./."])
+def test_init_from_cli_resolves_dot_slash_path_root(tmp_path, monkeypatch, main_dir):
+    sub = tmp_path / "run_dir"
+    sub.mkdir()
+    cfgfile = sub / "config.ini"
+    cfgfile.write_text(f"[Main]\njob = process_search\n[Paths]\nmain_directory = {main_dir}\n")
+    monkeypatch.chdir(tmp_path)
+    cfg = ConfigClass()
+    cfg.init_from_cli([str(cfgfile)])
+    assert Path(cfg.path_root).resolve() == sub.resolve()

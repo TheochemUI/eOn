@@ -45,7 +45,7 @@ void VesinNeighbors::compute(const double *R, std::size_t n, const double *box,
   if (R == nullptr || (n > 0 && box == nullptr)) {
     throw std::invalid_argument("VesinNeighbors::compute: null R or box");
   }
-  if (opt.cutoff <= 0.0) {
+  if (n == 0 || opt.cutoff <= 0.0) {
     free_list();
     return;
   }

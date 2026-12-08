@@ -1785,3 +1785,13 @@ TEST_CASE("Cutoff coloring of a periodic box does not depend on the thread "
 }
 
 } // namespace tests
+
+TEST_CASE("VesinNeighbors::compute handles zero atoms with null box",
+          "[Vesin][neighbors]") {
+  eonc::VesinNeighbors vesin;
+  eonc::VesinNeighbors::Options options;
+  options.cutoff = 3.0;
+  double dummy[3] = {0.0, 0.0, 0.0};
+  REQUIRE_NOTHROW(vesin.compute(dummy, 0, nullptr, options));
+  REQUIRE(vesin.size() == 0);
+}

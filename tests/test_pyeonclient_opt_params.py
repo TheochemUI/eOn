@@ -56,3 +56,9 @@ def test_mopac_pot_type_and_params():
     params.mopac_charge = 0
     assert params.potential == pyec.PotType.MOPAC
     assert params.mopac_model == 4
+
+
+def test_opt_max_iterations_rejects_negative():
+    params = pyec.Parameters()
+    with pytest.raises(ValueError, match="non-negative"):
+        params.opt_max_iterations = -1

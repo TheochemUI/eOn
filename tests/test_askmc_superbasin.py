@@ -124,3 +124,15 @@ def test_two_transitions_open_a_basin(tmp_path):
     assert basin is not None
     assert basin.contains_state(right)
     assert {state.number for state in states.connected} == {0, 1}
+
+
+def test_edgelist_to_statelist_converts_numpy_ints_for_literal_eval(tmp_path):
+    import ast
+    import numpy as np
+
+    ask, _ = _ask(tmp_path)
+    ask.edgelist = [(np.int64(0), np.int64(2)), (np.int64(2), np.int64(5))]
+    states = ask.edgelist_to_statelist()
+    assert states == [0, 2, 5]
+    assert all(type(s) is int for s in states)
+    assert ast.literal_eval(repr(states)) == [0, 2, 5]
