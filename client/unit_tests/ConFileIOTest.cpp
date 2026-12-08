@@ -710,10 +710,59 @@ TEST_CASE("NEB path writer embeds structured frame metadata",
   }
   REQUIRE(file_contents.find("\"neb_band\":12") != std::string::npos);
   REQUIRE(file_contents.find("\"neb_bead\":1") != std::string::npos);
+  REQUIRE(file_contents.find("\"generator\":\"eon\"") != std::string::npos);
+  REQUIRE(file_contents.find("\"length_unit\":\"angstrom\"") !=
+          std::string::npos);
+  REQUIRE(file_contents.find("\"energy_unit\":\"eV\"") != std::string::npos);
   REQUIRE(file_contents.find("\"reaction_coordinate\"") != std::string::npos);
   REQUIRE(file_contents.find("\"parallel_force\"") != std::string::npos);
 
   std::filesystem::remove(tmpfile);
+}
+
+TEST_CASE("ConFileIO stamps generator and units on plain and raw_json frames",
+          "[confileio][metadata]") {
+  Parameters params;
+  ParametersLoadAccess::potential_options(params).potential = PotType::LJ;
+  auto pot = eonc::helpers::sharePotential(
+      eonc::helpers::makePotential(PotType::LJ, params));
+  auto m = std::make_shared<Matter>(pot, params);
+  m->con2matter(std::string("reactant.con"));
+
+  auto plain_path =
+      std::filesystem::temp_directory_path() / "_test_plain_meta.con";
+  REQUIRE(eonc::io::io_ok(m->matter2con(plain_path.string(), false)));
+  std::string plain_contents;
+  {
+    std::ifstream in(plain_path);
+    plain_contents.assign((std::istreambuf_iterator<char>(in)),
+                          std::istreambuf_iterator<char>());
+  }
+  REQUIRE(plain_contents.find("\"generator\":\"eon\"") != std::string::npos);
+  REQUIRE(plain_contents.find("\"length_unit\":\"angstrom\"") !=
+          std::string::npos);
+  REQUIRE(plain_contents.find("\"energy_unit\":\"eV\"") != std::string::npos);
+  std::filesystem::remove(plain_path);
+
+  auto raw_path = std::filesystem::temp_directory_path() / "_test_raw_meta.con";
+  eonc::io::ConFrameMetadata meta;
+  meta.raw_json = R"({"stage":"movie"})";
+  meta.frame_index = 7;
+  REQUIRE(eonc::io::io_ok(
+      eonc::io::matter2con(*m, raw_path.string(), false, &meta)));
+  std::string raw_contents;
+  {
+    std::ifstream in(raw_path);
+    raw_contents.assign((std::istreambuf_iterator<char>(in)),
+                        std::istreambuf_iterator<char>());
+  }
+  REQUIRE(raw_contents.find("\"stage\":\"movie\"") != std::string::npos);
+  REQUIRE(raw_contents.find("\"frame_index\":7") != std::string::npos);
+  REQUIRE(raw_contents.find("\"generator\":\"eon\"") != std::string::npos);
+  REQUIRE(raw_contents.find("\"length_unit\":\"angstrom\"") !=
+          std::string::npos);
+  REQUIRE(raw_contents.find("\"energy_unit\":\"eV\"") != std::string::npos);
+  std::filesystem::remove(raw_path);
 }
 
 TEST_CASE("ConFileIO reads multi-component Pt system",
