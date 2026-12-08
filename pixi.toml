@@ -32,10 +32,10 @@ numpy = ">=2.3.0,<3"
 compilers = ">=1.9.0,<2"
 pkg-config = ">=0.29.2,<0.30"
 fortran-compiler = ">=1.10.0,<2"
-pyyaml = "*"
-sccache = "*"
+pyyaml = ">=6.0,<7"
+sccache = ">=0.8,<1"
 quill = ">=11.0.2,<12"
-rust = ">=1.88"
+rust = ">=1.88,<2"
 # Direct RGPOT (non-Windows) links rgpot's NWChem/CPMD frontends, which need
 # Cap'n Proto. Windows builds leave that arm off.
 capnproto = ">=1.0,<2"
@@ -44,8 +44,8 @@ chemfiles-lib = ">=0.10.4,<0.11"
 
 [pypi-dependencies]
 towncrier = ">=25.8.0, <26"
-readcon = ">=0.20.0"
-readcon-db = ">=0.1.6"
+readcon = ">=0.20.0, <1"
+readcon-db = ">=0.1.6, <1"
 readcon-ops = { git = "https://github.com/lode-org/readcon-ops.git", rev = "4d7881a3cec5952143b8ec9f859f054c5eddfd6e" }
 vesin = ">=0.6.1, <0.7"
 linkcell = ">=0.3.5, <0.4"
@@ -62,7 +62,7 @@ eon-schema = { path = "packages/eon-schema", editable = true }
 # export UV_EXTRA_INDEX_URL="https://download.pytorch.org/whl/cpu"
 # export PIP_EXTRA_INDEX_URL="https://download.pytorch.org/whl/cpu"
 extra-index-urls = ["https://download.pytorch.org/whl/cpu"]
-index-strategy = "unsafe-best-match"
+index-strategy = "first-index"
 
 [feature.cigen]
 # Hermetic Nickel for GHA export/drift (rgpot ci/gha pattern; release/towncrier/prepare only).

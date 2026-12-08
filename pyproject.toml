@@ -6,13 +6,13 @@ authors = [
     {name = "Rohit Goswami", email = "rgoswami@ieee.org"},
 ]
 dependencies = [
-    "numpy>=1.26.4",
-    "readcon>=0.20.0",
-    "readcon-db>=0.1.6",
-    "vesin>=0.6.1",
-    "eon-schema>=0.2.4",
-    "xxhash>=3.4.0",
-    "pyyaml>=6.0",
+    "numpy>=1.26.4,<3",
+    "readcon>=0.20.0,<1",
+    "readcon-db>=0.1.6,<1",
+    "vesin>=0.6.1,<1",
+    "eon-schema>=0.2.4,<1",
+    "xxhash>=3.4.0,<4",
+    "pyyaml>=6.0,<7",
 ]
 requires-python = ">=3.11"
 # Org readme is not a meson-python/packaging content-type; keep long form in repo only.
