@@ -126,3 +126,73 @@ def test_one_unlocked_pass_returns(tmp_path, monkeypatch):
     comm = _Comm()
     monkeypatch.setattr("eon.communicator.get_communicator", lambda config: comm)
     assert main() is None
+
+
+def test_superbasin_displacement_script_runs_on_explore_state(tmp_path, monkeypatch):
+    from eon import akmc as akmc_mod
+    from eon.config import ConfigClass
+
+    root, ini = _layout(tmp_path)
+    config = ConfigClass()
+    config.init(str(ini))
+    config.sb_on = True
+    config.displace_atom_kmc_state_script = "fake_script.py"
+
+    calls = []
+
+    class _FakeState:
+        def __init__(self, number):
+            self.number = number
+
+        def get_displacement_atom_list(self, cfg):
+            calls.append((self.number, cfg))
+
+    current_state = _FakeState(0)
+    explore_state = _FakeState(1)
+
+    class _FakeStates:
+        def get_state(self, num):
+            return current_state if num == 0 else explore_state
+
+    class _FakeSuperbasin:
+        def get_lowest_confidence_state(self):
+            return explore_state
+
+    class _FakeSuperbasining:
+        def get_containing_superbasin(self, state):
+            assert state is current_state
+            return _FakeSuperbasin()
+
+    class _FakeExplorer:
+        def __init__(self, states, prev_state, target_state, superbasin=None, config=None):
+            assert target_state is explore_state
+
+        def explore(self):
+            pass
+
+    monkeypatch.setattr(
+        akmc_mod,
+        "get_akmc_metadata",
+        lambda cfg: (0, 0.0, -1, True, cfg.main_temperature),
+    )
+    monkeypatch.setattr(akmc_mod, "get_statelist", lambda kT, config=None: _FakeStates())
+    monkeypatch.setattr(
+        akmc_mod,
+        "get_superbasin_scheme",
+        lambda states, cfg: _FakeSuperbasining(),
+    )
+    monkeypatch.setattr(
+        akmc_mod.explorer,
+        "get_minmodexplorer",
+        lambda cfg: _FakeExplorer,
+    )
+    monkeypatch.setattr(
+        akmc_mod,
+        "kmc_step",
+        lambda cur, states, time, kT, sb, steps, config=None: (cur, cur, time, steps),
+    )
+    monkeypatch.setattr(akmc_mod.io, "write_info_txt", lambda cfg, parser: None)
+    monkeypatch.setattr(akmc_mod.io, "save_prng_state", lambda path: None)
+
+    akmc_mod.akmc(config)
+    assert calls == [(1, config)]

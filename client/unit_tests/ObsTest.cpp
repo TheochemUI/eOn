@@ -29,10 +29,12 @@ TEST_F(ObsTest, TestMatter) {
   auto matter = std::make_shared<Matter>(pot, parameters);
   matter->con2matter(confile);
   gpr::Observation o = eonc::helpers::eon_matter_to_init_obs(matter.get());
-  EXPECT_EQ(o.R.extractEigenMatrix(), matter->getPositions())
+  const Eigen::Index n_atoms = matter->numberOfAtoms();
+  const Eigen::Map<const AtomMatrix> obs_positions(o.R.data(), n_atoms, 3);
+  const Eigen::Map<const AtomMatrix> obs_gradients(o.G.data(), n_atoms, 3);
+  EXPECT_EQ(obs_positions, matter->getPositions())
       << "Positions do not match";
-  EXPECT_EQ(o.G.extractEigenMatrix() * -1, matter->getForces())
-      << "Forces do not match";
+  EXPECT_EQ(-obs_gradients, matter->getForces()) << "Forces do not match";
   EXPECT_EQ(o.E[0], matter->getPotentialEnergy())
       << "Potential energy does not match";
 }

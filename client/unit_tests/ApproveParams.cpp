@@ -499,27 +499,31 @@ std::ostream &operator<<(std::ostream &os, const Parameters &params) {
      << std::endl;
 
   os << "\n[Nudged Elastic Band]" << std::endl;
-  os << "nebImages: " << params.nebImages << std::endl;
-  os << "nebMaxIterations: " << params.nebMaxIterations << std::endl;
-  os << "nebSpring: " << params.nebSpring << std::endl;
+  os << "nebImages: " << params.neb_options().image_count << std::endl;
+  os << "nebMaxIterations: " << params.neb_options().max_iterations
+     << std::endl;
+  os << "nebSpring: " << params.neb_options().spring.constant << std::endl;
   os << "nebClimbingImageMethod: " << std::boolalpha
-     << params.nebClimbingImageMethod << std::endl;
+     << params.neb_options().climbing_image.enabled << std::endl;
   os << "nebClimbingImageConvergedOnly: " << std::boolalpha
-     << params.nebClimbingImageConvergedOnly << std::endl;
-  os << "nebOldTangent: " << std::boolalpha << params.nebOldTangent
-     << std::endl;
-  os << "nebDoublyNudged: " << std::boolalpha << params.nebDoublyNudged
-     << std::endl;
+     << params.neb_options().climbing_image.converged_only << std::endl;
+  os << "nebOldTangent: " << std::boolalpha
+     << params.neb_options().climbing_image.use_old_tangent << std::endl;
+  os << "nebDoublyNudged: " << std::boolalpha
+     << params.neb_options().spring.doubly_nudged << std::endl;
   os << "nebDoublyNudgedSwitching: " << std::boolalpha
-     << params.nebDoublyNudgedSwitching << std::endl;
-  os << "nebOptMethod: " << params.nebOptMethod << std::endl;
-  os << "nebElasticBand: " << std::boolalpha << params.nebElasticBand
+     << params.neb_options().spring.use_switching << std::endl;
+  os << "nebOptMethod: " << params.neb_options().opt_method << std::endl;
+  os << "nebElasticBand: " << std::boolalpha
+     << params.neb_options().spring.use_elastic_band << std::endl;
+  os << "nebConvergedForce: " << params.neb_options().force_tolerance
      << std::endl;
-  os << "nebConvergedForce: " << params.nebConvergedForce << std::endl;
-  os << "nebKSPMin: " << params.nebKSPMin << std::endl;
-  os << "nebKSPMax: " << params.nebKSPMax << std::endl;
-  os << "nebEnergyWeighted: " << std::boolalpha << params.nebEnergyWeighted
+  os << "nebKSPMin: " << params.neb_options().spring.weighting.k_min
      << std::endl;
+  os << "nebKSPMax: " << params.neb_options().spring.weighting.k_max
+     << std::endl;
+  os << "nebEnergyWeighted: " << std::boolalpha
+     << params.neb_options().spring.weighting.enabled << std::endl;
 
   os << "\n[Dynamics]" << std::endl;
   os << "mdTimeStepInput: "
@@ -577,9 +581,9 @@ std::ostream &operator<<(std::ostream &os, const Parameters &params) {
      << std::endl;
 
   os << "\n[TAD]" << std::endl;
-  os << "tadLowT: " << params.tadLowT << std::endl;
-  os << "tadMinPrefactor: " << params.tadMinPrefactor << std::endl;
-  os << "tadConfidence: " << params.tadConfidence << std::endl;
+  os << "tadLowT: " << params.tad_options().low_temperature << std::endl;
+  os << "tadMinPrefactor: " << params.tad_options().min_prefactor << std::endl;
+  os << "tadConfidence: " << params.tad_options().confidence << std::endl;
 
   os << "\n[Thermostat]" << std::endl;
   os << "thermostat: " << params.thermostat_options().kind << std::endl;
