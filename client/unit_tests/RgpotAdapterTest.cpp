@@ -81,15 +81,26 @@ TEST_CASE("Adapter Morse evaluates and reports per-instance reentrancy",
 
 TEST_CASE("Adapter ZBL maps config.ini cutoffs through",
           "[pot][rgpot-adapter]") {
-  Parameters params;
-  ParametersLoadAccess::potential_options(params).potential = PotType::ZBL;
-  ParametersLoadAccess::zbl_options(params).cut_inner = 2.0;
-  ParametersLoadAccess::zbl_options(params).cut_global = 2.5;
-  auto pot =
-      eonc::helpers::sharePotential(eonc::helpers::makePotential(params));
-  auto matter = std::make_shared<Matter>(pot, params);
-  matter->con2matter(std::string("reactant.con"));
-  REQUIRE(std::isfinite(matter->getPotentialEnergy()));
+  auto evalWithCutoffs = [](double cutInner, double cutGlobal) {
+    Parameters params;
+    ParametersLoadAccess::potential_options(params).potential = PotType::ZBL;
+    ParametersLoadAccess::zbl_options(params).cut_inner = cutInner;
+    ParametersLoadAccess::zbl_options(params).cut_global = cutGlobal;
+    auto pot =
+        eonc::helpers::sharePotential(eonc::helpers::makePotential(params));
+    auto matter = std::make_shared<Matter>(pot, params);
+    REQUIRE(eonc::io::io_ok(matter->con2matter(std::string("reactant.con"))));
+    return matter->getPotentialEnergy();
+  };
+
+  // Use two distinct non-default cutoff pairs that span actual pair distances
+  // in reactant.con so ignoring cut_inner/cut_global fails this check.
+  const double eShort = evalWithCutoffs(0.8, 1.2);
+  const double eWide = evalWithCutoffs(1.5, 3.0);
+  REQUIRE(std::isfinite(eShort));
+  REQUIRE(std::isfinite(eWide));
+  REQUIRE(eWide > 0.0);
+  REQUIRE(eWide != Catch::Approx(eShort).epsilon(1e-6));
 }
 
 // A batch of one repeated system passes even when an implementation

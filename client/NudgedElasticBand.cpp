@@ -191,6 +191,7 @@ NudgedElasticBand::NudgedElasticBand(std::vector<Matter> initPath,
                                      const Parameters &parametersPassed,
                                      std::shared_ptr<Potential> potPassed)
     : ci_enabled_{parametersPassed.neb_options().climbing_image.enabled},
+      ew_active_{parametersPassed.neb_options().spring.weighting.enabled},
       params{parametersPassed},
       pot{potPassed},
       E_ref{0.0} {
@@ -352,6 +353,27 @@ NudgedElasticBand::NEBStatus NudgedElasticBand::compute() {
   double bestForce = std::numeric_limits<double>::infinity();
   int stall = 0;
 
+  // Defer climbing image until its trigger fires so iteration-0 residual and
+  // baseline_force reflect plain NEB forces when ci_after is configured.
+  const auto &ciInitOpt = params.neb_options().climbing_image;
+  const bool ciGated =
+      ciInitOpt.enabled &&
+      (std::isfinite(ciInitOpt.trigger_force) ||
+       ciInitOpt.trigger_factor > 0.0);
+  if (ciGated) {
+    setCIEnabled(false);
+  }
+  // Gate energy-weighted springs on spring.weighting.trigger (ew_trigger).
+  const auto &ewOpt = params.neb_options().spring.weighting;
+  if (ewOpt.enabled && ewOpt.trigger > 0.0 && std::isfinite(ewOpt.trigger)) {
+    if (ew_active_) {
+      ew_active_ = false;
+      movedAfterForceCall = true;
+    }
+  } else {
+    ew_active_ = ewOpt.enabled;
+  }
+
   while (this->status != NEBStatus::GOOD) {
     if (!path.empty()) {
       path.front()->pollCancel("neb");
@@ -400,6 +422,11 @@ NudgedElasticBand::NEBStatus NudgedElasticBand::compute() {
 
     VectorXd pos = objf->getPositions();
     double convForce = convergenceForce();
+    if (ewOpt.enabled && !ew_active_ && convForce <= ewOpt.trigger) {
+      ew_active_ = true;
+      movedAfterForceCall = true;
+      convForce = convergenceForce();
+    }
 
     ocineb.updateStability(climbingImage);
 
@@ -620,6 +647,8 @@ NudgedElasticBand::NEBStatus NudgedElasticBand::compute() {
         }
       }
       setCIEnabled(params.neb_options().climbing_image.enabled);
+    } else if (ci_active) {
+      setCIEnabled(true);
     }
 
     iteration++;
@@ -656,6 +685,9 @@ NudgedElasticBand::NEBStatus NudgedElasticBand::compute() {
         QUILL_LOG_DEBUG(log, "NEB converged\n");
         status = NEBStatus::GOOD;
         break;
+      }
+      if (ciGated && !ci_active) {
+        setCIEnabled(false);
       }
     }
   }
@@ -856,7 +888,7 @@ void NudgedElasticBand::updateForces(bool ci_active) {
   // Spring strategy must be rebuilt each iteration (depends on maxEnergy,
   // E_ref). Tangent and projection strategies are cached as members.
   auto spring = eonc::neb::buildSpringStrategy(params, path, numImages, atoms,
-                                               maxEnergy, E_ref);
+                                               maxEnergy, E_ref, ew_active_);
 
   if (const auto *uniform = std::get_if<eonc::neb::UniformSpring>(&spring)) {
     ksp = uniform->ksp;

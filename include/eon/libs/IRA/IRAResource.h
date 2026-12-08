@@ -82,6 +82,9 @@ public:
   /// Thread-safe singleton accessor (Meyer's pattern).
   static IRAResource &instance();
 
+  /// True once instance() has been constructed in this process.
+  [[nodiscard]] static bool is_instantiated() noexcept;
+
   [[nodiscard]] bool is_loaded() const noexcept override { return m_loaded; }
 
   /// Throws std::runtime_error if libira is not available.

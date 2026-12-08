@@ -3,6 +3,7 @@
 *pyeonclient.
 */
 #include "bind_helpers.hpp"
+#include "eon/BaseStructures.h"
 #include "eon/ConFileIO.h"
 #include "eon/Matter.h"
 #include "eon/NEBInitialPaths.hpp"
@@ -563,10 +564,13 @@ void bind_neb(nb::module_ &m) {
             throw std::runtime_error(
                 "neb_write_results: cannot open results.dat");
           auto status = neb.getStatus();
+          auto run_status = status == NudgedElasticBand::NEBStatus::GOOD
+                                ? RunStatus::GOOD
+                                : RunStatus::FAIL_MAX_ITERATIONS;
           out << std::format("{} termination_reason\n",
-                             static_cast<int>(status));
+                             static_cast<int>(run_status));
           out << std::format("{} termination_reason_text\n",
-                             magic_enum::enum_name(status));
+                             magic_enum::enum_name(run_status));
           out << std::format(
               "{} potential_type\n",
               magic_enum::enum_name(params.potential_options().potential));

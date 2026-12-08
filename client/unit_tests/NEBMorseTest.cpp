@@ -441,6 +441,49 @@ TEST_CASE_METHOD(NEBLJFixture, "Climbing image activation",
   REQUIRE(neb->path[neb->climbingImage]->getPotentialEnergy() > endpointMax);
 }
 
+TEST_CASE_METHOD(NEBLJFixture,
+                 "CI-NEB defers climb before trigger_force fires",
+                 "[neb][climbing_image][ci_trigger]") {
+  REQUIRE(eonc::io::io_ok(
+      reactant->con2matter(std::string("../neb_lj13/reactant.con"))));
+  REQUIRE(eonc::io::io_ok(
+      product->con2matter(std::string("../neb_lj13/product.con"))));
+  ParametersLoadAccess::neb_options(params).climbing_image.enabled = true;
+  ParametersLoadAccess::neb_options(params).climbing_image.trigger_force = 1e-9;
+  ParametersLoadAccess::neb_options(params).climbing_image.trigger_factor = 0.0;
+  ParametersLoadAccess::neb_options(params).max_iterations = 1;
+  ParametersLoadAccess::neb_options(params).force_tolerance = 1e-12;
+
+  auto neb = makeNEB();
+  neb->compute();
+
+  REQUIRE_FALSE(neb->isCIEnabled());
+  REQUIRE(neb->climbingImage == 0);
+}
+
+TEST_CASE_METHOD(NEBLJFixture,
+                 "Energy-weighted springs wait for ew_trigger threshold",
+                 "[neb][ew_trigger]") {
+  REQUIRE(eonc::io::io_ok(
+      reactant->con2matter(std::string("../neb_lj13/reactant.con"))));
+  REQUIRE(eonc::io::io_ok(
+      product->con2matter(std::string("../neb_lj13/product.con"))));
+  ParametersLoadAccess::neb_options(params).spring.weighting.enabled = true;
+  ParametersLoadAccess::neb_options(params).spring.weighting.trigger = 1e-9;
+  ParametersLoadAccess::neb_options(params).max_iterations = 1;
+  ParametersLoadAccess::neb_options(params).force_tolerance = 1e-12;
+
+  auto nebDeferred = makeNEB();
+  nebDeferred->compute();
+  REQUIRE_FALSE(nebDeferred->isWeightingActive());
+
+  // Raising ew_trigger above the initial band force latches weighting on.
+  ParametersLoadAccess::neb_options(params).spring.weighting.trigger = 1e6;
+  auto nebActive = makeNEB();
+  nebActive->compute();
+  REQUIRE(nebActive->isWeightingActive());
+}
+
 // --- Full convergence tests ---
 
 TEST_CASE_METHOD(NEBLJFixture, "NEB converges with LJ potential",

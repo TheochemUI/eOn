@@ -243,7 +243,13 @@ void VASP::force(long N, const double *R, const int *atomicNrs, double *F,
     sleep(1);
     vaspRunning();
   }
-  readFU(N, F, U);
+  try {
+    readFU(N, F, U);
+  } catch (...) {
+    std::error_code rm_ec;
+    std::filesystem::remove(kForceFile, rm_ec);
+    throw;
+  }
 
   std::error_code ec;
   if (!std::filesystem::remove(kForceFile, ec) || ec) {

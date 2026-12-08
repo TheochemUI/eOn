@@ -55,9 +55,15 @@ TEST_CASE("SW potential returns finite energy and forces on Si diamond",
   double maxForce = matter->getForces().rowwise().norm().maxCoeff();
   REQUIRE(maxForce == Catch::Approx(0.005232).epsilon(1e-2));
 
-  // Newton's third law
-  AtomMatrix forces = matter->getForces();
-  Eigen::Vector3d totalF = forces.colwise().sum();
+  // Newton's third law (with removeNetForce disabled so Matter does not mask
+  // force-sum errors by subtracting the mean force)
+  Parameters rawParams = params;
+  ParametersLoadAccess::main_options(rawParams).removeNetForce = false;
+  auto rawMatter = std::make_shared<Matter>(pot, rawParams);
+  REQUIRE(eonc::io::io_ok(rawMatter->con2matter(std::string("pos.con"))));
+  AtomMatrix rawForces = rawMatter->getForces();
+  REQUIRE(rawForces.rowwise().norm().maxCoeff() > 1e-4);
+  Eigen::Vector3d totalF = rawForces.colwise().sum();
   REQUIRE(totalF.norm() < 1e-6);
 }
 

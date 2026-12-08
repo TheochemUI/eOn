@@ -81,7 +81,10 @@ TEST_CASE_METHOD(IRAFixture, "IRA matchArrays agrees with match",
 TEST_CASE_METHOD(IRAFixture,
                  "IRA match of translated structure recovers translation",
                  "[ira][match]") {
-  // Translate m2 by a known vector
+  // Disable periodic wrapping because IRACompare::match is non-periodic;
+  // translating a periodic cell wraps boundary atoms by a full lattice vector.
+  m1->setPeriodic(false);
+  m2->setPeriodic(false);
   Eigen::Vector3d shift(1.5, -0.7, 0.3);
   auto pos = m2->getPositions();
   for (int i = 0; i < m2->numberOfAtoms(); i++) {

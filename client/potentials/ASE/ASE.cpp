@@ -14,6 +14,7 @@
 #include "eon/Eigen.h"
 #include "eon/EonLogger.h"
 #include "eon/Parameters.h"
+#include "eon/PotRegistry.h"
 #include "eon/PyGuard.h"
 #include "eon/fpe_handler.h"
 #include <pybind11/eigen.h>
@@ -173,4 +174,7 @@ void ASE::forceBatch(long nSystems, long nAtoms, const double *const *positions,
                              e.what());
   }
   counter += static_cast<size_t>(nSystems);
+  for (long s = 0; s < nSystems; ++s) {
+    PotRegistry::get().on_force_call(PotType::ASE_POT);
+  }
 }

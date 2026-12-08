@@ -47,23 +47,22 @@ static AtomMatrix make3(std::initializer_list<double> vals) {
 
 // ===== SimpleTangent =======================================================
 
-TEST_CASE("SimpleTangent: normalized direction to next image", "[neb]") {
-  // posDiffNext points along x for all three atoms
+TEST_CASE("SimpleTangent: normalized central difference R(i+1)-R(i-1)",
+          "[neb]") {
+  // posDiffNext = R(i+1) - R(i), posDiffPrev = R(i) - R(i-1)
+  // Central difference is posDiffNext + posDiffPrev = R(i+1) - R(i-1).
   AtomMatrix diffNext = make3({1, 0, 0, 1, 0, 0, 1, 0, 0});
-  AtomMatrix diffPrev = make3({-1, 0, 0, -1, 0, 0, -1, 0, 0});
+  AtomMatrix diffPrev = make3({0, 1, 0, 0, 1, 0, 0, 1, 0});
 
   eonc::neb::SimpleTangent strat;
   AtomMatrix tang = strat.compute(diffNext, diffPrev, 0.0, 0.0, 0.0);
 
-  // Should be normalized
   REQUIRE(tang.norm() == Catch::Approx(1.0).epsilon(1e-12));
-
-  // Should point in the same direction as diffNext (positive x)
-  double dot = matDot(tang, diffNext);
-  REQUIRE(dot > 0.0);
+  AtomMatrix expected = (diffNext + diffPrev).normalized();
+  REQUIRE_THAT(tang, eonc::helpers::test::IsApprox(expected, 1e-12));
 }
 
-TEST_CASE("SimpleTangent: ignores energy and previous difference", "[neb]") {
+TEST_CASE("SimpleTangent: ignores energies but uses both neighbors", "[neb]") {
   AtomMatrix diffNext = make3({0, 2, 0, 0, 2, 0, 0, 2, 0});
   AtomMatrix diffPrev = make3({-3, 0, 0, -3, 0, 0, -3, 0, 0});
 
@@ -73,6 +72,8 @@ TEST_CASE("SimpleTangent: ignores energy and previous difference", "[neb]") {
   AtomMatrix t2 = strat.compute(diffNext, diffPrev, 5.0, 10.0, -3.0);
 
   REQUIRE_THAT(t1, eonc::helpers::test::IsApprox(t2, 1e-12));
+  AtomMatrix expected = (diffNext + diffPrev).normalized();
+  REQUIRE_THAT(t1, eonc::helpers::test::IsApprox(expected, 1e-12));
 }
 
 // ===== ImprovedTangent =====================================================
@@ -498,6 +499,38 @@ TEST_CASE("WeightedSpring: energy-weighted spring force", "[neb]") {
 
   // Full spring force should be zero for weighted springs
   REQUIRE(result.forceSpring.norm() == Catch::Approx(0.0).margin(1e-12));
+}
+
+TEST_CASE("OnsagerMachlupSpring: uses L(i-1) - L(i) per Mandelli eq. 13",
+          "[neb][OnsagerMachlupSpring]") {
+  Parameters params;
+  ParametersLoadAccess::potential_options(params).potential = PotType::LJ;
+  auto pot =
+      eonc::helpers::sharePotential(eonc::helpers::makePotential(PotType::LJ, params));
+  auto image = std::make_shared<Matter>(pot, params);
+  image->resize(3);
+  Matrix3d cell = Matrix3d::Identity() * 20.0;
+  image->setCell(cell);
+
+  // Equal spacing so posNext + posPrev - 2*pos == 0; force comes purely from
+  // base_k * (L_vecs[i - 1] - L_vecs[i]).
+  AtomMatrix posPrev = make3({0, 0, 0, 0, 1, 0, 0, 0, 1});
+  AtomMatrix pos = make3({1, 0, 0, 0, 1, 0, 0, 0, 1});
+  AtomMatrix posNext = make3({2, 0, 0, 0, 1, 0, 0, 0, 1});
+  AtomMatrix tangent = make3({1, 0, 0, 0, 0, 0, 0, 0, 0});
+
+  std::vector<AtomMatrix> L_vecs(3);
+  L_vecs[0] = make3({3, 0, 0, 0, 0, 0, 0, 0, 0}); // L(i-1)
+  L_vecs[1] = make3({1, 0, 0, 0, 0, 0, 0, 0, 0}); // L(i)
+  L_vecs[2] = make3({-5, 0, 0, 0, 0, 0, 0, 0, 0}); // L(i+1), must NOT be used
+
+  eonc::neb::OnsagerMachlupSpring om{2.0, L_vecs};
+  auto res = om.compute(1, tangent, posNext, posPrev, pos, image);
+
+  // Expected: 2.0 * (L[0] - L[1]) projected onto x-tangent = 4.0 * tangent
+  AtomMatrix expected = 4.0 * tangent;
+  REQUIRE_THAT(res.forceSpringPar,
+               eonc::helpers::test::IsApprox(expected, 1e-12));
 }
 
 // ===== GeometricSpring =====================================================

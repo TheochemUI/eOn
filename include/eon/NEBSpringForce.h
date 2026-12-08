@@ -73,6 +73,7 @@ using SpringStrategy = std::variant<UniformSpring, WeightedSpring,
 SpringStrategy
 buildSpringStrategy(const Parameters &params,
                     const std::vector<std::shared_ptr<Matter>> &path,
-                    long numImages, int atoms, double maxEnergy, double E_ref);
+                    long numImages, int atoms, double maxEnergy, double E_ref,
+                    bool weightingActive = true);
 
 } // namespace eonc::neb
