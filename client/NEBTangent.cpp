@@ -34,10 +34,10 @@ AtomMatrix normalizeTangent(AtomMatrix tang, const AtomMatrix &posDiffNext) {
 } // namespace
 
 AtomMatrix SimpleTangent::compute(const AtomMatrix &posDiffNext,
-                                  const AtomMatrix & /*posDiffPrev*/,
+                                  const AtomMatrix &posDiffPrev,
                                   double /*energy*/, double /*energyPrev*/,
                                   double /*energyNext*/) const {
-  return normalizeTangent(posDiffNext, posDiffNext);
+  return normalizeTangent(posDiffNext + posDiffPrev, posDiffNext);
 }
 
 AtomMatrix ImprovedTangent::compute(const AtomMatrix &posDiffNext,

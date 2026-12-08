@@ -53,6 +53,8 @@ int DynamicsSaddleSearch::run() {
   }
   int dephaseSteps = static_cast<int>(
       std::floor(params.parallel_replica_options().dephase_time / dt + 0.5));
+  constexpr int kMaxSingleStepDephaseRetries = 10;
+  int singleStepRetries = 0;
 
   while (true) {
 
@@ -76,9 +78,18 @@ int DynamicsSaddleSearch::run() {
       break;
     } else {
       QUILL_LOG_DEBUG(log, "Transition occured during dephasing; Restarting");
-      dephaseSteps /= 2;
-      if (dephaseSteps < 1)
+      if (dephaseSteps <= 1) {
+        if (++singleStepRetries >= kMaxSingleStepDephaseRetries) {
+          QUILL_LOG_WARNING(
+              log,
+              "Dephasing transitioned repeatedly at {} step; aborting search",
+              dephaseSteps);
+          return MinModeSaddleSearch::STATUS_BAD_MD_TRAJECTORY_TOO_SHORT;
+        }
         dephaseSteps = 1;
+      } else {
+        dephaseSteps /= 2;
+      }
     }
   }
 

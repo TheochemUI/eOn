@@ -65,9 +65,9 @@ OnsagerMachlupSpring::compute(long i, const AtomMatrix &tangent,
                               const AtomMatrix &posNext,
                               const AtomMatrix &posPrev, const AtomMatrix &pos,
                               const std::shared_ptr<Matter> &image) const {
-  // Mandelli Eq. 13: k * ( R(i+1) + R(i-1) - 2R(i) + L(i+1) - L(i) )
+  // Mandelli Eq. 13: k * ( R(i+1) + R(i-1) - 2R(i) + L(i-1) - L(i) )
   AtomMatrix diff =
-      image->pbc(posNext + posPrev - 2.0 * pos + L_vecs[i + 1] - L_vecs[i]);
+      image->pbc(posNext + posPrev - 2.0 * pos + L_vecs[i - 1] - L_vecs[i]);
   AtomMatrix f_om_vec = base_k * diff;
 
   // Mandelli Eq. 15: Project onto tangent
@@ -82,7 +82,8 @@ OnsagerMachlupSpring::compute(long i, const AtomMatrix &tangent,
 SpringStrategy
 buildSpringStrategy(const Parameters &params,
                     const std::vector<std::shared_ptr<Matter>> &path,
-                    long numImages, int atoms, double maxEnergy, double E_ref) {
+                    long numImages, int atoms, double maxEnergy, double E_ref,
+                    bool weightingActive) {
 
   if (params.neb_options().spring.geometric) {
     return GeometricSpring{params.neb_options().spring.constant};
@@ -129,7 +130,7 @@ buildSpringStrategy(const Parameters &params,
 
     return OnsagerMachlupSpring{base_k, std::move(L_vecs)};
 
-  } else if (params.neb_options().spring.weighting.enabled) {
+  } else if (weightingActive && params.neb_options().spring.weighting.enabled) {
     double k_l = params.neb_options().spring.weighting.k_min;
     double k_u = params.neb_options().spring.weighting.k_max;
     std::vector<double> springConstants(numImages + 2, k_l);

@@ -11,13 +11,23 @@
  */
 
 #include "eon/libs/IRA/IRAResource.h"
+#include <atomic>
 #include <iostream>
 
 namespace eonc {
 
+namespace {
+std::atomic<bool> s_ira_singleton_instantiated{false};
+}
+
 IRAResource &IRAResource::instance() {
   static IRAResource resource;
+  s_ira_singleton_instantiated.store(true, std::memory_order_release);
   return resource;
+}
+
+bool IRAResource::is_instantiated() noexcept {
+  return s_ira_singleton_instantiated.load(std::memory_order_acquire);
 }
 
 IRAResource::IRAResource(Key)

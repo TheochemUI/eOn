@@ -75,6 +75,7 @@ public:
     }
   }
   [[nodiscard]] bool isCIEnabled() const noexcept { return ci_enabled_; }
+  [[nodiscard]] bool isWeightingActive() const noexcept { return ew_active_; }
   double convergenceForce(void);
   /// Host bookkeeping for a band whose projected force came from the
   /// rgsaddle session: the highest interior image, the climbing image
@@ -127,6 +128,7 @@ public:
 
 private:
   bool ci_enabled_{false}; // runtime CI state, set by compute()
+  bool ew_active_{false};  // runtime energy-weighting latch, set by compute()
   double baseline_force{-1.0};
   Parameters params;
   std::shared_ptr<Potential> pot;

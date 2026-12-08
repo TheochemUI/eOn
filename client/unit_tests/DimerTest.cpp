@@ -468,6 +468,33 @@ TEST_CASE_METHOD(DimerFixedAtomFixture,
   REQUIRE(std::isfinite(eigenvalue));
 }
 
+TEST_CASE_METHOD(DimerFixedAtomFixture,
+                 "Classic Dimer zeros and renormalizes per-axis constraints",
+                 "[dimer][fixed_atoms]") {
+  // Freeze z-axis of the otherwise free atom 0; mode seed has weight on all
+  // axes so failing to mask per-axis constraints leaks non-zero z weight.
+  matter->setFixed(0, 2, 1);
+  AtomMatrix seed = AtomMatrix::Zero(matter->numberOfAtoms(), 3);
+  seed(0, 0) = 0.6;
+  seed(0, 1) = 0.6;
+  seed(0, 2) = 0.5291502622; // non-zero on constrained z axis
+  seed(1, 0) = 0.5;          // non-zero on fully fixed atom
+
+  ParametersLoadAccess::dimer_options(params).improved = false;
+  auto dimer = std::make_unique<Dimer>(matter, params, pot);
+  dimer->compute(matter, seed);
+
+  const AtomMatrix dir = dimer->getEigenvector();
+  // Constrained z-axis on atom 0 and all axes on fixed atoms must be 0.
+  REQUIRE(std::abs(dir(0, 2)) < 1e-12);
+  for (int i = 1; i < matter->numberOfAtoms(); i++) {
+    REQUIRE(dir.row(i).norm() < 1e-12);
+  }
+  // Mode must remain unit-normalized in the unconstrained subspace.
+  REQUIRE(dir.norm() == Catch::Approx(1.0).margin(1e-10));
+  REQUIRE(std::isfinite(dimer->getEigenvalue()));
+}
+
 // --- LOR (Leng et al. JCP 2013) rotation backend ---
 
 TEST_CASE_METHOD(DimerFixture, "LOR rotation finds finite lowest curvature",

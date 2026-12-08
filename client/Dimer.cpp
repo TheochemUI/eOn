@@ -79,6 +79,8 @@ void Dimer::compute(std::shared_ptr<Matter> matter,
                     AtomMatrix initialDirection) {
   *matterCenter = *matter;
 
+  const AtomMatrix freeMask = matterCenter->getFree();
+  initialDirection = initialDirection.array() * freeMask.array();
   eonc::safemath::safe_normalize_inplace(initialDirection);
   direction = initialDirection;
 
@@ -88,15 +90,10 @@ void Dimer::compute(std::shared_ptr<Matter> matter,
                                         matter, params, pot, direction,
                                         static_cast<quill::Logger *>(log))) {
     eigenvalue = alt->eigenvalue;
-    direction = alt->eigenvector;
+    direction = alt->eigenvector.array() * freeMask.array();
     totalForceCalls += alt->forceCalls;
     statsRotations = alt->rotations;
     eonc::safemath::safe_normalize_inplace(direction);
-    for (long i = 0; i < nAtoms; ++i) {
-      if (matterCenter->getFixed(i)) {
-        direction.row(i).setZero();
-      }
-    }
     *matterCenter = *matter;
     return;
   }
@@ -174,12 +171,8 @@ void Dimer::compute(std::shared_ptr<Matter> matter,
 
   statsTorque = torque;
   statsCurvature = curvature;
+  direction = direction.array() * freeMask.array();
   eonc::safemath::safe_normalize_inplace(direction);
-  for (long i = 0; i < nAtoms; ++i) {
-    if (matterCenter->getFixed(i)) {
-      direction.row(i).setZero();
-    }
-  }
   statsAngle = eonc::safemath::safe_acos(matDot(direction, initialDirection));
   statsAngle *= (180.0 / eonc::helpers::pi);
   statsRotations = rotations;
@@ -206,7 +199,8 @@ double Dimer::calcRotationalForceReturnCurvature(AtomMatrix &rotationalForce) {
     matterDimer->setPositions(posDimer);
     eonc::geometry::rotationRemove(matterCenter, matterDimer);
     posDimer = matterDimer->getPositions();
-    direction = matterCenter->pbc(posDimer - posCenter);
+    direction = matterCenter->pbc(posDimer - posCenter).array() *
+                matterCenter->getFree().array();
     eonc::safemath::safe_normalize_inplace(direction);
     posDimer = posCenter + direction * params.main_options().finiteDifference;
   }
@@ -315,8 +309,10 @@ void Dimer::rotate(double rotationAngle) {
   double cosA = std::cos(rotationAngle);
   double sinA = std::sin(rotationAngle);
 
-  AtomMatrix newDirection = direction * cosA + rotationalPlane * sinA;
-  AtomMatrix newPlane = rotationalPlane * cosA - direction * sinA;
+  AtomMatrix newDirection = (direction * cosA + rotationalPlane * sinA).array() *
+                            matterCenter->getFree().array();
+  AtomMatrix newPlane = (rotationalPlane * cosA - direction * sinA).array() *
+                        matterCenter->getFree().array();
   direction = std::move(newDirection);
   rotationalPlane = std::move(newPlane);
 

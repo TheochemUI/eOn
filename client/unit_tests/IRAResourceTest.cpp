@@ -117,9 +117,11 @@ void stub_compute(int /*nat*/, const int * /*typ*/, const double * /*coords*/,
 
 class MockIRAResource : public eonc::IIRAResource {
 public:
+  mutable int match_calls{0};
   void require_loaded() override {}
   [[nodiscard]] bool is_loaded() const noexcept override { return true; }
   [[nodiscard]] libira_match_fn get_match_fn() const override {
+    ++match_calls;
     return &stub_match;
   }
   [[nodiscard]] libira_cshda_pbc_fn get_cshda_pbc_fn() const override {
@@ -136,20 +138,24 @@ public:
 
 TEST_CASE("IRACompare matchArrays with injected mock does not load singleton",
           "[ira][resource][inject]") {
-  const bool singleton_loaded = eonc::IRAResource::instance().is_loaded();
+  // Verify the process-wide IRAResource singleton is never even constructed
+  // when an injected IIRAResource is passed (calling instance() would eagerly
+  // construct and dlopen it, masking any accidental fallback to the singleton).
+  REQUIRE_FALSE(eonc::IRAResource::is_instantiated());
   MockIRAResource mock;
   const int typ[3] = {1, 1, 1};
   const double pos[9] = {0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0};
   auto result =
       eonc::IRACompare::matchArrays(3, typ, pos, 3, typ, pos, 1.0, mock);
   REQUIRE(result.error == 0);
+  REQUIRE(mock.match_calls == 1);
   REQUIRE_THAT(result.hausdorffDistance,
                Catch::Matchers::WithinAbs(0.0, 1e-12));
   REQUIRE(result.permutation.size() == 3);
   REQUIRE(result.permutation[0] == 0);
   REQUIRE(result.permutation[1] == 1);
   REQUIRE(result.permutation[2] == 2);
-  REQUIRE(eonc::IRAResource::instance().is_loaded() == singleton_loaded);
+  REQUIRE_FALSE(eonc::IRAResource::is_instantiated());
 }
 
 TEST_CASE(
