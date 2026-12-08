@@ -232,18 +232,10 @@ TEST_CASE("FeHe potential can be created", "[pot][fehe]") {
   REQUIRE(pot->getType() == PotType::FEHE);
 }
 
-TEST_CASE("makePotential returns nullptr for unknown type", "[pot][factory]") {
+TEST_CASE("makePotential throws for unknown type", "[pot][factory]") {
   Parameters params;
   ParametersLoadAccess::potential_options(params).potential = PotType::UNKNOWN;
-  // Unknown type should throw or return nullptr
-  try {
-    auto pot =
-        eonc::helpers::sharePotential(eonc::helpers::makePotential(params));
-    // If it doesn't throw, it should be nullptr or a valid fallback
-    CHECK(true);
-  } catch (...) {
-    CHECK(true); // Throwing is acceptable too
-  }
+  REQUIRE_THROWS_AS(eonc::helpers::makePotential(params), std::runtime_error);
 }
 
 } /* namespace tests */

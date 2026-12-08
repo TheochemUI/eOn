@@ -152,6 +152,13 @@ void set_write_con_forces(bool enabled) noexcept;
  * inside one filesystem timestamp tick.
  */
 void resetConAppendState();
+/**
+ * Drop the append-mode bookkeeping entry for a single path, e.g. after
+ * deleting a temporary .con file written by writeConFrames().
+ */
+void forgetConAppendState(std::string filename);
+/// Number of paths currently tracked in the process-wide append stamp map.
+[[nodiscard]] size_t conAppendStampCount() noexcept;
 [[nodiscard]] IoStatus matter2convel(Matter &m, std::string filename);
 
 /**

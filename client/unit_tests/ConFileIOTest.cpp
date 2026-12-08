@@ -1529,4 +1529,37 @@ TEST_CASE("ConFileIO warns when a spec 2+ frame fixes a single axis on many atom
   std::filesystem::remove_all(dir);
 }
 
+TEST_CASE("ConFileIO forgetConAppendState erases temporary writeConFrames stamps",
+          "[confileio][append]") {
+  Parameters params;
+  std::shared_ptr<Potential> pot;
+  auto m = make_reactant(params, pot);
+
+  eonc::io::resetConAppendState();
+  REQUIRE(eonc::io::conAppendStampCount() == 0);
+
+  const std::string durable =
+      (std::filesystem::temp_directory_path() / "_test_stamp_durable.con")
+          .string();
+  std::vector<readcon::ConFrame> frames;
+  frames.push_back(eonc::io::matterToConFrame(*m, nullptr));
+  REQUIRE(eonc::io::io_ok(eonc::io::writeConFrames(durable, frames)));
+  REQUIRE(eonc::io::conAppendStampCount() == 1);
+
+  for (int i = 0; i < 8; ++i) {
+    const std::string tmp = (std::filesystem::temp_directory_path() /
+                             std::format("_test_stamp_tmp_{}.con", i))
+                                .string();
+    REQUIRE(eonc::io::io_ok(eonc::io::writeConFrames(tmp, frames)));
+    REQUIRE(eonc::io::conAppendStampCount() == 2);
+    eonc::io::forgetConAppendState(tmp);
+    std::filesystem::remove(tmp);
+    REQUIRE(eonc::io::conAppendStampCount() == 1);
+  }
+
+  eonc::io::forgetConAppendState(durable);
+  std::filesystem::remove(durable);
+  REQUIRE(eonc::io::conAppendStampCount() == 0);
+}
+
 } /* namespace tests */

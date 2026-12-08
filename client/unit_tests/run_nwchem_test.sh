@@ -60,27 +60,36 @@ mpirun -np 4 "$NWCHEM_EXECUTABLE" "$NWCHEM_INPUT_FILE"
 
 # 5. Wait for the server process to finish and get its exit code
 echo "--- Waiting for eOn test server to exit ---"
+set +e
 wait "$SERVER_PID"
 TEST_EXIT_CODE=$?
+set -e
 
-CALCULATED_ENERGY=$(grep 'Energy' results.dat | awk '{print $1}')
-CALCULATED_MAX_FORCE=$(grep 'Max_Force' results.dat | awk '{print $1}')
+if [ "$TEST_EXIT_CODE" -ne 0 ]; then
+    echo "--- Test executable failed with exit code: $TEST_EXIT_CODE ---"
+    exit "$TEST_EXIT_CODE"
+fi
 
-# 6. Extract and compare
-echo "Expected Energy: $EXPECTED_ENERGY"
-echo "Calculated Energy: $CALCULATED_ENERGY"
-echo "Expected Max Force: $EXPECTED_MAX_FORCE"
-echo "Calculated Max Force: $CALCULATED_MAX_FORCE"
+# When driven by eonclient rather than a Catch2 test binary, also verify results.dat.
+if [ -f results.dat ]; then
+    CALCULATED_ENERGY=$(grep 'Energy' results.dat | awk '{print $1}')
+    CALCULATED_MAX_FORCE=$(grep 'Max_Force' results.dat | awk '{print $1}')
 
-# 8. Compare floating point numbers using awk
-echo "--- Comparing Energy (tolerance: $TOLERANCE) ---"
-awk -v e1="$EXPECTED_ENERGY" -v e2="$CALCULATED_ENERGY" -v tol="$TOLERANCE" \
-'BEGIN { diff = e1 - e2; if (diff < 0) diff = -diff; if (diff > tol) exit 1 }'
+    # 6. Extract and compare
+    echo "Expected Energy: $EXPECTED_ENERGY"
+    echo "Calculated Energy: $CALCULATED_ENERGY"
+    echo "Expected Max Force: $EXPECTED_MAX_FORCE"
+    echo "Calculated Max Force: $CALCULATED_MAX_FORCE"
 
-echo "--- Comparing Max Force (tolerance: $TOLERANCE) ---"
-awk -v f1="$EXPECTED_MAX_FORCE" -v f2="$CALCULATED_MAX_FORCE" -v tol="$TOLERANCE" \
-'BEGIN { diff = f1 - f2; if (diff < 0) diff = -diff; if (diff > tol) exit 1 }'
+    # 8. Compare floating point numbers using awk
+    echo "--- Comparing Energy (tolerance: $TOLERANCE) ---"
+    awk -v e1="$EXPECTED_ENERGY" -v e2="$CALCULATED_ENERGY" -v tol="$TOLERANCE" \
+    'BEGIN { diff = e1 - e2; if (diff < 0) diff = -diff; if (diff > tol) exit 1 }'
 
+    echo "--- Comparing Max Force (tolerance: $TOLERANCE) ---"
+    awk -v f1="$EXPECTED_MAX_FORCE" -v f2="$CALCULATED_MAX_FORCE" -v tol="$TOLERANCE" \
+    'BEGIN { diff = f1 - f2; if (diff < 0) diff = -diff; if (diff > tol) exit 1 }'
+fi
 
 # 7. Exit the script with the server's exit code
 echo "--- Test finished with exit code: $TEST_EXIT_CODE ---"
