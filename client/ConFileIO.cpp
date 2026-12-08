@@ -564,6 +564,18 @@ void resetConAppendState() {
   append_stamps().clear();
 }
 
+void forgetConAppendState(std::string filename) {
+  filename = ensure_extension(std::move(filename), ".con");
+  const fs::path path(filename);
+  const std::lock_guard<std::mutex> guard(append_mutex());
+  append_stamps().erase(append_key(path));
+}
+
+size_t conAppendStampCount() noexcept {
+  const std::lock_guard<std::mutex> guard(append_mutex());
+  return append_stamps().size();
+}
+
 IoStatus matter2con(Matter &m, std::string filename, bool append,
                     const ConFrameMetadata *metadata) {
   filename = ensure_extension(std::move(filename), ".con");

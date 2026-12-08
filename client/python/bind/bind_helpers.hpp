@@ -89,12 +89,23 @@ con_frames_to_python(const std::vector<readcon::ConFrame> &frames) {
     return nb::list();
   }
   namespace fs = std::filesystem;
+  struct TempConGuard {
+    fs::path path;
+    ~TempConGuard() {
+      if (!path.empty()) {
+        eonc::io::forgetConAppendState(path.string());
+        std::error_code ec;
+        fs::remove(path, ec);
+      }
+    }
+  };
   // Exclusive temp file: no guessable world-writable name.
 #ifdef _WIN32
-  const auto tmp =
+  const TempConGuard tmp_guard{
       fs::temp_directory_path() /
       std::format("eon_frames_{}.con",
-                  static_cast<unsigned long long>(std::random_device{}()));
+                  static_cast<unsigned long long>(std::random_device{}()))};
+  const fs::path &tmp = tmp_guard.path;
   {
     nb::gil_scoped_release release;
     if (!eonc::io::io_ok(eonc::io::writeConFrames(tmp.string(), frames))) {
@@ -108,28 +119,21 @@ con_frames_to_python(const std::vector<readcon::ConFrame> &frames) {
     throw std::runtime_error("path_frames: mkstemps failed");
   }
   ::close(fd);
-  const fs::path tmp(tmpl);
+  const TempConGuard tmp_guard{fs::path(tmpl)};
+  const fs::path &tmp = tmp_guard.path;
   {
     nb::gil_scoped_release release;
     if (!eonc::io::io_ok(eonc::io::writeConFrames(tmp.string(), frames))) {
-      fs::remove(tmp);
       throw std::runtime_error("path_frames: failed to serialize ConFrames");
     }
   }
 #endif
-  try {
-    nb::object readcon = nb::module_::import_("readcon");
-    nb::object py_frames = readcon.attr("read_con")(tmp.string());
-    nb::object as_list =
-        nb::module_::import_("builtins").attr("list")(py_frames);
-    py_frames.reset();
-    fs::remove(tmp);
-    return nb::cast<nb::list>(as_list);
-  } catch (...) {
-    std::error_code ec;
-    fs::remove(tmp, ec);
-    throw;
-  }
+  nb::object readcon = nb::module_::import_("readcon");
+  nb::object py_frames = readcon.attr("read_con")(tmp.string());
+  nb::object as_list =
+      nb::module_::import_("builtins").attr("list")(py_frames);
+  py_frames.reset();
+  return nb::cast<nb::list>(as_list);
 }
 
 /// Fold algorithm result into the caller's Matter when inplace=True.

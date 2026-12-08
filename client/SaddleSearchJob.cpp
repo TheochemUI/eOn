@@ -205,6 +205,15 @@ void SaddleSearchJob::saveData(int status) {
   std::string resultsFilename("results.dat");
   returnFiles.push_back(resultsFilename);
 
+  // Evaluate saddle and reactant energies before reading forceCallCounter so
+  // lazy evaluations (e.g. reactant energy under ARTn) are included in
+  // total_force_calls.
+  double saddleEnergy = 0.0;
+  if (status != MinModeSaddleSearch::STATUS_POTENTIAL_FAILED) {
+    saddleEnergy = saddle->getPotentialEnergy();
+  }
+  const double reactantEnergy = initial->getPotentialEnergy();
+
   std::ofstream out(resultsFilename, std::ios::binary);
   if (out) {
     out << std::format("{} termination_reason\n", status);
@@ -220,13 +229,11 @@ void SaddleSearchJob::saveData(int status) {
     out << std::format("{} force_calls_saddle\n", fCallsSaddle);
     out << std::format("{} iterations\n", saddleSearch->getIterationCount());
     if (status != MinModeSaddleSearch::STATUS_POTENTIAL_FAILED) {
-      out << std::format("{:f} potential_energy_saddle\n",
-                         saddle->getPotentialEnergy());
+      out << std::format("{:f} potential_energy_saddle\n", saddleEnergy);
       out << std::format("{:f} final_eigenvalue\n",
                          saddleSearch->getEigenvalue());
     }
-    out << std::format("{:f} potential_energy_reactant\n",
-                       initial->getPotentialEnergy());
+    out << std::format("{:f} potential_energy_reactant\n", reactantEnergy);
     if (irc.ran) {
       out << std::format("{} irc_branches_at_minimum\n", irc.branchesAtMinimum);
       out << std::format("{} irc_ends_relaxed\n", int{irc.endsRelaxed});

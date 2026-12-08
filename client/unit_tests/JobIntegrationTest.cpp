@@ -2210,6 +2210,10 @@ max_iterations = 500
   // Reactant energy must match
   double reactantE = std::stod(results["potential_energy_reactant"]);
   REQUIRE(reactantE == Catch::Approx(-1462.166782).epsilon(1e-4));
+
+  // Recorded total_force_calls must include the reactant evaluation.
+  REQUIRE(results.count("total_force_calls") > 0);
+  REQUIRE(std::stoull(results["total_force_calls"]) == forceCalls_);
 }
 
 TEST_CASE_METHOD(JobIntegrationFixture,

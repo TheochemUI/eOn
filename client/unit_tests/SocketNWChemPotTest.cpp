@@ -21,7 +21,7 @@ public:
         PotType::SocketNWChem;
     ParametersLoadAccess::socket_nwchem_options(params).unix_socket_mode = true;
     ParametersLoadAccess::socket_nwchem_options(params).unix_socket_path =
-        "eon_nwchem_test_socket";
+        "eon_nwchem";
 
     pot_socket = eonc::helpers::sharePotential(eonc::helpers::makePotential(
         params.potential_options().potential, params));
