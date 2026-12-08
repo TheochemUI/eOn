@@ -278,16 +278,22 @@ TEST_CASE_METHOD(SaddleSearchFixture,
   AtomMatrix mode = AtomMatrix::Random(nAtoms, 3);
   mode.normalize();
 
+  const AtomMatrix posBefore = matter->getPositions();
   double reactantEnergy = matter->getPotentialEnergy();
   MinModeSaddleSearch search(matter, mode, reactantEnergy, params, pot);
 
   search.run();
 
-  // After saddle search, forces on fixed atoms must still be zero
-  const AtomMatrix &forces = matter->getForces();
+  // Saddle search must actually run, leave fixed-atom positions and
+  // eigenvector rows untouched, and concentrate eigenvector weight on atom 0.
+  REQUIRE(search.getForceCalls() > 0);
+  const AtomMatrix posAfter = matter->getPositions();
+  const AtomMatrix eigvec = search.getEigenvector();
   for (int i = 1; i < matter->numberOfAtoms(); i++) {
-    REQUIRE(forces.row(i).norm() < 1e-10);
+    REQUIRE((posAfter.row(i) - posBefore.row(i)).norm() == 0.0);
+    REQUIRE(eigvec.row(i).norm() < 1e-12);
   }
+  REQUIRE(eigvec.row(0).norm() > 0.0);
 }
 
 TEST_CASE_METHOD(SaddleSearchFixture,

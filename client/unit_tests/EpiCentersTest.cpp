@@ -441,7 +441,7 @@ TEST_CASE("coordination returns finite values for all atoms",
   }
 }
 
-TEST_CASE("minCoordination returns a valid atom index",
+TEST_CASE("minCoordination returns the minimum free-atom neighbor count",
           "[epicenters][min_coordination]") {
   Parameters params;
   ParametersLoadAccess::potential_options(params).potential = PotType::MORSE_PT;
@@ -450,9 +450,19 @@ TEST_CASE("minCoordination returns a valid atom index",
   auto matter = std::make_shared<Matter>(pot, params);
   matter->con2matter(std::string("pos.con"));
 
-  long idx = eonc::EpiCenters::minCoordination(matter.get(), 3.3);
-  REQUIRE(idx >= 0);
-  REQUIRE(idx < matter->numberOfAtoms());
+  const long nAtoms = matter->numberOfAtoms();
+  std::vector<long> coord(nAtoms);
+  eonc::EpiCenters::coordination(coord.data(), matter.get(), 3.3);
+  long expectedMin = LONG_MAX;
+  for (long i = 0; i < nAtoms; ++i) {
+    if (!matter->getFixed(i)) {
+      expectedMin = std::min(expectedMin, coord[i]);
+    }
+  }
+  REQUIRE(expectedMin < LONG_MAX);
+
+  long minCoord = eonc::EpiCenters::minCoordination(matter.get(), 3.3);
+  REQUIRE(minCoord == expectedMin);
 }
 
 TEST_CASE("cnaEpiCenter returns a non-FCC/HCP atom", "[epicenters][cna]") {
@@ -497,19 +507,23 @@ TEST_CASE("coordinationLessOrEqual filters atoms correctly",
   matter->con2matter(std::string("pos.con"));
 
   long nAtoms = matter->numberOfAtoms();
+  std::vector<long> coord(nAtoms);
+  eonc::EpiCenters::coordination(coord.data(), matter.get(), 3.3);
+
   auto result = std::make_unique<bool[]>(nAtoms);
   eonc::EpiCenters::coordinationLessOrEqual(result.get(), 6, matter.get(), 3.3);
 
-  // At least some atoms should pass or fail the filter
   bool anyTrue = false, anyFalse = false;
   for (long i = 0; i < nAtoms; i++) {
+    const bool expected = (coord[i] <= 6) && !matter->getFixed(i);
+    REQUIRE(result[i] == expected);
     if (result[i])
       anyTrue = true;
     else
       anyFalse = true;
   }
-  // Just verify the function runs and produces booleans
-  CHECK((anyTrue || anyFalse));
+  REQUIRE(anyTrue);
+  REQUIRE(anyFalse);
 }
 
 } // namespace tests

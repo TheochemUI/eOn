@@ -417,6 +417,12 @@ TEST_CASE_METHOD(NEBLJFixture, "Elastic band spring forces",
 
 TEST_CASE_METHOD(NEBLJFixture, "Climbing image activation",
                  "[neb][climbing_image]") {
+  // Use a genuine two-minimum LJ13 transition so the band has an interior
+  // barrier above both endpoints and climbing image actually engages.
+  REQUIRE(eonc::io::io_ok(
+      reactant->con2matter(std::string("../neb_lj13/reactant.con"))));
+  REQUIRE(eonc::io::io_ok(
+      product->con2matter(std::string("../neb_lj13/product.con"))));
   ParametersLoadAccess::neb_options(params).climbing_image.enabled = true;
   ParametersLoadAccess::neb_options(params).climbing_image.trigger_force = 1e10;
   ParametersLoadAccess::neb_options(params).climbing_image.trigger_factor = 1.0;
@@ -426,7 +432,13 @@ TEST_CASE_METHOD(NEBLJFixture, "Climbing image activation",
   auto neb = makeNEB();
   neb->compute();
 
-  REQUIRE(neb->climbingImage >= 0);
+  REQUIRE(neb->isCIEnabled());
+  REQUIRE(neb->climbingImage >= 1);
+  REQUIRE(neb->climbingImage <= neb->numImages);
+  const double endpointMax =
+      std::max(neb->path.front()->getPotentialEnergy(),
+               neb->path.back()->getPotentialEnergy());
+  REQUIRE(neb->path[neb->climbingImage]->getPotentialEnergy() > endpointMax);
 }
 
 // --- Full convergence tests ---
@@ -447,7 +459,7 @@ TEST_CASE_METHOD(NEBLJFixture, "NEB converges with LJ potential",
 
 TEST_CASE_METHOD(NEBLJFixture, "NEB respects max iterations",
                  "[neb][compute_max_iter]") {
-  // Use a large displacement so convergence is impossible in 2 steps
+  // Use a large displacement so convergence is impossible in 1 step
   auto pos = product->getPositions();
   pos(0, 0) += 3.0;
   pos(0, 1) -= 2.0;
@@ -455,13 +467,18 @@ TEST_CASE_METHOD(NEBLJFixture, "NEB respects max iterations",
   product->setPositions(pos);
 
   ParametersLoadAccess::optimizer_options(params).max_iterations = 1;
+  ParametersLoadAccess::neb_options(params).max_iterations = 1;
   ParametersLoadAccess::neb_options(params).force_tolerance = 1e-15;
 
   auto neb = makeNEB();
+  const size_t callsBefore = pot->forceCallCounter.load();
   auto status = neb->compute();
+  const size_t callsMade = pot->forceCallCounter.load() - callsBefore;
 
   REQUIRE(static_cast<int>(status) ==
           static_cast<int>(NudgedElasticBand::NEBStatus::BAD_MAX_ITERATIONS));
+  // Stopping after 1 NEB iteration uses O(numImages) calls, never 1000 iters.
+  REQUIRE(callsMade <= static_cast<size_t>(neb->numImages * 4));
 }
 
 // --- Extrema detection tests ---

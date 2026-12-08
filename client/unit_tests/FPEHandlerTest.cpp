@@ -246,13 +246,24 @@ TEST_CASE("FPEHandler::eat_fpe demotes traps for external pot scopes",
   SKIP("eat_fpe / feholdexcept path exercised on unix");
 #else
   eonc::enableFPE();
+#if defined(FE_DIVBYZERO)
+  REQUIRE((fegetexcept() & FE_DIVBYZERO) != 0);
+#endif
   {
     eonc::FPEHandler fpeh;
     fpeh.eat_fpe();
+#if defined(FE_DIVBYZERO)
+    REQUIRE((fegetexcept() & FE_DIVBYZERO) == 0);
+    REQUIRE((fegetexcept() & FE_INVALID) == 0);
+    REQUIRE((fegetexcept() & FE_OVERFLOW) == 0);
+#endif
     // Non-stop environment: div-by-zero must not trap.
     volatile double r = 1.0 / 0.0;
     REQUIRE(std::isinf(r));
     fpeh.restore_fpe();
+#if defined(FE_DIVBYZERO)
+    REQUIRE((fegetexcept() & FE_DIVBYZERO) != 0);
+#endif
   }
   eonc::disableFPE();
   feclearexcept(FE_ALL_EXCEPT);

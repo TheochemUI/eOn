@@ -412,37 +412,66 @@ TEST_CASE("zeroTranslation: no-op when nFreeAtoms != nAtoms", "[neb]") {
 
 // ===== UniformSpring (computeSpringForce) ==================================
 
+namespace {
+std::shared_ptr<Matter> makeUniformSpringMatter() {
+  Parameters params;
+  auto pot = eonc::helpers::sharePotential(
+      eonc::helpers::makePotential(PotType::LJ, params));
+  auto matter = std::make_shared<Matter>(pot, params);
+  matter->resize(3);
+  Matrix3d cell = Matrix3d::Identity() * 20.0;
+  matter->setCell(cell);
+  matter->setPeriodic(true);
+  AtomMatrix pos = AtomMatrix::Zero(3, 3);
+  pos(0, 0) = 1.0;
+  pos(1, 0) = 3.0;
+  pos(2, 0) = 5.0;
+  matter->setPositions(pos);
+  return matter;
+}
+} // namespace
+
 TEST_CASE("UniformSpring: equal spacing gives zero parallel spring force",
           "[neb]") {
-  // UniformSpring::compute requires a valid Matter for the full forceSpring
-  // (which calls image->pbc). We verify the parallel component formula
-  // directly: forceSpringPar = ksp * (distNext - distPrev) * tangent.
-  double ksp = 5.0;
+  const double ksp = 5.0;
+  eonc::neb::UniformSpring spring{ksp};
+  auto image = makeUniformSpringMatter();
 
   AtomMatrix tangent = make3({1, 0, 0, 0, 0, 0, 0, 0, 0});
   tangent /= tangent.norm();
 
-  double distNext = 1.0;
-  double distPrev = 1.0;
+  const AtomMatrix posDiffNext = make3({1, 0, 0, 0, 0, 0, 0, 0, 0});
+  const AtomMatrix posDiffPrev = make3({1, 0, 0, 0, 0, 0, 0, 0, 0});
+  const double distNext = posDiffNext.norm();
+  const double distPrev = posDiffPrev.norm();
 
-  AtomMatrix forceSpringPar = ksp * (distNext - distPrev) * tangent;
-  REQUIRE(forceSpringPar.norm() == Catch::Approx(0.0).margin(1e-12));
+  auto result = spring.compute(1, tangent, distNext, distPrev, posDiffNext,
+                               posDiffPrev, image);
+  REQUIRE(result.forceSpringPar.norm() == Catch::Approx(0.0).margin(1e-12));
+  REQUIRE(result.forceSpring.norm() == Catch::Approx(0.0).margin(1e-12));
 }
 
 TEST_CASE("UniformSpring: unequal spacing gives nonzero parallel spring force",
           "[neb]") {
-  double ksp = 5.0;
+  const double ksp = 5.0;
+  eonc::neb::UniformSpring spring{ksp};
+  auto image = makeUniformSpringMatter();
 
   AtomMatrix tangent = make3({1, 0, 0, 0, 0, 0, 0, 0, 0});
   tangent /= tangent.norm();
 
-  double distNext = 2.0;
-  double distPrev = 1.0;
+  const AtomMatrix posDiffNext = make3({2, 0, 0, 0, 0, 0, 0, 0, 0});
+  const AtomMatrix posDiffPrev = make3({1, 0, 0, 0, 0, 0, 0, 0, 0});
+  const double distNext = posDiffNext.norm();
+  const double distPrev = posDiffPrev.norm();
 
-  // forceSpringPar = ksp * (distNext - distPrev) * tangent = 5 * tangent
-  AtomMatrix forceSpringPar = ksp * (distNext - distPrev) * tangent;
+  auto result = spring.compute(1, tangent, distNext, distPrev, posDiffNext,
+                               posDiffPrev, image);
   AtomMatrix expected = ksp * 1.0 * tangent;
-  REQUIRE_THAT(forceSpringPar, eonc::helpers::test::IsApprox(expected, 1e-12));
+  REQUIRE_THAT(result.forceSpringPar,
+               eonc::helpers::test::IsApprox(expected, 1e-12));
+  REQUIRE_THAT(result.forceSpring,
+               eonc::helpers::test::IsApprox(expected, 1e-12));
 }
 
 // ===== WeightedSpring ======================================================
