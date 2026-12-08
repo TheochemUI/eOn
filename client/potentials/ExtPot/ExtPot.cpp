@@ -161,7 +161,12 @@ void ExtPot::prepareExchangeDir() {
   // A result left by an earlier call, or by a client that died holding this
   // process id, is read as this call's forces when the external program
   // writes nothing.
-  std::filesystem::remove(exchangeDir / kFromExtPot, ec);
+  const std::filesystem::path resultFile = exchangeDir / kFromExtPot;
+  std::filesystem::remove(resultFile, ec);
+  if (ec) {
+    throw std::runtime_error(std::format("Could not remove stale {}: {}",
+                                         resultFile.string(), ec.message()));
+  }
 }
 
 void ExtPot::force(long N, const double *R, const int *atomicNrs, double *F,

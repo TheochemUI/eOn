@@ -74,6 +74,7 @@ public:
       movedAfterForceCall = true;
     }
   }
+  [[nodiscard]] bool isCIEnabled() const noexcept { return ci_enabled_; }
   double convergenceForce(void);
   /// Host bookkeeping for a band whose projected force came from the
   /// rgsaddle session: the highest interior image, the climbing image

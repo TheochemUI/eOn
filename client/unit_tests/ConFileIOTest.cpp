@@ -504,13 +504,15 @@ TEST_CASE("ConFileIO multiple writes accumulate in append mode",
   auto tmppath = std::filesystem::temp_directory_path() / "_test_append.con";
   std::string tmpfile = tmppath.string();
 
-  // Write twice in append mode
-  m->matter2con(tmpfile, false);
-  m->matter2con(tmpfile, true);
+  // Write once, record single-frame size, then append a second frame
+  REQUIRE(eonc::io::io_ok(m->matter2con(tmpfile, false)));
+  const auto singleSize = std::filesystem::file_size(tmpfile);
+  REQUIRE(readcon::read_all_frames(tmpfile).size() == 1);
 
-  // File should be roughly double the size of single write
-  auto fsize = std::filesystem::file_size(tmpfile);
-  REQUIRE(fsize > 1000); // Two structures
+  REQUIRE(eonc::io::io_ok(m->matter2con(tmpfile, true)));
+  const auto appendedSize = std::filesystem::file_size(tmpfile);
+  REQUIRE(appendedSize > singleSize);
+  REQUIRE(readcon::read_all_frames(tmpfile).size() == 2);
 
   std::filesystem::remove(tmpfile);
 }
@@ -1108,10 +1110,8 @@ TEST_CASE("ConFileIO metadata_from_frame exposes NEB and potential fields",
   REQUIRE(*parsed.time == Catch::Approx(1.25));
   REQUIRE(parsed.timestep.has_value());
   REQUIRE(*parsed.timestep == Catch::Approx(0.001));
-  // potential_type is stored as string metadata when supported by the writer.
-  if (parsed.potential_type) {
-    REQUIRE(*parsed.potential_type == "LJ");
-  }
+  REQUIRE(parsed.potential_type.has_value());
+  REQUIRE(*parsed.potential_type == "LJ");
 
   std::filesystem::remove(tmpfile);
 }

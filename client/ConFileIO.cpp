@@ -27,6 +27,7 @@
 #include <format>
 #include <fstream>
 #include <mutex>
+#include <nlohmann/json.hpp>
 #include <numeric>
 #include <optional>
 #include <stdexcept>
@@ -81,17 +82,42 @@ std::vector<double> flat_row_major(const AtomMatrix &m) {
 }
 
 void apply_frame_metadata(readcon::ConFrameBuilder &builder,
-                          const eonc::io::ConFrameMetadata *metadata) {
-  if (metadata != nullptr && metadata->raw_json &&
-      !metadata->raw_json->empty()) {
-    builder.set_metadata_json(*metadata->raw_json);
-  }
+                          const eonc::io::ConFrameMetadata *metadata,
+                          bool with_velocities = false) {
   // eOn writes native Cartesian coordinates in Angstrom and energies in eV.
   // These identifiers make generated frames self-describing to readcon
-  // consumers without changing the CON geometry sections.
-  builder.set_string_metadata("generator", "eon");
-  builder.set_string_metadata("length_unit", "angstrom");
-  builder.set_string_metadata("energy_unit", "eV");
+  // consumers without changing the CON geometry sections. Keys the caller
+  // already set in raw_json are left as written.
+  nlohmann::json doc = nlohmann::json::object();
+  if (metadata != nullptr && metadata->raw_json &&
+      !metadata->raw_json->empty()) {
+    doc = nlohmann::json::parse(*metadata->raw_json);
+  }
+  if (with_velocities && !doc.contains("units")) {
+    // Spec minor 1 rejects a velocities section that has no units.time.
+    doc["units"] = {{"energy", "eV"},
+                    {"length", "angstrom"},
+                    {"mass", "amu"},
+                    {"time", "(amu*angstrom^2/eV)^0.5"}};
+  }
+  const bool hasPotType = metadata != nullptr && metadata->potential_type &&
+                          !metadata->potential_type->empty();
+  if (hasPotType) {
+    if (!doc.contains("potential") || !doc["potential"].is_object()) {
+      doc["potential"] = nlohmann::json::object();
+    }
+    doc["potential"]["type"] = *metadata->potential_type;
+  }
+  if (!doc.contains("generator")) {
+    doc["generator"] = "eon";
+  }
+  if (!doc.contains("length_unit")) {
+    doc["length_unit"] = "angstrom";
+  }
+  if (!doc.contains("energy_unit")) {
+    doc["energy_unit"] = "eV";
+  }
+  builder.set_metadata_json(doc.dump());
   if (metadata == nullptr) {
     return;
   }
@@ -113,7 +139,7 @@ void apply_frame_metadata(readcon::ConFrameBuilder &builder,
   if (metadata->neb_band) {
     builder.set_neb_band(*metadata->neb_band);
   }
-  if (metadata->potential_type && !metadata->potential_type->empty()) {
+  if (hasPotType) {
     builder.set_string_metadata("potential_type", *metadata->potential_type);
   }
   for (const auto &[key, value] : metadata->scalars) {
@@ -467,13 +493,7 @@ readcon::ConFrame frame_from_matter(Matter &m,
       meta_ptr = &auto_meta;
     }
   }
-  if (with_velocities) {
-    // Spec minor 1 rejects a velocities section that has no units.time.
-    // set_metadata_json replaces the map, so this runs before the other keys.
-    builder.set_metadata_json(
-        R"({"units":{"energy":"eV","length":"angstrom","mass":"amu","time":"(amu*angstrom^2/eV)^0.5"}})");
-  }
-  apply_frame_metadata(builder, meta_ptr);
+  apply_frame_metadata(builder, meta_ptr, with_velocities);
   apply_geometry(builder, m, with_velocities, meta_ptr);
   return builder.build();
 }

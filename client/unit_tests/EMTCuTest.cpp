@@ -37,6 +37,9 @@ TEST_CASE("EMT energy matches SVN on Cu FCC cluster", "[pot][emt][cu]") {
 TEST_CASE("EMT forces are conservative on Cu FCC", "[pot][emt][cu]") {
   Parameters params;
   ParametersLoadAccess::potential_options(params).potential = PotType::EMT;
+  // Disable net-force subtraction so the test verifies the EMT potential
+  // itself satisfies Newton's third law rather than Matter masking a drift.
+  ParametersLoadAccess::main_options(params).removeNetForce = false;
   auto pot =
       eonc::helpers::sharePotential(eonc::helpers::makePotential(params));
   auto matter = std::make_shared<Matter>(pot, params);
@@ -44,6 +47,7 @@ TEST_CASE("EMT forces are conservative on Cu FCC", "[pot][emt][cu]") {
 
   AtomMatrix forces = matter->getForces();
   REQUIRE(forces.allFinite());
+  REQUIRE(forces.rowwise().norm().maxCoeff() > 0.1);
 
   // Sum of forces should be approximately zero (Newton's third law)
   Eigen::Vector3d totalForce = forces.colwise().sum();

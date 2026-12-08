@@ -98,4 +98,51 @@ TEST_CASE_METHOD(ExtPotTest, "ExtPot harmonic spring energy and forces",
   REQUIRE(matEq(calculated_forces, expected_forces));
 }
 
+TEST_CASE_METHOD(ExtPotTest,
+                 "ExtPot throws when stale result file cannot be removed",
+                 "[PotTest][ExtPot]") {
+  const auto orig_cwd = std::filesystem::current_path();
+  const auto tmp_dir =
+      std::filesystem::temp_directory_path() / "eon_extpot_stale_test";
+  std::filesystem::remove_all(tmp_dir);
+  std::filesystem::create_directories(tmp_dir);
+  struct CwdGuard {
+    std::filesystem::path prev;
+    std::filesystem::path tmp;
+    ~CwdGuard() {
+      std::error_code ec;
+      std::filesystem::current_path(prev, ec);
+      std::filesystem::remove_all(tmp, ec);
+    }
+  } guard{orig_cwd, tmp_dir};
+
+  std::filesystem::current_path(tmp_dir);
+  double energy = 0.0;
+  AtomMatrix forces = MatrixXd::Zero(matter->numberOfAtoms(), 3);
+  pot_ext->force(matter->numberOfAtoms(), matter->getPositions().data(),
+                 matter->getAtomicNrs().data(), forces.data(), &energy,
+                 nullptr, matter->getCell().data());
+
+  // Replace from_extpot_to_eon in the created exchangeDir with a non-empty
+  // directory so std::filesystem::remove(resultFile, ec) fails with an error.
+  std::filesystem::path exch_dir;
+  for (const auto &entry : std::filesystem::directory_iterator(tmp_dir)) {
+    if (entry.is_directory() &&
+        entry.path().filename().string().rfind("extpot_", 0) == 0) {
+      exch_dir = entry.path();
+      break;
+    }
+  }
+  REQUIRE_FALSE(exch_dir.empty());
+  const auto result_path = exch_dir / "from_extpot_to_eon";
+  std::filesystem::remove(result_path);
+  std::filesystem::create_directories(result_path / "blocker");
+
+  REQUIRE_THROWS_AS(
+      pot_ext->force(matter->numberOfAtoms(), matter->getPositions().data(),
+                     matter->getAtomicNrs().data(), forces.data(), &energy,
+                     nullptr, matter->getCell().data()),
+      std::runtime_error);
+}
+
 } // namespace tests

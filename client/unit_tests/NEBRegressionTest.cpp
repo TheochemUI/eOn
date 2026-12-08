@@ -556,12 +556,13 @@ TEST_CASE_METHOD(NEBRegressionFixture,
   // Both should converge to finite energies
   REQUIRE(std::isfinite(maxE_plain));
   REQUIRE(std::isfinite(maxE_ci));
-  // CI should make progress toward convergence (may not fully converge
-  // on all platforms within iteration limit)
+  // CI should activate on an interior image and find a barrier at least as
+  // high as plain NEB.
   CHECK(neb_ci->convergenceForce() < 10.0);
-  // The CI image should be at a different position than plain NEB
-  // (CI actively moves toward the saddle point)
-  REQUIRE(neb_ci->climbingImage >= 0);
+  REQUIRE(neb_ci->isCIEnabled());
+  REQUIRE(neb_ci->climbingImage >= 1);
+  REQUIRE(neb_ci->climbingImage <= neb_ci->numImages);
+  REQUIRE(maxE_ci >= maxE_plain - 1e-6);
 }
 
 TEST_CASE_METHOD(NEBRegressionFixture,

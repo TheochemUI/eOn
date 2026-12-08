@@ -437,16 +437,24 @@ TEST_CASE_METHOD(DimerFixedAtomFixture,
                  "ImprovedDimer forces on fixed atoms are zero",
                  "[dimer][fixed_atoms]") {
   ParametersLoadAccess::dimer_options(params).improved = true;
+  const AtomMatrix posBefore = matter->getPositions();
+  const size_t callsBefore = pot->forceCallCounter;
   auto dimer = std::make_unique<ImprovedDimer>(matter, params, pot);
   dimer->compute(matter, mode);
 
-  // After dimer computation, forces on fixed atoms must be zero
-  const AtomMatrix &forces = matter->getForces();
+  // Eigenvector weight and masked forces on fixed atoms must be zero, and
+  // fixed atoms must stay stationary; free atom carries the normalized mode.
+  const AtomMatrix dir = dimer->getEigenvector();
+  const AtomMatrix posAfter = matter->getPositions();
+  const AtomMatrix forcesMasked = matter->getForces();
   for (int i = 1; i < matter->numberOfAtoms(); i++) {
-    REQUIRE(forces.row(i).norm() < 1e-10);
+    REQUIRE(dir.row(i).norm() < 1e-12);
+    REQUIRE(forcesMasked.row(i).norm() == 0.0);
+    REQUIRE((posAfter.row(i) - posBefore.row(i)).norm() == 0.0);
   }
-  // Free atom must have non-zero force
-  REQUIRE(forces.row(0).norm() > 0.0);
+  REQUIRE(dir.row(0).norm() == Catch::Approx(1.0).margin(1e-10));
+  REQUIRE(pot->forceCallCounter > callsBefore);
+  REQUIRE(std::isfinite(dimer->getEigenvalue()));
 }
 
 TEST_CASE_METHOD(DimerFixedAtomFixture,
