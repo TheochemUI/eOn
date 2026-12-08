@@ -177,8 +177,14 @@ bool PluginLoader::lib_present(const char *lib_base) const {
   return false;
 }
 
+std::vector<std::string> PluginLoader::search_paths() const {
+  std::lock_guard<std::mutex> lock(m_mutex);
+  return m_search_paths;
+}
+
 void PluginLoader::throw_not_found(const char *lib_base,
                                    const char *description) const {
+  std::lock_guard<std::mutex> lock(m_mutex);
   auto names = lib_names(lib_base);
   std::ostringstream oss;
   oss << description << " requested but library not found.\n"

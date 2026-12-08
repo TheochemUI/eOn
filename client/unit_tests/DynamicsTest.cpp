@@ -119,17 +119,33 @@ TEST_CASE_METHOD(DynamicsFixture,
 TEST_CASE_METHOD(DynamicsFixture,
                  "Dynamics Andersen thermostat produces finite energy",
                  "[dynamics][andersen]") {
+  // Reference NVE trajectory with the same seed.
+  eonc::rng::random(42);
+  Dynamics nve(matter, params);
+  nve.setTemperature(300.0);
+  nve.setThermalVelocity();
+  for (int i = 0; i < 20; i++) {
+    nve.oneStep(i);
+  }
+  const AtomMatrix nve_vel = matter->getVelocities();
+
+  // Reset structure and enable Andersen collisions.
+  matter->con2matter(std::string("reactant.con"));
+  ParametersLoadAccess::thermostat_options(params).kind = Dynamics::ANDERSEN;
+  ParametersLoadAccess::thermostat_options(params).andersen_alpha = 0.5;
+  ParametersLoadAccess::thermostat_options(params).andersen_tcol = 1.0;
+
+  eonc::rng::random(42);
   Dynamics dyn(matter, params);
   dyn.setTemperature(300.0);
   dyn.setThermalVelocity();
-
-  // Run several steps with Andersen thermostat
-  for (int i = 0; i < 10; i++) {
-    dyn.oneStep(300.0);
+  for (int i = 0; i < 20; i++) {
+    dyn.oneStep(i);
   }
 
-  double E = matter->getPotentialEnergy();
+  const double E = matter->getPotentialEnergy();
   REQUIRE(std::isfinite(E));
+  REQUIRE((matter->getVelocities() - nve_vel).norm() > 0.0);
 }
 
 TEST_CASE_METHOD(DynamicsFixture,

@@ -53,9 +53,8 @@ public:
   /// (banners) do not run.
   [[nodiscard]] virtual bool lib_present(const char *lib_base) const = 0;
 
-  /// Get the current search paths (for diagnostics).
-  [[nodiscard]] virtual const std::vector<std::string> &
-  search_paths() const noexcept = 0;
+  /// Get a snapshot of the current search paths (for diagnostics).
+  [[nodiscard]] virtual std::vector<std::string> search_paths() const = 0;
 
   /// Throw a descriptive error for a missing potential library.
   [[noreturn]] virtual void throw_not_found(const char *lib_base,
@@ -96,10 +95,7 @@ public:
 
   [[nodiscard]] bool lib_present(const char *lib_base) const override;
 
-  [[nodiscard]] const std::vector<std::string> &
-  search_paths() const noexcept override {
-    return m_search_paths;
-  }
+  [[nodiscard]] std::vector<std::string> search_paths() const override;
 
   [[noreturn]] void throw_not_found(const char *lib_base,
                                     const char *description) const override;

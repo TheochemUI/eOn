@@ -19,7 +19,9 @@
 #include "eon/potentials/RgpotAdapter/RgpotAdapter.h"
 #include "rgpot/LennardJones/LJPot.hpp"
 
+#include <atomic>
 #include <future>
+#include <thread>
 #include <stdexcept>
 #include <vector>
 
@@ -33,8 +35,7 @@ public:
   int add_calls{0};
   void add_config_paths(const std::string &) override { ++add_calls; }
   [[nodiscard]] bool lib_present(const char *) const override { return false; }
-  [[nodiscard]] const std::vector<std::string> &
-  search_paths() const noexcept override {
+  [[nodiscard]] std::vector<std::string> search_paths() const override {
     return paths_;
   }
   [[noreturn]] void throw_not_found(const char *, const char *) const override {
@@ -98,6 +99,29 @@ TEST_CASE("PluginLoader: singleton lib_present does not dlopen",
   const auto paths_before = loader.search_paths();
   REQUIRE_FALSE(loader.lib_present("eon_no_such_potential_zzzz"));
   REQUIRE(loader.search_paths() == paths_before);
+}
+
+TEST_CASE("PluginLoader: search_paths snapshot is safe under concurrent adds",
+          "[plugin][loader][concurrency]") {
+  auto &loader = eonc::PluginLoader::instance();
+  std::atomic<bool> stop{false};
+  std::thread reader([&] {
+    while (!stop.load(std::memory_order_relaxed)) {
+      const auto paths = loader.search_paths();
+      for (const auto &dir : paths) {
+        REQUIRE_FALSE(dir.empty());
+      }
+    }
+  });
+  for (int i = 0; i < 64; ++i) {
+    loader.add_config_paths("");
+    const auto snapshot = loader.search_paths();
+    for (const auto &dir : snapshot) {
+      REQUIRE_FALSE(dir.empty());
+    }
+  }
+  stop.store(true, std::memory_order_relaxed);
+  reader.join();
 }
 
 } // namespace tests
