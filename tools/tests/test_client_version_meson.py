@@ -15,8 +15,14 @@ class MesonVersionHeaderTest(unittest.TestCase):
             source = Path(__file__).resolve().parents[2]
         source = Path(source)
         helper = (source / "client/get_version.py").resolve()
-        revision = subprocess.check_output(
-            ["git", "-C", str(helper.parent), "rev-parse", "HEAD"], text=True).strip()
+        try:
+            revision = subprocess.check_output(
+                ["git", "-C", str(helper.parent), "rev-parse", "HEAD"],
+                text=True, stderr=subprocess.DEVNULL).strip()
+        except (OSError, subprocess.CalledProcessError):
+            # A release tarball has no Git metadata to embed; test_client_version
+            # covers the "unknown" revision it gets instead.
+            self.skipTest("source is not a Git checkout")
         git_dir = subprocess.check_output(
             ["git", "-C", str(helper.parent), "rev-parse", "--absolute-git-dir"], text=True).strip()
         environment = dict(os.environ, GIT_DIR=git_dir)

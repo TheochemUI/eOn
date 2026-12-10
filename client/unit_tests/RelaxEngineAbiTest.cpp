@@ -317,7 +317,11 @@ TEST_CASE("relax engine ABI stamp is 2.1", "[relax][abi]") {
   REQUIRE(git_pos != std::string::npos);
   const auto feat_pos = std::string(id).find("+feat.", git_pos);
   REQUIRE(feat_pos != std::string::npos);
-  REQUIRE(feat_pos - (git_pos + 5) == 40);
+  // A git checkout embeds the full commit; a release tarball has no git
+  // metadata and embeds "unknown" (client/get_version.py).
+  const std::string revision =
+      std::string(id).substr(git_pos + 5, feat_pos - (git_pos + 5));
+  REQUIRE((revision.size() == 40 || revision == "unknown"));
 }
 
 TEST_CASE("relax engine destroy NULL is a no-op", "[relax][abi]") {
