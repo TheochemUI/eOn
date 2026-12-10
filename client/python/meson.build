@@ -128,7 +128,7 @@ if _nb_free_threaded
         link_args: _linkargs,
         install: true,
         subdir: 'pyeonclient',
-        build_rpath: ':'.join(_runtime_rpath),
+        build_rpath: ':'.join(_runtime_rpath + _build_only_rpath),
         install_rpath: ':'.join(_runtime_rpath),
         gnu_symbol_visibility: 'hidden',
     )
@@ -148,7 +148,7 @@ else
             link_args: _linkargs,
             install: true,
             subdir: 'pyeonclient',
-            build_rpath: ':'.join(_runtime_rpath),
+            build_rpath: ':'.join(_runtime_rpath + _build_only_rpath),
             install_rpath: ':'.join(_runtime_rpath),
             gnu_symbol_visibility: 'hidden',
             limited_api: '3.12',
@@ -168,7 +168,7 @@ else
             link_args: _linkargs,
             install: true,
             subdir: 'pyeonclient',
-            build_rpath: ':'.join(_runtime_rpath),
+            build_rpath: ':'.join(_runtime_rpath + _build_only_rpath),
             install_rpath: ':'.join(_runtime_rpath),
             gnu_symbol_visibility: 'hidden',
         )

@@ -4,6 +4,9 @@
 # thirdparty/ stays beside sources for catch2 etc.
 _incdirs += [include_directories('thirdparty')]
 _runtime_rpath = []
+# Build-tree directories the tests need; installed binaries find the same
+# libraries in libdir through $ORIGIN.
+_build_only_rpath = []
 
 cmake = import('cmake')
 fs = import('fs')
@@ -1186,7 +1189,7 @@ if not readcon_db_dep.found()
     _readcon_db_inner = readcon_db_proj.get_variable('readcon_dep')
     _readcon_db_so = readcon_db_proj.get_variable('readcon_cargo')[0]
     _readcon_db_version = _readcon_db_inner.version()
-    _runtime_rpath += [fs.parent(_readcon_db_so.full_path())]
+    _build_only_rpath += [fs.parent(_readcon_db_so.full_path())]
     # full_path() in link_args is a string, so ninja has no edge to the
     # cargo target and a parallel link runs while that library is absent.
     # link_with is that edge on Unix. link.exe rejects a DLL (LNK1181 /
@@ -2376,7 +2379,7 @@ else
         link_depends: _ring_modules,
         cpp_args: _args,
         link_args: _linkargs,
-        build_rpath: ':'.join(_runtime_rpath),
+        build_rpath: ':'.join(_runtime_rpath + _build_only_rpath),
         install_rpath: _lib_install_rpath,
         install: true,
     )
@@ -2428,7 +2431,7 @@ eon_relax_engine = shared_library(
     cpp_args: _args + ['-DEON_RELAX_ENGINE_BUILD'],
     link_with: _linkto,
     include_directories: _incdirs + [include_directories('.')],
-    build_rpath: ':'.join(_runtime_rpath),
+    build_rpath: ':'.join(_runtime_rpath + _build_only_rpath),
     install_rpath: _lib_install_rpath,
     install: true,
     gnu_symbol_visibility: 'inlineshidden',
@@ -2447,7 +2450,7 @@ if get_option('with_metatomic')
         cpp_args: _args + ['-DRGPOT_MTA_ENGINE_BUILD', '-DEON_MTA_POT_BUILD'],
         link_with: [eclib, eoncbase],
         include_directories: _incdirs,
-        build_rpath: ':'.join(_runtime_rpath),
+        build_rpath: ':'.join(_runtime_rpath + _build_only_rpath),
         install_rpath: _lib_install_rpath,
         install: true,
         gnu_symbol_visibility: 'default',
@@ -2517,7 +2520,7 @@ ec = executable(
     link_with: _linkto,
     cpp_args: [_args, '-w'],
     link_args: _linkargs,
-    build_rpath: ':'.join(_runtime_rpath),
+    build_rpath: ':'.join(_runtime_rpath + _build_only_rpath),
     install_rpath: _exe_install_rpath,
     pie: false,
     # Standalone pyeonclient wheels only need the extension + shared libs.
@@ -2854,7 +2857,7 @@ if get_option('with_tests')
             'unit_tests/fixtures/cpmdc/cpmdc_fake_engine.cc',
             dependencies: [rgpot_dep, _coverage_schema_dep, capnp_dep],
             include_directories: _incdirs,
-            build_rpath: ':'.join(_runtime_rpath),
+            build_rpath: ':'.join(_runtime_rpath + _build_only_rpath),
             install: false,
         )
     endif
@@ -2914,7 +2917,7 @@ if get_option('with_tests')
             link_with: test.get(0) == 'test_relax_engine'
             ? test_link + [eon_relax_engine]
             : test_link,
-            build_rpath: ':'.join(_runtime_rpath),
+            build_rpath: ':'.join(_runtime_rpath + _build_only_rpath),
         )
         _test_prog = _test_exe
         _test_args = []
@@ -2970,7 +2973,7 @@ if get_option('with_tests')
                 link_args: _linkargs,
                 dependencies: test_deps,
                 link_with: test_link,
-                build_rpath: ':'.join(_runtime_rpath),
+                build_rpath: ':'.join(_runtime_rpath + _build_only_rpath),
             ),
             timeout: 60,
             env: _test_env,
@@ -2985,7 +2988,7 @@ if get_option('with_tests')
             include_directories: _incdirs,
             cpp_args: test_args,
             link_with: test_link,
-            build_rpath: ':'.join(_runtime_rpath),
+            build_rpath: ':'.join(_runtime_rpath + _build_only_rpath),
             install: false,
         )
     endif
@@ -3038,7 +3041,7 @@ if get_option('with_tests')
             include_directories: _incdirs,
             cpp_args: test_args,
             link_with: test_link,
-            build_rpath: ':'.join(_runtime_rpath),
+            build_rpath: ':'.join(_runtime_rpath + _build_only_rpath),
         )
         _rgpot_test_env = environment()
         _rgpot_test_env.set(
@@ -3107,7 +3110,7 @@ if get_option('with_tests')
                 cpp_args: test_args,
                 link_args: _linkargs,
                 link_with: test_link,
-                build_rpath: ':'.join(_runtime_rpath),
+                build_rpath: ':'.join(_runtime_rpath + _build_only_rpath),
             )
             _rgpot_mpi_script = (
                 meson.project_source_root()
