@@ -1947,313 +1947,313 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="CommandLine_8cpp_source.html#l00094">94</a> of file <a class="el" href="CommandLine_8cpp_source.html">CommandLine.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">   94</span>                                        {</div>
-<div class="line"><span class="lineno">   95</span>  <span class="keywordtype">bool</span> sflag = <span class="keyword">false</span>, mflag = <span class="keyword">false</span>, pflag = <span class="keyword">false</span>, cflag = <span class="keyword">false</span>;</div>
-<div class="line"><span class="lineno">   96</span>  <span class="keywordtype">double</span> optConvergedForce = 0.001;</div>
-<div class="line"><span class="lineno">   97</span>  std::string potential;</div>
-<div class="line"><span class="lineno">   98</span>  std::string confile;</div>
-<div class="line"><span class="lineno">   99</span>  std::string confileout;</div>
-<div class="line"><span class="lineno">  100</span>  std::string optimizer(<span class="stringliteral">&quot;cg&quot;</span>);</div>
-<div class="line"><span class="lineno">  101</span> </div>
-<div class="line"><span class="lineno">  102</span><span class="preprocessor">#ifdef WITH_SERVE_MODE</span></div>
-<div class="line"><span class="lineno">  103</span>  std::optional&lt;std::string&gt; config_path;</div>
-<div class="line"><span class="lineno">  104</span>  std::optional&lt;std::string&gt; serve_spec;</div>
-<div class="line"><span class="lineno">  105</span>  <span class="comment">// Empty until the matching flag is passed. A value here makes has_value()</span></div>
-<div class="line"><span class="lineno">  106</span>  <span class="comment">// true, so -p alone takes the serve path and never reads a structure file.</span></div>
-<div class="line"><span class="lineno">  107</span>  std::optional&lt;std::string&gt; serve_host;</div>
-<div class="line"><span class="lineno">  108</span>  std::optional&lt;uint16_t&gt; serve_port;</div>
-<div class="line"><span class="lineno">  109</span>  std::optional&lt;size_t&gt; replicas;</div>
-<div class="line"><span class="lineno">  110</span>  std::optional&lt;bool&gt; gateway;</div>
-<div class="line"><span class="lineno">  111</span><span class="preprocessor">#endif</span></div>
-<div class="line"><span class="lineno">  112</span> </div>
-<div class="line"><span class="lineno">  113</span>  <span class="keyword">auto</span> params = <a class="code hl_class" href="classeonc_1_1Parameters.html">Parameters</a>{};</div>
-<div class="line"><span class="lineno">  114</span> </div>
-<div class="line"><span class="lineno">  115</span>  <span class="keyword">const</span> <span class="keywordtype">char</span> *progname = (argc ? argv[0] : <span class="stringliteral">&quot;eonclient&quot;</span>);</div>
-<div class="line"><span class="lineno">  116</span> </div>
-<div class="line"><span class="lineno">  117</span>  Argum::Parser parser;</div>
+<p class="definition">Definition at line <a class="el" href="CommandLine_8cpp_source.html#l00100">100</a> of file <a class="el" href="CommandLine_8cpp_source.html">CommandLine.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  100</span>                                        {</div>
+<div class="line"><span class="lineno">  101</span>  <span class="keywordtype">bool</span> sflag = <span class="keyword">false</span>, mflag = <span class="keyword">false</span>, pflag = <span class="keyword">false</span>, cflag = <span class="keyword">false</span>;</div>
+<div class="line"><span class="lineno">  102</span>  <span class="keywordtype">double</span> optConvergedForce = 0.001;</div>
+<div class="line"><span class="lineno">  103</span>  std::string potential;</div>
+<div class="line"><span class="lineno">  104</span>  std::string confile;</div>
+<div class="line"><span class="lineno">  105</span>  std::string confileout;</div>
+<div class="line"><span class="lineno">  106</span>  std::string optimizer(<span class="stringliteral">&quot;cg&quot;</span>);</div>
+<div class="line"><span class="lineno">  107</span> </div>
+<div class="line"><span class="lineno">  108</span><span class="preprocessor">#ifdef WITH_SERVE_MODE</span></div>
+<div class="line"><span class="lineno">  109</span>  std::optional&lt;std::string&gt; config_path;</div>
+<div class="line"><span class="lineno">  110</span>  std::optional&lt;std::string&gt; serve_spec;</div>
+<div class="line"><span class="lineno">  111</span>  <span class="comment">// Empty until the matching flag is passed. A value here makes has_value()</span></div>
+<div class="line"><span class="lineno">  112</span>  <span class="comment">// true, so -p alone takes the serve path and never reads a structure file.</span></div>
+<div class="line"><span class="lineno">  113</span>  std::optional&lt;std::string&gt; serve_host;</div>
+<div class="line"><span class="lineno">  114</span>  std::optional&lt;uint16_t&gt; serve_port;</div>
+<div class="line"><span class="lineno">  115</span>  std::optional&lt;size_t&gt; replicas;</div>
+<div class="line"><span class="lineno">  116</span>  std::optional&lt;bool&gt; gateway;</div>
+<div class="line"><span class="lineno">  117</span><span class="preprocessor">#endif</span></div>
 <div class="line"><span class="lineno">  118</span> </div>
-<div class="line"><span class="lineno">  119</span>  parser.add(Argum::Option(<span class="stringliteral">&quot;--help&quot;</span>, <span class="stringliteral">&quot;-h&quot;</span>)</div>
-<div class="line"><span class="lineno">  120</span>                 .help(<span class="stringliteral">&quot;show this help message and exit&quot;</span>)</div>
-<div class="line"><span class="lineno">  121</span>                 .handler([&amp;]() {</div>
-<div class="line"><span class="lineno">  122</span>                   <span class="comment">// Format help with color</span></div>
-<div class="line"><span class="lineno">  123</span>                   <span class="keyword">auto</span> helpText = parser.formatHelp(progname);</div>
-<div class="line"><span class="lineno">  124</span>                   std::cout &lt;&lt; colorizer.heading(<span class="stringliteral">&quot;eOn Client - Help&quot;</span>)</div>
-<div class="line"><span class="lineno">  125</span>                             &lt;&lt; <span class="stringliteral">&quot;\n\n&quot;</span>;</div>
-<div class="line"><span class="lineno">  126</span>                   std::cout &lt;&lt; helpText;</div>
-<div class="line"><span class="lineno">  127</span>                   std::exit(EXIT_SUCCESS);</div>
-<div class="line"><span class="lineno">  128</span>                 }));</div>
-<div class="line"><span class="lineno">  129</span> </div>
-<div class="line"><span class="lineno">  130</span>  parser.add(Argum::Option(<span class="stringliteral">&quot;--version&quot;</span>, <span class="stringliteral">&quot;-v&quot;</span>)</div>
-<div class="line"><span class="lineno">  131</span>                 .help(<span class="stringliteral">&quot;Print version information&quot;</span>)</div>
-<div class="line"><span class="lineno">  132</span>                 .handler([&amp;]() {</div>
-<div class="line"><span class="lineno">  133</span>                   std::cout &lt;&lt; VERSION_STRING &lt;&lt; <span class="charliteral">&#39;\n&#39;</span>;</div>
-<div class="line"><span class="lineno">  134</span>                   std::exit(EXIT_SUCCESS);</div>
-<div class="line"><span class="lineno">  135</span>                 }));</div>
-<div class="line"><span class="lineno">  136</span> </div>
-<div class="line"><span class="lineno">  137</span>  parser.add(Argum::Option(<span class="stringliteral">&quot;--features&quot;</span>)</div>
-<div class="line"><span class="lineno">  138</span>                 .help(<span class="stringliteral">&quot;Print compile-time features&quot;</span>)</div>
-<div class="line"><span class="lineno">  139</span>                 .handler([&amp;]() {</div>
-<div class="line"><span class="lineno">  140</span>                   <a class="code hl_function" href="CommandLine_8cpp.html#a36a59a7718afbe542251facd3784dd24">printFeatures</a>();</div>
-<div class="line"><span class="lineno">  141</span>                   std::exit(EXIT_SUCCESS);</div>
-<div class="line"><span class="lineno">  142</span>                 }));</div>
-<div class="line"><span class="lineno">  143</span> </div>
-<div class="line"><span class="lineno">  144</span>  parser.add(Argum::Option(<span class="stringliteral">&quot;--minimize&quot;</span>, <span class="stringliteral">&quot;-m&quot;</span>)</div>
-<div class="line"><span class="lineno">  145</span>                 .help(<span class="stringliteral">&quot;Minimization of inputConfile saves to outputConfile&quot;</span>)</div>
-<div class="line"><span class="lineno">  146</span>                 .handler([&amp;]() { mflag = <span class="keyword">true</span>; }));</div>
-<div class="line"><span class="lineno">  147</span> </div>
-<div class="line"><span class="lineno">  148</span>  parser.add(Argum::Option(<span class="stringliteral">&quot;--single&quot;</span>, <span class="stringliteral">&quot;-s&quot;</span>)</div>
-<div class="line"><span class="lineno">  149</span>                 .help(<span class="stringliteral">&quot;Single point energy of inputConfile&quot;</span>)</div>
-<div class="line"><span class="lineno">  150</span>                 .handler([&amp;]() { sflag = <span class="keyword">true</span>; }));</div>
-<div class="line"><span class="lineno">  151</span> </div>
-<div class="line"><span class="lineno">  152</span>  parser.add(Argum::Option(<span class="stringliteral">&quot;--compare&quot;</span>, <span class="stringliteral">&quot;-c&quot;</span>)</div>
-<div class="line"><span class="lineno">  153</span>                 .help(<span class="stringliteral">&quot;Compare structures of inputConfile to outputConfile&quot;</span>)</div>
-<div class="line"><span class="lineno">  154</span>                 .handler([&amp;]() { cflag = <span class="keyword">true</span>; }));</div>
-<div class="line"><span class="lineno">  155</span> </div>
-<div class="line"><span class="lineno">  156</span>  parser.add(</div>
-<div class="line"><span class="lineno">  157</span>      Argum::Option(<span class="stringliteral">&quot;--optimizer&quot;</span>, <span class="stringliteral">&quot;-o&quot;</span>)</div>
-<div class="line"><span class="lineno">  158</span>          .argName(<span class="stringliteral">&quot;METHOD&quot;</span>)</div>
-<div class="line"><span class="lineno">  159</span>          .help(<span class="stringliteral">&quot;Optimization method&quot;</span>)</div>
-<div class="line"><span class="lineno">  160</span>          .handler([&amp;](<span class="keyword">const</span> std::string_view &amp;value) { optimizer = value; }));</div>
+<div class="line"><span class="lineno">  119</span>  <span class="keyword">auto</span> params = <a class="code hl_class" href="classeonc_1_1Parameters.html">Parameters</a>{};</div>
+<div class="line"><span class="lineno">  120</span> </div>
+<div class="line"><span class="lineno">  121</span>  <span class="keyword">const</span> <span class="keywordtype">char</span> *progname = (argc ? argv[0] : <span class="stringliteral">&quot;eonclient&quot;</span>);</div>
+<div class="line"><span class="lineno">  122</span> </div>
+<div class="line"><span class="lineno">  123</span>  Argum::Parser parser;</div>
+<div class="line"><span class="lineno">  124</span> </div>
+<div class="line"><span class="lineno">  125</span>  parser.add(Argum::Option(<span class="stringliteral">&quot;--help&quot;</span>, <span class="stringliteral">&quot;-h&quot;</span>)</div>
+<div class="line"><span class="lineno">  126</span>                 .help(<span class="stringliteral">&quot;show this help message and exit&quot;</span>)</div>
+<div class="line"><span class="lineno">  127</span>                 .handler([&amp;]() {</div>
+<div class="line"><span class="lineno">  128</span>                   <span class="comment">// Format help with color</span></div>
+<div class="line"><span class="lineno">  129</span>                   <span class="keyword">auto</span> helpText = parser.formatHelp(progname);</div>
+<div class="line"><span class="lineno">  130</span>                   std::cout &lt;&lt; outColorizer.heading(<span class="stringliteral">&quot;eOn Client - Help&quot;</span>)</div>
+<div class="line"><span class="lineno">  131</span>                             &lt;&lt; <span class="stringliteral">&quot;\n\n&quot;</span>;</div>
+<div class="line"><span class="lineno">  132</span>                   std::cout &lt;&lt; helpText;</div>
+<div class="line"><span class="lineno">  133</span>                   std::exit(EXIT_SUCCESS);</div>
+<div class="line"><span class="lineno">  134</span>                 }));</div>
+<div class="line"><span class="lineno">  135</span> </div>
+<div class="line"><span class="lineno">  136</span>  parser.add(Argum::Option(<span class="stringliteral">&quot;--version&quot;</span>, <span class="stringliteral">&quot;-v&quot;</span>)</div>
+<div class="line"><span class="lineno">  137</span>                 .help(<span class="stringliteral">&quot;Print version information&quot;</span>)</div>
+<div class="line"><span class="lineno">  138</span>                 .handler([&amp;]() {</div>
+<div class="line"><span class="lineno">  139</span>                   std::cout &lt;&lt; VERSION_STRING &lt;&lt; <span class="charliteral">&#39;\n&#39;</span>;</div>
+<div class="line"><span class="lineno">  140</span>                   std::exit(EXIT_SUCCESS);</div>
+<div class="line"><span class="lineno">  141</span>                 }));</div>
+<div class="line"><span class="lineno">  142</span> </div>
+<div class="line"><span class="lineno">  143</span>  parser.add(Argum::Option(<span class="stringliteral">&quot;--features&quot;</span>)</div>
+<div class="line"><span class="lineno">  144</span>                 .help(<span class="stringliteral">&quot;Print compile-time features&quot;</span>)</div>
+<div class="line"><span class="lineno">  145</span>                 .handler([&amp;]() {</div>
+<div class="line"><span class="lineno">  146</span>                   <a class="code hl_function" href="CommandLine_8cpp.html#a36a59a7718afbe542251facd3784dd24">printFeatures</a>();</div>
+<div class="line"><span class="lineno">  147</span>                   std::exit(EXIT_SUCCESS);</div>
+<div class="line"><span class="lineno">  148</span>                 }));</div>
+<div class="line"><span class="lineno">  149</span> </div>
+<div class="line"><span class="lineno">  150</span>  parser.add(Argum::Option(<span class="stringliteral">&quot;--minimize&quot;</span>, <span class="stringliteral">&quot;-m&quot;</span>)</div>
+<div class="line"><span class="lineno">  151</span>                 .help(<span class="stringliteral">&quot;Minimization of inputConfile saves to outputConfile&quot;</span>)</div>
+<div class="line"><span class="lineno">  152</span>                 .handler([&amp;]() { mflag = <span class="keyword">true</span>; }));</div>
+<div class="line"><span class="lineno">  153</span> </div>
+<div class="line"><span class="lineno">  154</span>  parser.add(Argum::Option(<span class="stringliteral">&quot;--single&quot;</span>, <span class="stringliteral">&quot;-s&quot;</span>)</div>
+<div class="line"><span class="lineno">  155</span>                 .help(<span class="stringliteral">&quot;Single point energy of inputConfile&quot;</span>)</div>
+<div class="line"><span class="lineno">  156</span>                 .handler([&amp;]() { sflag = <span class="keyword">true</span>; }));</div>
+<div class="line"><span class="lineno">  157</span> </div>
+<div class="line"><span class="lineno">  158</span>  parser.add(Argum::Option(<span class="stringliteral">&quot;--compare&quot;</span>, <span class="stringliteral">&quot;-c&quot;</span>)</div>
+<div class="line"><span class="lineno">  159</span>                 .help(<span class="stringliteral">&quot;Compare structures of inputConfile to outputConfile&quot;</span>)</div>
+<div class="line"><span class="lineno">  160</span>                 .handler([&amp;]() { cflag = <span class="keyword">true</span>; }));</div>
 <div class="line"><span class="lineno">  161</span> </div>
-<div class="line"><span class="lineno">  162</span>  parser.add(Argum::Option(<span class="stringliteral">&quot;--force&quot;</span>, <span class="stringliteral">&quot;-f&quot;</span>)</div>
-<div class="line"><span class="lineno">  163</span>                 .argName(<span class="stringliteral">&quot;VALUE&quot;</span>)</div>
-<div class="line"><span class="lineno">  164</span>                 .help(<span class="stringliteral">&quot;Convergence force&quot;</span>)</div>
-<div class="line"><span class="lineno">  165</span>                 .handler([&amp;](<span class="keyword">const</span> std::string_view &amp;value) {</div>
-<div class="line"><span class="lineno">  166</span>                   optConvergedForce = Argum::parseFloatingPoint&lt;double&gt;(value);</div>
-<div class="line"><span class="lineno">  167</span>                 }));</div>
-<div class="line"><span class="lineno">  168</span> </div>
-<div class="line"><span class="lineno">  169</span>  parser.add(</div>
-<div class="line"><span class="lineno">  170</span>      Argum::Option(<span class="stringliteral">&quot;--tolerance&quot;</span>, <span class="stringliteral">&quot;-t&quot;</span>)</div>
-<div class="line"><span class="lineno">  171</span>          .argName(<span class="stringliteral">&quot;VALUE&quot;</span>)</div>
-<div class="line"><span class="lineno">  172</span>          .help(<span class="stringliteral">&quot;Distance tolerance&quot;</span>)</div>
-<div class="line"><span class="lineno">  173</span>          .handler([&amp;](<span class="keyword">const</span> std::string_view &amp;value) {</div>
-<div class="line"><span class="lineno">  174</span>            <a class="code hl_function" href="structeonc_1_1ParametersLoadAccess.html#a745a5292f1daacc756747e022849c5e4">eonc::ParametersLoadAccess::structure_comparison_options</a>(params)</div>
-<div class="line"><span class="lineno">  175</span>                .<a class="code hl_variable" href="structeonc_1_1StructureComparisonOptions.html#ae7f586021125fb4d25ea0802a9664309">distance_difference</a> = Argum::parseFloatingPoint&lt;double&gt;(value);</div>
-<div class="line"><span class="lineno">  176</span>          }));</div>
-<div class="line"><span class="lineno">  177</span> </div>
-<div class="line"><span class="lineno">  178</span>  parser.add(Argum::Option(<span class="stringliteral">&quot;--potential&quot;</span>, <span class="stringliteral">&quot;-p&quot;</span>)</div>
-<div class="line"><span class="lineno">  179</span>                 .argName(<span class="stringliteral">&quot;POTENTIAL&quot;</span>)</div>
-<div class="line"><span class="lineno">  180</span>                 .help(<span class="stringliteral">&quot;The potential (e.g. qsc, lj, eam_al)&quot;</span>)</div>
-<div class="line"><span class="lineno">  181</span>                 .handler([&amp;](<span class="keyword">const</span> std::string_view &amp;value) {</div>
-<div class="line"><span class="lineno">  182</span>                   pflag = <span class="keyword">true</span>;</div>
-<div class="line"><span class="lineno">  183</span>                   potential = value;</div>
-<div class="line"><span class="lineno">  184</span>                 }));</div>
-<div class="line"><span class="lineno">  185</span> </div>
-<div class="line"><span class="lineno">  186</span><span class="preprocessor">#ifdef WITH_SERVE_MODE</span></div>
-<div class="line"><span class="lineno">  187</span>  parser.add(</div>
-<div class="line"><span class="lineno">  188</span>      Argum::Option(<span class="stringliteral">&quot;--serve&quot;</span>)</div>
-<div class="line"><span class="lineno">  189</span>          .argName(<span class="stringliteral">&quot;SPEC&quot;</span>)</div>
-<div class="line"><span class="lineno">  190</span>          .help(<span class="stringliteral">&quot;Serve potential(s) over rgpot Cap&#39;n Proto RPC. &quot;</span></div>
-<div class="line"><span class="lineno">  191</span>                <span class="stringliteral">&quot;Spec: &#39;potential:port&#39; or &#39;pot1:port1,pot2:port2&#39;&quot;</span>)</div>
-<div class="line"><span class="lineno">  192</span>          .handler([&amp;](<span class="keyword">const</span> std::string_view &amp;value) { serve_spec = value; }));</div>
-<div class="line"><span class="lineno">  193</span> </div>
-<div class="line"><span class="lineno">  194</span>  parser.add(</div>
-<div class="line"><span class="lineno">  195</span>      Argum::Option(<span class="stringliteral">&quot;--serve-host&quot;</span>)</div>
-<div class="line"><span class="lineno">  196</span>          .argName(<span class="stringliteral">&quot;HOST&quot;</span>)</div>
-<div class="line"><span class="lineno">  197</span>          .help(<span class="stringliteral">&quot;Host to bind RPC server(s) to&quot;</span>)</div>
-<div class="line"><span class="lineno">  198</span>          .handler([&amp;](<span class="keyword">const</span> std::string_view &amp;value) { serve_host = value; }));</div>
+<div class="line"><span class="lineno">  162</span>  parser.add(</div>
+<div class="line"><span class="lineno">  163</span>      Argum::Option(<span class="stringliteral">&quot;--optimizer&quot;</span>, <span class="stringliteral">&quot;-o&quot;</span>)</div>
+<div class="line"><span class="lineno">  164</span>          .argName(<span class="stringliteral">&quot;METHOD&quot;</span>)</div>
+<div class="line"><span class="lineno">  165</span>          .help(<span class="stringliteral">&quot;Optimization method&quot;</span>)</div>
+<div class="line"><span class="lineno">  166</span>          .handler([&amp;](<span class="keyword">const</span> std::string_view &amp;value) { optimizer = value; }));</div>
+<div class="line"><span class="lineno">  167</span> </div>
+<div class="line"><span class="lineno">  168</span>  parser.add(Argum::Option(<span class="stringliteral">&quot;--force&quot;</span>, <span class="stringliteral">&quot;-f&quot;</span>)</div>
+<div class="line"><span class="lineno">  169</span>                 .argName(<span class="stringliteral">&quot;VALUE&quot;</span>)</div>
+<div class="line"><span class="lineno">  170</span>                 .help(<span class="stringliteral">&quot;Convergence force&quot;</span>)</div>
+<div class="line"><span class="lineno">  171</span>                 .handler([&amp;](<span class="keyword">const</span> std::string_view &amp;value) {</div>
+<div class="line"><span class="lineno">  172</span>                   optConvergedForce = Argum::parseFloatingPoint&lt;double&gt;(value);</div>
+<div class="line"><span class="lineno">  173</span>                 }));</div>
+<div class="line"><span class="lineno">  174</span> </div>
+<div class="line"><span class="lineno">  175</span>  parser.add(</div>
+<div class="line"><span class="lineno">  176</span>      Argum::Option(<span class="stringliteral">&quot;--tolerance&quot;</span>, <span class="stringliteral">&quot;-t&quot;</span>)</div>
+<div class="line"><span class="lineno">  177</span>          .argName(<span class="stringliteral">&quot;VALUE&quot;</span>)</div>
+<div class="line"><span class="lineno">  178</span>          .help(<span class="stringliteral">&quot;Distance tolerance&quot;</span>)</div>
+<div class="line"><span class="lineno">  179</span>          .handler([&amp;](<span class="keyword">const</span> std::string_view &amp;value) {</div>
+<div class="line"><span class="lineno">  180</span>            <a class="code hl_function" href="structeonc_1_1ParametersLoadAccess.html#a745a5292f1daacc756747e022849c5e4">eonc::ParametersLoadAccess::structure_comparison_options</a>(params)</div>
+<div class="line"><span class="lineno">  181</span>                .<a class="code hl_variable" href="structeonc_1_1StructureComparisonOptions.html#ae7f586021125fb4d25ea0802a9664309">distance_difference</a> = Argum::parseFloatingPoint&lt;double&gt;(value);</div>
+<div class="line"><span class="lineno">  182</span>          }));</div>
+<div class="line"><span class="lineno">  183</span> </div>
+<div class="line"><span class="lineno">  184</span>  parser.add(Argum::Option(<span class="stringliteral">&quot;--potential&quot;</span>, <span class="stringliteral">&quot;-p&quot;</span>)</div>
+<div class="line"><span class="lineno">  185</span>                 .argName(<span class="stringliteral">&quot;POTENTIAL&quot;</span>)</div>
+<div class="line"><span class="lineno">  186</span>                 .help(<span class="stringliteral">&quot;The potential (e.g. qsc, lj, eam_al)&quot;</span>)</div>
+<div class="line"><span class="lineno">  187</span>                 .handler([&amp;](<span class="keyword">const</span> std::string_view &amp;value) {</div>
+<div class="line"><span class="lineno">  188</span>                   pflag = <span class="keyword">true</span>;</div>
+<div class="line"><span class="lineno">  189</span>                   potential = value;</div>
+<div class="line"><span class="lineno">  190</span>                 }));</div>
+<div class="line"><span class="lineno">  191</span> </div>
+<div class="line"><span class="lineno">  192</span><span class="preprocessor">#ifdef WITH_SERVE_MODE</span></div>
+<div class="line"><span class="lineno">  193</span>  parser.add(</div>
+<div class="line"><span class="lineno">  194</span>      Argum::Option(<span class="stringliteral">&quot;--serve&quot;</span>)</div>
+<div class="line"><span class="lineno">  195</span>          .argName(<span class="stringliteral">&quot;SPEC&quot;</span>)</div>
+<div class="line"><span class="lineno">  196</span>          .help(<span class="stringliteral">&quot;Serve potential(s) over rgpot Cap&#39;n Proto RPC. &quot;</span></div>
+<div class="line"><span class="lineno">  197</span>                <span class="stringliteral">&quot;Spec: &#39;potential:port&#39; or &#39;pot1:port1,pot2:port2&#39;&quot;</span>)</div>
+<div class="line"><span class="lineno">  198</span>          .handler([&amp;](<span class="keyword">const</span> std::string_view &amp;value) { serve_spec = value; }));</div>
 <div class="line"><span class="lineno">  199</span> </div>
-<div class="line"><span class="lineno">  200</span>  parser.add(Argum::Option(<span class="stringliteral">&quot;--serve-port&quot;</span>)</div>
-<div class="line"><span class="lineno">  201</span>                 .argName(<span class="stringliteral">&quot;PORT&quot;</span>)</div>
-<div class="line"><span class="lineno">  202</span>                 .help(<span class="stringliteral">&quot;Port for single-potential serve mode (used with -p)&quot;</span>)</div>
-<div class="line"><span class="lineno">  203</span>                 .handler([&amp;](<span class="keyword">const</span> std::string_view &amp;value) {</div>
-<div class="line"><span class="lineno">  204</span>                   serve_port = Argum::parseIntegral&lt;uint16_t&gt;(value);</div>
-<div class="line"><span class="lineno">  205</span>                 }));</div>
-<div class="line"><span class="lineno">  206</span> </div>
-<div class="line"><span class="lineno">  207</span>  parser.add(Argum::Option(<span class="stringliteral">&quot;--replicas&quot;</span>)</div>
-<div class="line"><span class="lineno">  208</span>                 .argName(<span class="stringliteral">&quot;N&quot;</span>)</div>
-<div class="line"><span class="lineno">  209</span>                 .help(<span class="stringliteral">&quot;Number of replicated server instances (used with -p)&quot;</span>)</div>
-<div class="line"><span class="lineno">  210</span>                 .handler([&amp;](<span class="keyword">const</span> std::string_view &amp;value) {</div>
-<div class="line"><span class="lineno">  211</span>                   replicas = Argum::parseIntegral&lt;size_t&gt;(value);</div>
-<div class="line"><span class="lineno">  212</span>                 }));</div>
-<div class="line"><span class="lineno">  213</span> </div>
-<div class="line"><span class="lineno">  214</span>  parser.add(Argum::Option(<span class="stringliteral">&quot;--gateway&quot;</span>)</div>
-<div class="line"><span class="lineno">  215</span>                 .help(<span class="stringliteral">&quot;Run a single gateway port backed by N pool instances &quot;</span></div>
-<div class="line"><span class="lineno">  216</span>                       <span class="stringliteral">&quot;(use with -p and --replicas)&quot;</span>)</div>
-<div class="line"><span class="lineno">  217</span>                 .handler([&amp;]() { gateway = <span class="keyword">true</span>; }));</div>
-<div class="line"><span class="lineno">  218</span> </div>
-<div class="line"><span class="lineno">  219</span>  parser.add(Argum::Option(<span class="stringliteral">&quot;--config&quot;</span>)</div>
-<div class="line"><span class="lineno">  220</span>                 .argName(<span class="stringliteral">&quot;FILE&quot;</span>)</div>
-<div class="line"><span class="lineno">  221</span>                 .help(<span class="stringliteral">&quot;Config file for potential parameters (INI format, &quot;</span></div>
-<div class="line"><span class="lineno">  222</span>                       <span class="stringliteral">&quot;e.g. [Metatomic] model_path=model.pt)&quot;</span>)</div>
-<div class="line"><span class="lineno">  223</span>                 .handler([&amp;](<span class="keyword">const</span> std::string_view &amp;value) {</div>
-<div class="line"><span class="lineno">  224</span>                   config_path = value;</div>
-<div class="line"><span class="lineno">  225</span>                 }));</div>
-<div class="line"><span class="lineno">  226</span><span class="preprocessor">#endif</span></div>
-<div class="line"><span class="lineno">  227</span> </div>
-<div class="line"><span class="lineno">  228</span>  <span class="comment">// One value each: the partitioner hands a greedy zeroOrMoreTimes positional</span></div>
-<div class="line"><span class="lineno">  229</span>  <span class="comment">// every remaining argument, which leaves confileout empty and overwrites</span></div>
-<div class="line"><span class="lineno">  230</span>  <span class="comment">// confile with the last one.</span></div>
-<div class="line"><span class="lineno">  231</span>  parser.add(</div>
-<div class="line"><span class="lineno">  232</span>      Argum::Positional(<span class="stringliteral">&quot;confile&quot;</span>)</div>
-<div class="line"><span class="lineno">  233</span>          .help(<span class="stringliteral">&quot;Input structure file&quot;</span>)</div>
-<div class="line"><span class="lineno">  234</span>          .occurs(Argum::zeroOrOneTime)</div>
-<div class="line"><span class="lineno">  235</span>          .handler([&amp;](<span class="keyword">const</span> std::string_view &amp;value) { confile = value; }));</div>
-<div class="line"><span class="lineno">  236</span> </div>
+<div class="line"><span class="lineno">  200</span>  parser.add(</div>
+<div class="line"><span class="lineno">  201</span>      Argum::Option(<span class="stringliteral">&quot;--serve-host&quot;</span>)</div>
+<div class="line"><span class="lineno">  202</span>          .argName(<span class="stringliteral">&quot;HOST&quot;</span>)</div>
+<div class="line"><span class="lineno">  203</span>          .help(<span class="stringliteral">&quot;Host to bind RPC server(s) to&quot;</span>)</div>
+<div class="line"><span class="lineno">  204</span>          .handler([&amp;](<span class="keyword">const</span> std::string_view &amp;value) { serve_host = value; }));</div>
+<div class="line"><span class="lineno">  205</span> </div>
+<div class="line"><span class="lineno">  206</span>  parser.add(Argum::Option(<span class="stringliteral">&quot;--serve-port&quot;</span>)</div>
+<div class="line"><span class="lineno">  207</span>                 .argName(<span class="stringliteral">&quot;PORT&quot;</span>)</div>
+<div class="line"><span class="lineno">  208</span>                 .help(<span class="stringliteral">&quot;Port for single-potential serve mode (used with -p)&quot;</span>)</div>
+<div class="line"><span class="lineno">  209</span>                 .handler([&amp;](<span class="keyword">const</span> std::string_view &amp;value) {</div>
+<div class="line"><span class="lineno">  210</span>                   serve_port = Argum::parseIntegral&lt;uint16_t&gt;(value);</div>
+<div class="line"><span class="lineno">  211</span>                 }));</div>
+<div class="line"><span class="lineno">  212</span> </div>
+<div class="line"><span class="lineno">  213</span>  parser.add(Argum::Option(<span class="stringliteral">&quot;--replicas&quot;</span>)</div>
+<div class="line"><span class="lineno">  214</span>                 .argName(<span class="stringliteral">&quot;N&quot;</span>)</div>
+<div class="line"><span class="lineno">  215</span>                 .help(<span class="stringliteral">&quot;Number of replicated server instances (used with -p)&quot;</span>)</div>
+<div class="line"><span class="lineno">  216</span>                 .handler([&amp;](<span class="keyword">const</span> std::string_view &amp;value) {</div>
+<div class="line"><span class="lineno">  217</span>                   replicas = Argum::parseIntegral&lt;size_t&gt;(value);</div>
+<div class="line"><span class="lineno">  218</span>                 }));</div>
+<div class="line"><span class="lineno">  219</span> </div>
+<div class="line"><span class="lineno">  220</span>  parser.add(Argum::Option(<span class="stringliteral">&quot;--gateway&quot;</span>)</div>
+<div class="line"><span class="lineno">  221</span>                 .help(<span class="stringliteral">&quot;Run a single gateway port backed by N pool instances &quot;</span></div>
+<div class="line"><span class="lineno">  222</span>                       <span class="stringliteral">&quot;(use with -p and --replicas)&quot;</span>)</div>
+<div class="line"><span class="lineno">  223</span>                 .handler([&amp;]() { gateway = <span class="keyword">true</span>; }));</div>
+<div class="line"><span class="lineno">  224</span> </div>
+<div class="line"><span class="lineno">  225</span>  parser.add(Argum::Option(<span class="stringliteral">&quot;--config&quot;</span>)</div>
+<div class="line"><span class="lineno">  226</span>                 .argName(<span class="stringliteral">&quot;FILE&quot;</span>)</div>
+<div class="line"><span class="lineno">  227</span>                 .help(<span class="stringliteral">&quot;Config file for potential parameters (INI format, &quot;</span></div>
+<div class="line"><span class="lineno">  228</span>                       <span class="stringliteral">&quot;e.g. [Metatomic] model_path=model.pt)&quot;</span>)</div>
+<div class="line"><span class="lineno">  229</span>                 .handler([&amp;](<span class="keyword">const</span> std::string_view &amp;value) {</div>
+<div class="line"><span class="lineno">  230</span>                   config_path = value;</div>
+<div class="line"><span class="lineno">  231</span>                 }));</div>
+<div class="line"><span class="lineno">  232</span><span class="preprocessor">#endif</span></div>
+<div class="line"><span class="lineno">  233</span> </div>
+<div class="line"><span class="lineno">  234</span>  <span class="comment">// One value each: the partitioner hands a greedy zeroOrMoreTimes positional</span></div>
+<div class="line"><span class="lineno">  235</span>  <span class="comment">// every remaining argument, which leaves confileout empty and overwrites</span></div>
+<div class="line"><span class="lineno">  236</span>  <span class="comment">// confile with the last one.</span></div>
 <div class="line"><span class="lineno">  237</span>  parser.add(</div>
-<div class="line"><span class="lineno">  238</span>      Argum::Positional(<span class="stringliteral">&quot;confileout&quot;</span>)</div>
-<div class="line"><span class="lineno">  239</span>          .help(<span class="stringliteral">&quot;Output structure file (optional)&quot;</span>)</div>
+<div class="line"><span class="lineno">  238</span>      Argum::Positional(<span class="stringliteral">&quot;confile&quot;</span>)</div>
+<div class="line"><span class="lineno">  239</span>          .help(<span class="stringliteral">&quot;Input structure file&quot;</span>)</div>
 <div class="line"><span class="lineno">  240</span>          .occurs(Argum::zeroOrOneTime)</div>
-<div class="line"><span class="lineno">  241</span>          .handler([&amp;](<span class="keyword">const</span> std::string_view &amp;value) { confileout = value; }));</div>
+<div class="line"><span class="lineno">  241</span>          .handler([&amp;](<span class="keyword">const</span> std::string_view &amp;value) { confile = value; }));</div>
 <div class="line"><span class="lineno">  242</span> </div>
-<div class="line"><span class="lineno">  243</span>  <span class="keywordflow">try</span> {</div>
-<div class="line"><span class="lineno">  244</span>    parser.parse(argc, argv);</div>
-<div class="line"><span class="lineno">  245</span>  } <span class="keywordflow">catch</span> (<span class="keyword">const</span> Argum::ParsingException &amp;ex) {</div>
-<div class="line"><span class="lineno">  246</span>    std::cerr &lt;&lt; colorizer.error(ex.message()) &lt;&lt; <span class="charliteral">&#39;\n&#39;</span>;</div>
-<div class="line"><span class="lineno">  247</span>    std::cerr &lt;&lt; colorizer.warning(parser.formatUsage(progname)) &lt;&lt; <span class="charliteral">&#39;\n&#39;</span>;</div>
-<div class="line"><span class="lineno">  248</span>    std::exit(EXIT_FAILURE);</div>
-<div class="line"><span class="lineno">  249</span>  }</div>
-<div class="line"><span class="lineno">  250</span> </div>
-<div class="line"><span class="lineno">  251</span>  <span class="comment">// Help, version, and features exit inside parse. Logger setup waits until</span></div>
-<div class="line"><span class="lineno">  252</span>  <span class="comment">// a flag set commits to a potential, a compare, or a config load.</span></div>
-<div class="line"><span class="lineno">  253</span>  <a class="code hl_function" href="namespaceeonc_1_1log.html#a15257d2e98b666900cf9bc37ca4084f3">eonc::log::init_client</a>();</div>
-<div class="line"><span class="lineno">  254</span> </div>
-<div class="line"><span class="lineno">  255</span>  <span class="keywordflow">if</span> (sflag &amp;&amp; mflag) {</div>
-<div class="line"><span class="lineno">  256</span>    std::cerr &lt;&lt; colorizer.error(</div>
-<div class="line"><span class="lineno">  257</span>        <span class="stringliteral">&quot;Cannot specify both minimization and single point\n&quot;</span>);</div>
-<div class="line"><span class="lineno">  258</span>    std::exit(EXIT_FAILURE);</div>
-<div class="line"><span class="lineno">  259</span>  }</div>
+<div class="line"><span class="lineno">  243</span>  parser.add(</div>
+<div class="line"><span class="lineno">  244</span>      Argum::Positional(<span class="stringliteral">&quot;confileout&quot;</span>)</div>
+<div class="line"><span class="lineno">  245</span>          .help(<span class="stringliteral">&quot;Output structure file (optional)&quot;</span>)</div>
+<div class="line"><span class="lineno">  246</span>          .occurs(Argum::zeroOrOneTime)</div>
+<div class="line"><span class="lineno">  247</span>          .handler([&amp;](<span class="keyword">const</span> std::string_view &amp;value) { confileout = value; }));</div>
+<div class="line"><span class="lineno">  248</span> </div>
+<div class="line"><span class="lineno">  249</span>  <span class="keywordflow">try</span> {</div>
+<div class="line"><span class="lineno">  250</span>    parser.parse(argc, argv);</div>
+<div class="line"><span class="lineno">  251</span>  } <span class="keywordflow">catch</span> (<span class="keyword">const</span> Argum::ParsingException &amp;ex) {</div>
+<div class="line"><span class="lineno">  252</span>    std::cerr &lt;&lt; errColorizer.error(ex.message()) &lt;&lt; <span class="charliteral">&#39;\n&#39;</span>;</div>
+<div class="line"><span class="lineno">  253</span>    std::cerr &lt;&lt; errColorizer.warning(parser.formatUsage(progname)) &lt;&lt; <span class="charliteral">&#39;\n&#39;</span>;</div>
+<div class="line"><span class="lineno">  254</span>    std::exit(EXIT_FAILURE);</div>
+<div class="line"><span class="lineno">  255</span>  }</div>
+<div class="line"><span class="lineno">  256</span> </div>
+<div class="line"><span class="lineno">  257</span>  <span class="comment">// Help, version, and features exit inside parse. Logger setup waits until</span></div>
+<div class="line"><span class="lineno">  258</span>  <span class="comment">// a flag set commits to a potential, a compare, or a config load.</span></div>
+<div class="line"><span class="lineno">  259</span>  <a class="code hl_function" href="namespaceeonc_1_1log.html#a15257d2e98b666900cf9bc37ca4084f3">eonc::log::init_client</a>();</div>
 <div class="line"><span class="lineno">  260</span> </div>
-<div class="line"><span class="lineno">  261</span>  <span class="keywordflow">if</span> (!pflag &amp;&amp; (sflag || mflag)) {</div>
-<div class="line"><span class="lineno">  262</span>    std::cerr &lt;&lt; colorizer.error(<span class="stringliteral">&quot;Must specify a potential\n&quot;</span>);</div>
-<div class="line"><span class="lineno">  263</span>    std::exit(EXIT_FAILURE);</div>
-<div class="line"><span class="lineno">  264</span>  }</div>
-<div class="line"><span class="lineno">  265</span> </div>
-<div class="line"><span class="lineno">  266</span>  <span class="keywordflow">if</span> (cflag &amp;&amp; confileout.empty()) {</div>
-<div class="line"><span class="lineno">  267</span>    std::cerr &lt;&lt; colorizer.error(</div>
-<div class="line"><span class="lineno">  268</span>        <span class="stringliteral">&quot;Comparison needs two structure files: the input con file and the &quot;</span></div>
-<div class="line"><span class="lineno">  269</span>        <span class="stringliteral">&quot;one to compare it against\n&quot;</span>);</div>
-<div class="line"><span class="lineno">  270</span>    std::cerr &lt;&lt; colorizer.warning(parser.formatUsage(progname)) &lt;&lt; <span class="charliteral">&#39;\n&#39;</span>;</div>
-<div class="line"><span class="lineno">  271</span>    std::exit(EXIT_FAILURE);</div>
-<div class="line"><span class="lineno">  272</span>  }</div>
-<div class="line"><span class="lineno">  273</span> </div>
-<div class="line"><span class="lineno">  274</span><span class="preprocessor">#ifdef WITH_SERVE_MODE</span></div>
-<div class="line"><span class="lineno">  275</span>  <span class="comment">// Load config file if provided (for potential-specific parameters</span></div>
-<div class="line"><span class="lineno">  276</span>  <span class="comment">// like model_path, device, length_unit, etc.)</span></div>
-<div class="line"><span class="lineno">  277</span>  <span class="keywordflow">if</span> (config_path.has_value()) {</div>
-<div class="line"><span class="lineno">  278</span>    std::ifstream config_file(config_path.value());</div>
-<div class="line"><span class="lineno">  279</span>    <span class="keywordflow">if</span> (!config_file.is_open()) {</div>
-<div class="line"><span class="lineno">  280</span>      std::cerr &lt;&lt; colorizer.error(<span class="stringliteral">&quot;Cannot open config file: &quot;</span>)</div>
-<div class="line"><span class="lineno">  281</span>                &lt;&lt; config_path.value() &lt;&lt; <span class="charliteral">&#39;\n&#39;</span>;</div>
-<div class="line"><span class="lineno">  282</span>      std::exit(EXIT_FAILURE);</div>
-<div class="line"><span class="lineno">  283</span>    }</div>
-<div class="line"><span class="lineno">  284</span>    params.load(config_path.value());</div>
-<div class="line"><span class="lineno">  285</span>  }</div>
-<div class="line"><span class="lineno">  286</span> </div>
-<div class="line"><span class="lineno">  287</span>  <span class="comment">// Handle --serve mode (does not require a con file)</span></div>
-<div class="line"><span class="lineno">  288</span>  <span class="keywordflow">if</span> (serve_spec.has_value()) {</div>
-<div class="line"><span class="lineno">  289</span>    <span class="keyword">auto</span> endpoints = <a class="code hl_function" href="#a0bab3b9bafa3fca028a6c31adac24447">parseServeSpec</a>(serve_spec.value());</div>
-<div class="line"><span class="lineno">  290</span>    <span class="keywordflow">if</span> (endpoints.empty()) {</div>
-<div class="line"><span class="lineno">  291</span>      std::cerr &lt;&lt; colorizer.error(<span class="stringliteral">&quot;No valid serve endpoints in spec: &quot;</span>)</div>
-<div class="line"><span class="lineno">  292</span>                &lt;&lt; serve_spec.value() &lt;&lt; <span class="charliteral">&#39;\n&#39;</span>;</div>
-<div class="line"><span class="lineno">  293</span>      std::exit(EXIT_FAILURE);</div>
-<div class="line"><span class="lineno">  294</span>    }</div>
-<div class="line"><span class="lineno">  295</span>    <a class="code hl_function" href="#abdfc4b8250c5a7d87d4eaa5030194b44">serveMultiple</a>(endpoints, params);</div>
-<div class="line"><span class="lineno">  296</span>    std::exit(EXIT_SUCCESS);</div>
-<div class="line"><span class="lineno">  297</span>  }</div>
-<div class="line"><span class="lineno">  298</span> </div>
-<div class="line"><span class="lineno">  299</span>  <span class="comment">// Handle -p with serve flags (single potential serve mode).</span></div>
-<div class="line"><span class="lineno">  300</span>  <span class="comment">// Defaults are applied below with value_or; has_value() is the flag.</span></div>
-<div class="line"><span class="lineno">  301</span>  <span class="keywordflow">if</span> (pflag &amp;&amp; !sflag &amp;&amp; !mflag &amp;&amp; !cflag &amp;&amp;</div>
-<div class="line"><span class="lineno">  302</span>      (serve_host.has_value() || serve_port.has_value() ||</div>
-<div class="line"><span class="lineno">  303</span>       replicas.has_value() || gateway.has_value())) {</div>
-<div class="line"><span class="lineno">  304</span>    <span class="keywordflow">for</span> (<span class="keyword">auto</span> &amp;ch : potential) {</div>
-<div class="line"><span class="lineno">  305</span>      ch = std::tolower(<span class="keyword">static_cast&lt;</span><span class="keywordtype">unsigned</span> <span class="keywordtype">char</span><span class="keyword">&gt;</span>(ch));</div>
-<div class="line"><span class="lineno">  306</span>    }</div>
-<div class="line"><span class="lineno">  307</span>    <a class="code hl_function" href="structeonc_1_1ParametersLoadAccess.html#ae8e06ef73a4c38f90ef029f06c32d8ab">eonc::ParametersLoadAccess::potential_options</a>(params).<a class="code hl_variable" href="structeonc_1_1potential__options__t.html#a9cdc33bdbae47475f3a71c8e39c0ee78">potential</a> =</div>
-<div class="line"><span class="lineno">  308</span>        magic_enum::enum_cast&lt;PotType&gt;(potential, magic_enum::case_insensitive)</div>
-<div class="line"><span class="lineno">  309</span>            .value_or(<a class="code hl_enumvalue" href="#a175de7946a44a0ade4cdbc0c762661d2a696b031073e74bf2cb98e5ef201d4aa3">PotType::UNKNOWN</a>);</div>
-<div class="line"><span class="lineno">  310</span>    <span class="keyword">auto</span> host = serve_host.value_or(<span class="stringliteral">&quot;localhost&quot;</span>);</div>
-<div class="line"><span class="lineno">  311</span>    <span class="keyword">auto</span> port = serve_port.value_or(12345);</div>
-<div class="line"><span class="lineno">  312</span>    <span class="keyword">auto</span> reps = replicas.value_or(1);</div>
-<div class="line"><span class="lineno">  313</span>    <span class="keywordtype">bool</span> gw = gateway.value_or(<span class="keyword">false</span>);</div>
-<div class="line"><span class="lineno">  314</span> </div>
-<div class="line"><span class="lineno">  315</span>    <span class="keywordflow">if</span> (gw) {</div>
-<div class="line"><span class="lineno">  316</span>      <a class="code hl_function" href="#a2d44293d95714634795621498031536d">serveGateway</a>(params, host, port, reps);</div>
-<div class="line"><span class="lineno">  317</span>    } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (reps &gt; 1) {</div>
-<div class="line"><span class="lineno">  318</span>      <a class="code hl_function" href="#addbe99ddcc2a13a67797e7a9f0625197">serveReplicated</a>(params, host, port, reps);</div>
-<div class="line"><span class="lineno">  319</span>    } <span class="keywordflow">else</span> {</div>
-<div class="line"><span class="lineno">  320</span>      <a class="code hl_function" href="#a41eef310a4da8b94a072259e75816c36">serveMode</a>(params, host, port);</div>
-<div class="line"><span class="lineno">  321</span>    }</div>
-<div class="line"><span class="lineno">  322</span>    std::exit(EXIT_SUCCESS);</div>
-<div class="line"><span class="lineno">  323</span>  }</div>
-<div class="line"><span class="lineno">  324</span> </div>
-<div class="line"><span class="lineno">  325</span>  <span class="comment">// Config-driven serve (no -p or --serve, just --config with [Serve])</span></div>
-<div class="line"><span class="lineno">  326</span>  <span class="keywordflow">if</span> (!pflag &amp;&amp; !sflag &amp;&amp; !mflag &amp;&amp; !cflag &amp;&amp; config_path.has_value() &amp;&amp;</div>
-<div class="line"><span class="lineno">  327</span>      !serve_spec.has_value() &amp;&amp;</div>
-<div class="line"><span class="lineno">  328</span>      (!<a class="code hl_function" href="structeonc_1_1ParametersLoadAccess.html#ad676daccb587d49df075e18eb81a108f">eonc::ParametersLoadAccess::serve_options</a>(params).<a class="code hl_variable" href="structeonc_1_1serve__options__t.html#a3c9f205b9627720a8d2379f80186ef69">endpoints</a>.empty() ||</div>
-<div class="line"><span class="lineno">  329</span>       <a class="code hl_function" href="structeonc_1_1ParametersLoadAccess.html#ad676daccb587d49df075e18eb81a108f">eonc::ParametersLoadAccess::serve_options</a>(params).<a class="code hl_variable" href="structeonc_1_1serve__options__t.html#a8d3486622ae336da57c8d7bb7ea5ef23">gateway_port</a> &gt; 0 ||</div>
-<div class="line"><span class="lineno">  330</span>       <a class="code hl_function" href="structeonc_1_1ParametersLoadAccess.html#ad676daccb587d49df075e18eb81a108f">eonc::ParametersLoadAccess::serve_options</a>(params).<a class="code hl_variable" href="structeonc_1_1serve__options__t.html#a1095a3c2db9c1d512ed3a3438c8fe64f">replicas</a> &gt; 1)) {</div>
-<div class="line"><span class="lineno">  331</span>    <a class="code hl_function" href="#a5e925ddd7fb3c6c11346cf97429c5c27">serveFromConfig</a>(params);</div>
-<div class="line"><span class="lineno">  332</span>    std::exit(EXIT_SUCCESS);</div>
-<div class="line"><span class="lineno">  333</span>  }</div>
-<div class="line"><span class="lineno">  334</span><span class="preprocessor">#endif</span></div>
-<div class="line"><span class="lineno">  335</span> </div>
-<div class="line"><span class="lineno">  336</span>  <span class="comment">// Serve modes take no structure file and have already exited above.</span></div>
-<div class="line"><span class="lineno">  337</span>  <span class="keywordflow">if</span> (confile.empty()) {</div>
-<div class="line"><span class="lineno">  338</span>    std::cerr &lt;&lt; colorizer.error(</div>
-<div class="line"><span class="lineno">  339</span>        <span class="stringliteral">&quot;At least one non-option argument is required: the con file\n&quot;</span>);</div>
-<div class="line"><span class="lineno">  340</span>    std::cerr &lt;&lt; colorizer.warning(parser.formatUsage(progname)) &lt;&lt; <span class="charliteral">&#39;\n&#39;</span>;</div>
-<div class="line"><span class="lineno">  341</span>    std::exit(EXIT_FAILURE);</div>
-<div class="line"><span class="lineno">  342</span>  }</div>
-<div class="line"><span class="lineno">  343</span> </div>
-<div class="line"><span class="lineno">  344</span>  <span class="keywordflow">if</span> (!cflag) {</div>
-<div class="line"><span class="lineno">  345</span>    <span class="keywordflow">for</span> (<span class="keyword">auto</span> &amp;ch : potential) {</div>
-<div class="line"><span class="lineno">  346</span>      ch = std::tolower(<span class="keyword">static_cast&lt;</span><span class="keywordtype">unsigned</span> <span class="keywordtype">char</span><span class="keyword">&gt;</span>(ch));</div>
-<div class="line"><span class="lineno">  347</span>    }</div>
+<div class="line"><span class="lineno">  261</span>  <span class="keywordflow">if</span> (sflag &amp;&amp; mflag) {</div>
+<div class="line"><span class="lineno">  262</span>    std::cerr &lt;&lt; errColorizer.error(</div>
+<div class="line"><span class="lineno">  263</span>        <span class="stringliteral">&quot;Cannot specify both minimization and single point\n&quot;</span>);</div>
+<div class="line"><span class="lineno">  264</span>    std::exit(EXIT_FAILURE);</div>
+<div class="line"><span class="lineno">  265</span>  }</div>
+<div class="line"><span class="lineno">  266</span> </div>
+<div class="line"><span class="lineno">  267</span>  <span class="keywordflow">if</span> (!pflag &amp;&amp; (sflag || mflag)) {</div>
+<div class="line"><span class="lineno">  268</span>    std::cerr &lt;&lt; errColorizer.error(<span class="stringliteral">&quot;Must specify a potential\n&quot;</span>);</div>
+<div class="line"><span class="lineno">  269</span>    std::exit(EXIT_FAILURE);</div>
+<div class="line"><span class="lineno">  270</span>  }</div>
+<div class="line"><span class="lineno">  271</span> </div>
+<div class="line"><span class="lineno">  272</span>  <span class="keywordflow">if</span> (cflag &amp;&amp; confileout.empty()) {</div>
+<div class="line"><span class="lineno">  273</span>    std::cerr &lt;&lt; errColorizer.error(</div>
+<div class="line"><span class="lineno">  274</span>        <span class="stringliteral">&quot;Comparison needs two structure files: the input con file and the &quot;</span></div>
+<div class="line"><span class="lineno">  275</span>        <span class="stringliteral">&quot;one to compare it against\n&quot;</span>);</div>
+<div class="line"><span class="lineno">  276</span>    std::cerr &lt;&lt; errColorizer.warning(parser.formatUsage(progname)) &lt;&lt; <span class="charliteral">&#39;\n&#39;</span>;</div>
+<div class="line"><span class="lineno">  277</span>    std::exit(EXIT_FAILURE);</div>
+<div class="line"><span class="lineno">  278</span>  }</div>
+<div class="line"><span class="lineno">  279</span> </div>
+<div class="line"><span class="lineno">  280</span><span class="preprocessor">#ifdef WITH_SERVE_MODE</span></div>
+<div class="line"><span class="lineno">  281</span>  <span class="comment">// Load config file if provided (for potential-specific parameters</span></div>
+<div class="line"><span class="lineno">  282</span>  <span class="comment">// like model_path, device, length_unit, etc.)</span></div>
+<div class="line"><span class="lineno">  283</span>  <span class="keywordflow">if</span> (config_path.has_value()) {</div>
+<div class="line"><span class="lineno">  284</span>    std::ifstream config_file(config_path.value());</div>
+<div class="line"><span class="lineno">  285</span>    <span class="keywordflow">if</span> (!config_file.is_open()) {</div>
+<div class="line"><span class="lineno">  286</span>      std::cerr &lt;&lt; errColorizer.error(<span class="stringliteral">&quot;Cannot open config file: &quot;</span>)</div>
+<div class="line"><span class="lineno">  287</span>                &lt;&lt; config_path.value() &lt;&lt; <span class="charliteral">&#39;\n&#39;</span>;</div>
+<div class="line"><span class="lineno">  288</span>      std::exit(EXIT_FAILURE);</div>
+<div class="line"><span class="lineno">  289</span>    }</div>
+<div class="line"><span class="lineno">  290</span>    params.load(config_path.value());</div>
+<div class="line"><span class="lineno">  291</span>  }</div>
+<div class="line"><span class="lineno">  292</span> </div>
+<div class="line"><span class="lineno">  293</span>  <span class="comment">// Handle --serve mode (does not require a con file)</span></div>
+<div class="line"><span class="lineno">  294</span>  <span class="keywordflow">if</span> (serve_spec.has_value()) {</div>
+<div class="line"><span class="lineno">  295</span>    <span class="keyword">auto</span> endpoints = <a class="code hl_function" href="#a0bab3b9bafa3fca028a6c31adac24447">parseServeSpec</a>(serve_spec.value());</div>
+<div class="line"><span class="lineno">  296</span>    <span class="keywordflow">if</span> (endpoints.empty()) {</div>
+<div class="line"><span class="lineno">  297</span>      std::cerr &lt;&lt; errColorizer.error(<span class="stringliteral">&quot;No valid serve endpoints in spec: &quot;</span>)</div>
+<div class="line"><span class="lineno">  298</span>                &lt;&lt; serve_spec.value() &lt;&lt; <span class="charliteral">&#39;\n&#39;</span>;</div>
+<div class="line"><span class="lineno">  299</span>      std::exit(EXIT_FAILURE);</div>
+<div class="line"><span class="lineno">  300</span>    }</div>
+<div class="line"><span class="lineno">  301</span>    <a class="code hl_function" href="#abdfc4b8250c5a7d87d4eaa5030194b44">serveMultiple</a>(endpoints, params);</div>
+<div class="line"><span class="lineno">  302</span>    std::exit(EXIT_SUCCESS);</div>
+<div class="line"><span class="lineno">  303</span>  }</div>
+<div class="line"><span class="lineno">  304</span> </div>
+<div class="line"><span class="lineno">  305</span>  <span class="comment">// Handle -p with serve flags (single potential serve mode).</span></div>
+<div class="line"><span class="lineno">  306</span>  <span class="comment">// Defaults are applied below with value_or; has_value() is the flag.</span></div>
+<div class="line"><span class="lineno">  307</span>  <span class="keywordflow">if</span> (pflag &amp;&amp; !sflag &amp;&amp; !mflag &amp;&amp; !cflag &amp;&amp;</div>
+<div class="line"><span class="lineno">  308</span>      (serve_host.has_value() || serve_port.has_value() ||</div>
+<div class="line"><span class="lineno">  309</span>       replicas.has_value() || gateway.has_value())) {</div>
+<div class="line"><span class="lineno">  310</span>    <span class="keywordflow">for</span> (<span class="keyword">auto</span> &amp;ch : potential) {</div>
+<div class="line"><span class="lineno">  311</span>      ch = std::tolower(<span class="keyword">static_cast&lt;</span><span class="keywordtype">unsigned</span> <span class="keywordtype">char</span><span class="keyword">&gt;</span>(ch));</div>
+<div class="line"><span class="lineno">  312</span>    }</div>
+<div class="line"><span class="lineno">  313</span>    <a class="code hl_function" href="structeonc_1_1ParametersLoadAccess.html#ae8e06ef73a4c38f90ef029f06c32d8ab">eonc::ParametersLoadAccess::potential_options</a>(params).<a class="code hl_variable" href="structeonc_1_1potential__options__t.html#a9cdc33bdbae47475f3a71c8e39c0ee78">potential</a> =</div>
+<div class="line"><span class="lineno">  314</span>        magic_enum::enum_cast&lt;PotType&gt;(potential, magic_enum::case_insensitive)</div>
+<div class="line"><span class="lineno">  315</span>            .value_or(<a class="code hl_enumvalue" href="#a175de7946a44a0ade4cdbc0c762661d2a696b031073e74bf2cb98e5ef201d4aa3">PotType::UNKNOWN</a>);</div>
+<div class="line"><span class="lineno">  316</span>    <span class="keyword">auto</span> host = serve_host.value_or(<span class="stringliteral">&quot;localhost&quot;</span>);</div>
+<div class="line"><span class="lineno">  317</span>    <span class="keyword">auto</span> port = serve_port.value_or(12345);</div>
+<div class="line"><span class="lineno">  318</span>    <span class="keyword">auto</span> reps = replicas.value_or(1);</div>
+<div class="line"><span class="lineno">  319</span>    <span class="keywordtype">bool</span> gw = gateway.value_or(<span class="keyword">false</span>);</div>
+<div class="line"><span class="lineno">  320</span> </div>
+<div class="line"><span class="lineno">  321</span>    <span class="keywordflow">if</span> (gw) {</div>
+<div class="line"><span class="lineno">  322</span>      <a class="code hl_function" href="#a2d44293d95714634795621498031536d">serveGateway</a>(params, host, port, reps);</div>
+<div class="line"><span class="lineno">  323</span>    } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (reps &gt; 1) {</div>
+<div class="line"><span class="lineno">  324</span>      <a class="code hl_function" href="#addbe99ddcc2a13a67797e7a9f0625197">serveReplicated</a>(params, host, port, reps);</div>
+<div class="line"><span class="lineno">  325</span>    } <span class="keywordflow">else</span> {</div>
+<div class="line"><span class="lineno">  326</span>      <a class="code hl_function" href="#a41eef310a4da8b94a072259e75816c36">serveMode</a>(params, host, port);</div>
+<div class="line"><span class="lineno">  327</span>    }</div>
+<div class="line"><span class="lineno">  328</span>    std::exit(EXIT_SUCCESS);</div>
+<div class="line"><span class="lineno">  329</span>  }</div>
+<div class="line"><span class="lineno">  330</span> </div>
+<div class="line"><span class="lineno">  331</span>  <span class="comment">// Config-driven serve (no -p or --serve, just --config with [Serve])</span></div>
+<div class="line"><span class="lineno">  332</span>  <span class="keywordflow">if</span> (!pflag &amp;&amp; !sflag &amp;&amp; !mflag &amp;&amp; !cflag &amp;&amp; config_path.has_value() &amp;&amp;</div>
+<div class="line"><span class="lineno">  333</span>      !serve_spec.has_value() &amp;&amp;</div>
+<div class="line"><span class="lineno">  334</span>      (!<a class="code hl_function" href="structeonc_1_1ParametersLoadAccess.html#ad676daccb587d49df075e18eb81a108f">eonc::ParametersLoadAccess::serve_options</a>(params).<a class="code hl_variable" href="structeonc_1_1serve__options__t.html#a3c9f205b9627720a8d2379f80186ef69">endpoints</a>.empty() ||</div>
+<div class="line"><span class="lineno">  335</span>       <a class="code hl_function" href="structeonc_1_1ParametersLoadAccess.html#ad676daccb587d49df075e18eb81a108f">eonc::ParametersLoadAccess::serve_options</a>(params).<a class="code hl_variable" href="structeonc_1_1serve__options__t.html#a8d3486622ae336da57c8d7bb7ea5ef23">gateway_port</a> &gt; 0 ||</div>
+<div class="line"><span class="lineno">  336</span>       <a class="code hl_function" href="structeonc_1_1ParametersLoadAccess.html#ad676daccb587d49df075e18eb81a108f">eonc::ParametersLoadAccess::serve_options</a>(params).<a class="code hl_variable" href="structeonc_1_1serve__options__t.html#a1095a3c2db9c1d512ed3a3438c8fe64f">replicas</a> &gt; 1)) {</div>
+<div class="line"><span class="lineno">  337</span>    <a class="code hl_function" href="#a5e925ddd7fb3c6c11346cf97429c5c27">serveFromConfig</a>(params);</div>
+<div class="line"><span class="lineno">  338</span>    std::exit(EXIT_SUCCESS);</div>
+<div class="line"><span class="lineno">  339</span>  }</div>
+<div class="line"><span class="lineno">  340</span><span class="preprocessor">#endif</span></div>
+<div class="line"><span class="lineno">  341</span> </div>
+<div class="line"><span class="lineno">  342</span>  <span class="comment">// Serve modes take no structure file and have already exited above.</span></div>
+<div class="line"><span class="lineno">  343</span>  <span class="keywordflow">if</span> (confile.empty()) {</div>
+<div class="line"><span class="lineno">  344</span>    std::cerr &lt;&lt; errColorizer.error(</div>
+<div class="line"><span class="lineno">  345</span>        <span class="stringliteral">&quot;At least one non-option argument is required: the con file\n&quot;</span>);</div>
+<div class="line"><span class="lineno">  346</span>    std::cerr &lt;&lt; errColorizer.warning(parser.formatUsage(progname)) &lt;&lt; <span class="charliteral">&#39;\n&#39;</span>;</div>
+<div class="line"><span class="lineno">  347</span>    std::exit(EXIT_FAILURE);</div>
 <div class="line"><span class="lineno">  348</span>  }</div>
 <div class="line"><span class="lineno">  349</span> </div>
 <div class="line"><span class="lineno">  350</span>  <span class="keywordflow">if</span> (!cflag) {</div>
-<div class="line"><span class="lineno">  351</span>    <a class="code hl_function" href="structeonc_1_1ParametersLoadAccess.html#ae8e06ef73a4c38f90ef029f06c32d8ab">eonc::ParametersLoadAccess::potential_options</a>(params).<a class="code hl_variable" href="structeonc_1_1potential__options__t.html#a9cdc33bdbae47475f3a71c8e39c0ee78">potential</a> =</div>
-<div class="line"><span class="lineno">  352</span>        magic_enum::enum_cast&lt;PotType&gt;(potential, magic_enum::case_insensitive)</div>
-<div class="line"><span class="lineno">  353</span>            .value_or(<a class="code hl_enumvalue" href="#a175de7946a44a0ade4cdbc0c762661d2a696b031073e74bf2cb98e5ef201d4aa3">PotType::UNKNOWN</a>);</div>
+<div class="line"><span class="lineno">  351</span>    <span class="keywordflow">for</span> (<span class="keyword">auto</span> &amp;ch : potential) {</div>
+<div class="line"><span class="lineno">  352</span>      ch = std::tolower(<span class="keyword">static_cast&lt;</span><span class="keywordtype">unsigned</span> <span class="keywordtype">char</span><span class="keyword">&gt;</span>(ch));</div>
+<div class="line"><span class="lineno">  353</span>    }</div>
 <div class="line"><span class="lineno">  354</span>  }</div>
 <div class="line"><span class="lineno">  355</span> </div>
-<div class="line"><span class="lineno">  356</span>  <span class="keywordflow">if</span> (!sflag) {</div>
-<div class="line"><span class="lineno">  357</span>    <a class="code hl_function" href="structeonc_1_1ParametersLoadAccess.html#acf7f8eb3c871810da49a0ebaa38b6733">eonc::ParametersLoadAccess::optimizer_options</a>(params).<a class="code hl_variable" href="structeonc_1_1optimizer__options__t.html#acab93a4b6bb247ebe449e4d509e82378">method</a> =</div>
-<div class="line"><span class="lineno">  358</span>        magic_enum::enum_cast&lt;OptType&gt;(optimizer, magic_enum::case_insensitive)</div>
-<div class="line"><span class="lineno">  359</span>            .value_or(<a class="code hl_enumvalue" href="#a0776629ae76e653dba046116f845ac56a5202c6586cac8bee468e86d1ff854231">OptType::CG</a>);</div>
-<div class="line"><span class="lineno">  360</span>    <a class="code hl_function" href="structeonc_1_1ParametersLoadAccess.html#acf7f8eb3c871810da49a0ebaa38b6733">eonc::ParametersLoadAccess::optimizer_options</a>(params).<a class="code hl_variable" href="structeonc_1_1optimizer__options__t.html#adf9632713ea430156d4e50dceb70a3c4">converged_force</a> =</div>
-<div class="line"><span class="lineno">  361</span>        optConvergedForce;</div>
-<div class="line"><span class="lineno">  362</span>  }</div>
-<div class="line"><span class="lineno">  363</span> </div>
-<div class="line"><span class="lineno">  364</span>  <span class="keywordflow">if</span> (cflag) {</div>
-<div class="line"><span class="lineno">  365</span>    <span class="comment">// Matter copies structure_comparison_options into its own structComp in</span></div>
-<div class="line"><span class="lineno">  366</span>    <span class="comment">// the constructor, so the flag has to be set before the two below.</span></div>
-<div class="line"><span class="lineno">  367</span>    <a class="code hl_function" href="structeonc_1_1ParametersLoadAccess.html#a745a5292f1daacc756747e022849c5e4">eonc::ParametersLoadAccess::structure_comparison_options</a>(params)</div>
-<div class="line"><span class="lineno">  368</span>        .<a class="code hl_variable" href="structeonc_1_1StructureComparisonOptions.html#a15e319718c77c3535800f76bc9538af0">check_rotation</a> = <span class="keyword">true</span>;</div>
-<div class="line"><span class="lineno">  369</span>  }</div>
-<div class="line"><span class="lineno">  370</span> </div>
-<div class="line"><span class="lineno">  371</span>  <span class="keyword">auto</span> <a class="code hl_namespace" href="namespaceeonc_1_1pot.html">pot</a> =</div>
-<div class="line"><span class="lineno">  372</span>      <a class="code hl_function" href="namespaceeonc_1_1helpers.html#a67ab5cb7bee60443753fcae864fd27e4">eonc::helpers::sharePotential</a>(<a class="code hl_function" href="namespaceeonc_1_1helpers.html#a5f1e0c7a3fbf2324d5e6c2b84c0ddb86">eonc::helpers::makePotential</a>(params));</div>
-<div class="line"><span class="lineno">  373</span>  <span class="keyword">auto</span> matter = std::make_unique&lt;Matter&gt;(<a class="code hl_namespace" href="namespaceeonc_1_1pot.html">pot</a>, params);</div>
-<div class="line"><span class="lineno">  374</span>  <span class="keyword">auto</span> matter2 = std::make_unique&lt;Matter&gt;(<a class="code hl_namespace" href="namespaceeonc_1_1pot.html">pot</a>, params);</div>
-<div class="line"><span class="lineno">  375</span>  <span class="keywordflow">if</span> (!<a class="code hl_function" href="namespaceeonc_1_1io.html#af66b2723d892a4095754f9b0354b4f78">eonc::io::io_ok</a>(matter-&gt;con2matter(confile))) {</div>
-<div class="line"><span class="lineno">  376</span>    std::cerr &lt;&lt; <span class="stringliteral">&quot;Failed to load &quot;</span> &lt;&lt; confile &lt;&lt; <span class="charliteral">&#39;\n&#39;</span>;</div>
-<div class="line"><span class="lineno">  377</span>    std::exit(EXIT_FAILURE);</div>
-<div class="line"><span class="lineno">  378</span>  }</div>
-<div class="line"><span class="lineno">  379</span> </div>
-<div class="line"><span class="lineno">  380</span>  <span class="keywordflow">if</span> (sflag) {</div>
-<div class="line"><span class="lineno">  381</span>    <a class="code hl_function" href="CommandLine_8cpp.html#ab2acb69f0a88f6b610ef17f1c99f8a49">singlePoint</a>(std::move(matter));</div>
-<div class="line"><span class="lineno">  382</span>  } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (mflag) {</div>
-<div class="line"><span class="lineno">  383</span>    <a class="code hl_function" href="CommandLine_8cpp.html#aaa15892b8a964b91ae00b7158ac9c17d">minimize</a>(std::move(matter), confileout);</div>
-<div class="line"><span class="lineno">  384</span>  } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (cflag) {</div>
-<div class="line"><span class="lineno">  385</span>    <span class="keywordflow">if</span> (!<a class="code hl_function" href="namespaceeonc_1_1io.html#af66b2723d892a4095754f9b0354b4f78">eonc::io::io_ok</a>(matter2-&gt;con2matter(confileout))) {</div>
-<div class="line"><span class="lineno">  386</span>      std::cerr &lt;&lt; <span class="stringliteral">&quot;Failed to load &quot;</span> &lt;&lt; confileout &lt;&lt; <span class="charliteral">&#39;\n&#39;</span>;</div>
-<div class="line"><span class="lineno">  387</span>      std::exit(EXIT_FAILURE);</div>
-<div class="line"><span class="lineno">  388</span>    }</div>
-<div class="line"><span class="lineno">  389</span>    <a class="code hl_class" href="classeonc_1_1Matter.html">Matter</a> probe(*matter);</div>
-<div class="line"><span class="lineno">  390</span>    <span class="keywordflow">if</span> (probe.compare(*matter2, <span class="keyword">true</span>)) {</div>
-<div class="line"><span class="lineno">  391</span>      std::cout &lt;&lt; <span class="stringliteral">&quot;Structures match\n&quot;</span>;</div>
-<div class="line"><span class="lineno">  392</span>    } <span class="keywordflow">else</span> {</div>
-<div class="line"><span class="lineno">  393</span>      std::cout &lt;&lt; colorizer.error(<span class="stringliteral">&quot;Structures do not match\n&quot;</span>);</div>
+<div class="line"><span class="lineno">  356</span>  <span class="keywordflow">if</span> (!cflag) {</div>
+<div class="line"><span class="lineno">  357</span>    <a class="code hl_function" href="structeonc_1_1ParametersLoadAccess.html#ae8e06ef73a4c38f90ef029f06c32d8ab">eonc::ParametersLoadAccess::potential_options</a>(params).<a class="code hl_variable" href="structeonc_1_1potential__options__t.html#a9cdc33bdbae47475f3a71c8e39c0ee78">potential</a> =</div>
+<div class="line"><span class="lineno">  358</span>        magic_enum::enum_cast&lt;PotType&gt;(potential, magic_enum::case_insensitive)</div>
+<div class="line"><span class="lineno">  359</span>            .value_or(<a class="code hl_enumvalue" href="#a175de7946a44a0ade4cdbc0c762661d2a696b031073e74bf2cb98e5ef201d4aa3">PotType::UNKNOWN</a>);</div>
+<div class="line"><span class="lineno">  360</span>  }</div>
+<div class="line"><span class="lineno">  361</span> </div>
+<div class="line"><span class="lineno">  362</span>  <span class="keywordflow">if</span> (!sflag) {</div>
+<div class="line"><span class="lineno">  363</span>    <a class="code hl_function" href="structeonc_1_1ParametersLoadAccess.html#acf7f8eb3c871810da49a0ebaa38b6733">eonc::ParametersLoadAccess::optimizer_options</a>(params).<a class="code hl_variable" href="structeonc_1_1optimizer__options__t.html#acab93a4b6bb247ebe449e4d509e82378">method</a> =</div>
+<div class="line"><span class="lineno">  364</span>        magic_enum::enum_cast&lt;OptType&gt;(optimizer, magic_enum::case_insensitive)</div>
+<div class="line"><span class="lineno">  365</span>            .value_or(<a class="code hl_enumvalue" href="#a0776629ae76e653dba046116f845ac56a5202c6586cac8bee468e86d1ff854231">OptType::CG</a>);</div>
+<div class="line"><span class="lineno">  366</span>    <a class="code hl_function" href="structeonc_1_1ParametersLoadAccess.html#acf7f8eb3c871810da49a0ebaa38b6733">eonc::ParametersLoadAccess::optimizer_options</a>(params).<a class="code hl_variable" href="structeonc_1_1optimizer__options__t.html#adf9632713ea430156d4e50dceb70a3c4">converged_force</a> =</div>
+<div class="line"><span class="lineno">  367</span>        optConvergedForce;</div>
+<div class="line"><span class="lineno">  368</span>  }</div>
+<div class="line"><span class="lineno">  369</span> </div>
+<div class="line"><span class="lineno">  370</span>  <span class="keywordflow">if</span> (cflag) {</div>
+<div class="line"><span class="lineno">  371</span>    <span class="comment">// Matter copies structure_comparison_options into its own structComp in</span></div>
+<div class="line"><span class="lineno">  372</span>    <span class="comment">// the constructor, so the flag has to be set before the two below.</span></div>
+<div class="line"><span class="lineno">  373</span>    <a class="code hl_function" href="structeonc_1_1ParametersLoadAccess.html#a745a5292f1daacc756747e022849c5e4">eonc::ParametersLoadAccess::structure_comparison_options</a>(params)</div>
+<div class="line"><span class="lineno">  374</span>        .<a class="code hl_variable" href="structeonc_1_1StructureComparisonOptions.html#a15e319718c77c3535800f76bc9538af0">check_rotation</a> = <span class="keyword">true</span>;</div>
+<div class="line"><span class="lineno">  375</span>  }</div>
+<div class="line"><span class="lineno">  376</span> </div>
+<div class="line"><span class="lineno">  377</span>  <span class="keyword">auto</span> <a class="code hl_namespace" href="namespaceeonc_1_1pot.html">pot</a> =</div>
+<div class="line"><span class="lineno">  378</span>      <a class="code hl_function" href="namespaceeonc_1_1helpers.html#a67ab5cb7bee60443753fcae864fd27e4">eonc::helpers::sharePotential</a>(<a class="code hl_function" href="namespaceeonc_1_1helpers.html#a5f1e0c7a3fbf2324d5e6c2b84c0ddb86">eonc::helpers::makePotential</a>(params));</div>
+<div class="line"><span class="lineno">  379</span>  <span class="keyword">auto</span> matter = std::make_unique&lt;Matter&gt;(<a class="code hl_namespace" href="namespaceeonc_1_1pot.html">pot</a>, params);</div>
+<div class="line"><span class="lineno">  380</span>  <span class="keyword">auto</span> matter2 = std::make_unique&lt;Matter&gt;(<a class="code hl_namespace" href="namespaceeonc_1_1pot.html">pot</a>, params);</div>
+<div class="line"><span class="lineno">  381</span>  <span class="keywordflow">if</span> (!<a class="code hl_function" href="namespaceeonc_1_1io.html#af66b2723d892a4095754f9b0354b4f78">eonc::io::io_ok</a>(matter-&gt;con2matter(confile))) {</div>
+<div class="line"><span class="lineno">  382</span>    std::cerr &lt;&lt; <span class="stringliteral">&quot;Failed to load &quot;</span> &lt;&lt; confile &lt;&lt; <span class="charliteral">&#39;\n&#39;</span>;</div>
+<div class="line"><span class="lineno">  383</span>    std::exit(EXIT_FAILURE);</div>
+<div class="line"><span class="lineno">  384</span>  }</div>
+<div class="line"><span class="lineno">  385</span> </div>
+<div class="line"><span class="lineno">  386</span>  <span class="keywordflow">if</span> (sflag) {</div>
+<div class="line"><span class="lineno">  387</span>    <a class="code hl_function" href="CommandLine_8cpp.html#ab2acb69f0a88f6b610ef17f1c99f8a49">singlePoint</a>(std::move(matter));</div>
+<div class="line"><span class="lineno">  388</span>  } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (mflag) {</div>
+<div class="line"><span class="lineno">  389</span>    <a class="code hl_function" href="CommandLine_8cpp.html#aaa15892b8a964b91ae00b7158ac9c17d">minimize</a>(std::move(matter), confileout);</div>
+<div class="line"><span class="lineno">  390</span>  } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (cflag) {</div>
+<div class="line"><span class="lineno">  391</span>    <span class="keywordflow">if</span> (!<a class="code hl_function" href="namespaceeonc_1_1io.html#af66b2723d892a4095754f9b0354b4f78">eonc::io::io_ok</a>(matter2-&gt;con2matter(confileout))) {</div>
+<div class="line"><span class="lineno">  392</span>      std::cerr &lt;&lt; <span class="stringliteral">&quot;Failed to load &quot;</span> &lt;&lt; confileout &lt;&lt; <span class="charliteral">&#39;\n&#39;</span>;</div>
+<div class="line"><span class="lineno">  393</span>      std::exit(EXIT_FAILURE);</div>
 <div class="line"><span class="lineno">  394</span>    }</div>
-<div class="line"><span class="lineno">  395</span>  }</div>
-<div class="line"><span class="lineno">  396</span>}</div>
-<div class="ttc" id="aCommandLine_8cpp_html_a36a59a7718afbe542251facd3784dd24"><div class="ttname"><a href="CommandLine_8cpp.html#a36a59a7718afbe542251facd3784dd24">printFeatures</a></div><div class="ttdeci">void printFeatures()</div><div class="ttdef"><b>Definition</b> <a href="CommandLine_8cpp_source.html#l00060">CommandLine.cpp:60</a></div></div>
-<div class="ttc" id="aCommandLine_8cpp_html_aaa15892b8a964b91ae00b7158ac9c17d"><div class="ttname"><a href="CommandLine_8cpp.html#aaa15892b8a964b91ae00b7158ac9c17d">minimize</a></div><div class="ttdeci">void minimize(std::unique_ptr&lt; eonc::Matter &gt; matter, const std::string &amp;confileout)</div><div class="ttdef"><b>Definition</b> <a href="CommandLine_8cpp_source.html#l00047">CommandLine.cpp:47</a></div></div>
-<div class="ttc" id="aCommandLine_8cpp_html_ab2acb69f0a88f6b610ef17f1c99f8a49"><div class="ttname"><a href="CommandLine_8cpp.html#ab2acb69f0a88f6b610ef17f1c99f8a49">singlePoint</a></div><div class="ttdeci">void singlePoint(std::unique_ptr&lt; eonc::Matter &gt; matter)</div><div class="ttdef"><b>Definition</b> <a href="CommandLine_8cpp_source.html#l00039">CommandLine.cpp:39</a></div></div>
+<div class="line"><span class="lineno">  395</span>    <a class="code hl_class" href="classeonc_1_1Matter.html">Matter</a> probe(*matter);</div>
+<div class="line"><span class="lineno">  396</span>    <span class="keywordflow">if</span> (probe.compare(*matter2, <span class="keyword">true</span>)) {</div>
+<div class="line"><span class="lineno">  397</span>      std::cout &lt;&lt; <span class="stringliteral">&quot;Structures match\n&quot;</span>;</div>
+<div class="line"><span class="lineno">  398</span>    } <span class="keywordflow">else</span> {</div>
+<div class="line"><span class="lineno">  399</span>      std::cout &lt;&lt; outColorizer.error(<span class="stringliteral">&quot;Structures do not match\n&quot;</span>);</div>
+<div class="line"><span class="lineno">  400</span>    }</div>
+<div class="line"><span class="lineno">  401</span>  }</div>
+<div class="line"><span class="lineno">  402</span>}</div>
+<div class="ttc" id="aCommandLine_8cpp_html_a36a59a7718afbe542251facd3784dd24"><div class="ttname"><a href="CommandLine_8cpp.html#a36a59a7718afbe542251facd3784dd24">printFeatures</a></div><div class="ttdeci">void printFeatures()</div><div class="ttdef"><b>Definition</b> <a href="CommandLine_8cpp_source.html#l00066">CommandLine.cpp:66</a></div></div>
+<div class="ttc" id="aCommandLine_8cpp_html_aaa15892b8a964b91ae00b7158ac9c17d"><div class="ttname"><a href="CommandLine_8cpp.html#aaa15892b8a964b91ae00b7158ac9c17d">minimize</a></div><div class="ttdeci">void minimize(std::unique_ptr&lt; eonc::Matter &gt; matter, const std::string &amp;confileout)</div><div class="ttdef"><b>Definition</b> <a href="CommandLine_8cpp_source.html#l00053">CommandLine.cpp:53</a></div></div>
+<div class="ttc" id="aCommandLine_8cpp_html_ab2acb69f0a88f6b610ef17f1c99f8a49"><div class="ttname"><a href="CommandLine_8cpp.html#ab2acb69f0a88f6b610ef17f1c99f8a49">singlePoint</a></div><div class="ttdeci">void singlePoint(std::unique_ptr&lt; eonc::Matter &gt; matter)</div><div class="ttdef"><b>Definition</b> <a href="CommandLine_8cpp_source.html#l00045">CommandLine.cpp:45</a></div></div>
 <div class="ttc" id="aclasseonc_1_1Parameters_html"><div class="ttname"><a href="classeonc_1_1Parameters.html">eonc::Parameters</a></div><div class="ttdef"><b>Definition</b> <a href="Parameters_8h_source.html#l00035">Parameters.h:35</a></div></div>
 <div class="ttc" id="anamespaceeonc_1_1helpers_html_a5f1e0c7a3fbf2324d5e6c2b84c0ddb86"><div class="ttname"><a href="namespaceeonc_1_1helpers.html#a5f1e0c7a3fbf2324d5e6c2b84c0ddb86">eonc::helpers::makePotential</a></div><div class="ttdeci">std::unique_ptr&lt; Potential &gt; makePotential(const Parameters &amp;params)</div><div class="ttdoc">Exclusive ownership.</div><div class="ttdef"><b>Definition</b> <a href="Potential_8cpp_source.html#l00268">Potential.cpp:268</a></div></div>
 <div class="ttc" id="anamespaceeonc_1_1helpers_html_a67ab5cb7bee60443753fcae864fd27e4"><div class="ttname"><a href="namespaceeonc_1_1helpers.html#a67ab5cb7bee60443753fcae864fd27e4">eonc::helpers::sharePotential</a></div><div class="ttdeci">std::shared_ptr&lt; Potential &gt; sharePotential(std::unique_ptr&lt; Potential &gt; pot)</div><div class="ttdoc">Multi-owner boundary: one instance observed by several Matters, images, or a binding.</div><div class="ttdef"><b>Definition</b> <a href="Potential_8h_source.html#l00312">Potential.h:312</a></div></div>
