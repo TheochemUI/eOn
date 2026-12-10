@@ -22,6 +22,7 @@
 
 #include <argum.h>
 
+#include <cstdio>
 #include <cstdlib>
 #include <fstream>
 #include <iomanip>
@@ -32,8 +33,13 @@
 #include <string>
 
 namespace {
-constexpr auto colorScheme = Argum::basicDefaultColorScheme<char>;
-Argum::BasicColorizer<char> colorizer(colorScheme);
+// Colour only when the stream is a terminal and the environment allows it
+// (NO_COLOR, FORCE_COLOR, CLICOLOR, TERM), so output written to a file or
+// read by a script carries no escape sequences.
+const Argum::Colorizer outColorizer =
+    Argum::colorizerForFile(Argum::environmentColorStatus(), stdout);
+const Argum::Colorizer errColorizer =
+    Argum::colorizerForFile(Argum::environmentColorStatus(), stderr);
 } // namespace
 
 void singlePoint(std::unique_ptr<eonc::Matter> matter) {
@@ -58,7 +64,7 @@ void minimize(std::unique_ptr<eonc::Matter> matter,
 }
 
 void printFeatures() {
-  std::cout << colorizer.heading("Compile-time features:") << '\n';
+  std::cout << outColorizer.heading("Compile-time features:") << '\n';
   // Parse FEATURES_STRING and colorize enabled/disabled
   std::istringstream stream(FEATURES_STRING);
   std::string line;
@@ -69,7 +75,7 @@ void printFeatures() {
       if (colonPos != std::string::npos) {
         std::string featureName = line.substr(0, colonPos + 2);
         std::string status = line.substr(colonPos + 2);
-        std::cout << featureName << colorizer.warning(status) << '\n';
+        std::cout << featureName << outColorizer.warning(status) << '\n';
       } else {
         std::cout << line << '\n';
       }
@@ -79,7 +85,7 @@ void printFeatures() {
       if (colonPos != std::string::npos) {
         std::string featureName = line.substr(0, colonPos + 2);
         std::string status = line.substr(colonPos + 2);
-        std::cout << featureName << colorizer.error(status) << '\n';
+        std::cout << featureName << outColorizer.error(status) << '\n';
       } else {
         std::cout << line << '\n';
       }
@@ -121,7 +127,7 @@ void commandLine(int argc, char **argv) {
                  .handler([&]() {
                    // Format help with color
                    auto helpText = parser.formatHelp(progname);
-                   std::cout << colorizer.heading("eOn Client - Help")
+                   std::cout << outColorizer.heading("eOn Client - Help")
                              << "\n\n";
                    std::cout << helpText;
                    std::exit(EXIT_SUCCESS);
@@ -243,8 +249,8 @@ void commandLine(int argc, char **argv) {
   try {
     parser.parse(argc, argv);
   } catch (const Argum::ParsingException &ex) {
-    std::cerr << colorizer.error(ex.message()) << '\n';
-    std::cerr << colorizer.warning(parser.formatUsage(progname)) << '\n';
+    std::cerr << errColorizer.error(ex.message()) << '\n';
+    std::cerr << errColorizer.warning(parser.formatUsage(progname)) << '\n';
     std::exit(EXIT_FAILURE);
   }
 
@@ -253,21 +259,21 @@ void commandLine(int argc, char **argv) {
   eonc::log::init_client();
 
   if (sflag && mflag) {
-    std::cerr << colorizer.error(
+    std::cerr << errColorizer.error(
         "Cannot specify both minimization and single point\n");
     std::exit(EXIT_FAILURE);
   }
 
   if (!pflag && (sflag || mflag)) {
-    std::cerr << colorizer.error("Must specify a potential\n");
+    std::cerr << errColorizer.error("Must specify a potential\n");
     std::exit(EXIT_FAILURE);
   }
 
   if (cflag && confileout.empty()) {
-    std::cerr << colorizer.error(
+    std::cerr << errColorizer.error(
         "Comparison needs two structure files: the input con file and the "
         "one to compare it against\n");
-    std::cerr << colorizer.warning(parser.formatUsage(progname)) << '\n';
+    std::cerr << errColorizer.warning(parser.formatUsage(progname)) << '\n';
     std::exit(EXIT_FAILURE);
   }
 
@@ -277,7 +283,7 @@ void commandLine(int argc, char **argv) {
   if (config_path.has_value()) {
     std::ifstream config_file(config_path.value());
     if (!config_file.is_open()) {
-      std::cerr << colorizer.error("Cannot open config file: ")
+      std::cerr << errColorizer.error("Cannot open config file: ")
                 << config_path.value() << '\n';
       std::exit(EXIT_FAILURE);
     }
@@ -288,7 +294,7 @@ void commandLine(int argc, char **argv) {
   if (serve_spec.has_value()) {
     auto endpoints = parseServeSpec(serve_spec.value());
     if (endpoints.empty()) {
-      std::cerr << colorizer.error("No valid serve endpoints in spec: ")
+      std::cerr << errColorizer.error("No valid serve endpoints in spec: ")
                 << serve_spec.value() << '\n';
       std::exit(EXIT_FAILURE);
     }
@@ -335,9 +341,9 @@ void commandLine(int argc, char **argv) {
 
   // Serve modes take no structure file and have already exited above.
   if (confile.empty()) {
-    std::cerr << colorizer.error(
+    std::cerr << errColorizer.error(
         "At least one non-option argument is required: the con file\n");
-    std::cerr << colorizer.warning(parser.formatUsage(progname)) << '\n';
+    std::cerr << errColorizer.warning(parser.formatUsage(progname)) << '\n';
     std::exit(EXIT_FAILURE);
   }
 
@@ -390,7 +396,7 @@ void commandLine(int argc, char **argv) {
     if (probe.compare(*matter2, true)) {
       std::cout << "Structures match\n";
     } else {
-      std::cout << colorizer.error("Structures do not match\n");
+      std::cout << outColorizer.error("Structures do not match\n");
     }
   }
 }
