@@ -19,6 +19,7 @@
 
 #include "eon/BaseStructures.h"
 #include "eon/Bundling.h"
+#include "eon/CitationsRegistry.hpp"
 #include "eon/CommandLine.h"
 #include "eon/EpiCenters.h"
 #include "eon/HelperFunctions.h"
@@ -564,6 +565,48 @@ static int eonClientMain(int argc, char **argv) {
         QUILL_LOG_ERROR(logger, "Failed to write timing to results.dat");
       }
       result_file.close();
+
+      {
+        using eonc::cite::CiteKey;
+        eonc::cite::Registry::instance().reset();
+        const auto jobType = parameters.main_options().job;
+        if (parameters.potential_options().potential == eonc::PotType::METATOMIC) {
+          eonc::cite::please_cite(CiteKey::Metatomic);
+        }
+        if (jobType == eonc::JobType::Nudged_Elastic_Band) {
+          eonc::cite::please_cite(CiteKey::NebOrchestration);
+          if (parameters.neb_options().climbing_image.enabled) {
+            eonc::cite::please_cite(CiteKey::CiNeb);
+          }
+          if (parameters.neb_options().climbing_image.ocineb.use_mmf) {
+            eonc::cite::please_cite(CiteKey::OciNeb);
+          }
+        }
+        if (jobType == eonc::JobType::Saddle_Search ||
+            jobType == eonc::JobType::Process_Search ||
+            jobType == eonc::JobType::GP_Surrogate) {
+          const auto &mm = parameters.saddle_search_options().minmode_method;
+          if (jobType == eonc::JobType::GP_Surrogate || mm == "gprdimer") {
+            eonc::cite::please_cite(CiteKey::GprDimer);
+            if (parameters.gpr_dimer_options().prune_params.use_prune) {
+              eonc::cite::please_cite(CiteKey::GprPruning);
+            }
+          } else if (mm == "dimer") {
+            eonc::cite::please_cite(CiteKey::Dimer);
+          }
+          if (parameters.saddle_search_options().remove_rotation ||
+              parameters.dimer_options().remove_rotation) {
+            eonc::cite::please_cite(CiteKey::SaddleBhm);
+          }
+        }
+        eonc::cite::emit_citations(std::cerr, std::filesystem::current_path(),
+                                   false);
+        if (!eonc::cite::Registry::is_suppressed(false) &&
+            std::filesystem::exists(
+                std::string(eonc::cite::kBibtexFilename))) {
+          filenames.push_back(std::string(eonc::cite::kBibtexFilename));
+        }
+      }
 
       eonc::log::flush(logger);
       if (auto *trace =
