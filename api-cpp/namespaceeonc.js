@@ -1,5 +1,6 @@
 var namespaceeonc =
 [
+    [ "cite", "namespaceeonc_1_1cite.html", "namespaceeonc_1_1cite" ],
     [ "config", "namespaceeonc_1_1config.html", [
       [ "GD", "namespaceeonc_1_1config.html#a14c45acba2b28e99058c3a0f79e007a6", null ],
       [ "apply_ssot_defaults", "namespaceeonc_1_1config.html#a26678e5e35275ab0aa6eb96a1f1b3012", null ],

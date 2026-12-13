@@ -73,9 +73,10 @@ var searchData=
   ['out_5fext_70',['out_ext',['../structeonc_1_1gpr__dimer__options__t_1_1debug__params__t.html#abc47716748e6e0757cec3adea52009f5',1,'eonc::gpr_dimer_options_t::debug_params_t']]],
   ['oversampling_71',['oversampling',['../structeonc_1_1neb__options__t_1_1path__initialization__t.html#a8f58b4e9610875af39ec081f6f251cd4',1,'eonc::neb_options_t::path_initialization_t']]],
   ['oversampling_5ffactor_72',['oversampling_factor',['../structeonc_1_1neb__options__t_1_1path__initialization__t.html#aa81ebe6957b293097d436cc28deb1989',1,'eonc::neb_options_t::path_initialization_t']]],
-  ['owned_5fruntime_5f_73',['owned_runtime_',['../classeonc_1_1Job.html#a79f4bf70ec1c7e3e08a0a5c0ff5ee965',1,'eonc::Job']]],
-  ['ownedpot_74',['ownedPot',['../classeonc_1_1Job.html#ae11b351685b8b2ca364f1877636328ca',1,'eonc::Job']]],
-  ['ownedpotential_75',['ownedPotential',['../classeonc_1_1Matter.html#a54c743653f3ff069350f4b4b0dfc214c',1,'eonc::Matter::ownedPotential'],['../structeonc_1_1tunneling_1_1RateInstantonOptions.html#a19054ffb15c6174ac565604ecc0e1798',1,'eonc::tunneling::RateInstantonOptions::ownedPotential'],['../classMatter.html#a54c743653f3ff069350f4b4b0dfc214c',1,'Matter::ownedPotential']]],
-  ['owners_5f_76',['owners_',['../classeonc_1_1pathintegral_1_1RingPolymer.html#a8f2fffa438be4e6b5aca4ef874f4901d',1,'eonc::pathintegral::RingPolymer']]],
-  ['owns_5f_77',['owns_',['../classeonc_1_1VesinNeighbors.html#a2c375c43c369dd784c2319220b27e89a',1,'eonc::VesinNeighbors']]]
+  ['own_73',['own',['../structeonc_1_1cite_1_1CitationEntry.html#abe7558a3ac078d82acee899a3f8bf93d',1,'eonc::cite::CitationEntry']]],
+  ['owned_5fruntime_5f_74',['owned_runtime_',['../classeonc_1_1Job.html#a79f4bf70ec1c7e3e08a0a5c0ff5ee965',1,'eonc::Job']]],
+  ['ownedpot_75',['ownedPot',['../classeonc_1_1Job.html#ae11b351685b8b2ca364f1877636328ca',1,'eonc::Job']]],
+  ['ownedpotential_76',['ownedPotential',['../classeonc_1_1Matter.html#a54c743653f3ff069350f4b4b0dfc214c',1,'eonc::Matter::ownedPotential'],['../structeonc_1_1tunneling_1_1RateInstantonOptions.html#a19054ffb15c6174ac565604ecc0e1798',1,'eonc::tunneling::RateInstantonOptions::ownedPotential'],['../classMatter.html#a54c743653f3ff069350f4b4b0dfc214c',1,'Matter::ownedPotential']]],
+  ['owners_5f_77',['owners_',['../classeonc_1_1pathintegral_1_1RingPolymer.html#a8f2fffa438be4e6b5aca4ef874f4901d',1,'eonc::pathintegral::RingPolymer']]],
+  ['owns_5f_78',['owns_',['../classeonc_1_1VesinNeighbors.html#a2c375c43c369dd784c2319220b27e89a',1,'eonc::VesinNeighbors']]]
 ];
