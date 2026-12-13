@@ -1,0 +1,35 @@
+schema_version = 1
+
+[project]
+name = "eOn"
+slug = "eon"
+docs_url = "https://eondocs.org"
+repo = "TheochemUI/eOn"
+citations_file = "citations.toml"
+
+[registries]
+conda_forge = ["eon"]
+pypi = ["pyeonclient"]
+
+[scholarly]
+zenodo_records = [
+  { record_id = "18529495", label = "Zenodo Concept Archive", note = "(all eOn releases)" },
+]
+
+[antics]
+mode = "dashboard"
+share_token = ""
+domain = "eondocs.org"
+period = "30d"
+embed = false
+
+[output]
+format = "myst"
+json = "docs/source/_static/stats.json"
+svg = "docs/source/fig/adoption_summary.svg"
+svg_doc_path = "fig/adoption_summary.svg"
+page = "docs/source/stats.md"
+title = "Usage & Adoption Statistics"
+privacy_note = "`eonclient` and `pyeonclient` contain **zero** runtime telemetry and never phone home. All figures below come exclusively from public package registries, GitHub Releases, open bibliographic indexes, and cookieless Antics documentation aggregates."
+workflow_path = ".github/workflows/update_stats.yml"
+stats_json_url = "https://eondocs.org/_static/stats.json"
