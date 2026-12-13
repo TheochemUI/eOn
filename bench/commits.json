@@ -229,7 +229,8 @@
     "10360": "docs(lineb): move the walkthrough to the tutorials and keep a reference page",
     "10361": "docs(lineb): link the rginstanton theory and comparison page",
     "10364": "docs(lineb): let the schema describe the configuration keys",
-    "10365": "docs(changelog): record the LI-NEB schema-only key list"
+    "10365": "docs(changelog): record the LI-NEB schema-only key list",
+    "10374": "feat(stats,cite): onboard Meerkat /stats and C++20 method-aware runtime citations"
   },
   "dcbade17ecc8386a4ee5804354b4994c8ba1d6d8": "update lammps webpage",
   "292bc143343709b10fb7ed150ae5bb493748b289": "gitig: Update",
@@ -460,5 +461,6 @@
   "89264e45215fc54ef4f4ef27a20f039bcc7b46cc": "docs(lineb): move the walkthrough to the tutorials and keep a reference page",
   "73199a0d529ffcecce61ea9a6442353eed92986f": "docs(lineb): link the rginstanton theory and comparison page",
   "1bad655b086d9787678b03e2569bc9e642ba026d": "docs(lineb): let the schema describe the configuration keys",
-  "a183a3359344bab53c4977413220dbf410bff899": "docs(changelog): record the LI-NEB schema-only key list"
+  "a183a3359344bab53c4977413220dbf410bff899": "docs(changelog): record the LI-NEB schema-only key list",
+  "5a8c707860b3b7479d038341dadd42c7249d61d4": "feat(stats,cite): onboard Meerkat /stats and C++20 method-aware runtime citations"
 }
