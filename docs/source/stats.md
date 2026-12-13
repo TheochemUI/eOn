@@ -11,7 +11,7 @@ Public, aggregate adoption and distribution metrics for `eOn`, refreshed automat
 
 :::{grid-item-card} Total Downloads
 :text-align: center
-**120,856**
+**121,110**
 
 PyPI + conda-forge + GitHub + Zenodo
 :::
@@ -52,7 +52,7 @@ Cumulative tracked downloads as of 2026-12-13 UTC (updated weekly via GitHub Act
 | Channel | Package / Artifact | Latest | Total Downloads | Recent / Notes |
 |---|---|---|---:|---|
 | [PyPI](https://pypi.org/project/pyeonclient/) | `pyeonclient` | `0.5.1` | 2,532 | 422 (30d), 12 releases |
-| [conda-forge](https://anaconda.org/conda-forge/eon) | `eon` | `3.7.1` | 114,401 | 19 versions (linux-64, linux-aarch64, osx-64, osx-arm64) |
+| [conda-forge](https://anaconda.org/conda-forge/eon) | `eon` | `3.7.1` | 114,655 | 19 versions (linux-64, linux-aarch64, osx-64, osx-arm64) |
 | [GitHub Releases](https://github.com/TheochemUI/eOn/releases) | `Release assets & installers` | `v3.7.1` | 3,683 | 34 tagged releases |
 
 ## Scholarly Impact & Reproducibility Archives
@@ -67,7 +67,7 @@ Cumulative tracked downloads as of 2026-12-13 UTC (updated weekly via GitHub Act
 | OCI-NEB | [doi:10.3389/fchem.2026.1807063](https://doi.org/10.3389/fchem.2026.1807063) | 2 (Crossref) / 4 (OpenAlex) | paper |
 | NEB Workflows | [doi:10.1016/j.mex.2026.103899](https://doi.org/10.1016/j.mex.2026.103899) | 0 (Crossref) / 1 (OpenAlex) | paper |
 | Dimer Rotation Removal | [doi:10.1063/5.0283639](https://doi.org/10.1063/5.0283639) | 4 (Crossref) / 6 (OpenAlex) | paper |
-| Zenodo Concept Archive | [doi:10.5281/zenodo.18529495](https://doi.org/10.5281/zenodo.18529495) | 240 unique downloads | 1,232 unique views (all eOn releases) |
+| Zenodo Concept Archive | [doi:10.5281/zenodo.18529495](https://doi.org/10.5281/zenodo.18529495) | 240 unique downloads | 1,234 unique views (all eOn releases) |
 
 ## Documentation Traffic
 
@@ -75,4 +75,4 @@ Documentation pages on `eondocs.org` use cookieless, privacy-respecting [Antics]
 
 ## Updating These Statistics
 
-This page and `docs/source/_static/stats.json` are regenerated automatically each week by `.github/workflows/update_stats.yml` using `TurtleTech-ehf/meerkat`. Last updated: **2026-12-13T12:54:12Z**.
+This page and `docs/source/_static/stats.json` are regenerated automatically each week by `.github/workflows/update_stats.yml` using `TurtleTech-ehf/meerkat`. Last updated: **2026-12-13T17:31:37Z**.
