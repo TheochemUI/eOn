@@ -175,6 +175,6 @@ void ASE::forceBatch(long nSystems, long nAtoms, const double *const *positions,
   }
   counter += static_cast<size_t>(nSystems);
   for (long s = 0; s < nSystems; ++s) {
-    PotRegistry::get().on_force_call(PotType::ASE_POT);
+    eonc::PotRegistry::get().on_force_call(eonc::PotType::ASE_POT);
   }
 }
