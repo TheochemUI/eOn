@@ -430,10 +430,12 @@ if get_option('with_rgconf').disabled()
 else
     rgconf_dep = dependency('rgconf', method: 'pkg-config', required: false)
     if not rgconf_dep.found() and get_option('with_rgconf').enabled()
-        rgconf_dep = subproject(
+        _rgconf_proj = subproject(
             'rgconf',
             default_options: ['schema_only=false'],
-        ).get_variable('rgconf_dep')
+        )
+        rgconf_dep = _rgconf_proj.get_variable('rgconf_dep')
+        _build_only_rpath += [fs.parent(_rgconf_proj.get_variable('rgconf_cargo')[0].full_path())]
         _rgconf_from_subproject = true
     endif
 endif
