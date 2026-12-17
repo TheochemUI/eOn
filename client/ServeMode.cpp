@@ -323,14 +323,14 @@ std::vector<ServeEndpoint> parseServeSpec(const std::string &spec) {
       port_str.erase(0, port_str.find_first_not_of(" \t"));
       port_str.erase(port_str.find_last_not_of(" \t") + 1);
       if (!parse_port(port_str, ep.port)) {
-        EONC_LOG_ERROR("Invalid port '{}' in serve spec '{}'", port_str, item);
+        EONC_LOG_ERROR("Invalid port '{}' in serve spec '{}'", port_str, token);
         continue;
       }
     } else {
       // "port" only
       ep.host = "localhost";
       if (!parse_port(rest, ep.port)) {
-        EONC_LOG_ERROR("Invalid port '{}' in serve spec '{}'", rest, item);
+        EONC_LOG_ERROR("Invalid port '{}' in serve spec '{}'", rest, token);
         continue;
       }
     }
