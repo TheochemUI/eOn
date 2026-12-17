@@ -18,7 +18,6 @@ var dir_2527c5cc2e6dc8ce970a4d420439d1d9 =
     [ "CalculatorGroupUse.h", "CalculatorGroupUse_8h.html", "CalculatorGroupUse_8h" ],
     [ "CancelToken.h", "CancelToken_8h.html", "CancelToken_8h" ],
     [ "ChemfilesIO.h", "ChemfilesIO_8h.html", "ChemfilesIO_8h" ],
-    [ "CitationsRegistry.hpp", "CitationsRegistry_8hpp.html", "CitationsRegistry_8hpp" ],
     [ "CommandLine.h", "CommandLine_8h.html", "CommandLine_8h" ],
     [ "ConFileIO.h", "ConFileIO_8h.html", "ConFileIO_8h" ],
     [ "ConjugateGradients.h", "ConjugateGradients_8h.html", "ConjugateGradients_8h" ],

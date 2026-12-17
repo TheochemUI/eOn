@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['citekey_0',['CiteKey',['../namespaceeonc_1_1cite.html#a8c44f9fd8e612d09c0d525d9f7de2952',1,'eonc::cite']]]
+  ['dimerrotationbackend_0',['DimerRotationBackend',['../namespaceeonc.html#a424d22bb15de7b1ea51aeab514681c37',1,'eonc']]]
 ];

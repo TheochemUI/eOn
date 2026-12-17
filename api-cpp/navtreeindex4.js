@@ -1,7 +1,5 @@
 var NAVTREEINDEX4 =
 {
-"classMatter.html#a76942fe65d2f8ee60e1d2884cd38b958":[5,0,20,130],
-"classMatter.html#a77ffb37bd73ca5a60392734ee5d8dd70":[5,0,20,66],
 "classMatter.html#a7b74bf87e3bcea63f9be761ee4ba1a62":[5,0,20,88],
 "classMatter.html#a7baa0454463e9fa9ff93ff8da9288798":[5,0,20,82],
 "classMatter.html#a7d8763e3cded5e64fe7c68f775c4e185":[5,0,20,56],
@@ -249,5 +247,7 @@ var NAVTREEINDEX4 =
 "classNudgedElasticBand.html#ac2eb7f0347cd3635da7883fa6c87f1e6":[5,0,27,18],
 "classNudgedElasticBand.html#ac60b5c49f134535819d7b80ef25c6c09":[5,0,27,38],
 "classNudgedElasticBand.html#ad06a6a6a48476850eeef7320dd548231":[5,0,27,21],
-"classNudgedElasticBand.html#adc0eee5d814008afea0fd55165292d6a":[5,0,27,20]
+"classNudgedElasticBand.html#adc0eee5d814008afea0fd55165292d6a":[5,0,27,20],
+"classNudgedElasticBand.html#ae4aa0062944f9d1fb091b3c4f5bd1016":[5,0,27,0],
+"classNudgedElasticBand.html#ae4aa0062944f9d1fb091b3c4f5bd1016a43491564ebcfd38568918efbd6e840fd":[5,0,27,0,3]
 };

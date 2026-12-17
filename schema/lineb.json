@@ -8,7 +8,7 @@
   "properties": {
     "search_model": {
       "default": "direct",
-      "description": "Model used to propose LI-NEB path updates. direct evaluates each update with the configured potential. gpridge proposes updates from a Gaussian process and evaluates convergence and the rate on the same potential.",
+      "description": "Model used to propose LI-NEB path updates.",
       "enum": [
         "direct",
         "gpridge"
@@ -17,7 +17,7 @@
     },
     "initial_path": {
       "default": "",
-      "description": "Multi-frame seed band (neb.con) with at least three images. Interior images must start at or above energy plus the turning width.",
+      "description": "Multi-frame seed band (neb.con). Interior images must start at or above energy plus the turning width.",
       "type": "string"
     },
     "energy": {
