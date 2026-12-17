@@ -1,3 +1,25 @@
+{%- if seo_description and not (meta and meta.description) %}
+<meta name="description" content="{{ seo_description|e }}">
+<meta property="og:description" content="{{ seo_description|e }}">
+{%- endif %}
+{%- if seo_url and not pageurl %}
+<link rel="canonical" href="{{ seo_url|e }}">
+<meta property="og:url" content="{{ seo_url|e }}">
+{%- endif %}
+<meta property="og:title" content="{{ seo_title|e }}">
+<meta property="og:image" content="{{ seo_image|e }}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="eOn: Long-timescale atomistic kinetics and saddle searches">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{ seo_title|e }}">
+<meta name="twitter:description" content="{{ seo_description|e }}">
+<meta name="twitter:image" content="{{ seo_image|e }}">
+<meta name="twitter:image:alt" content="eOn: Long-timescale atomistic kinetics and saddle searches">
+{%- if seo_jsonld %}
+<script type="application/ld+json">{{ seo_jsonld|safe }}</script>
+{%- endif %}
 <!-- Antics analytics -->
 <script defer src="https://antics-api.turtletech.us/antics.js"></script>
 <script>window.antics=window.antics||{event:function(){}};document.addEventListener('click',function(e){var a=e.target.closest('a');if(a&&a.hostname&&a.hostname!==location.hostname)antics.event('Outbound Link',{url:a.href})});</script>

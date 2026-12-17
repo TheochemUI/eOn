@@ -6,6 +6,8 @@
 # -- Project information -----------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#project-information
 
+import copy
+import json
 from datetime import datetime
 
 project = "eOn"
@@ -54,11 +56,13 @@ if _pyeon_src.is_dir():
 
 sitemap_show_lastmod = True
 sitemap_url_scheme = "{link}"
+sitemap_excludes = ["search.html", "genindex.html", "404.html"]
 
 bibtex_bibfiles = ["bibtex/eonDocs.bib", "bibtex/instanton.bib"]
 
 intersphinx_mapping = {
     "python": ("https://docs.python.org/3/", None),
+    "numpy": ("https://numpy.org/doc/stable/", None),
 }
 
 myst_enable_extensions = [
@@ -77,10 +81,6 @@ nb_execution_raise_on_error = False
 nb_execution_show_tb = True
 # Persist myst-nb execution results under docs/source for actions/cache restore.
 nb_execution_cache_path = str(_Path(__file__).resolve().parent / ".jupyter_cache")
-
-intersphinx_mapping = {
-    "python": ("https://docs.python.org/3/", None),
-}
 
 templates_path = ["_templates"]
 exclude_patterns = [
@@ -124,15 +124,63 @@ html_theme_options = {
             "title": "Ecosystem",
             "children": [
                 {
+                    "title": "Research Portal",
+                    "url": "https://research.rgoswami.me/software/",
+                    "summary": "Software portfolio, adoption stats, and papers",
+                    "external": True,
+                },
+                {
+                    "title": "SciMap",
+                    "url": "https://scimap.rgoswami.me/",
+                    "summary": "Interactive research and software map",
+                    "external": True,
+                },
+                {
+                    "title": "GPRidge",
+                    "url": "https://gpridge.rgoswami.me/",
+                    "summary": "Gaussian-process surrogate saddle-point acceleration",
+                    "external": True,
+                },
+                {
+                    "title": "rgpot",
+                    "url": "https://rgpot.rgoswami.me/",
+                    "summary": "Potential-energy library and Cap'n Proto RPC server",
+                    "external": True,
+                },
+                {
+                    "title": "rgsafemath",
+                    "url": "https://rgsafemath.rgoswami.me/",
+                    "summary": "Certified IEEE-754 kernels and Q16.112 Ozaki-II GEMM",
+                    "external": True,
+                },
+                {
+                    "title": "d-SEAMS",
+                    "url": "https://docs.dseams.info/",
+                    "summary": "Deferred structural elucidation for molecular trajectories",
+                    "external": True,
+                },
+                {
                     "title": "rgpycrumbs",
-                    "url": "https://rgpycrumbs.rgoswami.me",
+                    "url": "https://rgpycrumbs.rgoswami.me/",
                     "summary": "Python helpers for eOn workflows",
                     "external": True,
                 },
                 {
                     "title": "chemparseplot",
-                    "url": "https://chemparseplot.rgoswami.me",
+                    "url": "https://chemparseplot.rgoswami.me/",
                     "summary": "Parsing and plotting for computational chemistry",
+                    "external": True,
+                },
+                {
+                    "title": "anneal",
+                    "url": "https://anneal.rgoswami.me/",
+                    "summary": "Bound-constrained global optimization and simulated annealing in Rust",
+                    "external": True,
+                },
+                {
+                    "title": "rsx-rs",
+                    "url": "https://rsx.rgoswami.me/",
+                    "summary": "Exact Gram and certified statistical genetics kernels",
                     "external": True,
                 },
             ],
@@ -275,11 +323,139 @@ def _generate_docs_figures(app):
         log.warning("metatomic backend figure failed: %s", exc)
 
 
+_SITE_DESCRIPTION = (
+    "Long-timescale atomistic kinetics, adaptive kinetic Monte Carlo (aKMC), "
+    "nudged elastic band (NEB), and saddle-point searches."
+)
+_ROHIT_PERSON = {
+    "@type": "Person",
+    "@id": "https://research.rgoswami.me/#person",
+    "name": "Rohit Goswami",
+    "url": "https://research.rgoswami.me/",
+    "identifier": "https://orcid.org/0000-0002-2393-8056",
+    "sameAs": [
+        "https://rgoswami.me/",
+        "https://research.rgoswami.me/",
+        "https://orcid.org/0000-0002-2393-8056",
+        "https://github.com/HaoZeke",
+        "https://scholar.google.com/citations?user=36gIdJMAAAAJ",
+        "https://bsky.app/profile/rgoswami.me",
+    ],
+}
+
+
+def _clip_description(text, limit=155):
+    clean = " ".join(text.split())
+    if len(clean) <= limit:
+        return clean
+    cut = clean[: limit - 3].rsplit(" ", 1)[0]
+    return (cut or clean[: limit - 3]).rstrip(" ,;:-") + "..."
+
+
+def _extract_description(context, doctree):
+    meta = context.get("meta") or {}
+    if isinstance(meta, dict) and meta.get("description"):
+        return _clip_description(str(meta["description"]))
+    if doctree is not None:
+        from docutils import nodes
+
+        for node in doctree.findall(nodes.paragraph):
+            parent = node.parent
+            if parent is not None and parent.tagname in ("entry", "footnote"):
+                continue
+            text = " ".join(node.astext().split())
+            if len(text) >= 24:
+                return _clip_description(text)
+    return _SITE_DESCRIPTION
+
+
+def _canonical_url(base, pagename):
+    root = base if base.endswith("/") else base + "/"
+    if pagename in ("", "index"):
+        return root
+    return f"{root}{pagename}.html"
+
+
+def _build_seo_jsonld(baseurl):
+    root = baseurl if baseurl.endswith("/") else baseurl + "/"
+    graph = [
+        copy.deepcopy(_ROHIT_PERSON),
+        {
+            "@type": "SoftwareSourceCode",
+            "@id": f"{root}#software",
+            "name": "eOn",
+            "description": _SITE_DESCRIPTION,
+            "version": release,
+            "url": root,
+            "codeRepository": "https://github.com/TheochemUI/eOn",
+            "license": "https://spdx.org/licenses/BSD-3-Clause",
+            "identifier": "https://doi.org/10.5281/zenodo.18529495",
+            "programmingLanguage": ["C++", "Python", "Fortran", "C"],
+            "author": [
+                {"@id": "https://research.rgoswami.me/#person"},
+                {"@type": "Person", "name": "Sam Chill"},
+                {"@type": "Person", "name": "Graeme Henkelman"},
+                {"@type": "Person", "name": "Hannes Jonsson"},
+            ],
+            "sameAs": [
+                "https://github.com/TheochemUI/eOn",
+                "https://pypi.org/project/eon-akmc/",
+                "https://pypi.org/project/pyeonclient/",
+                "https://doi.org/10.5281/zenodo.18529495",
+            ],
+            "citation": [
+                {"@id": "https://doi.org/10.1088/0965-0393/22/5/055002"},
+                {"@id": "https://doi.org/10.1021/acs.jctc.5c00866"},
+            ],
+        },
+        {
+            "@type": "ScholarlyArticle",
+            "@id": "https://doi.org/10.1088/0965-0393/22/5/055002",
+            "headline": "EON: software for long time simulations of atomic scale systems",
+            "datePublished": "2014",
+            "identifier": "https://doi.org/10.1088/0965-0393/22/5/055002",
+            "url": "https://doi.org/10.1088/0965-0393/22/5/055002",
+            "isPartOf": {
+                "@type": "Periodical",
+                "name": "Modelling and Simulation in Materials Science and Engineering",
+            },
+        },
+        {
+            "@type": "ScholarlyArticle",
+            "@id": "https://doi.org/10.1021/acs.jctc.5c00866",
+            "headline": "Efficient Implementation of Gaussian Process Regression Accelerated Saddle Point Searches with Application to Molecular Reactions",
+            "datePublished": "2025",
+            "identifier": "https://doi.org/10.1021/acs.jctc.5c00866",
+            "url": "https://doi.org/10.1021/acs.jctc.5c00866",
+            "author": [{"@id": "https://research.rgoswami.me/#person"}],
+            "isPartOf": {
+                "@type": "Periodical",
+                "name": "Journal of Chemical Theory and Computation",
+            },
+        },
+    ]
+    payload = json.dumps(
+        {"@context": "https://schema.org", "@graph": graph},
+        ensure_ascii=True,
+        separators=(",", ":"),
+    )
+    return payload.replace("<", "\\u003c")
+
+
 def _keep_local_page_actions(app, pagename, templatename, context, doctree):
-    """Keep the theme's copy and source actions local to the manual."""
+    """Keep the theme's copy and source actions local to the manual and inject SEO metadata."""
     for option in context:
         if option.startswith("theme_open_in_"):
             context[option] = False
+
+    baseurl = app.config.html_baseurl or "https://eondocs.org/"
+    root = baseurl if baseurl.endswith("/") else baseurl + "/"
+    title = context.get("title") or project
+    context["seo_title"] = project if pagename == "index" else f"{title} | {project}"
+    context["seo_description"] = _extract_description(context, doctree)
+    context["seo_url"] = _canonical_url(root, pagename)
+    context["seo_image"] = f"{root}_static/og-card.png"
+    context["seo_jsonld"] = _build_seo_jsonld(root)
 
 
 def setup(app):
