@@ -173,8 +173,8 @@ TEST_CASE("movedAtomsPct excludes reactant-frozen atoms from denominator and "
   // Also verify with within_radius = 0 that only atom 1 is selected (not
   // unmoved atoms pulled in by an inflated denominator).
   ParametersLoadAccess::prefactor_options(params).within_radius = 0.0;
-  VectorXi movedOnly = eonc::Prefactor::movedAtomsPct(
-      params, min1.get(), saddle.get(), min2.get());
+  VectorXi movedOnly = eonc::Prefactor::movedAtomsPct(params, min1.get(),
+                                                      saddle.get(), min2.get());
   REQUIRE(movedOnly.size() == 1);
   REQUIRE(movedOnly[0] == 1);
 }

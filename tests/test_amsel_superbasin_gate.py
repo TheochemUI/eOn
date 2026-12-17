@@ -336,4 +336,3 @@ def test_superbasin_step_fallback_single_raises_before_mcamc(tmp_path, monkeypat
     with pytest.raises(AmselSuperbasinReject) as exc_info:
         sb.step(sb_data.states[0], lambda _n, _pid: None)
     assert exc_info.value.status == "fallback_single"
-

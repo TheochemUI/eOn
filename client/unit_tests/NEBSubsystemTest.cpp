@@ -505,8 +505,8 @@ TEST_CASE("OnsagerMachlupSpring: uses L(i-1) - L(i) per Mandelli eq. 13",
           "[neb][OnsagerMachlupSpring]") {
   Parameters params;
   ParametersLoadAccess::potential_options(params).potential = PotType::LJ;
-  auto pot =
-      eonc::helpers::sharePotential(eonc::helpers::makePotential(PotType::LJ, params));
+  auto pot = eonc::helpers::sharePotential(
+      eonc::helpers::makePotential(PotType::LJ, params));
   auto image = std::make_shared<Matter>(pot, params);
   image->resize(3);
   Matrix3d cell = Matrix3d::Identity() * 20.0;
@@ -520,8 +520,8 @@ TEST_CASE("OnsagerMachlupSpring: uses L(i-1) - L(i) per Mandelli eq. 13",
   AtomMatrix tangent = make3({1, 0, 0, 0, 0, 0, 0, 0, 0});
 
   std::vector<AtomMatrix> L_vecs(3);
-  L_vecs[0] = make3({3, 0, 0, 0, 0, 0, 0, 0, 0}); // L(i-1)
-  L_vecs[1] = make3({1, 0, 0, 0, 0, 0, 0, 0, 0}); // L(i)
+  L_vecs[0] = make3({3, 0, 0, 0, 0, 0, 0, 0, 0});  // L(i-1)
+  L_vecs[1] = make3({1, 0, 0, 0, 0, 0, 0, 0, 0});  // L(i)
   L_vecs[2] = make3({-5, 0, 0, 0, 0, 0, 0, 0, 0}); // L(i+1), must NOT be used
 
   eonc::neb::OnsagerMachlupSpring om{2.0, L_vecs};

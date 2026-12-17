@@ -22,8 +22,8 @@
 #include <algorithm>
 #include <atomic>
 #include <future>
-#include <thread>
 #include <stdexcept>
+#include <thread>
 #include <vector>
 
 namespace tests {

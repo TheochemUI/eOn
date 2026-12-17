@@ -570,7 +570,8 @@ static int eonClientMain(int argc, char **argv) {
         using eonc::cite::CiteKey;
         eonc::cite::Registry::instance().reset();
         const auto jobType = parameters.main_options().job;
-        if (parameters.potential_options().potential == eonc::PotType::METATOMIC) {
+        if (parameters.potential_options().potential ==
+            eonc::PotType::METATOMIC) {
           eonc::cite::please_cite(CiteKey::Metatomic);
         }
         if (jobType == eonc::JobType::Nudged_Elastic_Band) {
@@ -602,8 +603,7 @@ static int eonClientMain(int argc, char **argv) {
         eonc::cite::emit_citations(std::cerr, std::filesystem::current_path(),
                                    false);
         if (!eonc::cite::Registry::is_suppressed(false) &&
-            std::filesystem::exists(
-                std::string(eonc::cite::kBibtexFilename))) {
+            std::filesystem::exists(std::string(eonc::cite::kBibtexFilename))) {
           filenames.push_back(std::string(eonc::cite::kBibtexFilename));
         }
       }

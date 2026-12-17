@@ -89,8 +89,8 @@ long eonc::rng::randomInt(int lower, int upper) {
     return static_cast<long>(lower);
   }
   const long span = static_cast<long>(upper) - static_cast<long>(lower) + 1L;
-  const long offset = static_cast<long>(
-      std::floor(randomDouble() * static_cast<double>(span)));
+  const long offset =
+      static_cast<long>(std::floor(randomDouble() * static_cast<double>(span)));
   return static_cast<long>(lower) + std::min(span - 1L, std::max(0L, offset));
 }
 

@@ -203,8 +203,7 @@ int TADJob::dynamics() {
       transitionFlag = false;
     }
 
-    if (firstTransitFlag &&
-        std::max(time, sumSimulatedTime) >= stopTime) {
+    if (firstTransitFlag && std::max(time, sumSimulatedTime) >= stopTime) {
       stopFlag = true;
       newStateFlag = true;
     }

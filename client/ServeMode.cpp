@@ -151,9 +151,8 @@ void serveReplicated(const Parameters &params, const std::string &host,
     return;
   }
   if (static_cast<uint64_t>(base_port) + replicas - 1 > 65535) {
-    EONC_LOG_ERROR(
-        "Replicated port range {}-{} exceeds maximum TCP port 65535",
-        base_port, static_cast<uint64_t>(base_port) + replicas - 1);
+    EONC_LOG_ERROR("Replicated port range {}-{} exceeds maximum TCP port 65535",
+                   base_port, static_cast<uint64_t>(base_port) + replicas - 1);
     return;
   }
   if (replicas == 1) {

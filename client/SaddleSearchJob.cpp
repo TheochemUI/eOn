@@ -62,9 +62,8 @@ std::vector<std::string> SaddleSearchJob::run() {
 
   AtomMatrix mode = AtomMatrix::Zero(initial->numberOfAtoms(), 3);
   if (!standaloneARTn &&
-      (resumedFromCheckpoint ||
-       params.saddle_search_options().displace_type ==
-           eonc::EpiCenters::DISP_LOAD)) {
+      (resumedFromCheckpoint || params.saddle_search_options().displace_type ==
+                                    eonc::EpiCenters::DISP_LOAD)) {
     // Load displacement.con, or synthesize from pos.con + direction.dat (#79).
     if (!eonc::helpers::loadOrSynthesizeDisplacement(
             *saddle, *initial, displacementFilename, modeFilename,

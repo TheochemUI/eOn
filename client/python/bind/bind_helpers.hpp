@@ -63,9 +63,9 @@ inline nb::object matter_object(const eonc::Matter &m) { return nb::find(m); }
 
 /// Cast a freshly built path to a list, tying each frame to the object(s) whose
 /// Parameters the frames point at.
-inline nb::list matter_path_to_python(std::vector<eonc::Matter> path,
-                                      nb::handle owner,
-                                      nb::handle secondary_owner = nb::handle()) {
+inline nb::list
+matter_path_to_python(std::vector<eonc::Matter> path, nb::handle owner,
+                      nb::handle secondary_owner = nb::handle()) {
   nb::list out;
   for (auto &frame : path) {
     nb::object obj = nb::cast(std::move(frame));
@@ -130,8 +130,7 @@ con_frames_to_python(const std::vector<readcon::ConFrame> &frames) {
 #endif
   nb::object readcon = nb::module_::import_("readcon");
   nb::object py_frames = readcon.attr("read_con")(tmp.string());
-  nb::object as_list =
-      nb::module_::import_("builtins").attr("list")(py_frames);
+  nb::object as_list = nb::module_::import_("builtins").attr("list")(py_frames);
   py_frames.reset();
   return nb::cast<nb::list>(as_list);
 }

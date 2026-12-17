@@ -326,7 +326,8 @@ TEST_CASE("HelperFunctions: randomInt(lo, hi) respects bounds and uniformity",
     REQUIRE(r <= 4);
     counts[static_cast<size_t>(r - 1)]++;
   }
-  // Exact uniform sampling puts ~1000 in each bucket (lround gave ~667 on ends).
+  // Exact uniform sampling puts ~1000 in each bucket (lround gave ~667 on
+  // ends).
   for (int c : counts) {
     REQUIRE(c > 850);
     REQUIRE(c < 1150);

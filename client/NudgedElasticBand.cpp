@@ -359,9 +359,8 @@ NudgedElasticBand::NEBStatus NudgedElasticBand::compute() {
   // it back off on subsequent iterations.
   const auto &ciInitOpt = params.neb_options().climbing_image;
   const bool ciGated =
-      ciInitOpt.enabled &&
-      (std::isfinite(ciInitOpt.trigger_force) ||
-       ciInitOpt.trigger_factor > 0.0);
+      ciInitOpt.enabled && (std::isfinite(ciInitOpt.trigger_force) ||
+                            ciInitOpt.trigger_factor > 0.0);
   bool ci_latched = ciInitOpt.enabled && !ciGated;
   if (ciGated) {
     setCIEnabled(false);
@@ -499,7 +498,8 @@ NudgedElasticBand::NEBStatus NudgedElasticBand::compute() {
         (activation_force <
              baseline_force *
                  params.neb_options().climbing_image.trigger_factor ||
-         activation_force < params.neb_options().climbing_image.trigger_force)) {
+         activation_force <
+             params.neb_options().climbing_image.trigger_force)) {
       ci_latched = true;
     }
     const bool ci_active = ci_latched;
