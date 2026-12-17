@@ -53,6 +53,7 @@ if _pyeon_src.is_dir():
     sys.path.insert(0, str(_pyeon_src))
 
 sitemap_show_lastmod = True
+sitemap_url_scheme = "{link}"
 
 bibtex_bibfiles = ["bibtex/eonDocs.bib", "bibtex/instanton.bib"]
 
@@ -95,7 +96,7 @@ html_title = "eOn"
 html_static_path = ["_static"]
 # Shibuya drops sphinx_favicon's metatags, so set the theme favicon too.
 html_favicon = "_static/favicons/favicon.ico"
-# llms.txt and config.ini JSON Schema, copied to the HTML root.
+# robots.txt, llms.txt, llms-full.txt, and config.ini JSON Schema, copied to the HTML root.
 html_extra_path = ["_extra"]
 html_css_files = ["custom.css"]
 html_baseurl = _os.environ.get("EON_DOCS_BASE_URL", "https://eondocs.org/")
