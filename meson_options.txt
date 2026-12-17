@@ -74,6 +74,10 @@ option('with_rgsaddle', type : 'boolean', value : false,
        description : 'NEB band, min-mode and IRC through rgsaddle')
 option('with_rginstanton', type : 'boolean', value : false,
        description : 'Fixed-energy LI-NEB paths and harmonic rates through rginstanton')
+# auto uses an installed pkg-config rgconf and does not fetch the wrap.
+# enabled falls back to subprojects/rgconf.wrap, which builds the Rust C ABI.
+option('with_rgconf', type : 'feature', value : 'auto',
+       description : 'Resolve parameters through rgconf. auto uses pkg-config and does not build the Rust wrap')
 option('license_subdir', type : 'string', value : 'licenses',
        description : 'Directory for bundled licenses relative to the data installation directory')
 

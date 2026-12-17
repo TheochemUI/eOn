@@ -349,6 +349,7 @@ features_list = [
     ['WITH_RGINSTANTON', 'LI-NEB measured turning point'],
     ['WITH_RGINSTANTON', 'LI-NEB image Hessians and rate counts'],
     ['WITH_RGINSTANTON_SEARCH', 'LI-NEB GP-assisted search'],
+    ['EON_HAS_RGCONF', 'rgconf parameter resolver'],
 ]
 
 # features_string + version.h are assembled AFTER optional with_* blocks append
@@ -420,6 +421,45 @@ if get_option('with_rgsaddle')
     endif
 endif
 
+# rgconf C ABI. auto looks up pkg-config and stops there, so a basic C++
+# build does not fetch or cargo-build the wrap. enabled falls back to
+# subprojects/rgconf.wrap (schema_only=false, which exports rgconf_dep).
+_rgconf_from_subproject = false
+if get_option('with_rgconf').disabled()
+    rgconf_dep = disabler()
+else
+    rgconf_dep = dependency('rgconf', method: 'pkg-config', required: false)
+    if not rgconf_dep.found() and get_option('with_rgconf').enabled()
+        rgconf_dep = subproject(
+            'rgconf',
+            default_options: ['schema_only=false'],
+        ).get_variable('rgconf_dep')
+        _rgconf_from_subproject = true
+    endif
+endif
+_rgconf_ini = false
+if rgconf_dep.found()
+    if _rgconf_from_subproject
+        # has_function rejects a declare_dependency whose cdylib is not
+        # built yet. The v0.4.0 wrap exports the INI entry points.
+        _rgconf_ini = true
+    else
+        _rgconf_ini = meson.get_compiler('cpp').has_function(
+            'rgconf_resolve_ini_fields_json',
+            prefix: '#include <rgconf.h>',
+            dependencies: rgconf_dep,
+        ) and meson.get_compiler('cpp').has_function(
+            'rgconf_resolve_ini_detailed_json',
+            prefix: '#include <rgconf.h>',
+            dependencies: rgconf_dep,
+        )
+    endif
+endif
+if _rgconf_ini
+    _deps += rgconf_dep
+    _args += ['-DEON_HAS_RGCONF']
+endif
+
 # Release builds that install eonclient set wrap_mode=forcefallback and
 # build the pinned rginstanton cdylib. A pkg-config library still wins
 # when wrap_mode is left at its default, which is how the backend CI
@@ -481,17 +521,25 @@ if get_option('with_rginstanton')
     endif
     _deps += rginstanton_dep
     _args += ['-DWITH_RGINSTANTON']
-    rgconf_dep = dependency('rgconf', method: 'pkg-config', required: false)
-    # The wrap dependency is built by this project. has_function accepts
-    # only an external library, so the optional GP search stays on the
-    # pkg-config branch. The pinned cdylib is built without gpridge.
+    # The wrap cdylib is built without gpridge, and has_function rejects a
+    # declare_dependency, so GP search stays on the pkg-config branch.
     if not _rginstanton_from_wrap and rgconf_dep.found()
-        if meson.get_compiler('cpp').has_function(
-            'rgconf_resolve_lineb_sections_json', prefix: '#include <rgconf.h>', dependencies: rgconf_dep,
-        ) and meson.get_compiler('cpp').has_function(
-            'rginstanton_lineb_solve_configured', prefix: '#include <rginstanton.h>', dependencies: rginstanton_dep,
+        _rg_search = meson.get_compiler('cpp').has_function(
+            'rginstanton_lineb_solve_configured',
+            prefix: '#include <rginstanton.h>',
+            dependencies: rginstanton_dep,
         )
-            _deps += rgconf_dep
+        if _rg_search and not _rgconf_from_subproject
+            _rg_search = meson.get_compiler('cpp').has_function(
+                'rgconf_resolve_lineb_sections_json',
+                prefix: '#include <rgconf.h>',
+                dependencies: rgconf_dep,
+            )
+        endif
+        if _rg_search
+            if not _rgconf_ini
+                _deps += rgconf_dep
+            endif
             _args += ['-DWITH_RGINSTANTON_SEARCH']
         endif
     endif

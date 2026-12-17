@@ -27,9 +27,9 @@ jobs:
             rgmin_rev: f2527782713dcf4b4d5d91af9da1bba80c32bc0c
             instantons: true
           - label: saddle-0.9-with-instantons
-            rgsaddle_repo: HaoZeke/rgsaddle
+            rgsaddle_repo: OmniPotentRPC/rgsaddle
             rgsaddle_rev: 89c4a0697e29ca013f09dea9279ea968ce742bb8
-            rgmin_repo: HaoZeke/rgmin
+            rgmin_repo: OmniPotentRPC/rgmin
             rgmin_rev: d5c80fb682c5c91145b6e8622b4d0da71c50e900
             instantons: true
           - label: instantons-only
@@ -91,6 +91,17 @@ jobs:
             (cd "$RUNNER_TEMP/rginstanton" && cargo cinstall --locked --release --features capi \
               --prefix="$prefix" --libdir="$prefix/lib")
           fi
+          rgconf_rev=35b72927f5ffda8fdc90ad38f48e8eed983a2675
+          git clone --filter=blob:none https://github.com/OmniPotentRPC/rgconf.git "$RUNNER_TEMP/rgconf"
+          git -C "$RUNNER_TEMP/rgconf" checkout --detach "$rgconf_rev"
+          meson setup "$RUNNER_TEMP/rgconf-build" "$RUNNER_TEMP/rgconf" \
+            --prefix="$prefix" --libdir=lib --buildtype=release \
+            -Dschema_only=false
+          meson compile -C "$RUNNER_TEMP/rgconf-build"
+          meson install -C "$RUNNER_TEMP/rgconf-build"
+          test -f "$prefix/lib/librgconf_c_abi.so"
+          test -f "$prefix/include/rgconf.h"
+          test -f "$prefix/lib/pkgconfig/rgconf.pc"
           echo "RG_PREFIX=$prefix" >> "$GITHUB_ENV"
 
       - name: Compile
@@ -100,7 +111,8 @@ jobs:
         run: |
           export PKG_CONFIG_PATH="$RG_PREFIX/lib/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
           meson setup bbdir --prefix=$CONDA_PREFIX --libdir=lib --buildtype release \
-            -Dwith_rgmin=enabled -Dwith_rgsaddle="$SADDLE" -Dwith_rginstanton="$INSTANTONS"
+            -Dwith_rgmin=enabled -Dwith_rgsaddle="$SADDLE" -Dwith_rginstanton="$INSTANTONS" \
+            -Dwith_rgconf=auto
           meson compile -C bbdir
           export LD_LIBRARY_PATH="$RG_PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
           # Strip the terminal colors around each enabled/disabled value.
@@ -113,6 +125,12 @@ jobs:
           grep -Fq "LI-NEB rate orbit output: $LINEB_FEATURE" <<<"$features"
           grep -Fq "LI-NEB measured turning point: $LINEB_FEATURE" <<<"$features"
           grep -Fq "LI-NEB image Hessians and rate counts: $LINEB_FEATURE" <<<"$features"
+          grep -q -- "-DEON_HAS_RGCONF" bbdir/compile_commands.json
+          grep -Fq "rgconf parameter resolver: enabled" <<<"$features"
+          if [[ "$INSTANTONS" == true ]]; then
+            grep -q -- "-DWITH_RGINSTANTON_SEARCH" bbdir/compile_commands.json
+            grep -Fq "LI-NEB GP-assisted search: enabled" <<<"$features"
+          fi
 
       - name: Verify LI-NEB test registration
         if: matrix.instantons
