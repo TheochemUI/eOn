@@ -107,6 +107,9 @@ void XtsciMinMode::compute(std::shared_ptr<Matter> matter,
   if (initialDirection.rows() != nAtoms || initialDirection.cols() != 3) {
     throw std::runtime_error("xtsci min-mode direction shape");
   }
+  // rgsaddle does not see eOn's fixed-atom mask. Zero constrained
+  // components before the estimate, and again on the mode it returns.
+  initialDirection = initialDirection.array() * matter->getFree().array();
   // A direction without a norm names no mode. The host dimer normalizes it
   // to zero and reports a zero curvature along it; rgsaddle refuses such a
   // mode, so the estimate is the same here without a session call.
@@ -240,6 +243,19 @@ void XtsciMinMode::compute(std::shared_ptr<Matter> matter,
   checkStatus(modeRc, "rgsaddle_minmode_mode");
 #endif
   m_eigenvector = AtomMatrix::Map(mode.data(), nAtoms, 3);
+  m_eigenvector = m_eigenvector.array() * matter->getFree().array();
+  const double modeNorm = m_eigenvector.norm();
+  if (modeNorm > 1.0e-14) {
+    m_eigenvector /= modeNorm;
+  } else {
+    m_eigenvector.setZero();
+  }
+#if RGSADDLE_ABI_MINOR >= 5
+  if (m_session != nullptr && modeNorm > 1.0e-14) {
+    checkStatus(rgsaddle_minmode_set_mode(m_session, m_eigenvector.data()),
+                "rgsaddle_minmode_set_mode");
+  }
+#endif
   m_eigenvalue = report.curvature;
   statsCurvature = report.curvature;
   statsRotations = report.rotations;

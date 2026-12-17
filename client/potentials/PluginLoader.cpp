@@ -12,9 +12,53 @@
 #include "eon/potentials/PluginLoader.h"
 
 #include <algorithm>
+#include <cctype>
 #include <cstdlib>
 #include <filesystem>
 #include <sstream>
+#include <vector>
+
+namespace {
+
+// Config paths are colon-separated on every platform. A Windows drive
+// prefix (C:\ or C:/) is not a separator. Windows also accepts ';', the
+// environment-list separator, so an older config still loads.
+std::vector<std::string> split_config_paths(const std::string &text) {
+  std::vector<std::string> out;
+  std::string cur;
+  for (size_t i = 0; i < text.size(); ++i) {
+    const char c = text[i];
+#ifdef _WIN32
+    if (c == ';') {
+      if (!cur.empty()) {
+        out.push_back(std::move(cur));
+        cur.clear();
+      }
+      continue;
+    }
+    if (c == ':' && cur.size() == 1 &&
+        std::isalpha(static_cast<unsigned char>(cur[0])) &&
+        i + 1 < text.size() && (text[i + 1] == '\\' || text[i + 1] == '/')) {
+      cur.push_back(c);
+      continue;
+    }
+#endif
+    if (c == ':') {
+      if (!cur.empty()) {
+        out.push_back(std::move(cur));
+        cur.clear();
+      }
+      continue;
+    }
+    cur.push_back(c);
+  }
+  if (!cur.empty()) {
+    out.push_back(std::move(cur));
+  }
+  return out;
+}
+
+} // namespace
 
 namespace eonc {
 
@@ -74,26 +118,14 @@ void PluginLoader::add_config_paths(const std::string &colon_paths) {
   // Config paths have higher priority than env-var paths: promote existing
   // entries and insert new entries at the front in config order.
   std::vector<std::string> new_paths;
-#ifdef _WIN32
-  const char sep = ';';
-#else
-  const char sep = ':';
-#endif
-  std::string::size_type start = 0;
-  while (start < colon_paths.size()) {
-    auto pos = colon_paths.find(sep, start);
-    if (pos == std::string::npos)
-      pos = colon_paths.size();
-    if (pos > start) {
-      std::string p = colon_paths.substr(start, pos - start);
-      if (std::find(new_paths.begin(), new_paths.end(), p) == new_paths.end()) {
-        m_search_paths.erase(
-            std::remove(m_search_paths.begin(), m_search_paths.end(), p),
-            m_search_paths.end());
-        new_paths.push_back(std::move(p));
-      }
+  for (std::string p : split_config_paths(colon_paths)) {
+    if (std::find(new_paths.begin(), new_paths.end(), p) != new_paths.end()) {
+      continue;
     }
-    start = pos + 1;
+    m_search_paths.erase(
+        std::remove(m_search_paths.begin(), m_search_paths.end(), p),
+        m_search_paths.end());
+    new_paths.push_back(std::move(p));
   }
   m_search_paths.insert(m_search_paths.begin(), new_paths.begin(),
                         new_paths.end());
