@@ -354,12 +354,15 @@ NudgedElasticBand::NEBStatus NudgedElasticBand::compute() {
   int stall = 0;
 
   // Defer climbing image until its trigger fires so iteration-0 residual and
-  // baseline_force reflect plain NEB forces when ci_after is configured.
+  // baseline_force reflect plain NEB forces when ci_after is configured. Once
+  // triggered, CI stays latched on so tangential saddle forces do not toggle
+  // it back off on subsequent iterations.
   const auto &ciInitOpt = params.neb_options().climbing_image;
   const bool ciGated =
       ciInitOpt.enabled &&
       (std::isfinite(ciInitOpt.trigger_force) ||
        ciInitOpt.trigger_factor > 0.0);
+  bool ci_latched = ciInitOpt.enabled && !ciGated;
   if (ciGated) {
     setCIEnabled(false);
   }
@@ -491,13 +494,15 @@ NudgedElasticBand::NEBStatus NudgedElasticBand::compute() {
           "---------------------------------------------------------------\n");
     }
 
-    // CI active when force drops below relative threshold
-    bool ci_active =
-        params.neb_options().climbing_image.enabled &&
+    // Latch CI active once force drops below the relative or absolute trigger
+    if (params.neb_options().climbing_image.enabled && !ci_latched &&
         (activation_force <
              baseline_force *
                  params.neb_options().climbing_image.trigger_factor ||
-         activation_force < params.neb_options().climbing_image.trigger_force);
+         activation_force < params.neb_options().climbing_image.trigger_force)) {
+      ci_latched = true;
+    }
+    const bool ci_active = ci_latched;
 
     bool zoomedThisStep = false;
     if (iteration && !zoomDone && params.neb_options().zoom.enabled &&
@@ -646,7 +651,15 @@ NudgedElasticBand::NEBStatus NudgedElasticBand::compute() {
                           moveNow);
         }
       }
-      setCIEnabled(params.neb_options().climbing_image.enabled);
+      if (params.neb_options().climbing_image.enabled && !ci_latched &&
+          (activation_force <
+               baseline_force *
+                   params.neb_options().climbing_image.trigger_factor ||
+           activation_force <
+               params.neb_options().climbing_image.trigger_force)) {
+        ci_latched = true;
+      }
+      setCIEnabled(ci_latched);
     } else if (ci_active) {
       setCIEnabled(true);
     }
@@ -685,9 +698,6 @@ NudgedElasticBand::NEBStatus NudgedElasticBand::compute() {
         QUILL_LOG_DEBUG(log, "NEB converged\n");
         status = NEBStatus::GOOD;
         break;
-      }
-      if (ciGated && !ci_active) {
-        setCIEnabled(false);
       }
     }
   }
