@@ -349,44 +349,45 @@ Additional Inherited Members</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="ASE_8cpp_source.html#l00030">30</a> of file <a class="el" href="ASE_8cpp_source.html">ASE.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">   31</span>    : eonc::Potential(<a class="code hl_enumvalue" href="namespaceeonc.html#a175de7946a44a0ade4cdbc0c762661d2a0fe688b082b0929fe3f6cf195d7d371d">eonc::PotType::ASE_POT</a>, a_params) {</div>
-<div class="line"><span class="lineno">   32</span>  <a class="code hl_function" href="namespaceeonc.html#a3f9b51a0a8d8a0d0075699d7830db0bf">eonc::ensure_interpreter</a>();</div>
-<div class="line"><span class="lineno">   33</span>  <a class="code hl_variable" href="#aafc2c1607f256fb7d54562879fe9d8e8">counter</a> = 1;</div>
-<div class="line"><span class="lineno">   34</span>  std::string py_file = a_params.<a class="code hl_function" href="classeonc_1_1Parameters.html#a55e84b61b311cb38897a55eb0d2b39ae">potential_options</a>().<a class="code hl_variable" href="structeonc_1_1potential__options__t.html#af2d628521f966cc4022af4f2c31ffdfd">extPotPath</a>;</div>
-<div class="line"><span class="lineno">   35</span> </div>
-<div class="line"><span class="lineno">   36</span>  <span class="comment">// import</span></div>
-<div class="line"><span class="lineno">   37</span>  <span class="keywordflow">try</span> {</div>
-<div class="line"><span class="lineno">   38</span>    <span class="comment">// must briefly disable FPE because Python packages like Numpy causes it</span></div>
-<div class="line"><span class="lineno">   39</span>    <span class="comment">// during import</span></div>
-<div class="line"><span class="lineno">   40</span>    eonc::FPEHandler fpeh;</div>
-<div class="line"><span class="lineno">   41</span>    fpeh.<a class="code hl_function" href="classeonc_1_1FPEHandler.html#afd34f29eda64117a665d8340a5b43a1c">eat_fpe</a>();</div>
-<div class="line"><span class="lineno">   42</span> </div>
-<div class="line"><span class="lineno">   43</span>    <span class="comment">// Create a Python script to use importlib.util to load the module</span></div>
-<div class="line"><span class="lineno">   44</span>    py::exec(R<span class="stringliteral">&quot;(</span></div>
-<div class="line"><span class="lineno">   45</span><span class="stringliteral">            import sys</span></div>
-<div class="line"><span class="lineno">   46</span><span class="stringliteral">            import importlib.util</span></div>
-<div class="line"><span class="lineno">   47</span><span class="stringliteral"></span> </div>
-<div class="line"><span class="lineno">   48</span><span class="stringliteral">            def load_module_from_path(module_name, file_path):</span></div>
-<div class="line"><span class="lineno">   49</span><span class="stringliteral">                spec = importlib.util.spec_from_file_location(module_name, file_path)</span></div>
-<div class="line"><span class="lineno">   50</span><span class="stringliteral">                module = importlib.util.module_from_spec(spec)</span></div>
-<div class="line"><span class="lineno">   51</span><span class="stringliteral">                sys.modules[module_name] = module</span></div>
-<div class="line"><span class="lineno">   52</span><span class="stringliteral">                spec.loader.exec_module(module)</span></div>
-<div class="line"><span class="lineno">   53</span><span class="stringliteral">                return module</span></div>
-<div class="line"><span class="lineno">   54</span><span class="stringliteral">        )&quot;);</span></div>
-<div class="line"><span class="lineno">   55</span><span class="stringliteral"></span> </div>
-<div class="line"><span class="lineno">   56</span><span class="stringliteral">    </span><span class="comment">// Prepare the module name and file path</span></div>
-<div class="line"><span class="lineno">   57</span>    std::string module_name = <span class="stringliteral">&quot;ase_eon&quot;</span>;</div>
-<div class="line"><span class="lineno">   58</span>    py::object load_module = py::globals()[<span class="stringliteral">&quot;load_module_from_path&quot;</span>];</div>
-<div class="line"><span class="lineno">   59</span>    <a class="code hl_variable" href="#a81491b7344885e1fd6317112ff95ac5c">py_module</a> = load_module(module_name, py_file);</div>
-<div class="line"><span class="lineno">   60</span> </div>
-<div class="line"><span class="lineno">   61</span>    fpeh.<a class="code hl_function" href="classeonc_1_1FPEHandler.html#abce91443c8e3c366d6932a457145540a">restore_fpe</a>();</div>
+<p class="definition">Definition at line <a class="el" href="ASE_8cpp_source.html#l00031">31</a> of file <a class="el" href="ASE_8cpp_source.html">ASE.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">   32</span>    : eonc::Potential(<a class="code hl_enumvalue" href="namespaceeonc.html#a175de7946a44a0ade4cdbc0c762661d2a0fe688b082b0929fe3f6cf195d7d371d">eonc::PotType::ASE_POT</a>, a_params) {</div>
+<div class="line"><span class="lineno">   33</span>  <a class="code hl_function" href="namespaceeonc.html#a3f9b51a0a8d8a0d0075699d7830db0bf">eonc::ensure_interpreter</a>();</div>
+<div class="line"><span class="lineno">   34</span>  py::gil_scoped_acquire gil;</div>
+<div class="line"><span class="lineno">   35</span>  <a class="code hl_variable" href="#aafc2c1607f256fb7d54562879fe9d8e8">counter</a> = 1;</div>
+<div class="line"><span class="lineno">   36</span>  std::string py_file = a_params.<a class="code hl_function" href="classeonc_1_1Parameters.html#a55e84b61b311cb38897a55eb0d2b39ae">potential_options</a>().<a class="code hl_variable" href="structeonc_1_1potential__options__t.html#af2d628521f966cc4022af4f2c31ffdfd">extPotPath</a>;</div>
+<div class="line"><span class="lineno">   37</span> </div>
+<div class="line"><span class="lineno">   38</span>  <span class="comment">// import</span></div>
+<div class="line"><span class="lineno">   39</span>  <span class="keywordflow">try</span> {</div>
+<div class="line"><span class="lineno">   40</span>    <span class="comment">// must briefly disable FPE because Python packages like Numpy causes it</span></div>
+<div class="line"><span class="lineno">   41</span>    <span class="comment">// during import</span></div>
+<div class="line"><span class="lineno">   42</span>    eonc::FPEHandler fpeh;</div>
+<div class="line"><span class="lineno">   43</span>    fpeh.<a class="code hl_function" href="classeonc_1_1FPEHandler.html#afd34f29eda64117a665d8340a5b43a1c">eat_fpe</a>();</div>
+<div class="line"><span class="lineno">   44</span> </div>
+<div class="line"><span class="lineno">   45</span>    <span class="comment">// Create a Python script to use importlib.util to load the module</span></div>
+<div class="line"><span class="lineno">   46</span>    py::exec(R<span class="stringliteral">&quot;(</span></div>
+<div class="line"><span class="lineno">   47</span><span class="stringliteral">            import sys</span></div>
+<div class="line"><span class="lineno">   48</span><span class="stringliteral">            import importlib.util</span></div>
+<div class="line"><span class="lineno">   49</span><span class="stringliteral"></span> </div>
+<div class="line"><span class="lineno">   50</span><span class="stringliteral">            def load_module_from_path(module_name, file_path):</span></div>
+<div class="line"><span class="lineno">   51</span><span class="stringliteral">                spec = importlib.util.spec_from_file_location(module_name, file_path)</span></div>
+<div class="line"><span class="lineno">   52</span><span class="stringliteral">                module = importlib.util.module_from_spec(spec)</span></div>
+<div class="line"><span class="lineno">   53</span><span class="stringliteral">                sys.modules[module_name] = module</span></div>
+<div class="line"><span class="lineno">   54</span><span class="stringliteral">                spec.loader.exec_module(module)</span></div>
+<div class="line"><span class="lineno">   55</span><span class="stringliteral">                return module</span></div>
+<div class="line"><span class="lineno">   56</span><span class="stringliteral">        )&quot;);</span></div>
+<div class="line"><span class="lineno">   57</span><span class="stringliteral"></span> </div>
+<div class="line"><span class="lineno">   58</span><span class="stringliteral">    </span><span class="comment">// Prepare the module name and file path</span></div>
+<div class="line"><span class="lineno">   59</span>    std::string module_name = <span class="stringliteral">&quot;ase_eon&quot;</span>;</div>
+<div class="line"><span class="lineno">   60</span>    py::object load_module = py::globals()[<span class="stringliteral">&quot;load_module_from_path&quot;</span>];</div>
+<div class="line"><span class="lineno">   61</span>    <a class="code hl_variable" href="#a81491b7344885e1fd6317112ff95ac5c">py_module</a> = load_module(module_name, py_file);</div>
 <div class="line"><span class="lineno">   62</span> </div>
-<div class="line"><span class="lineno">   63</span>    <a class="code hl_variable" href="#a43439499be69e26cde587dfb73932825">calculator</a> = <a class="code hl_variable" href="#a81491b7344885e1fd6317112ff95ac5c">py_module</a>.attr(<span class="stringliteral">&quot;ase_calc&quot;</span>)();</div>
-<div class="line"><span class="lineno">   64</span>    <a class="code hl_variable" href="#ab2b826f3e99150d32a20e9eddc77801e">_calculate</a> = <a class="code hl_variable" href="#a81491b7344885e1fd6317112ff95ac5c">py_module</a>.attr(<span class="stringliteral">&quot;_calculate&quot;</span>);</div>
-<div class="line"><span class="lineno">   65</span>    <a class="code hl_variable" href="#a2bec677c372d3617db5de09cc1a368d7">has_batch_</a> = py::hasattr(<a class="code hl_variable" href="#a81491b7344885e1fd6317112ff95ac5c">py_module</a>, <span class="stringliteral">&quot;batch_calculate&quot;</span>);</div>
-<div class="line"><span class="lineno">   66</span>    <span class="keywordflow">if</span> (<a class="code hl_variable" href="#a2bec677c372d3617db5de09cc1a368d7">has_batch_</a>) {</div>
-<div class="line"><span class="lineno">   67</span>      <a class="code hl_variable" href="#a03a86653a0a73bca51cc760d525d8fc6">batch_calculate_</a> = <a class="code hl_variable" href="#a81491b7344885e1fd6317112ff95ac5c">py_module</a>.attr(<span class="stringliteral">&quot;batch_calculate&quot;</span>);</div>
+<div class="line"><span class="lineno">   63</span>    fpeh.<a class="code hl_function" href="classeonc_1_1FPEHandler.html#abce91443c8e3c366d6932a457145540a">restore_fpe</a>();</div>
+<div class="line"><span class="lineno">   64</span> </div>
+<div class="line"><span class="lineno">   65</span>    <a class="code hl_variable" href="#a43439499be69e26cde587dfb73932825">calculator</a> = <a class="code hl_variable" href="#a81491b7344885e1fd6317112ff95ac5c">py_module</a>.attr(<span class="stringliteral">&quot;ase_calc&quot;</span>)();</div>
+<div class="line"><span class="lineno">   66</span>    <a class="code hl_variable" href="#ab2b826f3e99150d32a20e9eddc77801e">_calculate</a> = <a class="code hl_variable" href="#a81491b7344885e1fd6317112ff95ac5c">py_module</a>.attr(<span class="stringliteral">&quot;_calculate&quot;</span>);</div>
+<div class="line"><span class="lineno">   67</span>    <a class="code hl_variable" href="#a2bec677c372d3617db5de09cc1a368d7">has_batch_</a> = py::hasattr(<a class="code hl_variable" href="#a81491b7344885e1fd6317112ff95ac5c">py_module</a>, <span class="stringliteral">&quot;batch_calculate&quot;</span>);</div>
+<div class="line"><span class="lineno">   68</span>    <span class="keywordflow">if</span> (<a class="code hl_variable" href="#a2bec677c372d3617db5de09cc1a368d7">has_batch_</a>) {</div>
+<div class="line"><span class="lineno">   69</span>      <a class="code hl_variable" href="#a03a86653a0a73bca51cc760d525d8fc6">batch_calculate_</a> = <a class="code hl_variable" href="#a81491b7344885e1fd6317112ff95ac5c">py_module</a>.attr(<span class="stringliteral">&quot;batch_calculate&quot;</span>);</div>
 <div class="ttc" id="aclassASE_html_a03a86653a0a73bca51cc760d525d8fc6"><div class="ttname"><a href="#a03a86653a0a73bca51cc760d525d8fc6">ASE::batch_calculate_</a></div><div class="ttdeci">py::object batch_calculate_</div><div class="ttdef"><b>Definition</b> <a href="ASE_8h_source.html#l00027">ASE.h:27</a></div></div>
 <div class="ttc" id="aclassASE_html_a2bec677c372d3617db5de09cc1a368d7"><div class="ttname"><a href="#a2bec677c372d3617db5de09cc1a368d7">ASE::has_batch_</a></div><div class="ttdeci">bool has_batch_</div><div class="ttdef"><b>Definition</b> <a href="ASE_8h_source.html#l00028">ASE.h:28</a></div></div>
 <div class="ttc" id="aclassASE_html_a43439499be69e26cde587dfb73932825"><div class="ttname"><a href="#a43439499be69e26cde587dfb73932825">ASE::calculator</a></div><div class="ttdeci">py::object calculator</div><div class="ttdef"><b>Definition</b> <a href="ASE_8h_source.html#l00024">ASE.h:24</a></div></div>
@@ -489,46 +490,46 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Implements <a class="el" href="classeonc_1_1Potential.html#a51a8f3110935f320fe1bfca4efa3bbb3">eonc::Potential</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="ASE_8cpp_source.html#l00069">69</a> of file <a class="el" href="ASE_8cpp_source.html">ASE.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">   70</span>                                  {</div>
-<div class="line"><span class="lineno">   71</span>    <a class="code hl_define" href="EonLogger_8h.html#a4cf9b473cf6a1d850b3725fca6805f86">EONC_LOG_ERROR</a>(<span class="stringliteral">&quot;ASE calculator import failed for {}: {}&quot;</span>, py_file,</div>
-<div class="line"><span class="lineno">   72</span>                   e.what());</div>
-<div class="line"><span class="lineno">   73</span>    <span class="keywordflow">throw</span> std::runtime_error(std::string(<span class="stringliteral">&quot;ASE calculator import failed: &quot;</span>) +</div>
-<div class="line"><span class="lineno">   74</span>                             e.what());</div>
-<div class="line"><span class="lineno">   75</span>  }</div>
-<div class="line"><span class="lineno">   76</span>  <span class="keywordflow">return</span>;</div>
-<div class="line"><span class="lineno">   77</span>}</div>
-<div class="line"><span class="lineno">   78</span> </div>
-<div class="line"><span class="lineno">   79</span><span class="keywordtype">void</span> <a class="code hl_function" href="#a76e329778602bb3421e16cacce8a4fbe">ASE::force</a>(<span class="keywordtype">long</span> nAtoms, <span class="keyword">const</span> <span class="keywordtype">double</span> *R, <span class="keyword">const</span> <span class="keywordtype">int</span> *atomicNrs, <span class="keywordtype">double</span> *F,</div>
-<div class="line"><span class="lineno">   80</span>                <span class="keywordtype">double</span> *U, <span class="keywordtype">double</span> *variance, <span class="keyword">const</span> <span class="keywordtype">double</span> *box) {</div>
-<div class="line"><span class="lineno">   81</span>  <span class="keywordflow">if</span> (variance != <span class="keyword">nullptr</span>) {</div>
-<div class="line"><span class="lineno">   82</span>    *variance = 0.0;</div>
-<div class="line"><span class="lineno">   83</span>  }</div>
-<div class="line"><span class="lineno">   84</span>  py::gil_scoped_acquire gil;</div>
-<div class="line"><span class="lineno">   85</span>  <span class="keywordflow">try</span> {</div>
-<div class="line"><span class="lineno">   86</span>    <span class="keyword">const</span> Eigen::Map&lt;const AtomMatrix&gt; positions(R, nAtoms, 3);</div>
-<div class="line"><span class="lineno">   87</span>    <span class="keyword">const</span> Eigen::Map&lt;const RotationMatrix&gt; boxx(box);</div>
-<div class="line"><span class="lineno">   88</span>    <span class="keyword">const</span> Eigen::Map&lt;const Eigen::VectorXi&gt; atmnmrs(atomicNrs, nAtoms);</div>
-<div class="line"><span class="lineno">   89</span> </div>
-<div class="line"><span class="lineno">   90</span>    std::tuple&lt;double, py::array_t&lt;double&gt;&gt; py_result =</div>
-<div class="line"><span class="lineno">   91</span>        <a class="code hl_variable" href="#ab2b826f3e99150d32a20e9eddc77801e">_calculate</a>(positions, atmnmrs, boxx, <a class="code hl_variable" href="#a43439499be69e26cde587dfb73932825">calculator</a>)</div>
-<div class="line"><span class="lineno">   92</span>            .cast&lt;std::tuple&lt;double, py::array_t&lt;double&gt;&gt;&gt;();</div>
-<div class="line"><span class="lineno">   93</span> </div>
-<div class="line"><span class="lineno">   94</span>    *U = std::get&lt;0&gt;(py_result);</div>
-<div class="line"><span class="lineno">   95</span>    py::array_t&lt;double&gt; forces = std::get&lt;1&gt;(py_result);</div>
-<div class="line"><span class="lineno">   96</span>    <span class="keyword">auto</span> buffer = forces.request();</div>
-<div class="line"><span class="lineno">   97</span>    <span class="keywordflow">if</span> (buffer.size &lt; nAtoms * 3) {</div>
-<div class="line"><span class="lineno">   98</span>      <span class="keywordflow">throw</span> std::runtime_error(</div>
-<div class="line"><span class="lineno">   99</span>          <span class="stringliteral">&quot;ASE _calculate returned forces of the wrong size&quot;</span>);</div>
-<div class="line"><span class="lineno">  100</span>    }</div>
-<div class="line"><span class="lineno">  101</span>    Eigen::Map&lt;AtomMatrix&gt;(F, nAtoms, 3) = Eigen::Map&lt;const AtomMatrix&gt;(</div>
-<div class="line"><span class="lineno">  102</span>        <span class="keyword">static_cast&lt;</span><span class="keyword">const </span><span class="keywordtype">double</span> *<span class="keyword">&gt;</span>(buffer.ptr), nAtoms, 3);</div>
-<div class="line"><span class="lineno">  103</span> </div>
-<div class="line"><span class="lineno">  104</span>  } <span class="keywordflow">catch</span> (py::error_already_set &amp;e) {</div>
-<div class="line"><span class="lineno">  105</span>    <a class="code hl_define" href="EonLogger_8h.html#a4cf9b473cf6a1d850b3725fca6805f86">EONC_LOG_ERROR</a>(<span class="stringliteral">&quot;ASE calculator Python error: {}&quot;</span>, e.what());</div>
-<div class="line"><span class="lineno">  106</span>    <span class="keywordflow">throw</span> std::runtime_error(std::string(<span class="stringliteral">&quot;ASE calculator Python error: &quot;</span>) +</div>
+<p class="definition">Definition at line <a class="el" href="ASE_8cpp_source.html#l00071">71</a> of file <a class="el" href="ASE_8cpp_source.html">ASE.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">   72</span>                                  {</div>
+<div class="line"><span class="lineno">   73</span>    <a class="code hl_define" href="EonLogger_8h.html#a4cf9b473cf6a1d850b3725fca6805f86">EONC_LOG_ERROR</a>(<span class="stringliteral">&quot;ASE calculator import failed for {}: {}&quot;</span>, py_file,</div>
+<div class="line"><span class="lineno">   74</span>                   e.what());</div>
+<div class="line"><span class="lineno">   75</span>    <span class="keywordflow">throw</span> std::runtime_error(std::string(<span class="stringliteral">&quot;ASE calculator import failed: &quot;</span>) +</div>
+<div class="line"><span class="lineno">   76</span>                             e.what());</div>
+<div class="line"><span class="lineno">   77</span>  }</div>
+<div class="line"><span class="lineno">   78</span>  <span class="keywordflow">return</span>;</div>
+<div class="line"><span class="lineno">   79</span>}</div>
+<div class="line"><span class="lineno">   80</span> </div>
+<div class="line"><span class="lineno">   81</span><span class="keywordtype">void</span> <a class="code hl_function" href="#a76e329778602bb3421e16cacce8a4fbe">ASE::force</a>(<span class="keywordtype">long</span> nAtoms, <span class="keyword">const</span> <span class="keywordtype">double</span> *R, <span class="keyword">const</span> <span class="keywordtype">int</span> *atomicNrs, <span class="keywordtype">double</span> *F,</div>
+<div class="line"><span class="lineno">   82</span>                <span class="keywordtype">double</span> *U, <span class="keywordtype">double</span> *variance, <span class="keyword">const</span> <span class="keywordtype">double</span> *box) {</div>
+<div class="line"><span class="lineno">   83</span>  <span class="keywordflow">if</span> (variance != <span class="keyword">nullptr</span>) {</div>
+<div class="line"><span class="lineno">   84</span>    *variance = 0.0;</div>
+<div class="line"><span class="lineno">   85</span>  }</div>
+<div class="line"><span class="lineno">   86</span>  py::gil_scoped_acquire gil;</div>
+<div class="line"><span class="lineno">   87</span>  <span class="keywordflow">try</span> {</div>
+<div class="line"><span class="lineno">   88</span>    <span class="keyword">const</span> Eigen::Map&lt;const AtomMatrix&gt; positions(R, nAtoms, 3);</div>
+<div class="line"><span class="lineno">   89</span>    <span class="keyword">const</span> Eigen::Map&lt;const RotationMatrix&gt; boxx(box);</div>
+<div class="line"><span class="lineno">   90</span>    <span class="keyword">const</span> Eigen::Map&lt;const Eigen::VectorXi&gt; atmnmrs(atomicNrs, nAtoms);</div>
+<div class="line"><span class="lineno">   91</span> </div>
+<div class="line"><span class="lineno">   92</span>    std::tuple&lt;double, py::array_t&lt;double&gt;&gt; py_result =</div>
+<div class="line"><span class="lineno">   93</span>        <a class="code hl_variable" href="#ab2b826f3e99150d32a20e9eddc77801e">_calculate</a>(positions, atmnmrs, boxx, <a class="code hl_variable" href="#a43439499be69e26cde587dfb73932825">calculator</a>)</div>
+<div class="line"><span class="lineno">   94</span>            .cast&lt;std::tuple&lt;double, py::array_t&lt;double&gt;&gt;&gt;();</div>
+<div class="line"><span class="lineno">   95</span> </div>
+<div class="line"><span class="lineno">   96</span>    *U = std::get&lt;0&gt;(py_result);</div>
+<div class="line"><span class="lineno">   97</span>    py::array_t&lt;double&gt; forces = std::get&lt;1&gt;(py_result);</div>
+<div class="line"><span class="lineno">   98</span>    <span class="keyword">auto</span> buffer = forces.request();</div>
+<div class="line"><span class="lineno">   99</span>    <span class="keywordflow">if</span> (buffer.size &lt; nAtoms * 3) {</div>
+<div class="line"><span class="lineno">  100</span>      <span class="keywordflow">throw</span> std::runtime_error(</div>
+<div class="line"><span class="lineno">  101</span>          <span class="stringliteral">&quot;ASE _calculate returned forces of the wrong size&quot;</span>);</div>
+<div class="line"><span class="lineno">  102</span>    }</div>
+<div class="line"><span class="lineno">  103</span>    Eigen::Map&lt;AtomMatrix&gt;(F, nAtoms, 3) = Eigen::Map&lt;const AtomMatrix&gt;(</div>
+<div class="line"><span class="lineno">  104</span>        <span class="keyword">static_cast&lt;</span><span class="keyword">const </span><span class="keywordtype">double</span> *<span class="keyword">&gt;</span>(buffer.ptr), nAtoms, 3);</div>
+<div class="line"><span class="lineno">  105</span> </div>
+<div class="line"><span class="lineno">  106</span>  } <span class="keywordflow">catch</span> (py::error_already_set &amp;e) {</div>
+<div class="line"><span class="lineno">  107</span>    <a class="code hl_define" href="EonLogger_8h.html#a4cf9b473cf6a1d850b3725fca6805f86">EONC_LOG_ERROR</a>(<span class="stringliteral">&quot;ASE calculator Python error: {}&quot;</span>, e.what());</div>
+<div class="line"><span class="lineno">  108</span>    <span class="keywordflow">throw</span> std::runtime_error(std::string(<span class="stringliteral">&quot;ASE calculator Python error: &quot;</span>) +</div>
 <div class="ttc" id="aEonLogger_8h_html_a4cf9b473cf6a1d850b3725fca6805f86"><div class="ttname"><a href="EonLogger_8h.html#a4cf9b473cf6a1d850b3725fca6805f86">EONC_LOG_ERROR</a></div><div class="ttdeci">#define EONC_LOG_ERROR(...)</div><div class="ttdef"><b>Definition</b> <a href="EonLogger_8h_source.html#l00472">EonLogger.h:472</a></div></div>
-<div class="ttc" id="aclassASE_html_a76e329778602bb3421e16cacce8a4fbe"><div class="ttname"><a href="#a76e329778602bb3421e16cacce8a4fbe">ASE::force</a></div><div class="ttdeci">void force(long nAtoms, const double *R, const int *atomicNrs, double *F, double *U, double *variance, const double *box) override</div><div class="ttdef"><b>Definition</b> <a href="ASE_8cpp_source.html#l00069">ASE.cpp:69</a></div></div>
+<div class="ttc" id="aclassASE_html_a76e329778602bb3421e16cacce8a4fbe"><div class="ttname"><a href="#a76e329778602bb3421e16cacce8a4fbe">ASE::force</a></div><div class="ttdeci">void force(long nAtoms, const double *R, const int *atomicNrs, double *F, double *U, double *variance, const double *box) override</div><div class="ttdef"><b>Definition</b> <a href="ASE_8cpp_source.html#l00071">ASE.cpp:71</a></div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -591,66 +592,69 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Reimplemented from <a class="el" href="classeonc_1_1Potential.html#aa66e1416134ff55639a6d20a34e3c1c1">eonc::Potential</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="ASE_8cpp_source.html#l00108">108</a> of file <a class="el" href="ASE_8cpp_source.html">ASE.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  108</span>                                  {</div>
-<div class="line"><span class="lineno">  109</span>    <a class="code hl_define" href="EonLogger_8h.html#a4cf9b473cf6a1d850b3725fca6805f86">EONC_LOG_ERROR</a>(<span class="stringliteral">&quot;ASE calculator C++ exception: {}&quot;</span>, e.what());</div>
-<div class="line"><span class="lineno">  110</span>    <span class="keywordflow">throw</span> std::runtime_error(std::string(<span class="stringliteral">&quot;ASE calculator C++ exception: &quot;</span>) +</div>
-<div class="line"><span class="lineno">  111</span>                             e.what());</div>
-<div class="line"><span class="lineno">  112</span>  }</div>
-<div class="line"><span class="lineno">  113</span> </div>
-<div class="line"><span class="lineno">  114</span>  <a class="code hl_variable" href="#aafc2c1607f256fb7d54562879fe9d8e8">counter</a>++;</div>
-<div class="line"><span class="lineno">  115</span>  <span class="keywordflow">return</span>;</div>
-<div class="line"><span class="lineno">  116</span>}</div>
-<div class="line"><span class="lineno">  117</span> </div>
-<div class="line"><span class="lineno">  118</span><span class="keywordtype">void</span> <a class="code hl_function" href="#a8f19bffa4b531c4e8b1033362da43311">ASE::forceBatch</a>(<span class="keywordtype">long</span> nSystems, <span class="keywordtype">long</span> nAtoms, <span class="keyword">const</span> <span class="keywordtype">double</span> *<span class="keyword">const</span> *positions,</div>
-<div class="line"><span class="lineno">  119</span>                     <span class="keyword">const</span> <span class="keywordtype">int</span> *<span class="keyword">const</span> *atomicNrs, <span class="keywordtype">double</span> *<span class="keyword">const</span> *forces,</div>
-<div class="line"><span class="lineno">  120</span>                     <span class="keywordtype">double</span> *energies, <span class="keywordtype">double</span> *variances,</div>
-<div class="line"><span class="lineno">  121</span>                     <span class="keyword">const</span> <span class="keywordtype">double</span> *<span class="keyword">const</span> *boxes) {</div>
-<div class="line"><span class="lineno">  122</span>  <span class="keywordflow">if</span> (!<a class="code hl_variable" href="#a2bec677c372d3617db5de09cc1a368d7">has_batch_</a>) {</div>
-<div class="line"><span class="lineno">  123</span>    <a class="code hl_function" href="classeonc_1_1Potential.html#aa66e1416134ff55639a6d20a34e3c1c1">eonc::Potential::forceBatch</a>(nSystems, nAtoms, positions, atomicNrs, forces,</div>
-<div class="line"><span class="lineno">  124</span>                                energies, variances, boxes);</div>
-<div class="line"><span class="lineno">  125</span>    <span class="keywordflow">return</span>;</div>
-<div class="line"><span class="lineno">  126</span>  }</div>
-<div class="line"><span class="lineno">  127</span>  py::gil_scoped_acquire gil;</div>
-<div class="line"><span class="lineno">  128</span>  <span class="keywordflow">try</span> {</div>
-<div class="line"><span class="lineno">  129</span>    <span class="keyword">const</span> <span class="keyword">auto</span> ns = <span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(nSystems);</div>
-<div class="line"><span class="lineno">  130</span>    <span class="keyword">const</span> <span class="keyword">auto</span> na = <span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(nAtoms);</div>
-<div class="line"><span class="lineno">  131</span>    std::vector&lt;double&gt; R_data(ns * na * 3);</div>
-<div class="line"><span class="lineno">  132</span>    std::vector&lt;int&gt; Z_data(ns * na);</div>
-<div class="line"><span class="lineno">  133</span>    std::vector&lt;double&gt; box_data(ns * 9);</div>
-<div class="line"><span class="lineno">  134</span>    <span class="keywordflow">for</span> (<span class="keywordtype">long</span> s = 0; s &lt; nSystems; ++s) {</div>
-<div class="line"><span class="lineno">  135</span>      std::copy(positions[s], positions[s] + <span class="keyword">static_cast&lt;</span><span class="keywordtype">long</span><span class="keyword">&gt;</span>(na) * 3,</div>
-<div class="line"><span class="lineno">  136</span>                R_data.data() + <span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(s) * na * 3);</div>
-<div class="line"><span class="lineno">  137</span>      std::copy(atomicNrs[s], atomicNrs[s] + nAtoms,</div>
-<div class="line"><span class="lineno">  138</span>                Z_data.data() + <span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(s) * na);</div>
-<div class="line"><span class="lineno">  139</span>      std::copy(boxes[s], boxes[s] + 9,</div>
-<div class="line"><span class="lineno">  140</span>                box_data.data() + <span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(s) * 9);</div>
-<div class="line"><span class="lineno">  141</span>    }</div>
-<div class="line"><span class="lineno">  142</span>    py::array_t&lt;double&gt; R_np({ns, na, <span class="keywordtype">size_t</span>{3}}, R_data.data());</div>
-<div class="line"><span class="lineno">  143</span>    py::array_t&lt;int&gt; Z_np({ns, na}, Z_data.data());</div>
-<div class="line"><span class="lineno">  144</span>    py::array_t&lt;double&gt; box_np({ns, <span class="keywordtype">size_t</span>{3}, <span class="keywordtype">size_t</span>{3}}, box_data.data());</div>
-<div class="line"><span class="lineno">  145</span>    <span class="keyword">auto</span> py_result =</div>
-<div class="line"><span class="lineno">  146</span>        <a class="code hl_variable" href="#a03a86653a0a73bca51cc760d525d8fc6">batch_calculate_</a>(R_np, Z_np, box_np, <a class="code hl_variable" href="#a43439499be69e26cde587dfb73932825">calculator</a>)</div>
-<div class="line"><span class="lineno">  147</span>            .cast&lt;std::tuple&lt;py::array_t&lt;double&gt;, py::array_t&lt;double&gt;&gt;&gt;();</div>
-<div class="line"><span class="lineno">  148</span>    py::array_t&lt;double&gt; E = std::get&lt;0&gt;(py_result);</div>
-<div class="line"><span class="lineno">  149</span>    py::array_t&lt;double&gt; F = std::get&lt;1&gt;(py_result);</div>
-<div class="line"><span class="lineno">  150</span>    <span class="keyword">auto</span> bufE = E.request();</div>
-<div class="line"><span class="lineno">  151</span>    <span class="keyword">auto</span> bufF = F.request();</div>
-<div class="line"><span class="lineno">  152</span>    <span class="keywordflow">if</span> (bufE.size &lt; nSystems || bufF.size &lt; nSystems * nAtoms * 3) {</div>
-<div class="line"><span class="lineno">  153</span>      <span class="keywordflow">throw</span> std::runtime_error(</div>
-<div class="line"><span class="lineno">  154</span>          <span class="stringliteral">&quot;ASE batch_calculate returned energies/forces of the wrong size&quot;</span>);</div>
-<div class="line"><span class="lineno">  155</span>    }</div>
-<div class="line"><span class="lineno">  156</span>    <span class="keyword">auto</span> *ePtr = <span class="keyword">static_cast&lt;</span><span class="keywordtype">double</span> *<span class="keyword">&gt;</span>(bufE.ptr);</div>
-<div class="line"><span class="lineno">  157</span>    <span class="keyword">auto</span> *fPtr = <span class="keyword">static_cast&lt;</span><span class="keywordtype">double</span> *<span class="keyword">&gt;</span>(bufF.ptr);</div>
-<div class="line"><span class="lineno">  158</span>    std::copy(ePtr, ePtr + nSystems, energies);</div>
-<div class="line"><span class="lineno">  159</span>    <span class="keywordflow">for</span> (<span class="keywordtype">long</span> s = 0; s &lt; nSystems; ++s) {</div>
-<div class="line"><span class="lineno">  160</span>      std::copy(fPtr + s * nAtoms * 3, fPtr + (s + 1) * nAtoms * 3, forces[s]);</div>
-<div class="line"><span class="lineno">  161</span>      <span class="keywordflow">if</span> (variances) {</div>
-<div class="line"><span class="lineno">  162</span>        variances[s] = 0.0;</div>
-<div class="line"><span class="lineno">  163</span>      }</div>
-<div class="line"><span class="lineno">  164</span>    }</div>
-<div class="line"><span class="lineno">  165</span>  } <span class="keywordflow">catch</span> (py::error_already_set &amp;e) {</div>
-<div class="ttc" id="aclassASE_html_a8f19bffa4b531c4e8b1033362da43311"><div class="ttname"><a href="#a8f19bffa4b531c4e8b1033362da43311">ASE::forceBatch</a></div><div class="ttdeci">void forceBatch(long nSystems, long nAtoms, const double *const *positions, const int *const *atomicNrs, double *const *forces, double *energies, double *variances, const double *const *boxes) override</div><div class="ttdef"><b>Definition</b> <a href="ASE_8cpp_source.html#l00108">ASE.cpp:108</a></div></div>
+<p class="definition">Definition at line <a class="el" href="ASE_8cpp_source.html#l00110">110</a> of file <a class="el" href="ASE_8cpp_source.html">ASE.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  110</span>                                  {</div>
+<div class="line"><span class="lineno">  111</span>    <a class="code hl_define" href="EonLogger_8h.html#a4cf9b473cf6a1d850b3725fca6805f86">EONC_LOG_ERROR</a>(<span class="stringliteral">&quot;ASE calculator C++ exception: {}&quot;</span>, e.what());</div>
+<div class="line"><span class="lineno">  112</span>    <span class="keywordflow">throw</span> std::runtime_error(std::string(<span class="stringliteral">&quot;ASE calculator C++ exception: &quot;</span>) +</div>
+<div class="line"><span class="lineno">  113</span>                             e.what());</div>
+<div class="line"><span class="lineno">  114</span>  }</div>
+<div class="line"><span class="lineno">  115</span> </div>
+<div class="line"><span class="lineno">  116</span>  <a class="code hl_variable" href="#aafc2c1607f256fb7d54562879fe9d8e8">counter</a>++;</div>
+<div class="line"><span class="lineno">  117</span>  <span class="keywordflow">return</span>;</div>
+<div class="line"><span class="lineno">  118</span>}</div>
+<div class="line"><span class="lineno">  119</span> </div>
+<div class="line"><span class="lineno">  120</span><span class="keywordtype">void</span> <a class="code hl_function" href="#a8f19bffa4b531c4e8b1033362da43311">ASE::forceBatch</a>(<span class="keywordtype">long</span> nSystems, <span class="keywordtype">long</span> nAtoms, <span class="keyword">const</span> <span class="keywordtype">double</span> *<span class="keyword">const</span> *positions,</div>
+<div class="line"><span class="lineno">  121</span>                     <span class="keyword">const</span> <span class="keywordtype">int</span> *<span class="keyword">const</span> *atomicNrs, <span class="keywordtype">double</span> *<span class="keyword">const</span> *forces,</div>
+<div class="line"><span class="lineno">  122</span>                     <span class="keywordtype">double</span> *energies, <span class="keywordtype">double</span> *variances,</div>
+<div class="line"><span class="lineno">  123</span>                     <span class="keyword">const</span> <span class="keywordtype">double</span> *<span class="keyword">const</span> *boxes) {</div>
+<div class="line"><span class="lineno">  124</span>  <span class="keywordflow">if</span> (!<a class="code hl_variable" href="#a2bec677c372d3617db5de09cc1a368d7">has_batch_</a>) {</div>
+<div class="line"><span class="lineno">  125</span>    <a class="code hl_function" href="classeonc_1_1Potential.html#aa66e1416134ff55639a6d20a34e3c1c1">eonc::Potential::forceBatch</a>(nSystems, nAtoms, positions, atomicNrs, forces,</div>
+<div class="line"><span class="lineno">  126</span>                                energies, variances, boxes);</div>
+<div class="line"><span class="lineno">  127</span>    <span class="keywordflow">return</span>;</div>
+<div class="line"><span class="lineno">  128</span>  }</div>
+<div class="line"><span class="lineno">  129</span>  py::gil_scoped_acquire gil;</div>
+<div class="line"><span class="lineno">  130</span>  <span class="keywordflow">try</span> {</div>
+<div class="line"><span class="lineno">  131</span>    <span class="keyword">const</span> <span class="keyword">auto</span> ns = <span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(nSystems);</div>
+<div class="line"><span class="lineno">  132</span>    <span class="keyword">const</span> <span class="keyword">auto</span> na = <span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(nAtoms);</div>
+<div class="line"><span class="lineno">  133</span>    std::vector&lt;double&gt; R_data(ns * na * 3);</div>
+<div class="line"><span class="lineno">  134</span>    std::vector&lt;int&gt; Z_data(ns * na);</div>
+<div class="line"><span class="lineno">  135</span>    std::vector&lt;double&gt; box_data(ns * 9);</div>
+<div class="line"><span class="lineno">  136</span>    <span class="keywordflow">for</span> (<span class="keywordtype">long</span> s = 0; s &lt; nSystems; ++s) {</div>
+<div class="line"><span class="lineno">  137</span>      std::copy(positions[s], positions[s] + <span class="keyword">static_cast&lt;</span><span class="keywordtype">long</span><span class="keyword">&gt;</span>(na) * 3,</div>
+<div class="line"><span class="lineno">  138</span>                R_data.data() + <span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(s) * na * 3);</div>
+<div class="line"><span class="lineno">  139</span>      std::copy(atomicNrs[s], atomicNrs[s] + nAtoms,</div>
+<div class="line"><span class="lineno">  140</span>                Z_data.data() + <span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(s) * na);</div>
+<div class="line"><span class="lineno">  141</span>      std::copy(boxes[s], boxes[s] + 9,</div>
+<div class="line"><span class="lineno">  142</span>                box_data.data() + <span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(s) * 9);</div>
+<div class="line"><span class="lineno">  143</span>    }</div>
+<div class="line"><span class="lineno">  144</span>    py::array_t&lt;double&gt; R_np({ns, na, <span class="keywordtype">size_t</span>{3}}, R_data.data());</div>
+<div class="line"><span class="lineno">  145</span>    py::array_t&lt;int&gt; Z_np({ns, na}, Z_data.data());</div>
+<div class="line"><span class="lineno">  146</span>    py::array_t&lt;double&gt; box_np({ns, <span class="keywordtype">size_t</span>{3}, <span class="keywordtype">size_t</span>{3}}, box_data.data());</div>
+<div class="line"><span class="lineno">  147</span>    <span class="keyword">auto</span> py_result =</div>
+<div class="line"><span class="lineno">  148</span>        <a class="code hl_variable" href="#a03a86653a0a73bca51cc760d525d8fc6">batch_calculate_</a>(R_np, Z_np, box_np, <a class="code hl_variable" href="#a43439499be69e26cde587dfb73932825">calculator</a>)</div>
+<div class="line"><span class="lineno">  149</span>            .cast&lt;std::tuple&lt;py::array_t&lt;double&gt;, py::array_t&lt;double&gt;&gt;&gt;();</div>
+<div class="line"><span class="lineno">  150</span>    py::array_t&lt;double&gt; E = std::get&lt;0&gt;(py_result);</div>
+<div class="line"><span class="lineno">  151</span>    py::array_t&lt;double&gt; F = std::get&lt;1&gt;(py_result);</div>
+<div class="line"><span class="lineno">  152</span>    <span class="keyword">auto</span> bufE = E.request();</div>
+<div class="line"><span class="lineno">  153</span>    <span class="keyword">auto</span> bufF = F.request();</div>
+<div class="line"><span class="lineno">  154</span>    <span class="keywordflow">if</span> (bufE.size &lt; nSystems || bufF.size &lt; nSystems * nAtoms * 3) {</div>
+<div class="line"><span class="lineno">  155</span>      <span class="keywordflow">throw</span> std::runtime_error(</div>
+<div class="line"><span class="lineno">  156</span>          <span class="stringliteral">&quot;ASE batch_calculate returned energies/forces of the wrong size&quot;</span>);</div>
+<div class="line"><span class="lineno">  157</span>    }</div>
+<div class="line"><span class="lineno">  158</span>    <span class="keyword">auto</span> *ePtr = <span class="keyword">static_cast&lt;</span><span class="keywordtype">double</span> *<span class="keyword">&gt;</span>(bufE.ptr);</div>
+<div class="line"><span class="lineno">  159</span>    <span class="keyword">auto</span> *fPtr = <span class="keyword">static_cast&lt;</span><span class="keywordtype">double</span> *<span class="keyword">&gt;</span>(bufF.ptr);</div>
+<div class="line"><span class="lineno">  160</span>    std::copy(ePtr, ePtr + nSystems, energies);</div>
+<div class="line"><span class="lineno">  161</span>    <span class="keywordflow">for</span> (<span class="keywordtype">long</span> s = 0; s &lt; nSystems; ++s) {</div>
+<div class="line"><span class="lineno">  162</span>      std::copy(fPtr + s * nAtoms * 3, fPtr + (s + 1) * nAtoms * 3, forces[s]);</div>
+<div class="line"><span class="lineno">  163</span>      <span class="keywordflow">if</span> (variances) {</div>
+<div class="line"><span class="lineno">  164</span>        variances[s] = 0.0;</div>
+<div class="line"><span class="lineno">  165</span>      }</div>
+<div class="line"><span class="lineno">  166</span>    }</div>
+<div class="line"><span class="lineno">  167</span>  } <span class="keywordflow">catch</span> (py::error_already_set &amp;e) {</div>
+<div class="line"><span class="lineno">  168</span>    <a class="code hl_define" href="EonLogger_8h.html#a4cf9b473cf6a1d850b3725fca6805f86">EONC_LOG_ERROR</a>(<span class="stringliteral">&quot;ASE calculator Python error: {}&quot;</span>, e.what());</div>
+<div class="line"><span class="lineno">  169</span>    <span class="keywordflow">throw</span> std::runtime_error(std::string(<span class="stringliteral">&quot;ASE calculator Python error: &quot;</span>) +</div>
+<div class="line"><span class="lineno">  170</span>                             e.what());</div>
+<div class="ttc" id="aclassASE_html_a8f19bffa4b531c4e8b1033362da43311"><div class="ttname"><a href="#a8f19bffa4b531c4e8b1033362da43311">ASE::forceBatch</a></div><div class="ttdeci">void forceBatch(long nSystems, long nAtoms, const double *const *positions, const int *const *atomicNrs, double *const *forces, double *energies, double *variances, const double *const *boxes) override</div><div class="ttdef"><b>Definition</b> <a href="ASE_8cpp_source.html#l00110">ASE.cpp:110</a></div></div>
 <div class="ttc" id="aclasseonc_1_1Potential_html_aa66e1416134ff55639a6d20a34e3c1c1"><div class="ttname"><a href="classeonc_1_1Potential.html#aa66e1416134ff55639a6d20a34e3c1c1">eonc::Potential::forceBatch</a></div><div class="ttdeci">virtual void forceBatch(long nSystems, long nAtoms, const double *const *positions, const int *const *atomicNrs, double *const *forces, double *energies, double *variances, const double *const *boxes)</div><div class="ttdef"><b>Definition</b> <a href="Potential_8h_source.html#l00244">Potential.h:244</a></div></div>
 </div><!-- fragment -->
 </div>

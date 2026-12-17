@@ -415,48 +415,53 @@ Additional Inherited Members</h2></td></tr>
 <div class="fragment"><div class="line"><span class="lineno">   74</span>                                                                   {</div>
 <div class="line"><span class="lineno">   75</span>  <span class="comment">// Saddle search moves this Matter after the solver is constructed.</span></div>
 <div class="line"><span class="lineno">   76</span>  *<a class="code hl_variable" href="#a47051a8e1b8743c3580b3fdd60f08d09">matterCenter</a> = *matter;</div>
-<div class="line"><span class="lineno">   77</span>  <a class="code hl_variable" href="#a001d28cebc10cef421f8af185dc8e459">atoms_config</a> = <a class="code hl_function" href="namespaceeonc_1_1helpers.html#a606a2242b9a884edbadfa66ab6adaa4e">eonc::helpers::eon_matter_to_atmconf</a>(matter.get());</div>
-<div class="line"><span class="lineno">   78</span>  copyAtomMatrixToCoord(matter-&gt;getPositionsFree(), <a class="code hl_variable" href="#a94378cc10f091bd1c499536169aed6a6">R_init</a>);</div>
-<div class="line"><span class="lineno">   79</span>  <a class="code hl_variable" href="#a9359b5ad5b68ffae81ed385a6c8420ed">init_middle_point</a>.clear();</div>
-<div class="line"><span class="lineno">   80</span>  <a class="code hl_variable" href="#a9359b5ad5b68ffae81ed385a6c8420ed">init_middle_point</a>.R = <a class="code hl_variable" href="#a94378cc10f091bd1c499536169aed6a6">R_init</a>;</div>
-<div class="line"><span class="lineno">   81</span>  <a class="code hl_variable" href="#a14a444135806c7aa6e1bd7aa19933ad6">init_observations</a>.clear();</div>
-<div class="line"><span class="lineno">   82</span>  <a class="code hl_variable" href="#aff47a44ab29818032c80b7ab1424a2d7">problem_setup</a>.activateFrozenAtoms(</div>
-<div class="line"><span class="lineno">   83</span>      <a class="code hl_variable" href="#a94378cc10f091bd1c499536169aed6a6">R_init</a>, <a class="code hl_variable" href="classeonc_1_1LowestEigenmode.html#a372b0c7160716051cd847072498d8322">params</a>.gpr_dimer_options().active_radius, <a class="code hl_variable" href="#a001d28cebc10cef421f8af185dc8e459">atoms_config</a>);</div>
-<div class="line"><span class="lineno">   84</span>  <a class="code hl_typedef" href="Eigen_8h.html#aea209ab15a3a73f26fa44267131921dd">AtomMatrix</a> freeOrient(<a class="code hl_variable" href="#a47051a8e1b8743c3580b3fdd60f08d09">matterCenter</a>-&gt;numberOfFreeAtoms(), 3);</div>
-<div class="line"><span class="lineno">   85</span>  <span class="keywordtype">int</span> j = 0;</div>
-<div class="line"><span class="lineno">   86</span>  <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; i &lt; <a class="code hl_variable" href="#a47051a8e1b8743c3580b3fdd60f08d09">matterCenter</a>-&gt;numberOfAtoms(); i++) {</div>
-<div class="line"><span class="lineno">   87</span>    <span class="keywordflow">if</span> (!<a class="code hl_variable" href="#a47051a8e1b8743c3580b3fdd60f08d09">matterCenter</a>-&gt;getFixed(i)) {</div>
-<div class="line"><span class="lineno">   88</span>      freeOrient.row(j) = initialDirectionAtomMatrix.row(i);</div>
-<div class="line"><span class="lineno">   89</span>      j++;</div>
-<div class="line"><span class="lineno">   90</span>      <span class="keywordflow">if</span> (j == <a class="code hl_variable" href="#a47051a8e1b8743c3580b3fdd60f08d09">matterCenter</a>-&gt;numberOfFreeAtoms()) {</div>
-<div class="line"><span class="lineno">   91</span>        <span class="keywordflow">break</span>;</div>
-<div class="line"><span class="lineno">   92</span>      }</div>
-<div class="line"><span class="lineno">   93</span>    }</div>
-<div class="line"><span class="lineno">   94</span>  }</div>
-<div class="line"><span class="lineno">   95</span>  copyAtomMatrixToCoord(freeOrient, <a class="code hl_variable" href="#a4297263107ea753f2cb8646998e36953">orient_init</a>);</div>
-<div class="line"><span class="lineno">   96</span>  <a class="code hl_variable" href="#ac267702e593ac66180297f7693c97574">atomic_dimer</a>.initialize(<a class="code hl_variable" href="#a6bf96d87488cf0f75bf0472f7983a606">p</a>, <a class="code hl_variable" href="#a14a444135806c7aa6e1bd7aa19933ad6">init_observations</a>, <a class="code hl_variable" href="#a9359b5ad5b68ffae81ed385a6c8420ed">init_middle_point</a>, <a class="code hl_variable" href="#a4297263107ea753f2cb8646998e36953">orient_init</a>,</div>
-<div class="line"><span class="lineno">   97</span>                          <a class="code hl_variable" href="#a001d28cebc10cef421f8af185dc8e459">atoms_config</a>);</div>
-<div class="line"><span class="lineno">   98</span> </div>
-<div class="line"><span class="lineno">   99</span>  <span class="keyword">auto</span> potential =</div>
-<div class="line"><span class="lineno">  100</span>      <a class="code hl_function" href="namespaceeonc_1_1helpers.html#a67ab5cb7bee60443753fcae864fd27e4">eonc::helpers::sharePotential</a>(<a class="code hl_function" href="namespaceeonc_1_1helpers.html#a5f1e0c7a3fbf2324d5e6c2b84c0ddb86">eonc::helpers::makePotential</a>(<a class="code hl_variable" href="classeonc_1_1LowestEigenmode.html#a372b0c7160716051cd847072498d8322">params</a>));</div>
-<div class="line"><span class="lineno">  101</span>  pot::PotentialWrapper wrapper(</div>
-<div class="line"><span class="lineno">  102</span>      [&amp;potential](<span class="keywordtype">long</span> N, <span class="keyword">const</span> <span class="keywordtype">double</span> *R, <span class="keyword">const</span> <span class="keywordtype">int</span> *atomicNrs, <span class="keywordtype">double</span> *F,</div>
-<div class="line"><span class="lineno">  103</span>                   <span class="keywordtype">double</span> *U, <span class="keywordtype">double</span> *variance, <span class="keyword">const</span> <span class="keywordtype">double</span> *box) {</div>
-<div class="line"><span class="lineno">  104</span>        potential-&gt;force(N, R, atomicNrs, F, U, variance, box);</div>
-<div class="line"><span class="lineno">  105</span>      });</div>
-<div class="line"><span class="lineno">  106</span>  <span class="comment">// Restore traps if execute throws. The saddle-search catch must not</span></div>
-<div class="line"><span class="lineno">  107</span>  <span class="comment">// leave later force calls running with traps still masked.</span></div>
-<div class="line"><span class="lineno">  108</span>  {</div>
-<div class="line"><span class="lineno">  109</span>    eonc::FPEGuard fpe;</div>
-<div class="line"><span class="lineno">  110</span>    <a class="code hl_variable" href="#ac267702e593ac66180297f7693c97574">atomic_dimer</a>.execute(wrapper);</div>
-<div class="line"><span class="lineno">  111</span>  }</div>
-<div class="line"><span class="lineno">  112</span>  <span class="comment">// Forcefully set the right positions</span></div>
-<div class="line"><span class="lineno">  113</span>  matter-&gt;setPositionsFreeV(<a class="code hl_variable" href="#ac267702e593ac66180297f7693c97574">atomic_dimer</a>.getFinalCoordOfMidPoint());</div>
-<div class="line"><span class="lineno">  114</span>  this-&gt;<a class="code hl_variable" href="classeonc_1_1LowestEigenmode.html#aaddd4f58289e430dcb327c814d9b1874">totalIterations</a> = <a class="code hl_variable" href="#ac267702e593ac66180297f7693c97574">atomic_dimer</a>.getIterations();</div>
-<div class="line"><span class="lineno">  115</span>  this-&gt;<a class="code hl_variable" href="classeonc_1_1LowestEigenmode.html#a724f93c18ebe10e59fb24d29cf0703c1">totalForceCalls</a> = <a class="code hl_variable" href="#ac267702e593ac66180297f7693c97574">atomic_dimer</a>.getTotalForceCalls();</div>
-<div class="line"><span class="lineno">  116</span>  <a class="code hl_variable" href="classeonc_1_1LowestEigenmode.html#a37333ab6591b41d3d0e0a5e5f0481300">pot</a>-&gt;forceCallCounter = <a class="code hl_variable" href="#ac267702e593ac66180297f7693c97574">atomic_dimer</a>.getTotalForceCalls();</div>
-<div class="line"><span class="lineno">  117</span>  <span class="keywordflow">return</span>;</div>
-<div class="line"><span class="lineno">  118</span>}</div>
+<div class="line"><span class="lineno">   77</span>  <span class="keyword">const</span> <a class="code hl_typedef" href="Eigen_8h.html#a5a21583e98df78e5b867b370291714d0">Matrix3d</a> cell =</div>
+<div class="line"><span class="lineno">   78</span>      matter-&gt;getPeriodic() ? matter-&gt;getCell() : Matrix3d::Zero();</div>
+<div class="line"><span class="lineno">   79</span>  <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; i &lt; 9; i++) {</div>
+<div class="line"><span class="lineno">   80</span>    <a class="code hl_variable" href="#a6bf96d87488cf0f75bf0472f7983a606">p</a>.cell_dimensions.value[i] = cell.data()[i];</div>
+<div class="line"><span class="lineno">   81</span>  }</div>
+<div class="line"><span class="lineno">   82</span>  <a class="code hl_variable" href="#a001d28cebc10cef421f8af185dc8e459">atoms_config</a> = <a class="code hl_function" href="namespaceeonc_1_1helpers.html#a606a2242b9a884edbadfa66ab6adaa4e">eonc::helpers::eon_matter_to_atmconf</a>(matter.get());</div>
+<div class="line"><span class="lineno">   83</span>  copyAtomMatrixToCoord(matter-&gt;getPositionsFree(), <a class="code hl_variable" href="#a94378cc10f091bd1c499536169aed6a6">R_init</a>);</div>
+<div class="line"><span class="lineno">   84</span>  <a class="code hl_variable" href="#a9359b5ad5b68ffae81ed385a6c8420ed">init_middle_point</a>.clear();</div>
+<div class="line"><span class="lineno">   85</span>  <a class="code hl_variable" href="#a9359b5ad5b68ffae81ed385a6c8420ed">init_middle_point</a>.R = <a class="code hl_variable" href="#a94378cc10f091bd1c499536169aed6a6">R_init</a>;</div>
+<div class="line"><span class="lineno">   86</span>  <a class="code hl_variable" href="#a14a444135806c7aa6e1bd7aa19933ad6">init_observations</a>.clear();</div>
+<div class="line"><span class="lineno">   87</span>  <a class="code hl_variable" href="#aff47a44ab29818032c80b7ab1424a2d7">problem_setup</a>.activateFrozenAtoms(</div>
+<div class="line"><span class="lineno">   88</span>      <a class="code hl_variable" href="#a94378cc10f091bd1c499536169aed6a6">R_init</a>, <a class="code hl_variable" href="classeonc_1_1LowestEigenmode.html#a372b0c7160716051cd847072498d8322">params</a>.gpr_dimer_options().active_radius, <a class="code hl_variable" href="#a001d28cebc10cef421f8af185dc8e459">atoms_config</a>);</div>
+<div class="line"><span class="lineno">   89</span>  <a class="code hl_typedef" href="Eigen_8h.html#aea209ab15a3a73f26fa44267131921dd">AtomMatrix</a> freeOrient(<a class="code hl_variable" href="#a47051a8e1b8743c3580b3fdd60f08d09">matterCenter</a>-&gt;numberOfFreeAtoms(), 3);</div>
+<div class="line"><span class="lineno">   90</span>  <span class="keywordtype">int</span> j = 0;</div>
+<div class="line"><span class="lineno">   91</span>  <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; i &lt; <a class="code hl_variable" href="#a47051a8e1b8743c3580b3fdd60f08d09">matterCenter</a>-&gt;numberOfAtoms(); i++) {</div>
+<div class="line"><span class="lineno">   92</span>    <span class="keywordflow">if</span> (!<a class="code hl_variable" href="#a47051a8e1b8743c3580b3fdd60f08d09">matterCenter</a>-&gt;getFixed(i)) {</div>
+<div class="line"><span class="lineno">   93</span>      freeOrient.row(j) = initialDirectionAtomMatrix.row(i);</div>
+<div class="line"><span class="lineno">   94</span>      j++;</div>
+<div class="line"><span class="lineno">   95</span>      <span class="keywordflow">if</span> (j == <a class="code hl_variable" href="#a47051a8e1b8743c3580b3fdd60f08d09">matterCenter</a>-&gt;numberOfFreeAtoms()) {</div>
+<div class="line"><span class="lineno">   96</span>        <span class="keywordflow">break</span>;</div>
+<div class="line"><span class="lineno">   97</span>      }</div>
+<div class="line"><span class="lineno">   98</span>    }</div>
+<div class="line"><span class="lineno">   99</span>  }</div>
+<div class="line"><span class="lineno">  100</span>  copyAtomMatrixToCoord(freeOrient, <a class="code hl_variable" href="#a4297263107ea753f2cb8646998e36953">orient_init</a>);</div>
+<div class="line"><span class="lineno">  101</span>  <a class="code hl_variable" href="#ac267702e593ac66180297f7693c97574">atomic_dimer</a>.initialize(<a class="code hl_variable" href="#a6bf96d87488cf0f75bf0472f7983a606">p</a>, <a class="code hl_variable" href="#a14a444135806c7aa6e1bd7aa19933ad6">init_observations</a>, <a class="code hl_variable" href="#a9359b5ad5b68ffae81ed385a6c8420ed">init_middle_point</a>, <a class="code hl_variable" href="#a4297263107ea753f2cb8646998e36953">orient_init</a>,</div>
+<div class="line"><span class="lineno">  102</span>                          <a class="code hl_variable" href="#a001d28cebc10cef421f8af185dc8e459">atoms_config</a>);</div>
+<div class="line"><span class="lineno">  103</span> </div>
+<div class="line"><span class="lineno">  104</span>  <span class="keyword">auto</span> potential =</div>
+<div class="line"><span class="lineno">  105</span>      <a class="code hl_function" href="namespaceeonc_1_1helpers.html#a67ab5cb7bee60443753fcae864fd27e4">eonc::helpers::sharePotential</a>(<a class="code hl_function" href="namespaceeonc_1_1helpers.html#a5f1e0c7a3fbf2324d5e6c2b84c0ddb86">eonc::helpers::makePotential</a>(<a class="code hl_variable" href="classeonc_1_1LowestEigenmode.html#a372b0c7160716051cd847072498d8322">params</a>));</div>
+<div class="line"><span class="lineno">  106</span>  pot::PotentialWrapper wrapper(</div>
+<div class="line"><span class="lineno">  107</span>      [&amp;potential](<span class="keywordtype">long</span> N, <span class="keyword">const</span> <span class="keywordtype">double</span> *R, <span class="keyword">const</span> <span class="keywordtype">int</span> *atomicNrs, <span class="keywordtype">double</span> *F,</div>
+<div class="line"><span class="lineno">  108</span>                   <span class="keywordtype">double</span> *U, <span class="keywordtype">double</span> *variance, <span class="keyword">const</span> <span class="keywordtype">double</span> *box) {</div>
+<div class="line"><span class="lineno">  109</span>        potential-&gt;force(N, R, atomicNrs, F, U, variance, box);</div>
+<div class="line"><span class="lineno">  110</span>      });</div>
+<div class="line"><span class="lineno">  111</span>  <span class="comment">// Restore traps if execute throws. The saddle-search catch must not</span></div>
+<div class="line"><span class="lineno">  112</span>  <span class="comment">// leave later force calls running with traps still masked.</span></div>
+<div class="line"><span class="lineno">  113</span>  {</div>
+<div class="line"><span class="lineno">  114</span>    eonc::FPEGuard fpe;</div>
+<div class="line"><span class="lineno">  115</span>    <a class="code hl_variable" href="#ac267702e593ac66180297f7693c97574">atomic_dimer</a>.execute(wrapper);</div>
+<div class="line"><span class="lineno">  116</span>  }</div>
+<div class="line"><span class="lineno">  117</span>  <span class="comment">// Forcefully set the right positions</span></div>
+<div class="line"><span class="lineno">  118</span>  matter-&gt;setPositionsFreeV(<a class="code hl_variable" href="#ac267702e593ac66180297f7693c97574">atomic_dimer</a>.getFinalCoordOfMidPoint());</div>
+<div class="line"><span class="lineno">  119</span>  this-&gt;<a class="code hl_variable" href="classeonc_1_1LowestEigenmode.html#aaddd4f58289e430dcb327c814d9b1874">totalIterations</a> = <a class="code hl_variable" href="#ac267702e593ac66180297f7693c97574">atomic_dimer</a>.getIterations();</div>
+<div class="line"><span class="lineno">  120</span>  this-&gt;<a class="code hl_variable" href="classeonc_1_1LowestEigenmode.html#a724f93c18ebe10e59fb24d29cf0703c1">totalForceCalls</a> = <a class="code hl_variable" href="#ac267702e593ac66180297f7693c97574">atomic_dimer</a>.getTotalForceCalls();</div>
+<div class="line"><span class="lineno">  121</span>  <a class="code hl_variable" href="classeonc_1_1LowestEigenmode.html#a37333ab6591b41d3d0e0a5e5f0481300">pot</a>-&gt;forceCallCounter = <a class="code hl_variable" href="#ac267702e593ac66180297f7693c97574">atomic_dimer</a>.getTotalForceCalls();</div>
+<div class="line"><span class="lineno">  122</span>  <span class="keywordflow">return</span>;</div>
+<div class="line"><span class="lineno">  123</span>}</div>
 <div class="ttc" id="aEigen_8h_html_aea209ab15a3a73f26fa44267131921dd"><div class="ttname"><a href="Eigen_8h.html#aea209ab15a3a73f26fa44267131921dd">AtomMatrix</a></div><div class="ttdeci">Eigen::Matrix&lt; double, Eigen::Dynamic, 3, eOnStorageOrder &gt; AtomMatrix</div><div class="ttdef"><b>Definition</b> <a href="Eigen_8h_source.html#l00037">Eigen.h:37</a></div></div>
 <div class="ttc" id="aclasseonc_1_1AtomicGPDimer_html_a001d28cebc10cef421f8af185dc8e459"><div class="ttname"><a href="#a001d28cebc10cef421f8af185dc8e459">eonc::AtomicGPDimer::atoms_config</a></div><div class="ttdeci">gpr::AtomsConfiguration atoms_config</div><div class="ttdef"><b>Definition</b> <a href="AtomicGPDimer_8h_source.html#l00053">AtomicGPDimer.h:53</a></div></div>
 <div class="ttc" id="aclasseonc_1_1AtomicGPDimer_html_a14a444135806c7aa6e1bd7aa19933ad6"><div class="ttname"><a href="#a14a444135806c7aa6e1bd7aa19933ad6">eonc::AtomicGPDimer::init_observations</a></div><div class="ttdeci">gpr::Observation init_observations</div><div class="ttdef"><b>Definition</b> <a href="AtomicGPDimer_8h_source.html#l00054">AtomicGPDimer.h:54</a></div></div>
@@ -532,10 +537,10 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Implements <a class="el" href="classeonc_1_1LowestEigenmode.html#a6fffec92e8e345dc32dd8a46e689b4ab">eonc::LowestEigenmode</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="AtomicGPDimer_8cpp_source.html#l00120">120</a> of file <a class="el" href="AtomicGPDimer_8cpp_source.html">AtomicGPDimer.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  120</span>                                    {</div>
-<div class="line"><span class="lineno">  121</span>  <span class="keywordflow">return</span> <a class="code hl_variable" href="#ac267702e593ac66180297f7693c97574">atomic_dimer</a>.getFinalCurvature();</div>
-<div class="line"><span class="lineno">  122</span>}</div>
+<p class="definition">Definition at line <a class="el" href="AtomicGPDimer_8cpp_source.html#l00125">125</a> of file <a class="el" href="AtomicGPDimer_8cpp_source.html">AtomicGPDimer.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  125</span>                                    {</div>
+<div class="line"><span class="lineno">  126</span>  <span class="keywordflow">return</span> <a class="code hl_variable" href="#ac267702e593ac66180297f7693c97574">atomic_dimer</a>.getFinalCurvature();</div>
+<div class="line"><span class="lineno">  127</span>}</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -564,27 +569,27 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Implements <a class="el" href="classeonc_1_1LowestEigenmode.html#af3f08bac4c99061f6fe82c75edd6417d">eonc::LowestEigenmode</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="AtomicGPDimer_8cpp_source.html#l00124">124</a> of file <a class="el" href="AtomicGPDimer_8cpp_source.html">AtomicGPDimer.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  124</span>                                         {</div>
-<div class="line"><span class="lineno">  125</span>  <span class="keyword">const</span> gpr::Coord &amp;orient = <a class="code hl_variable" href="#ac267702e593ac66180297f7693c97574">atomic_dimer</a>.getFinalOrientation();</div>
-<div class="line"><span class="lineno">  126</span>  <span class="keyword">const</span> <span class="keywordtype">long</span> nFree = <a class="code hl_variable" href="#a47051a8e1b8743c3580b3fdd60f08d09">matterCenter</a>-&gt;numberOfFreeAtoms();</div>
-<div class="line"><span class="lineno">  127</span>  <span class="keyword">const</span> <span class="keywordtype">long</span> nAtoms = <a class="code hl_variable" href="#a47051a8e1b8743c3580b3fdd60f08d09">matterCenter</a>-&gt;numberOfAtoms();</div>
-<div class="line"><span class="lineno">  128</span>  <span class="keywordflow">if</span> (nFree &lt;= 0 || orient.size() != 3 * nFree) {</div>
-<div class="line"><span class="lineno">  129</span>    <span class="keywordflow">return</span> AtomMatrix::Zero(nAtoms, 3);</div>
-<div class="line"><span class="lineno">  130</span>  }</div>
-<div class="line"><span class="lineno">  131</span>  <a class="code hl_typedef" href="Eigen_8h.html#aea209ab15a3a73f26fa44267131921dd">AtomMatrix</a> freeMode = Eigen::Map&lt;const AtomMatrix&gt;(orient.data(), nFree, 3);</div>
-<div class="line"><span class="lineno">  132</span>  <span class="keywordflow">if</span> (nFree == nAtoms) {</div>
-<div class="line"><span class="lineno">  133</span>    <span class="keywordflow">return</span> freeMode;</div>
-<div class="line"><span class="lineno">  134</span>  }</div>
-<div class="line"><span class="lineno">  135</span>  <a class="code hl_typedef" href="Eigen_8h.html#aea209ab15a3a73f26fa44267131921dd">AtomMatrix</a> full = AtomMatrix::Zero(nAtoms, 3);</div>
-<div class="line"><span class="lineno">  136</span>  <span class="keywordtype">long</span> k = 0;</div>
-<div class="line"><span class="lineno">  137</span>  <span class="keywordflow">for</span> (<span class="keywordtype">long</span> i = 0; i &lt; nAtoms; ++i) {</div>
-<div class="line"><span class="lineno">  138</span>    <span class="keywordflow">if</span> (!<a class="code hl_variable" href="#a47051a8e1b8743c3580b3fdd60f08d09">matterCenter</a>-&gt;getFixed(i)) {</div>
-<div class="line"><span class="lineno">  139</span>      full.row(i) = freeMode.row(k++);</div>
-<div class="line"><span class="lineno">  140</span>    }</div>
-<div class="line"><span class="lineno">  141</span>  }</div>
-<div class="line"><span class="lineno">  142</span>  <span class="keywordflow">return</span> full;</div>
-<div class="line"><span class="lineno">  143</span>}</div>
+<p class="definition">Definition at line <a class="el" href="AtomicGPDimer_8cpp_source.html#l00129">129</a> of file <a class="el" href="AtomicGPDimer_8cpp_source.html">AtomicGPDimer.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  129</span>                                         {</div>
+<div class="line"><span class="lineno">  130</span>  <span class="keyword">const</span> gpr::Coord &amp;orient = <a class="code hl_variable" href="#ac267702e593ac66180297f7693c97574">atomic_dimer</a>.getFinalOrientation();</div>
+<div class="line"><span class="lineno">  131</span>  <span class="keyword">const</span> <span class="keywordtype">long</span> nFree = <a class="code hl_variable" href="#a47051a8e1b8743c3580b3fdd60f08d09">matterCenter</a>-&gt;numberOfFreeAtoms();</div>
+<div class="line"><span class="lineno">  132</span>  <span class="keyword">const</span> <span class="keywordtype">long</span> nAtoms = <a class="code hl_variable" href="#a47051a8e1b8743c3580b3fdd60f08d09">matterCenter</a>-&gt;numberOfAtoms();</div>
+<div class="line"><span class="lineno">  133</span>  <span class="keywordflow">if</span> (nFree &lt;= 0 || orient.size() != 3 * nFree) {</div>
+<div class="line"><span class="lineno">  134</span>    <span class="keywordflow">return</span> AtomMatrix::Zero(nAtoms, 3);</div>
+<div class="line"><span class="lineno">  135</span>  }</div>
+<div class="line"><span class="lineno">  136</span>  <a class="code hl_typedef" href="Eigen_8h.html#aea209ab15a3a73f26fa44267131921dd">AtomMatrix</a> freeMode = Eigen::Map&lt;const AtomMatrix&gt;(orient.data(), nFree, 3);</div>
+<div class="line"><span class="lineno">  137</span>  <span class="keywordflow">if</span> (nFree == nAtoms) {</div>
+<div class="line"><span class="lineno">  138</span>    <span class="keywordflow">return</span> freeMode;</div>
+<div class="line"><span class="lineno">  139</span>  }</div>
+<div class="line"><span class="lineno">  140</span>  <a class="code hl_typedef" href="Eigen_8h.html#aea209ab15a3a73f26fa44267131921dd">AtomMatrix</a> full = AtomMatrix::Zero(nAtoms, 3);</div>
+<div class="line"><span class="lineno">  141</span>  <span class="keywordtype">long</span> k = 0;</div>
+<div class="line"><span class="lineno">  142</span>  <span class="keywordflow">for</span> (<span class="keywordtype">long</span> i = 0; i &lt; nAtoms; ++i) {</div>
+<div class="line"><span class="lineno">  143</span>    <span class="keywordflow">if</span> (!<a class="code hl_variable" href="#a47051a8e1b8743c3580b3fdd60f08d09">matterCenter</a>-&gt;getFixed(i)) {</div>
+<div class="line"><span class="lineno">  144</span>      full.row(i) = freeMode.row(k++);</div>
+<div class="line"><span class="lineno">  145</span>    }</div>
+<div class="line"><span class="lineno">  146</span>  }</div>
+<div class="line"><span class="lineno">  147</span>  <span class="keywordflow">return</span> full;</div>
+<div class="line"><span class="lineno">  148</span>}</div>
 </div><!-- fragment -->
 </div>
 </div>

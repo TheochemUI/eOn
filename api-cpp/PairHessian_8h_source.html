@@ -260,7 +260,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('PairHessian_8h
 <div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span>                         <span class="keyword">const</span> Eigen::Vector3d &amp;rij, <span class="keywordtype">double</span> k_par,</div>
 <div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span>                         <span class="keywordtype">double</span> k_perp) {</div>
 <div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> r = rij.norm();</div>
-<div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span>  <span class="keywordflow">if</span> (r &lt; 1.0e-14 || (!std::isfinite(k_par) &amp;&amp; !std::isfinite(k_perp))) {</div>
+<div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span>  <span class="keywordflow">if</span> (r &lt; 1.0e-14 || !std::isfinite(k_par) || !std::isfinite(k_perp)) {</div>
 <div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span>    <span class="keywordflow">return</span>;</div>
 <div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span>  }</div>
 <div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span>  <span class="keywordflow">if</span> (k_par == 0.0 &amp;&amp; k_perp == 0.0) {</div>

@@ -430,7 +430,7 @@ Private Attributes</h2></td></tr>
 <div class="line"><span class="lineno">   45</span>  <span class="keywordflow">if</span> (R == <span class="keyword">nullptr</span> || (n &gt; 0 &amp;&amp; box == <span class="keyword">nullptr</span>)) {</div>
 <div class="line"><span class="lineno">   46</span>    <span class="keywordflow">throw</span> std::invalid_argument(<span class="stringliteral">&quot;VesinNeighbors::compute: null R or box&quot;</span>);</div>
 <div class="line"><span class="lineno">   47</span>  }</div>
-<div class="line"><span class="lineno">   48</span>  <span class="keywordflow">if</span> (opt.cutoff &lt;= 0.0) {</div>
+<div class="line"><span class="lineno">   48</span>  <span class="keywordflow">if</span> (n == 0 || opt.cutoff &lt;= 0.0) {</div>
 <div class="line"><span class="lineno">   49</span>    <a class="code hl_function" href="#a1112082018d8c7b824d15e0a8a989ba3">free_list</a>();</div>
 <div class="line"><span class="lineno">   50</span>    <span class="keywordflow">return</span>;</div>
 <div class="line"><span class="lineno">   51</span>  }</div>
@@ -462,17 +462,19 @@ Private Attributes</h2></td></tr>
 <div class="line"><span class="lineno">   77</span>  <span class="keywordtype">int</span> status =</div>
 <div class="line"><span class="lineno">   78</span>      vesin_neighbors(<span class="keyword">reinterpret_cast&lt;</span><span class="keyword">const </span><span class="keywordtype">double</span> (*)[3]<span class="keyword">&gt;</span>(R), n, box33,</div>
 <div class="line"><span class="lineno">   79</span>                      periodic, cpu, vopt, &amp;<a class="code hl_variable" href="#a6d7874cc3032e22c9ba6c46978484147">list_</a>, &amp;error_message);</div>
-<div class="line"><span class="lineno">   80</span>  <span class="keywordflow">if</span> (status != EXIT_SUCCESS) {</div>
-<div class="line"><span class="lineno">   81</span>    std::string err = <span class="stringliteral">&quot;vesin_neighbors failed&quot;</span>;</div>
-<div class="line"><span class="lineno">   82</span>    <span class="keywordflow">if</span> (error_message != <span class="keyword">nullptr</span>) {</div>
-<div class="line"><span class="lineno">   83</span>      err += <span class="stringliteral">&quot;: &quot;</span>;</div>
-<div class="line"><span class="lineno">   84</span>      err += error_message;</div>
-<div class="line"><span class="lineno">   85</span>    }</div>
-<div class="line"><span class="lineno">   86</span>    <a class="code hl_function" href="#a1112082018d8c7b824d15e0a8a989ba3">free_list</a>();</div>
-<div class="line"><span class="lineno">   87</span>    <span class="keywordflow">throw</span> std::runtime_error(err);</div>
-<div class="line"><span class="lineno">   88</span>  }</div>
-<div class="line"><span class="lineno">   89</span>  <a class="code hl_variable" href="#a2c375c43c369dd784c2319220b27e89a">owns_</a> = <span class="keyword">true</span>;</div>
-<div class="line"><span class="lineno">   90</span>}</div>
+<div class="line"><span class="lineno">   80</span>  <span class="comment">// vesin_neighbors may allocate opaque state inside list_ before returning an</span></div>
+<div class="line"><span class="lineno">   81</span>  <span class="comment">// error on a first build; mark ownership before free_list() so it is freed.</span></div>
+<div class="line"><span class="lineno">   82</span>  <a class="code hl_variable" href="#a2c375c43c369dd784c2319220b27e89a">owns_</a> = <span class="keyword">true</span>;</div>
+<div class="line"><span class="lineno">   83</span>  <span class="keywordflow">if</span> (status != EXIT_SUCCESS) {</div>
+<div class="line"><span class="lineno">   84</span>    std::string err = <span class="stringliteral">&quot;vesin_neighbors failed&quot;</span>;</div>
+<div class="line"><span class="lineno">   85</span>    <span class="keywordflow">if</span> (error_message != <span class="keyword">nullptr</span>) {</div>
+<div class="line"><span class="lineno">   86</span>      err += <span class="stringliteral">&quot;: &quot;</span>;</div>
+<div class="line"><span class="lineno">   87</span>      err += error_message;</div>
+<div class="line"><span class="lineno">   88</span>    }</div>
+<div class="line"><span class="lineno">   89</span>    <a class="code hl_function" href="#a1112082018d8c7b824d15e0a8a989ba3">free_list</a>();</div>
+<div class="line"><span class="lineno">   90</span>    <span class="keywordflow">throw</span> std::runtime_error(err);</div>
+<div class="line"><span class="lineno">   91</span>  }</div>
+<div class="line"><span class="lineno">   92</span>}</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -736,16 +738,16 @@ Private Attributes</h2></td></tr>
 <p>Steal ownership of the internal list (for Metatomic custom deleters). </p>
 <p>After release, this object is empty until the next <span class="tt"><a class="el" href="#ab548af1230dbf3ec9413a278e2632422" title="Build / rebuild the list.">compute</a></span>. </p>
 
-<p class="definition">Definition at line <a class="el" href="VesinNeighbors_8cpp_source.html#l00092">92</a> of file <a class="el" href="VesinNeighbors_8cpp_source.html">VesinNeighbors.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">   92</span>                                           {</div>
-<div class="line"><span class="lineno">   93</span>  <span class="keywordflow">if</span> (!<a class="code hl_variable" href="#a2c375c43c369dd784c2319220b27e89a">owns_</a>) {</div>
-<div class="line"><span class="lineno">   94</span>    <span class="keywordflow">return</span> <span class="keyword">nullptr</span>;</div>
-<div class="line"><span class="lineno">   95</span>  }</div>
-<div class="line"><span class="lineno">   96</span>  <span class="keyword">auto</span> heap = std::make_unique&lt;VesinNeighborList&gt;(<a class="code hl_variable" href="#a6d7874cc3032e22c9ba6c46978484147">list_</a>);</div>
-<div class="line"><span class="lineno">   97</span>  <a class="code hl_variable" href="#a6d7874cc3032e22c9ba6c46978484147">list_</a> = VesinNeighborList{};</div>
-<div class="line"><span class="lineno">   98</span>  <a class="code hl_variable" href="#a2c375c43c369dd784c2319220b27e89a">owns_</a> = <span class="keyword">false</span>;</div>
-<div class="line"><span class="lineno">   99</span>  <span class="keywordflow">return</span> heap.release();</div>
-<div class="line"><span class="lineno">  100</span>}</div>
+<p class="definition">Definition at line <a class="el" href="VesinNeighbors_8cpp_source.html#l00094">94</a> of file <a class="el" href="VesinNeighbors_8cpp_source.html">VesinNeighbors.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">   94</span>                                           {</div>
+<div class="line"><span class="lineno">   95</span>  <span class="keywordflow">if</span> (!<a class="code hl_variable" href="#a2c375c43c369dd784c2319220b27e89a">owns_</a>) {</div>
+<div class="line"><span class="lineno">   96</span>    <span class="keywordflow">return</span> <span class="keyword">nullptr</span>;</div>
+<div class="line"><span class="lineno">   97</span>  }</div>
+<div class="line"><span class="lineno">   98</span>  <span class="keyword">auto</span> heap = std::make_unique&lt;VesinNeighborList&gt;(<a class="code hl_variable" href="#a6d7874cc3032e22c9ba6c46978484147">list_</a>);</div>
+<div class="line"><span class="lineno">   99</span>  <a class="code hl_variable" href="#a6d7874cc3032e22c9ba6c46978484147">list_</a> = VesinNeighborList{};</div>
+<div class="line"><span class="lineno">  100</span>  <a class="code hl_variable" href="#a2c375c43c369dd784c2319220b27e89a">owns_</a> = <span class="keyword">false</span>;</div>
+<div class="line"><span class="lineno">  101</span>  <span class="keywordflow">return</span> heap.release();</div>
+<div class="line"><span class="lineno">  102</span>}</div>
 </div><!-- fragment -->
 </div>
 </div>

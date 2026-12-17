@@ -325,6 +325,10 @@ Private Member Functions</h2></td></tr>
 Static Private Member Functions</h2></td></tr>
 <tr class="memitem:a2cd6df791bd6368a14b5cdb1e1b685df" id="r_a2cd6df791bd6368a14b5cdb1e1b685df"><td class="memItemLeft">static void&#160;</td><td class="memItemRight"><a class="el" href="#a2cd6df791bd6368a14b5cdb1e1b685df">clearHandshakeFiles</a> ()</td></tr>
 </table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pri-attribs" class="groupheader"><a id="pri-attribs" name="pri-attribs"></a>
+Private Attributes</h2></td></tr>
+<tr class="memitem:a9da0ffd1183e98dc322b78cefef5fb12" id="r_a9da0ffd1183e98dc322b78cefef5fb12"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a9da0ffd1183e98dc322b78cefef5fb12">cleaned_</a> {false}</td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pri-static-attribs" class="groupheader"><a id="pri-static-attribs" name="pri-static-attribs"></a>
 Static Private Attributes</h2></td></tr>
 <tr class="memitem:a6e027149212a59db32dacaa9d4ca3240" id="r_a6e027149212a59db32dacaa9d4ca3240"><td class="memItemLeft">static bool&#160;</td><td class="memItemRight"><a class="el" href="#a6e027149212a59db32dacaa9d4ca3240">firstRun</a> = true</td></tr>
@@ -424,23 +428,30 @@ Additional Inherited Members</h2></td></tr>
 
 <p class="definition">Definition at line <a class="el" href="VASP_8cpp_source.html#l00126">126</a> of file <a class="el" href="VASP_8cpp_source.html">VASP.cpp</a>.</p>
 <div class="fragment"><div class="line"><span class="lineno">  126</span>                           {</div>
-<div class="line"><span class="lineno">  127</span>  <a class="code hl_variable" href="#a01db62b78dec1432dcdbbc268ca2b951">vaspRunCount</a>--;</div>
-<div class="line"><span class="lineno">  128</span>  <span class="keywordflow">if</span> (<a class="code hl_variable" href="#a01db62b78dec1432dcdbbc268ca2b951">vaspRunCount</a> &lt; 1) {</div>
-<div class="line"><span class="lineno">  129</span>    <span class="comment">// Runs from a destructor, so it reports rather than throws.</span></div>
-<div class="line"><span class="lineno">  130</span>    std::ofstream stopcar(kStopCarFile, std::ios::trunc);</div>
-<div class="line"><span class="lineno">  131</span>    <span class="keywordflow">if</span> (!stopcar) {</div>
-<div class="line"><span class="lineno">  132</span>      <a class="code hl_define" href="EonLogger_8h.html#a85fddaf0620c36ee3fcf865df53a9327">EONC_LOG_WARNING</a>(<span class="stringliteral">&quot;Could not open {} to stop VASP&quot;</span>, kStopCarFile);</div>
-<div class="line"><span class="lineno">  133</span>      <span class="keywordflow">return</span>;</div>
-<div class="line"><span class="lineno">  134</span>    }</div>
-<div class="line"><span class="lineno">  135</span>    stopcar &lt;&lt; <span class="stringliteral">&quot;LABORT = .TRUE.\n&quot;</span>;</div>
-<div class="line"><span class="lineno">  136</span>    stopcar.close();</div>
+<div class="line"><span class="lineno">  127</span>  <span class="keywordflow">if</span> (<a class="code hl_variable" href="#a9da0ffd1183e98dc322b78cefef5fb12">cleaned_</a>) {</div>
+<div class="line"><span class="lineno">  128</span>    <span class="keywordflow">return</span>;</div>
+<div class="line"><span class="lineno">  129</span>  }</div>
+<div class="line"><span class="lineno">  130</span>  <a class="code hl_variable" href="#a9da0ffd1183e98dc322b78cefef5fb12">cleaned_</a> = <span class="keyword">true</span>;</div>
+<div class="line"><span class="lineno">  131</span>  <span class="keywordflow">if</span> (<a class="code hl_variable" href="#a01db62b78dec1432dcdbbc268ca2b951">vaspRunCount</a> &gt; 0) {</div>
+<div class="line"><span class="lineno">  132</span>    <a class="code hl_variable" href="#a01db62b78dec1432dcdbbc268ca2b951">vaspRunCount</a>--;</div>
+<div class="line"><span class="lineno">  133</span>  }</div>
+<div class="line"><span class="lineno">  134</span>  <span class="keywordflow">if</span> (<a class="code hl_variable" href="#a01db62b78dec1432dcdbbc268ca2b951">vaspRunCount</a> &lt; 1) {</div>
+<div class="line"><span class="lineno">  135</span>    <span class="comment">// Runs from a destructor, so it reports rather than throws.</span></div>
+<div class="line"><span class="lineno">  136</span>    std::ofstream stopcar(kStopCarFile, std::ios::trunc);</div>
 <div class="line"><span class="lineno">  137</span>    <span class="keywordflow">if</span> (!stopcar) {</div>
-<div class="line"><span class="lineno">  138</span>      <a class="code hl_define" href="EonLogger_8h.html#a85fddaf0620c36ee3fcf865df53a9327">EONC_LOG_WARNING</a>(<span class="stringliteral">&quot;Could not write {} to stop VASP&quot;</span>, kStopCarFile);</div>
-<div class="line"><span class="lineno">  139</span>    }</div>
-<div class="line"><span class="lineno">  140</span>  }</div>
-<div class="line"><span class="lineno">  141</span>  <span class="keywordflow">return</span>;</div>
-<div class="line"><span class="lineno">  142</span>}</div>
+<div class="line"><span class="lineno">  138</span>      <a class="code hl_define" href="EonLogger_8h.html#a85fddaf0620c36ee3fcf865df53a9327">EONC_LOG_WARNING</a>(<span class="stringliteral">&quot;Could not open {} to stop VASP&quot;</span>, kStopCarFile);</div>
+<div class="line"><span class="lineno">  139</span>      <span class="keywordflow">return</span>;</div>
+<div class="line"><span class="lineno">  140</span>    }</div>
+<div class="line"><span class="lineno">  141</span>    stopcar &lt;&lt; <span class="stringliteral">&quot;LABORT = .TRUE.\n&quot;</span>;</div>
+<div class="line"><span class="lineno">  142</span>    stopcar.close();</div>
+<div class="line"><span class="lineno">  143</span>    <span class="keywordflow">if</span> (!stopcar) {</div>
+<div class="line"><span class="lineno">  144</span>      <a class="code hl_define" href="EonLogger_8h.html#a85fddaf0620c36ee3fcf865df53a9327">EONC_LOG_WARNING</a>(<span class="stringliteral">&quot;Could not write {} to stop VASP&quot;</span>, kStopCarFile);</div>
+<div class="line"><span class="lineno">  145</span>    }</div>
+<div class="line"><span class="lineno">  146</span>  }</div>
+<div class="line"><span class="lineno">  147</span>  <span class="keywordflow">return</span>;</div>
+<div class="line"><span class="lineno">  148</span>}</div>
 <div class="ttc" id="aEonLogger_8h_html_a85fddaf0620c36ee3fcf865df53a9327"><div class="ttname"><a href="EonLogger_8h.html#a85fddaf0620c36ee3fcf865df53a9327">EONC_LOG_WARNING</a></div><div class="ttdeci">#define EONC_LOG_WARNING(...)</div><div class="ttdef"><b>Definition</b> <a href="EonLogger_8h_source.html#l00466">EonLogger.h:466</a></div></div>
+<div class="ttc" id="aclassVASP_html_a9da0ffd1183e98dc322b78cefef5fb12"><div class="ttname"><a href="#a9da0ffd1183e98dc322b78cefef5fb12">VASP::cleaned_</a></div><div class="ttdeci">bool cleaned_</div><div class="ttdef"><b>Definition</b> <a href="VASP_8h_source.html#l00056">VASP.h:56</a></div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -537,42 +548,47 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Implements <a class="el" href="classeonc_1_1Potential.html#a51a8f3110935f320fe1bfca4efa3bbb3">eonc::Potential</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="VASP_8cpp_source.html#l00219">219</a> of file <a class="el" href="VASP_8cpp_source.html">VASP.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  220</span>                                                                 {</div>
-<div class="line"><span class="lineno">  221</span>  <span class="keywordflow">if</span> (variance != <span class="keyword">nullptr</span>) {</div>
-<div class="line"><span class="lineno">  222</span>    *variance = 0.0;</div>
-<div class="line"><span class="lineno">  223</span>  }</div>
-<div class="line"><span class="lineno">  224</span>  <a class="code hl_function" href="#a4fbbbed55b18a24930fcddeec5108f7d">writePOSCAR</a>(N, R, atomicNrs, box);</div>
-<div class="line"><span class="lineno">  225</span> </div>
-<div class="line"><span class="lineno">  226</span>  <span class="keywordflow">if</span> (!<a class="code hl_function" href="#abc1179999b1b57e9e402be2cd2bbd8f3">vaspRunning</a>()) {</div>
-<div class="line"><span class="lineno">  227</span>    <a class="code hl_function" href="#a01bf9391d7aea020c34614e3cc1b2497">spawnVASP</a>();</div>
-<div class="line"><span class="lineno">  228</span>  }</div>
-<div class="line"><span class="lineno">  229</span> </div>
-<div class="line"><span class="lineno">  230</span>  <span class="comment">// access() succeeds the moment VASP creates FU, not when it finishes</span></div>
-<div class="line"><span class="lineno">  231</span>  <span class="comment">// writing it, so this can observe a partial file. readFU treats a short</span></div>
-<div class="line"><span class="lineno">  232</span>  <span class="comment">// read as an error rather than absorbing it, which turns the race into a</span></div>
-<div class="line"><span class="lineno">  233</span>  <span class="comment">// failure instead of wrong forces. Closing it properly needs a completion</span></div>
-<div class="line"><span class="lineno">  234</span>  <span class="comment">// signal from runvasp.sh, such as writing to a temporary name and renaming</span></div>
-<div class="line"><span class="lineno">  235</span>  <span class="comment">// it once the write completes.</span></div>
-<div class="line"><span class="lineno">  236</span>  <span class="keywordflow">while</span> (access(kForceFile, F_OK) == -1) {</div>
-<div class="line"><span class="lineno">  237</span>    sleep(1);</div>
-<div class="line"><span class="lineno">  238</span>    <a class="code hl_function" href="#abc1179999b1b57e9e402be2cd2bbd8f3">vaspRunning</a>();</div>
-<div class="line"><span class="lineno">  239</span>  }</div>
-<div class="line"><span class="lineno">  240</span>  <a class="code hl_function" href="#aadf02f3657f6409ba6805200b5bda12b">readFU</a>(N, F, U);</div>
-<div class="line"><span class="lineno">  241</span> </div>
-<div class="line"><span class="lineno">  242</span>  std::error_code ec;</div>
-<div class="line"><span class="lineno">  243</span>  <span class="keywordflow">if</span> (!std::filesystem::remove(kForceFile, ec) || ec) {</div>
-<div class="line"><span class="lineno">  244</span>    <span class="comment">// Leaving it behind means the next call reads this call&#39;s numbers.</span></div>
-<div class="line"><span class="lineno">  245</span>    <span class="keywordflow">throw</span> std::runtime_error(std::format(<span class="stringliteral">&quot;Could not remove {}: {}&quot;</span>, kForceFile,</div>
-<div class="line"><span class="lineno">  246</span>                                         ec ? ec.message() : <span class="stringliteral">&quot;already gone&quot;</span>));</div>
-<div class="line"><span class="lineno">  247</span>  }</div>
-<div class="line"><span class="lineno">  248</span>  <a class="code hl_variable" href="#a01db62b78dec1432dcdbbc268ca2b951">vaspRunCount</a>++;</div>
-<div class="line"><span class="lineno">  249</span>  <span class="keywordflow">return</span>;</div>
-<div class="line"><span class="lineno">  250</span>}</div>
-<div class="ttc" id="aclassVASP_html_a01bf9391d7aea020c34614e3cc1b2497"><div class="ttname"><a href="#a01bf9391d7aea020c34614e3cc1b2497">VASP::spawnVASP</a></div><div class="ttdeci">void spawnVASP()</div><div class="ttdef"><b>Definition</b> <a href="VASP_8cpp_source.html#l00144">VASP.cpp:144</a></div></div>
-<div class="ttc" id="aclassVASP_html_a4fbbbed55b18a24930fcddeec5108f7d"><div class="ttname"><a href="#a4fbbbed55b18a24930fcddeec5108f7d">VASP::writePOSCAR</a></div><div class="ttdeci">void writePOSCAR(long N, const double *R, const int *atomicNrs, const double *box)</div><div class="ttdef"><b>Definition</b> <a href="VASP_8cpp_source.html#l00252">VASP.cpp:252</a></div></div>
-<div class="ttc" id="aclassVASP_html_aadf02f3657f6409ba6805200b5bda12b"><div class="ttname"><a href="#aadf02f3657f6409ba6805200b5bda12b">VASP::readFU</a></div><div class="ttdeci">void readFU(long N, double *F, double *U)</div><div class="ttdef"><b>Definition</b> <a href="VASP_8cpp_source.html#l00312">VASP.cpp:312</a></div></div>
-<div class="ttc" id="aclassVASP_html_abc1179999b1b57e9e402be2cd2bbd8f3"><div class="ttname"><a href="#abc1179999b1b57e9e402be2cd2bbd8f3">VASP::vaspRunning</a></div><div class="ttdeci">bool vaspRunning()</div><div class="ttdef"><b>Definition</b> <a href="VASP_8cpp_source.html#l00197">VASP.cpp:197</a></div></div>
+<p class="definition">Definition at line <a class="el" href="VASP_8cpp_source.html#l00225">225</a> of file <a class="el" href="VASP_8cpp_source.html">VASP.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  226</span>                                                                 {</div>
+<div class="line"><span class="lineno">  227</span>  <span class="keywordflow">if</span> (variance != <span class="keyword">nullptr</span>) {</div>
+<div class="line"><span class="lineno">  228</span>    *variance = 0.0;</div>
+<div class="line"><span class="lineno">  229</span>  }</div>
+<div class="line"><span class="lineno">  230</span>  <a class="code hl_function" href="#a4fbbbed55b18a24930fcddeec5108f7d">writePOSCAR</a>(N, R, atomicNrs, box);</div>
+<div class="line"><span class="lineno">  231</span> </div>
+<div class="line"><span class="lineno">  232</span>  <span class="keywordflow">if</span> (!<a class="code hl_function" href="#abc1179999b1b57e9e402be2cd2bbd8f3">vaspRunning</a>()) {</div>
+<div class="line"><span class="lineno">  233</span>    <a class="code hl_function" href="#a01bf9391d7aea020c34614e3cc1b2497">spawnVASP</a>();</div>
+<div class="line"><span class="lineno">  234</span>  }</div>
+<div class="line"><span class="lineno">  235</span> </div>
+<div class="line"><span class="lineno">  236</span>  <span class="comment">// access() succeeds the moment VASP creates FU, not when it finishes</span></div>
+<div class="line"><span class="lineno">  237</span>  <span class="comment">// writing it, so this can observe a partial file. readFU treats a short</span></div>
+<div class="line"><span class="lineno">  238</span>  <span class="comment">// read as an error rather than absorbing it, which turns the race into a</span></div>
+<div class="line"><span class="lineno">  239</span>  <span class="comment">// failure instead of wrong forces. Closing it properly needs a completion</span></div>
+<div class="line"><span class="lineno">  240</span>  <span class="comment">// signal from runvasp.sh, such as writing to a temporary name and renaming</span></div>
+<div class="line"><span class="lineno">  241</span>  <span class="comment">// it once the write completes.</span></div>
+<div class="line"><span class="lineno">  242</span>  <span class="keywordflow">while</span> (access(kForceFile, F_OK) == -1) {</div>
+<div class="line"><span class="lineno">  243</span>    sleep(1);</div>
+<div class="line"><span class="lineno">  244</span>    <a class="code hl_function" href="#abc1179999b1b57e9e402be2cd2bbd8f3">vaspRunning</a>();</div>
+<div class="line"><span class="lineno">  245</span>  }</div>
+<div class="line"><span class="lineno">  246</span>  <span class="keywordflow">try</span> {</div>
+<div class="line"><span class="lineno">  247</span>    <a class="code hl_function" href="#aadf02f3657f6409ba6805200b5bda12b">readFU</a>(N, F, U);</div>
+<div class="line"><span class="lineno">  248</span>  } <span class="keywordflow">catch</span> (...) {</div>
+<div class="line"><span class="lineno">  249</span>    std::error_code rm_ec;</div>
+<div class="line"><span class="lineno">  250</span>    std::filesystem::remove(kForceFile, rm_ec);</div>
+<div class="line"><span class="lineno">  251</span>    <span class="keywordflow">throw</span>;</div>
+<div class="line"><span class="lineno">  252</span>  }</div>
+<div class="line"><span class="lineno">  253</span> </div>
+<div class="line"><span class="lineno">  254</span>  std::error_code ec;</div>
+<div class="line"><span class="lineno">  255</span>  <span class="keywordflow">if</span> (!std::filesystem::remove(kForceFile, ec) || ec) {</div>
+<div class="line"><span class="lineno">  256</span>    <span class="comment">// Leaving it behind means the next call reads this call&#39;s numbers.</span></div>
+<div class="line"><span class="lineno">  257</span>    <span class="keywordflow">throw</span> std::runtime_error(std::format(<span class="stringliteral">&quot;Could not remove {}: {}&quot;</span>, kForceFile,</div>
+<div class="line"><span class="lineno">  258</span>                                         ec ? ec.message() : <span class="stringliteral">&quot;already gone&quot;</span>));</div>
+<div class="line"><span class="lineno">  259</span>  }</div>
+<div class="line"><span class="lineno">  260</span>  <span class="keywordflow">return</span>;</div>
+<div class="line"><span class="lineno">  261</span>}</div>
+<div class="ttc" id="aclassVASP_html_a01bf9391d7aea020c34614e3cc1b2497"><div class="ttname"><a href="#a01bf9391d7aea020c34614e3cc1b2497">VASP::spawnVASP</a></div><div class="ttdeci">void spawnVASP()</div><div class="ttdef"><b>Definition</b> <a href="VASP_8cpp_source.html#l00150">VASP.cpp:150</a></div></div>
+<div class="ttc" id="aclassVASP_html_a4fbbbed55b18a24930fcddeec5108f7d"><div class="ttname"><a href="#a4fbbbed55b18a24930fcddeec5108f7d">VASP::writePOSCAR</a></div><div class="ttdeci">void writePOSCAR(long N, const double *R, const int *atomicNrs, const double *box)</div><div class="ttdef"><b>Definition</b> <a href="VASP_8cpp_source.html#l00263">VASP.cpp:263</a></div></div>
+<div class="ttc" id="aclassVASP_html_aadf02f3657f6409ba6805200b5bda12b"><div class="ttname"><a href="#aadf02f3657f6409ba6805200b5bda12b">VASP::readFU</a></div><div class="ttdeci">void readFU(long N, double *F, double *U)</div><div class="ttdef"><b>Definition</b> <a href="VASP_8cpp_source.html#l00323">VASP.cpp:323</a></div></div>
+<div class="ttc" id="aclassVASP_html_abc1179999b1b57e9e402be2cd2bbd8f3"><div class="ttname"><a href="#abc1179999b1b57e9e402be2cd2bbd8f3">VASP::vaspRunning</a></div><div class="ttdeci">bool vaspRunning()</div><div class="ttdef"><b>Definition</b> <a href="VASP_8cpp_source.html#l00203">VASP.cpp:203</a></div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -701,27 +717,27 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="VASP_8cpp_source.html#l00312">312</a> of file <a class="el" href="VASP_8cpp_source.html">VASP.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  312</span>                                              {</div>
-<div class="line"><span class="lineno">  313</span>  std::ifstream fu(kForceFile);</div>
-<div class="line"><span class="lineno">  314</span>  <span class="keywordflow">if</span> (!fu) {</div>
-<div class="line"><span class="lineno">  315</span>    <span class="keywordflow">throw</span> std::runtime_error(</div>
-<div class="line"><span class="lineno">  316</span>        std::format(<span class="stringliteral">&quot;Could not open {}; VASP left no result&quot;</span>, kForceFile));</div>
-<div class="line"><span class="lineno">  317</span>  }</div>
-<div class="line"><span class="lineno">  318</span> </div>
-<div class="line"><span class="lineno">  319</span>  <span class="keywordflow">if</span> (!(fu &gt;&gt; *U)) {</div>
-<div class="line"><span class="lineno">  320</span>    <span class="keywordflow">throw</span> std::runtime_error(</div>
-<div class="line"><span class="lineno">  321</span>        std::format(<span class="stringliteral">&quot;Could not read the energy from {}&quot;</span>, kForceFile));</div>
-<div class="line"><span class="lineno">  322</span>  }</div>
-<div class="line"><span class="lineno">  323</span> </div>
-<div class="line"><span class="lineno">  324</span>  <span class="keywordflow">for</span> (<span class="keywordtype">long</span> i = 0; i &lt; N; i++) {</div>
-<div class="line"><span class="lineno">  325</span>    <span class="keywordflow">if</span> (!(fu &gt;&gt; F[i * 3 + 0] &gt;&gt; F[i * 3 + 1] &gt;&gt; F[i * 3 + 2])) {</div>
-<div class="line"><span class="lineno">  326</span>      <span class="keywordflow">throw</span> std::runtime_error(std::format(</div>
-<div class="line"><span class="lineno">  327</span>          <span class="stringliteral">&quot;{} holds forces for {} atoms, expected {}&quot;</span>, kForceFile, i, N));</div>
-<div class="line"><span class="lineno">  328</span>    }</div>
-<div class="line"><span class="lineno">  329</span>  }</div>
-<div class="line"><span class="lineno">  330</span>  <span class="keywordflow">return</span>;</div>
-<div class="line"><span class="lineno">  331</span>}</div>
+<p class="definition">Definition at line <a class="el" href="VASP_8cpp_source.html#l00323">323</a> of file <a class="el" href="VASP_8cpp_source.html">VASP.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  323</span>                                              {</div>
+<div class="line"><span class="lineno">  324</span>  std::ifstream fu(kForceFile);</div>
+<div class="line"><span class="lineno">  325</span>  <span class="keywordflow">if</span> (!fu) {</div>
+<div class="line"><span class="lineno">  326</span>    <span class="keywordflow">throw</span> std::runtime_error(</div>
+<div class="line"><span class="lineno">  327</span>        std::format(<span class="stringliteral">&quot;Could not open {}; VASP left no result&quot;</span>, kForceFile));</div>
+<div class="line"><span class="lineno">  328</span>  }</div>
+<div class="line"><span class="lineno">  329</span> </div>
+<div class="line"><span class="lineno">  330</span>  <span class="keywordflow">if</span> (!(fu &gt;&gt; *U)) {</div>
+<div class="line"><span class="lineno">  331</span>    <span class="keywordflow">throw</span> std::runtime_error(</div>
+<div class="line"><span class="lineno">  332</span>        std::format(<span class="stringliteral">&quot;Could not read the energy from {}&quot;</span>, kForceFile));</div>
+<div class="line"><span class="lineno">  333</span>  }</div>
+<div class="line"><span class="lineno">  334</span> </div>
+<div class="line"><span class="lineno">  335</span>  <span class="keywordflow">for</span> (<span class="keywordtype">long</span> i = 0; i &lt; N; i++) {</div>
+<div class="line"><span class="lineno">  336</span>    <span class="keywordflow">if</span> (!(fu &gt;&gt; F[i * 3 + 0] &gt;&gt; F[i * 3 + 1] &gt;&gt; F[i * 3 + 2])) {</div>
+<div class="line"><span class="lineno">  337</span>      <span class="keywordflow">throw</span> std::runtime_error(std::format(</div>
+<div class="line"><span class="lineno">  338</span>          <span class="stringliteral">&quot;{} holds forces for {} atoms, expected {}&quot;</span>, kForceFile, i, N));</div>
+<div class="line"><span class="lineno">  339</span>    }</div>
+<div class="line"><span class="lineno">  340</span>  }</div>
+<div class="line"><span class="lineno">  341</span>  <span class="keywordflow">return</span>;</div>
+<div class="line"><span class="lineno">  342</span>}</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -786,59 +802,59 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="VASP_8cpp_source.html#l00144">144</a> of file <a class="el" href="VASP_8cpp_source.html">VASP.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  144</span>                     {</div>
-<div class="line"><span class="lineno">  145</span>  <span class="comment">// Runs once per client, since vaspPID stays set for the life of the</span></div>
-<div class="line"><span class="lineno">  146</span>  <span class="comment">// process. The POSCAR eOn just wrote stays, and the first call writes no</span></div>
-<div class="line"><span class="lineno">  147</span>  <span class="comment">// NEWCAR, so nothing here discards a signal this run has sent.</span></div>
-<div class="line"><span class="lineno">  148</span>  <a class="code hl_function" href="#a2cd6df791bd6368a14b5cdb1e1b685df">clearHandshakeFiles</a>();</div>
-<div class="line"><span class="lineno">  149</span> </div>
-<div class="line"><span class="lineno">  150</span>  <span class="comment">// execlp resolves a relative path against whatever directory the process</span></div>
-<div class="line"><span class="lineno">  151</span>  <span class="comment">// last changed to, which under the MPI dispatcher is not necessarily the</span></div>
-<div class="line"><span class="lineno">  152</span>  <span class="comment">// one holding the run. Resolve it in the parent, where a failure can still</span></div>
-<div class="line"><span class="lineno">  153</span>  <span class="comment">// be reported.</span></div>
-<div class="line"><span class="lineno">  154</span>  std::error_code ec;</div>
-<div class="line"><span class="lineno">  155</span>  <span class="keyword">const</span> std::filesystem::path script =</div>
-<div class="line"><span class="lineno">  156</span>      std::filesystem::absolute(kVaspScript, ec);</div>
-<div class="line"><span class="lineno">  157</span>  <span class="keywordflow">if</span> (ec) {</div>
-<div class="line"><span class="lineno">  158</span>    <span class="keywordflow">throw</span> std::runtime_error(</div>
-<div class="line"><span class="lineno">  159</span>        std::format(<span class="stringliteral">&quot;Could not resolve {}: {}&quot;</span>, kVaspScript, ec.message()));</div>
-<div class="line"><span class="lineno">  160</span>  }</div>
-<div class="line"><span class="lineno">  161</span>  <span class="keywordflow">if</span> (!std::filesystem::exists(script, ec) || ec) {</div>
-<div class="line"><span class="lineno">  162</span>    <span class="keywordflow">throw</span> std::runtime_error(</div>
-<div class="line"><span class="lineno">  163</span>        std::format(<span class="stringliteral">&quot;{} does not exist; VASP needs it in the working directory&quot;</span>,</div>
-<div class="line"><span class="lineno">  164</span>                    script.string()));</div>
-<div class="line"><span class="lineno">  165</span>  }</div>
-<div class="line"><span class="lineno">  166</span>  <span class="keyword">const</span> std::string scriptPath = script.string();</div>
-<div class="line"><span class="lineno">  167</span> </div>
-<div class="line"><span class="lineno">  168</span>  <span class="keywordflow">if</span> ((<a class="code hl_variable" href="#affd855ebb2a9006f96a63b17338b8987">vaspPID</a> = fork()) == -1) {</div>
-<div class="line"><span class="lineno">  169</span>    <span class="keywordflow">throw</span> std::runtime_error(</div>
-<div class="line"><span class="lineno">  170</span>        std::format(<span class="stringliteral">&quot;error forking for vasp: {}&quot;</span>, std::strerror(errno)));</div>
+<p class="definition">Definition at line <a class="el" href="VASP_8cpp_source.html#l00150">150</a> of file <a class="el" href="VASP_8cpp_source.html">VASP.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  150</span>                     {</div>
+<div class="line"><span class="lineno">  151</span>  <span class="comment">// Runs once per client, since vaspPID stays set for the life of the</span></div>
+<div class="line"><span class="lineno">  152</span>  <span class="comment">// process. The POSCAR eOn just wrote stays, and the first call writes no</span></div>
+<div class="line"><span class="lineno">  153</span>  <span class="comment">// NEWCAR, so nothing here discards a signal this run has sent.</span></div>
+<div class="line"><span class="lineno">  154</span>  <a class="code hl_function" href="#a2cd6df791bd6368a14b5cdb1e1b685df">clearHandshakeFiles</a>();</div>
+<div class="line"><span class="lineno">  155</span> </div>
+<div class="line"><span class="lineno">  156</span>  <span class="comment">// execlp resolves a relative path against whatever directory the process</span></div>
+<div class="line"><span class="lineno">  157</span>  <span class="comment">// last changed to, which under the MPI dispatcher is not necessarily the</span></div>
+<div class="line"><span class="lineno">  158</span>  <span class="comment">// one holding the run. Resolve it in the parent, where a failure can still</span></div>
+<div class="line"><span class="lineno">  159</span>  <span class="comment">// be reported.</span></div>
+<div class="line"><span class="lineno">  160</span>  std::error_code ec;</div>
+<div class="line"><span class="lineno">  161</span>  <span class="keyword">const</span> std::filesystem::path script =</div>
+<div class="line"><span class="lineno">  162</span>      std::filesystem::absolute(kVaspScript, ec);</div>
+<div class="line"><span class="lineno">  163</span>  <span class="keywordflow">if</span> (ec) {</div>
+<div class="line"><span class="lineno">  164</span>    <span class="keywordflow">throw</span> std::runtime_error(</div>
+<div class="line"><span class="lineno">  165</span>        std::format(<span class="stringliteral">&quot;Could not resolve {}: {}&quot;</span>, kVaspScript, ec.message()));</div>
+<div class="line"><span class="lineno">  166</span>  }</div>
+<div class="line"><span class="lineno">  167</span>  <span class="keywordflow">if</span> (!std::filesystem::exists(script, ec) || ec) {</div>
+<div class="line"><span class="lineno">  168</span>    <span class="keywordflow">throw</span> std::runtime_error(</div>
+<div class="line"><span class="lineno">  169</span>        std::format(<span class="stringliteral">&quot;{} does not exist; VASP needs it in the working directory&quot;</span>,</div>
+<div class="line"><span class="lineno">  170</span>                    script.string()));</div>
 <div class="line"><span class="lineno">  171</span>  }</div>
-<div class="line"><span class="lineno">  172</span> </div>
-<div class="line"><span class="lineno">  173</span>  <span class="keywordflow">if</span> (<a class="code hl_variable" href="#affd855ebb2a9006f96a63b17338b8987">vaspPID</a> != 0) {</div>
-<div class="line"><span class="lineno">  174</span>    setvbuf(stdout, <span class="keyword">nullptr</span>, _IONBF, 0);</div>
-<div class="line"><span class="lineno">  175</span>  } <span class="keywordflow">else</span> {</div>
-<div class="line"><span class="lineno">  176</span>    <span class="comment">// The child must not throw: that would run the parent&#39;s destructors.</span></div>
-<div class="line"><span class="lineno">  177</span>    <span class="keywordtype">int</span> outFd = <a class="code hl_function" href="namespaceeonc_1_1dynlib.html#a93da3d2fc737506fa3ef45cf3c3a6a10">open</a>(<span class="stringliteral">&quot;vaspout&quot;</span>, O_CREAT | O_WRONLY | O_TRUNC, 0644);</div>
-<div class="line"><span class="lineno">  178</span>    <span class="keywordflow">if</span> (outFd == -1) {</div>
-<div class="line"><span class="lineno">  179</span>      fprintf(stderr, <span class="stringliteral">&quot;error opening vaspout: %s\n&quot;</span>, strerror(errno));</div>
-<div class="line"><span class="lineno">  180</span>      _exit(1);</div>
-<div class="line"><span class="lineno">  181</span>    }</div>
-<div class="line"><span class="lineno">  182</span>    <span class="keywordflow">if</span> (dup2(outFd, 1) == -1 || dup2(outFd, 2) == -1) {</div>
-<div class="line"><span class="lineno">  183</span>      fprintf(stderr, <span class="stringliteral">&quot;error redirecting vasp output: %s\n&quot;</span>, strerror(errno));</div>
-<div class="line"><span class="lineno">  184</span>      _exit(1);</div>
-<div class="line"><span class="lineno">  185</span>    }</div>
-<div class="line"><span class="lineno">  186</span>    <span class="keywordflow">if</span> (outFd &gt; 2) {</div>
-<div class="line"><span class="lineno">  187</span>      <a class="code hl_function" href="namespaceeonc_1_1dynlib.html#aaaf1d7f945f57fb1f9303e58ae88d832">close</a>(outFd);</div>
-<div class="line"><span class="lineno">  188</span>    }</div>
-<div class="line"><span class="lineno">  189</span>    execl(scriptPath.c_str(), scriptPath.c_str(), <span class="keyword">nullptr</span>);</div>
-<div class="line"><span class="lineno">  190</span>    <span class="comment">// Only reached when the exec failed; _exit keeps the child out of the</span></div>
-<div class="line"><span class="lineno">  191</span>    <span class="comment">// parent&#39;s exit handlers.</span></div>
-<div class="line"><span class="lineno">  192</span>    fprintf(stderr, <span class="stringliteral">&quot;error spawning vasp: %s\n&quot;</span>, strerror(errno));</div>
-<div class="line"><span class="lineno">  193</span>    _exit(1);</div>
-<div class="line"><span class="lineno">  194</span>  }</div>
-<div class="line"><span class="lineno">  195</span>}</div>
+<div class="line"><span class="lineno">  172</span>  <span class="keyword">const</span> std::string scriptPath = script.string();</div>
+<div class="line"><span class="lineno">  173</span> </div>
+<div class="line"><span class="lineno">  174</span>  <span class="keywordflow">if</span> ((<a class="code hl_variable" href="#affd855ebb2a9006f96a63b17338b8987">vaspPID</a> = fork()) == -1) {</div>
+<div class="line"><span class="lineno">  175</span>    <span class="keywordflow">throw</span> std::runtime_error(</div>
+<div class="line"><span class="lineno">  176</span>        std::format(<span class="stringliteral">&quot;error forking for vasp: {}&quot;</span>, std::strerror(errno)));</div>
+<div class="line"><span class="lineno">  177</span>  }</div>
+<div class="line"><span class="lineno">  178</span> </div>
+<div class="line"><span class="lineno">  179</span>  <span class="keywordflow">if</span> (<a class="code hl_variable" href="#affd855ebb2a9006f96a63b17338b8987">vaspPID</a> != 0) {</div>
+<div class="line"><span class="lineno">  180</span>    setvbuf(stdout, <span class="keyword">nullptr</span>, _IONBF, 0);</div>
+<div class="line"><span class="lineno">  181</span>  } <span class="keywordflow">else</span> {</div>
+<div class="line"><span class="lineno">  182</span>    <span class="comment">// The child must not throw: that would run the parent&#39;s destructors.</span></div>
+<div class="line"><span class="lineno">  183</span>    <span class="keywordtype">int</span> outFd = <a class="code hl_function" href="namespaceeonc_1_1dynlib.html#a93da3d2fc737506fa3ef45cf3c3a6a10">open</a>(<span class="stringliteral">&quot;vaspout&quot;</span>, O_CREAT | O_WRONLY | O_TRUNC, 0644);</div>
+<div class="line"><span class="lineno">  184</span>    <span class="keywordflow">if</span> (outFd == -1) {</div>
+<div class="line"><span class="lineno">  185</span>      fprintf(stderr, <span class="stringliteral">&quot;error opening vaspout: %s\n&quot;</span>, strerror(errno));</div>
+<div class="line"><span class="lineno">  186</span>      _exit(1);</div>
+<div class="line"><span class="lineno">  187</span>    }</div>
+<div class="line"><span class="lineno">  188</span>    <span class="keywordflow">if</span> (dup2(outFd, 1) == -1 || dup2(outFd, 2) == -1) {</div>
+<div class="line"><span class="lineno">  189</span>      fprintf(stderr, <span class="stringliteral">&quot;error redirecting vasp output: %s\n&quot;</span>, strerror(errno));</div>
+<div class="line"><span class="lineno">  190</span>      _exit(1);</div>
+<div class="line"><span class="lineno">  191</span>    }</div>
+<div class="line"><span class="lineno">  192</span>    <span class="keywordflow">if</span> (outFd &gt; 2) {</div>
+<div class="line"><span class="lineno">  193</span>      <a class="code hl_function" href="namespaceeonc_1_1dynlib.html#aaaf1d7f945f57fb1f9303e58ae88d832">close</a>(outFd);</div>
+<div class="line"><span class="lineno">  194</span>    }</div>
+<div class="line"><span class="lineno">  195</span>    execl(scriptPath.c_str(), scriptPath.c_str(), <span class="keyword">nullptr</span>);</div>
+<div class="line"><span class="lineno">  196</span>    <span class="comment">// Only reached when the exec failed; _exit keeps the child out of the</span></div>
+<div class="line"><span class="lineno">  197</span>    <span class="comment">// parent&#39;s exit handlers.</span></div>
+<div class="line"><span class="lineno">  198</span>    fprintf(stderr, <span class="stringliteral">&quot;error spawning vasp: %s\n&quot;</span>, strerror(errno));</div>
+<div class="line"><span class="lineno">  199</span>    _exit(1);</div>
+<div class="line"><span class="lineno">  200</span>  }</div>
+<div class="line"><span class="lineno">  201</span>}</div>
 <div class="ttc" id="aclassVASP_html_a2cd6df791bd6368a14b5cdb1e1b685df"><div class="ttname"><a href="#a2cd6df791bd6368a14b5cdb1e1b685df">VASP::clearHandshakeFiles</a></div><div class="ttdeci">static void clearHandshakeFiles()</div><div class="ttdef"><b>Definition</b> <a href="VASP_8cpp_source.html#l00102">VASP.cpp:102</a></div></div>
 <div class="ttc" id="aclassVASP_html_affd855ebb2a9006f96a63b17338b8987"><div class="ttname"><a href="#affd855ebb2a9006f96a63b17338b8987">VASP::vaspPID</a></div><div class="ttdeci">static pid_t vaspPID</div><div class="ttdef"><b>Definition</b> <a href="VASP_8h_source.html#l00055">VASP.h:55</a></div></div>
 <div class="ttc" id="anamespaceeonc_1_1dynlib_html_a93da3d2fc737506fa3ef45cf3c3a6a10"><div class="ttname"><a href="namespaceeonc_1_1dynlib.html#a93da3d2fc737506fa3ef45cf3c3a6a10">eonc::dynlib::open</a></div><div class="ttdeci">Handle open(const char *name) noexcept</div><div class="ttdef"><b>Definition</b> <a href="DynLib_8h_source.html#l00062">DynLib.h:62</a></div></div>
@@ -870,28 +886,28 @@ Additional Inherited Members</h2></td></tr>
 </div><div class="memdoc">
 <p>Remove the files eOn and <a class="el" href="classVASP.html">VASP</a> signal each other through, so a run does not inherit the handshake of one that ended in this directory. </p>
 
-<p class="definition">Definition at line <a class="el" href="VASP_8cpp_source.html#l00197">197</a> of file <a class="el" href="VASP_8cpp_source.html">VASP.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  197</span>                       {</div>
-<div class="line"><span class="lineno">  198</span>  pid_t pid;</div>
-<div class="line"><span class="lineno">  199</span>  <span class="keywordtype">int</span> status;</div>
-<div class="line"><span class="lineno">  200</span> </div>
-<div class="line"><span class="lineno">  201</span>  <span class="keywordflow">if</span> (<a class="code hl_variable" href="#affd855ebb2a9006f96a63b17338b8987">vaspPID</a> == 0) {</div>
-<div class="line"><span class="lineno">  202</span>    <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
-<div class="line"><span class="lineno">  203</span>  }</div>
-<div class="line"><span class="lineno">  204</span> </div>
-<div class="line"><span class="lineno">  205</span>  pid = waitpid(<a class="code hl_variable" href="#affd855ebb2a9006f96a63b17338b8987">vaspPID</a>, &amp;status, WNOHANG);</div>
-<div class="line"><span class="lineno">  206</span>  <span class="comment">// EINTR means the child is still running. Treating it as death aborts a</span></div>
-<div class="line"><span class="lineno">  207</span>  <span class="comment">// live VASP job.</span></div>
-<div class="line"><span class="lineno">  208</span>  <span class="keywordflow">if</span> (pid &lt; 0 &amp;&amp; errno == EINTR) {</div>
-<div class="line"><span class="lineno">  209</span>    <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
-<div class="line"><span class="lineno">  210</span>  }</div>
-<div class="line"><span class="lineno">  211</span> </div>
-<div class="line"><span class="lineno">  212</span>  <span class="keywordflow">if</span> (pid != 0) {</div>
-<div class="line"><span class="lineno">  213</span>    <span class="keywordflow">throw</span> std::runtime_error(<span class="stringliteral">&quot;vasp died unexpectedly&quot;</span>);</div>
-<div class="line"><span class="lineno">  214</span>  }</div>
-<div class="line"><span class="lineno">  215</span> </div>
-<div class="line"><span class="lineno">  216</span>  <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
-<div class="line"><span class="lineno">  217</span>}</div>
+<p class="definition">Definition at line <a class="el" href="VASP_8cpp_source.html#l00203">203</a> of file <a class="el" href="VASP_8cpp_source.html">VASP.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  203</span>                       {</div>
+<div class="line"><span class="lineno">  204</span>  pid_t pid;</div>
+<div class="line"><span class="lineno">  205</span>  <span class="keywordtype">int</span> status;</div>
+<div class="line"><span class="lineno">  206</span> </div>
+<div class="line"><span class="lineno">  207</span>  <span class="keywordflow">if</span> (<a class="code hl_variable" href="#affd855ebb2a9006f96a63b17338b8987">vaspPID</a> == 0) {</div>
+<div class="line"><span class="lineno">  208</span>    <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><span class="lineno">  209</span>  }</div>
+<div class="line"><span class="lineno">  210</span> </div>
+<div class="line"><span class="lineno">  211</span>  pid = waitpid(<a class="code hl_variable" href="#affd855ebb2a9006f96a63b17338b8987">vaspPID</a>, &amp;status, WNOHANG);</div>
+<div class="line"><span class="lineno">  212</span>  <span class="comment">// EINTR means the child is still running. Treating it as death aborts a</span></div>
+<div class="line"><span class="lineno">  213</span>  <span class="comment">// live VASP job.</span></div>
+<div class="line"><span class="lineno">  214</span>  <span class="keywordflow">if</span> (pid &lt; 0 &amp;&amp; errno == EINTR) {</div>
+<div class="line"><span class="lineno">  215</span>    <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
+<div class="line"><span class="lineno">  216</span>  }</div>
+<div class="line"><span class="lineno">  217</span> </div>
+<div class="line"><span class="lineno">  218</span>  <span class="keywordflow">if</span> (pid != 0) {</div>
+<div class="line"><span class="lineno">  219</span>    <span class="keywordflow">throw</span> std::runtime_error(<span class="stringliteral">&quot;vasp died unexpectedly&quot;</span>);</div>
+<div class="line"><span class="lineno">  220</span>  }</div>
+<div class="line"><span class="lineno">  221</span> </div>
+<div class="line"><span class="lineno">  222</span>  <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
+<div class="line"><span class="lineno">  223</span>}</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -932,70 +948,95 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="VASP_8cpp_source.html#l00252">252</a> of file <a class="el" href="VASP_8cpp_source.html">VASP.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  253</span>                                          {</div>
-<div class="line"><span class="lineno">  254</span>  <span class="comment">// Positions are scaled</span></div>
-<div class="line"><span class="lineno">  255</span>  <span class="keyword">const</span> std::vector&lt;SpeciesRun&gt; runs = speciesRuns(N, atomicNrs);</div>
-<div class="line"><span class="lineno">  256</span> </div>
-<div class="line"><span class="lineno">  257</span>  std::ofstream poscar(<span class="stringliteral">&quot;POSCAR&quot;</span>, std::ios::trunc);</div>
-<div class="line"><span class="lineno">  258</span>  <span class="keywordflow">if</span> (!poscar) {</div>
-<div class="line"><span class="lineno">  259</span>    <span class="keywordflow">throw</span> std::runtime_error(<span class="stringliteral">&quot;Could not open POSCAR for writing&quot;</span>);</div>
-<div class="line"><span class="lineno">  260</span>  }</div>
-<div class="line"><span class="lineno">  261</span> </div>
-<div class="line"><span class="lineno">  262</span>  <span class="comment">// header line (treated as a comment)</span></div>
-<div class="line"><span class="lineno">  263</span>  <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span> &amp;run : runs) {</div>
-<div class="line"><span class="lineno">  264</span>    poscar &lt;&lt; std::format(<span class="stringliteral">&quot;{} &quot;</span>, run.first);</div>
-<div class="line"><span class="lineno">  265</span>  }</div>
-<div class="line"><span class="lineno">  266</span>  poscar &lt;&lt; <span class="stringliteral">&quot;: Atomic numbers\n&quot;</span>;</div>
+<p class="definition">Definition at line <a class="el" href="VASP_8cpp_source.html#l00263">263</a> of file <a class="el" href="VASP_8cpp_source.html">VASP.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  264</span>                                          {</div>
+<div class="line"><span class="lineno">  265</span>  <span class="comment">// Positions are scaled</span></div>
+<div class="line"><span class="lineno">  266</span>  <span class="keyword">const</span> std::vector&lt;SpeciesRun&gt; runs = speciesRuns(N, atomicNrs);</div>
 <div class="line"><span class="lineno">  267</span> </div>
-<div class="line"><span class="lineno">  268</span>  <span class="comment">// boundary box</span></div>
-<div class="line"><span class="lineno">  269</span>  poscar &lt;&lt; <span class="stringliteral">&quot;1.0\n&quot;</span>;</div>
-<div class="line"><span class="lineno">  270</span>  <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; i &lt; 3; i++) {</div>
-<div class="line"><span class="lineno">  271</span>    poscar &lt;&lt; std::format(<span class="stringliteral">&quot; {:.8f}\t{:.8f}\t{:.8f}\n&quot;</span>, box[i * 3 + 0],</div>
-<div class="line"><span class="lineno">  272</span>                          box[i * 3 + 1], box[i * 3 + 2]);</div>
-<div class="line"><span class="lineno">  273</span>  }</div>
-<div class="line"><span class="lineno">  274</span> </div>
-<div class="line"><span class="lineno">  275</span>  <span class="comment">// the number of atoms of each different atomic type</span></div>
-<div class="line"><span class="lineno">  276</span>  <span class="keywordflow">for</span> (std::size_t i = 0; i &lt; runs.size(); i++) {</div>
-<div class="line"><span class="lineno">  277</span>    poscar &lt;&lt; std::format(<span class="stringliteral">&quot;{}{}&quot;</span>, runs[i].second,</div>
-<div class="line"><span class="lineno">  278</span>                          i + 1 == runs.size() ? <span class="stringliteral">&quot;\n&quot;</span> : <span class="stringliteral">&quot; &quot;</span>);</div>
-<div class="line"><span class="lineno">  279</span>  }</div>
-<div class="line"><span class="lineno">  280</span> </div>
-<div class="line"><span class="lineno">  281</span>  <span class="comment">// coordinates for all atoms</span></div>
-<div class="line"><span class="lineno">  282</span>  poscar &lt;&lt; <span class="stringliteral">&quot;Cartesian\n&quot;</span>;</div>
-<div class="line"><span class="lineno">  283</span>  <span class="keywordflow">for</span> (<span class="keywordtype">long</span> i = 0; i &lt; N; i++) {</div>
-<div class="line"><span class="lineno">  284</span>    poscar &lt;&lt; std::format(<span class="stringliteral">&quot;{:.19f}\t{:.19f}\t{:.19f}\t T T T\n&quot;</span>, R[i * 3 + 0],</div>
-<div class="line"><span class="lineno">  285</span>                          R[i * 3 + 1], R[i * 3 + 2]);</div>
-<div class="line"><span class="lineno">  286</span>  }</div>
-<div class="line"><span class="lineno">  287</span> </div>
-<div class="line"><span class="lineno">  288</span>  poscar.close();</div>
-<div class="line"><span class="lineno">  289</span>  <span class="keywordflow">if</span> (!poscar) {</div>
-<div class="line"><span class="lineno">  290</span>    <span class="keywordflow">throw</span> std::runtime_error(<span class="stringliteral">&quot;Could not write the structure to POSCAR&quot;</span>);</div>
-<div class="line"><span class="lineno">  291</span>  }</div>
-<div class="line"><span class="lineno">  292</span> </div>
-<div class="line"><span class="lineno">  293</span>  <span class="keywordflow">if</span> (<a class="code hl_variable" href="#a6e027149212a59db32dacaa9d4ca3240">firstRun</a>) {</div>
-<div class="line"><span class="lineno">  294</span>    <a class="code hl_variable" href="#a6e027149212a59db32dacaa9d4ca3240">firstRun</a> = <span class="keyword">false</span>;</div>
-<div class="line"><span class="lineno">  295</span>  } <span class="keywordflow">else</span> {</div>
-<div class="line"><span class="lineno">  296</span>    <span class="comment">// An empty NEWCAR tells the running VASP that a new POSCAR is ready.</span></div>
-<div class="line"><span class="lineno">  297</span>    std::ofstream newcar(kNewCarFile, std::ios::trunc);</div>
-<div class="line"><span class="lineno">  298</span>    <span class="keywordflow">if</span> (!newcar) {</div>
-<div class="line"><span class="lineno">  299</span>      <span class="keywordflow">throw</span> std::runtime_error(</div>
-<div class="line"><span class="lineno">  300</span>          std::format(<span class="stringliteral">&quot;Could not open {} to signal VASP&quot;</span>, kNewCarFile));</div>
-<div class="line"><span class="lineno">  301</span>    }</div>
-<div class="line"><span class="lineno">  302</span>    newcar.close();</div>
-<div class="line"><span class="lineno">  303</span>    <span class="keywordflow">if</span> (!newcar) {</div>
-<div class="line"><span class="lineno">  304</span>      <span class="keywordflow">throw</span> std::runtime_error(</div>
-<div class="line"><span class="lineno">  305</span>          std::format(<span class="stringliteral">&quot;Could not write {} to signal VASP&quot;</span>, kNewCarFile));</div>
-<div class="line"><span class="lineno">  306</span>    }</div>
-<div class="line"><span class="lineno">  307</span>  }</div>
-<div class="line"><span class="lineno">  308</span> </div>
-<div class="line"><span class="lineno">  309</span>  <span class="keywordflow">return</span>;</div>
-<div class="line"><span class="lineno">  310</span>}</div>
+<div class="line"><span class="lineno">  268</span>  std::ofstream poscar(<span class="stringliteral">&quot;POSCAR&quot;</span>, std::ios::trunc);</div>
+<div class="line"><span class="lineno">  269</span>  <span class="keywordflow">if</span> (!poscar) {</div>
+<div class="line"><span class="lineno">  270</span>    <span class="keywordflow">throw</span> std::runtime_error(<span class="stringliteral">&quot;Could not open POSCAR for writing&quot;</span>);</div>
+<div class="line"><span class="lineno">  271</span>  }</div>
+<div class="line"><span class="lineno">  272</span> </div>
+<div class="line"><span class="lineno">  273</span>  <span class="comment">// header line (treated as a comment)</span></div>
+<div class="line"><span class="lineno">  274</span>  <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span> &amp;run : runs) {</div>
+<div class="line"><span class="lineno">  275</span>    poscar &lt;&lt; std::format(<span class="stringliteral">&quot;{} &quot;</span>, run.first);</div>
+<div class="line"><span class="lineno">  276</span>  }</div>
+<div class="line"><span class="lineno">  277</span>  poscar &lt;&lt; <span class="stringliteral">&quot;: Atomic numbers\n&quot;</span>;</div>
+<div class="line"><span class="lineno">  278</span> </div>
+<div class="line"><span class="lineno">  279</span>  <span class="comment">// boundary box</span></div>
+<div class="line"><span class="lineno">  280</span>  poscar &lt;&lt; <span class="stringliteral">&quot;1.0\n&quot;</span>;</div>
+<div class="line"><span class="lineno">  281</span>  <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; i &lt; 3; i++) {</div>
+<div class="line"><span class="lineno">  282</span>    poscar &lt;&lt; std::format(<span class="stringliteral">&quot; {:.8f}\t{:.8f}\t{:.8f}\n&quot;</span>, box[i * 3 + 0],</div>
+<div class="line"><span class="lineno">  283</span>                          box[i * 3 + 1], box[i * 3 + 2]);</div>
+<div class="line"><span class="lineno">  284</span>  }</div>
+<div class="line"><span class="lineno">  285</span> </div>
+<div class="line"><span class="lineno">  286</span>  <span class="comment">// the number of atoms of each different atomic type</span></div>
+<div class="line"><span class="lineno">  287</span>  <span class="keywordflow">for</span> (std::size_t i = 0; i &lt; runs.size(); i++) {</div>
+<div class="line"><span class="lineno">  288</span>    poscar &lt;&lt; std::format(<span class="stringliteral">&quot;{}{}&quot;</span>, runs[i].second,</div>
+<div class="line"><span class="lineno">  289</span>                          i + 1 == runs.size() ? <span class="stringliteral">&quot;\n&quot;</span> : <span class="stringliteral">&quot; &quot;</span>);</div>
+<div class="line"><span class="lineno">  290</span>  }</div>
+<div class="line"><span class="lineno">  291</span> </div>
+<div class="line"><span class="lineno">  292</span>  <span class="comment">// coordinates for all atoms</span></div>
+<div class="line"><span class="lineno">  293</span>  poscar &lt;&lt; <span class="stringliteral">&quot;Cartesian\n&quot;</span>;</div>
+<div class="line"><span class="lineno">  294</span>  <span class="keywordflow">for</span> (<span class="keywordtype">long</span> i = 0; i &lt; N; i++) {</div>
+<div class="line"><span class="lineno">  295</span>    poscar &lt;&lt; std::format(<span class="stringliteral">&quot;{:.19f}\t{:.19f}\t{:.19f}\t T T T\n&quot;</span>, R[i * 3 + 0],</div>
+<div class="line"><span class="lineno">  296</span>                          R[i * 3 + 1], R[i * 3 + 2]);</div>
+<div class="line"><span class="lineno">  297</span>  }</div>
+<div class="line"><span class="lineno">  298</span> </div>
+<div class="line"><span class="lineno">  299</span>  poscar.close();</div>
+<div class="line"><span class="lineno">  300</span>  <span class="keywordflow">if</span> (!poscar) {</div>
+<div class="line"><span class="lineno">  301</span>    <span class="keywordflow">throw</span> std::runtime_error(<span class="stringliteral">&quot;Could not write the structure to POSCAR&quot;</span>);</div>
+<div class="line"><span class="lineno">  302</span>  }</div>
+<div class="line"><span class="lineno">  303</span> </div>
+<div class="line"><span class="lineno">  304</span>  <span class="keywordflow">if</span> (<a class="code hl_variable" href="#a6e027149212a59db32dacaa9d4ca3240">firstRun</a>) {</div>
+<div class="line"><span class="lineno">  305</span>    <a class="code hl_variable" href="#a6e027149212a59db32dacaa9d4ca3240">firstRun</a> = <span class="keyword">false</span>;</div>
+<div class="line"><span class="lineno">  306</span>  } <span class="keywordflow">else</span> {</div>
+<div class="line"><span class="lineno">  307</span>    <span class="comment">// An empty NEWCAR tells the running VASP that a new POSCAR is ready.</span></div>
+<div class="line"><span class="lineno">  308</span>    std::ofstream newcar(kNewCarFile, std::ios::trunc);</div>
+<div class="line"><span class="lineno">  309</span>    <span class="keywordflow">if</span> (!newcar) {</div>
+<div class="line"><span class="lineno">  310</span>      <span class="keywordflow">throw</span> std::runtime_error(</div>
+<div class="line"><span class="lineno">  311</span>          std::format(<span class="stringliteral">&quot;Could not open {} to signal VASP&quot;</span>, kNewCarFile));</div>
+<div class="line"><span class="lineno">  312</span>    }</div>
+<div class="line"><span class="lineno">  313</span>    newcar.close();</div>
+<div class="line"><span class="lineno">  314</span>    <span class="keywordflow">if</span> (!newcar) {</div>
+<div class="line"><span class="lineno">  315</span>      <span class="keywordflow">throw</span> std::runtime_error(</div>
+<div class="line"><span class="lineno">  316</span>          std::format(<span class="stringliteral">&quot;Could not write {} to signal VASP&quot;</span>, kNewCarFile));</div>
+<div class="line"><span class="lineno">  317</span>    }</div>
+<div class="line"><span class="lineno">  318</span>  }</div>
+<div class="line"><span class="lineno">  319</span> </div>
+<div class="line"><span class="lineno">  320</span>  <span class="keywordflow">return</span>;</div>
+<div class="line"><span class="lineno">  321</span>}</div>
 <div class="ttc" id="aclassVASP_html_a6e027149212a59db32dacaa9d4ca3240"><div class="ttname"><a href="#a6e027149212a59db32dacaa9d4ca3240">VASP::firstRun</a></div><div class="ttdeci">static bool firstRun</div><div class="ttdef"><b>Definition</b> <a href="VASP_8h_source.html#l00053">VASP.h:53</a></div></div>
 </div><!-- fragment -->
 </div>
 </div>
 <a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
+<a id="a9da0ffd1183e98dc322b78cefef5fb12" name="a9da0ffd1183e98dc322b78cefef5fb12"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9da0ffd1183e98dc322b78cefef5fb12">&#9670;&#160;</a></span>cleaned_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool VASP::cleaned_ {false}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="VASP_8h_source.html#l00056">56</a> of file <a class="el" href="VASP_8h_source.html">VASP.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">   56</span>{<span class="keyword">false</span>};</div>
+</div><!-- fragment -->
+</div>
+</div>
 <a id="a6e027149212a59db32dacaa9d4ca3240" name="a6e027149212a59db32dacaa9d4ca3240"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a6e027149212a59db32dacaa9d4ca3240">&#9670;&#160;</a></span>firstRun</h2>
 

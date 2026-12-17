@@ -424,29 +424,29 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Implements <a class="el" href="classeonc_1_1Potential.html#a51a8f3110935f320fe1bfca4efa3bbb3">eonc::Potential</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="CatLearnPot_8cpp_source.html#l00038">38</a> of file <a class="el" href="CatLearnPot_8cpp_source.html">CatLearnPot.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">   40</span>                                                             {</div>
-<div class="line"><span class="lineno">   41</span>  <span class="keyword">using namespace </span>pybind11::literals;</div>
-<div class="line"><span class="lineno">   42</span>  <span class="keyword">static_cast&lt;</span><span class="keywordtype">void</span><span class="keyword">&gt;</span>(atomicNrs);</div>
-<div class="line"><span class="lineno">   43</span>  <span class="keyword">static_cast&lt;</span><span class="keywordtype">void</span><span class="keyword">&gt;</span>(box);</div>
-<div class="line"><span class="lineno">   44</span>  py::gil_scoped_acquire gil;</div>
-<div class="line"><span class="lineno">   45</span>  <span class="keyword">const</span> Eigen::Map&lt;const MatrixXd&gt; features(positions, 1, nAtoms * 3);</div>
-<div class="line"><span class="lineno">   46</span>  py::tuple ef_and_unc = (this-&gt;<a class="code hl_variable" href="#a72067d52265df43c043bc4440b2299ec">m_gpmod</a>.attr(<span class="stringliteral">&quot;predict&quot;</span>)(</div>
-<div class="line"><span class="lineno">   47</span>      features, <span class="stringliteral">&quot;get_variance&quot;</span>_a = <span class="keyword">true</span>, <span class="stringliteral">&quot;get_derivatives&quot;</span>_a = <span class="keyword">true</span>));</div>
-<div class="line"><span class="lineno">   48</span>  <span class="keyword">auto</span> ef_dat = ef_and_unc[0].cast&lt;<a class="code hl_typedef" href="Eigen_8h.html#a45bb4cbce093fca4dfb193d3f649da30">MatrixXd</a>&gt;();</div>
-<div class="line"><span class="lineno">   49</span>  <span class="keyword">auto</span> vari = ef_and_unc[1].cast&lt;<a class="code hl_typedef" href="Eigen_8h.html#a45bb4cbce093fca4dfb193d3f649da30">MatrixXd</a>&gt;();</div>
-<div class="line"><span class="lineno">   50</span>  <span class="keyword">auto</span> gradients = ef_dat.block(0, 1, 1, nAtoms * 3);</div>
-<div class="line"><span class="lineno">   51</span>  <span class="keywordflow">for</span> (<span class="keywordtype">int</span> idx = 0; idx &lt; nAtoms; idx++) {</div>
-<div class="line"><span class="lineno">   52</span>    forces[3 * idx] = gradients(0, 3 * idx) * -1;</div>
-<div class="line"><span class="lineno">   53</span>    forces[3 * idx + 1] = gradients(0, 3 * idx + 1) * -1;</div>
-<div class="line"><span class="lineno">   54</span>    forces[3 * idx + 2] = gradients(0, 3 * idx + 2) * -1;</div>
-<div class="line"><span class="lineno">   55</span>  }</div>
-<div class="line"><span class="lineno">   56</span>  <span class="keywordflow">if</span> (variance != <span class="keyword">nullptr</span>) {</div>
-<div class="line"><span class="lineno">   57</span>    *variance = vari(0, 0); <span class="comment">// energy variance only</span></div>
-<div class="line"><span class="lineno">   58</span>  }</div>
-<div class="line"><span class="lineno">   59</span>  *energy = ef_dat(0, 0);</div>
-<div class="line"><span class="lineno">   60</span>  <span class="keywordflow">return</span>;</div>
-<div class="line"><span class="lineno">   61</span>}</div>
+<p class="definition">Definition at line <a class="el" href="CatLearnPot_8cpp_source.html#l00039">39</a> of file <a class="el" href="CatLearnPot_8cpp_source.html">CatLearnPot.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">   41</span>                                                             {</div>
+<div class="line"><span class="lineno">   42</span>  <span class="keyword">using namespace </span>pybind11::literals;</div>
+<div class="line"><span class="lineno">   43</span>  <span class="keyword">static_cast&lt;</span><span class="keywordtype">void</span><span class="keyword">&gt;</span>(atomicNrs);</div>
+<div class="line"><span class="lineno">   44</span>  <span class="keyword">static_cast&lt;</span><span class="keywordtype">void</span><span class="keyword">&gt;</span>(box);</div>
+<div class="line"><span class="lineno">   45</span>  py::gil_scoped_acquire gil;</div>
+<div class="line"><span class="lineno">   46</span>  <span class="keyword">const</span> Eigen::Map&lt;const MatrixXd&gt; features(positions, 1, nAtoms * 3);</div>
+<div class="line"><span class="lineno">   47</span>  py::tuple ef_and_unc = (this-&gt;<a class="code hl_variable" href="#a72067d52265df43c043bc4440b2299ec">m_gpmod</a>.attr(<span class="stringliteral">&quot;predict&quot;</span>)(</div>
+<div class="line"><span class="lineno">   48</span>      features, <span class="stringliteral">&quot;get_variance&quot;</span>_a = <span class="keyword">true</span>, <span class="stringliteral">&quot;get_derivatives&quot;</span>_a = <span class="keyword">true</span>));</div>
+<div class="line"><span class="lineno">   49</span>  <span class="keyword">auto</span> ef_dat = ef_and_unc[0].cast&lt;<a class="code hl_typedef" href="Eigen_8h.html#a45bb4cbce093fca4dfb193d3f649da30">MatrixXd</a>&gt;();</div>
+<div class="line"><span class="lineno">   50</span>  <span class="keyword">auto</span> vari = ef_and_unc[1].cast&lt;<a class="code hl_typedef" href="Eigen_8h.html#a45bb4cbce093fca4dfb193d3f649da30">MatrixXd</a>&gt;();</div>
+<div class="line"><span class="lineno">   51</span>  <span class="keyword">auto</span> gradients = ef_dat.block(0, 1, 1, nAtoms * 3);</div>
+<div class="line"><span class="lineno">   52</span>  <span class="keywordflow">for</span> (<span class="keywordtype">int</span> idx = 0; idx &lt; nAtoms; idx++) {</div>
+<div class="line"><span class="lineno">   53</span>    forces[3 * idx] = gradients(0, 3 * idx) * -1;</div>
+<div class="line"><span class="lineno">   54</span>    forces[3 * idx + 1] = gradients(0, 3 * idx + 1) * -1;</div>
+<div class="line"><span class="lineno">   55</span>    forces[3 * idx + 2] = gradients(0, 3 * idx + 2) * -1;</div>
+<div class="line"><span class="lineno">   56</span>  }</div>
+<div class="line"><span class="lineno">   57</span>  <span class="keywordflow">if</span> (variance != <span class="keyword">nullptr</span>) {</div>
+<div class="line"><span class="lineno">   58</span>    *variance = vari(0, 0); <span class="comment">// energy variance only</span></div>
+<div class="line"><span class="lineno">   59</span>  }</div>
+<div class="line"><span class="lineno">   60</span>  *energy = ef_dat(0, 0);</div>
+<div class="line"><span class="lineno">   61</span>  <span class="keywordflow">return</span>;</div>
+<div class="line"><span class="lineno">   62</span>}</div>
 <div class="ttc" id="aEigen_8h_html_a45bb4cbce093fca4dfb193d3f649da30"><div class="ttname"><a href="Eigen_8h.html#a45bb4cbce093fca4dfb193d3f649da30">MatrixXd</a></div><div class="ttdeci">Eigen::Matrix&lt; double, Eigen::Dynamic, Eigen::Dynamic, eOnStorageOrder &gt; MatrixXd</div><div class="ttdef"><b>Definition</b> <a href="Eigen_8h_source.html#l00033">Eigen.h:33</a></div></div>
 </div><!-- fragment -->
 </div>
@@ -515,9 +515,10 @@ Additional Inherited Members</h2></td></tr>
 
 <p class="definition">Definition at line <a class="el" href="CatLearnPot_8cpp_source.html#l00032">32</a> of file <a class="el" href="CatLearnPot_8cpp_source.html">CatLearnPot.cpp</a>.</p>
 <div class="fragment"><div class="line"><span class="lineno">   33</span>                                                          {</div>
-<div class="line"><span class="lineno">   34</span>  <a class="code hl_variable" href="#a72067d52265df43c043bc4440b2299ec">m_gpmod</a>.attr(<span class="stringliteral">&quot;optimize&quot;</span>)(features, targets, py::arg(<span class="stringliteral">&quot;retrain&quot;</span>) = <span class="keyword">true</span>);</div>
-<div class="line"><span class="lineno">   35</span>  <span class="keywordflow">return</span>;</div>
-<div class="line"><span class="lineno">   36</span>}</div>
+<div class="line"><span class="lineno">   34</span>  py::gil_scoped_acquire gil;</div>
+<div class="line"><span class="lineno">   35</span>  <a class="code hl_variable" href="#a72067d52265df43c043bc4440b2299ec">m_gpmod</a>.attr(<span class="stringliteral">&quot;optimize&quot;</span>)(features, targets, py::arg(<span class="stringliteral">&quot;retrain&quot;</span>) = <span class="keyword">true</span>);</div>
+<div class="line"><span class="lineno">   36</span>  <span class="keywordflow">return</span>;</div>
+<div class="line"><span class="lineno">   37</span>}</div>
 </div><!-- fragment -->
 </div>
 </div>

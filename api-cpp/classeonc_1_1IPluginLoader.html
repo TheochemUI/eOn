@@ -256,8 +256,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a73c5351ae91875f2a83dd1b214f5fa81"><td class="mdescLeft">&#160;</td><td class="mdescRight">Inject search paths from the eOn config file.  <br /></td></tr>
 <tr class="memitem:aff1d3fc72a1292349c0fc1ee523bd4c5" id="r_aff1d3fc72a1292349c0fc1ee523bd4c5"><td class="memItemLeft">virtual bool&#160;</td><td class="memItemRight"><a class="el" href="#aff1d3fc72a1292349c0fc1ee523bd4c5">lib_present</a> (const char *lib_base) const =0</td></tr>
 <tr class="memdesc:aff1d3fc72a1292349c0fc1ee523bd4c5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Filesystem probe: a matching library file is on the configured search path.  <br /></td></tr>
-<tr class="memitem:a6b77a51c4a9d67e5473151ec61881a84" id="r_a6b77a51c4a9d67e5473151ec61881a84"><td class="memItemLeft">virtual const std::vector&lt; std::string &gt; &amp;&#160;</td><td class="memItemRight"><a class="el" href="#a6b77a51c4a9d67e5473151ec61881a84">search_paths</a> () const noexcept=0</td></tr>
-<tr class="memdesc:a6b77a51c4a9d67e5473151ec61881a84"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the current search paths (for diagnostics).  <br /></td></tr>
+<tr class="memitem:a75daeabe4f20358a3ff080d77b934af3" id="r_a75daeabe4f20358a3ff080d77b934af3"><td class="memItemLeft">virtual std::vector&lt; std::string &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a75daeabe4f20358a3ff080d77b934af3">search_paths</a> () const =0</td></tr>
+<tr class="memdesc:a75daeabe4f20358a3ff080d77b934af3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get a snapshot of the current search paths (for diagnostics).  <br /></td></tr>
 <tr class="memitem:a5ff80c6c45c791eef93cfcff7f33ba64" id="r_a5ff80c6c45c791eef93cfcff7f33ba64"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="#a5ff80c6c45c791eef93cfcff7f33ba64">throw_not_found</a> (const char *lib_base, const char *description) const =0</td></tr>
 <tr class="memdesc:a5ff80c6c45c791eef93cfcff7f33ba64"><td class="mdescLeft">&#160;</td><td class="mdescRight">Throw a descriptive error for a missing potential library.  <br /></td></tr>
 <tr class="memitem:a61ffe0ca50db9936876e963ccfeda324" id="r_a61ffe0ca50db9936876e963ccfeda324"><td class="memTemplParams" colspan="2">template&lt;typename Fn&gt; </td></tr>
@@ -456,13 +456,13 @@ template&lt;typename Fn&gt; </div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Function pointer, or nullptr if not found. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="PluginLoader_8h_source.html#l00069">69</a> of file <a class="el" href="PluginLoader_8h_source.html">PluginLoader.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">   69</span>                                                          {</div>
-<div class="line"><span class="lineno">   70</span>    <a class="code hl_typedef" href="namespaceeonc_1_1dynlib.html#a77fed09f5c75a2dc000c73773884df69">dynlib::Handle</a> h = <a class="code hl_function" href="#a6df7f84bba6a4a7cdfd3595ac62ae624">open_lib</a>(lib_base);</div>
-<div class="line"><span class="lineno">   71</span>    <span class="keywordflow">if</span> (!h)</div>
-<div class="line"><span class="lineno">   72</span>      <span class="keywordflow">return</span> <span class="keyword">nullptr</span>;</div>
-<div class="line"><span class="lineno">   73</span>    <span class="keywordflow">return</span> <a class="code hl_function" href="namespaceeonc_1_1dynlib.html#aef33f6c06053a92bd50e4aca3a326b58">dynlib::loadSym&lt;Fn&gt;</a>(h, sym_name);</div>
-<div class="line"><span class="lineno">   74</span>  }</div>
+<p class="definition">Definition at line <a class="el" href="PluginLoader_8h_source.html#l00068">68</a> of file <a class="el" href="PluginLoader_8h_source.html">PluginLoader.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">   68</span>                                                          {</div>
+<div class="line"><span class="lineno">   69</span>    <a class="code hl_typedef" href="namespaceeonc_1_1dynlib.html#a77fed09f5c75a2dc000c73773884df69">dynlib::Handle</a> h = <a class="code hl_function" href="#a6df7f84bba6a4a7cdfd3595ac62ae624">open_lib</a>(lib_base);</div>
+<div class="line"><span class="lineno">   70</span>    <span class="keywordflow">if</span> (!h)</div>
+<div class="line"><span class="lineno">   71</span>      <span class="keywordflow">return</span> <span class="keyword">nullptr</span>;</div>
+<div class="line"><span class="lineno">   72</span>    <span class="keywordflow">return</span> <a class="code hl_function" href="namespaceeonc_1_1dynlib.html#aef33f6c06053a92bd50e4aca3a326b58">dynlib::loadSym&lt;Fn&gt;</a>(h, sym_name);</div>
+<div class="line"><span class="lineno">   73</span>  }</div>
 <div class="ttc" id="aclasseonc_1_1IPluginLoader_html_a6df7f84bba6a4a7cdfd3595ac62ae624"><div class="ttname"><a href="#a6df7f84bba6a4a7cdfd3595ac62ae624">eonc::IPluginLoader::open_lib</a></div><div class="ttdeci">virtual dynlib::Handle open_lib(const char *lib_base)=0</div></div>
 <div class="ttc" id="anamespaceeonc_1_1dynlib_html_a77fed09f5c75a2dc000c73773884df69"><div class="ttname"><a href="namespaceeonc_1_1dynlib.html#a77fed09f5c75a2dc000c73773884df69">eonc::dynlib::Handle</a></div><div class="ttdeci">void * Handle</div><div class="ttdef"><b>Definition</b> <a href="DynLib_8h_source.html#l00060">DynLib.h:60</a></div></div>
 <div class="ttc" id="anamespaceeonc_1_1dynlib_html_aef33f6c06053a92bd50e4aca3a326b58"><div class="ttname"><a href="namespaceeonc_1_1dynlib.html#aef33f6c06053a92bd50e4aca3a326b58">eonc::dynlib::loadSym</a></div><div class="ttdeci">Fn loadSym(Handle h, const char *name) noexcept</div><div class="ttdoc">Load a symbol and cast to a function pointer type.</div><div class="ttdef"><b>Definition</b> <a href="DynLib_8h_source.html#l00099">DynLib.h:99</a></div></div>
@@ -521,8 +521,8 @@ template&lt;typename Fn&gt; </div>
 
 </div>
 </div>
-<a id="a6b77a51c4a9d67e5473151ec61881a84" name="a6b77a51c4a9d67e5473151ec61881a84"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a6b77a51c4a9d67e5473151ec61881a84">&#9670;&#160;</a></span>search_paths()</h2>
+<a id="a75daeabe4f20358a3ff080d77b934af3" name="a75daeabe4f20358a3ff080d77b934af3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a75daeabe4f20358a3ff080d77b934af3">&#9670;&#160;</a></span>search_paths()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -531,7 +531,7 @@ template&lt;typename Fn&gt; </div>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">virtual const std::vector&lt; std::string &gt; &amp; eonc::IPluginLoader::search_paths </td>
+          <td class="memname">virtual std::vector&lt; std::string &gt; eonc::IPluginLoader::search_paths </td>
           <td>(</td>
           <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
           <td> const</td>
@@ -539,14 +539,14 @@ template&lt;typename Fn&gt; </div>
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel pure-virtual">pure virtual</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel pure-virtual">pure virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
 
-<p>Get the current search paths (for diagnostics). </p>
+<p>Get a snapshot of the current search paths (for diagnostics). </p>
 
-<p>Implemented in <a class="el" href="classeonc_1_1PluginLoader.html#afa01393a457bc4f2266b233b05e53144">eonc::PluginLoader</a>.</p>
+<p>Implemented in <a class="el" href="classeonc_1_1PluginLoader.html#a9c56df19116b9756be74dc0d54345018">eonc::PluginLoader</a>.</p>
 
 </div>
 </div>

@@ -1,6 +1,10 @@
 var annotated_dup =
 [
     [ "eonc", "namespaceeonc.html", [
+      [ "cite", "namespaceeonc_1_1cite.html", [
+        [ "CitationEntry", "structeonc_1_1cite_1_1CitationEntry.html", "structeonc_1_1cite_1_1CitationEntry" ],
+        [ "Registry", "classeonc_1_1cite_1_1Registry.html", "classeonc_1_1cite_1_1Registry" ]
+      ] ],
       [ "detail", "namespaceeonc_1_1detail.html", [
         [ "ImagePool", "classeonc_1_1detail_1_1ImagePool.html", "classeonc_1_1detail_1_1ImagePool" ]
       ] ],

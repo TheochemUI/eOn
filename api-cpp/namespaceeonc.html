@@ -243,6 +243,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('namespaceeonc.
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-namespaces" class="groupheader"><a id="namespaces" name="namespaces"></a>
 Namespaces</h2></td></tr>
+<tr class="memitem:cite" id="r_cite"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespaceeonc_1_1cite.html">cite</a></td></tr>
 <tr class="memitem:config" id="r_config"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespaceeonc_1_1config.html">config</a></td></tr>
 <tr class="memitem:detail" id="r_detail"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespaceeonc_1_1detail.html">detail</a></td></tr>
 <tr class="memitem:dynlib" id="r_dynlib"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespaceeonc_1_1dynlib.html">dynlib</a></td></tr>
@@ -1766,23 +1767,23 @@ Variables</h2></td></tr>
 
 <p>True when the systems can compute on separate threads at once: every potential instance that two of them share is safe to share. </p>
 
-<p class="definition">Definition at line <a class="el" href="Matter_8cpp_source.html#l01005">1005</a> of file <a class="el" href="Matter_8cpp_source.html">Matter.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno"> 1005</span>                                                            {</div>
-<div class="line"><span class="lineno"> 1006</span>  std::vector&lt;const Potential *&gt; seen;</div>
-<div class="line"><span class="lineno"> 1007</span>  seen.reserve(systems.size());</div>
-<div class="line"><span class="lineno"> 1008</span>  <span class="keywordflow">for</span> (<a class="code hl_class" href="classeonc_1_1Matter.html">Matter</a> *m : systems) {</div>
-<div class="line"><span class="lineno"> 1009</span>    <span class="keyword">const</span> <a class="code hl_class" href="classeonc_1_1Potential.html">Potential</a> *p = m-&gt;getPotential().get();</div>
-<div class="line"><span class="lineno"> 1010</span>    <span class="keywordflow">if</span> (p == <span class="keyword">nullptr</span>) {</div>
-<div class="line"><span class="lineno"> 1011</span>      <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
-<div class="line"><span class="lineno"> 1012</span>    }</div>
-<div class="line"><span class="lineno"> 1013</span>    <span class="keywordflow">if</span> (std::find(seen.begin(), seen.end(), p) == seen.end()) {</div>
-<div class="line"><span class="lineno"> 1014</span>      seen.push_back(p);</div>
-<div class="line"><span class="lineno"> 1015</span>    } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (!<a class="code hl_function" href="#a7244d894793caf3c7b47a9dd67bb7ae7">eonc::potAllowsSharedInstance</a>(*p)) {</div>
-<div class="line"><span class="lineno"> 1016</span>      <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
-<div class="line"><span class="lineno"> 1017</span>    }</div>
-<div class="line"><span class="lineno"> 1018</span>  }</div>
-<div class="line"><span class="lineno"> 1019</span>  <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
-<div class="line"><span class="lineno"> 1020</span>}</div>
+<p class="definition">Definition at line <a class="el" href="Matter_8cpp_source.html#l01009">1009</a> of file <a class="el" href="Matter_8cpp_source.html">Matter.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno"> 1009</span>                                                            {</div>
+<div class="line"><span class="lineno"> 1010</span>  std::vector&lt;const Potential *&gt; seen;</div>
+<div class="line"><span class="lineno"> 1011</span>  seen.reserve(systems.size());</div>
+<div class="line"><span class="lineno"> 1012</span>  <span class="keywordflow">for</span> (<a class="code hl_class" href="classeonc_1_1Matter.html">Matter</a> *m : systems) {</div>
+<div class="line"><span class="lineno"> 1013</span>    <span class="keyword">const</span> <a class="code hl_class" href="classeonc_1_1Potential.html">Potential</a> *p = m-&gt;getPotential().get();</div>
+<div class="line"><span class="lineno"> 1014</span>    <span class="keywordflow">if</span> (p == <span class="keyword">nullptr</span>) {</div>
+<div class="line"><span class="lineno"> 1015</span>      <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><span class="lineno"> 1016</span>    }</div>
+<div class="line"><span class="lineno"> 1017</span>    <span class="keywordflow">if</span> (std::find(seen.begin(), seen.end(), p) == seen.end()) {</div>
+<div class="line"><span class="lineno"> 1018</span>      seen.push_back(p);</div>
+<div class="line"><span class="lineno"> 1019</span>    } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (!<a class="code hl_function" href="#a7244d894793caf3c7b47a9dd67bb7ae7">eonc::potAllowsSharedInstance</a>(*p)) {</div>
+<div class="line"><span class="lineno"> 1020</span>      <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><span class="lineno"> 1021</span>    }</div>
+<div class="line"><span class="lineno"> 1022</span>  }</div>
+<div class="line"><span class="lineno"> 1023</span>  <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
+<div class="line"><span class="lineno"> 1024</span>}</div>
 <div class="ttc" id="aclasseonc_1_1Matter_html"><div class="ttname"><a href="classeonc_1_1Matter.html">eonc::Matter</a></div><div class="ttdef"><b>Definition</b> <a href="Matter_8h_source.html#l00094">Matter.h:94</a></div></div>
 <div class="ttc" id="aclasseonc_1_1Potential_html"><div class="ttname"><a href="classeonc_1_1Potential.html">eonc::Potential</a></div><div class="ttdef"><b>Definition</b> <a href="Potential_8h_source.html#l00055">Potential.h:55</a></div></div>
 <div class="ttc" id="anamespaceeonc_html_a7244d894793caf3c7b47a9dd67bb7ae7"><div class="ttname"><a href="#a7244d894793caf3c7b47a9dd67bb7ae7">eonc::potAllowsSharedInstance</a></div><div class="ttdeci">bool potAllowsSharedInstance(const P &amp;p) noexcept</div><div class="ttdef"><b>Definition</b> <a href="PotCapabilities_8h_source.html#l00038">PotCapabilities.h:38</a></div></div>
@@ -2259,12 +2260,12 @@ Variables</h2></td></tr>
 <div class="ttc" id="anamespaceeonc_1_1helpers_html_a67ab5cb7bee60443753fcae864fd27e4"><div class="ttname"><a href="namespaceeonc_1_1helpers.html#a67ab5cb7bee60443753fcae864fd27e4">eonc::helpers::sharePotential</a></div><div class="ttdeci">std::shared_ptr&lt; Potential &gt; sharePotential(std::unique_ptr&lt; Potential &gt; pot)</div><div class="ttdoc">Multi-owner boundary: one instance observed by several Matters, images, or a binding.</div><div class="ttdef"><b>Definition</b> <a href="Potential_8h_source.html#l00312">Potential.h:312</a></div></div>
 <div class="ttc" id="anamespaceeonc_1_1io_html_af66b2723d892a4095754f9b0354b4f78"><div class="ttname"><a href="namespaceeonc_1_1io.html#af66b2723d892a4095754f9b0354b4f78">eonc::io::io_ok</a></div><div class="ttdeci">constexpr bool io_ok(IoStatus s) noexcept</div><div class="ttdef"><b>Definition</b> <a href="ConFileIO_8h_source.html#l00038">ConFileIO.h:38</a></div></div>
 <div class="ttc" id="anamespaceeonc_1_1log_html_a15257d2e98b666900cf9bc37ca4084f3"><div class="ttname"><a href="namespaceeonc_1_1log.html#a15257d2e98b666900cf9bc37ca4084f3">eonc::log::init_client</a></div><div class="ttdeci">quill::Logger * init_client() noexcept</div><div class="ttdoc">Start the client backend thread and the combi / traceback loggers once.</div><div class="ttdef"><b>Definition</b> <a href="EonLogger_8h_source.html#l00241">EonLogger.h:241</a></div></div>
-<div class="ttc" id="anamespaceeonc_html_a0bab3b9bafa3fca028a6c31adac24447"><div class="ttname"><a href="#a0bab3b9bafa3fca028a6c31adac24447">eonc::parseServeSpec</a></div><div class="ttdeci">std::vector&lt; ServeEndpoint &gt; parseServeSpec(const std::string &amp;spec)</div><div class="ttdoc">Parse a serve configuration string into endpoints.</div><div class="ttdef"><b>Definition</b> <a href="ServeMode_8cpp_source.html#l00235">ServeMode.cpp:235</a></div></div>
-<div class="ttc" id="anamespaceeonc_html_a2d44293d95714634795621498031536d"><div class="ttname"><a href="#a2d44293d95714634795621498031536d">eonc::serveGateway</a></div><div class="ttdeci">void serveGateway(const Parameters &amp;params, const std::string &amp;host, uint16_t port, size_t pool_size)</div><div class="ttdoc">Start a gateway server backed by a pool of potential instances.</div><div class="ttdef"><b>Definition</b> <a href="ServeMode_8cpp_source.html#l00172">ServeMode.cpp:172</a></div></div>
+<div class="ttc" id="anamespaceeonc_html_a0bab3b9bafa3fca028a6c31adac24447"><div class="ttname"><a href="#a0bab3b9bafa3fca028a6c31adac24447">eonc::parseServeSpec</a></div><div class="ttdeci">std::vector&lt; ServeEndpoint &gt; parseServeSpec(const std::string &amp;spec)</div><div class="ttdoc">Parse a serve configuration string into endpoints.</div><div class="ttdef"><b>Definition</b> <a href="ServeMode_8cpp_source.html#l00249">ServeMode.cpp:249</a></div></div>
+<div class="ttc" id="anamespaceeonc_html_a2d44293d95714634795621498031536d"><div class="ttname"><a href="#a2d44293d95714634795621498031536d">eonc::serveGateway</a></div><div class="ttdeci">void serveGateway(const Parameters &amp;params, const std::string &amp;host, uint16_t port, size_t pool_size)</div><div class="ttdoc">Start a gateway server backed by a pool of potential instances.</div><div class="ttdef"><b>Definition</b> <a href="ServeMode_8cpp_source.html#l00186">ServeMode.cpp:186</a></div></div>
 <div class="ttc" id="anamespaceeonc_html_a41eef310a4da8b94a072259e75816c36"><div class="ttname"><a href="#a41eef310a4da8b94a072259e75816c36">eonc::serveMode</a></div><div class="ttdeci">void serveMode(const Parameters &amp;params, const std::string &amp;host, uint16_t port)</div><div class="ttdoc">Start a single rgpot-compatible Cap&#39;n Proto RPC server.</div><div class="ttdef"><b>Definition</b> <a href="ServeMode_8cpp_source.html#l00058">ServeMode.cpp:58</a></div></div>
-<div class="ttc" id="anamespaceeonc_html_a5e925ddd7fb3c6c11346cf97429c5c27"><div class="ttname"><a href="#a5e925ddd7fb3c6c11346cf97429c5c27">eonc::serveFromConfig</a></div><div class="ttdeci">void serveFromConfig(const Parameters &amp;params)</div><div class="ttdoc">Start serve mode from config-file parameters.</div><div class="ttdef"><b>Definition</b> <a href="ServeMode_8cpp_source.html#l00206">ServeMode.cpp:206</a></div></div>
+<div class="ttc" id="anamespaceeonc_html_a5e925ddd7fb3c6c11346cf97429c5c27"><div class="ttname"><a href="#a5e925ddd7fb3c6c11346cf97429c5c27">eonc::serveFromConfig</a></div><div class="ttdeci">void serveFromConfig(const Parameters &amp;params)</div><div class="ttdoc">Start serve mode from config-file parameters.</div><div class="ttdef"><b>Definition</b> <a href="ServeMode_8cpp_source.html#l00220">ServeMode.cpp:220</a></div></div>
 <div class="ttc" id="anamespaceeonc_html_abdfc4b8250c5a7d87d4eaa5030194b44"><div class="ttname"><a href="#abdfc4b8250c5a7d87d4eaa5030194b44">eonc::serveMultiple</a></div><div class="ttdeci">void serveMultiple(const std::vector&lt; ServeEndpoint &gt; &amp;endpoints, const Parameters &amp;base_params)</div><div class="ttdoc">Serve multiple potentials concurrently on different ports.</div><div class="ttdef"><b>Definition</b> <a href="ServeMode_8cpp_source.html#l00082">ServeMode.cpp:82</a></div></div>
-<div class="ttc" id="anamespaceeonc_html_addbe99ddcc2a13a67797e7a9f0625197"><div class="ttname"><a href="#addbe99ddcc2a13a67797e7a9f0625197">eonc::serveReplicated</a></div><div class="ttdeci">void serveReplicated(const Parameters &amp;params, const std::string &amp;host, uint16_t base_port, size_t replicas)</div><div class="ttdoc">Serve N replicas of the same potential across sequential ports.</div><div class="ttdef"><b>Definition</b> <a href="ServeMode_8cpp_source.html#l00138">ServeMode.cpp:138</a></div></div>
+<div class="ttc" id="anamespaceeonc_html_addbe99ddcc2a13a67797e7a9f0625197"><div class="ttname"><a href="#addbe99ddcc2a13a67797e7a9f0625197">eonc::serveReplicated</a></div><div class="ttdeci">void serveReplicated(const Parameters &amp;params, const std::string &amp;host, uint16_t base_port, size_t replicas)</div><div class="ttdoc">Serve N replicas of the same potential across sequential ports.</div><div class="ttdef"><b>Definition</b> <a href="ServeMode_8cpp_source.html#l00147">ServeMode.cpp:147</a></div></div>
 <div class="ttc" id="astructeonc_1_1ParametersLoadAccess_html_a745a5292f1daacc756747e022849c5e4"><div class="ttname"><a href="structeonc_1_1ParametersLoadAccess.html#a745a5292f1daacc756747e022849c5e4">eonc::ParametersLoadAccess::structure_comparison_options</a></div><div class="ttdeci">static structure_comparison_options_t &amp; structure_comparison_options(Parameters &amp;p)</div><div class="ttdef"><b>Definition</b> <a href="ParametersAccess_8cpp_source.html#l00364">ParametersAccess.cpp:364</a></div></div>
 <div class="ttc" id="astructeonc_1_1ParametersLoadAccess_html_acf7f8eb3c871810da49a0ebaa38b6733"><div class="ttname"><a href="structeonc_1_1ParametersLoadAccess.html#acf7f8eb3c871810da49a0ebaa38b6733">eonc::ParametersLoadAccess::optimizer_options</a></div><div class="ttdeci">static optimizer_options_t &amp; optimizer_options(Parameters &amp;p)</div><div class="ttdef"><b>Definition</b> <a href="ParametersAccess_8cpp_source.html#l00393">ParametersAccess.cpp:393</a></div></div>
 <div class="ttc" id="astructeonc_1_1ParametersLoadAccess_html_ad676daccb587d49df075e18eb81a108f"><div class="ttname"><a href="structeonc_1_1ParametersLoadAccess.html#ad676daccb587d49df075e18eb81a108f">eonc::ParametersLoadAccess::serve_options</a></div><div class="ttdeci">static serve_options_t &amp; serve_options(Parameters &amp;p)</div><div class="ttdef"><b>Definition</b> <a href="ParametersAccess_8cpp_source.html#l00604">ParametersAccess.cpp:604</a></div></div>
@@ -3081,79 +3082,79 @@ Variables</h2></td></tr>
 <p>With <span class="tt">threads</span> set, systems that compute on their own run on the image pool (<a class="el" href="#ab3bf7e08fbd5f88088ee9d8f84d60927">eonc::forEachImage</a>) when no two of them share an instance that is unsafe to share. Each system's result is the one its own serial evaluation gives.</p>
 <p><span class="tt">owners</span>, when given, holds one identity per system (a NEB image), which a batch passes to forceBatchOwned so the potential keeps per-system state (stored orbitals) under it; empty, the batch carries no owners. </p>
 
-<p class="definition">Definition at line <a class="el" href="Matter_8cpp_source.html#l01022">1022</a> of file <a class="el" href="Matter_8cpp_source.html">Matter.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno"> 1023</span>                                                                {</div>
-<div class="line"><span class="lineno"> 1024</span>  std::vector&lt;Matter *&gt; dirty;</div>
-<div class="line"><span class="lineno"> 1025</span>  std::vector&lt;long&gt; dirtyOwners;</div>
-<div class="line"><span class="lineno"> 1026</span>  <span class="keywordflow">for</span> (<span class="keywordtype">size_t</span> i = 0; i &lt; systems.size(); ++i) {</div>
-<div class="line"><span class="lineno"> 1027</span>    <a class="code hl_class" href="classeonc_1_1Matter.html">Matter</a> *m = systems[i];</div>
-<div class="line"><span class="lineno"> 1028</span>    <span class="keywordflow">if</span> (m != <span class="keyword">nullptr</span> &amp;&amp; m-&gt;<a class="code hl_function" href="classeonc_1_1Matter.html#aa093532bd3da96f1e556173582439ba8">needsForceUpdate</a>()) {</div>
-<div class="line"><span class="lineno"> 1029</span>      dirty.push_back(m);</div>
-<div class="line"><span class="lineno"> 1030</span>      dirtyOwners.push_back(i &lt; owners.size() ? owners[i] : -1);</div>
-<div class="line"><span class="lineno"> 1031</span>    }</div>
-<div class="line"><span class="lineno"> 1032</span>  }</div>
-<div class="line"><span class="lineno"> 1033</span>  <span class="keywordflow">if</span> (dirty.empty()) {</div>
-<div class="line"><span class="lineno"> 1034</span>    <span class="keywordflow">return</span>;</div>
-<div class="line"><span class="lineno"> 1035</span>  }</div>
-<div class="line"><span class="lineno"> 1036</span>  <span class="keywordflow">if</span> (dirty.size() == 1 || !<a class="code hl_namespace" href="namespaceeonc_1_1pot.html">pot</a>.supportsBatchEvaluation()) {</div>
-<div class="line"><span class="lineno"> 1037</span>    <span class="keywordflow">if</span> (threads &amp;&amp; dirty.size() &gt; 1 &amp;&amp; <a class="code hl_function" href="#afa25d65889a01852246fe4d2033b3e44">canComputeConcurrently</a>(dirty)) {</div>
-<div class="line"><span class="lineno"> 1038</span>      <a class="code hl_function" href="#ab3bf7e08fbd5f88088ee9d8f84d60927">eonc::forEachImage</a>(<span class="keyword">static_cast&lt;</span><span class="keywordtype">long</span><span class="keyword">&gt;</span>(dirty.size()), [&amp;dirty](<span class="keywordtype">long</span> i) {</div>
-<div class="line"><span class="lineno"> 1039</span>        dirty[static_cast&lt;size_t&gt;(i - 1)]-&gt;getForcesRaw();</div>
-<div class="line"><span class="lineno"> 1040</span>      });</div>
-<div class="line"><span class="lineno"> 1041</span>      <span class="keywordflow">return</span>;</div>
-<div class="line"><span class="lineno"> 1042</span>    }</div>
-<div class="line"><span class="lineno"> 1043</span>    <span class="keywordflow">for</span> (<a class="code hl_class" href="classeonc_1_1Matter.html">Matter</a> *m : dirty) {</div>
-<div class="line"><span class="lineno"> 1044</span>      m-&gt;<a class="code hl_function" href="classeonc_1_1Matter.html#a745e4751aa4e6822a3931e8e9e3c9f0f">getForcesRaw</a>();</div>
-<div class="line"><span class="lineno"> 1045</span>    }</div>
-<div class="line"><span class="lineno"> 1046</span>    <span class="keywordflow">return</span>;</div>
-<div class="line"><span class="lineno"> 1047</span>  }</div>
-<div class="line"><span class="lineno"> 1048</span>  <span class="keyword">const</span> <span class="keywordtype">long</span> n = dirty.size();</div>
-<div class="line"><span class="lineno"> 1049</span>  <span class="keyword">const</span> <span class="keywordtype">long</span> atoms = dirty.front()-&gt;numberOfAtoms();</div>
-<div class="line"><span class="lineno"> 1050</span>  std::vector&lt;VectorXi&gt; nrs(n);</div>
-<div class="line"><span class="lineno"> 1051</span>  std::vector&lt;Matrix3d&gt; boxes(n);</div>
-<div class="line"><span class="lineno"> 1052</span>  std::vector&lt;const double *&gt; posPtr, boxPtr;</div>
-<div class="line"><span class="lineno"> 1053</span>  std::vector&lt;const int *&gt; nrsPtr;</div>
-<div class="line"><span class="lineno"> 1054</span>  std::vector&lt;double *&gt; frcPtr;</div>
-<div class="line"><span class="lineno"> 1055</span>  <span class="keywordflow">for</span> (<span class="keywordtype">long</span> j = 0; j &lt; n; ++j) {</div>
-<div class="line"><span class="lineno"> 1056</span>    <a class="code hl_class" href="classeonc_1_1Matter.html">Matter</a> *m = dirty[j];</div>
-<div class="line"><span class="lineno"> 1057</span>    <span class="keywordflow">if</span> (m-&gt;<a class="code hl_function" href="classMatter.html#a5b678e80aa584c41d54e221d04bb729e">numberOfAtoms</a>() != atoms) {</div>
-<div class="line"><span class="lineno"> 1058</span>      <span class="keywordflow">throw</span> std::invalid_argument(</div>
-<div class="line"><span class="lineno"> 1059</span>          <span class="stringliteral">&quot;evaluateTogether: systems differ in atom count&quot;</span>);</div>
-<div class="line"><span class="lineno"> 1060</span>    }</div>
-<div class="line"><span class="lineno"> 1061</span>    nrs[j] = m-&gt;<a class="code hl_function" href="classMatter.html#a17638d47340348dc80d02df7d6f078b1">getAtomicNrs</a>();</div>
-<div class="line"><span class="lineno"> 1062</span>    <span class="comment">// A non-periodic system hands the potential a zero box, as</span></div>
-<div class="line"><span class="lineno"> 1063</span>    <span class="comment">// computePotential does. A host that owns the cell still sees it.</span></div>
-<div class="line"><span class="lineno"> 1064</span>    boxes[j] = (m-&gt;<a class="code hl_function" href="classMatter.html#a42dc44f980e80210ff324a97ae554717">getPeriodic</a>() || <a class="code hl_namespace" href="namespaceeonc_1_1pot.html">pot</a>.forwardsStoredCell())</div>
-<div class="line"><span class="lineno"> 1065</span>                   ? m-&gt;<a class="code hl_function" href="classMatter.html#a527727dfd88d55bc617c3633a1ca5776">getCell</a>()</div>
-<div class="line"><span class="lineno"> 1066</span>                   : Matrix3d::Zero().eval();</div>
-<div class="line"><span class="lineno"> 1067</span>  }</div>
-<div class="line"><span class="lineno"> 1068</span>  <span class="keywordflow">for</span> (<span class="keywordtype">long</span> j = 0; j &lt; n; ++j) {</div>
-<div class="line"><span class="lineno"> 1069</span>    posPtr.push_back(dirty[j]-&gt;getPositions().data());</div>
-<div class="line"><span class="lineno"> 1070</span>    nrsPtr.push_back(nrs[j].data());</div>
-<div class="line"><span class="lineno"> 1071</span>    frcPtr.push_back(dirty[j]-&gt;forcesData());</div>
-<div class="line"><span class="lineno"> 1072</span>    boxPtr.push_back(boxes[j].data());</div>
-<div class="line"><span class="lineno"> 1073</span>  }</div>
-<div class="line"><span class="lineno"> 1074</span>  std::vector&lt;double&gt; energies(n), variances(n);</div>
-<div class="line"><span class="lineno"> 1075</span>  <span class="keywordflow">if</span> (owners.empty()) {</div>
-<div class="line"><span class="lineno"> 1076</span>    <a class="code hl_namespace" href="namespaceeonc_1_1pot.html">pot</a>.forceBatch(n, atoms, posPtr.data(), nrsPtr.data(), frcPtr.data(),</div>
-<div class="line"><span class="lineno"> 1077</span>                   energies.data(), variances.data(), boxPtr.data());</div>
-<div class="line"><span class="lineno"> 1078</span>  } <span class="keywordflow">else</span> {</div>
-<div class="line"><span class="lineno"> 1079</span>    <a class="code hl_namespace" href="namespaceeonc_1_1pot.html">pot</a>.forceBatchOwned(n, atoms, posPtr.data(), nrsPtr.data(), frcPtr.data(),</div>
-<div class="line"><span class="lineno"> 1080</span>                        energies.data(), variances.data(), boxPtr.data(),</div>
-<div class="line"><span class="lineno"> 1081</span>                        dirtyOwners.data());</div>
-<div class="line"><span class="lineno"> 1082</span>  }</div>
-<div class="line"><span class="lineno"> 1083</span>  <span class="keywordflow">for</span> (<span class="keywordtype">long</span> j = 0; j &lt; n; ++j) {</div>
-<div class="line"><span class="lineno"> 1084</span>    dirty[j]-&gt;setComputedPotential(energies[j], variances[j]);</div>
-<div class="line"><span class="lineno"> 1085</span>  }</div>
-<div class="line"><span class="lineno"> 1086</span>}</div>
+<p class="definition">Definition at line <a class="el" href="Matter_8cpp_source.html#l01026">1026</a> of file <a class="el" href="Matter_8cpp_source.html">Matter.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno"> 1027</span>                                                                {</div>
+<div class="line"><span class="lineno"> 1028</span>  std::vector&lt;Matter *&gt; dirty;</div>
+<div class="line"><span class="lineno"> 1029</span>  std::vector&lt;long&gt; dirtyOwners;</div>
+<div class="line"><span class="lineno"> 1030</span>  <span class="keywordflow">for</span> (<span class="keywordtype">size_t</span> i = 0; i &lt; systems.size(); ++i) {</div>
+<div class="line"><span class="lineno"> 1031</span>    <a class="code hl_class" href="classeonc_1_1Matter.html">Matter</a> *m = systems[i];</div>
+<div class="line"><span class="lineno"> 1032</span>    <span class="keywordflow">if</span> (m != <span class="keyword">nullptr</span> &amp;&amp; m-&gt;<a class="code hl_function" href="classeonc_1_1Matter.html#aa093532bd3da96f1e556173582439ba8">needsForceUpdate</a>()) {</div>
+<div class="line"><span class="lineno"> 1033</span>      dirty.push_back(m);</div>
+<div class="line"><span class="lineno"> 1034</span>      dirtyOwners.push_back(i &lt; owners.size() ? owners[i] : -1);</div>
+<div class="line"><span class="lineno"> 1035</span>    }</div>
+<div class="line"><span class="lineno"> 1036</span>  }</div>
+<div class="line"><span class="lineno"> 1037</span>  <span class="keywordflow">if</span> (dirty.empty()) {</div>
+<div class="line"><span class="lineno"> 1038</span>    <span class="keywordflow">return</span>;</div>
+<div class="line"><span class="lineno"> 1039</span>  }</div>
+<div class="line"><span class="lineno"> 1040</span>  <span class="keywordflow">if</span> (dirty.size() == 1 || !<a class="code hl_namespace" href="namespaceeonc_1_1pot.html">pot</a>.supportsBatchEvaluation()) {</div>
+<div class="line"><span class="lineno"> 1041</span>    <span class="keywordflow">if</span> (threads &amp;&amp; dirty.size() &gt; 1 &amp;&amp; <a class="code hl_function" href="#afa25d65889a01852246fe4d2033b3e44">canComputeConcurrently</a>(dirty)) {</div>
+<div class="line"><span class="lineno"> 1042</span>      <a class="code hl_function" href="#ab3bf7e08fbd5f88088ee9d8f84d60927">eonc::forEachImage</a>(<span class="keyword">static_cast&lt;</span><span class="keywordtype">long</span><span class="keyword">&gt;</span>(dirty.size()), [&amp;dirty](<span class="keywordtype">long</span> i) {</div>
+<div class="line"><span class="lineno"> 1043</span>        dirty[static_cast&lt;size_t&gt;(i - 1)]-&gt;getForcesRaw();</div>
+<div class="line"><span class="lineno"> 1044</span>      });</div>
+<div class="line"><span class="lineno"> 1045</span>      <span class="keywordflow">return</span>;</div>
+<div class="line"><span class="lineno"> 1046</span>    }</div>
+<div class="line"><span class="lineno"> 1047</span>    <span class="keywordflow">for</span> (<a class="code hl_class" href="classeonc_1_1Matter.html">Matter</a> *m : dirty) {</div>
+<div class="line"><span class="lineno"> 1048</span>      m-&gt;<a class="code hl_function" href="classeonc_1_1Matter.html#a745e4751aa4e6822a3931e8e9e3c9f0f">getForcesRaw</a>();</div>
+<div class="line"><span class="lineno"> 1049</span>    }</div>
+<div class="line"><span class="lineno"> 1050</span>    <span class="keywordflow">return</span>;</div>
+<div class="line"><span class="lineno"> 1051</span>  }</div>
+<div class="line"><span class="lineno"> 1052</span>  <span class="keyword">const</span> <span class="keywordtype">long</span> n = dirty.size();</div>
+<div class="line"><span class="lineno"> 1053</span>  <span class="keyword">const</span> <span class="keywordtype">long</span> atoms = dirty.front()-&gt;numberOfAtoms();</div>
+<div class="line"><span class="lineno"> 1054</span>  std::vector&lt;VectorXi&gt; nrs(n);</div>
+<div class="line"><span class="lineno"> 1055</span>  std::vector&lt;Matrix3d&gt; boxes(n);</div>
+<div class="line"><span class="lineno"> 1056</span>  std::vector&lt;const double *&gt; posPtr, boxPtr;</div>
+<div class="line"><span class="lineno"> 1057</span>  std::vector&lt;const int *&gt; nrsPtr;</div>
+<div class="line"><span class="lineno"> 1058</span>  std::vector&lt;double *&gt; frcPtr;</div>
+<div class="line"><span class="lineno"> 1059</span>  <span class="keywordflow">for</span> (<span class="keywordtype">long</span> j = 0; j &lt; n; ++j) {</div>
+<div class="line"><span class="lineno"> 1060</span>    <a class="code hl_class" href="classeonc_1_1Matter.html">Matter</a> *m = dirty[j];</div>
+<div class="line"><span class="lineno"> 1061</span>    <span class="keywordflow">if</span> (m-&gt;<a class="code hl_function" href="classMatter.html#a5b678e80aa584c41d54e221d04bb729e">numberOfAtoms</a>() != atoms) {</div>
+<div class="line"><span class="lineno"> 1062</span>      <span class="keywordflow">throw</span> std::invalid_argument(</div>
+<div class="line"><span class="lineno"> 1063</span>          <span class="stringliteral">&quot;evaluateTogether: systems differ in atom count&quot;</span>);</div>
+<div class="line"><span class="lineno"> 1064</span>    }</div>
+<div class="line"><span class="lineno"> 1065</span>    nrs[j] = m-&gt;<a class="code hl_function" href="classMatter.html#a17638d47340348dc80d02df7d6f078b1">getAtomicNrs</a>();</div>
+<div class="line"><span class="lineno"> 1066</span>    <span class="comment">// A non-periodic system hands the potential a zero box, as</span></div>
+<div class="line"><span class="lineno"> 1067</span>    <span class="comment">// computePotential does. A host that owns the cell still sees it.</span></div>
+<div class="line"><span class="lineno"> 1068</span>    boxes[j] = (m-&gt;<a class="code hl_function" href="classMatter.html#a42dc44f980e80210ff324a97ae554717">getPeriodic</a>() || <a class="code hl_namespace" href="namespaceeonc_1_1pot.html">pot</a>.forwardsStoredCell())</div>
+<div class="line"><span class="lineno"> 1069</span>                   ? m-&gt;<a class="code hl_function" href="classMatter.html#a527727dfd88d55bc617c3633a1ca5776">getCell</a>()</div>
+<div class="line"><span class="lineno"> 1070</span>                   : Matrix3d::Zero().eval();</div>
+<div class="line"><span class="lineno"> 1071</span>  }</div>
+<div class="line"><span class="lineno"> 1072</span>  <span class="keywordflow">for</span> (<span class="keywordtype">long</span> j = 0; j &lt; n; ++j) {</div>
+<div class="line"><span class="lineno"> 1073</span>    posPtr.push_back(dirty[j]-&gt;getPositions().data());</div>
+<div class="line"><span class="lineno"> 1074</span>    nrsPtr.push_back(nrs[j].data());</div>
+<div class="line"><span class="lineno"> 1075</span>    frcPtr.push_back(dirty[j]-&gt;forcesData());</div>
+<div class="line"><span class="lineno"> 1076</span>    boxPtr.push_back(boxes[j].data());</div>
+<div class="line"><span class="lineno"> 1077</span>  }</div>
+<div class="line"><span class="lineno"> 1078</span>  std::vector&lt;double&gt; energies(n), variances(n);</div>
+<div class="line"><span class="lineno"> 1079</span>  <span class="keywordflow">if</span> (owners.empty()) {</div>
+<div class="line"><span class="lineno"> 1080</span>    <a class="code hl_namespace" href="namespaceeonc_1_1pot.html">pot</a>.forceBatch(n, atoms, posPtr.data(), nrsPtr.data(), frcPtr.data(),</div>
+<div class="line"><span class="lineno"> 1081</span>                   energies.data(), variances.data(), boxPtr.data());</div>
+<div class="line"><span class="lineno"> 1082</span>  } <span class="keywordflow">else</span> {</div>
+<div class="line"><span class="lineno"> 1083</span>    <a class="code hl_namespace" href="namespaceeonc_1_1pot.html">pot</a>.forceBatchOwned(n, atoms, posPtr.data(), nrsPtr.data(), frcPtr.data(),</div>
+<div class="line"><span class="lineno"> 1084</span>                        energies.data(), variances.data(), boxPtr.data(),</div>
+<div class="line"><span class="lineno"> 1085</span>                        dirtyOwners.data());</div>
+<div class="line"><span class="lineno"> 1086</span>  }</div>
+<div class="line"><span class="lineno"> 1087</span>  <span class="keywordflow">for</span> (<span class="keywordtype">long</span> j = 0; j &lt; n; ++j) {</div>
+<div class="line"><span class="lineno"> 1088</span>    dirty[j]-&gt;setComputedPotential(energies[j], variances[j]);</div>
+<div class="line"><span class="lineno"> 1089</span>  }</div>
+<div class="line"><span class="lineno"> 1090</span>}</div>
 <div class="ttc" id="aclassMatter_html_a17638d47340348dc80d02df7d6f078b1"><div class="ttname"><a href="classMatter.html#a17638d47340348dc80d02df7d6f078b1">Matter::getAtomicNrs</a></div><div class="ttdeci">VectorXi getAtomicNrs() const</div><div class="ttdef"><b>Definition</b> <a href="Matter_8cpp_source.html#l00800">Matter.cpp:800</a></div></div>
-<div class="ttc" id="aclassMatter_html_a42dc44f980e80210ff324a97ae554717"><div class="ttname"><a href="classMatter.html#a42dc44f980e80210ff324a97ae554717">Matter::getPeriodic</a></div><div class="ttdeci">bool getPeriodic() const noexcept</div><div class="ttdef"><b>Definition</b> <a href="Matter_8h_source.html#l00338">Matter.h:338</a></div></div>
+<div class="ttc" id="aclassMatter_html_a42dc44f980e80210ff324a97ae554717"><div class="ttname"><a href="classMatter.html#a42dc44f980e80210ff324a97ae554717">Matter::getPeriodic</a></div><div class="ttdeci">bool getPeriodic() const noexcept</div><div class="ttdef"><b>Definition</b> <a href="Matter_8h_source.html#l00344">Matter.h:344</a></div></div>
 <div class="ttc" id="aclassMatter_html_a527727dfd88d55bc617c3633a1ca5776"><div class="ttname"><a href="classMatter.html#a527727dfd88d55bc617c3633a1ca5776">Matter::getCell</a></div><div class="ttdeci">Matrix3d getCell() const</div><div class="ttdef"><b>Definition</b> <a href="Matter_8cpp_source.html#l00345">Matter.cpp:345</a></div></div>
 <div class="ttc" id="aclassMatter_html_a5b678e80aa584c41d54e221d04bb729e"><div class="ttname"><a href="classMatter.html#a5b678e80aa584c41d54e221d04bb729e">Matter::numberOfAtoms</a></div><div class="ttdeci">long int numberOfAtoms() const</div><div class="ttdef"><b>Definition</b> <a href="Matter_8cpp_source.html#l00343">Matter.cpp:343</a></div></div>
 <div class="ttc" id="aclasseonc_1_1Matter_html_a745e4751aa4e6822a3931e8e9e3c9f0f"><div class="ttname"><a href="classeonc_1_1Matter.html#a745e4751aa4e6822a3931e8e9e3c9f0f">eonc::Matter::getForcesRaw</a></div><div class="ttdeci">const AtomMatrix &amp; getForcesRaw() const</div><div class="ttdef"><b>Definition</b> <a href="Matter_8cpp_source.html#l00497">Matter.cpp:497</a></div></div>
-<div class="ttc" id="aclasseonc_1_1Matter_html_aa093532bd3da96f1e556173582439ba8"><div class="ttname"><a href="classeonc_1_1Matter.html#aa093532bd3da96f1e556173582439ba8">eonc::Matter::needsForceUpdate</a></div><div class="ttdeci">bool needsForceUpdate() const</div><div class="ttdoc">Whether forces need recomputation (positions or surface epoch changed).</div><div class="ttdef"><b>Definition</b> <a href="Matter_8h_source.html#l00220">Matter.h:220</a></div></div>
+<div class="ttc" id="aclasseonc_1_1Matter_html_aa093532bd3da96f1e556173582439ba8"><div class="ttname"><a href="classeonc_1_1Matter.html#aa093532bd3da96f1e556173582439ba8">eonc::Matter::needsForceUpdate</a></div><div class="ttdeci">bool needsForceUpdate() const</div><div class="ttdoc">Whether forces need recomputation (positions or surface epoch changed).</div><div class="ttdef"><b>Definition</b> <a href="Matter_8h_source.html#l00226">Matter.h:226</a></div></div>
 <div class="ttc" id="anamespaceeonc_html_ab3bf7e08fbd5f88088ee9d8f84d60927"><div class="ttname"><a href="#ab3bf7e08fbd5f88088ee9d8f84d60927">eonc::forEachImage</a></div><div class="ttdeci">void forEachImage(long n, Work &amp;&amp;work)</div><div class="ttdef"><b>Definition</b> <a href="ForEachImage_8h_source.html#l00191">ForEachImage.h:191</a></div></div>
-<div class="ttc" id="anamespaceeonc_html_afa25d65889a01852246fe4d2033b3e44"><div class="ttname"><a href="#afa25d65889a01852246fe4d2033b3e44">eonc::canComputeConcurrently</a></div><div class="ttdeci">bool canComputeConcurrently(std::span&lt; Matter *const &gt; systems)</div><div class="ttdoc">True when the systems can compute on separate threads at once: every potential instance that two of t...</div><div class="ttdef"><b>Definition</b> <a href="Matter_8cpp_source.html#l01005">Matter.cpp:1005</a></div></div>
+<div class="ttc" id="anamespaceeonc_html_afa25d65889a01852246fe4d2033b3e44"><div class="ttname"><a href="#afa25d65889a01852246fe4d2033b3e44">eonc::canComputeConcurrently</a></div><div class="ttdeci">bool canComputeConcurrently(std::span&lt; Matter *const &gt; systems)</div><div class="ttdoc">True when the systems can compute on separate threads at once: every potential instance that two of t...</div><div class="ttdef"><b>Definition</b> <a href="Matter_8cpp_source.html#l01009">Matter.cpp:1009</a></div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -3861,8 +3862,8 @@ template&lt;typename Work&gt; </div>
 
 <p>Global access to thread-safe IRA resource. </p>
 
-<p class="definition">Definition at line <a class="el" href="IRAResource_8h_source.html#l00135">135</a> of file <a class="el" href="IRAResource_8h_source.html">IRAResource.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  135</span>{ <span class="keywordflow">return</span> <a class="code hl_function" href="classeonc_1_1IRAResource.html#ac964af424cde7befecbcca7ebba704b3">IRAResource::instance</a>(); }</div>
+<p class="definition">Definition at line <a class="el" href="IRAResource_8h_source.html#l00138">138</a> of file <a class="el" href="IRAResource_8h_source.html">IRAResource.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  138</span>{ <span class="keywordflow">return</span> <a class="code hl_function" href="classeonc_1_1IRAResource.html#ac964af424cde7befecbcca7ebba704b3">IRAResource::instance</a>(); }</div>
 <div class="ttc" id="aclasseonc_1_1IRAResource_html_ac964af424cde7befecbcca7ebba704b3"><div class="ttname"><a href="classeonc_1_1IRAResource.html#ac964af424cde7befecbcca7ebba704b3">eonc::IRAResource::instance</a></div><div class="ttdeci">static IRAResource &amp; instance()</div><div class="ttdoc">Thread-safe singleton accessor (Meyer&#39;s pattern).</div></div>
 </div><!-- fragment -->
 </div>
@@ -4398,7 +4399,7 @@ template&lt;typename Work&gt; </div>
 <div class="line"><span class="lineno">   90</span>  }</div>
 <div class="line"><span class="lineno">   91</span>  <span class="keywordflow">return</span> diff;</div>
 <div class="line"><span class="lineno">   92</span>}</div>
-<div class="ttc" id="aclasseonc_1_1Matter_html_a5fe171bc21bf698aa9589fc66a118b7a"><div class="ttname"><a href="classeonc_1_1Matter.html#a5fe171bc21bf698aa9589fc66a118b7a">eonc::Matter::pbc</a></div><div class="ttdeci">AtomMatrix pbc(const AtomMatrix &amp;diff) const</div><div class="ttdef"><b>Definition</b> <a href="Matter_8cpp_source.html#l00967">Matter.cpp:967</a></div></div>
+<div class="ttc" id="aclasseonc_1_1Matter_html_a5fe171bc21bf698aa9589fc66a118b7a"><div class="ttname"><a href="classeonc_1_1Matter.html#a5fe171bc21bf698aa9589fc66a118b7a">eonc::Matter::pbc</a></div><div class="ttdeci">AtomMatrix pbc(const AtomMatrix &amp;diff) const</div><div class="ttdef"><b>Definition</b> <a href="Matter_8cpp_source.html#l00971">Matter.cpp:971</a></div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -4578,75 +4579,104 @@ template&lt;typename Work&gt; </div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>A vector of <a class="el" href="structeonc_1_1ServeEndpoint.html" title="Configuration for a single serve endpoint.">ServeEndpoint</a> structs. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="ServeMode_8cpp_source.html#l00235">235</a> of file <a class="el" href="ServeMode_8cpp_source.html">ServeMode.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  235</span>                                                               {</div>
-<div class="line"><span class="lineno">  236</span>  std::vector&lt;ServeEndpoint&gt; endpoints;</div>
-<div class="line"><span class="lineno">  237</span>  std::istringstream stream(spec);</div>
-<div class="line"><span class="lineno">  238</span>  std::string token;</div>
-<div class="line"><span class="lineno">  239</span> </div>
-<div class="line"><span class="lineno">  240</span>  <span class="keywordflow">while</span> (std::getline(stream, token, <span class="charliteral">&#39;,&#39;</span>)) {</div>
-<div class="line"><span class="lineno">  241</span>    <span class="comment">// Trim whitespace</span></div>
-<div class="line"><span class="lineno">  242</span>    token.erase(0, token.find_first_not_of(<span class="stringliteral">&quot; \t&quot;</span>));</div>
-<div class="line"><span class="lineno">  243</span>    token.erase(token.find_last_not_of(<span class="stringliteral">&quot; \t&quot;</span>) + 1);</div>
-<div class="line"><span class="lineno">  244</span>    <span class="keywordflow">if</span> (token.empty())</div>
-<div class="line"><span class="lineno">  245</span>      <span class="keywordflow">continue</span>;</div>
-<div class="line"><span class="lineno">  246</span> </div>
-<div class="line"><span class="lineno">  247</span>    <span class="comment">// Parse &quot;potential:port&quot; or &quot;potential:host:port&quot;</span></div>
-<div class="line"><span class="lineno">  248</span>    <span class="keywordtype">size_t</span> first_colon = token.find(<span class="charliteral">&#39;:&#39;</span>);</div>
-<div class="line"><span class="lineno">  249</span>    <span class="keywordflow">if</span> (first_colon == std::string::npos) {</div>
-<div class="line"><span class="lineno">  250</span>      <a class="code hl_define" href="EonLogger_8h.html#a4cf9b473cf6a1d850b3725fca6805f86">EONC_LOG_ERROR</a>(<span class="stringliteral">&quot;Invalid serve spec &#39;{}&#39;: expected &#39;potential:port&#39;&quot;</span>,</div>
-<div class="line"><span class="lineno">  251</span>                     token);</div>
-<div class="line"><span class="lineno">  252</span>      <span class="keywordflow">continue</span>;</div>
-<div class="line"><span class="lineno">  253</span>    }</div>
-<div class="line"><span class="lineno">  254</span> </div>
-<div class="line"><span class="lineno">  255</span>    std::string pot_str = token.substr(0, first_colon);</div>
-<div class="line"><span class="lineno">  256</span>    std::string rest = token.substr(first_colon + 1);</div>
-<div class="line"><span class="lineno">  257</span> </div>
-<div class="line"><span class="lineno">  258</span>    <span class="comment">// Trim parts after colon split</span></div>
-<div class="line"><span class="lineno">  259</span>    pot_str.erase(0, pot_str.find_first_not_of(<span class="stringliteral">&quot; \t&quot;</span>));</div>
-<div class="line"><span class="lineno">  260</span>    pot_str.erase(pot_str.find_last_not_of(<span class="stringliteral">&quot; \t&quot;</span>) + 1);</div>
-<div class="line"><span class="lineno">  261</span>    rest.erase(0, rest.find_first_not_of(<span class="stringliteral">&quot; \t&quot;</span>));</div>
-<div class="line"><span class="lineno">  262</span>    rest.erase(rest.find_last_not_of(<span class="stringliteral">&quot; \t&quot;</span>) + 1);</div>
-<div class="line"><span class="lineno">  263</span> </div>
-<div class="line"><span class="lineno">  264</span>    <span class="comment">// Lowercase the potential name</span></div>
-<div class="line"><span class="lineno">  265</span>    std::ranges::transform(pot_str, pot_str.begin(), [](<span class="keywordtype">unsigned</span> <span class="keywordtype">char</span> c) {</div>
-<div class="line"><span class="lineno">  266</span>      return static_cast&lt;char&gt;(std::tolower(c));</div>
-<div class="line"><span class="lineno">  267</span>    });</div>
+<p class="definition">Definition at line <a class="el" href="ServeMode_8cpp_source.html#l00249">249</a> of file <a class="el" href="ServeMode_8cpp_source.html">ServeMode.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  249</span>                                                               {</div>
+<div class="line"><span class="lineno">  250</span>  std::vector&lt;ServeEndpoint&gt; endpoints;</div>
+<div class="line"><span class="lineno">  251</span>  std::istringstream stream(spec);</div>
+<div class="line"><span class="lineno">  252</span>  std::string token;</div>
+<div class="line"><span class="lineno">  253</span> </div>
+<div class="line"><span class="lineno">  254</span>  <span class="keywordflow">while</span> (std::getline(stream, token, <span class="charliteral">&#39;,&#39;</span>)) {</div>
+<div class="line"><span class="lineno">  255</span>    <span class="comment">// Trim whitespace</span></div>
+<div class="line"><span class="lineno">  256</span>    token.erase(0, token.find_first_not_of(<span class="stringliteral">&quot; \t&quot;</span>));</div>
+<div class="line"><span class="lineno">  257</span>    token.erase(token.find_last_not_of(<span class="stringliteral">&quot; \t&quot;</span>) + 1);</div>
+<div class="line"><span class="lineno">  258</span>    <span class="keywordflow">if</span> (token.empty())</div>
+<div class="line"><span class="lineno">  259</span>      <span class="keywordflow">continue</span>;</div>
+<div class="line"><span class="lineno">  260</span> </div>
+<div class="line"><span class="lineno">  261</span>    <span class="comment">// Parse &quot;potential:port&quot; or &quot;potential:host:port&quot;</span></div>
+<div class="line"><span class="lineno">  262</span>    <span class="keywordtype">size_t</span> first_colon = token.find(<span class="charliteral">&#39;:&#39;</span>);</div>
+<div class="line"><span class="lineno">  263</span>    <span class="keywordflow">if</span> (first_colon == std::string::npos) {</div>
+<div class="line"><span class="lineno">  264</span>      <a class="code hl_define" href="EonLogger_8h.html#a4cf9b473cf6a1d850b3725fca6805f86">EONC_LOG_ERROR</a>(<span class="stringliteral">&quot;Invalid serve spec &#39;{}&#39;: expected &#39;potential:port&#39;&quot;</span>,</div>
+<div class="line"><span class="lineno">  265</span>                     token);</div>
+<div class="line"><span class="lineno">  266</span>      <span class="keywordflow">continue</span>;</div>
+<div class="line"><span class="lineno">  267</span>    }</div>
 <div class="line"><span class="lineno">  268</span> </div>
-<div class="line"><span class="lineno">  269</span>    ServeEndpoint ep;</div>
-<div class="line"><span class="lineno">  270</span>    ep.potential =</div>
-<div class="line"><span class="lineno">  271</span>        magic_enum::enum_cast&lt;PotType&gt;(pot_str, magic_enum::case_insensitive)</div>
-<div class="line"><span class="lineno">  272</span>            .value_or(<a class="code hl_enumvalue" href="#a175de7946a44a0ade4cdbc0c762661d2a696b031073e74bf2cb98e5ef201d4aa3">PotType::UNKNOWN</a>);</div>
-<div class="line"><span class="lineno">  273</span> </div>
-<div class="line"><span class="lineno">  274</span>    <span class="keywordflow">if</span> (ep.potential == <a class="code hl_enumvalue" href="#a175de7946a44a0ade4cdbc0c762661d2a696b031073e74bf2cb98e5ef201d4aa3">PotType::UNKNOWN</a>) {</div>
-<div class="line"><span class="lineno">  275</span>      <a class="code hl_define" href="EonLogger_8h.html#a4cf9b473cf6a1d850b3725fca6805f86">EONC_LOG_ERROR</a>(<span class="stringliteral">&quot;Unknown potential type &#39;{}&#39;&quot;</span>, pot_str);</div>
-<div class="line"><span class="lineno">  276</span>      <span class="keywordflow">continue</span>;</div>
-<div class="line"><span class="lineno">  277</span>    }</div>
-<div class="line"><span class="lineno">  278</span> </div>
-<div class="line"><span class="lineno">  279</span>    <span class="keywordtype">size_t</span> second_colon = rest.find(<span class="charliteral">&#39;:&#39;</span>);</div>
-<div class="line"><span class="lineno">  280</span>    <span class="keywordflow">if</span> (second_colon != std::string::npos) {</div>
-<div class="line"><span class="lineno">  281</span>      <span class="comment">// &quot;host:port&quot; format</span></div>
-<div class="line"><span class="lineno">  282</span>      ep.host = rest.substr(0, second_colon);</div>
-<div class="line"><span class="lineno">  283</span>      ep.host.erase(0, ep.host.find_first_not_of(<span class="stringliteral">&quot; \t&quot;</span>));</div>
-<div class="line"><span class="lineno">  284</span>      ep.host.erase(ep.host.find_last_not_of(<span class="stringliteral">&quot; \t&quot;</span>) + 1);</div>
-<div class="line"><span class="lineno">  285</span>      std::string port_str = rest.substr(second_colon + 1);</div>
-<div class="line"><span class="lineno">  286</span>      port_str.erase(0, port_str.find_first_not_of(<span class="stringliteral">&quot; \t&quot;</span>));</div>
-<div class="line"><span class="lineno">  287</span>      port_str.erase(port_str.find_last_not_of(<span class="stringliteral">&quot; \t&quot;</span>) + 1);</div>
-<div class="line"><span class="lineno">  288</span>      ep.port = <span class="keyword">static_cast&lt;</span>uint16_t<span class="keyword">&gt;</span>(std::stoi(port_str));</div>
-<div class="line"><span class="lineno">  289</span>    } <span class="keywordflow">else</span> {</div>
-<div class="line"><span class="lineno">  290</span>      <span class="comment">// &quot;port&quot; only</span></div>
-<div class="line"><span class="lineno">  291</span>      ep.host = <span class="stringliteral">&quot;localhost&quot;</span>;</div>
-<div class="line"><span class="lineno">  292</span>      ep.port = <span class="keyword">static_cast&lt;</span>uint16_t<span class="keyword">&gt;</span>(std::stoi(rest));</div>
-<div class="line"><span class="lineno">  293</span>    }</div>
-<div class="line"><span class="lineno">  294</span> </div>
-<div class="line"><span class="lineno">  295</span>    QUILL_LOG_INFO(<a class="code hl_function" href="namespaceeonc_1_1log.html#a4e7c8b5e4189cf657384f1c4bbf14dab">eonc::log::get</a>(), <span class="stringliteral">&quot;Parsed endpoint: {} on {}:{}&quot;</span>,</div>
-<div class="line"><span class="lineno">  296</span>                   std::string(magic_enum::enum_name(ep.potential)), ep.host,</div>
-<div class="line"><span class="lineno">  297</span>                   ep.port);</div>
-<div class="line"><span class="lineno">  298</span>    endpoints.push_back(ep);</div>
-<div class="line"><span class="lineno">  299</span>  }</div>
-<div class="line"><span class="lineno">  300</span> </div>
-<div class="line"><span class="lineno">  301</span>  <span class="keywordflow">return</span> endpoints;</div>
-<div class="line"><span class="lineno">  302</span>}</div>
+<div class="line"><span class="lineno">  269</span>    std::string pot_str = token.substr(0, first_colon);</div>
+<div class="line"><span class="lineno">  270</span>    std::string rest = token.substr(first_colon + 1);</div>
+<div class="line"><span class="lineno">  271</span> </div>
+<div class="line"><span class="lineno">  272</span>    <span class="comment">// Trim parts after colon split</span></div>
+<div class="line"><span class="lineno">  273</span>    pot_str.erase(0, pot_str.find_first_not_of(<span class="stringliteral">&quot; \t&quot;</span>));</div>
+<div class="line"><span class="lineno">  274</span>    pot_str.erase(pot_str.find_last_not_of(<span class="stringliteral">&quot; \t&quot;</span>) + 1);</div>
+<div class="line"><span class="lineno">  275</span>    rest.erase(0, rest.find_first_not_of(<span class="stringliteral">&quot; \t&quot;</span>));</div>
+<div class="line"><span class="lineno">  276</span>    rest.erase(rest.find_last_not_of(<span class="stringliteral">&quot; \t&quot;</span>) + 1);</div>
+<div class="line"><span class="lineno">  277</span> </div>
+<div class="line"><span class="lineno">  278</span>    <span class="comment">// Lowercase the potential name</span></div>
+<div class="line"><span class="lineno">  279</span>    std::ranges::transform(pot_str, pot_str.begin(), [](<span class="keywordtype">unsigned</span> <span class="keywordtype">char</span> c) {</div>
+<div class="line"><span class="lineno">  280</span>      return static_cast&lt;char&gt;(std::tolower(c));</div>
+<div class="line"><span class="lineno">  281</span>    });</div>
+<div class="line"><span class="lineno">  282</span> </div>
+<div class="line"><span class="lineno">  283</span>    ServeEndpoint ep;</div>
+<div class="line"><span class="lineno">  284</span>    ep.potential =</div>
+<div class="line"><span class="lineno">  285</span>        magic_enum::enum_cast&lt;PotType&gt;(pot_str, magic_enum::case_insensitive)</div>
+<div class="line"><span class="lineno">  286</span>            .value_or(<a class="code hl_enumvalue" href="#a175de7946a44a0ade4cdbc0c762661d2a696b031073e74bf2cb98e5ef201d4aa3">PotType::UNKNOWN</a>);</div>
+<div class="line"><span class="lineno">  287</span> </div>
+<div class="line"><span class="lineno">  288</span>    <span class="keywordflow">if</span> (ep.potential == <a class="code hl_enumvalue" href="#a175de7946a44a0ade4cdbc0c762661d2a696b031073e74bf2cb98e5ef201d4aa3">PotType::UNKNOWN</a>) {</div>
+<div class="line"><span class="lineno">  289</span>      <a class="code hl_define" href="EonLogger_8h.html#a4cf9b473cf6a1d850b3725fca6805f86">EONC_LOG_ERROR</a>(<span class="stringliteral">&quot;Unknown potential type &#39;{}&#39;&quot;</span>, pot_str);</div>
+<div class="line"><span class="lineno">  290</span>      <span class="keywordflow">continue</span>;</div>
+<div class="line"><span class="lineno">  291</span>    }</div>
+<div class="line"><span class="lineno">  292</span> </div>
+<div class="line"><span class="lineno">  293</span>    <span class="keyword">auto</span> parse_port = [](<span class="keyword">const</span> std::string &amp;raw, uint16_t &amp;out) -&gt; <span class="keywordtype">bool</span> {</div>
+<div class="line"><span class="lineno">  294</span>      <span class="keyword">const</span> <span class="keywordtype">size_t</span> first = raw.find_first_not_of(<span class="stringliteral">&quot; \t&quot;</span>);</div>
+<div class="line"><span class="lineno">  295</span>      <span class="keywordflow">if</span> (first == std::string::npos) {</div>
+<div class="line"><span class="lineno">  296</span>        <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><span class="lineno">  297</span>      }</div>
+<div class="line"><span class="lineno">  298</span>      <span class="keyword">const</span> <span class="keywordtype">size_t</span> last = raw.find_last_not_of(<span class="stringliteral">&quot; \t&quot;</span>);</div>
+<div class="line"><span class="lineno">  299</span>      <span class="keyword">const</span> std::string s = raw.substr(first, last - first + 1);</div>
+<div class="line"><span class="lineno">  300</span>      <span class="keywordflow">if</span> (s.empty() || s[0] == <span class="charliteral">&#39;-&#39;</span> || s[0] == <span class="charliteral">&#39;+&#39;</span>) {</div>
+<div class="line"><span class="lineno">  301</span>        <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><span class="lineno">  302</span>      }</div>
+<div class="line"><span class="lineno">  303</span>      <span class="keywordflow">try</span> {</div>
+<div class="line"><span class="lineno">  304</span>        <span class="keywordtype">size_t</span> consumed = 0;</div>
+<div class="line"><span class="lineno">  305</span>        <span class="keyword">const</span> <span class="keywordtype">unsigned</span> <span class="keywordtype">long</span> v = std::stoul(s, &amp;consumed, 10);</div>
+<div class="line"><span class="lineno">  306</span>        <span class="keywordflow">if</span> (consumed != s.size() || v == 0 || v &gt; 65535UL) {</div>
+<div class="line"><span class="lineno">  307</span>          <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><span class="lineno">  308</span>        }</div>
+<div class="line"><span class="lineno">  309</span>        out = <span class="keyword">static_cast&lt;</span>uint16_t<span class="keyword">&gt;</span>(v);</div>
+<div class="line"><span class="lineno">  310</span>        <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
+<div class="line"><span class="lineno">  311</span>      } <span class="keywordflow">catch</span> (...) {</div>
+<div class="line"><span class="lineno">  312</span>        <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><span class="lineno">  313</span>      }</div>
+<div class="line"><span class="lineno">  314</span>    };</div>
+<div class="line"><span class="lineno">  315</span> </div>
+<div class="line"><span class="lineno">  316</span>    <span class="keywordtype">size_t</span> second_colon = rest.find(<span class="charliteral">&#39;:&#39;</span>);</div>
+<div class="line"><span class="lineno">  317</span>    <span class="keywordflow">if</span> (second_colon != std::string::npos) {</div>
+<div class="line"><span class="lineno">  318</span>      <span class="comment">// &quot;host:port&quot; format</span></div>
+<div class="line"><span class="lineno">  319</span>      ep.host = rest.substr(0, second_colon);</div>
+<div class="line"><span class="lineno">  320</span>      ep.host.erase(0, ep.host.find_first_not_of(<span class="stringliteral">&quot; \t&quot;</span>));</div>
+<div class="line"><span class="lineno">  321</span>      ep.host.erase(ep.host.find_last_not_of(<span class="stringliteral">&quot; \t&quot;</span>) + 1);</div>
+<div class="line"><span class="lineno">  322</span>      std::string port_str = rest.substr(second_colon + 1);</div>
+<div class="line"><span class="lineno">  323</span>      port_str.erase(0, port_str.find_first_not_of(<span class="stringliteral">&quot; \t&quot;</span>));</div>
+<div class="line"><span class="lineno">  324</span>      port_str.erase(port_str.find_last_not_of(<span class="stringliteral">&quot; \t&quot;</span>) + 1);</div>
+<div class="line"><span class="lineno">  325</span>      <span class="keywordflow">if</span> (!parse_port(port_str, ep.port)) {</div>
+<div class="line"><span class="lineno">  326</span>        <a class="code hl_define" href="EonLogger_8h.html#a4cf9b473cf6a1d850b3725fca6805f86">EONC_LOG_ERROR</a>(<span class="stringliteral">&quot;Invalid port &#39;{}&#39; in serve spec &#39;{}&#39;&quot;</span>, port_str, token);</div>
+<div class="line"><span class="lineno">  327</span>        <span class="keywordflow">continue</span>;</div>
+<div class="line"><span class="lineno">  328</span>      }</div>
+<div class="line"><span class="lineno">  329</span>    } <span class="keywordflow">else</span> {</div>
+<div class="line"><span class="lineno">  330</span>      <span class="comment">// &quot;port&quot; only</span></div>
+<div class="line"><span class="lineno">  331</span>      ep.host = <span class="stringliteral">&quot;localhost&quot;</span>;</div>
+<div class="line"><span class="lineno">  332</span>      <span class="keywordflow">if</span> (!parse_port(rest, ep.port)) {</div>
+<div class="line"><span class="lineno">  333</span>        <a class="code hl_define" href="EonLogger_8h.html#a4cf9b473cf6a1d850b3725fca6805f86">EONC_LOG_ERROR</a>(<span class="stringliteral">&quot;Invalid port &#39;{}&#39; in serve spec &#39;{}&#39;&quot;</span>, rest, token);</div>
+<div class="line"><span class="lineno">  334</span>        <span class="keywordflow">continue</span>;</div>
+<div class="line"><span class="lineno">  335</span>      }</div>
+<div class="line"><span class="lineno">  336</span>    }</div>
+<div class="line"><span class="lineno">  337</span> </div>
+<div class="line"><span class="lineno">  338</span>    QUILL_LOG_INFO(<a class="code hl_function" href="namespaceeonc_1_1log.html#a4e7c8b5e4189cf657384f1c4bbf14dab">eonc::log::get</a>(), <span class="stringliteral">&quot;Parsed endpoint: {} on {}:{}&quot;</span>,</div>
+<div class="line"><span class="lineno">  339</span>                   std::string(magic_enum::enum_name(ep.potential)), ep.host,</div>
+<div class="line"><span class="lineno">  340</span>                   ep.port);</div>
+<div class="line"><span class="lineno">  341</span>    endpoints.push_back(ep);</div>
+<div class="line"><span class="lineno">  342</span>  }</div>
+<div class="line"><span class="lineno">  343</span> </div>
+<div class="line"><span class="lineno">  344</span>  <span class="keywordflow">return</span> endpoints;</div>
+<div class="line"><span class="lineno">  345</span>}</div>
 <div class="ttc" id="anamespaceeonc_1_1log_html_a4e7c8b5e4189cf657384f1c4bbf14dab"><div class="ttname"><a href="namespaceeonc_1_1log.html#a4e7c8b5e4189cf657384f1c4bbf14dab">eonc::log::get</a></div><div class="ttdeci">quill::Logger * get() noexcept</div><div class="ttdoc">Get or create the default &quot;combi&quot; logger.</div><div class="ttdef"><b>Definition</b> <a href="EonLogger_8h_source.html#l00255">EonLogger.h:255</a></div></div>
 </div><!-- fragment -->
 </div>
@@ -5470,31 +5500,31 @@ requires ThreadSafeQueryable&lt;P&gt;</div>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="ServeMode_8cpp_source.html#l00206">206</a> of file <a class="el" href="ServeMode_8cpp_source.html">ServeMode.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  206</span>                                               {</div>
-<div class="line"><span class="lineno">  207</span>  <span class="keyword">const</span> <span class="keyword">auto</span> &amp;opts = params.<a class="code hl_function" href="classeonc_1_1Parameters.html#aab6831465cd702f19496c30f990a6374">serve_options</a>();</div>
-<div class="line"><span class="lineno">  208</span> </div>
-<div class="line"><span class="lineno">  209</span>  <span class="comment">// Multi-model endpoints take priority</span></div>
-<div class="line"><span class="lineno">  210</span>  <span class="keywordflow">if</span> (!opts.endpoints.empty()) {</div>
-<div class="line"><span class="lineno">  211</span>    <span class="keyword">auto</span> endpoints = <a class="code hl_function" href="#a0bab3b9bafa3fca028a6c31adac24447">parseServeSpec</a>(opts.endpoints);</div>
-<div class="line"><span class="lineno">  212</span>    <span class="keywordflow">if</span> (endpoints.empty()) {</div>
-<div class="line"><span class="lineno">  213</span>      <a class="code hl_define" href="EonLogger_8h.html#a4cf9b473cf6a1d850b3725fca6805f86">EONC_LOG_ERROR</a>(<span class="stringliteral">&quot;No valid endpoints in spec: {}&quot;</span>, opts.endpoints);</div>
-<div class="line"><span class="lineno">  214</span>      <span class="keywordflow">return</span>;</div>
-<div class="line"><span class="lineno">  215</span>    }</div>
-<div class="line"><span class="lineno">  216</span>    <a class="code hl_function" href="#abdfc4b8250c5a7d87d4eaa5030194b44">serveMultiple</a>(endpoints, params);</div>
-<div class="line"><span class="lineno">  217</span>    <span class="keywordflow">return</span>;</div>
-<div class="line"><span class="lineno">  218</span>  }</div>
-<div class="line"><span class="lineno">  219</span> </div>
-<div class="line"><span class="lineno">  220</span>  <span class="comment">// Gateway mode</span></div>
-<div class="line"><span class="lineno">  221</span>  <span class="keywordflow">if</span> (opts.gateway_port &gt; 0) {</div>
-<div class="line"><span class="lineno">  222</span>    <span class="keywordtype">size_t</span> pool = (opts.replicas &gt; 0) ? opts.replicas : 1;</div>
-<div class="line"><span class="lineno">  223</span>    <a class="code hl_function" href="#a2d44293d95714634795621498031536d">serveGateway</a>(params, opts.host, opts.gateway_port, pool);</div>
-<div class="line"><span class="lineno">  224</span>    <span class="keywordflow">return</span>;</div>
-<div class="line"><span class="lineno">  225</span>  }</div>
-<div class="line"><span class="lineno">  226</span> </div>
-<div class="line"><span class="lineno">  227</span>  <span class="comment">// Replicated mode (default)</span></div>
-<div class="line"><span class="lineno">  228</span>  <a class="code hl_function" href="#addbe99ddcc2a13a67797e7a9f0625197">serveReplicated</a>(params, opts.host, opts.port, opts.replicas);</div>
-<div class="line"><span class="lineno">  229</span>}</div>
+<p class="definition">Definition at line <a class="el" href="ServeMode_8cpp_source.html#l00220">220</a> of file <a class="el" href="ServeMode_8cpp_source.html">ServeMode.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  220</span>                                               {</div>
+<div class="line"><span class="lineno">  221</span>  <span class="keyword">const</span> <span class="keyword">auto</span> &amp;opts = params.<a class="code hl_function" href="classeonc_1_1Parameters.html#aab6831465cd702f19496c30f990a6374">serve_options</a>();</div>
+<div class="line"><span class="lineno">  222</span> </div>
+<div class="line"><span class="lineno">  223</span>  <span class="comment">// Multi-model endpoints take priority</span></div>
+<div class="line"><span class="lineno">  224</span>  <span class="keywordflow">if</span> (!opts.endpoints.empty()) {</div>
+<div class="line"><span class="lineno">  225</span>    <span class="keyword">auto</span> endpoints = <a class="code hl_function" href="#a0bab3b9bafa3fca028a6c31adac24447">parseServeSpec</a>(opts.endpoints);</div>
+<div class="line"><span class="lineno">  226</span>    <span class="keywordflow">if</span> (endpoints.empty()) {</div>
+<div class="line"><span class="lineno">  227</span>      <a class="code hl_define" href="EonLogger_8h.html#a4cf9b473cf6a1d850b3725fca6805f86">EONC_LOG_ERROR</a>(<span class="stringliteral">&quot;No valid endpoints in spec: {}&quot;</span>, opts.endpoints);</div>
+<div class="line"><span class="lineno">  228</span>      <span class="keywordflow">return</span>;</div>
+<div class="line"><span class="lineno">  229</span>    }</div>
+<div class="line"><span class="lineno">  230</span>    <a class="code hl_function" href="#abdfc4b8250c5a7d87d4eaa5030194b44">serveMultiple</a>(endpoints, params);</div>
+<div class="line"><span class="lineno">  231</span>    <span class="keywordflow">return</span>;</div>
+<div class="line"><span class="lineno">  232</span>  }</div>
+<div class="line"><span class="lineno">  233</span> </div>
+<div class="line"><span class="lineno">  234</span>  <span class="comment">// Gateway mode</span></div>
+<div class="line"><span class="lineno">  235</span>  <span class="keywordflow">if</span> (opts.gateway_port &gt; 0) {</div>
+<div class="line"><span class="lineno">  236</span>    <span class="keywordtype">size_t</span> pool = (opts.replicas &gt; 0) ? opts.replicas : 1;</div>
+<div class="line"><span class="lineno">  237</span>    <a class="code hl_function" href="#a2d44293d95714634795621498031536d">serveGateway</a>(params, opts.host, opts.gateway_port, pool);</div>
+<div class="line"><span class="lineno">  238</span>    <span class="keywordflow">return</span>;</div>
+<div class="line"><span class="lineno">  239</span>  }</div>
+<div class="line"><span class="lineno">  240</span> </div>
+<div class="line"><span class="lineno">  241</span>  <span class="comment">// Replicated mode (default)</span></div>
+<div class="line"><span class="lineno">  242</span>  <a class="code hl_function" href="#addbe99ddcc2a13a67797e7a9f0625197">serveReplicated</a>(params, opts.host, opts.port, opts.replicas);</div>
+<div class="line"><span class="lineno">  243</span>}</div>
 <div class="ttc" id="aclasseonc_1_1Parameters_html_aab6831465cd702f19496c30f990a6374"><div class="ttname"><a href="classeonc_1_1Parameters.html#aab6831465cd702f19496c30f990a6374">eonc::Parameters::serve_options</a></div><div class="ttdeci">const serve_options_t &amp; serve_options() const</div><div class="ttdef"><b>Definition</b> <a href="ParametersAccess_8cpp_source.html#l00230">ParametersAccess.cpp:230</a></div></div>
 </div><!-- fragment -->
 </div>
@@ -5540,35 +5570,35 @@ requires ThreadSafeQueryable&lt;P&gt;</div>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="ServeMode_8cpp_source.html#l00172">172</a> of file <a class="el" href="ServeMode_8cpp_source.html">ServeMode.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  173</span>                                                   {</div>
-<div class="line"><span class="lineno">  174</span>  <span class="keywordflow">if</span> (pool_size == 0) {</div>
-<div class="line"><span class="lineno">  175</span>    <a class="code hl_define" href="EonLogger_8h.html#a4cf9b473cf6a1d850b3725fca6805f86">EONC_LOG_ERROR</a>(<span class="stringliteral">&quot;Pool size must be &gt;= 1&quot;</span>);</div>
-<div class="line"><span class="lineno">  176</span>    <span class="keywordflow">return</span>;</div>
-<div class="line"><span class="lineno">  177</span>  }</div>
-<div class="line"><span class="lineno">  178</span> </div>
-<div class="line"><span class="lineno">  179</span>  <span class="keyword">auto</span> pot_type = params.<a class="code hl_function" href="classeonc_1_1Parameters.html#a55e84b61b311cb38897a55eb0d2b39ae">potential_options</a>().<a class="code hl_variable" href="structeonc_1_1potential__options__t.html#a9cdc33bdbae47475f3a71c8e39c0ee78">potential</a>;</div>
-<div class="line"><span class="lineno">  180</span>  <a class="code hl_define" href="EonLogger_8h.html#afba240899b90f3996875577cc095dc00">EONC_LOG_INFO</a>(<span class="stringliteral">&quot;Creating pool of {} {} instances for gateway on {}:{}&quot;</span>,</div>
-<div class="line"><span class="lineno">  181</span>                pool_size, std::string(magic_enum::enum_name(pot_type)), host,</div>
-<div class="line"><span class="lineno">  182</span>                port);</div>
-<div class="line"><span class="lineno">  183</span> </div>
-<div class="line"><span class="lineno">  184</span>  std::vector&lt;ForceCallback&gt; pool;</div>
-<div class="line"><span class="lineno">  185</span>  pool.reserve(pool_size);</div>
-<div class="line"><span class="lineno">  186</span> </div>
-<div class="line"><span class="lineno">  187</span>  <span class="keywordflow">for</span> (<span class="keywordtype">size_t</span> i = 0; i &lt; pool_size; ++i) {</div>
-<div class="line"><span class="lineno">  188</span>    <span class="keyword">auto</span> eon_pot =</div>
-<div class="line"><span class="lineno">  189</span>        <a class="code hl_function" href="namespaceeonc_1_1helpers.html#a67ab5cb7bee60443753fcae864fd27e4">eonc::helpers::sharePotential</a>(<a class="code hl_function" href="namespaceeonc_1_1helpers.html#a5f1e0c7a3fbf2324d5e6c2b84c0ddb86">eonc::helpers::makePotential</a>(params));</div>
-<div class="line"><span class="lineno">  190</span>    <span class="keywordflow">if</span> (!eon_pot) {</div>
-<div class="line"><span class="lineno">  191</span>      <a class="code hl_define" href="EonLogger_8h.html#a4cf9b473cf6a1d850b3725fca6805f86">EONC_LOG_ERROR</a>(<span class="stringliteral">&quot;Failed to create potential instance {}/{}&quot;</span>, i + 1,</div>
-<div class="line"><span class="lineno">  192</span>                     pool_size);</div>
-<div class="line"><span class="lineno">  193</span>      <span class="keywordflow">return</span>;</div>
-<div class="line"><span class="lineno">  194</span>    }</div>
-<div class="line"><span class="lineno">  195</span>    pool.push_back(makeForceCallback(std::move(eon_pot)));</div>
-<div class="line"><span class="lineno">  196</span>  }</div>
+<p class="definition">Definition at line <a class="el" href="ServeMode_8cpp_source.html#l00186">186</a> of file <a class="el" href="ServeMode_8cpp_source.html">ServeMode.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  187</span>                                                   {</div>
+<div class="line"><span class="lineno">  188</span>  <span class="keywordflow">if</span> (pool_size == 0) {</div>
+<div class="line"><span class="lineno">  189</span>    <a class="code hl_define" href="EonLogger_8h.html#a4cf9b473cf6a1d850b3725fca6805f86">EONC_LOG_ERROR</a>(<span class="stringliteral">&quot;Pool size must be &gt;= 1&quot;</span>);</div>
+<div class="line"><span class="lineno">  190</span>    <span class="keywordflow">return</span>;</div>
+<div class="line"><span class="lineno">  191</span>  }</div>
+<div class="line"><span class="lineno">  192</span> </div>
+<div class="line"><span class="lineno">  193</span>  <span class="keyword">auto</span> pot_type = params.<a class="code hl_function" href="classeonc_1_1Parameters.html#a55e84b61b311cb38897a55eb0d2b39ae">potential_options</a>().<a class="code hl_variable" href="structeonc_1_1potential__options__t.html#a9cdc33bdbae47475f3a71c8e39c0ee78">potential</a>;</div>
+<div class="line"><span class="lineno">  194</span>  <a class="code hl_define" href="EonLogger_8h.html#afba240899b90f3996875577cc095dc00">EONC_LOG_INFO</a>(<span class="stringliteral">&quot;Creating pool of {} {} instances for gateway on {}:{}&quot;</span>,</div>
+<div class="line"><span class="lineno">  195</span>                pool_size, std::string(magic_enum::enum_name(pot_type)), host,</div>
+<div class="line"><span class="lineno">  196</span>                port);</div>
 <div class="line"><span class="lineno">  197</span> </div>
-<div class="line"><span class="lineno">  198</span>  <a class="code hl_define" href="EonLogger_8h.html#afba240899b90f3996875577cc095dc00">EONC_LOG_INFO</a>(<span class="stringliteral">&quot;Pool ready, starting gateway server&quot;</span>);</div>
-<div class="line"><span class="lineno">  199</span>  <a class="code hl_function" href="#abde34b2d6455f233f19867a3e220b56c">startPooledRpcServer</a>(std::move(pool), host, port);</div>
-<div class="line"><span class="lineno">  200</span>}</div>
+<div class="line"><span class="lineno">  198</span>  std::vector&lt;ForceCallback&gt; pool;</div>
+<div class="line"><span class="lineno">  199</span>  pool.reserve(pool_size);</div>
+<div class="line"><span class="lineno">  200</span> </div>
+<div class="line"><span class="lineno">  201</span>  <span class="keywordflow">for</span> (<span class="keywordtype">size_t</span> i = 0; i &lt; pool_size; ++i) {</div>
+<div class="line"><span class="lineno">  202</span>    <span class="keyword">auto</span> eon_pot =</div>
+<div class="line"><span class="lineno">  203</span>        <a class="code hl_function" href="namespaceeonc_1_1helpers.html#a67ab5cb7bee60443753fcae864fd27e4">eonc::helpers::sharePotential</a>(<a class="code hl_function" href="namespaceeonc_1_1helpers.html#a5f1e0c7a3fbf2324d5e6c2b84c0ddb86">eonc::helpers::makePotential</a>(params));</div>
+<div class="line"><span class="lineno">  204</span>    <span class="keywordflow">if</span> (!eon_pot) {</div>
+<div class="line"><span class="lineno">  205</span>      <a class="code hl_define" href="EonLogger_8h.html#a4cf9b473cf6a1d850b3725fca6805f86">EONC_LOG_ERROR</a>(<span class="stringliteral">&quot;Failed to create potential instance {}/{}&quot;</span>, i + 1,</div>
+<div class="line"><span class="lineno">  206</span>                     pool_size);</div>
+<div class="line"><span class="lineno">  207</span>      <span class="keywordflow">return</span>;</div>
+<div class="line"><span class="lineno">  208</span>    }</div>
+<div class="line"><span class="lineno">  209</span>    pool.push_back(makeForceCallback(std::move(eon_pot)));</div>
+<div class="line"><span class="lineno">  210</span>  }</div>
+<div class="line"><span class="lineno">  211</span> </div>
+<div class="line"><span class="lineno">  212</span>  <a class="code hl_define" href="EonLogger_8h.html#afba240899b90f3996875577cc095dc00">EONC_LOG_INFO</a>(<span class="stringliteral">&quot;Pool ready, starting gateway server&quot;</span>);</div>
+<div class="line"><span class="lineno">  213</span>  <a class="code hl_function" href="#abde34b2d6455f233f19867a3e220b56c">startPooledRpcServer</a>(std::move(pool), host, port);</div>
+<div class="line"><span class="lineno">  214</span>}</div>
 <div class="ttc" id="aEonLogger_8h_html_afba240899b90f3996875577cc095dc00"><div class="ttname"><a href="EonLogger_8h.html#afba240899b90f3996875577cc095dc00">EONC_LOG_INFO</a></div><div class="ttdeci">#define EONC_LOG_INFO(...)</div><div class="ttdef"><b>Definition</b> <a href="EonLogger_8h_source.html#l00460">EonLogger.h:460</a></div></div>
 <div class="ttc" id="anamespaceeonc_html_abde34b2d6455f233f19867a3e220b56c"><div class="ttname"><a href="#abde34b2d6455f233f19867a3e220b56c">eonc::startPooledRpcServer</a></div><div class="ttdeci">void startPooledRpcServer(std::vector&lt; ForceCallback &gt; pool, const std::string &amp;host, uint16_t port)</div><div class="ttdoc">Start a blocking Cap&#39;n Proto RPC server backed by a pool of force callbacks dispatched round-robin.</div><div class="ttdef"><b>Definition</b> <a href="ServeRpcServer_8cpp_source.html#l00282">ServeRpcServer.cpp:282</a></div></div>
 </div><!-- fragment -->
@@ -5685,33 +5715,42 @@ requires ThreadSafeQueryable&lt;P&gt;</div>
 <div class="line"><span class="lineno">  103</span> </div>
 <div class="line"><span class="lineno">  104</span>  <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span> &amp;ep : endpoints) {</div>
 <div class="line"><span class="lineno">  105</span>    threads.emplace_back([&amp;base_params, ep]() {</div>
-<div class="line"><span class="lineno">  106</span>      <span class="keyword">auto</span> params = base_params;</div>
-<div class="line"><span class="lineno">  107</span>      <a class="code hl_function" href="structeonc_1_1ParametersLoadAccess.html#ae8e06ef73a4c38f90ef029f06c32d8ab">ParametersLoadAccess::potential_options</a>(params).<a class="code hl_variable" href="structeonc_1_1potential__options__t.html#a9cdc33bdbae47475f3a71c8e39c0ee78">potential</a> = ep.potential;</div>
-<div class="line"><span class="lineno">  108</span>      <span class="keyword">auto</span> pot_name = std::string(magic_enum::enum_name(ep.potential));</div>
-<div class="line"><span class="lineno">  109</span> </div>
-<div class="line"><span class="lineno">  110</span>      <a class="code hl_define" href="EonLogger_8h.html#afba240899b90f3996875577cc095dc00">EONC_LOG_INFO</a>(<span class="stringliteral">&quot;[{}:{}] Creating potential: {}&quot;</span>, ep.host, ep.port,</div>
-<div class="line"><span class="lineno">  111</span>                    pot_name);</div>
-<div class="line"><span class="lineno">  112</span> </div>
-<div class="line"><span class="lineno">  113</span>      <span class="keyword">auto</span> eon_pot =</div>
-<div class="line"><span class="lineno">  114</span>          <a class="code hl_function" href="namespaceeonc_1_1helpers.html#a67ab5cb7bee60443753fcae864fd27e4">eonc::helpers::sharePotential</a>(<a class="code hl_function" href="namespaceeonc_1_1helpers.html#a5f1e0c7a3fbf2324d5e6c2b84c0ddb86">eonc::helpers::makePotential</a>(params));</div>
-<div class="line"><span class="lineno">  115</span>      <span class="keywordflow">if</span> (!eon_pot) {</div>
-<div class="line"><span class="lineno">  116</span>        <a class="code hl_define" href="EonLogger_8h.html#a4cf9b473cf6a1d850b3725fca6805f86">EONC_LOG_ERROR</a>(<span class="stringliteral">&quot;[{}:{}] Failed to create potential {}&quot;</span>, ep.host,</div>
-<div class="line"><span class="lineno">  117</span>                       ep.port, pot_name);</div>
-<div class="line"><span class="lineno">  118</span>        <span class="keywordflow">return</span>;</div>
-<div class="line"><span class="lineno">  119</span>      }</div>
-<div class="line"><span class="lineno">  120</span> </div>
-<div class="line"><span class="lineno">  121</span>      <span class="keyword">auto</span> callback = makeForceCallback(std::move(eon_pot));</div>
-<div class="line"><span class="lineno">  122</span>      <a class="code hl_function" href="#ae73698d7590f300d12636be26b8e0ea7">startRpcServer</a>(std::move(callback), ep.host, ep.port);</div>
-<div class="line"><span class="lineno">  123</span>    });</div>
-<div class="line"><span class="lineno">  124</span>  }</div>
-<div class="line"><span class="lineno">  125</span> </div>
-<div class="line"><span class="lineno">  126</span>  <span class="comment">// Wait for all threads (they block until killed)</span></div>
-<div class="line"><span class="lineno">  127</span>  <span class="keywordflow">for</span> (<span class="keyword">auto</span> &amp;t : threads) {</div>
-<div class="line"><span class="lineno">  128</span>    <span class="keywordflow">if</span> (t.joinable()) {</div>
-<div class="line"><span class="lineno">  129</span>      t.join();</div>
-<div class="line"><span class="lineno">  130</span>    }</div>
-<div class="line"><span class="lineno">  131</span>  }</div>
-<div class="line"><span class="lineno">  132</span>}</div>
+<div class="line"><span class="lineno">  106</span>      <span class="keywordflow">try</span> {</div>
+<div class="line"><span class="lineno">  107</span>        <span class="keyword">auto</span> params = base_params;</div>
+<div class="line"><span class="lineno">  108</span>        <a class="code hl_function" href="structeonc_1_1ParametersLoadAccess.html#ae8e06ef73a4c38f90ef029f06c32d8ab">ParametersLoadAccess::potential_options</a>(params).<a class="code hl_variable" href="structeonc_1_1potential__options__t.html#a9cdc33bdbae47475f3a71c8e39c0ee78">potential</a> =</div>
+<div class="line"><span class="lineno">  109</span>            ep.potential;</div>
+<div class="line"><span class="lineno">  110</span>        <span class="keyword">auto</span> pot_name = std::string(magic_enum::enum_name(ep.potential));</div>
+<div class="line"><span class="lineno">  111</span> </div>
+<div class="line"><span class="lineno">  112</span>        <a class="code hl_define" href="EonLogger_8h.html#afba240899b90f3996875577cc095dc00">EONC_LOG_INFO</a>(<span class="stringliteral">&quot;[{}:{}] Creating potential: {}&quot;</span>, ep.host, ep.port,</div>
+<div class="line"><span class="lineno">  113</span>                      pot_name);</div>
+<div class="line"><span class="lineno">  114</span> </div>
+<div class="line"><span class="lineno">  115</span>        <span class="keyword">auto</span> eon_pot =</div>
+<div class="line"><span class="lineno">  116</span>            <a class="code hl_function" href="namespaceeonc_1_1helpers.html#a67ab5cb7bee60443753fcae864fd27e4">eonc::helpers::sharePotential</a>(<a class="code hl_function" href="namespaceeonc_1_1helpers.html#a5f1e0c7a3fbf2324d5e6c2b84c0ddb86">eonc::helpers::makePotential</a>(params));</div>
+<div class="line"><span class="lineno">  117</span>        <span class="keywordflow">if</span> (!eon_pot) {</div>
+<div class="line"><span class="lineno">  118</span>          <a class="code hl_define" href="EonLogger_8h.html#a4cf9b473cf6a1d850b3725fca6805f86">EONC_LOG_ERROR</a>(<span class="stringliteral">&quot;[{}:{}] Failed to create potential {}&quot;</span>, ep.host,</div>
+<div class="line"><span class="lineno">  119</span>                         ep.port, pot_name);</div>
+<div class="line"><span class="lineno">  120</span>          <span class="keywordflow">return</span>;</div>
+<div class="line"><span class="lineno">  121</span>        }</div>
+<div class="line"><span class="lineno">  122</span> </div>
+<div class="line"><span class="lineno">  123</span>        <span class="keyword">auto</span> callback = makeForceCallback(std::move(eon_pot));</div>
+<div class="line"><span class="lineno">  124</span>        <a class="code hl_function" href="#ae73698d7590f300d12636be26b8e0ea7">startRpcServer</a>(std::move(callback), ep.host, ep.port);</div>
+<div class="line"><span class="lineno">  125</span>      } <span class="keywordflow">catch</span> (<span class="keyword">const</span> std::exception &amp;e) {</div>
+<div class="line"><span class="lineno">  126</span>        <a class="code hl_define" href="EonLogger_8h.html#a4cf9b473cf6a1d850b3725fca6805f86">EONC_LOG_ERROR</a>(<span class="stringliteral">&quot;[{}:{}] Serve endpoint failed: {}&quot;</span>, ep.host, ep.port,</div>
+<div class="line"><span class="lineno">  127</span>                       e.what());</div>
+<div class="line"><span class="lineno">  128</span>      } <span class="keywordflow">catch</span> (...) {</div>
+<div class="line"><span class="lineno">  129</span>        <a class="code hl_define" href="EonLogger_8h.html#a4cf9b473cf6a1d850b3725fca6805f86">EONC_LOG_ERROR</a>(<span class="stringliteral">&quot;[{}:{}] Serve endpoint failed with unknown exception&quot;</span>,</div>
+<div class="line"><span class="lineno">  130</span>                       ep.host, ep.port);</div>
+<div class="line"><span class="lineno">  131</span>      }</div>
+<div class="line"><span class="lineno">  132</span>    });</div>
+<div class="line"><span class="lineno">  133</span>  }</div>
+<div class="line"><span class="lineno">  134</span> </div>
+<div class="line"><span class="lineno">  135</span>  <span class="comment">// Wait for all threads (they block until killed)</span></div>
+<div class="line"><span class="lineno">  136</span>  <span class="keywordflow">for</span> (<span class="keyword">auto</span> &amp;t : threads) {</div>
+<div class="line"><span class="lineno">  137</span>    <span class="keywordflow">if</span> (t.joinable()) {</div>
+<div class="line"><span class="lineno">  138</span>      t.join();</div>
+<div class="line"><span class="lineno">  139</span>    }</div>
+<div class="line"><span class="lineno">  140</span>  }</div>
+<div class="line"><span class="lineno">  141</span>}</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -5756,35 +5795,40 @@ requires ThreadSafeQueryable&lt;P&gt;</div>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="ServeMode_8cpp_source.html#l00138">138</a> of file <a class="el" href="ServeMode_8cpp_source.html">ServeMode.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  139</span>                                                          {</div>
-<div class="line"><span class="lineno">  140</span>  <span class="keywordflow">if</span> (replicas == 0) {</div>
-<div class="line"><span class="lineno">  141</span>    <a class="code hl_define" href="EonLogger_8h.html#a4cf9b473cf6a1d850b3725fca6805f86">EONC_LOG_ERROR</a>(<span class="stringliteral">&quot;Replicas must be &gt;= 1&quot;</span>);</div>
-<div class="line"><span class="lineno">  142</span>    <span class="keywordflow">return</span>;</div>
-<div class="line"><span class="lineno">  143</span>  }</div>
-<div class="line"><span class="lineno">  144</span>  <span class="keywordflow">if</span> (replicas == 1) {</div>
-<div class="line"><span class="lineno">  145</span>    <a class="code hl_function" href="#a41eef310a4da8b94a072259e75816c36">serveMode</a>(params, host, base_port);</div>
-<div class="line"><span class="lineno">  146</span>    <span class="keywordflow">return</span>;</div>
-<div class="line"><span class="lineno">  147</span>  }</div>
-<div class="line"><span class="lineno">  148</span> </div>
-<div class="line"><span class="lineno">  149</span>  <a class="code hl_define" href="EonLogger_8h.html#afba240899b90f3996875577cc095dc00">EONC_LOG_INFO</a>(<span class="stringliteral">&quot;Starting {} replicated servers on ports {}-{}&quot;</span>, replicas,</div>
-<div class="line"><span class="lineno">  150</span>                base_port, base_port + replicas - 1);</div>
-<div class="line"><span class="lineno">  151</span> </div>
-<div class="line"><span class="lineno">  152</span>  std::vector&lt;std::thread&gt; threads;</div>
-<div class="line"><span class="lineno">  153</span>  threads.reserve(replicas);</div>
-<div class="line"><span class="lineno">  154</span> </div>
-<div class="line"><span class="lineno">  155</span>  <span class="keywordflow">for</span> (<span class="keywordtype">size_t</span> i = 0; i &lt; replicas; ++i) {</div>
-<div class="line"><span class="lineno">  156</span>    uint16_t port = <span class="keyword">static_cast&lt;</span>uint16_t<span class="keyword">&gt;</span>(base_port + i);</div>
-<div class="line"><span class="lineno">  157</span>    threads.emplace_back(</div>
-<div class="line"><span class="lineno">  158</span>        [&amp;params, &amp;host, port]() { <a class="code hl_function" href="#a41eef310a4da8b94a072259e75816c36">serveMode</a>(params, host, port); });</div>
-<div class="line"><span class="lineno">  159</span>  }</div>
-<div class="line"><span class="lineno">  160</span> </div>
-<div class="line"><span class="lineno">  161</span>  <span class="keywordflow">for</span> (<span class="keyword">auto</span> &amp;t : threads) {</div>
-<div class="line"><span class="lineno">  162</span>    <span class="keywordflow">if</span> (t.joinable()) {</div>
-<div class="line"><span class="lineno">  163</span>      t.join();</div>
-<div class="line"><span class="lineno">  164</span>    }</div>
-<div class="line"><span class="lineno">  165</span>  }</div>
-<div class="line"><span class="lineno">  166</span>}</div>
+<p class="definition">Definition at line <a class="el" href="ServeMode_8cpp_source.html#l00147">147</a> of file <a class="el" href="ServeMode_8cpp_source.html">ServeMode.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  148</span>                                                          {</div>
+<div class="line"><span class="lineno">  149</span>  <span class="keywordflow">if</span> (replicas == 0) {</div>
+<div class="line"><span class="lineno">  150</span>    <a class="code hl_define" href="EonLogger_8h.html#a4cf9b473cf6a1d850b3725fca6805f86">EONC_LOG_ERROR</a>(<span class="stringliteral">&quot;Replicas must be &gt;= 1&quot;</span>);</div>
+<div class="line"><span class="lineno">  151</span>    <span class="keywordflow">return</span>;</div>
+<div class="line"><span class="lineno">  152</span>  }</div>
+<div class="line"><span class="lineno">  153</span>  <span class="keywordflow">if</span> (<span class="keyword">static_cast&lt;</span>uint64_t<span class="keyword">&gt;</span>(base_port) + replicas - 1 &gt; 65535) {</div>
+<div class="line"><span class="lineno">  154</span>    <a class="code hl_define" href="EonLogger_8h.html#a4cf9b473cf6a1d850b3725fca6805f86">EONC_LOG_ERROR</a>(<span class="stringliteral">&quot;Replicated port range {}-{} exceeds maximum TCP port 65535&quot;</span>,</div>
+<div class="line"><span class="lineno">  155</span>                   base_port, <span class="keyword">static_cast&lt;</span>uint64_t<span class="keyword">&gt;</span>(base_port) + replicas - 1);</div>
+<div class="line"><span class="lineno">  156</span>    <span class="keywordflow">return</span>;</div>
+<div class="line"><span class="lineno">  157</span>  }</div>
+<div class="line"><span class="lineno">  158</span>  <span class="keywordflow">if</span> (replicas == 1) {</div>
+<div class="line"><span class="lineno">  159</span>    <a class="code hl_function" href="#a41eef310a4da8b94a072259e75816c36">serveMode</a>(params, host, base_port);</div>
+<div class="line"><span class="lineno">  160</span>    <span class="keywordflow">return</span>;</div>
+<div class="line"><span class="lineno">  161</span>  }</div>
+<div class="line"><span class="lineno">  162</span> </div>
+<div class="line"><span class="lineno">  163</span>  <a class="code hl_define" href="EonLogger_8h.html#afba240899b90f3996875577cc095dc00">EONC_LOG_INFO</a>(<span class="stringliteral">&quot;Starting {} replicated servers on ports {}-{}&quot;</span>, replicas,</div>
+<div class="line"><span class="lineno">  164</span>                base_port, base_port + replicas - 1);</div>
+<div class="line"><span class="lineno">  165</span> </div>
+<div class="line"><span class="lineno">  166</span>  std::vector&lt;std::thread&gt; threads;</div>
+<div class="line"><span class="lineno">  167</span>  threads.reserve(replicas);</div>
+<div class="line"><span class="lineno">  168</span> </div>
+<div class="line"><span class="lineno">  169</span>  <span class="keywordflow">for</span> (<span class="keywordtype">size_t</span> i = 0; i &lt; replicas; ++i) {</div>
+<div class="line"><span class="lineno">  170</span>    uint16_t port = <span class="keyword">static_cast&lt;</span>uint16_t<span class="keyword">&gt;</span>(base_port + i);</div>
+<div class="line"><span class="lineno">  171</span>    threads.emplace_back(</div>
+<div class="line"><span class="lineno">  172</span>        [&amp;params, &amp;host, port]() { <a class="code hl_function" href="#a41eef310a4da8b94a072259e75816c36">serveMode</a>(params, host, port); });</div>
+<div class="line"><span class="lineno">  173</span>  }</div>
+<div class="line"><span class="lineno">  174</span> </div>
+<div class="line"><span class="lineno">  175</span>  <span class="keywordflow">for</span> (<span class="keyword">auto</span> &amp;t : threads) {</div>
+<div class="line"><span class="lineno">  176</span>    <span class="keywordflow">if</span> (t.joinable()) {</div>
+<div class="line"><span class="lineno">  177</span>      t.join();</div>
+<div class="line"><span class="lineno">  178</span>    }</div>
+<div class="line"><span class="lineno">  179</span>  }</div>
+<div class="line"><span class="lineno">  180</span>}</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -6175,7 +6219,7 @@ requires ThreadSafeQueryable&lt;P&gt;</div>
 <div class="line"><span class="lineno">  890</span>  <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
 <div class="line"><span class="lineno">  891</span>}</div>
 <div class="ttc" id="aRingLapack_8cpp_html_ab87a9285b3d13c370ee205e812be02db"><div class="ttname"><a href="RingLapack_8cpp.html#ab87a9285b3d13c370ee205e812be02db">eigenvalues</a></div><div class="ttdeci">double double * eigenvalues</div><div class="ttdef"><b>Definition</b> <a href="RingLapack_8cpp_source.html#l00017">RingLapack.cpp:17</a></div></div>
-<div class="ttc" id="aclasseonc_1_1Matter_html_ae8ecf570ce353f150952bc8038371222"><div class="ttname"><a href="classeonc_1_1Matter.html#ae8ecf570ce353f150952bc8038371222">eonc::Matter::matter2con</a></div><div class="ttdeci">io::IoStatus matter2con(std::string filename, bool append=false, const io::ConFrameMetadata *metadata=nullptr)</div><div class="ttdef"><b>Definition</b> <a href="Matter_8h_source.html#l00293">Matter.h:293</a></div></div>
+<div class="ttc" id="aclasseonc_1_1Matter_html_ae8ecf570ce353f150952bc8038371222"><div class="ttname"><a href="classeonc_1_1Matter.html#ae8ecf570ce353f150952bc8038371222">eonc::Matter::matter2con</a></div><div class="ttdeci">io::IoStatus matter2con(std::string filename, bool append=false, const io::ConFrameMetadata *metadata=nullptr)</div><div class="ttdef"><b>Definition</b> <a href="Matter_8h_source.html#l00299">Matter.h:299</a></div></div>
 <div class="ttc" id="anamespaceeonc_html_a43489fbdfc1ec1071d922bfa3511ec7a"><div class="ttname"><a href="#a43489fbdfc1ec1071d922bfa3511ec7a">eonc::kEvToWavenumber</a></div><div class="ttdeci">constexpr double kEvToWavenumber</div><div class="ttdoc">1 eV in cm^-1, e / (h c) from the exact SI values.</div><div class="ttdef"><b>Definition</b> <a href="Hessian_8h_source.html#l00031">Hessian.h:31</a></div></div>
 <div class="ttc" id="anamespaceeonc_html_afa250e9d6e43e4d6b6573e0f390c9ef5"><div class="ttname"><a href="#afa250e9d6e43e4d6b6573e0f390c9ef5">eonc::cartesianMode</a></div><div class="ttdeci">std::vector&lt; double &gt; cartesianMode(const Matter &amp;matter, const VectorXi &amp;atoms, const Eigen::Ref&lt; const VectorXd &gt; &amp;mode)</div><div class="ttdoc">Cartesian displacement of every atom along one mass-weighted mode over the mobile degrees of freedom ...</div><div class="ttdef"><b>Definition</b> <a href="Hessian_8cpp_source.html#l00843">Hessian.cpp:843</a></div></div>
 </div><!-- fragment -->
@@ -6390,11 +6434,11 @@ requires ThreadSafeQueryable&lt;P&gt;</div>
 <div class="line"><span class="lineno">  339</span>}</div>
 <div class="ttc" id="aRgsaddleBandRequest_8h_html_aa61f53518fb0b3b99ea2d857faccc736"><div class="ttname"><a href="RgsaddleBandRequest_8h.html#aa61f53518fb0b3b99ea2d857faccc736">RGSADDLE_REQ_CLIMBING_IMAGE</a></div><div class="ttdeci">#define RGSADDLE_REQ_CLIMBING_IMAGE</div><div class="ttdef"><b>Definition</b> <a href="RgsaddleBandRequest_8h_source.html#l00010">RgsaddleBandRequest.h:10</a></div></div>
 <div class="ttc" id="aclassMatter_html_a745e4751aa4e6822a3931e8e9e3c9f0f"><div class="ttname"><a href="classMatter.html#a745e4751aa4e6822a3931e8e9e3c9f0f">Matter::getForcesRaw</a></div><div class="ttdeci">const AtomMatrix &amp; getForcesRaw() const</div><div class="ttdef"><b>Definition</b> <a href="Matter_8cpp_source.html#l00497">Matter.cpp:497</a></div></div>
-<div class="ttc" id="aclassMatter_html_aa093532bd3da96f1e556173582439ba8"><div class="ttname"><a href="classMatter.html#aa093532bd3da96f1e556173582439ba8">Matter::needsForceUpdate</a></div><div class="ttdeci">bool needsForceUpdate() const</div><div class="ttdoc">Whether forces need recomputation (positions or surface epoch changed).</div><div class="ttdef"><b>Definition</b> <a href="Matter_8h_source.html#l00220">Matter.h:220</a></div></div>
+<div class="ttc" id="aclassMatter_html_aa093532bd3da96f1e556173582439ba8"><div class="ttname"><a href="classMatter.html#aa093532bd3da96f1e556173582439ba8">Matter::needsForceUpdate</a></div><div class="ttdeci">bool needsForceUpdate() const</div><div class="ttdoc">Whether forces need recomputation (positions or surface epoch changed).</div><div class="ttdef"><b>Definition</b> <a href="Matter_8h_source.html#l00226">Matter.h:226</a></div></div>
 <div class="ttc" id="aclassMatter_html_ae062745fc2cd388a6d4bd4ad1e76b615"><div class="ttname"><a href="classMatter.html#ae062745fc2cd388a6d4bd4ad1e76b615">Matter::getForces</a></div><div class="ttdeci">const AtomMatrix &amp; getForces() const</div><div class="ttdef"><b>Definition</b> <a href="Matter_8cpp_source.html#l00486">Matter.cpp:486</a></div></div>
 <div class="ttc" id="aclasseonc_1_1XtsciBand_html"><div class="ttname"><a href="classeonc_1_1XtsciBand.html">eonc::XtsciBand</a></div><div class="ttdoc">One rgsaddle band step.</div><div class="ttdef"><b>Definition</b> <a href="XtsciBand_8h_source.html#l00029">XtsciBand.h:29</a></div></div>
 <div class="ttc" id="anamespaceeonc_1_1neb_html"><div class="ttname"><a href="namespaceeonc_1_1neb.html">eonc::neb</a></div><div class="ttdef"><b>Definition</b> <a href="NEBForceProjection_8cpp_source.html#l00018">NEBForceProjection.cpp:18</a></div></div>
-<div class="ttc" id="anamespaceeonc_html_abcb215950a62dd0c90c82213b53be033"><div class="ttname"><a href="#abcb215950a62dd0c90c82213b53be033">eonc::evaluateTogether</a></div><div class="ttdeci">void evaluateTogether(Potential &amp;pot, std::span&lt; Matter *const &gt; systems, bool threads, std::span&lt; const long &gt; owners)</div><div class="ttdoc">Evaluates every system that needs a force update.</div><div class="ttdef"><b>Definition</b> <a href="Matter_8cpp_source.html#l01022">Matter.cpp:1022</a></div></div>
+<div class="ttc" id="anamespaceeonc_html_abcb215950a62dd0c90c82213b53be033"><div class="ttname"><a href="#abcb215950a62dd0c90c82213b53be033">eonc::evaluateTogether</a></div><div class="ttdeci">void evaluateTogether(Potential &amp;pot, std::span&lt; Matter *const &gt; systems, bool threads, std::span&lt; const long &gt; owners)</div><div class="ttdoc">Evaluates every system that needs a force update.</div><div class="ttdef"><b>Definition</b> <a href="Matter_8cpp_source.html#l01026">Matter.cpp:1026</a></div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -6505,9 +6549,9 @@ requires ThreadSafeQueryable&lt;P&gt;</div>
 <div class="line"><span class="lineno">  426</span><span class="preprocessor">#endif</span></div>
 <div class="line"><span class="lineno">  427</span>}</div>
 <div class="ttc" id="aEigen_8h_html_a5a21583e98df78e5b867b370291714d0"><div class="ttname"><a href="Eigen_8h.html#a5a21583e98df78e5b867b370291714d0">Matrix3d</a></div><div class="ttdeci">Eigen::Matrix&lt; double, 3, 3, eOnStorageOrder &gt; Matrix3d</div><div class="ttdef"><b>Definition</b> <a href="Eigen_8h_source.html#l00035">Eigen.h:35</a></div></div>
-<div class="ttc" id="aclassMatter_html_a1b35c15c02181e789aedbb0e946a5ea0"><div class="ttname"><a href="classMatter.html#a1b35c15c02181e789aedbb0e946a5ea0">Matter::getPotential</a></div><div class="ttdeci">std::shared_ptr&lt; Potential &gt; getPotential()</div><div class="ttdef"><b>Definition</b> <a href="Matter_8cpp_source.html#l00962">Matter.cpp:962</a></div></div>
+<div class="ttc" id="aclassMatter_html_a1b35c15c02181e789aedbb0e946a5ea0"><div class="ttname"><a href="classMatter.html#a1b35c15c02181e789aedbb0e946a5ea0">Matter::getPotential</a></div><div class="ttdeci">std::shared_ptr&lt; Potential &gt; getPotential()</div><div class="ttdef"><b>Definition</b> <a href="Matter_8cpp_source.html#l00966">Matter.cpp:966</a></div></div>
 <div class="ttc" id="aclassMatter_html_a3c4002006e09f4e4b7fa2ffbf191db26"><div class="ttname"><a href="classMatter.html#a3c4002006e09f4e4b7fa2ffbf191db26">Matter::setCell</a></div><div class="ttdeci">void setCell(const Matrix3d &amp;newCell)</div><div class="ttdef"><b>Definition</b> <a href="Matter_8cpp_source.html#l00347">Matter.cpp:347</a></div></div>
-<div class="ttc" id="aclassMatter_html_a5d503321498352c73a7fc921921db1d2"><div class="ttname"><a href="classMatter.html#a5d503321498352c73a7fc921921db1d2">Matter::cauchyStress</a></div><div class="ttdeci">Matrix3d cauchyStress()</div><div class="ttdoc">Cauchy stress in eV/Angstrom^3.</div><div class="ttdef"><b>Definition</b> <a href="Matter_8cpp_source.html#l00934">Matter.cpp:934</a></div></div>
+<div class="ttc" id="aclassMatter_html_a5d503321498352c73a7fc921921db1d2"><div class="ttname"><a href="classMatter.html#a5d503321498352c73a7fc921921db1d2">Matter::cauchyStress</a></div><div class="ttdeci">Matrix3d cauchyStress()</div><div class="ttdoc">Cauchy stress in eV/Angstrom^3.</div><div class="ttdef"><b>Definition</b> <a href="Matter_8cpp_source.html#l00938">Matter.cpp:938</a></div></div>
 <div class="ttc" id="anamespaceeonc_1_1dynlib_html_a793e2f7806f01afcc170a5b8054f4e6f"><div class="ttname"><a href="namespaceeonc_1_1dynlib.html#a793e2f7806f01afcc170a5b8054f4e6f">eonc::dynlib::error</a></div><div class="ttdeci">std::string error()</div><div class="ttdef"><b>Definition</b> <a href="DynLib_8h_source.html#l00082">DynLib.h:82</a></div></div>
 <div class="ttc" id="anamespaceeonc_1_1neb_html_abd010626e0317ac7c12c1d8141da2d61"><div class="ttname"><a href="namespaceeonc_1_1neb.html#abd010626e0317ac7c12c1d8141da2d61">eonc::neb::requireMinimumImageCell</a></div><div class="ttdeci">void requireMinimumImageCell(const Matrix3d &amp;cell, double cutoff, const std::string &amp;label)</div><div class="ttdoc">A kernel that sums one minimum image per pair is differentiable only when twice its cutoff is strictl...</div><div class="ttdef"><b>Definition</b> <a href="SolidStateNEB_8cpp_source.html#l00147">SolidStateNEB.cpp:147</a></div></div>
 </div><!-- fragment -->

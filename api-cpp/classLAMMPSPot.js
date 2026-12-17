@@ -7,6 +7,7 @@ var classLAMMPSPot =
     [ "applySetforce", "classLAMMPSPot.html#af731e9f5841e0174774559c60c6b97b1", null ],
     [ "cauchyStress", "classLAMMPSPot.html#a2ecacbd6685d17b1f45f6e4542b85d68", null ],
     [ "cleanMemory", "classLAMMPSPot.html#a7d116d575dbddebcc0afa97bd627204f", null ],
+    [ "closeLammpsInstance", "classLAMMPSPot.html#adb324514f9e3584b29f5b0c42b1d8592", null ],
     [ "computesStress", "classLAMMPSPot.html#a23533d0a91f0f5d3b89105f4fcd5e0f7", null ],
     [ "drainLammpsScreen", "classLAMMPSPot.html#a4083427205be0c03182a8cfd9c0ad25a", null ],
     [ "ensureWorker", "classLAMMPSPot.html#ab5f20fc5621f5385d5ee3f1979783a8a", null ],

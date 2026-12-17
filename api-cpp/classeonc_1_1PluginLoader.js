@@ -12,7 +12,7 @@ var classeonc_1_1PluginLoader =
     [ "lib_present", "classeonc_1_1PluginLoader.html#addb7a29aa1a2f85e3b1fc5e8043ff6c8", null ],
     [ "open_lib", "classeonc_1_1PluginLoader.html#a495d1af032466adc7fdfb501bf056235", null ],
     [ "operator=", "classeonc_1_1PluginLoader.html#affd2e90557ca235406b6111e3f89501a", null ],
-    [ "search_paths", "classeonc_1_1PluginLoader.html#afa01393a457bc4f2266b233b05e53144", null ],
+    [ "search_paths", "classeonc_1_1PluginLoader.html#a9c56df19116b9756be74dc0d54345018", null ],
     [ "throw_not_found", "classeonc_1_1PluginLoader.html#a022c8e9507401a3a023874484ef0ec91", null ],
     [ "Runtime", "classeonc_1_1PluginLoader.html#af3d14e26ba8af9e6cc5a32aad8446de7", null ],
     [ "m_handles", "classeonc_1_1PluginLoader.html#af8eee3ec7c45a6b9cc1bdb7a44d5eb2e", null ],

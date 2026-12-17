@@ -38,6 +38,7 @@ var classMinModeSaddleSearch =
     [ "getEigenvector", "classMinModeSaddleSearch.html#a2a691ec70bdc94f5f1869d521bc4fc2f", null ],
     [ "getForceCalls", "classMinModeSaddleSearch.html#af9abcc57d62832fe9ec0097339a23681", null ],
     [ "getIterationCount", "classMinModeSaddleSearch.html#abec306e58d3fd1d4d1bb710ab5d6cf9f", null ],
+    [ "getMatter", "classMinModeSaddleSearch.html#acc9507795cf60078c8b0cd8618ad7078", null ],
     [ "getStatus", "classMinModeSaddleSearch.html#a77a50d6acce37c4cc2783783f624e14a", null ],
     [ "operator=", "classMinModeSaddleSearch.html#a51e18b94a6e2f8b5759489b0d84e9a57", null ],
     [ "operator=", "classMinModeSaddleSearch.html#afa72f89685dbec4c8324abd29ca83824", null ],

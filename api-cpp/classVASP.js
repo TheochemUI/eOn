@@ -13,6 +13,7 @@ var classVASP =
     [ "spawnVASP", "classVASP.html#a01bf9391d7aea020c34614e3cc1b2497", null ],
     [ "vaspRunning", "classVASP.html#abc1179999b1b57e9e402be2cd2bbd8f3", null ],
     [ "writePOSCAR", "classVASP.html#a4fbbbed55b18a24930fcddeec5108f7d", null ],
+    [ "cleaned_", "classVASP.html#a9da0ffd1183e98dc322b78cefef5fb12", null ],
     [ "firstRun", "classVASP.html#a6e027149212a59db32dacaa9d4ca3240", null ],
     [ "vaspPID", "classVASP.html#affd855ebb2a9006f96a63b17338b8987", null ],
     [ "vaspRunCount", "classVASP.html#a01db62b78dec1432dcdbbc268ca2b951", null ]

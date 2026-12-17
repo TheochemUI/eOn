@@ -298,9 +298,9 @@ Public Attributes</h2></td></tr>
 
 <p class="definition">Definition at line <a class="el" href="NEBSpringForce_8cpp_source.html#l00064">64</a> of file <a class="el" href="NEBSpringForce_8cpp_source.html">NEBSpringForce.cpp</a>.</p>
 <div class="fragment"><div class="line"><span class="lineno">   67</span>                                                                        {</div>
-<div class="line"><span class="lineno">   68</span>  <span class="comment">// Mandelli Eq. 13: k * ( R(i+1) + R(i-1) - 2R(i) + L(i+1) - L(i) )</span></div>
+<div class="line"><span class="lineno">   68</span>  <span class="comment">// Mandelli Eq. 13: k * ( R(i+1) + R(i-1) - 2R(i) + L(i-1) - L(i) )</span></div>
 <div class="line"><span class="lineno">   69</span>  <a class="code hl_typedef" href="Eigen_8h.html#aea209ab15a3a73f26fa44267131921dd">AtomMatrix</a> diff =</div>
-<div class="line"><span class="lineno">   70</span>      image-&gt;pbc(posNext + posPrev - 2.0 * pos + <a class="code hl_variable" href="#acf35d44b9d0458a3d15543045505acbd">L_vecs</a>[i + 1] - <a class="code hl_variable" href="#acf35d44b9d0458a3d15543045505acbd">L_vecs</a>[i]);</div>
+<div class="line"><span class="lineno">   70</span>      image-&gt;pbc(posNext + posPrev - 2.0 * pos + <a class="code hl_variable" href="#acf35d44b9d0458a3d15543045505acbd">L_vecs</a>[i - 1] - <a class="code hl_variable" href="#acf35d44b9d0458a3d15543045505acbd">L_vecs</a>[i]);</div>
 <div class="line"><span class="lineno">   71</span>  <a class="code hl_typedef" href="Eigen_8h.html#aea209ab15a3a73f26fa44267131921dd">AtomMatrix</a> f_om_vec = <a class="code hl_variable" href="#acf3e3732760c0e39e4e19488eee15660">base_k</a> * diff;</div>
 <div class="line"><span class="lineno">   72</span> </div>
 <div class="line"><span class="lineno">   73</span>  <span class="comment">// Mandelli Eq. 15: Project onto tangent</span></div>

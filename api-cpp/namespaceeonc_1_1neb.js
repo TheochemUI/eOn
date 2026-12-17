@@ -20,7 +20,7 @@ var namespaceeonc_1_1neb =
     [ "SpringStrategy", "namespaceeonc_1_1neb.html#affa141d3b7384b5ef305b86f6dea04d9", null ],
     [ "TangentStrategy", "namespaceeonc_1_1neb.html#af783a3d27fdfd2b4a612cad047051293", null ],
     [ "buildProjectionStrategy", "namespaceeonc_1_1neb.html#a6081e9ea38254fc16c999cf2b3f5808e", null ],
-    [ "buildSpringStrategy", "namespaceeonc_1_1neb.html#a377ee5e00739d25ad100873c536639fe", null ],
+    [ "buildSpringStrategy", "namespaceeonc_1_1neb.html#a3b232b7ee53d818b8f88d3ce5c12c8c3", null ],
     [ "buildTangentStrategy", "namespaceeonc_1_1neb.html#a4ab91f7a0f596014d073cffbb2cb82b1", null ],
     [ "cellNebForce", "namespaceeonc_1_1neb.html#aeb0fa4776bcb090f7256a095b0e1183f", null ],
     [ "climbingImageForce", "namespaceeonc_1_1neb.html#a85caea11c3043e36eddcca59f776e317", null ],

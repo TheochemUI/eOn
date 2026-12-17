@@ -29,7 +29,22 @@
   <meta property="og:url" content="https://eondocs.org/user_guide/main.html"/>
   <meta property="og:title" content="General simulation parameters"/>
     <meta name="twitter:card" content="summary"/>
-  <!-- Antics analytics -->
+  
+<meta name="description" content="The following contains general options which specify the calculation to be done and general parameters which are shared between job types.">
+<meta property="og:description" content="The following contains general options which specify the calculation to be done and general parameters which are shared between job types.">
+<meta property="og:title" content="General simulation parameters | eOn">
+<meta property="og:image" content="https://eondocs.org/_static/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="eOn: Long-timescale atomistic kinetics and saddle searches">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="General simulation parameters | eOn">
+<meta name="twitter:description" content="The following contains general options which specify the calculation to be done and general parameters which are shared between job types.">
+<meta name="twitter:image" content="https://eondocs.org/_static/og-card.png">
+<meta name="twitter:image:alt" content="eOn: Long-timescale atomistic kinetics and saddle searches">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://research.rgoswami.me/#person","name":"Rohit Goswami","url":"https://research.rgoswami.me/","identifier":"https://orcid.org/0000-0002-2393-8056","sameAs":["https://rgoswami.me/","https://research.rgoswami.me/","https://orcid.org/0000-0002-2393-8056","https://github.com/HaoZeke","https://scholar.google.com/citations?user=36gIdJMAAAAJ","https://bsky.app/profile/rgoswami.me"]},{"@type":"SoftwareSourceCode","@id":"https://eondocs.org/#software","name":"eOn","description":"Long-timescale atomistic kinetics, adaptive kinetic Monte Carlo (aKMC), nudged elastic band (NEB), and saddle-point searches.","version":"3.7.1","url":"https://eondocs.org/","codeRepository":"https://github.com/TheochemUI/eOn","license":"https://spdx.org/licenses/BSD-3-Clause","identifier":"https://doi.org/10.5281/zenodo.18529495","programmingLanguage":["C++","Python","Fortran","C"],"author":[{"@id":"https://research.rgoswami.me/#person"},{"@type":"Person","name":"Sam Chill"},{"@type":"Person","name":"Graeme Henkelman"},{"@type":"Person","name":"Hannes Jonsson"}],"sameAs":["https://github.com/TheochemUI/eOn","https://pypi.org/project/eon-akmc/","https://pypi.org/project/pyeonclient/","https://doi.org/10.5281/zenodo.18529495"],"citation":[{"@id":"https://doi.org/10.1088/0965-0393/22/5/055002"},{"@id":"https://doi.org/10.1021/acs.jctc.5c00866"}]},{"@type":"ScholarlyArticle","@id":"https://doi.org/10.1088/0965-0393/22/5/055002","headline":"EON: software for long time simulations of atomic scale systems","datePublished":"2014","identifier":"https://doi.org/10.1088/0965-0393/22/5/055002","url":"https://doi.org/10.1088/0965-0393/22/5/055002","isPartOf":{"@type":"Periodical","name":"Modelling and Simulation in Materials Science and Engineering"}},{"@type":"ScholarlyArticle","@id":"https://doi.org/10.1021/acs.jctc.5c00866","headline":"Efficient Implementation of Gaussian Process Regression Accelerated Saddle Point Searches with Application to Molecular Reactions","datePublished":"2025","identifier":"https://doi.org/10.1021/acs.jctc.5c00866","url":"https://doi.org/10.1021/acs.jctc.5c00866","author":[{"@id":"https://research.rgoswami.me/#person"}],"isPartOf":{"@type":"Periodical","name":"Journal of Chemical Theory and Computation"}}]}</script>
+<!-- Antics analytics -->
 <script defer src="https://antics-api.turtletech.us/antics.js"></script>
 <script>window.antics=window.antics||{event:function(){}};document.addEventListener('click',function(e){var a=e.target.closest('a');if(a&&a.hostname&&a.hostname!==location.hostname)antics.event('Outbound Link',{url:a.href})});</script></head>
 <body><div class="sy-head">
@@ -46,12 +61,36 @@
             <span>Ecosystem</span>
             <i class="i-lucide chevron-down"></i>
           </button>
-        <ul id="nav-children-2" aria-labelledby="nav-trigger-2"><li><a href="https://rgpycrumbs.rgoswami.me">
+        <ul id="nav-children-2" aria-labelledby="nav-trigger-2"><li><a href="https://research.rgoswami.me/software/">
+                <span>Research Portal</span>
+                <small>Software portfolio, adoption stats, and papers</small>
+              </a></li><li><a href="https://scimap.rgoswami.me/">
+                <span>SciMap</span>
+                <small>Interactive research and software map</small>
+              </a></li><li><a href="https://gpridge.rgoswami.me/">
+                <span>GPRidge</span>
+                <small>Gaussian-process surrogate saddle-point acceleration</small>
+              </a></li><li><a href="https://rgpot.rgoswami.me/">
+                <span>rgpot</span>
+                <small>Potential-energy library and Cap'n Proto RPC server</small>
+              </a></li><li><a href="https://rgsafemath.rgoswami.me/">
+                <span>rgsafemath</span>
+                <small>Certified IEEE-754 kernels and Q16.112 Ozaki-II GEMM</small>
+              </a></li><li><a href="https://docs.dseams.info/">
+                <span>d-SEAMS</span>
+                <small>Deferred structural elucidation for molecular trajectories</small>
+              </a></li><li><a href="https://rgpycrumbs.rgoswami.me/">
                 <span>rgpycrumbs</span>
                 <small>Python helpers for eOn workflows</small>
-              </a></li><li><a href="https://chemparseplot.rgoswami.me">
+              </a></li><li><a href="https://chemparseplot.rgoswami.me/">
                 <span>chemparseplot</span>
                 <small>Parsing and plotting for computational chemistry</small>
+              </a></li><li><a href="https://anneal.rgoswami.me/">
+                <span>anneal</span>
+                <small>Bound-constrained global optimization and simulated annealing in Rust</small>
+              </a></li><li><a href="https://rsx.rgoswami.me/">
+                <span>rsx-rs</span>
+                <small>Exact Gram and certified statistical genetics kernels</small>
               </a></li></ul>
       </li></ul></nav>
       <div class="sy-head-extra flex items-center print:hidden"><form class="searchbox flex items-center" action="../search.html" method="get">
@@ -85,6 +124,7 @@ data-aria-dark="Switch to auto color mode">
 <ul class="current">
 <li class="toctree-l1 _expand"><a class="reference internal" href="../team.html">eOn team</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../citing.html">Citing eOn</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../stats.html">Usage &amp; Adoption Statistics</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../install/index.html">Installation</a><ul>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../install/eessi.html">Build develop on EESSI</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../install/lammps.html">LAMMPS</a></li>
@@ -233,6 +273,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.fileio.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.fileio</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.structure.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.structure</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.job_result.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.job_result</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.runner_cli.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.runner_cli</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.basinhopping.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.basinhopping</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.explorer.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.explorer</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../apidocs/eon/eon.amsel_records.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.amsel_records</span></code></a></li>
@@ -370,6 +411,7 @@ data-aria-dark="Switch to auto color mode">
 <li><a class="reference internal" href="#pes-traversal">PES traversal</a></li>
 <li><a class="reference internal" href="#miscellaneous">Miscellaneous</a></li>
 <li><a class="reference internal" href="#threads">Threads</a></li>
+<li><a class="reference internal" href="#coordinate-files-con-and-fixed-atom-masks">Coordinate files (<code class="docutils literal notranslate"><span class="pre">.con</span></code>) and fixed-atom masks</a></li>
 <li><a class="reference internal" href="#configuration">Configuration</a><ul>
 <li><a class="reference internal" href="#eon.schema.MainConfig"><code class="docutils literal notranslate"><span class="pre">MainConfig</span></code></a><ul>
 <li><a class="reference internal" href="#eon.schema.MainConfig.job"><code class="docutils literal notranslate">job</span></code></a></li>
@@ -602,6 +644,77 @@ their order match a default run. <code class="docutils literal notranslate"><spa
 the first parameter file the client loads (<code class="docutils literal notranslate"><span class="pre">config_0.ini</span></code> when a standalone
 MPI client has one), and applies to the whole process. Command line jobs such as <code class="docutils literal notranslate"><span class="pre">--help</span></code> do
 not read a parameter file and keep the logging thread.</p>
+</section>
+<section id="coordinate-files-con-and-fixed-atom-masks">
+<h2>Coordinate files (<code class="docutils literal notranslate"><span class="pre">.con</span></code>) and fixed-atom masks<a class="headerlink" href="#coordinate-files-con-and-fixed-atom-masks" title="Link to this heading">¶</a></h2>
+<p>Input and trajectory geometries use the <code class="docutils literal notranslate"><span class="pre">.con</span></code> format. In classic (spec-1)
+<code class="docutils literal notranslate"><span class="pre">.con</span></code> files, column 4 is a boolean fixed flag (<code class="docutils literal notranslate"><span class="pre">0</span></code> = free, <code class="docutils literal notranslate"><span class="pre">1</span></code> = fixed in all
+directions). In spec-2 and spec-3 <code class="docutils literal notranslate"><span class="pre">.con</span></code> files (identified by a JSON metadata
+object on line 2, e.g. <code class="docutils literal notranslate"><span class="pre">{&quot;con_spec_version&quot;:</span> <span class="pre">3}</span></code>), column 4 is a 3-bit xyz
+bitmask:</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Column 4</p></th>
+<th class="head"><p>Fixed axes</p></th>
+<th class="head"><p>Meaning</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">0</span></code></p></td>
+<td><p>none</p></td>
+<td><p>free atom</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">1</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">x</span></code></p></td>
+<td><p>x-only fixed (<code class="docutils literal notranslate"><span class="pre">y</span></code> and <code class="docutils literal notranslate"><span class="pre">z</span></code> remain free)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">2</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">y</span></code></p></td>
+<td><p>y-only fixed</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">3</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">x,</span> <span class="pre">y</span></code></p></td>
+<td><p>x and y fixed</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">4</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">z</span></code></p></td>
+<td><p>z-only fixed</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">5</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">x,</span> <span class="pre">z</span></code></p></td>
+<td><p>x and z fixed</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">6</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">y,</span> <span class="pre">z</span></code></p></td>
+<td><p>y and z fixed</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">7</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">x,</span> <span class="pre">y,</span> <span class="pre">z</span></code></p></td>
+<td><p>fully fixed atom</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Use <code class="docutils literal notranslate"><span class="pre">0</span></code> for free atoms and <code class="docutils literal notranslate"><span class="pre">7</span></code> for fully fixed atoms in spec &gt;= 2 frames:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span><span data-line="1">Generated by eOn
+</span><span data-line="2">{&quot;con_spec_version&quot;: 3}
+</span><span data-line="3">10.0 10.0 10.0
+</span><span data-line="4">90.0 90.0 90.0
+</span><span data-line="5">
+</span><span data-line="6">
+</span><span data-line="7">1
+</span><span data-line="8">2
+</span><span data-line="9">28.0855
+</span><span data-line="10">Si
+</span><span data-line="11">Coordinates of Component 1
+</span><span data-line="12">  0.00000000000000000   0.00000000000000000   0.00000000000000000 0   0
+</span><span data-line="13">  2.35000000000000009   2.35000000000000009   2.35000000000000009 7   1
+</span></pre></div>
+</div>
+<p>If a spec &gt;= 2 file has single-axis masks (<code class="docutils literal notranslate"><span class="pre">1</span></code>, <code class="docutils literal notranslate"><span class="pre">2</span></code>, or <code class="docutils literal notranslate"><span class="pre">4</span></code>) on more than three
+atoms, <code class="docutils literal notranslate"><span class="pre">eonclient</span></code> logs a warning so legacy <code class="docutils literal notranslate"><span class="pre">1</span></code>-for-fixed files do not silently
+relax along <code class="docutils literal notranslate"><span class="pre">y</span></code> and <code class="docutils literal notranslate"><span class="pre">z</span></code>.</p>
 </section>
 <section id="configuration">
 <h2>Configuration<a class="headerlink" href="#configuration" title="Link to this heading">¶</a></h2>

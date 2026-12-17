@@ -10,6 +10,7 @@ var classeonc_1_1IRAResource =
     [ "get_get_nmax_fn", "classeonc_1_1IRAResource.html#a7f5db217105ef229ced547b469131e8b", null ],
     [ "get_match_fn", "classeonc_1_1IRAResource.html#a6d61bf8cf2ab597c5640cd7f640d3735", null ],
     [ "instance", "classeonc_1_1IRAResource.html#ac964af424cde7befecbcca7ebba704b3", null ],
+    [ "is_instantiated", "classeonc_1_1IRAResource.html#a8f51e1ff21b5d869cda39a863ccced0d", null ],
     [ "is_loaded", "classeonc_1_1IRAResource.html#ae4cb05f686107f4e6e47b38cb795c752", null ],
     [ "load_sym", "classeonc_1_1IRAResource.html#a8bde0d2d9b651bdd45158a4272b6577f", null ],
     [ "operator=", "classeonc_1_1IRAResource.html#af3e45227d5dcd69fb59e3d9393529f69", null ],

@@ -276,6 +276,8 @@ Public Member Functions</h2></td></tr>
 Static Public Member Functions</h2></td></tr>
 <tr class="memitem:ac964af424cde7befecbcca7ebba704b3" id="r_ac964af424cde7befecbcca7ebba704b3"><td class="memItemLeft">static <a class="el" href="#aa6ee4c226d12ffa9af713ea1653f0ace">IRAResource</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#ac964af424cde7befecbcca7ebba704b3">instance</a> ()</td></tr>
 <tr class="memdesc:ac964af424cde7befecbcca7ebba704b3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Thread-safe singleton accessor (Meyer's pattern).  <br /></td></tr>
+<tr class="memitem:a8f51e1ff21b5d869cda39a863ccced0d" id="r_a8f51e1ff21b5d869cda39a863ccced0d"><td class="memItemLeft">static bool&#160;</td><td class="memItemRight"><a class="el" href="#a8f51e1ff21b5d869cda39a863ccced0d">is_instantiated</a> () noexcept</td></tr>
+<tr class="memdesc:a8f51e1ff21b5d869cda39a863ccced0d"><td class="mdescLeft">&#160;</td><td class="mdescRight">True once <a class="el" href="#ac964af424cde7befecbcca7ebba704b3" title="Thread-safe singleton accessor (Meyer&#39;s pattern).">instance()</a> has been constructed in this process.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pri-methods" class="groupheader"><a id="pri-methods" name="pri-methods"></a>
 Private Member Functions</h2></td></tr>
@@ -440,11 +442,11 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Implements <a class="el" href="classeonc_1_1IIRAResource.html#a2ad34d6ae1e4f4c8c3094038359e1a68">eonc::IIRAResource</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="IRAResource_8h_source.html#l00096">96</a> of file <a class="el" href="IRAResource_8h_source.html">IRAResource.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">   96</span>                                                                          {</div>
-<div class="line"><span class="lineno">   97</span>    <span class="keywordflow">return</span> <a class="code hl_variable" href="#ac4a8de3d7bca9e37bb513718f1de8ad6">libira_compute_all_</a>;</div>
-<div class="line"><span class="lineno">   98</span>  }</div>
-<div class="ttc" id="aclasseonc_1_1IRAResource_html_ac4a8de3d7bca9e37bb513718f1de8ad6"><div class="ttname"><a href="#ac4a8de3d7bca9e37bb513718f1de8ad6">eonc::IRAResource::libira_compute_all_</a></div><div class="ttdeci">libira_compute_all_fn libira_compute_all_</div><div class="ttdef"><b>Definition</b> <a href="IRAResource_8h_source.html#l00125">IRAResource.h:125</a></div></div>
+<p class="definition">Definition at line <a class="el" href="IRAResource_8h_source.html#l00099">99</a> of file <a class="el" href="IRAResource_8h_source.html">IRAResource.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">   99</span>                                                                          {</div>
+<div class="line"><span class="lineno">  100</span>    <span class="keywordflow">return</span> <a class="code hl_variable" href="#ac4a8de3d7bca9e37bb513718f1de8ad6">libira_compute_all_</a>;</div>
+<div class="line"><span class="lineno">  101</span>  }</div>
+<div class="ttc" id="aclasseonc_1_1IRAResource_html_ac4a8de3d7bca9e37bb513718f1de8ad6"><div class="ttname"><a href="#ac4a8de3d7bca9e37bb513718f1de8ad6">eonc::IRAResource::libira_compute_all_</a></div><div class="ttdeci">libira_compute_all_fn libira_compute_all_</div><div class="ttdef"><b>Definition</b> <a href="IRAResource_8h_source.html#l00128">IRAResource.h:128</a></div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -473,11 +475,11 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Implements <a class="el" href="classeonc_1_1IIRAResource.html#acaea525e52b5baf0d1fac4a6d1e2fc7a">eonc::IIRAResource</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="IRAResource_8h_source.html#l00093">93</a> of file <a class="el" href="IRAResource_8h_source.html">IRAResource.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">   93</span>                                                                      {</div>
-<div class="line"><span class="lineno">   94</span>    <span class="keywordflow">return</span> <a class="code hl_variable" href="#ae58040e2522a2a743d6dd93a822a2a3e">libira_cshda_pbc_</a>;</div>
-<div class="line"><span class="lineno">   95</span>  }</div>
-<div class="ttc" id="aclasseonc_1_1IRAResource_html_ae58040e2522a2a743d6dd93a822a2a3e"><div class="ttname"><a href="#ae58040e2522a2a743d6dd93a822a2a3e">eonc::IRAResource::libira_cshda_pbc_</a></div><div class="ttdeci">libira_cshda_pbc_fn libira_cshda_pbc_</div><div class="ttdef"><b>Definition</b> <a href="IRAResource_8h_source.html#l00124">IRAResource.h:124</a></div></div>
+<p class="definition">Definition at line <a class="el" href="IRAResource_8h_source.html#l00096">96</a> of file <a class="el" href="IRAResource_8h_source.html">IRAResource.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">   96</span>                                                                      {</div>
+<div class="line"><span class="lineno">   97</span>    <span class="keywordflow">return</span> <a class="code hl_variable" href="#ae58040e2522a2a743d6dd93a822a2a3e">libira_cshda_pbc_</a>;</div>
+<div class="line"><span class="lineno">   98</span>  }</div>
+<div class="ttc" id="aclasseonc_1_1IRAResource_html_ae58040e2522a2a743d6dd93a822a2a3e"><div class="ttname"><a href="#ae58040e2522a2a743d6dd93a822a2a3e">eonc::IRAResource::libira_cshda_pbc_</a></div><div class="ttdeci">libira_cshda_pbc_fn libira_cshda_pbc_</div><div class="ttdef"><b>Definition</b> <a href="IRAResource_8h_source.html#l00127">IRAResource.h:127</a></div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -506,11 +508,11 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Implements <a class="el" href="classeonc_1_1IIRAResource.html#ac0c3295914dc704b0025de416f30adc6">eonc::IIRAResource</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="IRAResource_8h_source.html#l00099">99</a> of file <a class="el" href="IRAResource_8h_source.html">IRAResource.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">   99</span>                                                                    {</div>
-<div class="line"><span class="lineno">  100</span>    <span class="keywordflow">return</span> <a class="code hl_variable" href="#aaa3fee48c50baeaf36a13b5e6c93c612">libira_get_nmax_</a>;</div>
-<div class="line"><span class="lineno">  101</span>  }</div>
-<div class="ttc" id="aclasseonc_1_1IRAResource_html_aaa3fee48c50baeaf36a13b5e6c93c612"><div class="ttname"><a href="#aaa3fee48c50baeaf36a13b5e6c93c612">eonc::IRAResource::libira_get_nmax_</a></div><div class="ttdeci">libira_get_nmax_fn libira_get_nmax_</div><div class="ttdef"><b>Definition</b> <a href="IRAResource_8h_source.html#l00126">IRAResource.h:126</a></div></div>
+<p class="definition">Definition at line <a class="el" href="IRAResource_8h_source.html#l00102">102</a> of file <a class="el" href="IRAResource_8h_source.html">IRAResource.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  102</span>                                                                    {</div>
+<div class="line"><span class="lineno">  103</span>    <span class="keywordflow">return</span> <a class="code hl_variable" href="#aaa3fee48c50baeaf36a13b5e6c93c612">libira_get_nmax_</a>;</div>
+<div class="line"><span class="lineno">  104</span>  }</div>
+<div class="ttc" id="aclasseonc_1_1IRAResource_html_aaa3fee48c50baeaf36a13b5e6c93c612"><div class="ttname"><a href="#aaa3fee48c50baeaf36a13b5e6c93c612">eonc::IRAResource::libira_get_nmax_</a></div><div class="ttdeci">libira_get_nmax_fn libira_get_nmax_</div><div class="ttdef"><b>Definition</b> <a href="IRAResource_8h_source.html#l00129">IRAResource.h:129</a></div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -539,11 +541,11 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Implements <a class="el" href="classeonc_1_1IIRAResource.html#a41b4abab7c2d27e069fa7f21361cbc1e">eonc::IIRAResource</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="IRAResource_8h_source.html#l00090">90</a> of file <a class="el" href="IRAResource_8h_source.html">IRAResource.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">   90</span>                                                              {</div>
-<div class="line"><span class="lineno">   91</span>    <span class="keywordflow">return</span> <a class="code hl_variable" href="#ab6a2cee128a6de4ad26f6d880c0d8ce2">libira_match_</a>;</div>
-<div class="line"><span class="lineno">   92</span>  }</div>
-<div class="ttc" id="aclasseonc_1_1IRAResource_html_ab6a2cee128a6de4ad26f6d880c0d8ce2"><div class="ttname"><a href="#ab6a2cee128a6de4ad26f6d880c0d8ce2">eonc::IRAResource::libira_match_</a></div><div class="ttdeci">libira_match_fn libira_match_</div><div class="ttdef"><b>Definition</b> <a href="IRAResource_8h_source.html#l00123">IRAResource.h:123</a></div></div>
+<p class="definition">Definition at line <a class="el" href="IRAResource_8h_source.html#l00093">93</a> of file <a class="el" href="IRAResource_8h_source.html">IRAResource.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">   93</span>                                                              {</div>
+<div class="line"><span class="lineno">   94</span>    <span class="keywordflow">return</span> <a class="code hl_variable" href="#ab6a2cee128a6de4ad26f6d880c0d8ce2">libira_match_</a>;</div>
+<div class="line"><span class="lineno">   95</span>  }</div>
+<div class="ttc" id="aclasseonc_1_1IRAResource_html_ab6a2cee128a6de4ad26f6d880c0d8ce2"><div class="ttname"><a href="#ab6a2cee128a6de4ad26f6d880c0d8ce2">eonc::IRAResource::libira_match_</a></div><div class="ttdeci">libira_match_fn libira_match_</div><div class="ttdef"><b>Definition</b> <a href="IRAResource_8h_source.html#l00126">IRAResource.h:126</a></div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -574,6 +576,33 @@ Additional Inherited Members</h2></td></tr>
 
 </div>
 </div>
+<a id="a8f51e1ff21b5d869cda39a863ccced0d" name="a8f51e1ff21b5d869cda39a863ccced0d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8f51e1ff21b5d869cda39a863ccced0d">&#9670;&#160;</a></span>is_instantiated()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool eonc::IRAResource::is_instantiated </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>True once <a class="el" href="#ac964af424cde7befecbcca7ebba704b3" title="Thread-safe singleton accessor (Meyer&#39;s pattern).">instance()</a> has been constructed in this process. </p>
+
+</div>
+</div>
 <a id="ae4cb05f686107f4e6e47b38cb795c752" name="ae4cb05f686107f4e6e47b38cb795c752"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ae4cb05f686107f4e6e47b38cb795c752">&#9670;&#160;</a></span>is_loaded()</h2>
 
@@ -599,9 +628,9 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Implements <a class="el" href="classeonc_1_1IIRAResource.html#a99febf912c3afe84ef7803974eed0a54">eonc::IIRAResource</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="IRAResource_8h_source.html#l00085">85</a> of file <a class="el" href="IRAResource_8h_source.html">IRAResource.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">   85</span>{ <span class="keywordflow">return</span> <a class="code hl_variable" href="#a1ed19100666b9caea864505a179a1844">m_loaded</a>; }</div>
-<div class="ttc" id="aclasseonc_1_1IRAResource_html_a1ed19100666b9caea864505a179a1844"><div class="ttname"><a href="#a1ed19100666b9caea864505a179a1844">eonc::IRAResource::m_loaded</a></div><div class="ttdeci">bool m_loaded</div><div class="ttdef"><b>Definition</b> <a href="IRAResource_8h_source.html#l00119">IRAResource.h:119</a></div></div>
+<p class="definition">Definition at line <a class="el" href="IRAResource_8h_source.html#l00088">88</a> of file <a class="el" href="IRAResource_8h_source.html">IRAResource.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">   88</span>{ <span class="keywordflow">return</span> <a class="code hl_variable" href="#a1ed19100666b9caea864505a179a1844">m_loaded</a>; }</div>
+<div class="ttc" id="aclasseonc_1_1IRAResource_html_a1ed19100666b9caea864505a179a1844"><div class="ttname"><a href="#a1ed19100666b9caea864505a179a1844">eonc::IRAResource::m_loaded</a></div><div class="ttdeci">bool m_loaded</div><div class="ttdef"><b>Definition</b> <a href="IRAResource_8h_source.html#l00122">IRAResource.h:122</a></div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -632,11 +661,11 @@ template&lt;typename Fn&gt; </div>
 
 <p>Try to load a symbol; returns nullptr on failure. </p>
 
-<p class="definition">Definition at line <a class="el" href="IRAResource_8h_source.html#l00129">129</a> of file <a class="el" href="IRAResource_8h_source.html">IRAResource.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  129</span>                                                             {</div>
-<div class="line"><span class="lineno">  130</span>    <span class="keywordflow">return</span> <span class="keyword">reinterpret_cast&lt;</span>Fn<span class="keyword">&gt;</span>(<a class="code hl_function" href="namespaceeonc_1_1dynlib.html#a37bed29f19bcf42ee7abe5dff7bb1820">dynlib::sym</a>(<a class="code hl_variable" href="#addddab46b7db2fd7e14afe824cb064c3">m_handle</a>, name));</div>
-<div class="line"><span class="lineno">  131</span>  }</div>
-<div class="ttc" id="aclasseonc_1_1IRAResource_html_addddab46b7db2fd7e14afe824cb064c3"><div class="ttname"><a href="#addddab46b7db2fd7e14afe824cb064c3">eonc::IRAResource::m_handle</a></div><div class="ttdeci">dynlib::Handle m_handle</div><div class="ttdef"><b>Definition</b> <a href="IRAResource_8h_source.html#l00120">IRAResource.h:120</a></div></div>
+<p class="definition">Definition at line <a class="el" href="IRAResource_8h_source.html#l00132">132</a> of file <a class="el" href="IRAResource_8h_source.html">IRAResource.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  132</span>                                                             {</div>
+<div class="line"><span class="lineno">  133</span>    <span class="keywordflow">return</span> <span class="keyword">reinterpret_cast&lt;</span>Fn<span class="keyword">&gt;</span>(<a class="code hl_function" href="namespaceeonc_1_1dynlib.html#a37bed29f19bcf42ee7abe5dff7bb1820">dynlib::sym</a>(<a class="code hl_variable" href="#addddab46b7db2fd7e14afe824cb064c3">m_handle</a>, name));</div>
+<div class="line"><span class="lineno">  134</span>  }</div>
+<div class="ttc" id="aclasseonc_1_1IRAResource_html_addddab46b7db2fd7e14afe824cb064c3"><div class="ttname"><a href="#addddab46b7db2fd7e14afe824cb064c3">eonc::IRAResource::m_handle</a></div><div class="ttdeci">dynlib::Handle m_handle</div><div class="ttdef"><b>Definition</b> <a href="IRAResource_8h_source.html#l00123">IRAResource.h:123</a></div></div>
 <div class="ttc" id="anamespaceeonc_1_1dynlib_html_a37bed29f19bcf42ee7abe5dff7bb1820"><div class="ttname"><a href="namespaceeonc_1_1dynlib.html#a37bed29f19bcf42ee7abe5dff7bb1820">eonc::dynlib::sym</a></div><div class="ttdeci">void * sym(Handle h, const char *name) noexcept</div><div class="ttdef"><b>Definition</b> <a href="DynLib_8h_source.html#l00075">DynLib.h:75</a></div></div>
 </div><!-- fragment -->
 </div>
@@ -716,7 +745,7 @@ template&lt;typename Fn&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="IRAResource_8h_source.html#l00109">109</a> of file <a class="el" href="IRAResource_8h_source.html">IRAResource.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="IRAResource_8h_source.html#l00112">112</a> of file <a class="el" href="IRAResource_8h_source.html">IRAResource.h</a>.</p>
 
 </div>
 </div>
@@ -741,8 +770,8 @@ template&lt;typename Fn&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="IRAResource_8h_source.html#l00125">125</a> of file <a class="el" href="IRAResource_8h_source.html">IRAResource.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  125</span>{<span class="keyword">nullptr</span>};</div>
+<p class="definition">Definition at line <a class="el" href="IRAResource_8h_source.html#l00128">128</a> of file <a class="el" href="IRAResource_8h_source.html">IRAResource.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  128</span>{<span class="keyword">nullptr</span>};</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -766,8 +795,8 @@ template&lt;typename Fn&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="IRAResource_8h_source.html#l00124">124</a> of file <a class="el" href="IRAResource_8h_source.html">IRAResource.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  124</span>{<span class="keyword">nullptr</span>};</div>
+<p class="definition">Definition at line <a class="el" href="IRAResource_8h_source.html#l00127">127</a> of file <a class="el" href="IRAResource_8h_source.html">IRAResource.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  127</span>{<span class="keyword">nullptr</span>};</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -791,8 +820,8 @@ template&lt;typename Fn&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="IRAResource_8h_source.html#l00126">126</a> of file <a class="el" href="IRAResource_8h_source.html">IRAResource.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  126</span>{<span class="keyword">nullptr</span>};</div>
+<p class="definition">Definition at line <a class="el" href="IRAResource_8h_source.html#l00129">129</a> of file <a class="el" href="IRAResource_8h_source.html">IRAResource.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  129</span>{<span class="keyword">nullptr</span>};</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -816,8 +845,8 @@ template&lt;typename Fn&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="IRAResource_8h_source.html#l00123">123</a> of file <a class="el" href="IRAResource_8h_source.html">IRAResource.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  123</span>{<span class="keyword">nullptr</span>};</div>
+<p class="definition">Definition at line <a class="el" href="IRAResource_8h_source.html#l00126">126</a> of file <a class="el" href="IRAResource_8h_source.html">IRAResource.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  126</span>{<span class="keyword">nullptr</span>};</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -841,8 +870,8 @@ template&lt;typename Fn&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="IRAResource_8h_source.html#l00120">120</a> of file <a class="el" href="IRAResource_8h_source.html">IRAResource.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  120</span>{};</div>
+<p class="definition">Definition at line <a class="el" href="IRAResource_8h_source.html#l00123">123</a> of file <a class="el" href="IRAResource_8h_source.html">IRAResource.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  123</span>{};</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -866,8 +895,8 @@ template&lt;typename Fn&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="IRAResource_8h_source.html#l00119">119</a> of file <a class="el" href="IRAResource_8h_source.html">IRAResource.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  119</span>{<span class="keyword">false</span>};</div>
+<p class="definition">Definition at line <a class="el" href="IRAResource_8h_source.html#l00122">122</a> of file <a class="el" href="IRAResource_8h_source.html">IRAResource.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  122</span>{<span class="keyword">false</span>};</div>
 </div><!-- fragment -->
 </div>
 </div>

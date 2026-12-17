@@ -498,7 +498,7 @@ Functions</h2></td></tr>
 <p class="definition">Definition at line <a class="el" href="PairHessian_8h_source.html#l00027">27</a> of file <a class="el" href="PairHessian_8h_source.html">PairHessian.h</a>.</p>
 <div class="fragment"><div class="line"><span class="lineno">   29</span>                                        {</div>
 <div class="line"><span class="lineno">   30</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> r = rij.norm();</div>
-<div class="line"><span class="lineno">   31</span>  <span class="keywordflow">if</span> (r &lt; 1.0e-14 || (!std::isfinite(k_par) &amp;&amp; !std::isfinite(k_perp))) {</div>
+<div class="line"><span class="lineno">   31</span>  <span class="keywordflow">if</span> (r &lt; 1.0e-14 || !std::isfinite(k_par) || !std::isfinite(k_perp)) {</div>
 <div class="line"><span class="lineno">   32</span>    <span class="keywordflow">return</span>;</div>
 <div class="line"><span class="lineno">   33</span>  }</div>
 <div class="line"><span class="lineno">   34</span>  <span class="keywordflow">if</span> (k_par == 0.0 &amp;&amp; k_perp == 0.0) {</div>

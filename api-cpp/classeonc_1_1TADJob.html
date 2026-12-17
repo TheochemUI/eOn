@@ -567,7 +567,7 @@ Additional Inherited Members</h2></td></tr>
 <div class="line"><span class="lineno">  203</span>      transitionFlag = <span class="keyword">false</span>;</div>
 <div class="line"><span class="lineno">  204</span>    }</div>
 <div class="line"><span class="lineno">  205</span> </div>
-<div class="line"><span class="lineno">  206</span>    <span class="keywordflow">if</span> (firstTransitFlag &amp;&amp; sumSimulatedTime &gt;= stopTime) {</div>
+<div class="line"><span class="lineno">  206</span>    <span class="keywordflow">if</span> (firstTransitFlag &amp;&amp; std::max(<a class="code hl_variable" href="classeonc_1_1ReplicaDynamicsJob.html#aeee8ccd5638f47488c72768c6a79ee06">time</a>, sumSimulatedTime) &gt;= stopTime) {</div>
 <div class="line"><span class="lineno">  207</span>      stopFlag = <span class="keyword">true</span>;</div>
 <div class="line"><span class="lineno">  208</span>      <a class="code hl_variable" href="classeonc_1_1ReplicaDynamicsJob.html#ab600919c7533448be029b39a10770ecb">newStateFlag</a> = <span class="keyword">true</span>;</div>
 <div class="line"><span class="lineno">  209</span>    }</div>

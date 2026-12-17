@@ -547,40 +547,41 @@ Additional Inherited Members</h2></td></tr>
 <div class="line"><span class="lineno">  143</span>  <span class="keywordflow">if</span> (variance != <span class="keyword">nullptr</span>) {</div>
 <div class="line"><span class="lineno">  144</span>    *variance = 0.0;</div>
 <div class="line"><span class="lineno">  145</span>  }</div>
-<div class="line"><span class="lineno">  146</span>  <span class="keywordflow">try</span> {</div>
-<div class="line"><span class="lineno">  147</span>    <span class="keyword">const</span> Eigen::Map&lt;const AtomMatrix&gt; positions(R, nAtoms, 3);</div>
-<div class="line"><span class="lineno">  148</span>    <span class="keyword">const</span> Eigen::Map&lt;const RotationMatrix&gt; boxx(box);</div>
-<div class="line"><span class="lineno">  149</span>    <span class="keyword">const</span> Eigen::Map&lt;const Eigen::VectorXi&gt; atmnmrs(atomicNrs, nAtoms);</div>
-<div class="line"><span class="lineno">  150</span>    <span class="keywordflow">if</span> (!boxx.isIdentity(1e-6)) {</div>
-<div class="line"><span class="lineno">  151</span>      QUILL_LOG_WARNING(<a class="code hl_function" href="namespaceeonc_1_1log.html#a4e7c8b5e4189cf657384f1c4bbf14dab">eonc::log::get</a>(), <span class="stringliteral">&quot;ASE-NWChem ignores the simulation &quot;</span></div>
-<div class="line"><span class="lineno">  152</span>                                          <span class="stringliteral">&quot;cell; NWChem SCF is molecular only&quot;</span>);</div>
-<div class="line"><span class="lineno">  153</span>    }</div>
-<div class="line"><span class="lineno">  154</span>    py::object atoms = this-&gt;<a class="code hl_variable" href="#aedb47d29d9820d1d9c1b4fcc3d938d32">ase</a>.attr(<span class="stringliteral">&quot;Atoms&quot;</span>)(<span class="stringliteral">&quot;symbols&quot;</span>_a = atmnmrs,</div>
-<div class="line"><span class="lineno">  155</span>                                               <span class="stringliteral">&quot;positions&quot;</span>_a = positions);</div>
-<div class="line"><span class="lineno">  156</span>    atoms.attr(<span class="stringliteral">&quot;calc&quot;</span>) = this-&gt;<a class="code hl_variable" href="#aa6aa515a90ca36239b20055d20f71ba7">calc</a>;</div>
-<div class="line"><span class="lineno">  157</span>    <span class="comment">// atoms.attr(&quot;center&quot;)();</span></div>
-<div class="line"><span class="lineno">  158</span>    <span class="keywordtype">double</span> py_e = py::cast&lt;double&gt;(atoms.attr(<span class="stringliteral">&quot;get_potential_energy&quot;</span>)());</div>
-<div class="line"><span class="lineno">  159</span>    Eigen::MatrixXd py_force =</div>
-<div class="line"><span class="lineno">  160</span>        py::cast&lt;Eigen::MatrixXd&gt;(atoms.attr(<span class="stringliteral">&quot;get_forces&quot;</span>)());</div>
-<div class="line"><span class="lineno">  161</span> </div>
-<div class="line"><span class="lineno">  162</span>    <span class="comment">// Populate the output parameters</span></div>
-<div class="line"><span class="lineno">  163</span>    *U = py_e;</div>
-<div class="line"><span class="lineno">  164</span>    <span class="keywordflow">for</span> (<span class="keywordtype">long</span> i = 0; i &lt; nAtoms; ++i) {</div>
-<div class="line"><span class="lineno">  165</span>      F[3 * i] = py_force(i, 0);</div>
-<div class="line"><span class="lineno">  166</span>      F[3 * i + 1] = py_force(i, 1);</div>
-<div class="line"><span class="lineno">  167</span>      F[3 * i + 2] = py_force(i, 2);</div>
-<div class="line"><span class="lineno">  168</span>    }</div>
-<div class="line"><span class="lineno">  169</span>  } <span class="keywordflow">catch</span> (py::error_already_set &amp;e) {</div>
-<div class="line"><span class="lineno">  170</span>    <span class="keywordflow">throw</span> std::runtime_error(std::string(<span class="stringliteral">&quot;ASE-NWChem Python error: &quot;</span>) +</div>
-<div class="line"><span class="lineno">  171</span>                             e.what());</div>
-<div class="line"><span class="lineno">  172</span>  } <span class="keywordflow">catch</span> (<span class="keyword">const</span> std::exception &amp;e) {</div>
-<div class="line"><span class="lineno">  173</span>    <span class="keywordflow">throw</span> std::runtime_error(std::string(<span class="stringliteral">&quot;ASE-NWChem C++ exception: &quot;</span>) +</div>
-<div class="line"><span class="lineno">  174</span>                             e.what());</div>
-<div class="line"><span class="lineno">  175</span>  }</div>
-<div class="line"><span class="lineno">  176</span> </div>
-<div class="line"><span class="lineno">  177</span>  <a class="code hl_variable" href="#af7f484cc0aca26e340c282f2d14ac69c">counter</a>++;</div>
-<div class="line"><span class="lineno">  178</span>  <span class="keywordflow">return</span>;</div>
-<div class="line"><span class="lineno">  179</span>}</div>
+<div class="line"><span class="lineno">  146</span>  py::gil_scoped_acquire gil;</div>
+<div class="line"><span class="lineno">  147</span>  <span class="keywordflow">try</span> {</div>
+<div class="line"><span class="lineno">  148</span>    <span class="keyword">const</span> Eigen::Map&lt;const AtomMatrix&gt; positions(R, nAtoms, 3);</div>
+<div class="line"><span class="lineno">  149</span>    <span class="keyword">const</span> Eigen::Map&lt;const RotationMatrix&gt; boxx(box);</div>
+<div class="line"><span class="lineno">  150</span>    <span class="keyword">const</span> Eigen::Map&lt;const Eigen::VectorXi&gt; atmnmrs(atomicNrs, nAtoms);</div>
+<div class="line"><span class="lineno">  151</span>    <span class="keywordflow">if</span> (!boxx.isIdentity(1e-6)) {</div>
+<div class="line"><span class="lineno">  152</span>      QUILL_LOG_WARNING(<a class="code hl_function" href="namespaceeonc_1_1log.html#a4e7c8b5e4189cf657384f1c4bbf14dab">eonc::log::get</a>(), <span class="stringliteral">&quot;ASE-NWChem ignores the simulation &quot;</span></div>
+<div class="line"><span class="lineno">  153</span>                                          <span class="stringliteral">&quot;cell; NWChem SCF is molecular only&quot;</span>);</div>
+<div class="line"><span class="lineno">  154</span>    }</div>
+<div class="line"><span class="lineno">  155</span>    py::object atoms = this-&gt;<a class="code hl_variable" href="#aedb47d29d9820d1d9c1b4fcc3d938d32">ase</a>.attr(<span class="stringliteral">&quot;Atoms&quot;</span>)(<span class="stringliteral">&quot;symbols&quot;</span>_a = atmnmrs,</div>
+<div class="line"><span class="lineno">  156</span>                                               <span class="stringliteral">&quot;positions&quot;</span>_a = positions);</div>
+<div class="line"><span class="lineno">  157</span>    atoms.attr(<span class="stringliteral">&quot;calc&quot;</span>) = this-&gt;<a class="code hl_variable" href="#aa6aa515a90ca36239b20055d20f71ba7">calc</a>;</div>
+<div class="line"><span class="lineno">  158</span>    <span class="comment">// atoms.attr(&quot;center&quot;)();</span></div>
+<div class="line"><span class="lineno">  159</span>    <span class="keywordtype">double</span> py_e = py::cast&lt;double&gt;(atoms.attr(<span class="stringliteral">&quot;get_potential_energy&quot;</span>)());</div>
+<div class="line"><span class="lineno">  160</span>    Eigen::MatrixXd py_force =</div>
+<div class="line"><span class="lineno">  161</span>        py::cast&lt;Eigen::MatrixXd&gt;(atoms.attr(<span class="stringliteral">&quot;get_forces&quot;</span>)());</div>
+<div class="line"><span class="lineno">  162</span> </div>
+<div class="line"><span class="lineno">  163</span>    <span class="comment">// Populate the output parameters</span></div>
+<div class="line"><span class="lineno">  164</span>    *U = py_e;</div>
+<div class="line"><span class="lineno">  165</span>    <span class="keywordflow">for</span> (<span class="keywordtype">long</span> i = 0; i &lt; nAtoms; ++i) {</div>
+<div class="line"><span class="lineno">  166</span>      F[3 * i] = py_force(i, 0);</div>
+<div class="line"><span class="lineno">  167</span>      F[3 * i + 1] = py_force(i, 1);</div>
+<div class="line"><span class="lineno">  168</span>      F[3 * i + 2] = py_force(i, 2);</div>
+<div class="line"><span class="lineno">  169</span>    }</div>
+<div class="line"><span class="lineno">  170</span>  } <span class="keywordflow">catch</span> (py::error_already_set &amp;e) {</div>
+<div class="line"><span class="lineno">  171</span>    <span class="keywordflow">throw</span> std::runtime_error(std::string(<span class="stringliteral">&quot;ASE-NWChem Python error: &quot;</span>) +</div>
+<div class="line"><span class="lineno">  172</span>                             e.what());</div>
+<div class="line"><span class="lineno">  173</span>  } <span class="keywordflow">catch</span> (<span class="keyword">const</span> std::exception &amp;e) {</div>
+<div class="line"><span class="lineno">  174</span>    <span class="keywordflow">throw</span> std::runtime_error(std::string(<span class="stringliteral">&quot;ASE-NWChem C++ exception: &quot;</span>) +</div>
+<div class="line"><span class="lineno">  175</span>                             e.what());</div>
+<div class="line"><span class="lineno">  176</span>  }</div>
+<div class="line"><span class="lineno">  177</span> </div>
+<div class="line"><span class="lineno">  178</span>  <a class="code hl_variable" href="#af7f484cc0aca26e340c282f2d14ac69c">counter</a>++;</div>
+<div class="line"><span class="lineno">  179</span>  <span class="keywordflow">return</span>;</div>
+<div class="line"><span class="lineno">  180</span>}</div>
 </div><!-- fragment -->
 </div>
 </div>

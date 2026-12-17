@@ -282,7 +282,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('VesinNeighbors
 <div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span>  <span class="keywordflow">if</span> (R == <span class="keyword">nullptr</span> || (n &gt; 0 &amp;&amp; box == <span class="keyword">nullptr</span>)) {</div>
 <div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span>    <span class="keywordflow">throw</span> std::invalid_argument(<span class="stringliteral">&quot;VesinNeighbors::compute: null R or box&quot;</span>);</div>
 <div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span>  }</div>
-<div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span>  <span class="keywordflow">if</span> (opt.<a class="code hl_variable" href="structeonc_1_1VesinNeighbors_1_1Options.html#a7ff6c39fddd83ab6631252e298620f3d">cutoff</a> &lt;= 0.0) {</div>
+<div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span>  <span class="keywordflow">if</span> (n == 0 || opt.<a class="code hl_variable" href="structeonc_1_1VesinNeighbors_1_1Options.html#a7ff6c39fddd83ab6631252e298620f3d">cutoff</a> &lt;= 0.0) {</div>
 <div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span>    <a class="code hl_function" href="classeonc_1_1VesinNeighbors.html#a1112082018d8c7b824d15e0a8a989ba3">free_list</a>();</div>
 <div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span>    <span class="keywordflow">return</span>;</div>
 <div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span>  }</div>
@@ -314,38 +314,40 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('VesinNeighbors
 <div class="line"><a id="l00077" name="l00077"></a><span class="lineno">   77</span>  <span class="keywordtype">int</span> status =</div>
 <div class="line"><a id="l00078" name="l00078"></a><span class="lineno">   78</span>      vesin_neighbors(<span class="keyword">reinterpret_cast&lt;</span><span class="keyword">const </span><span class="keywordtype">double</span> (*)[3]<span class="keyword">&gt;</span>(R), n, box33,</div>
 <div class="line"><a id="l00079" name="l00079"></a><span class="lineno">   79</span>                      periodic, cpu, vopt, &amp;<a class="code hl_variable" href="classeonc_1_1VesinNeighbors.html#a6d7874cc3032e22c9ba6c46978484147">list_</a>, &amp;error_message);</div>
-<div class="line"><a id="l00080" name="l00080"></a><span class="lineno">   80</span>  <span class="keywordflow">if</span> (status != EXIT_SUCCESS) {</div>
-<div class="line"><a id="l00081" name="l00081"></a><span class="lineno">   81</span>    std::string err = <span class="stringliteral">&quot;vesin_neighbors failed&quot;</span>;</div>
-<div class="line"><a id="l00082" name="l00082"></a><span class="lineno">   82</span>    <span class="keywordflow">if</span> (error_message != <span class="keyword">nullptr</span>) {</div>
-<div class="line"><a id="l00083" name="l00083"></a><span class="lineno">   83</span>      err += <span class="stringliteral">&quot;: &quot;</span>;</div>
-<div class="line"><a id="l00084" name="l00084"></a><span class="lineno">   84</span>      err += error_message;</div>
-<div class="line"><a id="l00085" name="l00085"></a><span class="lineno">   85</span>    }</div>
-<div class="line"><a id="l00086" name="l00086"></a><span class="lineno">   86</span>    <a class="code hl_function" href="classeonc_1_1VesinNeighbors.html#a1112082018d8c7b824d15e0a8a989ba3">free_list</a>();</div>
-<div class="line"><a id="l00087" name="l00087"></a><span class="lineno">   87</span>    <span class="keywordflow">throw</span> std::runtime_error(err);</div>
-<div class="line"><a id="l00088" name="l00088"></a><span class="lineno">   88</span>  }</div>
-<div class="line"><a id="l00089" name="l00089"></a><span class="lineno">   89</span>  <a class="code hl_variable" href="classeonc_1_1VesinNeighbors.html#a2c375c43c369dd784c2319220b27e89a">owns_</a> = <span class="keyword">true</span>;</div>
-<div class="line"><a id="l00090" name="l00090"></a><span class="lineno">   90</span>}</div>
+<div class="line"><a id="l00080" name="l00080"></a><span class="lineno">   80</span>  <span class="comment">// vesin_neighbors may allocate opaque state inside list_ before returning an</span></div>
+<div class="line"><a id="l00081" name="l00081"></a><span class="lineno">   81</span>  <span class="comment">// error on a first build; mark ownership before free_list() so it is freed.</span></div>
+<div class="line"><a id="l00082" name="l00082"></a><span class="lineno">   82</span>  <a class="code hl_variable" href="classeonc_1_1VesinNeighbors.html#a2c375c43c369dd784c2319220b27e89a">owns_</a> = <span class="keyword">true</span>;</div>
+<div class="line"><a id="l00083" name="l00083"></a><span class="lineno">   83</span>  <span class="keywordflow">if</span> (status != EXIT_SUCCESS) {</div>
+<div class="line"><a id="l00084" name="l00084"></a><span class="lineno">   84</span>    std::string err = <span class="stringliteral">&quot;vesin_neighbors failed&quot;</span>;</div>
+<div class="line"><a id="l00085" name="l00085"></a><span class="lineno">   85</span>    <span class="keywordflow">if</span> (error_message != <span class="keyword">nullptr</span>) {</div>
+<div class="line"><a id="l00086" name="l00086"></a><span class="lineno">   86</span>      err += <span class="stringliteral">&quot;: &quot;</span>;</div>
+<div class="line"><a id="l00087" name="l00087"></a><span class="lineno">   87</span>      err += error_message;</div>
+<div class="line"><a id="l00088" name="l00088"></a><span class="lineno">   88</span>    }</div>
+<div class="line"><a id="l00089" name="l00089"></a><span class="lineno">   89</span>    <a class="code hl_function" href="classeonc_1_1VesinNeighbors.html#a1112082018d8c7b824d15e0a8a989ba3">free_list</a>();</div>
+<div class="line"><a id="l00090" name="l00090"></a><span class="lineno">   90</span>    <span class="keywordflow">throw</span> std::runtime_error(err);</div>
+<div class="line"><a id="l00091" name="l00091"></a><span class="lineno">   91</span>  }</div>
+<div class="line"><a id="l00092" name="l00092"></a><span class="lineno">   92</span>}</div>
 </div>
-<div class="line"><a id="l00091" name="l00091"></a><span class="lineno">   91</span> </div>
-<div class="foldopen" id="foldopen00092" data-start="{" data-end="}">
-<div class="line"><a id="l00092" name="l00092"></a><span class="lineno"><a class="line" href="classeonc_1_1VesinNeighbors.html#a8bfd2c7c08c77fbccb403c80228b36e2">   92</a></span>VesinNeighborList *<a class="code hl_function" href="classeonc_1_1VesinNeighbors.html#a8bfd2c7c08c77fbccb403c80228b36e2">VesinNeighbors::release</a>() {</div>
-<div class="line"><a id="l00093" name="l00093"></a><span class="lineno">   93</span>  <span class="keywordflow">if</span> (!<a class="code hl_variable" href="classeonc_1_1VesinNeighbors.html#a2c375c43c369dd784c2319220b27e89a">owns_</a>) {</div>
-<div class="line"><a id="l00094" name="l00094"></a><span class="lineno">   94</span>    <span class="keywordflow">return</span> <span class="keyword">nullptr</span>;</div>
-<div class="line"><a id="l00095" name="l00095"></a><span class="lineno">   95</span>  }</div>
-<div class="line"><a id="l00096" name="l00096"></a><span class="lineno">   96</span>  <span class="keyword">auto</span> heap = std::make_unique&lt;VesinNeighborList&gt;(<a class="code hl_variable" href="classeonc_1_1VesinNeighbors.html#a6d7874cc3032e22c9ba6c46978484147">list_</a>);</div>
-<div class="line"><a id="l00097" name="l00097"></a><span class="lineno">   97</span>  <a class="code hl_variable" href="classeonc_1_1VesinNeighbors.html#a6d7874cc3032e22c9ba6c46978484147">list_</a> = VesinNeighborList{};</div>
-<div class="line"><a id="l00098" name="l00098"></a><span class="lineno">   98</span>  <a class="code hl_variable" href="classeonc_1_1VesinNeighbors.html#a2c375c43c369dd784c2319220b27e89a">owns_</a> = <span class="keyword">false</span>;</div>
-<div class="line"><a id="l00099" name="l00099"></a><span class="lineno">   99</span>  <span class="keywordflow">return</span> heap.release();</div>
-<div class="line"><a id="l00100" name="l00100"></a><span class="lineno">  100</span>}</div>
+<div class="line"><a id="l00093" name="l00093"></a><span class="lineno">   93</span> </div>
+<div class="foldopen" id="foldopen00094" data-start="{" data-end="}">
+<div class="line"><a id="l00094" name="l00094"></a><span class="lineno"><a class="line" href="classeonc_1_1VesinNeighbors.html#a8bfd2c7c08c77fbccb403c80228b36e2">   94</a></span>VesinNeighborList *<a class="code hl_function" href="classeonc_1_1VesinNeighbors.html#a8bfd2c7c08c77fbccb403c80228b36e2">VesinNeighbors::release</a>() {</div>
+<div class="line"><a id="l00095" name="l00095"></a><span class="lineno">   95</span>  <span class="keywordflow">if</span> (!<a class="code hl_variable" href="classeonc_1_1VesinNeighbors.html#a2c375c43c369dd784c2319220b27e89a">owns_</a>) {</div>
+<div class="line"><a id="l00096" name="l00096"></a><span class="lineno">   96</span>    <span class="keywordflow">return</span> <span class="keyword">nullptr</span>;</div>
+<div class="line"><a id="l00097" name="l00097"></a><span class="lineno">   97</span>  }</div>
+<div class="line"><a id="l00098" name="l00098"></a><span class="lineno">   98</span>  <span class="keyword">auto</span> heap = std::make_unique&lt;VesinNeighborList&gt;(<a class="code hl_variable" href="classeonc_1_1VesinNeighbors.html#a6d7874cc3032e22c9ba6c46978484147">list_</a>);</div>
+<div class="line"><a id="l00099" name="l00099"></a><span class="lineno">   99</span>  <a class="code hl_variable" href="classeonc_1_1VesinNeighbors.html#a6d7874cc3032e22c9ba6c46978484147">list_</a> = VesinNeighborList{};</div>
+<div class="line"><a id="l00100" name="l00100"></a><span class="lineno">  100</span>  <a class="code hl_variable" href="classeonc_1_1VesinNeighbors.html#a2c375c43c369dd784c2319220b27e89a">owns_</a> = <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00101" name="l00101"></a><span class="lineno">  101</span>  <span class="keywordflow">return</span> heap.release();</div>
+<div class="line"><a id="l00102" name="l00102"></a><span class="lineno">  102</span>}</div>
 </div>
-<div class="line"><a id="l00101" name="l00101"></a><span class="lineno">  101</span> </div>
-<div class="line"><a id="l00102" name="l00102"></a><span class="lineno">  102</span>} <span class="comment">// namespace eonc</span></div>
+<div class="line"><a id="l00103" name="l00103"></a><span class="lineno">  103</span> </div>
+<div class="line"><a id="l00104" name="l00104"></a><span class="lineno">  104</span>} <span class="comment">// namespace eonc</span></div>
 <div class="ttc" id="aVesinNeighbors_8h_html"><div class="ttname"><a href="VesinNeighbors_8h.html">VesinNeighbors.h</a></div></div>
 <div class="ttc" id="aclasseonc_1_1VesinNeighbors_html_a1112082018d8c7b824d15e0a8a989ba3"><div class="ttname"><a href="classeonc_1_1VesinNeighbors.html#a1112082018d8c7b824d15e0a8a989ba3">eonc::VesinNeighbors::free_list</a></div><div class="ttdeci">void free_list()</div><div class="ttdef"><b>Definition</b> <a href="#l00035">VesinNeighbors.cpp:35</a></div></div>
 <div class="ttc" id="aclasseonc_1_1VesinNeighbors_html_a2c375c43c369dd784c2319220b27e89a"><div class="ttname"><a href="classeonc_1_1VesinNeighbors.html#a2c375c43c369dd784c2319220b27e89a">eonc::VesinNeighbors::owns_</a></div><div class="ttdeci">bool owns_</div><div class="ttdef"><b>Definition</b> <a href="VesinNeighbors_8h_source.html#l00094">VesinNeighbors.h:94</a></div></div>
 <div class="ttc" id="aclasseonc_1_1VesinNeighbors_html_a6d7874cc3032e22c9ba6c46978484147"><div class="ttname"><a href="classeonc_1_1VesinNeighbors.html#a6d7874cc3032e22c9ba6c46978484147">eonc::VesinNeighbors::list_</a></div><div class="ttdeci">VesinNeighborList list_</div><div class="ttdef"><b>Definition</b> <a href="VesinNeighbors_8h_source.html#l00093">VesinNeighbors.h:93</a></div></div>
 <div class="ttc" id="aclasseonc_1_1VesinNeighbors_html_a6e30792613dc2229152eded13fbbaf58"><div class="ttname"><a href="classeonc_1_1VesinNeighbors.html#a6e30792613dc2229152eded13fbbaf58">eonc::VesinNeighbors::~VesinNeighbors</a></div><div class="ttdeci">~VesinNeighbors()</div><div class="ttdef"><b>Definition</b> <a href="#l00033">VesinNeighbors.cpp:33</a></div></div>
-<div class="ttc" id="aclasseonc_1_1VesinNeighbors_html_a8bfd2c7c08c77fbccb403c80228b36e2"><div class="ttname"><a href="classeonc_1_1VesinNeighbors.html#a8bfd2c7c08c77fbccb403c80228b36e2">eonc::VesinNeighbors::release</a></div><div class="ttdeci">VesinNeighborList * release()</div><div class="ttdoc">Steal ownership of the internal list (for Metatomic custom deleters).</div><div class="ttdef"><b>Definition</b> <a href="#l00092">VesinNeighbors.cpp:92</a></div></div>
+<div class="ttc" id="aclasseonc_1_1VesinNeighbors_html_a8bfd2c7c08c77fbccb403c80228b36e2"><div class="ttname"><a href="classeonc_1_1VesinNeighbors.html#a8bfd2c7c08c77fbccb403c80228b36e2">eonc::VesinNeighbors::release</a></div><div class="ttdeci">VesinNeighborList * release()</div><div class="ttdoc">Steal ownership of the internal list (for Metatomic custom deleters).</div><div class="ttdef"><b>Definition</b> <a href="#l00094">VesinNeighbors.cpp:94</a></div></div>
 <div class="ttc" id="aclasseonc_1_1VesinNeighbors_html_aaa86e1507baa464911b32114a86cbd39"><div class="ttname"><a href="classeonc_1_1VesinNeighbors.html#aaa86e1507baa464911b32114a86cbd39">eonc::VesinNeighbors::operator=</a></div><div class="ttdeci">VesinNeighbors &amp; operator=(const VesinNeighbors &amp;)=delete</div></div>
 <div class="ttc" id="aclasseonc_1_1VesinNeighbors_html_ab548af1230dbf3ec9413a278e2632422"><div class="ttname"><a href="classeonc_1_1VesinNeighbors.html#ab548af1230dbf3ec9413a278e2632422">eonc::VesinNeighbors::compute</a></div><div class="ttdeci">void compute(const double *R, std::size_t n, const double *box, const Options &amp;opt)</div><div class="ttdoc">Build / rebuild the list.</div><div class="ttdef"><b>Definition</b> <a href="#l00043">VesinNeighbors.cpp:43</a></div></div>
 <div class="ttc" id="aclasseonc_1_1VesinNeighbors_html_ab90a6d756b4a307de13bfc75b7a971ac"><div class="ttname"><a href="classeonc_1_1VesinNeighbors.html#ab90a6d756b4a307de13bfc75b7a971ac">eonc::VesinNeighbors::VesinNeighbors</a></div><div class="ttdeci">VesinNeighbors()=default</div></div>

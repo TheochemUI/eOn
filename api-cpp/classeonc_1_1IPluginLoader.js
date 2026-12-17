@@ -8,6 +8,6 @@ var classeonc_1_1IPluginLoader =
     [ "load_sym", "classeonc_1_1IPluginLoader.html#a61ffe0ca50db9936876e963ccfeda324", null ],
     [ "open_lib", "classeonc_1_1IPluginLoader.html#a6df7f84bba6a4a7cdfd3595ac62ae624", null ],
     [ "operator=", "classeonc_1_1IPluginLoader.html#a67da72d2ffe2ebf0c4079b619179b495", null ],
-    [ "search_paths", "classeonc_1_1IPluginLoader.html#a6b77a51c4a9d67e5473151ec61881a84", null ],
+    [ "search_paths", "classeonc_1_1IPluginLoader.html#a75daeabe4f20358a3ff080d77b934af3", null ],
     [ "throw_not_found", "classeonc_1_1IPluginLoader.html#a5ff80c6c45c791eef93cfcff7f33ba64", null ]
 ];

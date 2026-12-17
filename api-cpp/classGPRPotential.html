@@ -445,28 +445,34 @@ Additional Inherited Members</h2></td></tr>
 <div class="line"><span class="lineno">   46</span> </div>
 <div class="line"><span class="lineno">   47</span>  <span class="comment">// Copy R points. Note, R should correspond to the moving atoms only.</span></div>
 <div class="line"><span class="lineno">   48</span>  observation.R.resize(1, N * 3);</div>
-<div class="line"><span class="lineno">   49</span>  <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; i &lt; N; i++) {</div>
-<div class="line"><span class="lineno">   50</span>    observation.R.set(i, {R[3 * i], R[3 * i + 1], R[3 * i + 2]});</div>
-<div class="line"><span class="lineno">   51</span>  }</div>
-<div class="line"><span class="lineno">   52</span> </div>
-<div class="line"><span class="lineno">   53</span>  <span class="comment">// Note, the following functions should be called before calling for</span></div>
-<div class="line"><span class="lineno">   54</span>  <span class="comment">// gpr_model-&gt;calculatePotential() gpr_model-&gt;decomposeCovarianceMatrix(R,</span></div>
-<div class="line"><span class="lineno">   55</span>  <span class="comment">// ind) - takes covariance matrix and vector of repetitive indices</span></div>
-<div class="line"><span class="lineno">   56</span>  <span class="comment">// gpr_model-&gt;calculateMeanPrediction() - takes a vector of combined energy</span></div>
-<div class="line"><span class="lineno">   57</span>  <span class="comment">// and force gpr_model-&gt;calculatePosteriorMeanPrediction() - no arguments</span></div>
-<div class="line"><span class="lineno">   58</span>  <a class="code hl_variable" href="#adc6806d7f58eda6383f890816fb6b627">gpr_model</a>-&gt;calculatePotential(observation);</div>
-<div class="line"><span class="lineno">   59</span> </div>
-<div class="line"><span class="lineno">   60</span>  <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; i &lt; N; i++) {</div>
-<div class="line"><span class="lineno">   61</span>    F[3 * i] = observation.G[3 * i];</div>
-<div class="line"><span class="lineno">   62</span>    F[3 * i + 1] = observation.G[3 * i + 1];</div>
-<div class="line"><span class="lineno">   63</span>    F[3 * i + 2] = observation.G[3 * i + 2];</div>
-<div class="line"><span class="lineno">   64</span>  }</div>
-<div class="line"><span class="lineno">   65</span> </div>
-<div class="line"><span class="lineno">   66</span>  <span class="keywordflow">if</span> (observation.E.size() &lt; 1) {</div>
-<div class="line"><span class="lineno">   67</span>    <span class="keywordflow">throw</span> std::runtime_error(<span class="stringliteral">&quot;GPRPotential: empty energy from GPR model&quot;</span>);</div>
-<div class="line"><span class="lineno">   68</span>  }</div>
-<div class="line"><span class="lineno">   69</span>  *U = observation.E[0];</div>
-<div class="line"><span class="lineno">   70</span>}</div>
+<div class="line"><span class="lineno">   49</span>  <span class="keywordflow">for</span> (<span class="keywordtype">long</span> i = 0; i &lt; N; i++) {</div>
+<div class="line"><span class="lineno">   50</span>    observation.R(0, 3 * i) = R[3 * i];</div>
+<div class="line"><span class="lineno">   51</span>    observation.R(0, 3 * i + 1) = R[3 * i + 1];</div>
+<div class="line"><span class="lineno">   52</span>    observation.R(0, 3 * i + 2) = R[3 * i + 2];</div>
+<div class="line"><span class="lineno">   53</span>  }</div>
+<div class="line"><span class="lineno">   54</span> </div>
+<div class="line"><span class="lineno">   55</span>  <span class="comment">// Note, the following functions should be called before calling for</span></div>
+<div class="line"><span class="lineno">   56</span>  <span class="comment">// gpr_model-&gt;calculatePotential() gpr_model-&gt;decomposeCovarianceMatrix(R,</span></div>
+<div class="line"><span class="lineno">   57</span>  <span class="comment">// ind) - takes covariance matrix and vector of repetitive indices</span></div>
+<div class="line"><span class="lineno">   58</span>  <span class="comment">// gpr_model-&gt;calculateMeanPrediction() - takes a vector of combined energy</span></div>
+<div class="line"><span class="lineno">   59</span>  <span class="comment">// and force gpr_model-&gt;calculatePosteriorMeanPrediction() - no arguments</span></div>
+<div class="line"><span class="lineno">   60</span>  <a class="code hl_variable" href="#adc6806d7f58eda6383f890816fb6b627">gpr_model</a>-&gt;calculatePotential(observation);</div>
+<div class="line"><span class="lineno">   61</span> </div>
+<div class="line"><span class="lineno">   62</span>  <span class="keywordflow">if</span> (observation.G.rows() &lt; 1 || observation.G.cols() &lt; N * 3) {</div>
+<div class="line"><span class="lineno">   63</span>    <span class="keywordflow">throw</span> std::runtime_error(</div>
+<div class="line"><span class="lineno">   64</span>        <span class="stringliteral">&quot;GPRPotential: invalid gradient dimensions from GPR model&quot;</span>);</div>
+<div class="line"><span class="lineno">   65</span>  }</div>
+<div class="line"><span class="lineno">   66</span>  <span class="keywordflow">for</span> (<span class="keywordtype">long</span> i = 0; i &lt; N; i++) {</div>
+<div class="line"><span class="lineno">   67</span>    F[3 * i] = -observation.G(0, 3 * i);</div>
+<div class="line"><span class="lineno">   68</span>    F[3 * i + 1] = -observation.G(0, 3 * i + 1);</div>
+<div class="line"><span class="lineno">   69</span>    F[3 * i + 2] = -observation.G(0, 3 * i + 2);</div>
+<div class="line"><span class="lineno">   70</span>  }</div>
+<div class="line"><span class="lineno">   71</span> </div>
+<div class="line"><span class="lineno">   72</span>  <span class="keywordflow">if</span> (observation.E.rows() &lt; 1 || observation.E.cols() &lt; 1) {</div>
+<div class="line"><span class="lineno">   73</span>    <span class="keywordflow">throw</span> std::runtime_error(<span class="stringliteral">&quot;GPRPotential: empty energy from GPR model&quot;</span>);</div>
+<div class="line"><span class="lineno">   74</span>  }</div>
+<div class="line"><span class="lineno">   75</span>  *U = observation.E(0, 0);</div>
+<div class="line"><span class="lineno">   76</span>}</div>
 <div class="ttc" id="aclassGPRPotential_html_adc6806d7f58eda6383f890816fb6b627"><div class="ttname"><a href="#adc6806d7f58eda6383f890816fb6b627">GPRPotential::gpr_model</a></div><div class="ttdeci">gpr::GaussianProcessRegression * gpr_model</div><div class="ttdef"><b>Definition</b> <a href="GPRPotential_8h_source.html#l00021">GPRPotential.h:21</a></div></div>
 </div><!-- fragment -->
 </div>

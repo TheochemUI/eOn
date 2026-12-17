@@ -472,55 +472,63 @@ Additional Inherited Members</h2></td></tr>
 <div class="line"><span class="lineno">   58</span>  <span class="keywordflow">for</span> (std::size_t i = 0; i &lt; cwd.size(); ++i) {</div>
 <div class="line"><span class="lineno">   59</span>    icwd[i] = <span class="keyword">static_cast&lt;</span><span class="keywordtype">int</span><span class="keyword">&gt;</span>(<span class="keyword">static_cast&lt;</span><span class="keywordtype">unsigned</span> <span class="keywordtype">char</span><span class="keyword">&gt;</span>(cwd[i]));</div>
 <div class="line"><span class="lineno">   60</span>  }</div>
-<div class="line"><span class="lineno">   61</span>  <span class="keywordtype">int</span> pbc = 1;</div>
-<div class="line"><span class="lineno">   62</span>  <span class="keywordtype">int</span> failed = 0;</div>
-<div class="line"><span class="lineno">   63</span>  <span class="keyword">const</span> <span class="keywordtype">int</span> intn = <span class="keyword">static_cast&lt;</span><span class="keywordtype">int</span><span class="keyword">&gt;</span>(N);</div>
-<div class="line"><span class="lineno">   64</span>  mpi_check(MPI_Send(&amp;intn, 1, MPI_INT, <a class="code hl_variable" href="#ac7532d42915918bf4b3244f28089d82f">potentialRank</a>, 0, MPI_COMM_WORLD),</div>
-<div class="line"><span class="lineno">   65</span>            <span class="stringliteral">&quot;MPI_Send atom count&quot;</span>);</div>
-<div class="line"><span class="lineno">   66</span>  mpi_check(</div>
-<div class="line"><span class="lineno">   67</span>      MPI_Send(atomicNrs, intn, MPI_INT, <a class="code hl_variable" href="#ac7532d42915918bf4b3244f28089d82f">potentialRank</a>, 0, MPI_COMM_WORLD),</div>
-<div class="line"><span class="lineno">   68</span>      <span class="stringliteral">&quot;MPI_Send atomic numbers&quot;</span>);</div>
-<div class="line"><span class="lineno">   69</span>  mpi_check(MPI_Send(R, 3 * intn, MPI_DOUBLE, <a class="code hl_variable" href="#ac7532d42915918bf4b3244f28089d82f">potentialRank</a>, 0, MPI_COMM_WORLD),</div>
-<div class="line"><span class="lineno">   70</span>            <span class="stringliteral">&quot;MPI_Send positions&quot;</span>);</div>
-<div class="line"><span class="lineno">   71</span>  mpi_check(MPI_Send(box, 9, MPI_DOUBLE, <a class="code hl_variable" href="#ac7532d42915918bf4b3244f28089d82f">potentialRank</a>, 0, MPI_COMM_WORLD),</div>
-<div class="line"><span class="lineno">   72</span>            <span class="stringliteral">&quot;MPI_Send cell&quot;</span>);</div>
-<div class="line"><span class="lineno">   73</span>  mpi_check(MPI_Send(&amp;pbc, 1, MPI_INT, <a class="code hl_variable" href="#ac7532d42915918bf4b3244f28089d82f">potentialRank</a>, 0, MPI_COMM_WORLD),</div>
-<div class="line"><span class="lineno">   74</span>            <span class="stringliteral">&quot;MPI_Send pbc&quot;</span>);</div>
-<div class="line"><span class="lineno">   75</span>  mpi_check(MPI_Send(icwd.data(), <span class="keyword">static_cast&lt;</span><span class="keywordtype">int</span><span class="keyword">&gt;</span>(icwd.size()), MPI_INT,</div>
-<div class="line"><span class="lineno">   76</span>                     <a class="code hl_variable" href="#ac7532d42915918bf4b3244f28089d82f">potentialRank</a>, 0, MPI_COMM_WORLD),</div>
-<div class="line"><span class="lineno">   77</span>            <span class="stringliteral">&quot;MPI_Send working directory&quot;</span>);</div>
-<div class="line"><span class="lineno">   78</span> </div>
-<div class="line"><span class="lineno">   79</span>  <span class="keywordflow">if</span> (<a class="code hl_variable" href="#abb7180544f754b73200caa4ae2113433">poll_period</a> &gt; 0.0) {</div>
-<div class="line"><span class="lineno">   80</span>    <span class="keywordtype">int</span> eon_flag = 0;</div>
-<div class="line"><span class="lineno">   81</span>    <span class="comment">// poll_period is in seconds (mpi_poll_period, default 0.25).</span></div>
-<div class="line"><span class="lineno">   82</span>    <span class="keyword">const</span> <span class="keyword">auto</span> usec = <span class="keyword">static_cast&lt;</span>std::uint64_t<span class="keyword">&gt;</span>(<a class="code hl_variable" href="#abb7180544f754b73200caa4ae2113433">poll_period</a> * 1000000.0);</div>
-<div class="line"><span class="lineno">   83</span>    mpi_check(MPI_Iprobe(<a class="code hl_variable" href="#ac7532d42915918bf4b3244f28089d82f">potentialRank</a>, 0, MPI_COMM_WORLD, &amp;eon_flag,</div>
-<div class="line"><span class="lineno">   84</span>                         MPI_STATUS_IGNORE),</div>
-<div class="line"><span class="lineno">   85</span>              <span class="stringliteral">&quot;MPI_Iprobe&quot;</span>);</div>
-<div class="line"><span class="lineno">   86</span>    <span class="keywordflow">while</span> (!eon_flag) {</div>
-<div class="line"><span class="lineno">   87</span>      <span class="keywordflow">if</span> (usec &gt; 0) {</div>
-<div class="line"><span class="lineno">   88</span>        std::this_thread::sleep_for(std::chrono::microseconds(usec));</div>
-<div class="line"><span class="lineno">   89</span>      }</div>
-<div class="line"><span class="lineno">   90</span>      mpi_check(MPI_Iprobe(<a class="code hl_variable" href="#ac7532d42915918bf4b3244f28089d82f">potentialRank</a>, 0, MPI_COMM_WORLD, &amp;eon_flag,</div>
-<div class="line"><span class="lineno">   91</span>                           MPI_STATUS_IGNORE),</div>
-<div class="line"><span class="lineno">   92</span>                <span class="stringliteral">&quot;MPI_Iprobe&quot;</span>);</div>
-<div class="line"><span class="lineno">   93</span>    }</div>
-<div class="line"><span class="lineno">   94</span>  }</div>
-<div class="line"><span class="lineno">   95</span> </div>
-<div class="line"><span class="lineno">   96</span>  mpi_check(MPI_Recv(&amp;failed, 1, MPI_INT, <a class="code hl_variable" href="#ac7532d42915918bf4b3244f28089d82f">potentialRank</a>, 0, MPI_COMM_WORLD,</div>
-<div class="line"><span class="lineno">   97</span>                     MPI_STATUS_IGNORE),</div>
-<div class="line"><span class="lineno">   98</span>            <span class="stringliteral">&quot;MPI_Recv status&quot;</span>);</div>
-<div class="line"><span class="lineno">   99</span>  <span class="keywordflow">if</span> (failed == 1) {</div>
-<div class="line"><span class="lineno">  100</span>    <span class="keywordflow">throw</span> std::runtime_error(<span class="stringliteral">&quot;MPI potential reported a failed evaluation&quot;</span>);</div>
-<div class="line"><span class="lineno">  101</span>  }</div>
-<div class="line"><span class="lineno">  102</span> </div>
-<div class="line"><span class="lineno">  103</span>  mpi_check(MPI_Recv(U, 1, MPI_DOUBLE, <a class="code hl_variable" href="#ac7532d42915918bf4b3244f28089d82f">potentialRank</a>, 0, MPI_COMM_WORLD,</div>
-<div class="line"><span class="lineno">  104</span>                     MPI_STATUS_IGNORE),</div>
-<div class="line"><span class="lineno">  105</span>            <span class="stringliteral">&quot;MPI_Recv energy&quot;</span>);</div>
-<div class="line"><span class="lineno">  106</span>  mpi_check(MPI_Recv(F, 3 * intn, MPI_DOUBLE, <a class="code hl_variable" href="#ac7532d42915918bf4b3244f28089d82f">potentialRank</a>, 0, MPI_COMM_WORLD,</div>
-<div class="line"><span class="lineno">  107</span>                     MPI_STATUS_IGNORE),</div>
-<div class="line"><span class="lineno">  108</span>            <span class="stringliteral">&quot;MPI_Recv forces&quot;</span>);</div>
-<div class="line"><span class="lineno">  109</span>}</div>
+<div class="line"><span class="lineno">   61</span>  <span class="keywordtype">int</span> pbc = 0;</div>
+<div class="line"><span class="lineno">   62</span>  <span class="keywordflow">if</span> (box != <span class="keyword">nullptr</span>) {</div>
+<div class="line"><span class="lineno">   63</span>    <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; i &lt; 9; ++i) {</div>
+<div class="line"><span class="lineno">   64</span>      <span class="keywordflow">if</span> (box[i] != 0.0) {</div>
+<div class="line"><span class="lineno">   65</span>        pbc = 1;</div>
+<div class="line"><span class="lineno">   66</span>        <span class="keywordflow">break</span>;</div>
+<div class="line"><span class="lineno">   67</span>      }</div>
+<div class="line"><span class="lineno">   68</span>    }</div>
+<div class="line"><span class="lineno">   69</span>  }</div>
+<div class="line"><span class="lineno">   70</span>  <span class="keywordtype">int</span> failed = 0;</div>
+<div class="line"><span class="lineno">   71</span>  <span class="keyword">const</span> <span class="keywordtype">int</span> intn = <span class="keyword">static_cast&lt;</span><span class="keywordtype">int</span><span class="keyword">&gt;</span>(N);</div>
+<div class="line"><span class="lineno">   72</span>  mpi_check(MPI_Send(&amp;intn, 1, MPI_INT, <a class="code hl_variable" href="#ac7532d42915918bf4b3244f28089d82f">potentialRank</a>, 0, MPI_COMM_WORLD),</div>
+<div class="line"><span class="lineno">   73</span>            <span class="stringliteral">&quot;MPI_Send atom count&quot;</span>);</div>
+<div class="line"><span class="lineno">   74</span>  mpi_check(</div>
+<div class="line"><span class="lineno">   75</span>      MPI_Send(atomicNrs, intn, MPI_INT, <a class="code hl_variable" href="#ac7532d42915918bf4b3244f28089d82f">potentialRank</a>, 0, MPI_COMM_WORLD),</div>
+<div class="line"><span class="lineno">   76</span>      <span class="stringliteral">&quot;MPI_Send atomic numbers&quot;</span>);</div>
+<div class="line"><span class="lineno">   77</span>  mpi_check(MPI_Send(R, 3 * intn, MPI_DOUBLE, <a class="code hl_variable" href="#ac7532d42915918bf4b3244f28089d82f">potentialRank</a>, 0, MPI_COMM_WORLD),</div>
+<div class="line"><span class="lineno">   78</span>            <span class="stringliteral">&quot;MPI_Send positions&quot;</span>);</div>
+<div class="line"><span class="lineno">   79</span>  mpi_check(MPI_Send(box, 9, MPI_DOUBLE, <a class="code hl_variable" href="#ac7532d42915918bf4b3244f28089d82f">potentialRank</a>, 0, MPI_COMM_WORLD),</div>
+<div class="line"><span class="lineno">   80</span>            <span class="stringliteral">&quot;MPI_Send cell&quot;</span>);</div>
+<div class="line"><span class="lineno">   81</span>  mpi_check(MPI_Send(&amp;pbc, 1, MPI_INT, <a class="code hl_variable" href="#ac7532d42915918bf4b3244f28089d82f">potentialRank</a>, 0, MPI_COMM_WORLD),</div>
+<div class="line"><span class="lineno">   82</span>            <span class="stringliteral">&quot;MPI_Send pbc&quot;</span>);</div>
+<div class="line"><span class="lineno">   83</span>  mpi_check(MPI_Send(icwd.data(), <span class="keyword">static_cast&lt;</span><span class="keywordtype">int</span><span class="keyword">&gt;</span>(icwd.size()), MPI_INT,</div>
+<div class="line"><span class="lineno">   84</span>                     <a class="code hl_variable" href="#ac7532d42915918bf4b3244f28089d82f">potentialRank</a>, 0, MPI_COMM_WORLD),</div>
+<div class="line"><span class="lineno">   85</span>            <span class="stringliteral">&quot;MPI_Send working directory&quot;</span>);</div>
+<div class="line"><span class="lineno">   86</span> </div>
+<div class="line"><span class="lineno">   87</span>  <span class="keywordflow">if</span> (<a class="code hl_variable" href="#abb7180544f754b73200caa4ae2113433">poll_period</a> &gt; 0.0) {</div>
+<div class="line"><span class="lineno">   88</span>    <span class="keywordtype">int</span> eon_flag = 0;</div>
+<div class="line"><span class="lineno">   89</span>    <span class="comment">// poll_period is in seconds (mpi_poll_period, default 0.25).</span></div>
+<div class="line"><span class="lineno">   90</span>    <span class="keyword">const</span> <span class="keyword">auto</span> usec = <span class="keyword">static_cast&lt;</span>std::uint64_t<span class="keyword">&gt;</span>(<a class="code hl_variable" href="#abb7180544f754b73200caa4ae2113433">poll_period</a> * 1000000.0);</div>
+<div class="line"><span class="lineno">   91</span>    mpi_check(MPI_Iprobe(<a class="code hl_variable" href="#ac7532d42915918bf4b3244f28089d82f">potentialRank</a>, 0, MPI_COMM_WORLD, &amp;eon_flag,</div>
+<div class="line"><span class="lineno">   92</span>                         MPI_STATUS_IGNORE),</div>
+<div class="line"><span class="lineno">   93</span>              <span class="stringliteral">&quot;MPI_Iprobe&quot;</span>);</div>
+<div class="line"><span class="lineno">   94</span>    <span class="keywordflow">while</span> (!eon_flag) {</div>
+<div class="line"><span class="lineno">   95</span>      <span class="keywordflow">if</span> (usec &gt; 0) {</div>
+<div class="line"><span class="lineno">   96</span>        std::this_thread::sleep_for(std::chrono::microseconds(usec));</div>
+<div class="line"><span class="lineno">   97</span>      }</div>
+<div class="line"><span class="lineno">   98</span>      mpi_check(MPI_Iprobe(<a class="code hl_variable" href="#ac7532d42915918bf4b3244f28089d82f">potentialRank</a>, 0, MPI_COMM_WORLD, &amp;eon_flag,</div>
+<div class="line"><span class="lineno">   99</span>                           MPI_STATUS_IGNORE),</div>
+<div class="line"><span class="lineno">  100</span>                <span class="stringliteral">&quot;MPI_Iprobe&quot;</span>);</div>
+<div class="line"><span class="lineno">  101</span>    }</div>
+<div class="line"><span class="lineno">  102</span>  }</div>
+<div class="line"><span class="lineno">  103</span> </div>
+<div class="line"><span class="lineno">  104</span>  mpi_check(MPI_Recv(&amp;failed, 1, MPI_INT, <a class="code hl_variable" href="#ac7532d42915918bf4b3244f28089d82f">potentialRank</a>, 0, MPI_COMM_WORLD,</div>
+<div class="line"><span class="lineno">  105</span>                     MPI_STATUS_IGNORE),</div>
+<div class="line"><span class="lineno">  106</span>            <span class="stringliteral">&quot;MPI_Recv status&quot;</span>);</div>
+<div class="line"><span class="lineno">  107</span>  <span class="keywordflow">if</span> (failed == 1) {</div>
+<div class="line"><span class="lineno">  108</span>    <span class="keywordflow">throw</span> std::runtime_error(<span class="stringliteral">&quot;MPI potential reported a failed evaluation&quot;</span>);</div>
+<div class="line"><span class="lineno">  109</span>  }</div>
+<div class="line"><span class="lineno">  110</span> </div>
+<div class="line"><span class="lineno">  111</span>  mpi_check(MPI_Recv(U, 1, MPI_DOUBLE, <a class="code hl_variable" href="#ac7532d42915918bf4b3244f28089d82f">potentialRank</a>, 0, MPI_COMM_WORLD,</div>
+<div class="line"><span class="lineno">  112</span>                     MPI_STATUS_IGNORE),</div>
+<div class="line"><span class="lineno">  113</span>            <span class="stringliteral">&quot;MPI_Recv energy&quot;</span>);</div>
+<div class="line"><span class="lineno">  114</span>  mpi_check(MPI_Recv(F, 3 * intn, MPI_DOUBLE, <a class="code hl_variable" href="#ac7532d42915918bf4b3244f28089d82f">potentialRank</a>, 0, MPI_COMM_WORLD,</div>
+<div class="line"><span class="lineno">  115</span>                     MPI_STATUS_IGNORE),</div>
+<div class="line"><span class="lineno">  116</span>            <span class="stringliteral">&quot;MPI_Recv forces&quot;</span>);</div>
+<div class="line"><span class="lineno">  117</span>}</div>
 </div><!-- fragment -->
 </div>
 </div>

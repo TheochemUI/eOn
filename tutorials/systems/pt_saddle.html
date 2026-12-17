@@ -29,7 +29,22 @@
   <meta property="og:url" content="https://eondocs.org/tutorials/systems/pt_saddle.html"/>
   <meta property="og:title" content="Morse Pt saddle search (built-in potential)"/>
     <meta name="twitter:card" content="summary"/>
-  <!-- Antics analytics -->
+  
+<meta name="description" content="A small dimer saddle search on morse_pt using the geometries from benchmarks/data/one_pt_saddle_search/. After the client finishes, plot the trajectory...">
+<meta property="og:description" content="A small dimer saddle search on morse_pt using the geometries from benchmarks/data/one_pt_saddle_search/. After the client finishes, plot the trajectory...">
+<meta property="og:title" content="Morse Pt saddle search (built-in potential) | eOn">
+<meta property="og:image" content="https://eondocs.org/_static/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="eOn: Long-timescale atomistic kinetics and saddle searches">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Morse Pt saddle search (built-in potential) | eOn">
+<meta name="twitter:description" content="A small dimer saddle search on morse_pt using the geometries from benchmarks/data/one_pt_saddle_search/. After the client finishes, plot the trajectory...">
+<meta name="twitter:image" content="https://eondocs.org/_static/og-card.png">
+<meta name="twitter:image:alt" content="eOn: Long-timescale atomistic kinetics and saddle searches">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://research.rgoswami.me/#person","name":"Rohit Goswami","url":"https://research.rgoswami.me/","identifier":"https://orcid.org/0000-0002-2393-8056","sameAs":["https://rgoswami.me/","https://research.rgoswami.me/","https://orcid.org/0000-0002-2393-8056","https://github.com/HaoZeke","https://scholar.google.com/citations?user=36gIdJMAAAAJ","https://bsky.app/profile/rgoswami.me"]},{"@type":"SoftwareSourceCode","@id":"https://eondocs.org/#software","name":"eOn","description":"Long-timescale atomistic kinetics, adaptive kinetic Monte Carlo (aKMC), nudged elastic band (NEB), and saddle-point searches.","version":"3.7.1","url":"https://eondocs.org/","codeRepository":"https://github.com/TheochemUI/eOn","license":"https://spdx.org/licenses/BSD-3-Clause","identifier":"https://doi.org/10.5281/zenodo.18529495","programmingLanguage":["C++","Python","Fortran","C"],"author":[{"@id":"https://research.rgoswami.me/#person"},{"@type":"Person","name":"Sam Chill"},{"@type":"Person","name":"Graeme Henkelman"},{"@type":"Person","name":"Hannes Jonsson"}],"sameAs":["https://github.com/TheochemUI/eOn","https://pypi.org/project/eon-akmc/","https://pypi.org/project/pyeonclient/","https://doi.org/10.5281/zenodo.18529495"],"citation":[{"@id":"https://doi.org/10.1088/0965-0393/22/5/055002"},{"@id":"https://doi.org/10.1021/acs.jctc.5c00866"}]},{"@type":"ScholarlyArticle","@id":"https://doi.org/10.1088/0965-0393/22/5/055002","headline":"EON: software for long time simulations of atomic scale systems","datePublished":"2014","identifier":"https://doi.org/10.1088/0965-0393/22/5/055002","url":"https://doi.org/10.1088/0965-0393/22/5/055002","isPartOf":{"@type":"Periodical","name":"Modelling and Simulation in Materials Science and Engineering"}},{"@type":"ScholarlyArticle","@id":"https://doi.org/10.1021/acs.jctc.5c00866","headline":"Efficient Implementation of Gaussian Process Regression Accelerated Saddle Point Searches with Application to Molecular Reactions","datePublished":"2025","identifier":"https://doi.org/10.1021/acs.jctc.5c00866","url":"https://doi.org/10.1021/acs.jctc.5c00866","author":[{"@id":"https://research.rgoswami.me/#person"}],"isPartOf":{"@type":"Periodical","name":"Journal of Chemical Theory and Computation"}}]}</script>
+<!-- Antics analytics -->
 <script defer src="https://antics-api.turtletech.us/antics.js"></script>
 <script>window.antics=window.antics||{event:function(){}};document.addEventListener('click',function(e){var a=e.target.closest('a');if(a&&a.hostname&&a.hostname!==location.hostname)antics.event('Outbound Link',{url:a.href})});</script></head>
 <body><div class="sy-head">
@@ -46,12 +61,36 @@
             <span>Ecosystem</span>
             <i class="i-lucide chevron-down"></i>
           </button>
-        <ul id="nav-children-2" aria-labelledby="nav-trigger-2"><li><a href="https://rgpycrumbs.rgoswami.me">
+        <ul id="nav-children-2" aria-labelledby="nav-trigger-2"><li><a href="https://research.rgoswami.me/software/">
+                <span>Research Portal</span>
+                <small>Software portfolio, adoption stats, and papers</small>
+              </a></li><li><a href="https://scimap.rgoswami.me/">
+                <span>SciMap</span>
+                <small>Interactive research and software map</small>
+              </a></li><li><a href="https://gpridge.rgoswami.me/">
+                <span>GPRidge</span>
+                <small>Gaussian-process surrogate saddle-point acceleration</small>
+              </a></li><li><a href="https://rgpot.rgoswami.me/">
+                <span>rgpot</span>
+                <small>Potential-energy library and Cap'n Proto RPC server</small>
+              </a></li><li><a href="https://rgsafemath.rgoswami.me/">
+                <span>rgsafemath</span>
+                <small>Certified IEEE-754 kernels and Q16.112 Ozaki-II GEMM</small>
+              </a></li><li><a href="https://docs.dseams.info/">
+                <span>d-SEAMS</span>
+                <small>Deferred structural elucidation for molecular trajectories</small>
+              </a></li><li><a href="https://rgpycrumbs.rgoswami.me/">
                 <span>rgpycrumbs</span>
                 <small>Python helpers for eOn workflows</small>
-              </a></li><li><a href="https://chemparseplot.rgoswami.me">
+              </a></li><li><a href="https://chemparseplot.rgoswami.me/">
                 <span>chemparseplot</span>
                 <small>Parsing and plotting for computational chemistry</small>
+              </a></li><li><a href="https://anneal.rgoswami.me/">
+                <span>anneal</span>
+                <small>Bound-constrained global optimization and simulated annealing in Rust</small>
+              </a></li><li><a href="https://rsx.rgoswami.me/">
+                <span>rsx-rs</span>
+                <small>Exact Gram and certified statistical genetics kernels</small>
               </a></li></ul>
       </li></ul></nav>
       <div class="sy-head-extra flex items-center print:hidden"><form class="searchbox flex items-center" action="../../search.html" method="get">
@@ -85,6 +124,7 @@ data-aria-dark="Switch to auto color mode">
 <ul class="current">
 <li class="toctree-l1 _expand"><a class="reference internal" href="../../team.html">eOn team</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../../citing.html">Citing eOn</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../stats.html">Usage &amp; Adoption Statistics</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../../install/index.html">Installation</a><ul>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../../install/eessi.html">Build develop on EESSI</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../../install/lammps.html">LAMMPS</a></li>
@@ -233,6 +273,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l3"><a class="reference internal" href="../../apidocs/eon/eon.fileio.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.fileio</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../apidocs/eon/eon.structure.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.structure</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../apidocs/eon/eon.job_result.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.job_result</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../apidocs/eon/eon.runner_cli.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.runner_cli</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../apidocs/eon/eon.basinhopping.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.basinhopping</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../apidocs/eon/eon.explorer.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.explorer</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../apidocs/eon/eon.amsel_records.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon.amsel_records</span></code></a></li>

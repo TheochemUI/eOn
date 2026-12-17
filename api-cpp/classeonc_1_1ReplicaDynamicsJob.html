@@ -466,64 +466,75 @@ Protected Attributes</h2></td></tr>
 <div class="line"><span class="lineno">  148</span>      <span class="keywordflow">break</span>;</div>
 <div class="line"><span class="lineno">  149</span>    }</div>
 <div class="line"><span class="lineno">  150</span>    loop++;</div>
-<div class="line"><span class="lineno">  151</span>    std::vector&lt;std::shared_ptr&lt;Matter&gt;&gt; dephaseBuffer(dephaseBufferLength);</div>
-<div class="line"><span class="lineno">  152</span> </div>
-<div class="line"><span class="lineno">  153</span>    <span class="keywordflow">for</span> (<span class="keywordtype">long</span> i = 0; i &lt; dephaseBufferLength; i++) {</div>
-<div class="line"><span class="lineno">  154</span>      dephaseBuffer[i] = std::make_shared&lt;Matter&gt;(<a class="code hl_variable" href="classeonc_1_1Job.html#a948da0de6ec2575bd6ac975fedaad0c9">pot</a>, <a class="code hl_variable" href="classeonc_1_1Job.html#a9f0bfab75a98f383ba58f1c592fd2500">params</a>);</div>
-<div class="line"><span class="lineno">  155</span>      dephaseDynamics.oneStep();</div>
-<div class="line"><span class="lineno">  156</span>      *dephaseBuffer[i] = *<a class="code hl_variable" href="#ad28e07cc8fd9774bc0a1bfe9f6a999a9">current</a>;</div>
-<div class="line"><span class="lineno">  157</span>    }</div>
-<div class="line"><span class="lineno">  158</span> </div>
-<div class="line"><span class="lineno">  159</span>    <span class="keywordtype">bool</span> transitionFlag = <a class="code hl_function" href="#abe0432f594a29e908f38ab5ecad8d163">checkState</a>(<a class="code hl_variable" href="#ad28e07cc8fd9774bc0a1bfe9f6a999a9">current</a>.get(), <a class="code hl_variable" href="#ab9e7b458ec30552def19abe4868a8009">reactant</a>.get());</div>
+<div class="line"><span class="lineno">  151</span>    Matter preLoopState(<a class="code hl_variable" href="classeonc_1_1Job.html#a948da0de6ec2575bd6ac975fedaad0c9">pot</a>, <a class="code hl_variable" href="classeonc_1_1Job.html#a9f0bfab75a98f383ba58f1c592fd2500">params</a>);</div>
+<div class="line"><span class="lineno">  152</span>    preLoopState = *<a class="code hl_variable" href="#ad28e07cc8fd9774bc0a1bfe9f6a999a9">current</a>;</div>
+<div class="line"><span class="lineno">  153</span>    std::vector&lt;std::shared_ptr&lt;Matter&gt;&gt; dephaseBuffer(dephaseBufferLength);</div>
+<div class="line"><span class="lineno">  154</span> </div>
+<div class="line"><span class="lineno">  155</span>    <span class="keywordflow">for</span> (<span class="keywordtype">long</span> i = 0; i &lt; dephaseBufferLength; i++) {</div>
+<div class="line"><span class="lineno">  156</span>      dephaseBuffer[i] = std::make_shared&lt;Matter&gt;(<a class="code hl_variable" href="classeonc_1_1Job.html#a948da0de6ec2575bd6ac975fedaad0c9">pot</a>, <a class="code hl_variable" href="classeonc_1_1Job.html#a9f0bfab75a98f383ba58f1c592fd2500">params</a>);</div>
+<div class="line"><span class="lineno">  157</span>      dephaseDynamics.oneStep();</div>
+<div class="line"><span class="lineno">  158</span>      *dephaseBuffer[i] = *<a class="code hl_variable" href="#ad28e07cc8fd9774bc0a1bfe9f6a999a9">current</a>;</div>
+<div class="line"><span class="lineno">  159</span>    }</div>
 <div class="line"><span class="lineno">  160</span> </div>
-<div class="line"><span class="lineno">  161</span>    <span class="keywordflow">if</span> (transitionFlag) {</div>
-<div class="line"><span class="lineno">  162</span>      <span class="keywordflow">if</span> (dephaseBuffer.size() &lt; 2) {</div>
-<div class="line"><span class="lineno">  163</span>        <a class="code hl_typedef" href="Eigen_8h.html#aea209ab15a3a73f26fa44267131921dd">AtomMatrix</a> velocity = <a class="code hl_variable" href="#ad28e07cc8fd9774bc0a1bfe9f6a999a9">current</a>-&gt;getVelocities();</div>
-<div class="line"><span class="lineno">  164</span>        velocity = velocity * (-1);</div>
-<div class="line"><span class="lineno">  165</span>        <a class="code hl_variable" href="#ad28e07cc8fd9774bc0a1bfe9f6a999a9">current</a>-&gt;setVelocities(velocity);</div>
-<div class="line"><span class="lineno">  166</span>        <span class="keywordflow">continue</span>;</div>
-<div class="line"><span class="lineno">  167</span>      }</div>
-<div class="line"><span class="lineno">  168</span>      <span class="keywordtype">long</span> dephaseRefineStep = <a class="code hl_function" href="#a23b0ecbde754088aac43c3124fb0ace9">refine</a>(dephaseBuffer, <a class="code hl_variable" href="#ab9e7b458ec30552def19abe4868a8009">reactant</a>.get());</div>
-<div class="line"><span class="lineno">  169</span>      QUILL_LOG_DEBUG(<a class="code hl_variable" href="#a8c213f822f1af2a3a3f84d8eb94222dd">log</a>, <span class="stringliteral">&quot;loop = {}; dephase refine step = {}&quot;</span>, loop,</div>
-<div class="line"><span class="lineno">  170</span>                      dephaseRefineStep);</div>
-<div class="line"><span class="lineno">  171</span>      <span class="keywordtype">long</span> ts = dephaseRefineStep - 1;</div>
-<div class="line"><span class="lineno">  172</span>      ts = (ts &gt; 0) ? ts : 0;</div>
-<div class="line"><span class="lineno">  173</span>      QUILL_LOG_DEBUG(</div>
-<div class="line"><span class="lineno">  174</span>          <a class="code hl_variable" href="#a8c213f822f1af2a3a3f84d8eb94222dd">log</a>,</div>
-<div class="line"><span class="lineno">  175</span>          <span class="stringliteral">&quot;Dephasing warning: in a new state, inverse the momentum and restart &quot;</span></div>
-<div class="line"><span class="lineno">  176</span>          <span class="stringliteral">&quot;from step {}&quot;</span>,</div>
-<div class="line"><span class="lineno">  177</span>          step + ts);</div>
-<div class="line"><span class="lineno">  178</span>      <span class="comment">// A bond boost attached before dephase names current. The restarted</span></div>
-<div class="line"><span class="lineno">  179</span>      <span class="comment">// steps read it through that pointer; copy assignment would clear it.</span></div>
-<div class="line"><span class="lineno">  180</span>      <a class="code hl_variable" href="#ad28e07cc8fd9774bc0a1bfe9f6a999a9">current</a>-&gt;assignKeepingBias(*dephaseBuffer[ts]);</div>
-<div class="line"><span class="lineno">  181</span>      <a class="code hl_typedef" href="Eigen_8h.html#aea209ab15a3a73f26fa44267131921dd">AtomMatrix</a> velocity = <a class="code hl_variable" href="#ad28e07cc8fd9774bc0a1bfe9f6a999a9">current</a>-&gt;getVelocities();</div>
-<div class="line"><span class="lineno">  182</span>      velocity = velocity * (-1);</div>
-<div class="line"><span class="lineno">  183</span>      <a class="code hl_variable" href="#ad28e07cc8fd9774bc0a1bfe9f6a999a9">current</a>-&gt;setVelocities(velocity);</div>
-<div class="line"><span class="lineno">  184</span>      step = step + ts;</div>
-<div class="line"><span class="lineno">  185</span>    } <span class="keywordflow">else</span> {</div>
-<div class="line"><span class="lineno">  186</span>      step = step + dephaseBufferLength;</div>
-<div class="line"><span class="lineno">  187</span>      QUILL_LOG_TRACE_L1(<a class="code hl_variable" href="#a8c213f822f1af2a3a3f84d8eb94222dd">log</a>, <span class="stringliteral">&quot;Successful dephasing for {} steps&quot;</span>, step);</div>
-<div class="line"><span class="lineno">  188</span>    }</div>
-<div class="line"><span class="lineno">  189</span> </div>
-<div class="line"><span class="lineno">  190</span>    <span class="keyword">const</span> <span class="keywordtype">long</span> loop_max = <a class="code hl_variable" href="classeonc_1_1Job.html#a9f0bfab75a98f383ba58f1c592fd2500">params</a>.parallel_replica_options().dephase_loop_max;</div>
-<div class="line"><span class="lineno">  191</span>    <span class="keywordflow">if</span> (loop_max &gt; 0 &amp;&amp; loop &gt;= loop_max) {</div>
-<div class="line"><span class="lineno">  192</span>      QUILL_LOG_DEBUG(</div>
-<div class="line"><span class="lineno">  193</span>          <a class="code hl_variable" href="#a8c213f822f1af2a3a3f84d8eb94222dd">log</a>,</div>
-<div class="line"><span class="lineno">  194</span>          <span class="stringliteral">&quot;Reach dephase loop maximum, stop dephasing! Dephased for {} steps&quot;</span>,</div>
-<div class="line"><span class="lineno">  195</span>          step);</div>
-<div class="line"><span class="lineno">  196</span>      <span class="keywordflow">break</span>;</div>
-<div class="line"><span class="lineno">  197</span>    }</div>
-<div class="line"><span class="lineno">  198</span>    QUILL_LOG_DEBUG(<a class="code hl_variable" href="#a8c213f822f1af2a3a3f84d8eb94222dd">log</a>, <span class="stringliteral">&quot;Successfully Dephased for {:.2f} fs&quot;</span>,</div>
-<div class="line"><span class="lineno">  199</span>                    step * <a class="code hl_variable" href="classeonc_1_1Job.html#a9f0bfab75a98f383ba58f1c592fd2500">params</a>.dynamics_options().time_step *</div>
-<div class="line"><span class="lineno">  200</span>                        <a class="code hl_variable" href="classeonc_1_1Job.html#a9f0bfab75a98f383ba58f1c592fd2500">params</a>.constants().timeUnit);</div>
-<div class="line"><span class="lineno">  201</span>  }</div>
-<div class="line"><span class="lineno">  202</span>}</div>
+<div class="line"><span class="lineno">  161</span>    <span class="keywordtype">bool</span> transitionFlag = <a class="code hl_function" href="#abe0432f594a29e908f38ab5ecad8d163">checkState</a>(<a class="code hl_variable" href="#ad28e07cc8fd9774bc0a1bfe9f6a999a9">current</a>.get(), <a class="code hl_variable" href="#ab9e7b458ec30552def19abe4868a8009">reactant</a>.get());</div>
+<div class="line"><span class="lineno">  162</span> </div>
+<div class="line"><span class="lineno">  163</span>    <span class="keywordflow">if</span> (transitionFlag) {</div>
+<div class="line"><span class="lineno">  164</span>      <span class="keywordflow">if</span> (dephaseBuffer.size() &lt; 2) {</div>
+<div class="line"><span class="lineno">  165</span>        <a class="code hl_variable" href="#ad28e07cc8fd9774bc0a1bfe9f6a999a9">current</a>-&gt;assignKeepingBias(preLoopState);</div>
+<div class="line"><span class="lineno">  166</span>        <a class="code hl_typedef" href="Eigen_8h.html#aea209ab15a3a73f26fa44267131921dd">AtomMatrix</a> velocity = <a class="code hl_variable" href="#ad28e07cc8fd9774bc0a1bfe9f6a999a9">current</a>-&gt;getVelocities();</div>
+<div class="line"><span class="lineno">  167</span>        velocity = velocity * (-1);</div>
+<div class="line"><span class="lineno">  168</span>        <a class="code hl_variable" href="#ad28e07cc8fd9774bc0a1bfe9f6a999a9">current</a>-&gt;setVelocities(velocity);</div>
+<div class="line"><span class="lineno">  169</span>      } <span class="keywordflow">else</span> {</div>
+<div class="line"><span class="lineno">  170</span>        <span class="keywordtype">long</span> dephaseRefineStep = <a class="code hl_function" href="#a23b0ecbde754088aac43c3124fb0ace9">refine</a>(dephaseBuffer, <a class="code hl_variable" href="#ab9e7b458ec30552def19abe4868a8009">reactant</a>.get());</div>
+<div class="line"><span class="lineno">  171</span>        QUILL_LOG_DEBUG(<a class="code hl_variable" href="#a8c213f822f1af2a3a3f84d8eb94222dd">log</a>, <span class="stringliteral">&quot;loop = {}; dephase refine step = {}&quot;</span>, loop,</div>
+<div class="line"><span class="lineno">  172</span>                        dephaseRefineStep);</div>
+<div class="line"><span class="lineno">  173</span>        <span class="keyword">const</span> <span class="keywordtype">bool</span> openingStepLeftReactant =</div>
+<div class="line"><span class="lineno">  174</span>            dephaseRefineStep &lt;= 1 &amp;&amp;</div>
+<div class="line"><span class="lineno">  175</span>            <a class="code hl_function" href="#abe0432f594a29e908f38ab5ecad8d163">checkState</a>(dephaseBuffer[0].<a class="code hl_function" href="namespaceeonc_1_1log.html#a4e7c8b5e4189cf657384f1c4bbf14dab">get</a>(), <a class="code hl_variable" href="#ab9e7b458ec30552def19abe4868a8009">reactant</a>.get());</div>
+<div class="line"><span class="lineno">  176</span>        <span class="keywordtype">long</span> ts = openingStepLeftReactant ? 0 : dephaseRefineStep - 1;</div>
+<div class="line"><span class="lineno">  177</span>        ts = (ts &gt; 0) ? ts : 0;</div>
+<div class="line"><span class="lineno">  178</span>        QUILL_LOG_DEBUG(</div>
+<div class="line"><span class="lineno">  179</span>            <a class="code hl_variable" href="#a8c213f822f1af2a3a3f84d8eb94222dd">log</a>,</div>
+<div class="line"><span class="lineno">  180</span>            <span class="stringliteral">&quot;Dephasing warning: in a new state, inverse the momentum and &quot;</span></div>
+<div class="line"><span class="lineno">  181</span>            <span class="stringliteral">&quot;restart from step {}&quot;</span>,</div>
+<div class="line"><span class="lineno">  182</span>            step + ts);</div>
+<div class="line"><span class="lineno">  183</span>        <span class="comment">// A bond boost attached before dephase names current. The restarted</span></div>
+<div class="line"><span class="lineno">  184</span>        <span class="comment">// steps read it through that pointer; copy assignment would clear it.</span></div>
+<div class="line"><span class="lineno">  185</span>        <span class="keywordflow">if</span> (openingStepLeftReactant) {</div>
+<div class="line"><span class="lineno">  186</span>          <a class="code hl_variable" href="#ad28e07cc8fd9774bc0a1bfe9f6a999a9">current</a>-&gt;assignKeepingBias(preLoopState);</div>
+<div class="line"><span class="lineno">  187</span>        } <span class="keywordflow">else</span> {</div>
+<div class="line"><span class="lineno">  188</span>          <a class="code hl_variable" href="#ad28e07cc8fd9774bc0a1bfe9f6a999a9">current</a>-&gt;assignKeepingBias(*dephaseBuffer[ts]);</div>
+<div class="line"><span class="lineno">  189</span>        }</div>
+<div class="line"><span class="lineno">  190</span>        <a class="code hl_typedef" href="Eigen_8h.html#aea209ab15a3a73f26fa44267131921dd">AtomMatrix</a> velocity = <a class="code hl_variable" href="#ad28e07cc8fd9774bc0a1bfe9f6a999a9">current</a>-&gt;getVelocities();</div>
+<div class="line"><span class="lineno">  191</span>        velocity = velocity * (-1);</div>
+<div class="line"><span class="lineno">  192</span>        <a class="code hl_variable" href="#ad28e07cc8fd9774bc0a1bfe9f6a999a9">current</a>-&gt;setVelocities(velocity);</div>
+<div class="line"><span class="lineno">  193</span>        step = step + ts;</div>
+<div class="line"><span class="lineno">  194</span>      }</div>
+<div class="line"><span class="lineno">  195</span>    } <span class="keywordflow">else</span> {</div>
+<div class="line"><span class="lineno">  196</span>      step = step + dephaseBufferLength;</div>
+<div class="line"><span class="lineno">  197</span>      QUILL_LOG_TRACE_L1(<a class="code hl_variable" href="#a8c213f822f1af2a3a3f84d8eb94222dd">log</a>, <span class="stringliteral">&quot;Successful dephasing for {} steps&quot;</span>, step);</div>
+<div class="line"><span class="lineno">  198</span>    }</div>
+<div class="line"><span class="lineno">  199</span> </div>
+<div class="line"><span class="lineno">  200</span>    <span class="keyword">const</span> <span class="keywordtype">long</span> loop_max = <a class="code hl_variable" href="classeonc_1_1Job.html#a9f0bfab75a98f383ba58f1c592fd2500">params</a>.parallel_replica_options().dephase_loop_max;</div>
+<div class="line"><span class="lineno">  201</span>    <span class="keywordflow">if</span> (loop_max &gt; 0 &amp;&amp; loop &gt;= loop_max) {</div>
+<div class="line"><span class="lineno">  202</span>      QUILL_LOG_DEBUG(</div>
+<div class="line"><span class="lineno">  203</span>          <a class="code hl_variable" href="#a8c213f822f1af2a3a3f84d8eb94222dd">log</a>,</div>
+<div class="line"><span class="lineno">  204</span>          <span class="stringliteral">&quot;Reach dephase loop maximum, stop dephasing! Dephased for {} steps&quot;</span>,</div>
+<div class="line"><span class="lineno">  205</span>          step);</div>
+<div class="line"><span class="lineno">  206</span>      <span class="keywordflow">break</span>;</div>
+<div class="line"><span class="lineno">  207</span>    }</div>
+<div class="line"><span class="lineno">  208</span>    QUILL_LOG_DEBUG(<a class="code hl_variable" href="#a8c213f822f1af2a3a3f84d8eb94222dd">log</a>, <span class="stringliteral">&quot;Successfully Dephased for {:.2f} fs&quot;</span>,</div>
+<div class="line"><span class="lineno">  209</span>                    step * <a class="code hl_variable" href="classeonc_1_1Job.html#a9f0bfab75a98f383ba58f1c592fd2500">params</a>.dynamics_options().time_step *</div>
+<div class="line"><span class="lineno">  210</span>                        <a class="code hl_variable" href="classeonc_1_1Job.html#a9f0bfab75a98f383ba58f1c592fd2500">params</a>.constants().timeUnit);</div>
+<div class="line"><span class="lineno">  211</span>  }</div>
+<div class="line"><span class="lineno">  212</span>}</div>
 <div class="ttc" id="aEigen_8h_html_aea209ab15a3a73f26fa44267131921dd"><div class="ttname"><a href="Eigen_8h.html#aea209ab15a3a73f26fa44267131921dd">AtomMatrix</a></div><div class="ttdeci">Eigen::Matrix&lt; double, Eigen::Dynamic, 3, eOnStorageOrder &gt; AtomMatrix</div><div class="ttdef"><b>Definition</b> <a href="Eigen_8h_source.html#l00037">Eigen.h:37</a></div></div>
 <div class="ttc" id="aclasseonc_1_1ReplicaDynamicsJob_html_a23b0ecbde754088aac43c3124fb0ace9"><div class="ttname"><a href="#a23b0ecbde754088aac43c3124fb0ace9">eonc::ReplicaDynamicsJob::refine</a></div><div class="ttdeci">long refine(const std::vector&lt; std::shared_ptr&lt; Matter &gt; &gt; &amp;buff, Matter *reactant)</div><div class="ttdoc">Binary search for the transition frame in a snapshot buffer.</div><div class="ttdef"><b>Definition</b> <a href="ReplicaDynamicsJob_8cpp_source.html#l00099">ReplicaDynamicsJob.cpp:99</a></div></div>
 <div class="ttc" id="aclasseonc_1_1ReplicaDynamicsJob_html_a8c213f822f1af2a3a3f84d8eb94222dd"><div class="ttname"><a href="#a8c213f822f1af2a3a3f84d8eb94222dd">eonc::ReplicaDynamicsJob::log</a></div><div class="ttdeci">eonc::log::Scoped log</div><div class="ttdef"><b>Definition</b> <a href="ReplicaDynamicsJob_8h_source.html#l00064">ReplicaDynamicsJob.h:64</a></div></div>
 <div class="ttc" id="aclasseonc_1_1ReplicaDynamicsJob_html_ab9e7b458ec30552def19abe4868a8009"><div class="ttname"><a href="#ab9e7b458ec30552def19abe4868a8009">eonc::ReplicaDynamicsJob::reactant</a></div><div class="ttdeci">std::shared_ptr&lt; Matter &gt; reactant</div><div class="ttdef"><b>Definition</b> <a href="ReplicaDynamicsJob_8h_source.html#l00041">ReplicaDynamicsJob.h:41</a></div></div>
 <div class="ttc" id="aclasseonc_1_1ReplicaDynamicsJob_html_abe0432f594a29e908f38ab5ecad8d163"><div class="ttname"><a href="#abe0432f594a29e908f38ab5ecad8d163">eonc::ReplicaDynamicsJob::checkState</a></div><div class="ttdeci">bool checkState(Matter *current, Matter *reactant)</div><div class="ttdoc">Minimize a copy of current and compare to reactant.</div><div class="ttdef"><b>Definition</b> <a href="ReplicaDynamicsJob_8cpp_source.html#l00069">ReplicaDynamicsJob.cpp:69</a></div></div>
 <div class="ttc" id="aclasseonc_1_1ReplicaDynamicsJob_html_ad28e07cc8fd9774bc0a1bfe9f6a999a9"><div class="ttname"><a href="#ad28e07cc8fd9774bc0a1bfe9f6a999a9">eonc::ReplicaDynamicsJob::current</a></div><div class="ttdeci">std::shared_ptr&lt; Matter &gt; current</div><div class="ttdef"><b>Definition</b> <a href="ReplicaDynamicsJob_8h_source.html#l00040">ReplicaDynamicsJob.h:40</a></div></div>
+<div class="ttc" id="anamespaceeonc_1_1log_html_a4e7c8b5e4189cf657384f1c4bbf14dab"><div class="ttname"><a href="namespaceeonc_1_1log.html#a4e7c8b5e4189cf657384f1c4bbf14dab">eonc::log::get</a></div><div class="ttdeci">quill::Logger * get() noexcept</div><div class="ttdoc">Get or create the default &quot;combi&quot; logger.</div><div class="ttdef"><b>Definition</b> <a href="EonLogger_8h_source.html#l00255">EonLogger.h:255</a></div></div>
 <div class="ttc" id="anamespaceeonc_html_adebcdc96c8ae2e669e84843e070fc379a405d9a69e5139b9df0df6b66e18fc9e2"><div class="ttname"><a href="namespaceeonc.html#adebcdc96c8ae2e669e84843e070fc379a405d9a69e5139b9df0df6b66e18fc9e2">eonc::JobType::Dynamics</a></div><div class="ttdeci">@ Dynamics</div><div class="ttdef"><b>Definition</b> <a href="BaseStructures_8h_source.html#l00092">BaseStructures.h:92</a></div></div>
 </div><!-- fragment -->
 </div>
@@ -888,7 +899,6 @@ Protected Attributes</h2></td></tr>
 <div class="line"><span class="lineno">  126</span>  }</div>
 <div class="line"><span class="lineno">  127</span>  <span class="keywordflow">return</span> idx;</div>
 <div class="line"><span class="lineno">  128</span>}</div>
-<div class="ttc" id="anamespaceeonc_1_1log_html_a4e7c8b5e4189cf657384f1c4bbf14dab"><div class="ttname"><a href="namespaceeonc_1_1log.html#a4e7c8b5e4189cf657384f1c4bbf14dab">eonc::log::get</a></div><div class="ttdeci">quill::Logger * get() noexcept</div><div class="ttdoc">Get or create the default &quot;combi&quot; logger.</div><div class="ttdef"><b>Definition</b> <a href="EonLogger_8h_source.html#l00255">EonLogger.h:255</a></div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -1024,7 +1034,7 @@ Protected Attributes</h2></td></tr>
 <div class="ttc" id="aclasseonc_1_1ReplicaDynamicsJob_html_a5ae0b01e5231f3657b4e07fff71c0b1a"><div class="ttname"><a href="#a5ae0b01e5231f3657b4e07fff71c0b1a">eonc::ReplicaDynamicsJob::minimizeFCalls</a></div><div class="ttdeci">size_t minimizeFCalls</div><div class="ttdef"><b>Definition</b> <a href="ReplicaDynamicsJob_8h_source.html#l00052">ReplicaDynamicsJob.h:52</a></div></div>
 <div class="ttc" id="aclasseonc_1_1ReplicaDynamicsJob_html_a5dc5c5ff4c72034ae9d8384e27ef144b"><div class="ttname"><a href="#a5dc5c5ff4c72034ae9d8384e27ef144b">eonc::ReplicaDynamicsJob::mdFCalls</a></div><div class="ttdeci">size_t mdFCalls</div><div class="ttdef"><b>Definition</b> <a href="ReplicaDynamicsJob_8h_source.html#l00053">ReplicaDynamicsJob.h:53</a></div></div>
 <div class="ttc" id="aclasseonc_1_1ReplicaDynamicsJob_html_a5e30efb7baa6f5088bb7ef8bede8af87"><div class="ttname"><a href="#a5e30efb7baa6f5088bb7ef8bede8af87">eonc::ReplicaDynamicsJob::product</a></div><div class="ttdeci">std::shared_ptr&lt; Matter &gt; product</div><div class="ttdef"><b>Definition</b> <a href="ReplicaDynamicsJob_8h_source.html#l00043">ReplicaDynamicsJob.h:43</a></div></div>
-<div class="ttc" id="aclasseonc_1_1ReplicaDynamicsJob_html_a90d290968fe3908286a8c369b2cff500"><div class="ttname"><a href="#a90d290968fe3908286a8c369b2cff500">eonc::ReplicaDynamicsJob::saveData</a></div><div class="ttdeci">void saveData(int status)</div><div class="ttdoc">Write results.dat and structure con files.</div><div class="ttdef"><b>Definition</b> <a href="ReplicaDynamicsJob_8cpp_source.html#l00204">ReplicaDynamicsJob.cpp:204</a></div></div>
+<div class="ttc" id="aclasseonc_1_1ReplicaDynamicsJob_html_a90d290968fe3908286a8c369b2cff500"><div class="ttname"><a href="#a90d290968fe3908286a8c369b2cff500">eonc::ReplicaDynamicsJob::saveData</a></div><div class="ttdeci">void saveData(int status)</div><div class="ttdoc">Write results.dat and structure con files.</div><div class="ttdef"><b>Definition</b> <a href="ReplicaDynamicsJob_8cpp_source.html#l00214">ReplicaDynamicsJob.cpp:214</a></div></div>
 <div class="ttc" id="aclasseonc_1_1ReplicaDynamicsJob_html_a95c2d14f96aae1a8d23e3aa9589e5598"><div class="ttname"><a href="#a95c2d14f96aae1a8d23e3aa9589e5598">eonc::ReplicaDynamicsJob::dynamics</a></div><div class="ttdeci">virtual int dynamics()=0</div><div class="ttdoc">The accelerated dynamics loop. Returns status (1 = transition, 0 = none).</div></div>
 <div class="ttc" id="aclasseonc_1_1ReplicaDynamicsJob_html_aaac1969265dba975eb457b7b205e3dbb"><div class="ttname"><a href="#aaac1969265dba975eb457b7b205e3dbb">eonc::ReplicaDynamicsJob::finalState</a></div><div class="ttdeci">std::shared_ptr&lt; Matter &gt; finalState</div><div class="ttdef"><b>Definition</b> <a href="ReplicaDynamicsJob_8h_source.html#l00044">ReplicaDynamicsJob.h:44</a></div></div>
 <div class="ttc" id="aclasseonc_1_1ReplicaDynamicsJob_html_aaba6e422d5a9601bd9912e1efad0a4d9"><div class="ttname"><a href="#aaba6e422d5a9601bd9912e1efad0a4d9">eonc::ReplicaDynamicsJob::initExtra</a></div><div class="ttdeci">virtual void initExtra()</div><div class="ttdoc">Create any extra matter objects needed by the subclass.</div><div class="ttdef"><b>Definition</b> <a href="ReplicaDynamicsJob_8h_source.html#l00094">ReplicaDynamicsJob.h:94</a></div></div>
@@ -1061,68 +1071,68 @@ Protected Attributes</h2></td></tr>
 
 <p>Write results.dat and structure con files. </p>
 
-<p class="definition">Definition at line <a class="el" href="ReplicaDynamicsJob_8cpp_source.html#l00204">204</a> of file <a class="el" href="ReplicaDynamicsJob_8cpp_source.html">ReplicaDynamicsJob.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  204</span>                                            {</div>
-<div class="line"><span class="lineno">  205</span>  std::string resultsFilename(<span class="stringliteral">&quot;results.dat&quot;</span>);</div>
-<div class="line"><span class="lineno">  206</span>  <a class="code hl_variable" href="#a168d1889140b473e2d0f71788f207b84">returnFiles</a>.push_back(resultsFilename);</div>
-<div class="line"><span class="lineno">  207</span>  <span class="keywordtype">size_t</span> totalFCalls = <a class="code hl_variable" href="#a5ae0b01e5231f3657b4e07fff71c0b1a">minimizeFCalls</a> + <a class="code hl_variable" href="#a5dc5c5ff4c72034ae9d8384e27ef144b">mdFCalls</a> + <a class="code hl_variable" href="#abfa6502e05b2d80b0850495314ac0b84">dephaseFCalls</a> + <a class="code hl_variable" href="#af15c54fa5be83dc980bf8b68be03eac3">refineFCalls</a>;</div>
-<div class="line"><span class="lineno">  208</span> </div>
-<div class="line"><span class="lineno">  209</span>  {</div>
-<div class="line"><span class="lineno">  210</span>    std::ofstream out(resultsFilename, std::ios::binary);</div>
-<div class="line"><span class="lineno">  211</span>    <span class="keywordflow">if</span> (out) {</div>
-<div class="line"><span class="lineno">  212</span>      out &lt;&lt; std::format(</div>
-<div class="line"><span class="lineno">  213</span>          <span class="stringliteral">&quot;{} potential_type\n&quot;</span>,</div>
-<div class="line"><span class="lineno">  214</span>          magic_enum::enum_name&lt;PotType&gt;(<a class="code hl_variable" href="classeonc_1_1Job.html#a9f0bfab75a98f383ba58f1c592fd2500">params</a>.potential_options().potential));</div>
-<div class="line"><span class="lineno">  215</span>      out &lt;&lt; std::format(<span class="stringliteral">&quot;{} random_seed\n&quot;</span>, <a class="code hl_variable" href="classeonc_1_1Job.html#a9f0bfab75a98f383ba58f1c592fd2500">params</a>.main_options().randomSeed);</div>
-<div class="line"><span class="lineno">  216</span>      out &lt;&lt; std::format(<span class="stringliteral">&quot;{:f} potential_energy_reactant\n&quot;</span>,</div>
-<div class="line"><span class="lineno">  217</span>                         <a class="code hl_variable" href="#ab9e7b458ec30552def19abe4868a8009">reactant</a>-&gt;getPotentialEnergy());</div>
-<div class="line"><span class="lineno">  218</span>      out &lt;&lt; std::format(<span class="stringliteral">&quot;{} total_force_calls\n&quot;</span>, totalFCalls);</div>
-<div class="line"><span class="lineno">  219</span>      out &lt;&lt; std::format(<span class="stringliteral">&quot;{} force_calls_dephase\n&quot;</span>, <a class="code hl_variable" href="#abfa6502e05b2d80b0850495314ac0b84">dephaseFCalls</a>);</div>
-<div class="line"><span class="lineno">  220</span>      out &lt;&lt; std::format(<span class="stringliteral">&quot;{} force_calls_dynamics\n&quot;</span>, <a class="code hl_variable" href="#a5dc5c5ff4c72034ae9d8384e27ef144b">mdFCalls</a>);</div>
-<div class="line"><span class="lineno">  221</span>      out &lt;&lt; std::format(<span class="stringliteral">&quot;{} force_calls_minimize\n&quot;</span>, <a class="code hl_variable" href="#a5ae0b01e5231f3657b4e07fff71c0b1a">minimizeFCalls</a>);</div>
-<div class="line"><span class="lineno">  222</span>      out &lt;&lt; std::format(<span class="stringliteral">&quot;{} force_calls_refine\n&quot;</span>, <a class="code hl_variable" href="#af15c54fa5be83dc980bf8b68be03eac3">refineFCalls</a>);</div>
-<div class="line"><span class="lineno">  223</span>      out &lt;&lt; std::format(<span class="stringliteral">&quot;{} transition_found\n&quot;</span>, (<a class="code hl_variable" href="#ab600919c7533448be029b39a10770ecb">newStateFlag</a>) ? 1 : 0);</div>
-<div class="line"><span class="lineno">  224</span> </div>
-<div class="line"><span class="lineno">  225</span>      <span class="keywordflow">if</span> (<a class="code hl_variable" href="#ab600919c7533448be029b39a10770ecb">newStateFlag</a>) {</div>
-<div class="line"><span class="lineno">  226</span>        out &lt;&lt; std::format(<span class="stringliteral">&quot;{:e} transition_time_s\n&quot;</span>,</div>
-<div class="line"><span class="lineno">  227</span>                           <a class="code hl_variable" href="#a16ca616aa1cb47bfa738eb586b5d0dfa">minCorrectedTime</a> * 1.0e-15 *</div>
-<div class="line"><span class="lineno">  228</span>                               <a class="code hl_variable" href="classeonc_1_1Job.html#a9f0bfab75a98f383ba58f1c592fd2500">params</a>.constants().timeUnit);</div>
-<div class="line"><span class="lineno">  229</span>        out &lt;&lt; std::format(<span class="stringliteral">&quot;{:f} potential_energy_product\n&quot;</span>,</div>
-<div class="line"><span class="lineno">  230</span>                           <a class="code hl_variable" href="#a5e30efb7baa6f5088bb7ef8bede8af87">product</a>-&gt;getPotentialEnergy());</div>
-<div class="line"><span class="lineno">  231</span>        out &lt;&lt; std::format(<span class="stringliteral">&quot;{:f} moved_distance\n&quot;</span>,</div>
-<div class="line"><span class="lineno">  232</span>                           <a class="code hl_variable" href="#a5e30efb7baa6f5088bb7ef8bede8af87">product</a>-&gt;distanceTo(*<a class="code hl_variable" href="#ab9e7b458ec30552def19abe4868a8009">reactant</a>));</div>
-<div class="line"><span class="lineno">  233</span>      }</div>
+<p class="definition">Definition at line <a class="el" href="ReplicaDynamicsJob_8cpp_source.html#l00214">214</a> of file <a class="el" href="ReplicaDynamicsJob_8cpp_source.html">ReplicaDynamicsJob.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  214</span>                                            {</div>
+<div class="line"><span class="lineno">  215</span>  std::string resultsFilename(<span class="stringliteral">&quot;results.dat&quot;</span>);</div>
+<div class="line"><span class="lineno">  216</span>  <a class="code hl_variable" href="#a168d1889140b473e2d0f71788f207b84">returnFiles</a>.push_back(resultsFilename);</div>
+<div class="line"><span class="lineno">  217</span>  <span class="keywordtype">size_t</span> totalFCalls = <a class="code hl_variable" href="#a5ae0b01e5231f3657b4e07fff71c0b1a">minimizeFCalls</a> + <a class="code hl_variable" href="#a5dc5c5ff4c72034ae9d8384e27ef144b">mdFCalls</a> + <a class="code hl_variable" href="#abfa6502e05b2d80b0850495314ac0b84">dephaseFCalls</a> + <a class="code hl_variable" href="#af15c54fa5be83dc980bf8b68be03eac3">refineFCalls</a>;</div>
+<div class="line"><span class="lineno">  218</span> </div>
+<div class="line"><span class="lineno">  219</span>  {</div>
+<div class="line"><span class="lineno">  220</span>    std::ofstream out(resultsFilename, std::ios::binary);</div>
+<div class="line"><span class="lineno">  221</span>    <span class="keywordflow">if</span> (out) {</div>
+<div class="line"><span class="lineno">  222</span>      out &lt;&lt; std::format(</div>
+<div class="line"><span class="lineno">  223</span>          <span class="stringliteral">&quot;{} potential_type\n&quot;</span>,</div>
+<div class="line"><span class="lineno">  224</span>          magic_enum::enum_name&lt;PotType&gt;(<a class="code hl_variable" href="classeonc_1_1Job.html#a9f0bfab75a98f383ba58f1c592fd2500">params</a>.potential_options().potential));</div>
+<div class="line"><span class="lineno">  225</span>      out &lt;&lt; std::format(<span class="stringliteral">&quot;{} random_seed\n&quot;</span>, <a class="code hl_variable" href="classeonc_1_1Job.html#a9f0bfab75a98f383ba58f1c592fd2500">params</a>.main_options().randomSeed);</div>
+<div class="line"><span class="lineno">  226</span>      out &lt;&lt; std::format(<span class="stringliteral">&quot;{:f} potential_energy_reactant\n&quot;</span>,</div>
+<div class="line"><span class="lineno">  227</span>                         <a class="code hl_variable" href="#ab9e7b458ec30552def19abe4868a8009">reactant</a>-&gt;getPotentialEnergy());</div>
+<div class="line"><span class="lineno">  228</span>      out &lt;&lt; std::format(<span class="stringliteral">&quot;{} total_force_calls\n&quot;</span>, totalFCalls);</div>
+<div class="line"><span class="lineno">  229</span>      out &lt;&lt; std::format(<span class="stringliteral">&quot;{} force_calls_dephase\n&quot;</span>, <a class="code hl_variable" href="#abfa6502e05b2d80b0850495314ac0b84">dephaseFCalls</a>);</div>
+<div class="line"><span class="lineno">  230</span>      out &lt;&lt; std::format(<span class="stringliteral">&quot;{} force_calls_dynamics\n&quot;</span>, <a class="code hl_variable" href="#a5dc5c5ff4c72034ae9d8384e27ef144b">mdFCalls</a>);</div>
+<div class="line"><span class="lineno">  231</span>      out &lt;&lt; std::format(<span class="stringliteral">&quot;{} force_calls_minimize\n&quot;</span>, <a class="code hl_variable" href="#a5ae0b01e5231f3657b4e07fff71c0b1a">minimizeFCalls</a>);</div>
+<div class="line"><span class="lineno">  232</span>      out &lt;&lt; std::format(<span class="stringliteral">&quot;{} force_calls_refine\n&quot;</span>, <a class="code hl_variable" href="#af15c54fa5be83dc980bf8b68be03eac3">refineFCalls</a>);</div>
+<div class="line"><span class="lineno">  233</span>      out &lt;&lt; std::format(<span class="stringliteral">&quot;{} transition_found\n&quot;</span>, (<a class="code hl_variable" href="#ab600919c7533448be029b39a10770ecb">newStateFlag</a>) ? 1 : 0);</div>
 <div class="line"><span class="lineno">  234</span> </div>
-<div class="line"><span class="lineno">  235</span>      out &lt;&lt; std::format(<span class="stringliteral">&quot;{:e} simulation_time_s\n&quot;</span>,</div>
-<div class="line"><span class="lineno">  236</span>                         <a class="code hl_variable" href="#aeee8ccd5638f47488c72768c6a79ee06">time</a> * 1.0e-15 * <a class="code hl_variable" href="classeonc_1_1Job.html#a9f0bfab75a98f383ba58f1c592fd2500">params</a>.constants().timeUnit);</div>
-<div class="line"><span class="lineno">  237</span>      out &lt;&lt; std::format(<span class="stringliteral">&quot;{:f} speedup\n&quot;</span>,</div>
-<div class="line"><span class="lineno">  238</span>                         <a class="code hl_variable" href="#aeee8ccd5638f47488c72768c6a79ee06">time</a> / <a class="code hl_variable" href="classeonc_1_1Job.html#a9f0bfab75a98f383ba58f1c592fd2500">params</a>.dynamics_options().steps /</div>
-<div class="line"><span class="lineno">  239</span>                             <a class="code hl_variable" href="classeonc_1_1Job.html#a9f0bfab75a98f383ba58f1c592fd2500">params</a>.dynamics_options().time_step);</div>
-<div class="line"><span class="lineno">  240</span>    }</div>
-<div class="line"><span class="lineno">  241</span>  }</div>
-<div class="line"><span class="lineno">  242</span> </div>
-<div class="line"><span class="lineno">  243</span>  std::string reactantFilename(<span class="stringliteral">&quot;reactant.con&quot;</span>);</div>
-<div class="line"><span class="lineno">  244</span>  <a class="code hl_variable" href="#a168d1889140b473e2d0f71788f207b84">returnFiles</a>.push_back(reactantFilename);</div>
-<div class="line"><span class="lineno">  245</span>  <span class="keywordflow">if</span> (!<a class="code hl_function" href="namespaceeonc_1_1io.html#af66b2723d892a4095754f9b0354b4f78">eonc::io::io_ok</a>(<a class="code hl_variable" href="#ab9e7b458ec30552def19abe4868a8009">reactant</a>-&gt;matter2con(reactantFilename))) {</div>
-<div class="line"><span class="lineno">  246</span>    QUILL_LOG_ERROR(<a class="code hl_variable" href="#a8c213f822f1af2a3a3f84d8eb94222dd">log</a>, <span class="stringliteral">&quot;Failed to write {}&quot;</span>, reactantFilename);</div>
-<div class="line"><span class="lineno">  247</span>  }</div>
-<div class="line"><span class="lineno">  248</span> </div>
-<div class="line"><span class="lineno">  249</span>  <span class="keywordflow">if</span> (<a class="code hl_variable" href="#ab600919c7533448be029b39a10770ecb">newStateFlag</a>) {</div>
-<div class="line"><span class="lineno">  250</span>    std::string productFilename(<span class="stringliteral">&quot;product.con&quot;</span>);</div>
-<div class="line"><span class="lineno">  251</span>    <a class="code hl_variable" href="#a168d1889140b473e2d0f71788f207b84">returnFiles</a>.push_back(productFilename);</div>
-<div class="line"><span class="lineno">  252</span>    <span class="keywordflow">if</span> (!<a class="code hl_function" href="namespaceeonc_1_1io.html#af66b2723d892a4095754f9b0354b4f78">eonc::io::io_ok</a>(<a class="code hl_variable" href="#a5e30efb7baa6f5088bb7ef8bede8af87">product</a>-&gt;matter2con(productFilename))) {</div>
-<div class="line"><span class="lineno">  253</span>      QUILL_LOG_ERROR(<a class="code hl_variable" href="#a8c213f822f1af2a3a3f84d8eb94222dd">log</a>, <span class="stringliteral">&quot;Failed to write {}&quot;</span>, productFilename);</div>
-<div class="line"><span class="lineno">  254</span>    }</div>
-<div class="line"><span class="lineno">  255</span> </div>
-<div class="line"><span class="lineno">  256</span>    <span class="keywordflow">if</span> (<a class="code hl_variable" href="classeonc_1_1Job.html#a9f0bfab75a98f383ba58f1c592fd2500">params</a>.parallel_replica_options().refine_transition) {</div>
-<div class="line"><span class="lineno">  257</span>      std::string saddleFilename(<span class="stringliteral">&quot;saddle.con&quot;</span>);</div>
-<div class="line"><span class="lineno">  258</span>      <a class="code hl_variable" href="#a168d1889140b473e2d0f71788f207b84">returnFiles</a>.push_back(saddleFilename);</div>
-<div class="line"><span class="lineno">  259</span>      <span class="keywordflow">if</span> (!<a class="code hl_function" href="namespaceeonc_1_1io.html#af66b2723d892a4095754f9b0354b4f78">eonc::io::io_ok</a>(<a class="code hl_variable" href="#a3ad5c43bac2ea834829bcfd0a9eecc46">saddle</a>-&gt;matter2con(saddleFilename))) {</div>
-<div class="line"><span class="lineno">  260</span>        QUILL_LOG_ERROR(<a class="code hl_variable" href="#a8c213f822f1af2a3a3f84d8eb94222dd">log</a>, <span class="stringliteral">&quot;Failed to write {}&quot;</span>, saddleFilename);</div>
-<div class="line"><span class="lineno">  261</span>      }</div>
-<div class="line"><span class="lineno">  262</span>    }</div>
-<div class="line"><span class="lineno">  263</span>  }</div>
-<div class="line"><span class="lineno">  264</span>}</div>
+<div class="line"><span class="lineno">  235</span>      <span class="keywordflow">if</span> (<a class="code hl_variable" href="#ab600919c7533448be029b39a10770ecb">newStateFlag</a>) {</div>
+<div class="line"><span class="lineno">  236</span>        out &lt;&lt; std::format(<span class="stringliteral">&quot;{:e} transition_time_s\n&quot;</span>,</div>
+<div class="line"><span class="lineno">  237</span>                           <a class="code hl_variable" href="#a16ca616aa1cb47bfa738eb586b5d0dfa">minCorrectedTime</a> * 1.0e-15 *</div>
+<div class="line"><span class="lineno">  238</span>                               <a class="code hl_variable" href="classeonc_1_1Job.html#a9f0bfab75a98f383ba58f1c592fd2500">params</a>.constants().timeUnit);</div>
+<div class="line"><span class="lineno">  239</span>        out &lt;&lt; std::format(<span class="stringliteral">&quot;{:f} potential_energy_product\n&quot;</span>,</div>
+<div class="line"><span class="lineno">  240</span>                           <a class="code hl_variable" href="#a5e30efb7baa6f5088bb7ef8bede8af87">product</a>-&gt;getPotentialEnergy());</div>
+<div class="line"><span class="lineno">  241</span>        out &lt;&lt; std::format(<span class="stringliteral">&quot;{:f} moved_distance\n&quot;</span>,</div>
+<div class="line"><span class="lineno">  242</span>                           <a class="code hl_variable" href="#a5e30efb7baa6f5088bb7ef8bede8af87">product</a>-&gt;distanceTo(*<a class="code hl_variable" href="#ab9e7b458ec30552def19abe4868a8009">reactant</a>));</div>
+<div class="line"><span class="lineno">  243</span>      }</div>
+<div class="line"><span class="lineno">  244</span> </div>
+<div class="line"><span class="lineno">  245</span>      out &lt;&lt; std::format(<span class="stringliteral">&quot;{:e} simulation_time_s\n&quot;</span>,</div>
+<div class="line"><span class="lineno">  246</span>                         <a class="code hl_variable" href="#aeee8ccd5638f47488c72768c6a79ee06">time</a> * 1.0e-15 * <a class="code hl_variable" href="classeonc_1_1Job.html#a9f0bfab75a98f383ba58f1c592fd2500">params</a>.constants().timeUnit);</div>
+<div class="line"><span class="lineno">  247</span>      out &lt;&lt; std::format(<span class="stringliteral">&quot;{:f} speedup\n&quot;</span>,</div>
+<div class="line"><span class="lineno">  248</span>                         <a class="code hl_variable" href="#aeee8ccd5638f47488c72768c6a79ee06">time</a> / <a class="code hl_variable" href="classeonc_1_1Job.html#a9f0bfab75a98f383ba58f1c592fd2500">params</a>.dynamics_options().steps /</div>
+<div class="line"><span class="lineno">  249</span>                             <a class="code hl_variable" href="classeonc_1_1Job.html#a9f0bfab75a98f383ba58f1c592fd2500">params</a>.dynamics_options().time_step);</div>
+<div class="line"><span class="lineno">  250</span>    }</div>
+<div class="line"><span class="lineno">  251</span>  }</div>
+<div class="line"><span class="lineno">  252</span> </div>
+<div class="line"><span class="lineno">  253</span>  std::string reactantFilename(<span class="stringliteral">&quot;reactant.con&quot;</span>);</div>
+<div class="line"><span class="lineno">  254</span>  <a class="code hl_variable" href="#a168d1889140b473e2d0f71788f207b84">returnFiles</a>.push_back(reactantFilename);</div>
+<div class="line"><span class="lineno">  255</span>  <span class="keywordflow">if</span> (!<a class="code hl_function" href="namespaceeonc_1_1io.html#af66b2723d892a4095754f9b0354b4f78">eonc::io::io_ok</a>(<a class="code hl_variable" href="#ab9e7b458ec30552def19abe4868a8009">reactant</a>-&gt;matter2con(reactantFilename))) {</div>
+<div class="line"><span class="lineno">  256</span>    QUILL_LOG_ERROR(<a class="code hl_variable" href="#a8c213f822f1af2a3a3f84d8eb94222dd">log</a>, <span class="stringliteral">&quot;Failed to write {}&quot;</span>, reactantFilename);</div>
+<div class="line"><span class="lineno">  257</span>  }</div>
+<div class="line"><span class="lineno">  258</span> </div>
+<div class="line"><span class="lineno">  259</span>  <span class="keywordflow">if</span> (<a class="code hl_variable" href="#ab600919c7533448be029b39a10770ecb">newStateFlag</a>) {</div>
+<div class="line"><span class="lineno">  260</span>    std::string productFilename(<span class="stringliteral">&quot;product.con&quot;</span>);</div>
+<div class="line"><span class="lineno">  261</span>    <a class="code hl_variable" href="#a168d1889140b473e2d0f71788f207b84">returnFiles</a>.push_back(productFilename);</div>
+<div class="line"><span class="lineno">  262</span>    <span class="keywordflow">if</span> (!<a class="code hl_function" href="namespaceeonc_1_1io.html#af66b2723d892a4095754f9b0354b4f78">eonc::io::io_ok</a>(<a class="code hl_variable" href="#a5e30efb7baa6f5088bb7ef8bede8af87">product</a>-&gt;matter2con(productFilename))) {</div>
+<div class="line"><span class="lineno">  263</span>      QUILL_LOG_ERROR(<a class="code hl_variable" href="#a8c213f822f1af2a3a3f84d8eb94222dd">log</a>, <span class="stringliteral">&quot;Failed to write {}&quot;</span>, productFilename);</div>
+<div class="line"><span class="lineno">  264</span>    }</div>
+<div class="line"><span class="lineno">  265</span> </div>
+<div class="line"><span class="lineno">  266</span>    <span class="keywordflow">if</span> (<a class="code hl_variable" href="classeonc_1_1Job.html#a9f0bfab75a98f383ba58f1c592fd2500">params</a>.parallel_replica_options().refine_transition) {</div>
+<div class="line"><span class="lineno">  267</span>      std::string saddleFilename(<span class="stringliteral">&quot;saddle.con&quot;</span>);</div>
+<div class="line"><span class="lineno">  268</span>      <a class="code hl_variable" href="#a168d1889140b473e2d0f71788f207b84">returnFiles</a>.push_back(saddleFilename);</div>
+<div class="line"><span class="lineno">  269</span>      <span class="keywordflow">if</span> (!<a class="code hl_function" href="namespaceeonc_1_1io.html#af66b2723d892a4095754f9b0354b4f78">eonc::io::io_ok</a>(<a class="code hl_variable" href="#a3ad5c43bac2ea834829bcfd0a9eecc46">saddle</a>-&gt;matter2con(saddleFilename))) {</div>
+<div class="line"><span class="lineno">  270</span>        QUILL_LOG_ERROR(<a class="code hl_variable" href="#a8c213f822f1af2a3a3f84d8eb94222dd">log</a>, <span class="stringliteral">&quot;Failed to write {}&quot;</span>, saddleFilename);</div>
+<div class="line"><span class="lineno">  271</span>      }</div>
+<div class="line"><span class="lineno">  272</span>    }</div>
+<div class="line"><span class="lineno">  273</span>  }</div>
+<div class="line"><span class="lineno">  274</span>}</div>
 <div class="ttc" id="aclasseonc_1_1ReplicaDynamicsJob_html_a16ca616aa1cb47bfa738eb586b5d0dfa"><div class="ttname"><a href="#a16ca616aa1cb47bfa738eb586b5d0dfa">eonc::ReplicaDynamicsJob::minCorrectedTime</a></div><div class="ttdeci">double minCorrectedTime</div><div class="ttdef"><b>Definition</b> <a href="ReplicaDynamicsJob_8h_source.html#l00060">ReplicaDynamicsJob.h:60</a></div></div>
 <div class="ttc" id="aclasseonc_1_1ReplicaDynamicsJob_html_ab600919c7533448be029b39a10770ecb"><div class="ttname"><a href="#ab600919c7533448be029b39a10770ecb">eonc::ReplicaDynamicsJob::newStateFlag</a></div><div class="ttdeci">bool newStateFlag</div><div class="ttdef"><b>Definition</b> <a href="ReplicaDynamicsJob_8h_source.html#l00049">ReplicaDynamicsJob.h:49</a></div></div>
 </div><!-- fragment -->

@@ -256,6 +256,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:abcb8bcb21464ed77da1ce978bc4d8243" id="r_abcb8bcb21464ed77da1ce978bc4d8243"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#abcb8bcb21464ed77da1ce978bc4d8243">~AMS</a> ()</td></tr>
 <tr class="memitem:a829054909bdffc90c70d5dda282ea220" id="r_a829054909bdffc90c70d5dda282ea220"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a829054909bdffc90c70d5dda282ea220">initialize</a> ()</td></tr>
 <tr class="memitem:a2ccc750efd099a39dcb929a6e1a0c3cf" id="r_a2ccc750efd099a39dcb929a6e1a0c3cf"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a2ccc750efd099a39dcb929a6e1a0c3cf">cleanMemory</a> (void)</td></tr>
+<tr class="memitem:afa08d97c2716dfe337ba59ac50b1a54c" id="r_afa08d97c2716dfe337ba59ac50b1a54c"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#afa08d97c2716dfe337ba59ac50b1a54c">isThreadSafe</a> () const noexcept override</td></tr>
+<tr class="memdesc:afa08d97c2716dfe337ba59ac50b1a54c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether this potential's <a class="el" href="#ad04b4329073d29965c46346bfa879e99">force()</a> can be called from multiple threads on the SAME instance.  <br /></td></tr>
 <tr class="memitem:ad04b4329073d29965c46346bfa879e99" id="r_ad04b4329073d29965c46346bfa879e99"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ad04b4329073d29965c46346bfa879e99">force</a> (long N, const double *R, const int *atomicNrs, double *F, double *U, double *variance, const double *box)</td></tr>
 <tr class="inherit_header pub_methods_classeonc_1_1Potential"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pub_methods_classeonc_1_1Potential')"><span class="dynarrow"><span class="arrowhead closed"></span></span>Public Member Functions inherited from <a class="el" href="classeonc_1_1Potential.html">eonc::Potential</a></td></tr>
 <tr class="memitem:ad78bc42ff8490f74c5208c32f471fd18 inherit pub_methods_classeonc_1_1Potential" id="r_ad78bc42ff8490f74c5208c32f471fd18"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="classeonc_1_1Potential.html#ad78bc42ff8490f74c5208c32f471fd18">recordForceCall</a> () noexcept</td></tr>
@@ -283,8 +285,6 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a85b0a3456f6528d8c464ab4b5774878e inherit pub_methods_classeonc_1_1Potential"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether this is a surrogate (GP) potential.  <br /></td></tr>
 <tr class="memitem:ac4c9e9deaa0e73fa27ff97b6d6acad98 inherit pub_methods_classeonc_1_1Potential" id="r_ac4c9e9deaa0e73fa27ff97b6d6acad98"><td class="memItemLeft">virtual bool&#160;</td><td class="memItemRight"><a class="el" href="classeonc_1_1Potential.html#ac4c9e9deaa0e73fa27ff97b6d6acad98">requiresIsolatedMoleculeLayout</a> () const noexcept</td></tr>
 <tr class="memdesc:ac4c9e9deaa0e73fa27ff97b6d6acad98 inherit pub_methods_classeonc_1_1Potential"><td class="mdescLeft">&#160;</td><td class="mdescRight">True for molecular QM / non-PBC backends (NWChem socket, <a class="el" href="classASE.html">ASE</a> ORCA/NWChem, …).  <br /></td></tr>
-<tr class="memitem:af6c385eb52d3764246416ea389c84131 inherit pub_methods_classeonc_1_1Potential" id="r_af6c385eb52d3764246416ea389c84131"><td class="memItemLeft">virtual bool&#160;</td><td class="memItemRight"><a class="el" href="classeonc_1_1Potential.html#af6c385eb52d3764246416ea389c84131">isThreadSafe</a> () const noexcept</td></tr>
-<tr class="memdesc:af6c385eb52d3764246416ea389c84131 inherit pub_methods_classeonc_1_1Potential"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether this potential's <a class="el" href="classeonc_1_1Potential.html#a51a8f3110935f320fe1bfca4efa3bbb3">force()</a> can be called from multiple threads on the SAME instance.  <br /></td></tr>
 <tr class="memitem:ac0b6310014f5d95811c5e0ec451568ba inherit pub_methods_classeonc_1_1Potential" id="r_ac0b6310014f5d95811c5e0ec451568ba"><td class="memItemLeft">virtual unsigned&#160;</td><td class="memItemRight"><a class="el" href="classeonc_1_1Potential.html#ac0b6310014f5d95811c5e0ec451568ba">layoutFlags</a> () const noexcept</td></tr>
 <tr class="memitem:a8065b9661fcb0b025d397928243c987c inherit pub_methods_classeonc_1_1Potential" id="r_a8065b9661fcb0b025d397928243c987c"><td class="memItemLeft">virtual bool&#160;</td><td class="memItemRight"><a class="el" href="classeonc_1_1Potential.html#a8065b9661fcb0b025d397928243c987c">isSharedInstanceThreadSafe</a> () const noexcept</td></tr>
 <tr class="memdesc:a8065b9661fcb0b025d397928243c987c inherit pub_methods_classeonc_1_1Potential"><td class="mdescLeft">&#160;</td><td class="mdescRight">Conservative gate for sharing one <a class="el" href="classeonc_1_1Potential.html">Potential</a> instance across threads.  <br /></td></tr>
@@ -339,7 +339,7 @@ Private Attributes</h2></td></tr>
 <tr class="memitem:aa6a7e72e9bef2925d8864329b37a1ae3" id="r_aa6a7e72e9bef2925d8864329b37a1ae3"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="#aa6a7e72e9bef2925d8864329b37a1ae3">basis</a></td></tr>
 <tr class="memitem:a19af403714c209d9bafb5e501ec340fd" id="r_a19af403714c209d9bafb5e501ec340fd"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="#a19af403714c209d9bafb5e501ec340fd">engine_setup</a></td></tr>
 <tr class="memitem:a9a7ed6d303fabda2ed3bfb8403e1d686" id="r_a9a7ed6d303fabda2ed3bfb8403e1d686"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="#a9a7ed6d303fabda2ed3bfb8403e1d686">engine_lower</a></td></tr>
-<tr class="memitem:a851e88c572f452fc2f6abf54fdebab02" id="r_a851e88c572f452fc2f6abf54fdebab02"><td class="memItemLeft">boost::process::native_environment&#160;</td><td class="memItemRight"><a class="el" href="#a851e88c572f452fc2f6abf54fdebab02">nativenv</a></td></tr>
+<tr class="memitem:aa798c0f8f4470d05d130f7804d977550" id="r_aa798c0f8f4470d05d130f7804d977550"><td class="memItemLeft">boost::process::environment&#160;</td><td class="memItemRight"><a class="el" href="#aa798c0f8f4470d05d130f7804d977550">nativenv</a></td></tr>
 <tr class="memitem:abefc9c4e814d7680851494c27005e012" id="r_abefc9c4e814d7680851494c27005e012"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#abefc9c4e814d7680851494c27005e012">amsevals</a> {0}</td></tr>
 <tr class="memitem:a5d9f3a5998a266b886059977067fe758" id="r_a5d9f3a5998a266b886059977067fe758"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a5d9f3a5998a266b886059977067fe758">first_run</a></td></tr>
 <tr class="memitem:a5cc4afa0007d0561b396f42201352267" id="r_a5cc4afa0007d0561b396f42201352267"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a5cc4afa0007d0561b396f42201352267">can_restart</a></td></tr>
@@ -365,7 +365,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock">
-<p class="definition">Definition at line <a class="el" href="AMS_8h_source.html#l00033">33</a> of file <a class="el" href="AMS_8h_source.html">AMS.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="AMS_8h_source.html#l00034">34</a> of file <a class="el" href="AMS_8h_source.html">AMS.h</a>.</p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="aaea4022f49aee1ff07261cd7154c70cd" name="aaea4022f49aee1ff07261cd7154c70cd"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#aaea4022f49aee1ff07261cd7154c70cd">&#9670;&#160;</a></span>AMS()</h2>
@@ -393,66 +393,58 @@ Additional Inherited Members</h2></td></tr>
 <div class="line"><span class="lineno">   37</span>  this-&gt;<a class="code hl_variable" href="#ad1365e693518c36e72070c68753d41ed">resources</a> = p.<a class="code hl_function" href="classeonc_1_1Parameters.html#a3c776a6b6bb30fe5aff7608ec8069548">ams_options</a>().<a class="code hl_variable" href="structeonc_1_1ams__options__t.html#a84a737ec4b55fa5d8e5db19a0e9e7816">resources</a>;</div>
 <div class="line"><span class="lineno">   38</span>  this-&gt;<a class="code hl_variable" href="#aa6a7e72e9bef2925d8864329b37a1ae3">basis</a> = p.<a class="code hl_function" href="classeonc_1_1Parameters.html#a3c776a6b6bb30fe5aff7608ec8069548">ams_options</a>().<a class="code hl_variable" href="structeonc_1_1ams__options__t.html#aff1c62cfa7da8abbd9b3181f968be02b">basis</a>;</div>
 <div class="line"><span class="lineno">   39</span>  this-&gt;<a class="code hl_variable" href="#a19af403714c209d9bafb5e501ec340fd">engine_setup</a> = <a class="code hl_function" href="#ab6936d7682fce14f6a2d4cfa25727e34">generate_run</a>(p);</div>
-<div class="line"><span class="lineno">   40</span>  <span class="comment">// Environment</span></div>
-<div class="line"><span class="lineno">   41</span>  <span class="comment">// TODO: Add more checks for how this can be set</span></div>
-<div class="line"><span class="lineno">   42</span>  <span class="keywordflow">if</span> (p.<a class="code hl_function" href="classeonc_1_1Parameters.html#a3c776a6b6bb30fe5aff7608ec8069548">ams_options</a>().<a class="code hl_variable" href="structeonc_1_1ams__options__t.html#aec9af08f479f20b0940d06311f7a4c04">env</a>.<a class="code hl_variable" href="structeonc_1_1ams__options__t_1_1env__t.html#a65bce269f73ce0421eac720e995a65ee">amshome</a>.empty() &amp;&amp;</div>
-<div class="line"><span class="lineno">   43</span>      p.<a class="code hl_function" href="classeonc_1_1Parameters.html#a3c776a6b6bb30fe5aff7608ec8069548">ams_options</a>().<a class="code hl_variable" href="structeonc_1_1ams__options__t.html#aec9af08f479f20b0940d06311f7a4c04">env</a>.<a class="code hl_variable" href="structeonc_1_1ams__options__t_1_1env__t.html#ab479994375b314a87191ca21c981516d">scm_tmpdir</a>.empty() &amp;&amp;</div>
-<div class="line"><span class="lineno">   44</span>      p.<a class="code hl_function" href="classeonc_1_1Parameters.html#a3c776a6b6bb30fe5aff7608ec8069548">ams_options</a>().<a class="code hl_variable" href="structeonc_1_1ams__options__t.html#aec9af08f479f20b0940d06311f7a4c04">env</a>.<a class="code hl_variable" href="structeonc_1_1ams__options__t_1_1env__t.html#a934b172b3b2eaf60c064622a11e31ad9">scmlicense</a>.empty() &amp;&amp;</div>
-<div class="line"><span class="lineno">   45</span>      p.<a class="code hl_function" href="classeonc_1_1Parameters.html#a3c776a6b6bb30fe5aff7608ec8069548">ams_options</a>().<a class="code hl_variable" href="structeonc_1_1ams__options__t.html#aec9af08f479f20b0940d06311f7a4c04">env</a>.<a class="code hl_variable" href="structeonc_1_1ams__options__t_1_1env__t.html#a61d68102b122abec48edb8e930be9397">scm_pythondir</a>.empty() &amp;&amp;</div>
-<div class="line"><span class="lineno">   46</span>      p.<a class="code hl_function" href="classeonc_1_1Parameters.html#a3c776a6b6bb30fe5aff7608ec8069548">ams_options</a>().<a class="code hl_variable" href="structeonc_1_1ams__options__t.html#aec9af08f479f20b0940d06311f7a4c04">env</a>.<a class="code hl_variable" href="structeonc_1_1ams__options__t_1_1env__t.html#a9e606ccc5d16fa7624495d656e6d8f90">amsbin</a>.empty() &amp;&amp;</div>
-<div class="line"><span class="lineno">   47</span>      p.<a class="code hl_function" href="classeonc_1_1Parameters.html#a3c776a6b6bb30fe5aff7608ec8069548">ams_options</a>().<a class="code hl_variable" href="structeonc_1_1ams__options__t.html#aec9af08f479f20b0940d06311f7a4c04">env</a>.<a class="code hl_variable" href="structeonc_1_1ams__options__t_1_1env__t.html#a01afe303c8f4ffc96ded585587c21054">amsresources</a>.empty()) {</div>
-<div class="line"><span class="lineno">   48</span>    <a class="code hl_variable" href="#a851e88c572f452fc2f6abf54fdebab02">nativenv</a> = boost::this_process::environment();</div>
-<div class="line"><span class="lineno">   49</span>  } <span class="keywordflow">else</span> {</div>
-<div class="line"><span class="lineno">   50</span>    <a class="code hl_variable" href="#a851e88c572f452fc2f6abf54fdebab02">nativenv</a> = boost::this_process::environment();</div>
-<div class="line"><span class="lineno">   51</span>    <span class="comment">// Some of these can derive from the others</span></div>
-<div class="line"><span class="lineno">   52</span>    <a class="code hl_variable" href="#a851e88c572f452fc2f6abf54fdebab02">nativenv</a>[<span class="stringliteral">&quot;AMSHOME&quot;</span>] = p.<a class="code hl_function" href="classeonc_1_1Parameters.html#a3c776a6b6bb30fe5aff7608ec8069548">ams_options</a>().<a class="code hl_variable" href="structeonc_1_1ams__options__t.html#aec9af08f479f20b0940d06311f7a4c04">env</a>.<a class="code hl_variable" href="structeonc_1_1ams__options__t_1_1env__t.html#a65bce269f73ce0421eac720e995a65ee">amshome</a>;</div>
-<div class="line"><span class="lineno">   53</span>    <a class="code hl_variable" href="#a851e88c572f452fc2f6abf54fdebab02">nativenv</a>[<span class="stringliteral">&quot;SCM_TMPDIR&quot;</span>] = p.<a class="code hl_function" href="classeonc_1_1Parameters.html#a3c776a6b6bb30fe5aff7608ec8069548">ams_options</a>().<a class="code hl_variable" href="structeonc_1_1ams__options__t.html#aec9af08f479f20b0940d06311f7a4c04">env</a>.<a class="code hl_variable" href="structeonc_1_1ams__options__t_1_1env__t.html#ab479994375b314a87191ca21c981516d">scm_tmpdir</a>;</div>
-<div class="line"><span class="lineno">   54</span>    <a class="code hl_variable" href="#a851e88c572f452fc2f6abf54fdebab02">nativenv</a>[<span class="stringliteral">&quot;SCMLICENSE&quot;</span>] = p.<a class="code hl_function" href="classeonc_1_1Parameters.html#a3c776a6b6bb30fe5aff7608ec8069548">ams_options</a>().<a class="code hl_variable" href="structeonc_1_1ams__options__t.html#aec9af08f479f20b0940d06311f7a4c04">env</a>.<a class="code hl_variable" href="structeonc_1_1ams__options__t_1_1env__t.html#a934b172b3b2eaf60c064622a11e31ad9">scmlicense</a>;</div>
-<div class="line"><span class="lineno">   55</span>    <a class="code hl_variable" href="#a851e88c572f452fc2f6abf54fdebab02">nativenv</a>[<span class="stringliteral">&quot;SCM_PYTHONDIR&quot;</span>] = p.<a class="code hl_function" href="classeonc_1_1Parameters.html#a3c776a6b6bb30fe5aff7608ec8069548">ams_options</a>().<a class="code hl_variable" href="structeonc_1_1ams__options__t.html#aec9af08f479f20b0940d06311f7a4c04">env</a>.<a class="code hl_variable" href="structeonc_1_1ams__options__t_1_1env__t.html#a61d68102b122abec48edb8e930be9397">scm_pythondir</a>;</div>
-<div class="line"><span class="lineno">   56</span>    <a class="code hl_variable" href="#a851e88c572f452fc2f6abf54fdebab02">nativenv</a>[<span class="stringliteral">&quot;AMSBIN&quot;</span>] = p.<a class="code hl_function" href="classeonc_1_1Parameters.html#a3c776a6b6bb30fe5aff7608ec8069548">ams_options</a>().<a class="code hl_variable" href="structeonc_1_1ams__options__t.html#aec9af08f479f20b0940d06311f7a4c04">env</a>.<a class="code hl_variable" href="structeonc_1_1ams__options__t_1_1env__t.html#a9e606ccc5d16fa7624495d656e6d8f90">amsbin</a>;</div>
-<div class="line"><span class="lineno">   57</span>    <a class="code hl_variable" href="#a851e88c572f452fc2f6abf54fdebab02">nativenv</a>[<span class="stringliteral">&quot;AMSRESOURCES&quot;</span>] = p.<a class="code hl_function" href="classeonc_1_1Parameters.html#a3c776a6b6bb30fe5aff7608ec8069548">ams_options</a>().<a class="code hl_variable" href="structeonc_1_1ams__options__t.html#aec9af08f479f20b0940d06311f7a4c04">env</a>.<a class="code hl_variable" href="structeonc_1_1ams__options__t_1_1env__t.html#a01afe303c8f4ffc96ded585587c21054">amsresources</a>;</div>
-<div class="line"><span class="lineno">   58</span>    <a class="code hl_variable" href="#a851e88c572f452fc2f6abf54fdebab02">nativenv</a>[<span class="stringliteral">&quot;PATH&quot;</span>] += p.<a class="code hl_function" href="classeonc_1_1Parameters.html#a3c776a6b6bb30fe5aff7608ec8069548">ams_options</a>().<a class="code hl_variable" href="structeonc_1_1ams__options__t.html#aec9af08f479f20b0940d06311f7a4c04">env</a>.<a class="code hl_variable" href="structeonc_1_1ams__options__t_1_1env__t.html#a9e606ccc5d16fa7624495d656e6d8f90">amsbin</a>;</div>
-<div class="line"><span class="lineno">   59</span>  }</div>
-<div class="line"><span class="lineno">   60</span>  <span class="comment">// Do not pass &quot;&quot; in the config files</span></div>
-<div class="line"><span class="lineno">   61</span>  <a class="code hl_variable" href="#abefc9c4e814d7680851494c27005e012">amsevals</a> = 0;</div>
-<div class="line"><span class="lineno">   62</span>  <span class="comment">// TODO: Optimize and reuse existing files Currently each Matter will</span></div>
-<div class="line"><span class="lineno">   63</span>  <span class="comment">// recreate the folders It should instead figure out if results exist and</span></div>
-<div class="line"><span class="lineno">   64</span>  <span class="comment">// use them</span></div>
-<div class="line"><span class="lineno">   65</span>  this-&gt;<a class="code hl_variable" href="#a5d9f3a5998a266b886059977067fe758">first_run</a> = <span class="keyword">true</span>;</div>
-<div class="line"><span class="lineno">   66</span>  <span class="comment">// Determine if the engine supports restarts</span></div>
-<div class="line"><span class="lineno">   67</span>  <span class="keywordflow">if</span> (<a class="code hl_variable" href="#a31b0ec463048578feebbd99e3ed9b5fa">engine</a> == <span class="stringliteral">&quot;MOPAC&quot;</span>) {</div>
-<div class="line"><span class="lineno">   68</span>    this-&gt;<a class="code hl_variable" href="#a5cc4afa0007d0561b396f42201352267">can_restart</a> = <span class="keyword">false</span>;</div>
-<div class="line"><span class="lineno">   69</span>    this-&gt;<a class="code hl_variable" href="#a69987cc14414caeed1ec1b5ca22aae8e">cjob</a> = <span class="stringliteral">&quot;amsResults&quot;</span>;</div>
-<div class="line"><span class="lineno">   70</span>    this-&gt;<a class="code hl_variable" href="#a0072736a8f916c6ba2533255eea32d82">pjob</a> = <span class="stringliteral">&quot;amsResults&quot;</span>;</div>
-<div class="line"><span class="lineno">   71</span>  } <span class="keywordflow">else</span> {</div>
-<div class="line"><span class="lineno">   72</span>    this-&gt;<a class="code hl_variable" href="#a5cc4afa0007d0561b396f42201352267">can_restart</a> = <span class="keyword">true</span>;</div>
-<div class="line"><span class="lineno">   73</span>    this-&gt;<a class="code hl_variable" href="#a69987cc14414caeed1ec1b5ca22aae8e">cjob</a> = <span class="stringliteral">&quot;firstRun&quot;</span>;</div>
-<div class="line"><span class="lineno">   74</span>    this-&gt;<a class="code hl_variable" href="#a0072736a8f916c6ba2533255eea32d82">pjob</a> = <span class="stringliteral">&quot;secondRun&quot;</span>;</div>
-<div class="line"><span class="lineno">   75</span>  }</div>
-<div class="line"><span class="lineno">   76</span>  <span class="keywordflow">return</span>;</div>
-<div class="line"><span class="lineno">   77</span>}</div>
-<div class="ttc" id="aclassAMS_html_a0072736a8f916c6ba2533255eea32d82"><div class="ttname"><a href="#a0072736a8f916c6ba2533255eea32d82">AMS::pjob</a></div><div class="ttdeci">std::string pjob</div><div class="ttdef"><b>Definition</b> <a href="AMS_8h_source.html#l00065">AMS.h:65</a></div></div>
-<div class="ttc" id="aclassAMS_html_a13285bf033f83fe66ce0f94e2260b832"><div class="ttname"><a href="#a13285bf033f83fe66ce0f94e2260b832">AMS::forcefield</a></div><div class="ttdeci">std::string forcefield</div><div class="ttdef"><b>Definition</b> <a href="AMS_8h_source.html#l00057">AMS.h:57</a></div></div>
-<div class="ttc" id="aclassAMS_html_a19af403714c209d9bafb5e501ec340fd"><div class="ttname"><a href="#a19af403714c209d9bafb5e501ec340fd">AMS::engine_setup</a></div><div class="ttdeci">std::string engine_setup</div><div class="ttdef"><b>Definition</b> <a href="AMS_8h_source.html#l00058">AMS.h:58</a></div></div>
-<div class="ttc" id="aclassAMS_html_a31b0ec463048578feebbd99e3ed9b5fa"><div class="ttname"><a href="#a31b0ec463048578feebbd99e3ed9b5fa">AMS::engine</a></div><div class="ttdeci">std::string engine</div><div class="ttdef"><b>Definition</b> <a href="AMS_8h_source.html#l00057">AMS.h:57</a></div></div>
-<div class="ttc" id="aclassAMS_html_a5cc4afa0007d0561b396f42201352267"><div class="ttname"><a href="#a5cc4afa0007d0561b396f42201352267">AMS::can_restart</a></div><div class="ttdeci">bool can_restart</div><div class="ttdef"><b>Definition</b> <a href="AMS_8h_source.html#l00064">AMS.h:64</a></div></div>
-<div class="ttc" id="aclassAMS_html_a5d9f3a5998a266b886059977067fe758"><div class="ttname"><a href="#a5d9f3a5998a266b886059977067fe758">AMS::first_run</a></div><div class="ttdeci">bool first_run</div><div class="ttdef"><b>Definition</b> <a href="AMS_8h_source.html#l00064">AMS.h:64</a></div></div>
-<div class="ttc" id="aclassAMS_html_a69987cc14414caeed1ec1b5ca22aae8e"><div class="ttname"><a href="#a69987cc14414caeed1ec1b5ca22aae8e">AMS::cjob</a></div><div class="ttdeci">std::string cjob</div><div class="ttdef"><b>Definition</b> <a href="AMS_8h_source.html#l00065">AMS.h:65</a></div></div>
-<div class="ttc" id="aclassAMS_html_a851e88c572f452fc2f6abf54fdebab02"><div class="ttname"><a href="#a851e88c572f452fc2f6abf54fdebab02">AMS::nativenv</a></div><div class="ttdeci">boost::process::native_environment nativenv</div><div class="ttdef"><b>Definition</b> <a href="AMS_8h_source.html#l00062">AMS.h:62</a></div></div>
-<div class="ttc" id="aclassAMS_html_a893a99daf674a4093e2f9042f09354ed"><div class="ttname"><a href="#a893a99daf674a4093e2f9042f09354ed">AMS::xc</a></div><div class="ttdeci">std::string xc</div><div class="ttdef"><b>Definition</b> <a href="AMS_8h_source.html#l00057">AMS.h:57</a></div></div>
-<div class="ttc" id="aclassAMS_html_aa6a7e72e9bef2925d8864329b37a1ae3"><div class="ttname"><a href="#aa6a7e72e9bef2925d8864329b37a1ae3">AMS::basis</a></div><div class="ttdeci">std::string basis</div><div class="ttdef"><b>Definition</b> <a href="AMS_8h_source.html#l00057">AMS.h:57</a></div></div>
+<div class="line"><span class="lineno">   40</span>  <span class="comment">// Environment (detached copy so per-potential config does not clobber the</span></div>
+<div class="line"><span class="lineno">   41</span>  <span class="comment">// process environment, and only override keys that are explicitly set)</span></div>
+<div class="line"><span class="lineno">   42</span>  <a class="code hl_variable" href="#aa798c0f8f4470d05d130f7804d977550">nativenv</a> = boost::process::environment(boost::this_process::environment());</div>
+<div class="line"><span class="lineno">   43</span>  <span class="keyword">const</span> <span class="keyword">auto</span> &amp;ams_env = p.<a class="code hl_function" href="classeonc_1_1Parameters.html#a3c776a6b6bb30fe5aff7608ec8069548">ams_options</a>().<a class="code hl_variable" href="structeonc_1_1ams__options__t.html#aec9af08f479f20b0940d06311f7a4c04">env</a>;</div>
+<div class="line"><span class="lineno">   44</span>  <span class="keywordflow">if</span> (!ams_env.amshome.empty())</div>
+<div class="line"><span class="lineno">   45</span>    <a class="code hl_variable" href="#aa798c0f8f4470d05d130f7804d977550">nativenv</a>[<span class="stringliteral">&quot;AMSHOME&quot;</span>] = ams_env.amshome;</div>
+<div class="line"><span class="lineno">   46</span>  <span class="keywordflow">if</span> (!ams_env.scm_tmpdir.empty())</div>
+<div class="line"><span class="lineno">   47</span>    <a class="code hl_variable" href="#aa798c0f8f4470d05d130f7804d977550">nativenv</a>[<span class="stringliteral">&quot;SCM_TMPDIR&quot;</span>] = ams_env.scm_tmpdir;</div>
+<div class="line"><span class="lineno">   48</span>  <span class="keywordflow">if</span> (!ams_env.scmlicense.empty())</div>
+<div class="line"><span class="lineno">   49</span>    <a class="code hl_variable" href="#aa798c0f8f4470d05d130f7804d977550">nativenv</a>[<span class="stringliteral">&quot;SCMLICENSE&quot;</span>] = ams_env.scmlicense;</div>
+<div class="line"><span class="lineno">   50</span>  <span class="keywordflow">if</span> (!ams_env.scm_pythondir.empty())</div>
+<div class="line"><span class="lineno">   51</span>    <a class="code hl_variable" href="#aa798c0f8f4470d05d130f7804d977550">nativenv</a>[<span class="stringliteral">&quot;SCM_PYTHONDIR&quot;</span>] = ams_env.scm_pythondir;</div>
+<div class="line"><span class="lineno">   52</span>  <span class="keywordflow">if</span> (!ams_env.amsbin.empty()) {</div>
+<div class="line"><span class="lineno">   53</span>    <a class="code hl_variable" href="#aa798c0f8f4470d05d130f7804d977550">nativenv</a>[<span class="stringliteral">&quot;AMSBIN&quot;</span>] = ams_env.amsbin;</div>
+<div class="line"><span class="lineno">   54</span>    <a class="code hl_variable" href="#aa798c0f8f4470d05d130f7804d977550">nativenv</a>[<span class="stringliteral">&quot;PATH&quot;</span>] += ams_env.amsbin;</div>
+<div class="line"><span class="lineno">   55</span>  }</div>
+<div class="line"><span class="lineno">   56</span>  <span class="keywordflow">if</span> (!ams_env.amsresources.empty())</div>
+<div class="line"><span class="lineno">   57</span>    <a class="code hl_variable" href="#aa798c0f8f4470d05d130f7804d977550">nativenv</a>[<span class="stringliteral">&quot;AMSRESOURCES&quot;</span>] = ams_env.amsresources;</div>
+<div class="line"><span class="lineno">   58</span>  <span class="comment">// Do not pass &quot;&quot; in the config files</span></div>
+<div class="line"><span class="lineno">   59</span>  <a class="code hl_variable" href="#abefc9c4e814d7680851494c27005e012">amsevals</a> = 0;</div>
+<div class="line"><span class="lineno">   60</span>  <span class="comment">// TODO: Optimize and reuse existing files Currently each Matter will</span></div>
+<div class="line"><span class="lineno">   61</span>  <span class="comment">// recreate the folders It should instead figure out if results exist and</span></div>
+<div class="line"><span class="lineno">   62</span>  <span class="comment">// use them</span></div>
+<div class="line"><span class="lineno">   63</span>  this-&gt;<a class="code hl_variable" href="#a5d9f3a5998a266b886059977067fe758">first_run</a> = <span class="keyword">true</span>;</div>
+<div class="line"><span class="lineno">   64</span>  <span class="comment">// Determine if the engine supports restarts</span></div>
+<div class="line"><span class="lineno">   65</span>  <span class="keywordflow">if</span> (<a class="code hl_variable" href="#a31b0ec463048578feebbd99e3ed9b5fa">engine</a> == <span class="stringliteral">&quot;MOPAC&quot;</span>) {</div>
+<div class="line"><span class="lineno">   66</span>    this-&gt;<a class="code hl_variable" href="#a5cc4afa0007d0561b396f42201352267">can_restart</a> = <span class="keyword">false</span>;</div>
+<div class="line"><span class="lineno">   67</span>    this-&gt;<a class="code hl_variable" href="#a69987cc14414caeed1ec1b5ca22aae8e">cjob</a> = <span class="stringliteral">&quot;amsResults&quot;</span>;</div>
+<div class="line"><span class="lineno">   68</span>    this-&gt;<a class="code hl_variable" href="#a0072736a8f916c6ba2533255eea32d82">pjob</a> = <span class="stringliteral">&quot;amsResults&quot;</span>;</div>
+<div class="line"><span class="lineno">   69</span>  } <span class="keywordflow">else</span> {</div>
+<div class="line"><span class="lineno">   70</span>    this-&gt;<a class="code hl_variable" href="#a5cc4afa0007d0561b396f42201352267">can_restart</a> = <span class="keyword">true</span>;</div>
+<div class="line"><span class="lineno">   71</span>    this-&gt;<a class="code hl_variable" href="#a69987cc14414caeed1ec1b5ca22aae8e">cjob</a> = <span class="stringliteral">&quot;firstRun&quot;</span>;</div>
+<div class="line"><span class="lineno">   72</span>    this-&gt;<a class="code hl_variable" href="#a0072736a8f916c6ba2533255eea32d82">pjob</a> = <span class="stringliteral">&quot;secondRun&quot;</span>;</div>
+<div class="line"><span class="lineno">   73</span>  }</div>
+<div class="line"><span class="lineno">   74</span>  <span class="keywordflow">return</span>;</div>
+<div class="line"><span class="lineno">   75</span>}</div>
+<div class="ttc" id="aclassAMS_html_a0072736a8f916c6ba2533255eea32d82"><div class="ttname"><a href="#a0072736a8f916c6ba2533255eea32d82">AMS::pjob</a></div><div class="ttdeci">std::string pjob</div><div class="ttdef"><b>Definition</b> <a href="AMS_8h_source.html#l00067">AMS.h:67</a></div></div>
+<div class="ttc" id="aclassAMS_html_a13285bf033f83fe66ce0f94e2260b832"><div class="ttname"><a href="#a13285bf033f83fe66ce0f94e2260b832">AMS::forcefield</a></div><div class="ttdeci">std::string forcefield</div><div class="ttdef"><b>Definition</b> <a href="AMS_8h_source.html#l00059">AMS.h:59</a></div></div>
+<div class="ttc" id="aclassAMS_html_a19af403714c209d9bafb5e501ec340fd"><div class="ttname"><a href="#a19af403714c209d9bafb5e501ec340fd">AMS::engine_setup</a></div><div class="ttdeci">std::string engine_setup</div><div class="ttdef"><b>Definition</b> <a href="AMS_8h_source.html#l00060">AMS.h:60</a></div></div>
+<div class="ttc" id="aclassAMS_html_a31b0ec463048578feebbd99e3ed9b5fa"><div class="ttname"><a href="#a31b0ec463048578feebbd99e3ed9b5fa">AMS::engine</a></div><div class="ttdeci">std::string engine</div><div class="ttdef"><b>Definition</b> <a href="AMS_8h_source.html#l00059">AMS.h:59</a></div></div>
+<div class="ttc" id="aclassAMS_html_a5cc4afa0007d0561b396f42201352267"><div class="ttname"><a href="#a5cc4afa0007d0561b396f42201352267">AMS::can_restart</a></div><div class="ttdeci">bool can_restart</div><div class="ttdef"><b>Definition</b> <a href="AMS_8h_source.html#l00066">AMS.h:66</a></div></div>
+<div class="ttc" id="aclassAMS_html_a5d9f3a5998a266b886059977067fe758"><div class="ttname"><a href="#a5d9f3a5998a266b886059977067fe758">AMS::first_run</a></div><div class="ttdeci">bool first_run</div><div class="ttdef"><b>Definition</b> <a href="AMS_8h_source.html#l00066">AMS.h:66</a></div></div>
+<div class="ttc" id="aclassAMS_html_a69987cc14414caeed1ec1b5ca22aae8e"><div class="ttname"><a href="#a69987cc14414caeed1ec1b5ca22aae8e">AMS::cjob</a></div><div class="ttdeci">std::string cjob</div><div class="ttdef"><b>Definition</b> <a href="AMS_8h_source.html#l00067">AMS.h:67</a></div></div>
+<div class="ttc" id="aclassAMS_html_a893a99daf674a4093e2f9042f09354ed"><div class="ttname"><a href="#a893a99daf674a4093e2f9042f09354ed">AMS::xc</a></div><div class="ttdeci">std::string xc</div><div class="ttdef"><b>Definition</b> <a href="AMS_8h_source.html#l00059">AMS.h:59</a></div></div>
+<div class="ttc" id="aclassAMS_html_aa6a7e72e9bef2925d8864329b37a1ae3"><div class="ttname"><a href="#aa6a7e72e9bef2925d8864329b37a1ae3">AMS::basis</a></div><div class="ttdeci">std::string basis</div><div class="ttdef"><b>Definition</b> <a href="AMS_8h_source.html#l00059">AMS.h:59</a></div></div>
+<div class="ttc" id="aclassAMS_html_aa798c0f8f4470d05d130f7804d977550"><div class="ttname"><a href="#aa798c0f8f4470d05d130f7804d977550">AMS::nativenv</a></div><div class="ttdeci">boost::process::environment nativenv</div><div class="ttdef"><b>Definition</b> <a href="AMS_8h_source.html#l00064">AMS.h:64</a></div></div>
 <div class="ttc" id="aclassAMS_html_ab6936d7682fce14f6a2d4cfa25727e34"><div class="ttname"><a href="#ab6936d7682fce14f6a2d4cfa25727e34">AMS::generate_run</a></div><div class="ttdeci">std::string generate_run(const eonc::Parameters &amp;p)</div><div class="ttdef"><b>Definition</b> <a href="AMS_8cpp_source.html#l00452">AMS.cpp:452</a></div></div>
-<div class="ttc" id="aclassAMS_html_abefc9c4e814d7680851494c27005e012"><div class="ttname"><a href="#abefc9c4e814d7680851494c27005e012">AMS::amsevals</a></div><div class="ttdeci">int amsevals</div><div class="ttdef"><b>Definition</b> <a href="AMS_8h_source.html#l00063">AMS.h:63</a></div></div>
-<div class="ttc" id="aclassAMS_html_acdeaaf3a1a5667a38c9f52020061358e"><div class="ttname"><a href="#acdeaaf3a1a5667a38c9f52020061358e">AMS::model</a></div><div class="ttdeci">std::string model</div><div class="ttdef"><b>Definition</b> <a href="AMS_8h_source.html#l00057">AMS.h:57</a></div></div>
-<div class="ttc" id="aclassAMS_html_ad1365e693518c36e72070c68753d41ed"><div class="ttname"><a href="#ad1365e693518c36e72070c68753d41ed">AMS::resources</a></div><div class="ttdeci">std::string resources</div><div class="ttdef"><b>Definition</b> <a href="AMS_8h_source.html#l00057">AMS.h:57</a></div></div>
+<div class="ttc" id="aclassAMS_html_abefc9c4e814d7680851494c27005e012"><div class="ttname"><a href="#abefc9c4e814d7680851494c27005e012">AMS::amsevals</a></div><div class="ttdeci">int amsevals</div><div class="ttdef"><b>Definition</b> <a href="AMS_8h_source.html#l00065">AMS.h:65</a></div></div>
+<div class="ttc" id="aclassAMS_html_acdeaaf3a1a5667a38c9f52020061358e"><div class="ttname"><a href="#acdeaaf3a1a5667a38c9f52020061358e">AMS::model</a></div><div class="ttdeci">std::string model</div><div class="ttdef"><b>Definition</b> <a href="AMS_8h_source.html#l00059">AMS.h:59</a></div></div>
+<div class="ttc" id="aclassAMS_html_ad1365e693518c36e72070c68753d41ed"><div class="ttname"><a href="#ad1365e693518c36e72070c68753d41ed">AMS::resources</a></div><div class="ttdeci">std::string resources</div><div class="ttdef"><b>Definition</b> <a href="AMS_8h_source.html#l00059">AMS.h:59</a></div></div>
 <div class="ttc" id="aclasseonc_1_1Parameters_html_a3c776a6b6bb30fe5aff7608ec8069548"><div class="ttname"><a href="classeonc_1_1Parameters.html#a3c776a6b6bb30fe5aff7608ec8069548">eonc::Parameters::ams_options</a></div><div class="ttdeci">const ams_options_t &amp; ams_options() const</div><div class="ttdef"><b>Definition</b> <a href="ParametersAccess_8cpp_source.html#l00083">ParametersAccess.cpp:83</a></div></div>
 <div class="ttc" id="anamespaceeonc_html_a175de7946a44a0ade4cdbc0c762661d2a065d784b407aa4ed171c0461a8e7cca7"><div class="ttname"><a href="namespaceeonc.html#a175de7946a44a0ade4cdbc0c762661d2a065d784b407aa4ed171c0461a8e7cca7">eonc::PotType::AMS</a></div><div class="ttdeci">@ AMS</div><div class="ttdef"><b>Definition</b> <a href="BaseStructures_8h_source.html#l00059">BaseStructures.h:59</a></div></div>
-<div class="ttc" id="astructeonc_1_1ams__options__t_1_1env__t_html_a01afe303c8f4ffc96ded585587c21054"><div class="ttname"><a href="structeonc_1_1ams__options__t_1_1env__t.html#a01afe303c8f4ffc96ded585587c21054">eonc::ams_options_t::env_t::amsresources</a></div><div class="ttdeci">std::string amsresources</div><div class="ttdef"><b>Definition</b> <a href="ParametersOptions_8h_source.html#l00155">ParametersOptions.h:155</a></div></div>
-<div class="ttc" id="astructeonc_1_1ams__options__t_1_1env__t_html_a61d68102b122abec48edb8e930be9397"><div class="ttname"><a href="structeonc_1_1ams__options__t_1_1env__t.html#a61d68102b122abec48edb8e930be9397">eonc::ams_options_t::env_t::scm_pythondir</a></div><div class="ttdeci">std::string scm_pythondir</div><div class="ttdef"><b>Definition</b> <a href="ParametersOptions_8h_source.html#l00153">ParametersOptions.h:153</a></div></div>
-<div class="ttc" id="astructeonc_1_1ams__options__t_1_1env__t_html_a65bce269f73ce0421eac720e995a65ee"><div class="ttname"><a href="structeonc_1_1ams__options__t_1_1env__t.html#a65bce269f73ce0421eac720e995a65ee">eonc::ams_options_t::env_t::amshome</a></div><div class="ttdeci">std::string amshome</div><div class="ttdef"><b>Definition</b> <a href="ParametersOptions_8h_source.html#l00150">ParametersOptions.h:150</a></div></div>
-<div class="ttc" id="astructeonc_1_1ams__options__t_1_1env__t_html_a934b172b3b2eaf60c064622a11e31ad9"><div class="ttname"><a href="structeonc_1_1ams__options__t_1_1env__t.html#a934b172b3b2eaf60c064622a11e31ad9">eonc::ams_options_t::env_t::scmlicense</a></div><div class="ttdeci">std::string scmlicense</div><div class="ttdef"><b>Definition</b> <a href="ParametersOptions_8h_source.html#l00152">ParametersOptions.h:152</a></div></div>
-<div class="ttc" id="astructeonc_1_1ams__options__t_1_1env__t_html_a9e606ccc5d16fa7624495d656e6d8f90"><div class="ttname"><a href="structeonc_1_1ams__options__t_1_1env__t.html#a9e606ccc5d16fa7624495d656e6d8f90">eonc::ams_options_t::env_t::amsbin</a></div><div class="ttdeci">std::string amsbin</div><div class="ttdef"><b>Definition</b> <a href="ParametersOptions_8h_source.html#l00154">ParametersOptions.h:154</a></div></div>
-<div class="ttc" id="astructeonc_1_1ams__options__t_1_1env__t_html_ab479994375b314a87191ca21c981516d"><div class="ttname"><a href="structeonc_1_1ams__options__t_1_1env__t.html#ab479994375b314a87191ca21c981516d">eonc::ams_options_t::env_t::scm_tmpdir</a></div><div class="ttdeci">std::string scm_tmpdir</div><div class="ttdef"><b>Definition</b> <a href="ParametersOptions_8h_source.html#l00151">ParametersOptions.h:151</a></div></div>
 <div class="ttc" id="astructeonc_1_1ams__options__t_html_a44d22592f30bbb874f70bc86046d2eb7"><div class="ttname"><a href="structeonc_1_1ams__options__t.html#a44d22592f30bbb874f70bc86046d2eb7">eonc::ams_options_t::model</a></div><div class="ttdeci">std::string model</div><div class="ttdef"><b>Definition</b> <a href="ParametersOptions_8h_source.html#l00145">ParametersOptions.h:145</a></div></div>
 <div class="ttc" id="astructeonc_1_1ams__options__t_html_a84a737ec4b55fa5d8e5db19a0e9e7816"><div class="ttname"><a href="structeonc_1_1ams__options__t.html#a84a737ec4b55fa5d8e5db19a0e9e7816">eonc::ams_options_t::resources</a></div><div class="ttdeci">std::string resources</div><div class="ttdef"><b>Definition</b> <a href="ParametersOptions_8h_source.html#l00146">ParametersOptions.h:146</a></div></div>
 <div class="ttc" id="astructeonc_1_1ams__options__t_html_a8abcf720e8cb665ceadf059a5333330d"><div class="ttname"><a href="structeonc_1_1ams__options__t.html#a8abcf720e8cb665ceadf059a5333330d">eonc::ams_options_t::forcefield</a></div><div class="ttdeci">std::string forcefield</div><div class="ttdef"><b>Definition</b> <a href="ParametersOptions_8h_source.html#l00144">ParametersOptions.h:144</a></div></div>
@@ -478,9 +470,9 @@ Additional Inherited Members</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="AMS_8cpp_source.html#l00081">81</a> of file <a class="el" href="AMS_8cpp_source.html">AMS.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">   81</span>{ <a class="code hl_function" href="#a2ccc750efd099a39dcb929a6e1a0c3cf">cleanMemory</a>(); }</div>
-<div class="ttc" id="aclassAMS_html_a2ccc750efd099a39dcb929a6e1a0c3cf"><div class="ttname"><a href="#a2ccc750efd099a39dcb929a6e1a0c3cf">AMS::cleanMemory</a></div><div class="ttdeci">void cleanMemory(void)</div><div class="ttdef"><b>Definition</b> <a href="AMS_8cpp_source.html#l00079">AMS.cpp:79</a></div></div>
+<p class="definition">Definition at line <a class="el" href="AMS_8cpp_source.html#l00079">79</a> of file <a class="el" href="AMS_8cpp_source.html">AMS.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">   79</span>{ <a class="code hl_function" href="#a2ccc750efd099a39dcb929a6e1a0c3cf">cleanMemory</a>(); }</div>
+<div class="ttc" id="aclassAMS_html_a2ccc750efd099a39dcb929a6e1a0c3cf"><div class="ttname"><a href="#a2ccc750efd099a39dcb929a6e1a0c3cf">AMS::cleanMemory</a></div><div class="ttdeci">void cleanMemory(void)</div><div class="ttdef"><b>Definition</b> <a href="AMS_8cpp_source.html#l00077">AMS.cpp:77</a></div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -500,8 +492,8 @@ Additional Inherited Members</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="AMS_8cpp_source.html#l00079">79</a> of file <a class="el" href="AMS_8cpp_source.html">AMS.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">   79</span>{ <span class="keywordflow">return</span>; }</div>
+<p class="definition">Definition at line <a class="el" href="AMS_8cpp_source.html#l00077">77</a> of file <a class="el" href="AMS_8cpp_source.html">AMS.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">   77</span>{ <span class="keywordflow">return</span>; }</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -537,16 +529,16 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="AMS_8cpp_source.html#l00321">321</a> of file <a class="el" href="AMS_8cpp_source.html">AMS.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  325</span>                    {</div>
-<div class="line"><span class="lineno">  326</span>    <span class="keywordflow">throw</span> std::runtime_error(<span class="stringliteral">&quot;Could not write the restart block to &quot;</span></div>
-<div class="line"><span class="lineno">  327</span>                             <span class="stringliteral">&quot;myrestart.in&quot;</span>);</div>
-<div class="line"><span class="lineno">  328</span>  }</div>
-<div class="line"><span class="lineno">  329</span>  <span class="keywordflow">return</span>;</div>
-<div class="line"><span class="lineno">  330</span>}</div>
-<div class="line"><span class="lineno">  331</span> </div>
-<div class="line"><span class="lineno">  332</span><span class="keywordtype">void</span> <a class="code hl_function" href="#a1160422accfa47530b969cac76e1dcb6">AMS::copyForces</a>(<span class="keywordtype">long</span> N, <span class="keyword">const</span> std::vector&lt;double&gt; &amp;frc, <span class="keywordtype">double</span> *F) {</div>
-<div class="ttc" id="aclassAMS_html_a1160422accfa47530b969cac76e1dcb6"><div class="ttname"><a href="#a1160422accfa47530b969cac76e1dcb6">AMS::copyForces</a></div><div class="ttdeci">void copyForces(long N, const std::vector&lt; double &gt; &amp;frc, double *F)</div><div class="ttdef"><b>Definition</b> <a href="AMS_8cpp_source.html#l00321">AMS.cpp:321</a></div></div>
+<p class="definition">Definition at line <a class="el" href="AMS_8cpp_source.html#l00319">319</a> of file <a class="el" href="AMS_8cpp_source.html">AMS.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  323</span>                    {</div>
+<div class="line"><span class="lineno">  324</span>    <span class="keywordflow">throw</span> std::runtime_error(<span class="stringliteral">&quot;Could not write the restart block to &quot;</span></div>
+<div class="line"><span class="lineno">  325</span>                             <span class="stringliteral">&quot;myrestart.in&quot;</span>);</div>
+<div class="line"><span class="lineno">  326</span>  }</div>
+<div class="line"><span class="lineno">  327</span>  <span class="keywordflow">return</span>;</div>
+<div class="line"><span class="lineno">  328</span>}</div>
+<div class="line"><span class="lineno">  329</span> </div>
+<div class="line"><span class="lineno">  330</span><span class="keywordtype">void</span> <a class="code hl_function" href="#a1160422accfa47530b969cac76e1dcb6">AMS::copyForces</a>(<span class="keywordtype">long</span> N, <span class="keyword">const</span> std::vector&lt;double&gt; &amp;frc, <span class="keywordtype">double</span> *F) {</div>
+<div class="ttc" id="aclassAMS_html_a1160422accfa47530b969cac76e1dcb6"><div class="ttname"><a href="#a1160422accfa47530b969cac76e1dcb6">AMS::copyForces</a></div><div class="ttdeci">void copyForces(long N, const std::vector&lt; double &gt; &amp;frc, double *F)</div><div class="ttdef"><b>Definition</b> <a href="AMS_8cpp_source.html#l00319">AMS.cpp:319</a></div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -573,64 +565,64 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="AMS_8cpp_source.html#l00177">177</a> of file <a class="el" href="AMS_8cpp_source.html">AMS.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  177</span>                                                          {</div>
-<div class="line"><span class="lineno">  178</span>  std::string execString;</div>
-<div class="line"><span class="lineno">  179</span>  std::vector&lt;std::string&gt; execDat, innerDat;</div>
-<div class="line"><span class="lineno">  180</span>  boost::asio::io_context rkf;</div>
-<div class="line"><span class="lineno">  181</span>  std::future&lt;std::string&gt; rkf_out_future, rkf_err_future;</div>
-<div class="line"><span class="lineno">  182</span>  std::string rkfout, rkferr;</div>
-<div class="line"><span class="lineno">  183</span>  <span class="keywordtype">double</span> felem, x;</div>
-<div class="line"><span class="lineno">  184</span>  std::vector&lt;double&gt; extracted;</div>
-<div class="line"><span class="lineno">  185</span>  execString = std::format(<span class="stringliteral">&quot;dmpkf {}.results/{}.rkf AMSResults%{}&quot;</span>, this-&gt;<a class="code hl_variable" href="#a69987cc14414caeed1ec1b5ca22aae8e">cjob</a>,</div>
-<div class="line"><span class="lineno">  186</span>                           this-&gt;<a class="code hl_variable" href="#a9a7ed6d303fabda2ed3bfb8403e1d686">engine_lower</a>, key);</div>
-<div class="line"><span class="lineno">  187</span> </div>
-<div class="line"><span class="lineno">  188</span>  <span class="comment">// Extract</span></div>
-<div class="line"><span class="lineno">  189</span>  bp::child c(execString, <a class="code hl_variable" href="#a851e88c572f452fc2f6abf54fdebab02">nativenv</a>,         <span class="comment">// execute with the environment</span></div>
-<div class="line"><span class="lineno">  190</span>              bp::std_in.<a class="code hl_function" href="namespaceeonc_1_1dynlib.html#aaaf1d7f945f57fb1f9303e58ae88d832">close</a>(),           <span class="comment">// no input</span></div>
-<div class="line"><span class="lineno">  191</span>              bp::std_out &gt; rkf_out_future, <span class="comment">// STDOUT</span></div>
-<div class="line"><span class="lineno">  192</span>              bp::std_err &gt; rkf_err_future, <span class="comment">// STDERR</span></div>
-<div class="line"><span class="lineno">  193</span>              rkf);</div>
-<div class="line"><span class="lineno">  194</span> </div>
-<div class="line"><span class="lineno">  195</span>  rkf.run(); <span class="comment">// this blocks until the end of the command</span></div>
-<div class="line"><span class="lineno">  196</span>  <span class="comment">// Populate the strings</span></div>
-<div class="line"><span class="lineno">  197</span>  rkfout = rkf_out_future.get();</div>
-<div class="line"><span class="lineno">  198</span>  rkferr = rkf_err_future.get();</div>
-<div class="line"><span class="lineno">  199</span> </div>
-<div class="line"><span class="lineno">  200</span>  <span class="keywordflow">if</span> (rkferr.find(<span class="stringliteral">&quot;ERROR&quot;</span>) != std::string::npos) {</div>
-<div class="line"><span class="lineno">  201</span>    <span class="keywordflow">throw</span> std::runtime_error(std::format(</div>
-<div class="line"><span class="lineno">  202</span>        <span class="stringliteral">&quot;\n AMS error while extracting {}, got:\n {}&quot;</span>, key, rkferr));</div>
-<div class="line"><span class="lineno">  203</span>  }</div>
-<div class="line"><span class="lineno">  204</span> </div>
-<div class="line"><span class="lineno">  205</span>  execDat = absl::StrSplit(rkfout, <span class="charliteral">&#39;\n&#39;</span>);</div>
-<div class="line"><span class="lineno">  206</span>  <span class="comment">// Assume gradients or some other x y z property</span></div>
-<div class="line"><span class="lineno">  207</span>  <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 3; i &lt; execDat.size(); i++) {</div>
-<div class="line"><span class="lineno">  208</span>    <span class="comment">// There exist one per atom, the number of which equals N</span></div>
-<div class="line"><span class="lineno">  209</span>    <span class="comment">// The first three lines hold the header files as before</span></div>
-<div class="line"><span class="lineno">  210</span>    std::vector&lt;std::string&gt; strrow = absl::StrSplit(execDat[i], <span class="charliteral">&#39; &#39;</span>);</div>
-<div class="line"><span class="lineno">  211</span>    <span class="keywordflow">for</span> (<span class="keyword">auto</span> elem : strrow) {</div>
-<div class="line"><span class="lineno">  212</span>      <span class="comment">// This loop uses an auto variable since some of the elements of strrow</span></div>
-<div class="line"><span class="lineno">  213</span>      <span class="comment">// often evaluate to &#39; &#39;</span></div>
-<div class="line"><span class="lineno">  214</span>      <span class="comment">// TODO: Optimize, perhaps with a regex</span></div>
-<div class="line"><span class="lineno">  215</span>      <span class="comment">// [0] = &quot;&quot;</span></div>
-<div class="line"><span class="lineno">  216</span>      <span class="comment">// [1] = &quot;&quot;</span></div>
-<div class="line"><span class="lineno">  217</span>      <span class="comment">// [2] = &quot;&quot;</span></div>
-<div class="line"><span class="lineno">  218</span>      <span class="comment">// [3] = &quot;0.798885933949825835E-004&quot;</span></div>
-<div class="line"><span class="lineno">  219</span>      <span class="comment">// [4] = &quot;&quot;</span></div>
-<div class="line"><span class="lineno">  220</span>      <span class="comment">// [5] = &quot;-0.755400038198822616E-004&quot;</span></div>
-<div class="line"><span class="lineno">  221</span>      <span class="comment">// [6] = &quot;&quot;</span></div>
-<div class="line"><span class="lineno">  222</span>      <span class="comment">// [7] = &quot;&quot;</span></div>
-<div class="line"><span class="lineno">  223</span>      <span class="comment">// [8] = &quot;0.457005740252359742E-004&quot;</span></div>
-<div class="line"><span class="lineno">  224</span>      <span class="keywordflow">if</span> (!elem.empty() &amp;&amp; absl::SimpleAtod(elem, &amp;x)) {</div>
-<div class="line"><span class="lineno">  225</span>        felem = x * this-&gt;<a class="code hl_variable" href="#adf438471f8dd557f731e529c5623fc16">forceConversion</a>;</div>
-<div class="line"><span class="lineno">  226</span>        extracted.emplace_back(felem);</div>
-<div class="line"><span class="lineno">  227</span>      }</div>
-<div class="line"><span class="lineno">  228</span>    }</div>
-<div class="line"><span class="lineno">  229</span>  }</div>
-<div class="line"><span class="lineno">  230</span>  <span class="keywordflow">return</span> extracted;</div>
-<div class="line"><span class="lineno">  231</span>}</div>
-<div class="ttc" id="aclassAMS_html_a9a7ed6d303fabda2ed3bfb8403e1d686"><div class="ttname"><a href="#a9a7ed6d303fabda2ed3bfb8403e1d686">AMS::engine_lower</a></div><div class="ttdeci">std::string engine_lower</div><div class="ttdef"><b>Definition</b> <a href="AMS_8h_source.html#l00058">AMS.h:58</a></div></div>
-<div class="ttc" id="aclassAMS_html_adf438471f8dd557f731e529c5623fc16"><div class="ttname"><a href="#adf438471f8dd557f731e529c5623fc16">AMS::forceConversion</a></div><div class="ttdeci">const double forceConversion</div><div class="ttdef"><b>Definition</b> <a href="AMS_8h_source.html#l00067">AMS.h:67</a></div></div>
+<p class="definition">Definition at line <a class="el" href="AMS_8cpp_source.html#l00175">175</a> of file <a class="el" href="AMS_8cpp_source.html">AMS.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  175</span>                                                          {</div>
+<div class="line"><span class="lineno">  176</span>  std::string execString;</div>
+<div class="line"><span class="lineno">  177</span>  std::vector&lt;std::string&gt; execDat, innerDat;</div>
+<div class="line"><span class="lineno">  178</span>  boost::asio::io_context rkf;</div>
+<div class="line"><span class="lineno">  179</span>  std::future&lt;std::string&gt; rkf_out_future, rkf_err_future;</div>
+<div class="line"><span class="lineno">  180</span>  std::string rkfout, rkferr;</div>
+<div class="line"><span class="lineno">  181</span>  <span class="keywordtype">double</span> felem, x;</div>
+<div class="line"><span class="lineno">  182</span>  std::vector&lt;double&gt; extracted;</div>
+<div class="line"><span class="lineno">  183</span>  execString = std::format(<span class="stringliteral">&quot;dmpkf {}.results/{}.rkf AMSResults%{}&quot;</span>, this-&gt;<a class="code hl_variable" href="#a69987cc14414caeed1ec1b5ca22aae8e">cjob</a>,</div>
+<div class="line"><span class="lineno">  184</span>                           this-&gt;<a class="code hl_variable" href="#a9a7ed6d303fabda2ed3bfb8403e1d686">engine_lower</a>, key);</div>
+<div class="line"><span class="lineno">  185</span> </div>
+<div class="line"><span class="lineno">  186</span>  <span class="comment">// Extract</span></div>
+<div class="line"><span class="lineno">  187</span>  bp::child c(execString, <a class="code hl_variable" href="#aa798c0f8f4470d05d130f7804d977550">nativenv</a>,         <span class="comment">// execute with the environment</span></div>
+<div class="line"><span class="lineno">  188</span>              bp::std_in.<a class="code hl_function" href="namespaceeonc_1_1dynlib.html#aaaf1d7f945f57fb1f9303e58ae88d832">close</a>(),           <span class="comment">// no input</span></div>
+<div class="line"><span class="lineno">  189</span>              bp::std_out &gt; rkf_out_future, <span class="comment">// STDOUT</span></div>
+<div class="line"><span class="lineno">  190</span>              bp::std_err &gt; rkf_err_future, <span class="comment">// STDERR</span></div>
+<div class="line"><span class="lineno">  191</span>              rkf);</div>
+<div class="line"><span class="lineno">  192</span> </div>
+<div class="line"><span class="lineno">  193</span>  rkf.run(); <span class="comment">// this blocks until the end of the command</span></div>
+<div class="line"><span class="lineno">  194</span>  <span class="comment">// Populate the strings</span></div>
+<div class="line"><span class="lineno">  195</span>  rkfout = rkf_out_future.get();</div>
+<div class="line"><span class="lineno">  196</span>  rkferr = rkf_err_future.get();</div>
+<div class="line"><span class="lineno">  197</span> </div>
+<div class="line"><span class="lineno">  198</span>  <span class="keywordflow">if</span> (rkferr.find(<span class="stringliteral">&quot;ERROR&quot;</span>) != std::string::npos) {</div>
+<div class="line"><span class="lineno">  199</span>    <span class="keywordflow">throw</span> std::runtime_error(std::format(</div>
+<div class="line"><span class="lineno">  200</span>        <span class="stringliteral">&quot;\n AMS error while extracting {}, got:\n {}&quot;</span>, key, rkferr));</div>
+<div class="line"><span class="lineno">  201</span>  }</div>
+<div class="line"><span class="lineno">  202</span> </div>
+<div class="line"><span class="lineno">  203</span>  execDat = absl::StrSplit(rkfout, <span class="charliteral">&#39;\n&#39;</span>);</div>
+<div class="line"><span class="lineno">  204</span>  <span class="comment">// Assume gradients or some other x y z property</span></div>
+<div class="line"><span class="lineno">  205</span>  <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 3; i &lt; execDat.size(); i++) {</div>
+<div class="line"><span class="lineno">  206</span>    <span class="comment">// There exist one per atom, the number of which equals N</span></div>
+<div class="line"><span class="lineno">  207</span>    <span class="comment">// The first three lines hold the header files as before</span></div>
+<div class="line"><span class="lineno">  208</span>    std::vector&lt;std::string&gt; strrow = absl::StrSplit(execDat[i], <span class="charliteral">&#39; &#39;</span>);</div>
+<div class="line"><span class="lineno">  209</span>    <span class="keywordflow">for</span> (<span class="keyword">auto</span> elem : strrow) {</div>
+<div class="line"><span class="lineno">  210</span>      <span class="comment">// This loop uses an auto variable since some of the elements of strrow</span></div>
+<div class="line"><span class="lineno">  211</span>      <span class="comment">// often evaluate to &#39; &#39;</span></div>
+<div class="line"><span class="lineno">  212</span>      <span class="comment">// TODO: Optimize, perhaps with a regex</span></div>
+<div class="line"><span class="lineno">  213</span>      <span class="comment">// [0] = &quot;&quot;</span></div>
+<div class="line"><span class="lineno">  214</span>      <span class="comment">// [1] = &quot;&quot;</span></div>
+<div class="line"><span class="lineno">  215</span>      <span class="comment">// [2] = &quot;&quot;</span></div>
+<div class="line"><span class="lineno">  216</span>      <span class="comment">// [3] = &quot;0.798885933949825835E-004&quot;</span></div>
+<div class="line"><span class="lineno">  217</span>      <span class="comment">// [4] = &quot;&quot;</span></div>
+<div class="line"><span class="lineno">  218</span>      <span class="comment">// [5] = &quot;-0.755400038198822616E-004&quot;</span></div>
+<div class="line"><span class="lineno">  219</span>      <span class="comment">// [6] = &quot;&quot;</span></div>
+<div class="line"><span class="lineno">  220</span>      <span class="comment">// [7] = &quot;&quot;</span></div>
+<div class="line"><span class="lineno">  221</span>      <span class="comment">// [8] = &quot;0.457005740252359742E-004&quot;</span></div>
+<div class="line"><span class="lineno">  222</span>      <span class="keywordflow">if</span> (!elem.empty() &amp;&amp; absl::SimpleAtod(elem, &amp;x)) {</div>
+<div class="line"><span class="lineno">  223</span>        felem = x * this-&gt;<a class="code hl_variable" href="#adf438471f8dd557f731e529c5623fc16">forceConversion</a>;</div>
+<div class="line"><span class="lineno">  224</span>        extracted.emplace_back(felem);</div>
+<div class="line"><span class="lineno">  225</span>      }</div>
+<div class="line"><span class="lineno">  226</span>    }</div>
+<div class="line"><span class="lineno">  227</span>  }</div>
+<div class="line"><span class="lineno">  228</span>  <span class="keywordflow">return</span> extracted;</div>
+<div class="line"><span class="lineno">  229</span>}</div>
+<div class="ttc" id="aclassAMS_html_a9a7ed6d303fabda2ed3bfb8403e1d686"><div class="ttname"><a href="#a9a7ed6d303fabda2ed3bfb8403e1d686">AMS::engine_lower</a></div><div class="ttdeci">std::string engine_lower</div><div class="ttdef"><b>Definition</b> <a href="AMS_8h_source.html#l00060">AMS.h:60</a></div></div>
+<div class="ttc" id="aclassAMS_html_adf438471f8dd557f731e529c5623fc16"><div class="ttname"><a href="#adf438471f8dd557f731e529c5623fc16">AMS::forceConversion</a></div><div class="ttdeci">const double forceConversion</div><div class="ttdef"><b>Definition</b> <a href="AMS_8h_source.html#l00069">AMS.h:69</a></div></div>
 <div class="ttc" id="anamespaceeonc_1_1dynlib_html_aaaf1d7f945f57fb1f9303e58ae88d832"><div class="ttname"><a href="namespaceeonc_1_1dynlib.html#aaaf1d7f945f57fb1f9303e58ae88d832">eonc::dynlib::close</a></div><div class="ttdeci">void close(Handle h) noexcept</div><div class="ttdef"><b>Definition</b> <a href="DynLib_8h_source.html#l00077">DynLib.h:77</a></div></div>
 </div><!-- fragment -->
 </div>
@@ -687,60 +679,60 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="AMS_8cpp_source.html#l00124">124</a> of file <a class="el" href="AMS_8cpp_source.html">AMS.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  124</span>                                            {</div>
-<div class="line"><span class="lineno">  125</span>  <span class="comment">// The logic here handles the extraction asynchronously, as we lack</span></div>
-<div class="line"><span class="lineno">  126</span>  <span class="comment">// interest in processing this output line by line, and would prefer to</span></div>
-<div class="line"><span class="lineno">  127</span>  <span class="comment">// have it all in one place</span></div>
-<div class="line"><span class="lineno">  128</span>  std::string execString;</div>
-<div class="line"><span class="lineno">  129</span>  std::vector&lt;std::string&gt; execDat;</div>
-<div class="line"><span class="lineno">  130</span>  boost::asio::io_context rkf;</div>
-<div class="line"><span class="lineno">  131</span>  std::future&lt;std::string&gt; rkf_out_future, rkf_err_future;</div>
-<div class="line"><span class="lineno">  132</span>  std::string rkfout, rkferr;</div>
-<div class="line"><span class="lineno">  133</span>  <span class="keywordtype">double</span> xval, x;</div>
-<div class="line"><span class="lineno">  134</span>  std::vector&lt;double&gt; extracted;</div>
-<div class="line"><span class="lineno">  135</span>  execString = std::format(<span class="stringliteral">&quot;dmpkf {}.results/{}.rkf AMSResults%{}&quot;</span>, this-&gt;<a class="code hl_variable" href="#a69987cc14414caeed1ec1b5ca22aae8e">cjob</a>,</div>
-<div class="line"><span class="lineno">  136</span>                           this-&gt;<a class="code hl_variable" href="#a9a7ed6d303fabda2ed3bfb8403e1d686">engine_lower</a>, key);</div>
-<div class="line"><span class="lineno">  137</span>  <span class="comment">// Extract</span></div>
-<div class="line"><span class="lineno">  138</span>  bp::child c(execString, <a class="code hl_variable" href="#a851e88c572f452fc2f6abf54fdebab02">nativenv</a>,         <span class="comment">// execute with the environment</span></div>
-<div class="line"><span class="lineno">  139</span>              bp::std_in.<a class="code hl_function" href="namespaceeonc_1_1dynlib.html#aaaf1d7f945f57fb1f9303e58ae88d832">close</a>(),           <span class="comment">// no input</span></div>
-<div class="line"><span class="lineno">  140</span>              bp::std_out &gt; rkf_out_future, <span class="comment">// STDOUT</span></div>
-<div class="line"><span class="lineno">  141</span>              bp::std_err &gt; rkf_err_future, <span class="comment">// STDERR</span></div>
-<div class="line"><span class="lineno">  142</span>              rkf);</div>
-<div class="line"><span class="lineno">  143</span> </div>
-<div class="line"><span class="lineno">  144</span>  rkf.run(); <span class="comment">// this blocks until the end of the command</span></div>
-<div class="line"><span class="lineno">  145</span>  <span class="comment">// Populate the strings</span></div>
-<div class="line"><span class="lineno">  146</span>  rkfout = rkf_out_future.get();</div>
-<div class="line"><span class="lineno">  147</span>  rkferr = rkf_err_future.get();</div>
-<div class="line"><span class="lineno">  148</span>  <span class="keywordflow">if</span> (rkferr.find(<span class="stringliteral">&quot;ERROR&quot;</span>) != std::string::npos) {</div>
-<div class="line"><span class="lineno">  149</span>    <span class="keywordflow">throw</span> std::runtime_error(std::format(</div>
-<div class="line"><span class="lineno">  150</span>        <span class="stringliteral">&quot;\n AMS error while extracting {}, got:\n {}&quot;</span>, key, rkferr));</div>
-<div class="line"><span class="lineno">  151</span>  }</div>
-<div class="line"><span class="lineno">  152</span> </div>
-<div class="line"><span class="lineno">  153</span>  execDat = absl::StrSplit(rkfout, <span class="charliteral">&#39;\n&#39;</span>);</div>
-<div class="line"><span class="lineno">  154</span>  <span class="comment">// Is energy or some other scalar property</span></div>
-<div class="line"><span class="lineno">  155</span>  <span class="comment">// First 3 lines hold the headers</span></div>
-<div class="line"><span class="lineno">  156</span>  <span class="comment">// [0] = &quot;AMSResults                       &quot;</span></div>
-<div class="line"><span class="lineno">  157</span>  <span class="comment">// [1] = &quot;Energy                           &quot;</span></div>
-<div class="line"><span class="lineno">  158</span>  <span class="comment">// [2] = &quot;         1         1         2&quot;</span></div>
-<div class="line"><span class="lineno">  159</span>  <span class="comment">// [3] = &quot;   0.135012547958282714E+000&quot;</span></div>
-<div class="line"><span class="lineno">  160</span>  <span class="comment">// [4] = &quot;&quot;</span></div>
-<div class="line"><span class="lineno">  161</span>  <span class="keywordflow">if</span> (execDat.size() &lt; 4) {</div>
-<div class="line"><span class="lineno">  162</span>    <span class="keywordflow">throw</span> std::runtime_error(</div>
-<div class="line"><span class="lineno">  163</span>        std::format(<span class="stringliteral">&quot;\n AMS returned {} lines for {}, too few to hold a value&quot;</span>,</div>
-<div class="line"><span class="lineno">  164</span>                    execDat.size(), key));</div>
-<div class="line"><span class="lineno">  165</span>  }</div>
-<div class="line"><span class="lineno">  166</span>  <span class="keywordflow">if</span> (absl::SimpleAtod(execDat[3], &amp;x)) {</div>
-<div class="line"><span class="lineno">  167</span>    xval = x * this-&gt;<a class="code hl_variable" href="#a2253f3d787448fd13412b6167c984f8b">energyConversion</a>;</div>
-<div class="line"><span class="lineno">  168</span>    <span class="keywordflow">return</span> xval;</div>
-<div class="line"><span class="lineno">  169</span>  } <span class="keywordflow">else</span> {</div>
-<div class="line"><span class="lineno">  170</span>    <span class="keywordflow">throw</span> std::runtime_error(</div>
-<div class="line"><span class="lineno">  171</span>        std::format(<span class="stringliteral">&quot;\n Expected {}, got {} instead&quot;</span>, key, execDat[3]));</div>
-<div class="line"><span class="lineno">  172</span>  }</div>
-<div class="line"><span class="lineno">  173</span>  <span class="comment">// Never reach here</span></div>
-<div class="line"><span class="lineno">  174</span>  <span class="keywordflow">throw</span> std::runtime_error(<span class="stringliteral">&quot;Generic AMS dmpkf scalar error \n&quot;</span>);</div>
-<div class="line"><span class="lineno">  175</span>}</div>
-<div class="ttc" id="aclassAMS_html_a2253f3d787448fd13412b6167c984f8b"><div class="ttname"><a href="#a2253f3d787448fd13412b6167c984f8b">AMS::energyConversion</a></div><div class="ttdeci">const double energyConversion</div><div class="ttdef"><b>Definition</b> <a href="AMS_8h_source.html#l00070">AMS.h:70</a></div></div>
+<p class="definition">Definition at line <a class="el" href="AMS_8cpp_source.html#l00122">122</a> of file <a class="el" href="AMS_8cpp_source.html">AMS.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  122</span>                                            {</div>
+<div class="line"><span class="lineno">  123</span>  <span class="comment">// The logic here handles the extraction asynchronously, as we lack</span></div>
+<div class="line"><span class="lineno">  124</span>  <span class="comment">// interest in processing this output line by line, and would prefer to</span></div>
+<div class="line"><span class="lineno">  125</span>  <span class="comment">// have it all in one place</span></div>
+<div class="line"><span class="lineno">  126</span>  std::string execString;</div>
+<div class="line"><span class="lineno">  127</span>  std::vector&lt;std::string&gt; execDat;</div>
+<div class="line"><span class="lineno">  128</span>  boost::asio::io_context rkf;</div>
+<div class="line"><span class="lineno">  129</span>  std::future&lt;std::string&gt; rkf_out_future, rkf_err_future;</div>
+<div class="line"><span class="lineno">  130</span>  std::string rkfout, rkferr;</div>
+<div class="line"><span class="lineno">  131</span>  <span class="keywordtype">double</span> xval, x;</div>
+<div class="line"><span class="lineno">  132</span>  std::vector&lt;double&gt; extracted;</div>
+<div class="line"><span class="lineno">  133</span>  execString = std::format(<span class="stringliteral">&quot;dmpkf {}.results/{}.rkf AMSResults%{}&quot;</span>, this-&gt;<a class="code hl_variable" href="#a69987cc14414caeed1ec1b5ca22aae8e">cjob</a>,</div>
+<div class="line"><span class="lineno">  134</span>                           this-&gt;<a class="code hl_variable" href="#a9a7ed6d303fabda2ed3bfb8403e1d686">engine_lower</a>, key);</div>
+<div class="line"><span class="lineno">  135</span>  <span class="comment">// Extract</span></div>
+<div class="line"><span class="lineno">  136</span>  bp::child c(execString, <a class="code hl_variable" href="#aa798c0f8f4470d05d130f7804d977550">nativenv</a>,         <span class="comment">// execute with the environment</span></div>
+<div class="line"><span class="lineno">  137</span>              bp::std_in.<a class="code hl_function" href="namespaceeonc_1_1dynlib.html#aaaf1d7f945f57fb1f9303e58ae88d832">close</a>(),           <span class="comment">// no input</span></div>
+<div class="line"><span class="lineno">  138</span>              bp::std_out &gt; rkf_out_future, <span class="comment">// STDOUT</span></div>
+<div class="line"><span class="lineno">  139</span>              bp::std_err &gt; rkf_err_future, <span class="comment">// STDERR</span></div>
+<div class="line"><span class="lineno">  140</span>              rkf);</div>
+<div class="line"><span class="lineno">  141</span> </div>
+<div class="line"><span class="lineno">  142</span>  rkf.run(); <span class="comment">// this blocks until the end of the command</span></div>
+<div class="line"><span class="lineno">  143</span>  <span class="comment">// Populate the strings</span></div>
+<div class="line"><span class="lineno">  144</span>  rkfout = rkf_out_future.get();</div>
+<div class="line"><span class="lineno">  145</span>  rkferr = rkf_err_future.get();</div>
+<div class="line"><span class="lineno">  146</span>  <span class="keywordflow">if</span> (rkferr.find(<span class="stringliteral">&quot;ERROR&quot;</span>) != std::string::npos) {</div>
+<div class="line"><span class="lineno">  147</span>    <span class="keywordflow">throw</span> std::runtime_error(std::format(</div>
+<div class="line"><span class="lineno">  148</span>        <span class="stringliteral">&quot;\n AMS error while extracting {}, got:\n {}&quot;</span>, key, rkferr));</div>
+<div class="line"><span class="lineno">  149</span>  }</div>
+<div class="line"><span class="lineno">  150</span> </div>
+<div class="line"><span class="lineno">  151</span>  execDat = absl::StrSplit(rkfout, <span class="charliteral">&#39;\n&#39;</span>);</div>
+<div class="line"><span class="lineno">  152</span>  <span class="comment">// Is energy or some other scalar property</span></div>
+<div class="line"><span class="lineno">  153</span>  <span class="comment">// First 3 lines hold the headers</span></div>
+<div class="line"><span class="lineno">  154</span>  <span class="comment">// [0] = &quot;AMSResults                       &quot;</span></div>
+<div class="line"><span class="lineno">  155</span>  <span class="comment">// [1] = &quot;Energy                           &quot;</span></div>
+<div class="line"><span class="lineno">  156</span>  <span class="comment">// [2] = &quot;         1         1         2&quot;</span></div>
+<div class="line"><span class="lineno">  157</span>  <span class="comment">// [3] = &quot;   0.135012547958282714E+000&quot;</span></div>
+<div class="line"><span class="lineno">  158</span>  <span class="comment">// [4] = &quot;&quot;</span></div>
+<div class="line"><span class="lineno">  159</span>  <span class="keywordflow">if</span> (execDat.size() &lt; 4) {</div>
+<div class="line"><span class="lineno">  160</span>    <span class="keywordflow">throw</span> std::runtime_error(</div>
+<div class="line"><span class="lineno">  161</span>        std::format(<span class="stringliteral">&quot;\n AMS returned {} lines for {}, too few to hold a value&quot;</span>,</div>
+<div class="line"><span class="lineno">  162</span>                    execDat.size(), key));</div>
+<div class="line"><span class="lineno">  163</span>  }</div>
+<div class="line"><span class="lineno">  164</span>  <span class="keywordflow">if</span> (absl::SimpleAtod(execDat[3], &amp;x)) {</div>
+<div class="line"><span class="lineno">  165</span>    xval = x * this-&gt;<a class="code hl_variable" href="#a2253f3d787448fd13412b6167c984f8b">energyConversion</a>;</div>
+<div class="line"><span class="lineno">  166</span>    <span class="keywordflow">return</span> xval;</div>
+<div class="line"><span class="lineno">  167</span>  } <span class="keywordflow">else</span> {</div>
+<div class="line"><span class="lineno">  168</span>    <span class="keywordflow">throw</span> std::runtime_error(</div>
+<div class="line"><span class="lineno">  169</span>        std::format(<span class="stringliteral">&quot;\n Expected {}, got {} instead&quot;</span>, key, execDat[3]));</div>
+<div class="line"><span class="lineno">  170</span>  }</div>
+<div class="line"><span class="lineno">  171</span>  <span class="comment">// Never reach here</span></div>
+<div class="line"><span class="lineno">  172</span>  <span class="keywordflow">throw</span> std::runtime_error(<span class="stringliteral">&quot;Generic AMS dmpkf scalar error \n&quot;</span>);</div>
+<div class="line"><span class="lineno">  173</span>}</div>
+<div class="ttc" id="aclassAMS_html_a2253f3d787448fd13412b6167c984f8b"><div class="ttname"><a href="#a2253f3d787448fd13412b6167c984f8b">AMS::energyConversion</a></div><div class="ttdeci">const double energyConversion</div><div class="ttdef"><b>Definition</b> <a href="AMS_8h_source.html#l00072">AMS.h:72</a></div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -827,19 +819,21 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Implements <a class="el" href="classeonc_1_1Potential.html#a51a8f3110935f320fe1bfca4efa3bbb3">eonc::Potential</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="AMS_8cpp_source.html#l00334">334</a> of file <a class="el" href="AMS_8cpp_source.html">AMS.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  335</span>                                                  {</div>
-<div class="line"><span class="lineno">  336</span>    <span class="keywordflow">throw</span> std::runtime_error(</div>
-<div class="line"><span class="lineno">  337</span>        std::format(<span class="stringliteral">&quot;\n AMS returned {} gradient components, expected {}&quot;</span>,</div>
-<div class="line"><span class="lineno">  338</span>                    frc.size(), 3 * N));</div>
-<div class="line"><span class="lineno">  339</span>  }</div>
-<div class="line"><span class="lineno">  340</span>  <span class="keywordflow">for</span> (<span class="keywordtype">long</span> i = 0; i &lt; 3 * N; i++) {</div>
-<div class="line"><span class="lineno">  341</span>    F[i] = frc[i];</div>
-<div class="line"><span class="lineno">  342</span>  }</div>
-<div class="line"><span class="lineno">  343</span>}</div>
-<div class="line"><span class="lineno">  344</span> </div>
-<div class="line"><span class="lineno">  345</span><span class="keywordtype">void</span> <a class="code hl_function" href="#ad04b4329073d29965c46346bfa879e99">AMS::force</a>(<span class="keywordtype">long</span> N, <span class="keyword">const</span> <span class="keywordtype">double</span> *R, <span class="keyword">const</span> <span class="keywordtype">int</span> *atomicNrs, <span class="keywordtype">double</span> *F,</div>
-<div class="line"><span class="lineno">  346</span>                <span class="keywordtype">double</span> *U, <span class="keywordtype">double</span> *variance, <span class="keyword">const</span> <span class="keywordtype">double</span> *box) {</div>
+<p class="definition">Definition at line <a class="el" href="AMS_8cpp_source.html#l00332">332</a> of file <a class="el" href="AMS_8cpp_source.html">AMS.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  333</span>                                                  {</div>
+<div class="line"><span class="lineno">  334</span>    <span class="keywordflow">throw</span> std::runtime_error(</div>
+<div class="line"><span class="lineno">  335</span>        std::format(<span class="stringliteral">&quot;\n AMS returned {} gradient components, expected {}&quot;</span>,</div>
+<div class="line"><span class="lineno">  336</span>                    frc.size(), 3 * N));</div>
+<div class="line"><span class="lineno">  337</span>  }</div>
+<div class="line"><span class="lineno">  338</span>  <span class="keywordflow">for</span> (<span class="keywordtype">long</span> i = 0; i &lt; 3 * N; i++) {</div>
+<div class="line"><span class="lineno">  339</span>    F[i] = frc[i];</div>
+<div class="line"><span class="lineno">  340</span>  }</div>
+<div class="line"><span class="lineno">  341</span>}</div>
+<div class="line"><span class="lineno">  342</span> </div>
+<div class="line"><span class="lineno">  343</span><span class="keywordtype">void</span> <a class="code hl_function" href="#ad04b4329073d29965c46346bfa879e99">AMS::force</a>(<span class="keywordtype">long</span> N, <span class="keyword">const</span> <span class="keywordtype">double</span> *R, <span class="keyword">const</span> <span class="keywordtype">int</span> *atomicNrs, <span class="keywordtype">double</span> *F,</div>
+<div class="line"><span class="lineno">  344</span>                <span class="keywordtype">double</span> *U, <span class="keywordtype">double</span> *variance, <span class="keyword">const</span> <span class="keywordtype">double</span> *box) {</div>
+<div class="line"><span class="lineno">  345</span>  <span class="keyword">static</span> std::mutex s_ams_workdir_mutex;</div>
+<div class="line"><span class="lineno">  346</span>  std::lock_guard&lt;std::mutex&gt; lock(s_ams_workdir_mutex);</div>
 <div class="line"><span class="lineno">  347</span>  variance = <span class="keyword">nullptr</span>;</div>
 <div class="line"><span class="lineno">  348</span>  <span class="keywordflow">if</span> (not <a class="code hl_variable" href="#a5cc4afa0007d0561b396f42201352267">can_restart</a> or <a class="code hl_variable" href="#a5d9f3a5998a266b886059977067fe758">first_run</a>) {</div>
 <div class="line"><span class="lineno">  349</span>    <span class="comment">// This holds true for all engines with no restart Also if an</span></div>
@@ -863,12 +857,12 @@ Additional Inherited Members</h2></td></tr>
 <div class="line"><span class="lineno">  367</span>    <span class="keywordflow">return</span>;</div>
 <div class="line"><span class="lineno">  368</span>  } <span class="keywordflow">else</span> {</div>
 <div class="line"><span class="lineno">  369</span>    <a class="code hl_function" href="#a86b99e892d387be971a31b903deba09a">smallSys</a>(N, R, atomicNrs, box); <span class="comment">// writes run_AMS.sh</span></div>
-<div class="ttc" id="aclassAMS_html_a556913a6af32e52a5c3ee5e746ac59d2"><div class="ttname"><a href="#a556913a6af32e52a5c3ee5e746ac59d2">AMS::extract_cartesian_rkf</a></div><div class="ttdeci">std::vector&lt; double &gt; extract_cartesian_rkf(std::string key)</div><div class="ttdef"><b>Definition</b> <a href="AMS_8cpp_source.html#l00177">AMS.cpp:177</a></div></div>
+<div class="ttc" id="aclassAMS_html_a556913a6af32e52a5c3ee5e746ac59d2"><div class="ttname"><a href="#a556913a6af32e52a5c3ee5e746ac59d2">AMS::extract_cartesian_rkf</a></div><div class="ttdeci">std::vector&lt; double &gt; extract_cartesian_rkf(std::string key)</div><div class="ttdef"><b>Definition</b> <a href="AMS_8cpp_source.html#l00175">AMS.cpp:175</a></div></div>
 <div class="ttc" id="aclassAMS_html_a86b99e892d387be971a31b903deba09a"><div class="ttname"><a href="#a86b99e892d387be971a31b903deba09a">AMS::smallSys</a></div><div class="ttdeci">void smallSys(long N, const double *R, const int *atomicNrs, const double *box)</div><div class="ttdoc">Flush, close and make the run script executable.</div><div class="ttdef"><b>Definition</b> <a href="AMS_8cpp_source.html#l00415">AMS.cpp:415</a></div></div>
-<div class="ttc" id="aclassAMS_html_a9c71c9a5638ed8732e65923c4397493a"><div class="ttname"><a href="#a9c71c9a5638ed8732e65923c4397493a">AMS::runAMS</a></div><div class="ttdeci">void runAMS()</div><div class="ttdef"><b>Definition</b> <a href="AMS_8cpp_source.html#l00097">AMS.cpp:97</a></div></div>
+<div class="ttc" id="aclassAMS_html_a9c71c9a5638ed8732e65923c4397493a"><div class="ttname"><a href="#a9c71c9a5638ed8732e65923c4397493a">AMS::runAMS</a></div><div class="ttdeci">void runAMS()</div><div class="ttdef"><b>Definition</b> <a href="AMS_8cpp_source.html#l00095">AMS.cpp:95</a></div></div>
 <div class="ttc" id="aclassAMS_html_aa4884a86a81a985c0685d6ae17a2640e"><div class="ttname"><a href="#aa4884a86a81a985c0685d6ae17a2640e">AMS::passToSystem</a></div><div class="ttdeci">void passToSystem(long N, const double *R, const int *atomicNrs, const double *box)</div><div class="ttdoc">&lt; Creates a script to run AMS</div><div class="ttdef"><b>Definition</b> <a href="AMS_8cpp_source.html#l00371">AMS.cpp:371</a></div></div>
-<div class="ttc" id="aclassAMS_html_ad04b4329073d29965c46346bfa879e99"><div class="ttname"><a href="#ad04b4329073d29965c46346bfa879e99">AMS::force</a></div><div class="ttdeci">void force(long N, const double *R, const int *atomicNrs, double *F, double *U, double *variance, const double *box)</div><div class="ttdef"><b>Definition</b> <a href="AMS_8cpp_source.html#l00334">AMS.cpp:334</a></div></div>
-<div class="ttc" id="aclassAMS_html_aec47ef60f542435947be9b8c22f1dd65"><div class="ttname"><a href="#aec47ef60f542435947be9b8c22f1dd65">AMS::extract_scalar_rkf</a></div><div class="ttdeci">double extract_scalar_rkf(std::string key)</div><div class="ttdef"><b>Definition</b> <a href="AMS_8cpp_source.html#l00124">AMS.cpp:124</a></div></div>
+<div class="ttc" id="aclassAMS_html_ad04b4329073d29965c46346bfa879e99"><div class="ttname"><a href="#ad04b4329073d29965c46346bfa879e99">AMS::force</a></div><div class="ttdeci">void force(long N, const double *R, const int *atomicNrs, double *F, double *U, double *variance, const double *box)</div><div class="ttdef"><b>Definition</b> <a href="AMS_8cpp_source.html#l00332">AMS.cpp:332</a></div></div>
+<div class="ttc" id="aclassAMS_html_aec47ef60f542435947be9b8c22f1dd65"><div class="ttname"><a href="#aec47ef60f542435947be9b8c22f1dd65">AMS::extract_scalar_rkf</a></div><div class="ttdeci">double extract_scalar_rkf(std::string key)</div><div class="ttdef"><b>Definition</b> <a href="AMS_8cpp_source.html#l00122">AMS.cpp:122</a></div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -962,12 +956,6 @@ Additional Inherited Members</h2></td></tr>
 <div class="line"><span class="lineno">  516</span><span class="stringliteral">   EndEngine</span></div>
 <div class="line"><span class="lineno">  517</span><span class="stringliteral">  )&quot;;</span></div>
 <div class="line"><span class="lineno">  518</span><span class="stringliteral">    engine_block = std::format(engine_formatter, <a class="code hl_variable" href="#a31b0ec463048578feebbd99e3ed9b5fa">engine</a>, <a class="code hl_variable" href="#aa6a7e72e9bef2925d8864329b37a1ae3">basis</a>, <a class="code hl_variable" href="#a893a99daf674a4093e2f9042f09354ed">xc</a>);</span></div>
-<div class="line"><span class="lineno">  519</span><span class="stringliteral">    </span><span class="keywordflow">return</span> engine_block;</div>
-<div class="line"><span class="lineno">  520</span>  } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (<a class="code hl_variable" href="#a31b0ec463048578feebbd99e3ed9b5fa">engine</a> == <span class="stringliteral">&quot;DFTB&quot;</span>) {</div>
-<div class="line"><span class="lineno">  521</span>    <span class="keywordflow">if</span> (<a class="code hl_variable" href="#ad1365e693518c36e72070c68753d41ed">resources</a>.empty()) {</div>
-<div class="line"><span class="lineno">  522</span>      <span class="keywordflow">throw</span> std::runtime_error(<span class="stringliteral">&quot;DFTB need resources\n&quot;</span>);</div>
-<div class="line"><span class="lineno">  523</span>    }</div>
-<div class="line"><span class="lineno">  524</span>    std::ranges::transform(<a class="code hl_variable" href="#ad1365e693518c36e72070c68753d41ed">resources</a>, <a class="code hl_variable" href="#ad1365e693518c36e72070c68753d41ed">resources</a>.begin(), [](<span class="keywordtype">unsigned</span> <span class="keywordtype">char</span> c) {</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -994,8 +982,41 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="AMS_8h_source.html#l00038">38</a> of file <a class="el" href="AMS_8h_source.html">AMS.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">   38</span>{};</div>
+<p class="definition">Definition at line <a class="el" href="AMS_8h_source.html#l00039">39</a> of file <a class="el" href="AMS_8h_source.html">AMS.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">   39</span>{};</div>
+</div><!-- fragment -->
+</div>
+</div>
+<a id="afa08d97c2716dfe337ba59ac50b1a54c" name="afa08d97c2716dfe337ba59ac50b1a54c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afa08d97c2716dfe337ba59ac50b1a54c">&#9670;&#160;</a></span>isThreadSafe()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool AMS::isThreadSafe </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Whether this potential's <a class="el" href="#ad04b4329073d29965c46346bfa879e99">force()</a> can be called from multiple threads on the SAME instance. </p>
+<p>Python-based potentials return false. Potentials with internal mutex (<a class="el" href="classMetatomicPotential.html" title="A potential class that uses a metatomic model for energy and force calculations.">MetatomicPotential</a>) return true but serialize internally &ndash; use <a class="el" href="classeonc_1_1Potential.html#a8b83745c9898990f848daafa4c351c2f" title="Whether NEB should create separate Potential instances per image for true parallel force evaluation.">needsPerImageInstance()</a> to check if separate instances would enable true parallelism. </p>
+
+<p>Reimplemented from <a class="el" href="classeonc_1_1Potential.html#af6c385eb52d3764246416ea389c84131">eonc::Potential</a>.</p>
+
+<p class="definition">Definition at line <a class="el" href="AMS_8h_source.html#l00041">41</a> of file <a class="el" href="AMS_8h_source.html">AMS.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">   41</span>{ <span class="keywordflow">return</span> <span class="keyword">false</span>; }</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -1128,33 +1149,33 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="AMS_8cpp_source.html#l00097">97</a> of file <a class="el" href="AMS_8cpp_source.html">AMS.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">   97</span>                 {</div>
-<div class="line"><span class="lineno">   98</span>  boost::asio::io_context amsRun;</div>
-<div class="line"><span class="lineno">   99</span>  std::future&lt;std::string&gt; run_out_future, run_err_future;</div>
-<div class="line"><span class="lineno">  100</span>  std::string runout, runerr;</div>
-<div class="line"><span class="lineno">  101</span>  <span class="keywordflow">if</span> (chmod(kRunScript, S_IRWXU) != 0) {</div>
-<div class="line"><span class="lineno">  102</span>    <span class="keywordflow">throw</span> std::runtime_error(</div>
-<div class="line"><span class="lineno">  103</span>        std::format(<span class="stringliteral">&quot;Could not make {} executable&quot;</span>, kRunScript));</div>
-<div class="line"><span class="lineno">  104</span>  }</div>
-<div class="line"><span class="lineno">  105</span>  <a class="code hl_variable" href="#a851e88c572f452fc2f6abf54fdebab02">nativenv</a>[<span class="stringliteral">&quot;AMS_JOBNAME&quot;</span>] = <a class="code hl_variable" href="#a69987cc14414caeed1ec1b5ca22aae8e">cjob</a>;</div>
-<div class="line"><span class="lineno">  106</span>  bp::child c(std::string(kRunScript),</div>
-<div class="line"><span class="lineno">  107</span>              <a class="code hl_variable" href="#a851e88c572f452fc2f6abf54fdebab02">nativenv</a>,                     <span class="comment">// set the input</span></div>
-<div class="line"><span class="lineno">  108</span>              bp::std_in.<a class="code hl_function" href="namespaceeonc_1_1dynlib.html#aaaf1d7f945f57fb1f9303e58ae88d832">close</a>(),           <span class="comment">// no input</span></div>
-<div class="line"><span class="lineno">  109</span>              bp::std_out &gt; run_out_future, <span class="comment">// STDOUT</span></div>
-<div class="line"><span class="lineno">  110</span>              bp::std_err &gt; run_err_future, <span class="comment">// STDERR</span></div>
-<div class="line"><span class="lineno">  111</span>              amsRun);</div>
-<div class="line"><span class="lineno">  112</span>  amsRun.run();</div>
-<div class="line"><span class="lineno">  113</span>  runout = run_out_future.get();</div>
-<div class="line"><span class="lineno">  114</span>  runerr = run_err_future.get();</div>
-<div class="line"><span class="lineno">  115</span>  <span class="keywordflow">if</span> (runerr.find(<span class="stringliteral">&quot;ERROR&quot;</span>) != std::string::npos) {</div>
-<div class="line"><span class="lineno">  116</span>    bp::spawn(<span class="stringliteral">&quot;cat myrestart.in&quot;</span>);</div>
-<div class="line"><span class="lineno">  117</span>    bp::spawn(<span class="stringliteral">&quot;cat run_AMS.sh&quot;</span>);</div>
-<div class="line"><span class="lineno">  118</span>    <span class="keywordflow">throw</span> std::runtime_error(<span class="stringliteral">&quot;\n AMS error while running&quot;</span>);</div>
-<div class="line"><span class="lineno">  119</span>  } <span class="keywordflow">else</span> {</div>
-<div class="line"><span class="lineno">  120</span>    this-&gt;<a class="code hl_variable" href="#abefc9c4e814d7680851494c27005e012">amsevals</a> = <a class="code hl_variable" href="#abefc9c4e814d7680851494c27005e012">amsevals</a> + 1;</div>
-<div class="line"><span class="lineno">  121</span>  }</div>
-<div class="line"><span class="lineno">  122</span>}</div>
+<p class="definition">Definition at line <a class="el" href="AMS_8cpp_source.html#l00095">95</a> of file <a class="el" href="AMS_8cpp_source.html">AMS.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">   95</span>                 {</div>
+<div class="line"><span class="lineno">   96</span>  boost::asio::io_context amsRun;</div>
+<div class="line"><span class="lineno">   97</span>  std::future&lt;std::string&gt; run_out_future, run_err_future;</div>
+<div class="line"><span class="lineno">   98</span>  std::string runout, runerr;</div>
+<div class="line"><span class="lineno">   99</span>  <span class="keywordflow">if</span> (chmod(kRunScript, S_IRWXU) != 0) {</div>
+<div class="line"><span class="lineno">  100</span>    <span class="keywordflow">throw</span> std::runtime_error(</div>
+<div class="line"><span class="lineno">  101</span>        std::format(<span class="stringliteral">&quot;Could not make {} executable&quot;</span>, kRunScript));</div>
+<div class="line"><span class="lineno">  102</span>  }</div>
+<div class="line"><span class="lineno">  103</span>  <a class="code hl_variable" href="#aa798c0f8f4470d05d130f7804d977550">nativenv</a>[<span class="stringliteral">&quot;AMS_JOBNAME&quot;</span>] = <a class="code hl_variable" href="#a69987cc14414caeed1ec1b5ca22aae8e">cjob</a>;</div>
+<div class="line"><span class="lineno">  104</span>  bp::child c(std::string(kRunScript),</div>
+<div class="line"><span class="lineno">  105</span>              <a class="code hl_variable" href="#aa798c0f8f4470d05d130f7804d977550">nativenv</a>,                     <span class="comment">// set the input</span></div>
+<div class="line"><span class="lineno">  106</span>              bp::std_in.<a class="code hl_function" href="namespaceeonc_1_1dynlib.html#aaaf1d7f945f57fb1f9303e58ae88d832">close</a>(),           <span class="comment">// no input</span></div>
+<div class="line"><span class="lineno">  107</span>              bp::std_out &gt; run_out_future, <span class="comment">// STDOUT</span></div>
+<div class="line"><span class="lineno">  108</span>              bp::std_err &gt; run_err_future, <span class="comment">// STDERR</span></div>
+<div class="line"><span class="lineno">  109</span>              amsRun);</div>
+<div class="line"><span class="lineno">  110</span>  amsRun.run();</div>
+<div class="line"><span class="lineno">  111</span>  runout = run_out_future.get();</div>
+<div class="line"><span class="lineno">  112</span>  runerr = run_err_future.get();</div>
+<div class="line"><span class="lineno">  113</span>  <span class="keywordflow">if</span> (runerr.find(<span class="stringliteral">&quot;ERROR&quot;</span>) != std::string::npos) {</div>
+<div class="line"><span class="lineno">  114</span>    bp::spawn(<span class="stringliteral">&quot;cat myrestart.in&quot;</span>);</div>
+<div class="line"><span class="lineno">  115</span>    bp::spawn(<span class="stringliteral">&quot;cat run_AMS.sh&quot;</span>);</div>
+<div class="line"><span class="lineno">  116</span>    <span class="keywordflow">throw</span> std::runtime_error(<span class="stringliteral">&quot;\n AMS error while running&quot;</span>);</div>
+<div class="line"><span class="lineno">  117</span>  } <span class="keywordflow">else</span> {</div>
+<div class="line"><span class="lineno">  118</span>    this-&gt;<a class="code hl_variable" href="#abefc9c4e814d7680851494c27005e012">amsevals</a> = <a class="code hl_variable" href="#abefc9c4e814d7680851494c27005e012">amsevals</a> + 1;</div>
+<div class="line"><span class="lineno">  119</span>  }</div>
+<div class="line"><span class="lineno">  120</span>}</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -1247,13 +1268,13 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="AMS_8cpp_source.html#l00293">293</a> of file <a class="el" href="AMS_8cpp_source.html">AMS.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  293</span>                    {</div>
-<div class="line"><span class="lineno">  294</span>  std::string tmp;</div>
-<div class="line"><span class="lineno">  295</span>  tmp = this-&gt;<a class="code hl_variable" href="#a69987cc14414caeed1ec1b5ca22aae8e">cjob</a>;</div>
-<div class="line"><span class="lineno">  296</span>  this-&gt;<a class="code hl_variable" href="#a69987cc14414caeed1ec1b5ca22aae8e">cjob</a> = this-&gt;<a class="code hl_variable" href="#a0072736a8f916c6ba2533255eea32d82">pjob</a>;</div>
-<div class="line"><span class="lineno">  297</span>  this-&gt;<a class="code hl_variable" href="#a0072736a8f916c6ba2533255eea32d82">pjob</a> = tmp;</div>
-<div class="line"><span class="lineno">  298</span>}</div>
+<p class="definition">Definition at line <a class="el" href="AMS_8cpp_source.html#l00291">291</a> of file <a class="el" href="AMS_8cpp_source.html">AMS.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  291</span>                    {</div>
+<div class="line"><span class="lineno">  292</span>  std::string tmp;</div>
+<div class="line"><span class="lineno">  293</span>  tmp = this-&gt;<a class="code hl_variable" href="#a69987cc14414caeed1ec1b5ca22aae8e">cjob</a>;</div>
+<div class="line"><span class="lineno">  294</span>  this-&gt;<a class="code hl_variable" href="#a69987cc14414caeed1ec1b5ca22aae8e">cjob</a> = this-&gt;<a class="code hl_variable" href="#a0072736a8f916c6ba2533255eea32d82">pjob</a>;</div>
+<div class="line"><span class="lineno">  295</span>  this-&gt;<a class="code hl_variable" href="#a0072736a8f916c6ba2533255eea32d82">pjob</a> = tmp;</div>
+<div class="line"><span class="lineno">  296</span>}</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -1284,67 +1305,67 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="AMS_8cpp_source.html#l00233">233</a> of file <a class="el" href="AMS_8cpp_source.html">AMS.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  233</span>                                             {</div>
-<div class="line"><span class="lineno">  234</span>  <span class="comment">// The logic used here requires us to update the PREVIOUS job, since that</span></div>
-<div class="line"><span class="lineno">  235</span>  <span class="comment">// functions as the one from which the calculation restarts</span></div>
-<div class="line"><span class="lineno">  236</span>  <span class="comment">// Only the third line presents vague complexity</span></div>
-<div class="line"><span class="lineno">  237</span>  <span class="comment">// https://www.scm.com/doc/Scripting/Commandline_Tools/KF_command_line_utilities.html</span></div>
-<div class="line"><span class="lineno">  238</span>  std::ofstream updCoord;</div>
-<div class="line"><span class="lineno">  239</span>  std::string execString, coordDump, newCoord;</div>
-<div class="line"><span class="lineno">  240</span>  std::vector&lt;std::string&gt; execDat;</div>
-<div class="line"><span class="lineno">  241</span>  boost::asio::io_context coordio;</div>
-<div class="line"><span class="lineno">  242</span>  std::future&lt;std::string&gt; err, rdump;</div>
-<div class="line"><span class="lineno">  243</span>  std::vector&lt;double&gt; gradients;</div>
-<div class="line"><span class="lineno">  244</span>  <span class="comment">// Prep new run</span></div>
-<div class="line"><span class="lineno">  245</span>  <span class="comment">// Get the previous run&#39;s coordinates</span></div>
-<div class="line"><span class="lineno">  246</span>  execString = std::format(<span class="stringliteral">&quot;dmpkf {}.results/ams.rkf Molecule%Coords&quot;</span>, <a class="code hl_variable" href="#a0072736a8f916c6ba2533255eea32d82">pjob</a>);</div>
-<div class="line"><span class="lineno">  247</span>  <span class="comment">// Store Coordinates</span></div>
-<div class="line"><span class="lineno">  248</span>  <span class="comment">// TODO: Simplify this, we only need the first few lines</span></div>
-<div class="line"><span class="lineno">  249</span>  bp::child cprog(execString, <a class="code hl_variable" href="#a851e88c572f452fc2f6abf54fdebab02">nativenv</a>, bp::std_in.<a class="code hl_function" href="namespaceeonc_1_1dynlib.html#aaaf1d7f945f57fb1f9303e58ae88d832">close</a>(), bp::std_out &gt; rdump,</div>
-<div class="line"><span class="lineno">  250</span>                  bp::std_err &gt; err, coordio);</div>
-<div class="line"><span class="lineno">  251</span>  coordio.run();</div>
-<div class="line"><span class="lineno">  252</span>  execDat = absl::StrSplit(rdump.get(), <span class="charliteral">&#39;\n&#39;</span>);</div>
-<div class="line"><span class="lineno">  253</span>  <span class="comment">// Get the first three lines</span></div>
-<div class="line"><span class="lineno">  254</span>  <span class="keywordtype">int</span> counter = 0;</div>
-<div class="line"><span class="lineno">  255</span>  <span class="keywordflow">for</span> (<span class="keyword">auto</span> j : execDat) {</div>
-<div class="line"><span class="lineno">  256</span>    <span class="keywordflow">if</span> (counter &gt;= 3) {</div>
-<div class="line"><span class="lineno">  257</span>      <span class="keywordflow">break</span>;</div>
-<div class="line"><span class="lineno">  258</span>    } <span class="keywordflow">else</span> {</div>
-<div class="line"><span class="lineno">  259</span>      absl::StrAppend(&amp;newCoord, j, <span class="stringliteral">&quot;\n&quot;</span>);</div>
-<div class="line"><span class="lineno">  260</span>    }</div>
-<div class="line"><span class="lineno">  261</span>    counter++;</div>
-<div class="line"><span class="lineno">  262</span>  }</div>
-<div class="line"><span class="lineno">  263</span>  <span class="comment">// Put the rest of the coordinates</span></div>
-<div class="line"><span class="lineno">  264</span>  counter = 0;</div>
-<div class="line"><span class="lineno">  265</span>  <span class="keywordflow">for</span> (<span class="keywordtype">int</span> a = 0; a &lt; N * 3; a++) {</div>
-<div class="line"><span class="lineno">  266</span>    absl::StrAppend(&amp;newCoord, (R[a] * <a class="code hl_variable" href="#a12196959b691d89b2eb01938069d7475">lengthConversion</a>), <span class="stringliteral">&quot;  &quot;</span>);</div>
-<div class="line"><span class="lineno">  267</span>    counter++;</div>
-<div class="line"><span class="lineno">  268</span>    <span class="keywordflow">if</span> (counter % 3 == 0) {</div>
-<div class="line"><span class="lineno">  269</span>      absl::StrAppend(&amp;newCoord, <span class="stringliteral">&quot;\n&quot;</span>);</div>
-<div class="line"><span class="lineno">  270</span>    }</div>
-<div class="line"><span class="lineno">  271</span>  }</div>
-<div class="line"><span class="lineno">  272</span>  coordDump = <span class="stringliteral">&quot;#!/bin/sh\n udmpkf &quot;</span>;</div>
-<div class="line"><span class="lineno">  273</span>  absl::StrAppend(&amp;coordDump, <a class="code hl_variable" href="#a0072736a8f916c6ba2533255eea32d82">pjob</a>, <span class="stringliteral">&quot;.results/ams.rkf &lt;&lt;EOF\n&quot;</span>, newCoord,</div>
-<div class="line"><span class="lineno">  274</span>                  <span class="stringliteral">&quot;EOF&quot;</span>);</div>
-<div class="line"><span class="lineno">  275</span>  updCoord.open(<span class="stringliteral">&quot;updCoord.sh&quot;</span>, std::ios::trunc);</div>
-<div class="line"><span class="lineno">  276</span>  <span class="keywordflow">if</span> (!updCoord) {</div>
-<div class="line"><span class="lineno">  277</span>    <span class="keywordflow">throw</span> std::runtime_error(<span class="stringliteral">&quot;Could not open updCoord.sh for writing&quot;</span>);</div>
-<div class="line"><span class="lineno">  278</span>  }</div>
-<div class="line"><span class="lineno">  279</span>  updCoord &lt;&lt; coordDump;</div>
-<div class="line"><span class="lineno">  280</span>  updCoord.close();</div>
-<div class="line"><span class="lineno">  281</span>  <span class="keywordflow">if</span> (!updCoord) {</div>
-<div class="line"><span class="lineno">  282</span>    <span class="keywordflow">throw</span> std::runtime_error(<span class="stringliteral">&quot;Could not write the coordinates to updCoord.sh&quot;</span>);</div>
-<div class="line"><span class="lineno">  283</span>  }</div>
-<div class="line"><span class="lineno">  284</span>  <span class="comment">// bp::spawn(&quot;chmod +x updCoord.sh&quot;);</span></div>
-<div class="line"><span class="lineno">  285</span>  <span class="keywordflow">if</span> (chmod(<span class="stringliteral">&quot;updCoord.sh&quot;</span>, S_IRWXU) != 0) {</div>
-<div class="line"><span class="lineno">  286</span>    <span class="keywordflow">throw</span> std::runtime_error(<span class="stringliteral">&quot;Could not make updCoord.sh executable&quot;</span>);</div>
-<div class="line"><span class="lineno">  287</span>  }</div>
-<div class="line"><span class="lineno">  288</span>  bp::child cuprog(<span class="stringliteral">&quot;updCoord.sh&quot;</span>, <a class="code hl_variable" href="#a851e88c572f452fc2f6abf54fdebab02">nativenv</a>, bp::std_err &gt; bp::null);</div>
-<div class="line"><span class="lineno">  289</span>  cuprog.wait();</div>
-<div class="line"><span class="lineno">  290</span>  <span class="keywordflow">return</span>;</div>
-<div class="line"><span class="lineno">  291</span>}</div>
-<div class="ttc" id="aclassAMS_html_a12196959b691d89b2eb01938069d7475"><div class="ttname"><a href="#a12196959b691d89b2eb01938069d7475">AMS::lengthConversion</a></div><div class="ttdeci">const double lengthConversion</div><div class="ttdef"><b>Definition</b> <a href="AMS_8h_source.html#l00071">AMS.h:71</a></div></div>
+<p class="definition">Definition at line <a class="el" href="AMS_8cpp_source.html#l00231">231</a> of file <a class="el" href="AMS_8cpp_source.html">AMS.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  231</span>                                             {</div>
+<div class="line"><span class="lineno">  232</span>  <span class="comment">// The logic used here requires us to update the PREVIOUS job, since that</span></div>
+<div class="line"><span class="lineno">  233</span>  <span class="comment">// functions as the one from which the calculation restarts</span></div>
+<div class="line"><span class="lineno">  234</span>  <span class="comment">// Only the third line presents vague complexity</span></div>
+<div class="line"><span class="lineno">  235</span>  <span class="comment">// https://www.scm.com/doc/Scripting/Commandline_Tools/KF_command_line_utilities.html</span></div>
+<div class="line"><span class="lineno">  236</span>  std::ofstream updCoord;</div>
+<div class="line"><span class="lineno">  237</span>  std::string execString, coordDump, newCoord;</div>
+<div class="line"><span class="lineno">  238</span>  std::vector&lt;std::string&gt; execDat;</div>
+<div class="line"><span class="lineno">  239</span>  boost::asio::io_context coordio;</div>
+<div class="line"><span class="lineno">  240</span>  std::future&lt;std::string&gt; err, rdump;</div>
+<div class="line"><span class="lineno">  241</span>  std::vector&lt;double&gt; gradients;</div>
+<div class="line"><span class="lineno">  242</span>  <span class="comment">// Prep new run</span></div>
+<div class="line"><span class="lineno">  243</span>  <span class="comment">// Get the previous run&#39;s coordinates</span></div>
+<div class="line"><span class="lineno">  244</span>  execString = std::format(<span class="stringliteral">&quot;dmpkf {}.results/ams.rkf Molecule%Coords&quot;</span>, <a class="code hl_variable" href="#a0072736a8f916c6ba2533255eea32d82">pjob</a>);</div>
+<div class="line"><span class="lineno">  245</span>  <span class="comment">// Store Coordinates</span></div>
+<div class="line"><span class="lineno">  246</span>  <span class="comment">// TODO: Simplify this, we only need the first few lines</span></div>
+<div class="line"><span class="lineno">  247</span>  bp::child cprog(execString, <a class="code hl_variable" href="#aa798c0f8f4470d05d130f7804d977550">nativenv</a>, bp::std_in.<a class="code hl_function" href="namespaceeonc_1_1dynlib.html#aaaf1d7f945f57fb1f9303e58ae88d832">close</a>(), bp::std_out &gt; rdump,</div>
+<div class="line"><span class="lineno">  248</span>                  bp::std_err &gt; err, coordio);</div>
+<div class="line"><span class="lineno">  249</span>  coordio.run();</div>
+<div class="line"><span class="lineno">  250</span>  execDat = absl::StrSplit(rdump.get(), <span class="charliteral">&#39;\n&#39;</span>);</div>
+<div class="line"><span class="lineno">  251</span>  <span class="comment">// Get the first three lines</span></div>
+<div class="line"><span class="lineno">  252</span>  <span class="keywordtype">int</span> counter = 0;</div>
+<div class="line"><span class="lineno">  253</span>  <span class="keywordflow">for</span> (<span class="keyword">auto</span> j : execDat) {</div>
+<div class="line"><span class="lineno">  254</span>    <span class="keywordflow">if</span> (counter &gt;= 3) {</div>
+<div class="line"><span class="lineno">  255</span>      <span class="keywordflow">break</span>;</div>
+<div class="line"><span class="lineno">  256</span>    } <span class="keywordflow">else</span> {</div>
+<div class="line"><span class="lineno">  257</span>      absl::StrAppend(&amp;newCoord, j, <span class="stringliteral">&quot;\n&quot;</span>);</div>
+<div class="line"><span class="lineno">  258</span>    }</div>
+<div class="line"><span class="lineno">  259</span>    counter++;</div>
+<div class="line"><span class="lineno">  260</span>  }</div>
+<div class="line"><span class="lineno">  261</span>  <span class="comment">// Put the rest of the coordinates</span></div>
+<div class="line"><span class="lineno">  262</span>  counter = 0;</div>
+<div class="line"><span class="lineno">  263</span>  <span class="keywordflow">for</span> (<span class="keywordtype">int</span> a = 0; a &lt; N * 3; a++) {</div>
+<div class="line"><span class="lineno">  264</span>    absl::StrAppend(&amp;newCoord, (R[a] * <a class="code hl_variable" href="#a12196959b691d89b2eb01938069d7475">lengthConversion</a>), <span class="stringliteral">&quot;  &quot;</span>);</div>
+<div class="line"><span class="lineno">  265</span>    counter++;</div>
+<div class="line"><span class="lineno">  266</span>    <span class="keywordflow">if</span> (counter % 3 == 0) {</div>
+<div class="line"><span class="lineno">  267</span>      absl::StrAppend(&amp;newCoord, <span class="stringliteral">&quot;\n&quot;</span>);</div>
+<div class="line"><span class="lineno">  268</span>    }</div>
+<div class="line"><span class="lineno">  269</span>  }</div>
+<div class="line"><span class="lineno">  270</span>  coordDump = <span class="stringliteral">&quot;#!/bin/sh\n udmpkf &quot;</span>;</div>
+<div class="line"><span class="lineno">  271</span>  absl::StrAppend(&amp;coordDump, <a class="code hl_variable" href="#a0072736a8f916c6ba2533255eea32d82">pjob</a>, <span class="stringliteral">&quot;.results/ams.rkf &lt;&lt;EOF\n&quot;</span>, newCoord,</div>
+<div class="line"><span class="lineno">  272</span>                  <span class="stringliteral">&quot;EOF&quot;</span>);</div>
+<div class="line"><span class="lineno">  273</span>  updCoord.open(<span class="stringliteral">&quot;updCoord.sh&quot;</span>, std::ios::trunc);</div>
+<div class="line"><span class="lineno">  274</span>  <span class="keywordflow">if</span> (!updCoord) {</div>
+<div class="line"><span class="lineno">  275</span>    <span class="keywordflow">throw</span> std::runtime_error(<span class="stringliteral">&quot;Could not open updCoord.sh for writing&quot;</span>);</div>
+<div class="line"><span class="lineno">  276</span>  }</div>
+<div class="line"><span class="lineno">  277</span>  updCoord &lt;&lt; coordDump;</div>
+<div class="line"><span class="lineno">  278</span>  updCoord.close();</div>
+<div class="line"><span class="lineno">  279</span>  <span class="keywordflow">if</span> (!updCoord) {</div>
+<div class="line"><span class="lineno">  280</span>    <span class="keywordflow">throw</span> std::runtime_error(<span class="stringliteral">&quot;Could not write the coordinates to updCoord.sh&quot;</span>);</div>
+<div class="line"><span class="lineno">  281</span>  }</div>
+<div class="line"><span class="lineno">  282</span>  <span class="comment">// bp::spawn(&quot;chmod +x updCoord.sh&quot;);</span></div>
+<div class="line"><span class="lineno">  283</span>  <span class="keywordflow">if</span> (chmod(<span class="stringliteral">&quot;updCoord.sh&quot;</span>, S_IRWXU) != 0) {</div>
+<div class="line"><span class="lineno">  284</span>    <span class="keywordflow">throw</span> std::runtime_error(<span class="stringliteral">&quot;Could not make updCoord.sh executable&quot;</span>);</div>
+<div class="line"><span class="lineno">  285</span>  }</div>
+<div class="line"><span class="lineno">  286</span>  bp::child cuprog(<span class="stringliteral">&quot;updCoord.sh&quot;</span>, <a class="code hl_variable" href="#aa798c0f8f4470d05d130f7804d977550">nativenv</a>, bp::std_err &gt; bp::null);</div>
+<div class="line"><span class="lineno">  287</span>  cuprog.wait();</div>
+<div class="line"><span class="lineno">  288</span>  <span class="keywordflow">return</span>;</div>
+<div class="line"><span class="lineno">  289</span>}</div>
+<div class="ttc" id="aclassAMS_html_a12196959b691d89b2eb01938069d7475"><div class="ttname"><a href="#a12196959b691d89b2eb01938069d7475">AMS::lengthConversion</a></div><div class="ttdeci">const double lengthConversion</div><div class="ttdef"><b>Definition</b> <a href="AMS_8h_source.html#l00073">AMS.h:73</a></div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -1371,28 +1392,28 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="AMS_8cpp_source.html#l00300">300</a> of file <a class="el" href="AMS_8cpp_source.html">AMS.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  300</span>                        {</div>
-<div class="line"><span class="lineno">  301</span>  std::string restart_formatter;</div>
-<div class="line"><span class="lineno">  302</span>  <span class="keywordflow">if</span> (<a class="code hl_variable" href="#a5cc4afa0007d0561b396f42201352267">can_restart</a>) {</div>
-<div class="line"><span class="lineno">  303</span>    restart_formatter = R<span class="stringliteral">&quot;(</span></div>
-<div class="line"><span class="lineno">  304</span><span class="stringliteral">   EngineRestart {0}.results/{1}.rkf</span></div>
-<div class="line"><span class="lineno">  305</span><span class="stringliteral">   LoadSystem</span></div>
-<div class="line"><span class="lineno">  306</span><span class="stringliteral">    File {0}.results/ams.rkf</span></div>
-<div class="line"><span class="lineno">  307</span><span class="stringliteral">    Section Molecule</span></div>
-<div class="line"><span class="lineno">  308</span><span class="stringliteral">   End</span></div>
-<div class="line"><span class="lineno">  309</span><span class="stringliteral">  )&quot;;</span></div>
-<div class="line"><span class="lineno">  310</span><span class="stringliteral">  } </span><span class="keywordflow">else</span> {</div>
-<div class="line"><span class="lineno">  311</span>    restart_formatter = R<span class="stringliteral">&quot;(</span></div>
-<div class="line"><span class="lineno">  312</span><span class="stringliteral">   LoadSystem</span></div>
-<div class="line"><span class="lineno">  313</span><span class="stringliteral">    File {0}.results/ams.rkf</span></div>
-<div class="line"><span class="lineno">  314</span><span class="stringliteral">    Section Molecule</span></div>
-<div class="line"><span class="lineno">  315</span><span class="stringliteral">   End</span></div>
-<div class="line"><span class="lineno">  316</span><span class="stringliteral">  )&quot;;</span></div>
-<div class="line"><span class="lineno">  317</span><span class="stringliteral">  }</span></div>
-<div class="line"><span class="lineno">  318</span><span class="stringliteral">  std::string restart_data = std::format(restart_formatter, <a class="code hl_variable" href="#a0072736a8f916c6ba2533255eea32d82">pjob</a>, <a class="code hl_variable" href="#a9a7ed6d303fabda2ed3bfb8403e1d686">engine_lower</a>);</span></div>
-<div class="line"><span class="lineno">  319</span><span class="stringliteral">  <a class="code hl_variable" href="#a2b7d2bc8a93eac715dbd5e033dd2aaaa">restartFrom</a>.open(</span><span class="stringliteral">&quot;myrestart.in&quot;</span>, std::ios::trunc);</div>
-<div class="ttc" id="aclassAMS_html_a2b7d2bc8a93eac715dbd5e033dd2aaaa"><div class="ttname"><a href="#a2b7d2bc8a93eac715dbd5e033dd2aaaa">AMS::restartFrom</a></div><div class="ttdeci">std::ofstream restartFrom</div><div class="ttdef"><b>Definition</b> <a href="AMS_8h_source.html#l00066">AMS.h:66</a></div></div>
+<p class="definition">Definition at line <a class="el" href="AMS_8cpp_source.html#l00298">298</a> of file <a class="el" href="AMS_8cpp_source.html">AMS.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  298</span>                        {</div>
+<div class="line"><span class="lineno">  299</span>  std::string restart_formatter;</div>
+<div class="line"><span class="lineno">  300</span>  <span class="keywordflow">if</span> (<a class="code hl_variable" href="#a5cc4afa0007d0561b396f42201352267">can_restart</a>) {</div>
+<div class="line"><span class="lineno">  301</span>    restart_formatter = R<span class="stringliteral">&quot;(</span></div>
+<div class="line"><span class="lineno">  302</span><span class="stringliteral">   EngineRestart {0}.results/{1}.rkf</span></div>
+<div class="line"><span class="lineno">  303</span><span class="stringliteral">   LoadSystem</span></div>
+<div class="line"><span class="lineno">  304</span><span class="stringliteral">    File {0}.results/ams.rkf</span></div>
+<div class="line"><span class="lineno">  305</span><span class="stringliteral">    Section Molecule</span></div>
+<div class="line"><span class="lineno">  306</span><span class="stringliteral">   End</span></div>
+<div class="line"><span class="lineno">  307</span><span class="stringliteral">  )&quot;;</span></div>
+<div class="line"><span class="lineno">  308</span><span class="stringliteral">  } </span><span class="keywordflow">else</span> {</div>
+<div class="line"><span class="lineno">  309</span>    restart_formatter = R<span class="stringliteral">&quot;(</span></div>
+<div class="line"><span class="lineno">  310</span><span class="stringliteral">   LoadSystem</span></div>
+<div class="line"><span class="lineno">  311</span><span class="stringliteral">    File {0}.results/ams.rkf</span></div>
+<div class="line"><span class="lineno">  312</span><span class="stringliteral">    Section Molecule</span></div>
+<div class="line"><span class="lineno">  313</span><span class="stringliteral">   End</span></div>
+<div class="line"><span class="lineno">  314</span><span class="stringliteral">  )&quot;;</span></div>
+<div class="line"><span class="lineno">  315</span><span class="stringliteral">  }</span></div>
+<div class="line"><span class="lineno">  316</span><span class="stringliteral">  std::string restart_data = std::format(restart_formatter, <a class="code hl_variable" href="#a0072736a8f916c6ba2533255eea32d82">pjob</a>, <a class="code hl_variable" href="#a9a7ed6d303fabda2ed3bfb8403e1d686">engine_lower</a>);</span></div>
+<div class="line"><span class="lineno">  317</span><span class="stringliteral">  <a class="code hl_variable" href="#a2b7d2bc8a93eac715dbd5e033dd2aaaa">restartFrom</a>.open(</span><span class="stringliteral">&quot;myrestart.in&quot;</span>, std::ios::trunc);</div>
+<div class="ttc" id="aclassAMS_html_a2b7d2bc8a93eac715dbd5e033dd2aaaa"><div class="ttname"><a href="#a2b7d2bc8a93eac715dbd5e033dd2aaaa">AMS::restartFrom</a></div><div class="ttdeci">std::ofstream restartFrom</div><div class="ttdef"><b>Definition</b> <a href="AMS_8h_source.html#l00068">AMS.h:68</a></div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -1417,8 +1438,8 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="AMS_8h_source.html#l00063">63</a> of file <a class="el" href="AMS_8h_source.html">AMS.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">   63</span>{0};</div>
+<p class="definition">Definition at line <a class="el" href="AMS_8h_source.html#l00065">65</a> of file <a class="el" href="AMS_8h_source.html">AMS.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">   65</span>{0};</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -1442,7 +1463,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="AMS_8h_source.html#l00057">57</a> of file <a class="el" href="AMS_8h_source.html">AMS.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="AMS_8h_source.html#l00059">59</a> of file <a class="el" href="AMS_8h_source.html">AMS.h</a>.</p>
 
 </div>
 </div>
@@ -1466,7 +1487,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="AMS_8h_source.html#l00064">64</a> of file <a class="el" href="AMS_8h_source.html">AMS.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="AMS_8h_source.html#l00066">66</a> of file <a class="el" href="AMS_8h_source.html">AMS.h</a>.</p>
 
 </div>
 </div>
@@ -1490,7 +1511,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="AMS_8h_source.html#l00065">65</a> of file <a class="el" href="AMS_8h_source.html">AMS.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="AMS_8h_source.html#l00067">67</a> of file <a class="el" href="AMS_8h_source.html">AMS.h</a>.</p>
 
 </div>
 </div>
@@ -1514,7 +1535,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="AMS_8h_source.html#l00070">70</a> of file <a class="el" href="AMS_8h_source.html">AMS.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="AMS_8h_source.html#l00072">72</a> of file <a class="el" href="AMS_8h_source.html">AMS.h</a>.</p>
 
 </div>
 </div>
@@ -1538,7 +1559,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="AMS_8h_source.html#l00057">57</a> of file <a class="el" href="AMS_8h_source.html">AMS.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="AMS_8h_source.html#l00059">59</a> of file <a class="el" href="AMS_8h_source.html">AMS.h</a>.</p>
 
 </div>
 </div>
@@ -1562,7 +1583,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="AMS_8h_source.html#l00058">58</a> of file <a class="el" href="AMS_8h_source.html">AMS.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="AMS_8h_source.html#l00060">60</a> of file <a class="el" href="AMS_8h_source.html">AMS.h</a>.</p>
 
 </div>
 </div>
@@ -1586,7 +1607,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="AMS_8h_source.html#l00058">58</a> of file <a class="el" href="AMS_8h_source.html">AMS.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="AMS_8h_source.html#l00060">60</a> of file <a class="el" href="AMS_8h_source.html">AMS.h</a>.</p>
 
 </div>
 </div>
@@ -1610,7 +1631,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="AMS_8h_source.html#l00064">64</a> of file <a class="el" href="AMS_8h_source.html">AMS.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="AMS_8h_source.html#l00066">66</a> of file <a class="el" href="AMS_8h_source.html">AMS.h</a>.</p>
 
 </div>
 </div>
@@ -1636,7 +1657,7 @@ Additional Inherited Members</h2></td></tr>
 <b>Initial value:</b><div class="fragment"><div class="line">                         =</div>
 <div class="line">-51.4220862</div>
 </div><!-- fragment -->
-<p class="definition">Definition at line <a class="el" href="AMS_8h_source.html#l00067">67</a> of file <a class="el" href="AMS_8h_source.html">AMS.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="AMS_8h_source.html#l00069">69</a> of file <a class="el" href="AMS_8h_source.html">AMS.h</a>.</p>
 
 </div>
 </div>
@@ -1660,7 +1681,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="AMS_8h_source.html#l00057">57</a> of file <a class="el" href="AMS_8h_source.html">AMS.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="AMS_8h_source.html#l00059">59</a> of file <a class="el" href="AMS_8h_source.html">AMS.h</a>.</p>
 
 </div>
 </div>
@@ -1684,7 +1705,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="AMS_8h_source.html#l00071">71</a> of file <a class="el" href="AMS_8h_source.html">AMS.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="AMS_8h_source.html#l00073">73</a> of file <a class="el" href="AMS_8h_source.html">AMS.h</a>.</p>
 
 </div>
 </div>
@@ -1708,12 +1729,12 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="AMS_8h_source.html#l00057">57</a> of file <a class="el" href="AMS_8h_source.html">AMS.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="AMS_8h_source.html#l00059">59</a> of file <a class="el" href="AMS_8h_source.html">AMS.h</a>.</p>
 
 </div>
 </div>
-<a id="a851e88c572f452fc2f6abf54fdebab02" name="a851e88c572f452fc2f6abf54fdebab02"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a851e88c572f452fc2f6abf54fdebab02">&#9670;&#160;</a></span>nativenv</h2>
+<a id="aa798c0f8f4470d05d130f7804d977550" name="aa798c0f8f4470d05d130f7804d977550"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa798c0f8f4470d05d130f7804d977550">&#9670;&#160;</a></span>nativenv</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1722,7 +1743,7 @@ Additional Inherited Members</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">boost::process::native_environment AMS::nativenv</td>
+          <td class="memname">boost::process::environment AMS::nativenv</td>
         </tr>
       </table>
   </td>
@@ -1732,7 +1753,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="AMS_8h_source.html#l00062">62</a> of file <a class="el" href="AMS_8h_source.html">AMS.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="AMS_8h_source.html#l00064">64</a> of file <a class="el" href="AMS_8h_source.html">AMS.h</a>.</p>
 
 </div>
 </div>
@@ -1756,7 +1777,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="AMS_8h_source.html#l00065">65</a> of file <a class="el" href="AMS_8h_source.html">AMS.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="AMS_8h_source.html#l00067">67</a> of file <a class="el" href="AMS_8h_source.html">AMS.h</a>.</p>
 
 </div>
 </div>
@@ -1780,7 +1801,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="AMS_8h_source.html#l00057">57</a> of file <a class="el" href="AMS_8h_source.html">AMS.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="AMS_8h_source.html#l00059">59</a> of file <a class="el" href="AMS_8h_source.html">AMS.h</a>.</p>
 
 </div>
 </div>
@@ -1804,7 +1825,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="AMS_8h_source.html#l00066">66</a> of file <a class="el" href="AMS_8h_source.html">AMS.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="AMS_8h_source.html#l00068">68</a> of file <a class="el" href="AMS_8h_source.html">AMS.h</a>.</p>
 
 </div>
 </div>
@@ -1828,7 +1849,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="AMS_8h_source.html#l00057">57</a> of file <a class="el" href="AMS_8h_source.html">AMS.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="AMS_8h_source.html#l00059">59</a> of file <a class="el" href="AMS_8h_source.html">AMS.h</a>.</p>
 
 </div>
 </div>

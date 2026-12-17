@@ -438,7 +438,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('TADJob_8cpp_so
 <div class="line"><a id="l00203" name="l00203"></a><span class="lineno">  203</span>      transitionFlag = <span class="keyword">false</span>;</div>
 <div class="line"><a id="l00204" name="l00204"></a><span class="lineno">  204</span>    }</div>
 <div class="line"><a id="l00205" name="l00205"></a><span class="lineno">  205</span> </div>
-<div class="line"><a id="l00206" name="l00206"></a><span class="lineno">  206</span>    <span class="keywordflow">if</span> (firstTransitFlag &amp;&amp; sumSimulatedTime &gt;= stopTime) {</div>
+<div class="line"><a id="l00206" name="l00206"></a><span class="lineno">  206</span>    <span class="keywordflow">if</span> (firstTransitFlag &amp;&amp; std::max(<a class="code hl_variable" href="classeonc_1_1ReplicaDynamicsJob.html#aeee8ccd5638f47488c72768c6a79ee06">time</a>, sumSimulatedTime) &gt;= stopTime) {</div>
 <div class="line"><a id="l00207" name="l00207"></a><span class="lineno">  207</span>      stopFlag = <span class="keyword">true</span>;</div>
 <div class="line"><a id="l00208" name="l00208"></a><span class="lineno">  208</span>      <a class="code hl_variable" href="classeonc_1_1ReplicaDynamicsJob.html#ab600919c7533448be029b39a10770ecb">newStateFlag</a> = <span class="keyword">true</span>;</div>
 <div class="line"><a id="l00209" name="l00209"></a><span class="lineno">  209</span>    }</div>

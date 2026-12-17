@@ -10,7 +10,7 @@ var searchData=
   ['na_5favogadro_7',['Na_avogadro',['../namespaceforcefields_1_1unit__system.html#a8692cceaf8e86c91e553b641b8b9aed3',1,'forcefields::unit_system']]],
   ['nactive_5f_8',['nActive_',['../classeonc_1_1tunneling_1_1RingPolymerPotential.html#a0f15b5997d79a09744eab7333c044335',1,'eonc::tunneling::RingPolymerPotential']]],
   ['nano_9',['NANO',['../namespaceforcefields_1_1unit__system.html#a7b1a6c2d9391b72380ff4ef1d9bd859e',1,'forcefields::unit_system']]],
-  ['nativenv_10',['nativenv',['../classAMS.html#a851e88c572f452fc2f6abf54fdebab02',1,'AMS']]],
+  ['nativenv_10',['nativenv',['../classAMS.html#aa798c0f8f4470d05d130f7804d977550',1,'AMS']]],
   ['natoms_11',['nAtoms',['../classeonc_1_1BondBoost.html#a2d90302970d895c0c91322cd43192025',1,'eonc::BondBoost::nAtoms'],['../classeonc_1_1Dimer.html#a5ca1d8b911b6810249eb5b6e5345a494',1,'eonc::Dimer::nAtoms'],['../classeonc_1_1Dynamics.html#ac299b2c0ef6ce41d257a0991b05f0795',1,'eonc::Dynamics::nAtoms'],['../classeonc_1_1Matter.html#a5b3d230cdbbaeed4b4f3f4868c575a4f',1,'eonc::Matter::nAtoms'],['../structeonc_1_1neb_1_1ImageForceData.html#a4f11ab78ef2ad7d797d20fca4f63a087',1,'eonc::neb::ImageForceData::nAtoms'],['../classMatter.html#a5b3d230cdbbaeed4b4f3f4868c575a4f',1,'Matter::nAtoms']]],
   ['natoms_5f_12',['nAtoms_',['../classeonc_1_1pathintegral_1_1RingPolymer.html#afaa2ba0ef1f6ffd55dce06f8b3bcc2cb',1,'eonc::pathintegral::RingPolymer::nAtoms_'],['../classeonc_1_1tunneling_1_1RingPolymerPotential.html#acc4f24358396117e967254d0b0d895c8',1,'eonc::tunneling::RingPolymerPotential::nAtoms_']]],
   ['nbas_13',['nBAs',['../classeonc_1_1BondBoost.html#a2dcd7e4c2049bc32e20e49c66e022b02',1,'eonc::BondBoost']]],

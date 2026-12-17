@@ -298,6 +298,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a77a50d6acce37c4cc2783783f624e14a" id="r_a77a50d6acce37c4cc2783783f624e14a"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#a77a50d6acce37c4cc2783783f624e14a">getStatus</a> () const override</td></tr>
 <tr class="memitem:abec306e58d3fd1d4d1bb710ab5d6cf9f" id="r_abec306e58d3fd1d4d1bb710ab5d6cf9f"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#abec306e58d3fd1d4d1bb710ab5d6cf9f">getIterationCount</a> () const override</td></tr>
 <tr class="memitem:af9abcc57d62832fe9ec0097339a23681" id="r_af9abcc57d62832fe9ec0097339a23681"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#af9abcc57d62832fe9ec0097339a23681">getForceCalls</a> () const override</td></tr>
+<tr class="memitem:acc9507795cf60078c8b0cd8618ad7078" id="r_acc9507795cf60078c8b0cd8618ad7078"><td class="memItemLeft">std::shared_ptr&lt; <a class="el" href="classMatter.html">Matter</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#acc9507795cf60078c8b0cd8618ad7078">getMatter</a> () const</td></tr>
 <tr class="memitem:abf9467dfa3ccc5ef058bb18fa2bf3325" id="r_abf9467dfa3ccc5ef058bb18fa2bf3325"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#abf9467dfa3ccc5ef058bb18fa2bf3325">run</a> () override</td></tr>
 <tr class="memitem:ad0065949352d2b2561387038758eeb58" id="r_ad0065949352d2b2561387038758eeb58"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#ad0065949352d2b2561387038758eeb58">run</a> (long max_iterations_override)</td></tr>
 <tr class="memitem:a29d6c618c0552dbe805904bc5c8b404f" id="r_a29d6c618c0552dbe805904bc5c8b404f"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#a29d6c618c0552dbe805904bc5c8b404f">runRetainFrames</a> (long max_iterations_override=-1)</td></tr>
@@ -498,13 +499,13 @@ Additional Inherited Members</h2></td></tr>
 <div class="line"><span class="lineno">  347</span>    dimer-&gt;setReferenceMode(refVec);</div>
 <div class="line"><span class="lineno">  348</span>  }</div>
 <div class="line"><span class="lineno">  349</span>}</div>
-<div class="ttc" id="aclassMinModeSaddleSearch_html_a0ec3981a8d766d829aa6144440ba9f85"><div class="ttname"><a href="#a0ec3981a8d766d829aa6144440ba9f85">MinModeSaddleSearch::mode</a></div><div class="ttdeci">AtomMatrix mode</div><div class="ttdef"><b>Definition</b> <a href="MinModeSaddleSearch_8h_source.html#l00148">MinModeSaddleSearch.h:148</a></div></div>
-<div class="ttc" id="aclassMinModeSaddleSearch_html_a29872cd5edb3cd9bb0133ffb9fe6c7cc"><div class="ttname"><a href="#a29872cd5edb3cd9bb0133ffb9fe6c7cc">MinModeSaddleSearch::status</a></div><div class="ttdeci">int status</div><div class="ttdef"><b>Definition</b> <a href="MinModeSaddleSearch_8h_source.html#l00129">MinModeSaddleSearch.h:129</a></div></div>
-<div class="ttc" id="aclassMinModeSaddleSearch_html_a89c2bb4cdcc2982b3a5a1b42f9d8ffb1"><div class="ttname"><a href="#a89c2bb4cdcc2982b3a5a1b42f9d8ffb1">MinModeSaddleSearch::initialTangent_</a></div><div class="ttdeci">AtomMatrix initialTangent_</div><div class="ttdef"><b>Definition</b> <a href="MinModeSaddleSearch_8h_source.html#l00149">MinModeSaddleSearch.h:149</a></div></div>
-<div class="ttc" id="aclassMinModeSaddleSearch_html_aa679d4e311db1544c6df65166417a18d"><div class="ttname"><a href="#aa679d4e311db1544c6df65166417a18d">MinModeSaddleSearch::iteration</a></div><div class="ttdeci">int iteration</div><div class="ttdef"><b>Definition</b> <a href="MinModeSaddleSearch_8h_source.html#l00128">MinModeSaddleSearch.h:128</a></div></div>
-<div class="ttc" id="aclassMinModeSaddleSearch_html_ab862754afc29aa9a86b1b7e3db061db0"><div class="ttname"><a href="#ab862754afc29aa9a86b1b7e3db061db0">MinModeSaddleSearch::reactantEnergy</a></div><div class="ttdeci">double reactantEnergy</div><div class="ttdef"><b>Definition</b> <a href="MinModeSaddleSearch_8h_source.html#l00153">MinModeSaddleSearch.h:153</a></div></div>
-<div class="ttc" id="aclassMinModeSaddleSearch_html_abbfcbc25d5bf9e566f6e1195454133d0"><div class="ttname"><a href="#abbfcbc25d5bf9e566f6e1195454133d0">MinModeSaddleSearch::matter</a></div><div class="ttdeci">std::shared_ptr&lt; Matter &gt; matter</div><div class="ttdef"><b>Definition</b> <a href="MinModeSaddleSearch_8h_source.html#l00150">MinModeSaddleSearch.h:150</a></div></div>
-<div class="ttc" id="aclassMinModeSaddleSearch_html_ac54b06d284e6f75eaa23cc5438e9a7ff"><div class="ttname"><a href="#ac54b06d284e6f75eaa23cc5438e9a7ff">MinModeSaddleSearch::minModeMethod</a></div><div class="ttdeci">std::shared_ptr&lt; EigenmodeStrategy &gt; minModeMethod</div><div class="ttdef"><b>Definition</b> <a href="MinModeSaddleSearch_8h_source.html#l00152">MinModeSaddleSearch.h:152</a></div></div>
+<div class="ttc" id="aclassMinModeSaddleSearch_html_a0ec3981a8d766d829aa6144440ba9f85"><div class="ttname"><a href="#a0ec3981a8d766d829aa6144440ba9f85">MinModeSaddleSearch::mode</a></div><div class="ttdeci">AtomMatrix mode</div><div class="ttdef"><b>Definition</b> <a href="MinModeSaddleSearch_8h_source.html#l00149">MinModeSaddleSearch.h:149</a></div></div>
+<div class="ttc" id="aclassMinModeSaddleSearch_html_a29872cd5edb3cd9bb0133ffb9fe6c7cc"><div class="ttname"><a href="#a29872cd5edb3cd9bb0133ffb9fe6c7cc">MinModeSaddleSearch::status</a></div><div class="ttdeci">int status</div><div class="ttdef"><b>Definition</b> <a href="MinModeSaddleSearch_8h_source.html#l00130">MinModeSaddleSearch.h:130</a></div></div>
+<div class="ttc" id="aclassMinModeSaddleSearch_html_a89c2bb4cdcc2982b3a5a1b42f9d8ffb1"><div class="ttname"><a href="#a89c2bb4cdcc2982b3a5a1b42f9d8ffb1">MinModeSaddleSearch::initialTangent_</a></div><div class="ttdeci">AtomMatrix initialTangent_</div><div class="ttdef"><b>Definition</b> <a href="MinModeSaddleSearch_8h_source.html#l00150">MinModeSaddleSearch.h:150</a></div></div>
+<div class="ttc" id="aclassMinModeSaddleSearch_html_aa679d4e311db1544c6df65166417a18d"><div class="ttname"><a href="#aa679d4e311db1544c6df65166417a18d">MinModeSaddleSearch::iteration</a></div><div class="ttdeci">int iteration</div><div class="ttdef"><b>Definition</b> <a href="MinModeSaddleSearch_8h_source.html#l00129">MinModeSaddleSearch.h:129</a></div></div>
+<div class="ttc" id="aclassMinModeSaddleSearch_html_ab862754afc29aa9a86b1b7e3db061db0"><div class="ttname"><a href="#ab862754afc29aa9a86b1b7e3db061db0">MinModeSaddleSearch::reactantEnergy</a></div><div class="ttdeci">double reactantEnergy</div><div class="ttdef"><b>Definition</b> <a href="MinModeSaddleSearch_8h_source.html#l00154">MinModeSaddleSearch.h:154</a></div></div>
+<div class="ttc" id="aclassMinModeSaddleSearch_html_abbfcbc25d5bf9e566f6e1195454133d0"><div class="ttname"><a href="#abbfcbc25d5bf9e566f6e1195454133d0">MinModeSaddleSearch::matter</a></div><div class="ttdeci">std::shared_ptr&lt; Matter &gt; matter</div><div class="ttdef"><b>Definition</b> <a href="MinModeSaddleSearch_8h_source.html#l00151">MinModeSaddleSearch.h:151</a></div></div>
+<div class="ttc" id="aclassMinModeSaddleSearch_html_ac54b06d284e6f75eaa23cc5438e9a7ff"><div class="ttname"><a href="#ac54b06d284e6f75eaa23cc5438e9a7ff">MinModeSaddleSearch::minModeMethod</a></div><div class="ttdeci">std::shared_ptr&lt; EigenmodeStrategy &gt; minModeMethod</div><div class="ttdef"><b>Definition</b> <a href="MinModeSaddleSearch_8h_source.html#l00153">MinModeSaddleSearch.h:153</a></div></div>
 <div class="ttc" id="aclasseonc_1_1SaddleSearchMethod_html_a3c005d31acbafdaa38c96a953c2b3d06"><div class="ttname"><a href="classeonc_1_1SaddleSearchMethod.html#a3c005d31acbafdaa38c96a953c2b3d06">eonc::SaddleSearchMethod::pot</a></div><div class="ttdeci">std::shared_ptr&lt; Potential &gt; pot</div><div class="ttdef"><b>Definition</b> <a href="SaddleSearchMethod_8h_source.html#l00023">SaddleSearchMethod.h:23</a></div></div>
 <div class="ttc" id="aclasseonc_1_1SaddleSearchMethod_html_ad351caa18edcf52bb3a7530059ee2311"><div class="ttname"><a href="classeonc_1_1SaddleSearchMethod.html#ad351caa18edcf52bb3a7530059ee2311">eonc::SaddleSearchMethod::params</a></div><div class="ttdeci">const Parameters &amp; params</div><div class="ttdef"><b>Definition</b> <a href="SaddleSearchMethod_8h_source.html#l00024">SaddleSearchMethod.h:24</a></div></div>
 <div class="ttc" id="aclasseonc_1_1SaddleSearchMethod_html_ade6fc7a704aedacdd52fb16335b472c8"><div class="ttname"><a href="classeonc_1_1SaddleSearchMethod.html#ade6fc7a704aedacdd52fb16335b472c8">eonc::SaddleSearchMethod::SaddleSearchMethod</a></div><div class="ttdeci">SaddleSearchMethod(std::shared_ptr&lt; Potential &gt; potPassed, const Parameters &amp;paramsPassed)</div><div class="ttdef"><b>Definition</b> <a href="SaddleSearchMethod_8h_source.html#l00027">SaddleSearchMethod.h:27</a></div></div>
@@ -634,8 +635,8 @@ Additional Inherited Members</h2></td></tr>
 <div class="line"><span class="lineno">  795</span>  }</div>
 <div class="line"><span class="lineno">  796</span>  <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
 <div class="line"><span class="lineno">  797</span>}</div>
-<div class="ttc" id="aclassMinModeSaddleSearch_html_a369b25b3a99839d54d68fc4b080503a4"><div class="ttname"><a href="#a369b25b3a99839d54d68fc4b080503a4">MinModeSaddleSearch::knownSaddleEnergies_</a></div><div class="ttdeci">std::vector&lt; double &gt; knownSaddleEnergies_</div><div class="ttdef"><b>Definition</b> <a href="MinModeSaddleSearch_8h_source.html#l00155">MinModeSaddleSearch.h:155</a></div></div>
-<div class="ttc" id="aclassMinModeSaddleSearch_html_ad967ec550489e4d27f064cb290c156b5"><div class="ttname"><a href="#ad967ec550489e4d27f064cb290c156b5">MinModeSaddleSearch::knownSaddlePositions_</a></div><div class="ttdeci">std::vector&lt; AtomMatrix &gt; knownSaddlePositions_</div><div class="ttdef"><b>Definition</b> <a href="MinModeSaddleSearch_8h_source.html#l00154">MinModeSaddleSearch.h:154</a></div></div>
+<div class="ttc" id="aclassMinModeSaddleSearch_html_a369b25b3a99839d54d68fc4b080503a4"><div class="ttname"><a href="#a369b25b3a99839d54d68fc4b080503a4">MinModeSaddleSearch::knownSaddleEnergies_</a></div><div class="ttdeci">std::vector&lt; double &gt; knownSaddleEnergies_</div><div class="ttdef"><b>Definition</b> <a href="MinModeSaddleSearch_8h_source.html#l00156">MinModeSaddleSearch.h:156</a></div></div>
+<div class="ttc" id="aclassMinModeSaddleSearch_html_ad967ec550489e4d27f064cb290c156b5"><div class="ttname"><a href="#ad967ec550489e4d27f064cb290c156b5">MinModeSaddleSearch::knownSaddlePositions_</a></div><div class="ttdeci">std::vector&lt; AtomMatrix &gt; knownSaddlePositions_</div><div class="ttdef"><b>Definition</b> <a href="MinModeSaddleSearch_8h_source.html#l00155">MinModeSaddleSearch.h:155</a></div></div>
 <div class="ttc" id="anamespaceeonc_1_1safemath_html_a57c5f23e983b67c789337e2108c86c8c"><div class="ttname"><a href="namespaceeonc_1_1safemath.html#a57c5f23e983b67c789337e2108c86c8c">eonc::safemath::eps</a></div><div class="ttdeci">constexpr double eps</div><div class="ttdef"><b>Definition</b> <a href="SafeMath_8h_source.html#l00019">SafeMath.h:19</a></div></div>
 <div class="ttc" id="anamespaceeonc_html_a8a03dd97e2b389d73bdce26bd963e813"><div class="ttname"><a href="namespaceeonc.html#a8a03dd97e2b389d73bdce26bd963e813">eonc::eigenmodeGetEigenvalue</a></div><div class="ttdeci">double eigenmodeGetEigenvalue(LowestEigenmode &amp;s)</div><div class="ttdef"><b>Definition</b> <a href="EigenmodeStrategy_8h_source.html#l00036">EigenmodeStrategy.h:36</a></div></div>
 </div><!-- fragment -->
@@ -664,9 +665,9 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="MinModeSaddleSearch_8h_source.html#l00134">134</a> of file <a class="el" href="MinModeSaddleSearch_8h_source.html">MinModeSaddleSearch.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  134</span>{ <a class="code hl_variable" href="#a665acd1deb35d371aeced6a30ef3e685">climb_frames_</a>.clear(); }</div>
-<div class="ttc" id="aclassMinModeSaddleSearch_html_a665acd1deb35d371aeced6a30ef3e685"><div class="ttname"><a href="#a665acd1deb35d371aeced6a30ef3e685">MinModeSaddleSearch::climb_frames_</a></div><div class="ttdeci">std::vector&lt; readcon::ConFrame &gt; climb_frames_</div><div class="ttdef"><b>Definition</b> <a href="MinModeSaddleSearch_8h_source.html#l00146">MinModeSaddleSearch.h:146</a></div></div>
+<p class="definition">Definition at line <a class="el" href="MinModeSaddleSearch_8h_source.html#l00135">135</a> of file <a class="el" href="MinModeSaddleSearch_8h_source.html">MinModeSaddleSearch.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  135</span>{ <a class="code hl_variable" href="#a665acd1deb35d371aeced6a30ef3e685">climb_frames_</a>.clear(); }</div>
+<div class="ttc" id="aclassMinModeSaddleSearch_html_a665acd1deb35d371aeced6a30ef3e685"><div class="ttname"><a href="#a665acd1deb35d371aeced6a30ef3e685">MinModeSaddleSearch::climb_frames_</a></div><div class="ttdeci">std::vector&lt; readcon::ConFrame &gt; climb_frames_</div><div class="ttdef"><b>Definition</b> <a href="MinModeSaddleSearch_8h_source.html#l00147">MinModeSaddleSearch.h:147</a></div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -693,10 +694,10 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="MinModeSaddleSearch_8h_source.html#l00131">131</a> of file <a class="el" href="MinModeSaddleSearch_8h_source.html">MinModeSaddleSearch.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  131</span>                                                                      {</div>
-<div class="line"><span class="lineno">  132</span>    <span class="keywordflow">return</span> <a class="code hl_variable" href="#a665acd1deb35d371aeced6a30ef3e685">climb_frames_</a>;</div>
-<div class="line"><span class="lineno">  133</span>  }</div>
+<p class="definition">Definition at line <a class="el" href="MinModeSaddleSearch_8h_source.html#l00132">132</a> of file <a class="el" href="MinModeSaddleSearch_8h_source.html">MinModeSaddleSearch.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  132</span>                                                                      {</div>
+<div class="line"><span class="lineno">  133</span>    <span class="keywordflow">return</span> <a class="code hl_variable" href="#a665acd1deb35d371aeced6a30ef3e685">climb_frames_</a>;</div>
+<div class="line"><span class="lineno">  134</span>  }</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -865,7 +866,7 @@ Additional Inherited Members</h2></td></tr>
 
 <p class="definition">Definition at line <a class="el" href="MinModeSaddleSearch_8h_source.html#l00119">119</a> of file <a class="el" href="MinModeSaddleSearch_8h_source.html">MinModeSaddleSearch.h</a>.</p>
 <div class="fragment"><div class="line"><span class="lineno">  119</span>{ <span class="keywordflow">return</span> <a class="code hl_variable" href="#a413c19144a8a0b06d331d3982336dc43">forcecalls</a>; }</div>
-<div class="ttc" id="aclassMinModeSaddleSearch_html_a413c19144a8a0b06d331d3982336dc43"><div class="ttname"><a href="#a413c19144a8a0b06d331d3982336dc43">MinModeSaddleSearch::forcecalls</a></div><div class="ttdeci">int forcecalls</div><div class="ttdef"><b>Definition</b> <a href="MinModeSaddleSearch_8h_source.html#l00127">MinModeSaddleSearch.h:127</a></div></div>
+<div class="ttc" id="aclassMinModeSaddleSearch_html_a413c19144a8a0b06d331d3982336dc43"><div class="ttname"><a href="#a413c19144a8a0b06d331d3982336dc43">MinModeSaddleSearch::forcecalls</a></div><div class="ttdeci">int forcecalls</div><div class="ttdef"><b>Definition</b> <a href="MinModeSaddleSearch_8h_source.html#l00128">MinModeSaddleSearch.h:128</a></div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -896,6 +897,34 @@ Additional Inherited Members</h2></td></tr>
 
 <p class="definition">Definition at line <a class="el" href="MinModeSaddleSearch_8h_source.html#l00118">118</a> of file <a class="el" href="MinModeSaddleSearch_8h_source.html">MinModeSaddleSearch.h</a>.</p>
 <div class="fragment"><div class="line"><span class="lineno">  118</span>{ <span class="keywordflow">return</span> <a class="code hl_variable" href="#aa679d4e311db1544c6df65166417a18d">iteration</a>; }</div>
+</div><!-- fragment -->
+</div>
+</div>
+<a id="acc9507795cf60078c8b0cd8618ad7078" name="acc9507795cf60078c8b0cd8618ad7078"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#acc9507795cf60078c8b0cd8618ad7078">&#9670;&#160;</a></span>getMatter()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::shared_ptr&lt; <a class="el" href="classMatter.html">Matter</a> &gt; <a class="el" href="classeonc_1_1MinModeSaddleSearch.html#acc9507795cf60078c8b0cd8618ad7078">eonc::MinModeSaddleSearch::getMatter</a> </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="MinModeSaddleSearch_8h_source.html#l00120">120</a> of file <a class="el" href="MinModeSaddleSearch_8h_source.html">MinModeSaddleSearch.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  120</span>{ <span class="keywordflow">return</span> <a class="code hl_variable" href="#abbfcbc25d5bf9e566f6e1195454133d0">matter</a>; }</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -1434,15 +1463,15 @@ Additional Inherited Members</h2></td></tr>
 <div class="ttc" id="aclassMinModeSaddleSearch_html_a2a691ec70bdc94f5f1869d521bc4fc2f"><div class="ttname"><a href="#a2a691ec70bdc94f5f1869d521bc4fc2f">MinModeSaddleSearch::getEigenvector</a></div><div class="ttdeci">AtomMatrix getEigenvector()</div><div class="ttdef"><b>Definition</b> <a href="MinModeSaddleSearch_8cpp_source.html#l00803">MinModeSaddleSearch.cpp:803</a></div></div>
 <div class="ttc" id="aclassMinModeSaddleSearch_html_a2f71d6fe7b5a49eb80ac0c4a8fb04d9e"><div class="ttname"><a href="#a2f71d6fe7b5a49eb80ac0c4a8fb04d9e">MinModeSaddleSearch::atKnownSaddle</a></div><div class="ttdeci">bool atKnownSaddle() const</div><div class="ttdef"><b>Definition</b> <a href="MinModeSaddleSearch_8cpp_source.html#l00779">MinModeSaddleSearch.cpp:779</a></div></div>
 <div class="ttc" id="aclassMinModeSaddleSearch_html_a32c8ac4e154a33f738f5c816cad6aecd"><div class="ttname"><a href="#a32c8ac4e154a33f738f5c816cad6aecd">MinModeSaddleSearch::getEigenvalue</a></div><div class="ttdeci">double getEigenvalue()</div><div class="ttdef"><b>Definition</b> <a href="MinModeSaddleSearch_8cpp_source.html#l00799">MinModeSaddleSearch.cpp:799</a></div></div>
-<div class="ttc" id="aclassMinModeSaddleSearch_html_a752ff02ea4356a7b28a3e01c6d7e15a3"><div class="ttname"><a href="#a752ff02ea4356a7b28a3e01c6d7e15a3">MinModeSaddleSearch::retain_climb_frames_</a></div><div class="ttdeci">bool retain_climb_frames_</div><div class="ttdef"><b>Definition</b> <a href="MinModeSaddleSearch_8h_source.html#l00147">MinModeSaddleSearch.h:147</a></div></div>
-<div class="ttc" id="aclassMinModeSaddleSearch_html_a810081ef0135c83a3cc699b0748e2026"><div class="ttname"><a href="#a810081ef0135c83a3cc699b0748e2026">MinModeSaddleSearch::log</a></div><div class="ttdeci">eonc::log::Scoped log</div><div class="ttdef"><b>Definition</b> <a href="MinModeSaddleSearch_8h_source.html#l00157">MinModeSaddleSearch.h:157</a></div></div>
+<div class="ttc" id="aclassMinModeSaddleSearch_html_a752ff02ea4356a7b28a3e01c6d7e15a3"><div class="ttname"><a href="#a752ff02ea4356a7b28a3e01c6d7e15a3">MinModeSaddleSearch::retain_climb_frames_</a></div><div class="ttdeci">bool retain_climb_frames_</div><div class="ttdef"><b>Definition</b> <a href="MinModeSaddleSearch_8h_source.html#l00148">MinModeSaddleSearch.h:148</a></div></div>
+<div class="ttc" id="aclassMinModeSaddleSearch_html_a810081ef0135c83a3cc699b0748e2026"><div class="ttname"><a href="#a810081ef0135c83a3cc699b0748e2026">MinModeSaddleSearch::log</a></div><div class="ttdeci">eonc::log::Scoped log</div><div class="ttdef"><b>Definition</b> <a href="MinModeSaddleSearch_8h_source.html#l00158">MinModeSaddleSearch.h:158</a></div></div>
 <div class="ttc" id="aclassMinModeSaddleSearch_html_ac15142a8a3551209dae7c5aab21aeb5d"><div class="ttname"><a href="#ac15142a8a3551209dae7c5aab21aeb5d">MinModeSaddleSearch::finalizeClimbStatus</a></div><div class="ttdeci">static constexpr int finalizeClimbStatus(int climbStatus, bool objectiveConverged) noexcept</div><div class="ttdoc">Issue #20 policy: never leave climb as STATUS_GOOD when the climb objective is still unconverged (unf...</div><div class="ttdef"><b>Definition</b> <a href="MinModeSaddleSearch_8h_source.html#l00095">MinModeSaddleSearch.h:95</a></div></div>
 <div class="ttc" id="anamespaceeonc_1_1geometry_html_a4bb3720879771222ecfc8765ed31568d"><div class="ttname"><a href="namespaceeonc_1_1geometry.html#a4bb3720879771222ecfc8765ed31568d">eonc::geometry::numAtomsMoved</a></div><div class="ttdeci">long numAtomsMoved(const AtomMatrix v1, double cutoff)</div><div class="ttdef"><b>Definition</b> <a href="GeometryAnalysis_8cpp_source.html#l00302">GeometryAnalysis.cpp:302</a></div></div>
 <div class="ttc" id="anamespaceeonc_1_1geometry_html_ad497bf4a395093329446fdbcb934bcb8"><div class="ttname"><a href="namespaceeonc_1_1geometry.html#ad497bf4a395093329446fdbcb934bcb8">eonc::geometry::maxAtomMotionV</a></div><div class="ttdeci">double maxAtomMotionV(const VectorXd v1)</div><div class="ttdef"><b>Definition</b> <a href="GeometryAnalysis_8cpp_source.html#l00278">GeometryAnalysis.cpp:278</a></div></div>
 <div class="ttc" id="anamespaceeonc_1_1geometry_html_adc0ea1824b41f1de3eeba2b2df428160"><div class="ttname"><a href="namespaceeonc_1_1geometry.html#adc0ea1824b41f1de3eeba2b2df428160">eonc::geometry::rotationRemove</a></div><div class="ttdeci">void rotationRemove(const AtomMatrix r1, std::shared_ptr&lt; Matter &gt; m2)</div><div class="ttdef"><b>Definition</b> <a href="GeometryAnalysis_8cpp_source.html#l00205">GeometryAnalysis.cpp:205</a></div></div>
 <div class="ttc" id="anamespaceeonc_1_1helpers_1_1create_html_a5b0011df69b04b52916bd7150ab60fc4"><div class="ttname"><a href="namespaceeonc_1_1helpers_1_1create.html#a5b0011df69b04b52916bd7150ab60fc4">eonc::helpers::create::mkOptim</a></div><div class="ttdeci">std::unique_ptr&lt; Optimizer &gt; mkOptim(std::shared_ptr&lt; ObjectiveFunction &gt; a_objf, OptType a_otype, const Parameters &amp;a_params)</div><div class="ttdef"><b>Definition</b> <a href="Optimizer_8cpp_source.html#l00055">Optimizer.cpp:55</a></div></div>
 <div class="ttc" id="anamespaceeonc_1_1helpers_html_a92f5969aa3d8873415b628ea22b735fa"><div class="ttname"><a href="namespaceeonc_1_1helpers.html#a92f5969aa3d8873415b628ea22b735fa">eonc::helpers::saveMode</a></div><div class="ttdeci">void saveMode(FILE *modeFile, std::shared_ptr&lt; Matter &gt; matter, AtomMatrix mode)</div><div class="ttdoc">Write a mode; constrained axes are emitted as 0.</div><div class="ttdef"><b>Definition</b> <a href="HelperFunctions_8cpp_source.html#l00307">HelperFunctions.cpp:307</a></div></div>
-<div class="ttc" id="anamespaceeonc_1_1io_html_ad199f826cc24bd9826a30c68005ddd45"><div class="ttname"><a href="namespaceeonc_1_1io.html#ad199f826cc24bd9826a30c68005ddd45">eonc::io::matterToConFrame</a></div><div class="ttdeci">readcon::ConFrame matterToConFrame(Matter &amp;m, const ConFrameMetadata *metadata)</div><div class="ttdoc">Build a single stamped ConFrame from Matter (same builder as matter2con).</div><div class="ttdef"><b>Definition</b> <a href="ConFileIO_8cpp_source.html#l00503">ConFileIO.cpp:503</a></div></div>
+<div class="ttc" id="anamespaceeonc_1_1io_html_ad199f826cc24bd9826a30c68005ddd45"><div class="ttname"><a href="namespaceeonc_1_1io.html#ad199f826cc24bd9826a30c68005ddd45">eonc::io::matterToConFrame</a></div><div class="ttdeci">readcon::ConFrame matterToConFrame(Matter &amp;m, const ConFrameMetadata *metadata)</div><div class="ttdoc">Build a single stamped ConFrame from Matter (same builder as matter2con).</div><div class="ttdef"><b>Definition</b> <a href="ConFileIO_8cpp_source.html#l00531">ConFileIO.cpp:531</a></div></div>
 <div class="ttc" id="anamespaceeonc_1_1io_html_af66b2723d892a4095754f9b0354b4f78"><div class="ttname"><a href="namespaceeonc_1_1io.html#af66b2723d892a4095754f9b0354b4f78">eonc::io::io_ok</a></div><div class="ttdeci">constexpr bool io_ok(IoStatus s) noexcept</div><div class="ttdef"><b>Definition</b> <a href="ConFileIO_8h_source.html#l00038">ConFileIO.h:38</a></div></div>
 <div class="ttc" id="anamespaceeonc_html_a1f0e36e8301c8aec77f544e954f8d301"><div class="ttname"><a href="namespaceeonc.html#a1f0e36e8301c8aec77f544e954f8d301">eonc::eigenmodeCompute</a></div><div class="ttdeci">void eigenmodeCompute(LowestEigenmode &amp;s, std::shared_ptr&lt; Matter &gt; matter, AtomMatrix direction)</div><div class="ttdef"><b>Definition</b> <a href="EigenmodeStrategy_8h_source.html#l00031">EigenmodeStrategy.h:31</a></div></div>
 <div class="ttc" id="anamespaceeonc_html_a445089b0ba9136b4754a51a7938d5b06"><div class="ttname"><a href="namespaceeonc.html#a445089b0ba9136b4754a51a7938d5b06">eonc::prfoRefineSaddle</a></div><div class="ttdeci">PrfoRefineResult prfoRefineSaddle(Matter &amp;, const AtomMatrix &amp;, double, const Parameters &amp;)</div><div class="ttdoc">Partitioned rational function optimization (P-RFO) of a first-order saddle in the rgsaddle Sella orde...</div><div class="ttdef"><b>Definition</b> <a href="PrfoRefine_8cpp_source.html#l00240">PrfoRefine.cpp:240</a></div></div>
@@ -1607,10 +1636,10 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="MinModeSaddleSearch_8h_source.html#l00141">141</a> of file <a class="el" href="MinModeSaddleSearch_8h_source.html">MinModeSaddleSearch.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  141</span>                                                             {</div>
-<div class="line"><span class="lineno">  142</span>    <span class="keywordflow">return</span> std::move(<a class="code hl_variable" href="#a665acd1deb35d371aeced6a30ef3e685">climb_frames_</a>);</div>
-<div class="line"><span class="lineno">  143</span>  }</div>
+<p class="definition">Definition at line <a class="el" href="MinModeSaddleSearch_8h_source.html#l00142">142</a> of file <a class="el" href="MinModeSaddleSearch_8h_source.html">MinModeSaddleSearch.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  142</span>                                                             {</div>
+<div class="line"><span class="lineno">  143</span>    <span class="keywordflow">return</span> std::move(<a class="code hl_variable" href="#a665acd1deb35d371aeced6a30ef3e685">climb_frames_</a>);</div>
+<div class="line"><span class="lineno">  144</span>  }</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -1635,7 +1664,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="MinModeSaddleSearch_8h_source.html#l00146">146</a> of file <a class="el" href="MinModeSaddleSearch_8h_source.html">MinModeSaddleSearch.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="MinModeSaddleSearch_8h_source.html#l00147">147</a> of file <a class="el" href="MinModeSaddleSearch_8h_source.html">MinModeSaddleSearch.h</a>.</p>
 
 </div>
 </div>
@@ -1651,8 +1680,8 @@ Additional Inherited Members</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="MinModeSaddleSearch_8h_source.html#l00127">127</a> of file <a class="el" href="MinModeSaddleSearch_8h_source.html">MinModeSaddleSearch.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  127</span>{0};</div>
+<p class="definition">Definition at line <a class="el" href="MinModeSaddleSearch_8h_source.html#l00128">128</a> of file <a class="el" href="MinModeSaddleSearch_8h_source.html">MinModeSaddleSearch.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  128</span>{0};</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -1676,7 +1705,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="MinModeSaddleSearch_8h_source.html#l00149">149</a> of file <a class="el" href="MinModeSaddleSearch_8h_source.html">MinModeSaddleSearch.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="MinModeSaddleSearch_8h_source.html#l00150">150</a> of file <a class="el" href="MinModeSaddleSearch_8h_source.html">MinModeSaddleSearch.h</a>.</p>
 
 </div>
 </div>
@@ -1692,8 +1721,8 @@ Additional Inherited Members</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="MinModeSaddleSearch_8h_source.html#l00128">128</a> of file <a class="el" href="MinModeSaddleSearch_8h_source.html">MinModeSaddleSearch.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  128</span>{0};</div>
+<p class="definition">Definition at line <a class="el" href="MinModeSaddleSearch_8h_source.html#l00129">129</a> of file <a class="el" href="MinModeSaddleSearch_8h_source.html">MinModeSaddleSearch.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  129</span>{0};</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -1717,7 +1746,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="MinModeSaddleSearch_8h_source.html#l00155">155</a> of file <a class="el" href="MinModeSaddleSearch_8h_source.html">MinModeSaddleSearch.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="MinModeSaddleSearch_8h_source.html#l00156">156</a> of file <a class="el" href="MinModeSaddleSearch_8h_source.html">MinModeSaddleSearch.h</a>.</p>
 
 </div>
 </div>
@@ -1741,7 +1770,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="MinModeSaddleSearch_8h_source.html#l00154">154</a> of file <a class="el" href="MinModeSaddleSearch_8h_source.html">MinModeSaddleSearch.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="MinModeSaddleSearch_8h_source.html#l00155">155</a> of file <a class="el" href="MinModeSaddleSearch_8h_source.html">MinModeSaddleSearch.h</a>.</p>
 
 </div>
 </div>
@@ -1765,7 +1794,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="MinModeSaddleSearch_8h_source.html#l00157">157</a> of file <a class="el" href="MinModeSaddleSearch_8h_source.html">MinModeSaddleSearch.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="MinModeSaddleSearch_8h_source.html#l00158">158</a> of file <a class="el" href="MinModeSaddleSearch_8h_source.html">MinModeSaddleSearch.h</a>.</p>
 
 </div>
 </div>
@@ -1789,7 +1818,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="MinModeSaddleSearch_8h_source.html#l00150">150</a> of file <a class="el" href="MinModeSaddleSearch_8h_source.html">MinModeSaddleSearch.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="MinModeSaddleSearch_8h_source.html#l00151">151</a> of file <a class="el" href="MinModeSaddleSearch_8h_source.html">MinModeSaddleSearch.h</a>.</p>
 
 </div>
 </div>
@@ -1813,7 +1842,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="MinModeSaddleSearch_8h_source.html#l00152">152</a> of file <a class="el" href="MinModeSaddleSearch_8h_source.html">MinModeSaddleSearch.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="MinModeSaddleSearch_8h_source.html#l00153">153</a> of file <a class="el" href="MinModeSaddleSearch_8h_source.html">MinModeSaddleSearch.h</a>.</p>
 
 </div>
 </div>
@@ -1837,7 +1866,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="MinModeSaddleSearch_8h_source.html#l00148">148</a> of file <a class="el" href="MinModeSaddleSearch_8h_source.html">MinModeSaddleSearch.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="MinModeSaddleSearch_8h_source.html#l00149">149</a> of file <a class="el" href="MinModeSaddleSearch_8h_source.html">MinModeSaddleSearch.h</a>.</p>
 
 </div>
 </div>
@@ -1861,7 +1890,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="MinModeSaddleSearch_8h_source.html#l00153">153</a> of file <a class="el" href="MinModeSaddleSearch_8h_source.html">MinModeSaddleSearch.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="MinModeSaddleSearch_8h_source.html#l00154">154</a> of file <a class="el" href="MinModeSaddleSearch_8h_source.html">MinModeSaddleSearch.h</a>.</p>
 
 </div>
 </div>
@@ -1885,8 +1914,8 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="MinModeSaddleSearch_8h_source.html#l00147">147</a> of file <a class="el" href="MinModeSaddleSearch_8h_source.html">MinModeSaddleSearch.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  147</span>{<span class="keyword">false</span>};</div>
+<p class="definition">Definition at line <a class="el" href="MinModeSaddleSearch_8h_source.html#l00148">148</a> of file <a class="el" href="MinModeSaddleSearch_8h_source.html">MinModeSaddleSearch.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  148</span>{<span class="keyword">false</span>};</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -1902,8 +1931,8 @@ Additional Inherited Members</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="MinModeSaddleSearch_8h_source.html#l00129">129</a> of file <a class="el" href="MinModeSaddleSearch_8h_source.html">MinModeSaddleSearch.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  129</span>{0};</div>
+<p class="definition">Definition at line <a class="el" href="MinModeSaddleSearch_8h_source.html#l00130">130</a> of file <a class="el" href="MinModeSaddleSearch_8h_source.html">MinModeSaddleSearch.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  130</span>{0};</div>
 </div><!-- fragment -->
 </div>
 </div>

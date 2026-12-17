@@ -31,7 +31,7 @@ var searchData=
   ['buildnebpathframes_28',['buildNebPathFrames',['../namespaceeonc_1_1io.html#a82c7b62eba032ea919c9cc6abf2ba8af',1,'eonc::io']]],
   ['buildprecon_29',['buildPrecon',['../classeonc_1_1LBFGS.html#ae91d6d58b5cf2e3e81a49efd68bd56af',1,'eonc::LBFGS']]],
   ['buildprojectionstrategy_30',['buildProjectionStrategy',['../namespaceeonc_1_1neb.html#a6081e9ea38254fc16c999cf2b3f5808e',1,'eonc::neb']]],
-  ['buildspringstrategy_31',['buildSpringStrategy',['../namespaceeonc_1_1neb.html#a377ee5e00739d25ad100873c536639fe',1,'eonc::neb']]],
+  ['buildspringstrategy_31',['buildSpringStrategy',['../namespaceeonc_1_1neb.html#a3b232b7ee53d818b8f88d3ce5c12c8c3',1,'eonc::neb']]],
   ['buildtangentstrategy_32',['buildTangentStrategy',['../namespaceeonc_1_1neb.html#a4ab91f7a0f596014d073cffbb2cb82b1',1,'eonc::neb']]],
   ['bundle_33',['bundle',['../namespaceeonc.html#a0d50d17b3b014d6aecf3292f553142c1',1,'eonc']]]
 ];
