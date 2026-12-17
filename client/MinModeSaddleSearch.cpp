@@ -268,6 +268,9 @@ public:
     } else {
       force += -2.0 * proj;
     }
+    // The mode reversal can put a component on a fixed atom when the
+    // solver's eigenvector is not masked. The translation must not.
+    force = force.array() * matter->getFree().array();
 
     VectorXd forceV = VectorXd::Map(force.data(), 3 * matter->numberOfAtoms());
     return -forceV;
@@ -276,7 +279,24 @@ public:
   // No prefetch here: an energy-accepting optimizer reads trial points
   // that may be rejected.
   double getEnergy() { return matter->getPotentialEnergy(); }
-  void setPositions(const VectorXd &x) { matter->setPositionsV(x); }
+  void setPositions(const VectorXd &x) {
+    const AtomMatrix kept = matter->getPositions();
+    matter->setPositionsV(x);
+    AtomMatrix updated = matter->getPositions();
+    bool restore = false;
+    const long nAtoms = matter->numberOfAtoms();
+    for (long i = 0; i < nAtoms; ++i) {
+      for (int axis = 0; axis < 3; ++axis) {
+        if (matter->getFixed(i, axis) && updated(i, axis) != kept(i, axis)) {
+          updated(i, axis) = kept(i, axis);
+          restore = true;
+        }
+      }
+    }
+    if (restore) {
+      matter->setPositions(updated);
+    }
+  }
   VectorXd getPositions() { return matter->getPositionsV(); }
   int degreesOfFreedom() { return 3 * matter->numberOfAtoms(); }
   bool isConverged() {

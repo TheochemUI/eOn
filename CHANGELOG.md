@@ -2,6 +2,25 @@
 
 <!-- towncrier release notes start -->
 
+## [3.8.0](https://github.com/TheochemUI/eOn/tree/v3.8.0) - 2026-12-17
+
+### Changed
+
+- The LI-NEB user guide describes the `[Lineb]` keys from the configuration schema alone, without a separate hand-written table.
+
+### Fixed
+
+- A min-mode search linked against rgsaddle leaves fixed atoms where they were. The estimated mode has no component on a fixed coordinate, and the climb does not translate one.
+- Installed libraries no longer carry the build directory of the bundled readcon-db in their run path; it stays in the build-time run path for the tests.
+- Source builds can use the bundled chemfiles library for XYZ and PDB input with modern libc++.
+- The relax-engine ABI test and the Meson version-header test pass when building from a release tarball, which has no Git metadata.
+- `[Potential] potentials_path` is a colon-separated list on Windows as well as on Linux. A drive prefix such as `C:\` is not treated as a separator, and a semicolon-separated list still works.
+- `eon-server path/to/job.ini` loads the selected configuration and stages it as
+  `config.ini` for single-client jobs, including when the job directory contains
+  another configuration file.
+- `eonclient` colours its output only when the stream is a terminal and the environment allows it (`NO_COLOR`, `FORCE_COLOR`, `CLICOLOR`, `TERM`).
+
+
 ## [3.7.1](https://github.com/TheochemUI/eOn/tree/v3.7.1) - 2026-12-04
 
 ### Fixed
