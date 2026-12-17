@@ -1,0 +1,75 @@
+{
+  "@context": "https://doi.org/10.5063/schema/codemeta-2.0",
+  "@type": "SoftwareSourceCode",
+  "name": "eOn",
+  "description": "Long-timescale atomistic kinetics, adaptive kinetic Monte Carlo (aKMC), nudged elastic band (NEB), and saddle-point searches.",
+  "identifier": "https://doi.org/10.5281/zenodo.18529495",
+  "codeRepository": "https://github.com/TheochemUI/eOn",
+  "issueTracker": "https://github.com/TheochemUI/eOn/issues",
+  "url": "https://eondocs.org/",
+  "license": "https://spdx.org/licenses/BSD-3-Clause",
+  "programmingLanguage": [
+    "C++",
+    "Python",
+    "Fortran",
+    "C"
+  ],
+  "operatingSystem": [
+    "Linux",
+    "macOS"
+  ],
+  "keywords": [
+    "adaptive kinetic Monte Carlo",
+    "nudged elastic band",
+    "saddle point search",
+    "transition state theory",
+    "computational chemistry",
+    "atomistic kinetics"
+  ],
+  "author": [
+    {
+      "@type": "Person",
+      "@id": "https://orcid.org/0000-0002-2393-8056",
+      "givenName": "Rohit",
+      "familyName": "Goswami",
+      "url": "https://research.rgoswami.me/"
+    },
+    {
+      "@type": "Person",
+      "givenName": "Sam",
+      "familyName": "Chill"
+    },
+    {
+      "@type": "Person",
+      "givenName": "Rye",
+      "familyName": "Terrell"
+    },
+    {
+      "@type": "Person",
+      "givenName": "Graeme",
+      "familyName": "Henkelman"
+    },
+    {
+      "@type": "Person",
+      "givenName": "Andreas",
+      "familyName": "Pedersen"
+    },
+    {
+      "@type": "Person",
+      "givenName": "Hannes",
+      "familyName": "Jonsson"
+    }
+  ],
+  "referencePublication": [
+    {
+      "@type": "ScholarlyArticle",
+      "@id": "https://doi.org/10.1088/0965-0393/22/5/055002",
+      "name": "EON: software for long time simulations of atomic scale systems"
+    },
+    {
+      "@type": "ScholarlyArticle",
+      "@id": "https://doi.org/10.1021/acs.jctc.5c00866",
+      "name": "Efficient Implementation of Gaussian Process Regression Accelerated Saddle Point Searches with Application to Molecular Reactions"
+    }
+  ]
+}
