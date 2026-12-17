@@ -1,6 +1,6 @@
 [wrap-git]
 url = https://github.com/OmniPotentRPC/rgconf.git
-revision = 35b72927f5ffda8fdc90ad38f48e8eed983a2675
+revision = 2d800341862fc7c0c4374119cb1fcf78b217428c
 depth = 1
 
 [provide]
