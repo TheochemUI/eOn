@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import importlib
 import sys
 from pathlib import Path
 
@@ -28,7 +29,7 @@ def test_positional_peel_movie_help_and_mixed_order():
 
 
 def test_main_absolute_and_relative_chdir(tmp_path, monkeypatch):
-    import eon.server as srv
+    srv = importlib.import_module("eon.server")
 
     job = tmp_path / "job"
     job.mkdir()
@@ -57,7 +58,7 @@ def test_main_absolute_and_relative_chdir(tmp_path, monkeypatch):
 
 
 def test_stage_resolved_config_over_main_directory_conflict(tmp_path, monkeypatch):
-    import eon.server as srv
+    srv = importlib.import_module("eon.server")
     from eon import communicator
 
     root = tmp_path / "rootjob"
@@ -91,7 +92,7 @@ def test_stage_resolved_config_over_main_directory_conflict(tmp_path, monkeypatc
 
 
 def test_programmatic_server_and_missing_config(tmp_path, monkeypatch):
-    import eon.server as srv
+    srv = importlib.import_module("eon.server")
     from eon.config import ConfigClass
 
     job = tmp_path / "job"

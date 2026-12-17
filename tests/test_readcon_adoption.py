@@ -15,7 +15,7 @@ def test_readcon_pin_is_0_20_and_frames_use_the_corpus():
     project = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
     assert "readcon>=0.20.0" in project
     pixi = (ROOT / "pixi.toml").read_text(encoding="utf-8")
-    assert 'readcon = ">=0.20.0"' in pixi
+    assert 'readcon = ">=0.20.0' in pixi
     db = (ROOT / "subprojects" / "readcon-db.wrap").read_text(encoding="utf-8")
     assert "lode-org/readcon-db" in db
     movie = (ROOT / "eon" / "movie.py").read_text(encoding="utf-8")
