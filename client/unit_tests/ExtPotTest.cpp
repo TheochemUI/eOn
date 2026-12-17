@@ -120,8 +120,8 @@ TEST_CASE_METHOD(ExtPotTest,
   double energy = 0.0;
   AtomMatrix forces = MatrixXd::Zero(matter->numberOfAtoms(), 3);
   pot_ext->force(matter->numberOfAtoms(), matter->getPositions().data(),
-                 matter->getAtomicNrs().data(), forces.data(), &energy,
-                 nullptr, matter->getCell().data());
+                 matter->getAtomicNrs().data(), forces.data(), &energy, nullptr,
+                 matter->getCell().data());
 
   // Replace from_extpot_to_eon in the created exchangeDir with a non-empty
   // directory so std::filesystem::remove(resultFile, ec) fails with an error.
@@ -138,11 +138,11 @@ TEST_CASE_METHOD(ExtPotTest,
   std::filesystem::remove(result_path);
   std::filesystem::create_directories(result_path / "blocker");
 
-  REQUIRE_THROWS_AS(
-      pot_ext->force(matter->numberOfAtoms(), matter->getPositions().data(),
-                     matter->getAtomicNrs().data(), forces.data(), &energy,
-                     nullptr, matter->getCell().data()),
-      std::runtime_error);
+  REQUIRE_THROWS_AS(pot_ext->force(matter->numberOfAtoms(),
+                                   matter->getPositions().data(),
+                                   matter->getAtomicNrs().data(), forces.data(),
+                                   &energy, nullptr, matter->getCell().data()),
+                    std::runtime_error);
 }
 
 } // namespace tests

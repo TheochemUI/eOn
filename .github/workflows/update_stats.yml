@@ -15,15 +15,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
 
       - name: Fetch conda-forge, PyPI, GitHub, citation, and Antics stats
-        uses: TurtleTech-ehf/meerkat@v1
+        uses: TurtleTech-ehf/meerkat@8f0d44c9dd3499429d8cd920e1cbc14f65b731c8 # v1
         with:
           config: meerkat.toml
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Commit updated stats snapshot
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
@@ -34,4 +38,4 @@ jobs:
             exit 0
           fi
           git commit -m "chore(stats): refresh public adoption metrics"
-          git push
+          git push "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:${GITHUB_REF_NAME}"

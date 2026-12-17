@@ -435,14 +435,12 @@ TEST_CASE_METHOD(NEBLJFixture, "Climbing image activation",
   REQUIRE(neb->isCIEnabled());
   REQUIRE(neb->climbingImage >= 1);
   REQUIRE(neb->climbingImage <= neb->numImages);
-  const double endpointMax =
-      std::max(neb->path.front()->getPotentialEnergy(),
-               neb->path.back()->getPotentialEnergy());
+  const double endpointMax = std::max(neb->path.front()->getPotentialEnergy(),
+                                      neb->path.back()->getPotentialEnergy());
   REQUIRE(neb->path[neb->climbingImage]->getPotentialEnergy() > endpointMax);
 }
 
-TEST_CASE_METHOD(NEBLJFixture,
-                 "CI-NEB defers climb before trigger_force fires",
+TEST_CASE_METHOD(NEBLJFixture, "CI-NEB defers climb before trigger_force fires",
                  "[neb][climbing_image][ci_trigger]") {
   REQUIRE(eonc::io::io_ok(
       reactant->con2matter(std::string("../neb_lj13/reactant.con"))));
@@ -966,8 +964,10 @@ TEST_CASE_METHOD(NEBLJFixture, "NEB compute converges or hits max iterations",
            status == NudgedElasticBand::NEBStatus::BAD_MAX_ITERATIONS));
 }
 
-TEST_CASE_METHOD(NEBLJFixture, "converged_only uses CI force within slack and escalates hot bands",
-                 "[neb][converged_only][bghy]") {
+TEST_CASE_METHOD(
+    NEBLJFixture,
+    "converged_only uses CI force within slack and escalates hot bands",
+    "[neb][converged_only][bghy]") {
   ParametersLoadAccess::optimizer_options(params).convergence_metric = "norm";
   ParametersLoadAccess::neb_options(params).climbing_image.enabled = true;
   ParametersLoadAccess::neb_options(params).force_tolerance = 0.01;
@@ -986,7 +986,8 @@ TEST_CASE_METHOD(NEBLJFixture, "converged_only uses CI force within slack and es
   };
 
   // Warm band within slack (0.05 <= 10 * 0.01): converged_only=true reports
-  // only the CI force (0.005), whereas converged_only=false reports bandMax (0.05).
+  // only the CI force (0.005), whereas converged_only=false reports bandMax
+  // (0.05).
   ParametersLoadAccess::neb_options(params).climbing_image.converged_only =
       true;
   auto nebCiOnly = makeNEB();
@@ -998,8 +999,7 @@ TEST_CASE_METHOD(NEBLJFixture, "converged_only uses CI force within slack and es
   configureBand(*nebFullBand, 0.005, 0.05);
 
   REQUIRE(nebCiOnly->convergenceForce() == Catch::Approx(0.005).margin(1e-12));
-  REQUIRE(nebFullBand->convergenceForce() ==
-          Catch::Approx(0.05).margin(1e-12));
+  REQUIRE(nebFullBand->convergenceForce() == Catch::Approx(0.05).margin(1e-12));
   REQUIRE(nebCiOnly->convergenceForce() < nebFullBand->convergenceForce());
 
   // Hot band exceeding slack (0.25 > 10 * 0.01): converged_only=true escalates
@@ -1014,8 +1014,7 @@ TEST_CASE_METHOD(NEBLJFixture, "converged_only uses CI force within slack and es
   ParametersLoadAccess::neb_options(params).climbing_image.band_slack = 0.0;
   auto nebNoSlack = makeNEB();
   configureBand(*nebNoSlack, 0.005, 0.25);
-  REQUIRE(nebNoSlack->convergenceForce() ==
-          Catch::Approx(0.005).margin(1e-12));
+  REQUIRE(nebNoSlack->convergenceForce() == Catch::Approx(0.005).margin(1e-12));
 }
 
 TEST_CASE_METHOD(NEBLJFixture, "SIDPP rejects a collapsed adjacent pair",

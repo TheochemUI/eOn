@@ -32,8 +32,7 @@ TEST_F(ObsTest, TestMatter) {
   const Eigen::Index n_atoms = matter->numberOfAtoms();
   const Eigen::Map<const AtomMatrix> obs_positions(o.R.data(), n_atoms, 3);
   const Eigen::Map<const AtomMatrix> obs_gradients(o.G.data(), n_atoms, 3);
-  EXPECT_EQ(obs_positions, matter->getPositions())
-      << "Positions do not match";
+  EXPECT_EQ(obs_positions, matter->getPositions()) << "Positions do not match";
   EXPECT_EQ(-obs_gradients, matter->getForces()) << "Forces do not match";
   EXPECT_EQ(o.E[0], matter->getPotentialEnergy())
       << "Potential energy does not match";

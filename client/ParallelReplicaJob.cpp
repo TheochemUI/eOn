@@ -170,7 +170,8 @@ ParallelReplicaJob::runFromMatter(std::shared_ptr<Matter> initial) {
           QUILL_LOG_DEBUG(log, "[ParallelReplica] Refining transition time");
           // Include the detecting frame if it was not already recorded so
           // binary-search refinement never rewinds the product back into the
-          // reactant basin when every earlier snapshot still relaxes to reactant.
+          // reactant basin when every earlier snapshot still relaxes to
+          // reactant.
           if (mdTimes.back() < simulationTime) {
             auto detSnap = std::make_shared<Matter>(pot, params);
             *detSnap = *trajectory;

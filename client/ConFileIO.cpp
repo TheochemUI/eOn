@@ -706,9 +706,8 @@ single_axis_fixed_warning(const readcon::ConFrame &frame) {
   size_t z_only = 0;
   for (const auto &atom : frame.atoms()) {
     const auto fixed = atom.fixed_mask();
-    const int n_fixed =
-        static_cast<int>(fixed[0]) + static_cast<int>(fixed[1]) +
-        static_cast<int>(fixed[2]);
+    const int n_fixed = static_cast<int>(fixed[0]) +
+                        static_cast<int>(fixed[1]) + static_cast<int>(fixed[2]);
     if (n_fixed == 1) {
       if (fixed[0]) {
         ++x_only;

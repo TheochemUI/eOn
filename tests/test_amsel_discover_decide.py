@@ -610,4 +610,3 @@ def test_failed_discover_decide_on_lone_barrier_returns_fallback_single(
     assert current.number == 0
     assert time == 0.0
     assert any("status=fallback_single" in message for message in caplog.messages)
-

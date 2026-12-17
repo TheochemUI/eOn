@@ -745,15 +745,14 @@ TEST_CASE("NEB converged_force survives JSON load and validate_and_link",
 
 TEST_CASE("Optimizer.Xtsci subfields round trip through JSON",
           "[params][json][xtsci]") {
-  const nlohmann::json j = {
-      {"Optimizer",
-       {{"Xtsci",
-         {{"method", "rfo"},
-          {"qn_step", "sr1"},
-          {"precon", "lindh"},
-          {"accept", "trust"},
-          {"highs", true},
-          {"manifold", "cartesian"}}}}}};
+  const nlohmann::json j = {{"Optimizer",
+                             {{"Xtsci",
+                               {{"method", "rfo"},
+                                {"qn_step", "sr1"},
+                                {"precon", "lindh"},
+                                {"accept", "trust"},
+                                {"highs", true},
+                                {"manifold", "cartesian"}}}}}};
   Parameters restored;
   REQUIRE(restored.load_json(j.dump()) == 0);
   const auto &x = restored.optimizer_options().xtsci;

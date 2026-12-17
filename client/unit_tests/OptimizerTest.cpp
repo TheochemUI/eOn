@@ -307,7 +307,8 @@ TEST_CASE("SteepestDescent two_point falls back to sd.alpha on zero BB alpha",
 
   public:
     explicit LinearObjectiveFunction(const Parameters &p)
-        : ObjectiveFunction(p), pos(VectorXd::Ones(3)) {}
+        : ObjectiveFunction(p),
+          pos(VectorXd::Ones(3)) {}
     double getEnergy() override { return pos.sum(); }
     VectorXd getGradient(bool = false) override { return VectorXd::Ones(3); }
     void setPositions(const VectorXd &x) override { pos = x; }
