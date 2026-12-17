@@ -1,0 +1,226 @@
+schema_version = 1
+
+[meta]
+software = "eOn"
+slug = "eon"
+env_disable = "EON_NO_CITE"
+bibtex_filename = "eon_citations.bib"
+banner_header = "Please cite the following works for the methods used in this eOn calculation:"
+
+[[entries]]
+key = "eon_zenodo"
+label = "eOn (Zenodo)"
+own = true
+always = true
+doi = "10.5281/zenodo.18529495"
+citation = "Goswami et al., TheochemUI/eOn (Zenodo concept DOI)"
+trigger = "Base software archive (always included)"
+bibtex = '''@misc{goswamiTheochemUIEOn2026,
+  title = {{{TheochemUI/eOn}}},
+  author = {Goswami, Rohit and Chill, Sam and Terrell, Rye and Henkelman, Graeme and Welborn, Matthew and Zhang, Liang and Pedersen, Andreas and {t-brink} and Edelmann, Erik and Claude, Jean and {Alejandro} and Jung, Sung Hoon and Ghasemi, Seyed Alireza and {chemist29} and {satishskamath} and {Maxim} and Dijkhuis, Tobias and {via9a}},
+  year = 2026,
+  publisher = {Zenodo},
+  howpublished = {Zenodo},
+  doi = {10.5281/zenodo.18529495},
+  url = {https://doi.org/10.5281/zenodo.18529495},
+  note = {Concept DOI, resolves to the latest release}
+}'''
+
+[[entries]]
+key = "eon_2014"
+label = "eOn (2014)"
+own = true
+always = true
+doi = "10.1088/0965-0393/22/5/055002"
+citation = "Chill et al., Modelling Simul. Mater. Sci. Eng. 22, 055002 (2014)"
+trigger = "Original eOn software paper (always included)"
+bibtex = '''@article{chillEONSoftwareLong2014,
+  title = {{{EON}}: Software for Long Time Simulations of Atomic Scale Systems},
+  author = {Chill, Samuel T and Welborn, Matthew and Terrell, Rye and Zhang, Liang and Berthet, Jean-Claude and Pedersen, Andreas and J{\'o}nsson, Hannes and Henkelman, Graeme},
+  year = 2014,
+  month = jul,
+  journal = {Modelling and Simulation in Materials Science and Engineering},
+  volume = {22},
+  number = {5},
+  pages = {055002},
+  doi = {10.1088/0965-0393/22/5/055002}
+}'''
+
+[[entries]]
+key = "eon_2025"
+label = "eOn 2.x/3.x"
+own = true
+always = true
+doi = "10.48550/arXiv.2510.21368"
+citation = "Goswami, Efficient Exploration of Chemical Kinetics (arXiv:2510.21368, 2025)"
+trigger = "eOn 2.x/3.x architecture and interfaces (always included)"
+bibtex = '''@misc{goswamiEfficientExplorationChemical2025,
+  title = {Efficient Exploration of Chemical Kinetics},
+  author = {Goswami, Rohit},
+  year = 2025,
+  month = oct,
+  number = {arXiv:2510.21368},
+  eprint = {2510.21368},
+  primaryclass = {physics},
+  publisher = {arXiv},
+  doi = {10.48550/arXiv.2510.21368},
+  archiveprefix = {arXiv}
+}'''
+
+[[entries]]
+key = "gpr_dimer"
+label = "GPR-Dimer"
+own = true
+always = false
+doi = "10.1021/acs.jctc.5c00866"
+citation = "Goswami et al., J. Chem. Theory Comput. 21(16), 7935-7943 (2025)"
+trigger = "min_mode_method = gprdimer or job = gp_surrogate"
+bibtex = '''@article{goswamiEfficientImplementationGaussian2025,
+  title = {Efficient {{Implementation}} of {{Gaussian Process Regression Accelerated Saddle Point Searches}} with {{Application}} to {{Molecular Reactions}}},
+  author = {Goswami, Rohit and Masterov, Maxim and Kamath, Satish and {Pe{\~n}a-Torres}, Alejandro and J{\'o}nsson, Hannes},
+  year = 2025,
+  month = jul,
+  journal = {Journal of Chemical Theory and Computation},
+  volume = {21},
+  number = {16},
+  pages = {7935--7943},
+  publisher = {American Chemical Society},
+  doi = {10.1021/acs.jctc.5c00866}
+}'''
+
+[[entries]]
+key = "gpr_pruning"
+label = "GPR Adaptive Pruning"
+own = true
+always = false
+doi = "10.1002/cphc.202500730"
+citation = "Goswami & Jonsson, ChemPhysChem 27(4), e202500730 (2026)"
+trigger = "[GPR Dimer] use_prune = true"
+bibtex = '''@article{goswamiAdaptivePruningIncreased2025b,
+  title = {Adaptive {{Pruning}} for {{Increased Robustness}} and {{Reduced Computational Overhead}} in {{Gaussian Process Accelerated Saddle Point Searches}}},
+  author = {Goswami, Rohit and J{\'o}nsson, Hannes},
+  year = 2026,
+  month = feb,
+  journal = {ChemPhysChem},
+  volume = {27},
+  number = {4},
+  pages = {e202500730},
+  doi = {10.1002/cphc.202500730}
+}'''
+
+[[entries]]
+key = "oci_neb"
+label = "OCI-NEB"
+own = true
+always = false
+doi = "10.3389/fchem.2026.1807063"
+citation = "Goswami, Gunde & Jonsson, Front. Chem. 14, 1807063 (2026)"
+trigger = "job = nudged_elastic_band with OCI-NEB (use_mmf = true)"
+bibtex = '''@article{goswamiEnhancedClimbingImage2026,
+  title = {Enhanced Climbing Image Nudged Elastic Band Method with Hessian Eigenmode Alignment},
+  author = {Goswami, Rohit and Gunde, Miha and J{\'o}nsson, Hannes},
+  year = 2026,
+  journal = {Frontiers in Chemistry},
+  volume = {14},
+  pages = {1807063},
+  doi = {10.3389/fchem.2026.1807063}
+}'''
+
+[[entries]]
+key = "neb_orchestration"
+label = "NEB Workflows"
+own = true
+always = false
+doi = "10.1016/j.mex.2026.103899"
+citation = "Goswami, MethodsX 16, 103899 (2026)"
+trigger = "job = nudged_elastic_band"
+bibtex = '''@article{goswamiReproducibleOrchestrationBest2026,
+  title = {Reproducible Orchestration of Best Practices for Reaction Path Optimization with the Nudged Elastic Band},
+  author = {Goswami, Rohit},
+  year = 2026,
+  month = jun,
+  journal = {MethodsX},
+  volume = {16},
+  pages = {103899},
+  doi = {10.1016/j.mex.2026.103899}
+}'''
+
+[[entries]]
+key = "saddle_bhm"
+label = "Dimer Rotation Removal"
+own = true
+always = false
+doi = "10.1063/5.0283639"
+citation = "Goswami, AIP Advances 15(8), 085210 (2025)"
+trigger = "remove_rotation = true in dimer/saddle search"
+bibtex = '''@article{goswamiBayesianHierarchicalModels2025a,
+  title = {Bayesian Hierarchical Models for Quantitative Estimates for Performance Metrics Applied to Saddle Search Algorithms},
+  author = {Goswami, Rohit},
+  year = 2025,
+  month = aug,
+  journal = {AIP Advances},
+  volume = {15},
+  number = {8},
+  pages = {085210},
+  doi = {10.1063/5.0283639}
+}'''
+
+[[entries]]
+key = "ci_neb"
+label = "CI-NEB"
+own = false
+always = false
+doi = "10.1063/1.1329672"
+citation = "Henkelman, Uberuaga & Jonsson, J. Chem. Phys. 113(22), 9901-9904 (2000)"
+trigger = "job = nudged_elastic_band with climbing_image = true"
+bibtex = '''@article{henkelmanClimbingImageNudged2000,
+  title = {A Climbing Image Nudged Elastic Band Method for Finding Saddle Points and Minimum Energy Paths},
+  author = {Henkelman, Graeme and Uberuaga, Blas P. and J{\'o}nsson, Hannes},
+  year = 2000,
+  month = nov,
+  journal = {The Journal of Chemical Physics},
+  volume = {113},
+  number = {22},
+  pages = {9901--9904},
+  doi = {10.1063/1.1329672}
+}'''
+
+[[entries]]
+key = "dimer"
+label = "Dimer Method"
+own = false
+always = false
+doi = "10.1063/1.480097"
+citation = "Henkelman & Jonsson, J. Chem. Phys. 111(15), 7010-7022 (1999)"
+trigger = "min_mode_method = dimer"
+bibtex = '''@article{henkelmanDimerMethodFinding1999,
+  title = {A Dimer Method for Finding Saddle Points on High Dimensional Potential Surfaces Using Only First Derivatives},
+  author = {Henkelman, Graeme and J{\'o}nsson, Hannes},
+  year = 1999,
+  month = oct,
+  journal = {The Journal of Chemical Physics},
+  volume = {111},
+  number = {15},
+  pages = {7010--7022},
+  doi = {10.1063/1.480097}
+}'''
+
+[[entries]]
+key = "metatomic"
+label = "Metatomic"
+own = false
+always = false
+doi = "10.1063/5.0304911"
+citation = "Bigi et al., J. Chem. Phys. 164(6), 064113 (2026)"
+trigger = "potential = metatomic"
+bibtex = '''@article{bigiMetatensorMetatomicFoundational2026,
+  title = {Metatensor and Metatomic: Foundational Libraries for Interoperable Atomistic Machine Learning},
+  author = {Bigi, Filippo and Abbott, Joseph W. and Loche, Philip and Mazitov, Arslan and Tisi, Davide and Langer, Marcel F. and Goscinski, Alexander and Pegolo, Paolo and Chong, Sanggyu and Goswami, Rohit and Febrer, Pol and Chorna, Sofiia and Kellner, Matthias and Ceriotti, Michele and Fraux, Guillaume},
+  year = 2026,
+  month = feb,
+  journal = {The Journal of Chemical Physics},
+  volume = {164},
+  number = {6},
+  pages = {064113},
+  doi = {10.1063/5.0304911}
+}'''

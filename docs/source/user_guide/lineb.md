@@ -108,16 +108,6 @@ beads = 8
 .. autopydantic_model:: eon.schema.LinebConfig
 ```
 
-| File / key | Role |
-|---|---|
-| `[Main] job = lineb` | Select the job |
-| `[Lineb] initial_path` | Multi-frame seed band (for example `neb.con`), at least three images, interior images above `energy` |
-| `[Lineb] energy` | Required tunneling energy {math}`E` in eV |
-| `[Lineb] beads` | At least two harmonic quantum TST replicas, or `0` for the path only (JSON rate is null) |
-| `[Lineb] search_model` | `direct` evaluates search updates with the configured potential. `gpridge` lets rginstanton propose path updates with a Gaussian process and evaluates convergence and rate on that same potential. |
-| `[Lineb] molecular` | `false` expands atom masses to coordinates (adsorbate / fixed field); `true` uses molecule alignment and needs every atom free |
-| `[Lineb] adjacent_alignment` | With `molecular = true`: `false` fits every image to the first image; `true` fits each image to its neighbour along the band, the alignment of Ásgeirsson et al. (2018) |
-
 The force tolerances `opt_tol` and `perp_tol` and the displacement cap
 `max_move` may be zero. A zero cap leaves the step uncapped. The spring,
 endpoint scale, time step, `hbar` and `boltzmann` must be positive.
