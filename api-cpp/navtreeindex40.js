@@ -1,5 +1,6 @@
 var NAVTREEINDEX40 =
 {
+"structeonc_1_1tunneling_1_1PhysicalQuadraticBath.html#a1722250b76af58be83206d2b471f95d4":[3,0,1,23,10,7],
 "structeonc_1_1tunneling_1_1PhysicalQuadraticBath.html#a1722250b76af58be83206d2b471f95d4":[5,0,0,9,10,7],
 "structeonc_1_1tunneling_1_1PhysicalQuadraticBath.html#a1efc072aa79dd35a3df0e7e4e62e3fef":[3,0,1,23,10,3],
 "structeonc_1_1tunneling_1_1PhysicalQuadraticBath.html#a1efc072aa79dd35a3df0e7e4e62e3fef":[5,0,0,9,10,3],
@@ -248,6 +249,5 @@ var NAVTREEINDEX40 =
 "structeonc_1_1tunneling_1_1Splitting.html#a62180f50fa7872589b846770541bb092":[3,0,1,23,22,2],
 "structeonc_1_1tunneling_1_1Splitting.html#a62180f50fa7872589b846770541bb092":[5,0,0,9,22,2],
 "structeonc_1_1tunneling_1_1Splitting.html#a80a130fb4bc3109a9096d5f68d841c4a":[3,0,1,23,22,1],
-"structeonc_1_1tunneling_1_1Splitting.html#a80a130fb4bc3109a9096d5f68d841c4a":[5,0,0,9,22,1],
-"structeonc_1_1tunneling_1_1Splitting.html#a86fa07debfc789dbaacc0653acfd8cae":[3,0,1,23,22,7]
+"structeonc_1_1tunneling_1_1Splitting.html#a80a130fb4bc3109a9096d5f68d841c4a":[5,0,0,9,22,1]
 };

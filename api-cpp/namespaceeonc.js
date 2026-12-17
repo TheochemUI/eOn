@@ -14,6 +14,7 @@ var namespaceeonc =
       [ "readBathKeys", "namespaceeonc_1_1config.html#a5e0ab306233aad62ac24e47986b938f9", null ],
       [ "readPathIntegralKeys", "namespaceeonc_1_1config.html#a443c112a1558aef611425d6a221bdc8e", null ],
       [ "resolve_lineb_search_fields", "namespaceeonc_1_1config.html#a56c5c6dbc46a787ee897024b3deafe62", null ],
+      [ "rgconf_runtime_available", "namespaceeonc_1_1config.html#a590216bb93a287c198ac913084df139e", null ],
       [ "ssot_has_field", "namespaceeonc_1_1config.html#aae185ff05a0769209eef4e308712ce2e", null ],
       [ "temperaturesFromJson", "namespaceeonc_1_1config.html#a98eed26f4dca055f1d61cc0f883b9cc7", null ],
       [ "to_json", "namespaceeonc_1_1config.html#a77aada85affc5e6c5eec9ee1a63504c9", null ],

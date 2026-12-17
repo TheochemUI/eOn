@@ -1,5 +1,6 @@
 var NAVTREEINDEX31 =
 {
+"structeonc_1_1RpcCapabilitiesView.html#a1e2064f5d6e18f8a517c7220ec9cf7d6":[3,0,1,166,3],
 "structeonc_1_1RpcCapabilitiesView.html#a1e2064f5d6e18f8a517c7220ec9cf7d6":[5,0,0,152,3],
 "structeonc_1_1RpcCapabilitiesView.html#a3ad8d020e579603aa5d88e3f1d545178":[3,0,1,166,8],
 "structeonc_1_1RpcCapabilitiesView.html#a3ad8d020e579603aa5d88e3f1d545178":[5,0,0,152,8],
@@ -248,6 +249,5 @@ var NAVTREEINDEX31 =
 "structeonc_1_1catlearn__options__t.html#a1dfe95168c25486e3520a13844158bcd":[3,0,1,41,1],
 "structeonc_1_1catlearn__options__t.html#a1dfe95168c25486e3520a13844158bcd":[5,0,0,27,1],
 "structeonc_1_1catlearn__options__t.html#a28126dc0a1023f863e6629869a1bcb42":[3,0,1,41,4],
-"structeonc_1_1catlearn__options__t.html#a28126dc0a1023f863e6629869a1bcb42":[5,0,0,27,4],
-"structeonc_1_1catlearn__options__t.html#a2be99d57cd6bb3d3b4f80c68c7df619e":[3,0,1,41,0]
+"structeonc_1_1catlearn__options__t.html#a28126dc0a1023f863e6629869a1bcb42":[5,0,0,27,4]
 };
