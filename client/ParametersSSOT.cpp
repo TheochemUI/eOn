@@ -7,7 +7,8 @@
 
 #include <cmath>
 #include <nlohmann/json.hpp>
-#ifdef WITH_RGINSTANTON_SEARCH
+#if defined(EON_HAS_RGCONF) || defined(WITH_RGINSTANTON_SEARCH)
+#include <memory>
 #include <rgconf.h>
 #endif
 #include <stdexcept>
@@ -270,6 +271,54 @@ void apply_ssot_defaults(Parameters &p) {
       GD::OPTIMIZER_SD_TWO_POINT;
 #include "eon/generated/ParametersSSOTApply.inc"
 }
+
+bool rgconf_runtime_available() noexcept {
+#ifdef EON_HAS_RGCONF
+  return true;
+#else
+  return false;
+#endif
+}
+
+#ifdef EON_HAS_RGCONF
+namespace {
+
+std::string take_rgconf_text(int rc, char *raw) {
+  std::unique_ptr<char, decltype(&rgconf_free)> owned(raw, rgconf_free);
+  if (rc != 0) {
+    const char *err = rgconf_last_error();
+    throw std::invalid_argument(
+        err != nullptr && err[0] != '\0' ? err : "rgconf call failed");
+  }
+  if (owned.get() == nullptr)
+    return {};
+  return std::string(owned.get());
+}
+
+} // namespace
+
+std::string resolve_ini_fields_via_rgconf(const std::string &ini_text,
+                                          const std::string &path) {
+  char *raw = nullptr;
+  const int rc = rgconf_resolve_ini_fields_json(
+      "eonLegacyIni", ini_text.c_str(), path.c_str(), &raw);
+  return take_rgconf_text(rc, raw);
+}
+
+std::string resolve_ini_detailed_via_rgconf(const std::string &ini_text,
+                                            const std::string &path) {
+  char *raw = nullptr;
+  const int rc = rgconf_resolve_ini_detailed_json(
+      "eonLegacyIni", ini_text.c_str(), path.c_str(), &raw);
+  return take_rgconf_text(rc, raw);
+}
+
+std::string rgconf_profile_defaults_json_str(const std::string &profile) {
+  char *raw = nullptr;
+  const int rc = rgconf_profile_defaults_json(profile.c_str(), &raw);
+  return take_rgconf_text(rc, raw);
+}
+#endif
 
 bool ssot_has_field(const char *section, const char *key) {
   if (!section || !key)

@@ -10,6 +10,7 @@
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
+#include <nlohmann/json.hpp>
 #include <stdexcept>
 #include <string>
 #include <string_view>
@@ -593,4 +594,71 @@ TEST_CASE("opt_backend reads, round-trips and rejects unknown backends",
   Parameters badJson;
   REQUIRE_THROWS_AS(eonc::config::from_json(j, badJson), std::invalid_argument);
 }
+
+#ifndef EON_HAS_RGCONF
+TEST_CASE("rgconf runtime is absent without the C ABI",
+          "[params][ssot][rgconf]") {
+  REQUIRE_FALSE(eonc::config::rgconf_runtime_available());
+}
+#endif
+
+#ifdef EON_HAS_RGCONF
+TEST_CASE("rgconf resolves eonLegacyIni fields and profile defaults",
+          "[params][ssot][rgconf]") {
+  using eonc::config::resolve_ini_detailed_via_rgconf;
+  using eonc::config::resolve_ini_fields_via_rgconf;
+  using eonc::config::rgconf_profile_defaults_json_str;
+  REQUIRE(eonc::config::rgconf_runtime_available());
+
+  const char *ini = "[Main]\n"
+                    "job = minimization\n"
+                    "temperature = 250\n"
+                    "[Optimizer]\n"
+                    "opt_method = fire\n"
+                    "converged_force = 0.03\n"
+                    "[Potential]\n"
+                    "potential = lj\n"
+                    "[Lineb]\n"
+                    "energy = 0.25\n"
+                    "interpolated_force_clock = true\n";
+
+  const auto fields = nlohmann::json::parse(resolve_ini_fields_via_rgconf(ini));
+  REQUIRE(fields.at("runtime.job") == "minimization");
+  REQUIRE(fields.at("runtime.temperatureK").get<double>() ==
+          Catch::Approx(250.0));
+  REQUIRE(fields.at("optimizer.method") == "fire");
+  REQUIRE(fields.at("optimizer.convergence.forceToleranceEvPerAngstrom")
+              .get<double>() == Catch::Approx(0.03));
+  REQUIRE(fields.at("potential.arm") == "lj");
+  REQUIRE(fields.at("lineb.energyEv").get<double>() == Catch::Approx(0.25));
+  REQUIRE(fields.at("lineb.interpolatedForceClock") == true);
+
+  const auto detailed =
+      nlohmann::json::parse(resolve_ini_detailed_via_rgconf(ini));
+  REQUIRE(detailed.at("profile") == "eonLegacyIni");
+  const auto &temperature = detailed.at("fields").at("runtime.temperatureK");
+  REQUIRE(temperature.at("value").get<double>() == Catch::Approx(250.0));
+  REQUIRE(temperature.at("status") == "explicitlySet");
+  REQUIRE(temperature.contains("layer"));
+  REQUIRE(temperature.contains("origin"));
+  REQUIRE(temperature.contains("via"));
+  REQUIRE(temperature.contains("unit"));
+  REQUIRE(temperature.contains("mutability"));
+  const auto &method = detailed.at("fields").at("optimizer.method");
+  REQUIRE(method.at("value") == "fire");
+  REQUIRE(method.at("status") == "explicitlySet");
+  REQUIRE(
+      detailed.at("fields").at("lineb.interpolatedForceClock").at("value") ==
+      true);
+  REQUIRE(detailed.at("fields").at("potential.arm").at("value") == "lj");
+
+  const auto defaults =
+      nlohmann::json::parse(rgconf_profile_defaults_json_str("eonLegacyIni"));
+  REQUIRE(defaults.at("runtime.job") == "minimization");
+  REQUIRE(defaults.at("runtime.temperatureK").get<double>() ==
+          Catch::Approx(300.0));
+  REQUIRE(defaults.at("optimizer.method") == "cg");
+  REQUIRE(defaults.at("optimizer.backend") == "eonLegacy");
+}
+#endif
 } // namespace tests

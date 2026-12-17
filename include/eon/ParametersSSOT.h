@@ -7,6 +7,7 @@
 
 #include "Parameters.h"
 #include <nlohmann/json_fwd.hpp>
+#include <string>
 
 namespace eonc::config {
 
@@ -27,5 +28,24 @@ void resolve_lineb_search_fields(Parameters &params,
                                  const nlohmann::json &sections);
 
 void validate_lineb_options(const Parameters &params, bool energy_present);
+
+/// True when this binary was built against the rgconf C ABI.
+bool rgconf_runtime_available() noexcept;
+
+#ifdef EON_HAS_RGCONF
+/// Resolve an eOn INI document to canonical parameter names (eonLegacyIni).
+std::string
+resolve_ini_fields_via_rgconf(const std::string &ini_text,
+                              const std::string &path = "config.ini");
+
+/// Resolve an eOn INI document to the provenance envelope (eonLegacyIni).
+std::string
+resolve_ini_detailed_via_rgconf(const std::string &ini_text,
+                                const std::string &path = "config.ini");
+
+/// Resolved default values for a named rgconf compatibility profile.
+std::string
+rgconf_profile_defaults_json_str(const std::string &profile = "eonLegacyIni");
+#endif
 
 } // namespace eonc::config
