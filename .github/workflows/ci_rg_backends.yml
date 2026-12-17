@@ -91,7 +91,7 @@ jobs:
             (cd "$RUNNER_TEMP/rginstanton" && cargo cinstall --locked --release --features capi \
               --prefix="$prefix" --libdir="$prefix/lib")
           fi
-          rgconf_rev=35b72927f5ffda8fdc90ad38f48e8eed983a2675
+          rgconf_rev=2d800341862fc7c0c4374119cb1fcf78b217428c
           git clone --filter=blob:none https://github.com/OmniPotentRPC/rgconf.git "$RUNNER_TEMP/rgconf"
           git -C "$RUNNER_TEMP/rgconf" checkout --detach "$rgconf_rev"
           meson setup "$RUNNER_TEMP/rgconf-build" "$RUNNER_TEMP/rgconf" \
