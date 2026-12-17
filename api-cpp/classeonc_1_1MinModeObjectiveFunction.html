@@ -398,8 +398,8 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Implements <a class="el" href="classeonc_1_1ObjectiveFunction.html#ae183480aed0570a0187cabe81bd11ffb">eonc::ObjectiveFunction</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="MinModeSaddleSearch_8cpp_source.html#l00281">281</a> of file <a class="el" href="MinModeSaddleSearch_8cpp_source.html">MinModeSaddleSearch.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  281</span>{ <span class="keywordflow">return</span> 3 * <a class="code hl_variable" href="#af62737aa3ba51d841b8e2a24555eeead">matter</a>-&gt;numberOfAtoms(); }</div>
+<p class="definition">Definition at line <a class="el" href="MinModeSaddleSearch_8cpp_source.html#l00301">301</a> of file <a class="el" href="MinModeSaddleSearch_8cpp_source.html">MinModeSaddleSearch.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  301</span>{ <span class="keywordflow">return</span> 3 * <a class="code hl_variable" href="#af62737aa3ba51d841b8e2a24555eeead">matter</a>-&gt;numberOfAtoms(); }</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -432,10 +432,10 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Implements <a class="el" href="classeonc_1_1ObjectiveFunction.html#a71d9f4b931fccd6ae74a054a92ab1fa9">eonc::ObjectiveFunction</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="MinModeSaddleSearch_8cpp_source.html#l00304">304</a> of file <a class="el" href="MinModeSaddleSearch_8cpp_source.html">MinModeSaddleSearch.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  304</span>                                                            {</div>
-<div class="line"><span class="lineno">  305</span>    <span class="keywordflow">return</span> <a class="code hl_variable" href="#af62737aa3ba51d841b8e2a24555eeead">matter</a>-&gt;pbcV(a - b);</div>
-<div class="line"><span class="lineno">  306</span>  }</div>
+<p class="definition">Definition at line <a class="el" href="MinModeSaddleSearch_8cpp_source.html#l00324">324</a> of file <a class="el" href="MinModeSaddleSearch_8cpp_source.html">MinModeSaddleSearch.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  324</span>                                                            {</div>
+<div class="line"><span class="lineno">  325</span>    <span class="keywordflow">return</span> <a class="code hl_variable" href="#af62737aa3ba51d841b8e2a24555eeead">matter</a>-&gt;pbcV(a - b);</div>
+<div class="line"><span class="lineno">  326</span>  }</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -496,24 +496,24 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Implements <a class="el" href="classeonc_1_1ObjectiveFunction.html#adb5aa05d56bdb3f5eca741688f4f4e2d">eonc::ObjectiveFunction</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="MinModeSaddleSearch_8cpp_source.html#l00286">286</a> of file <a class="el" href="MinModeSaddleSearch_8cpp_source.html">MinModeSaddleSearch.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  286</span>                          {</div>
-<div class="line"><span class="lineno">  287</span>    <a class="code hl_function" href="#aa2737279e7b4b1326347c7b121fd8e8b">evaluateCentre</a>();</div>
-<div class="line"><span class="lineno">  288</span>    <span class="keywordflow">if</span> (<a class="code hl_variable" href="classeonc_1_1ObjectiveFunction.html#a9d74eea28a1c17f36202adff592ca871">params</a>.optimizer_options().convergence_metric == <span class="stringliteral">&quot;norm&quot;</span>) {</div>
-<div class="line"><span class="lineno">  289</span>      <span class="keywordflow">return</span> <a class="code hl_variable" href="#af62737aa3ba51d841b8e2a24555eeead">matter</a>-&gt;getForcesFreeV().norm();</div>
-<div class="line"><span class="lineno">  290</span>    } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (<a class="code hl_variable" href="classeonc_1_1ObjectiveFunction.html#a9d74eea28a1c17f36202adff592ca871">params</a>.optimizer_options().convergence_metric == <span class="stringliteral">&quot;max_atom&quot;</span>) {</div>
-<div class="line"><span class="lineno">  291</span>      <span class="keywordflow">return</span> <a class="code hl_variable" href="#af62737aa3ba51d841b8e2a24555eeead">matter</a>-&gt;maxForce();</div>
-<div class="line"><span class="lineno">  292</span>    } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (<a class="code hl_variable" href="classeonc_1_1ObjectiveFunction.html#a9d74eea28a1c17f36202adff592ca871">params</a>.optimizer_options().convergence_metric ==</div>
-<div class="line"><span class="lineno">  293</span>               <span class="stringliteral">&quot;max_component&quot;</span>) {</div>
-<div class="line"><span class="lineno">  294</span>      <span class="keywordflow">return</span> <a class="code hl_variable" href="#af62737aa3ba51d841b8e2a24555eeead">matter</a>-&gt;getForces().cwiseAbs().maxCoeff();</div>
-<div class="line"><span class="lineno">  295</span>    } <span class="keywordflow">else</span> {</div>
-<div class="line"><span class="lineno">  296</span>      <a class="code hl_define" href="EonLogger_8h.html#afe4077bbe89c5bc6e818b057a692e64a">EONC_LOG_CRITICAL</a>(<span class="stringliteral">&quot;[MinModeSaddleSearch] unknown convergence metric: {}&quot;</span>,</div>
-<div class="line"><span class="lineno">  297</span>                        <a class="code hl_variable" href="classeonc_1_1ObjectiveFunction.html#a9d74eea28a1c17f36202adff592ca871">params</a>.optimizer_options().convergence_metric);</div>
-<div class="line"><span class="lineno">  298</span>      <span class="keywordflow">throw</span> std::invalid_argument(</div>
-<div class="line"><span class="lineno">  299</span>          std::format(<span class="stringliteral">&quot;[MinModeSaddleSearch] unknown convergence_metric: {}&quot;</span>,</div>
-<div class="line"><span class="lineno">  300</span>                      <a class="code hl_variable" href="classeonc_1_1ObjectiveFunction.html#a9d74eea28a1c17f36202adff592ca871">params</a>.optimizer_options().convergence_metric));</div>
-<div class="line"><span class="lineno">  301</span>    }</div>
-<div class="line"><span class="lineno">  302</span>  }</div>
+<p class="definition">Definition at line <a class="el" href="MinModeSaddleSearch_8cpp_source.html#l00306">306</a> of file <a class="el" href="MinModeSaddleSearch_8cpp_source.html">MinModeSaddleSearch.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  306</span>                          {</div>
+<div class="line"><span class="lineno">  307</span>    <a class="code hl_function" href="#aa2737279e7b4b1326347c7b121fd8e8b">evaluateCentre</a>();</div>
+<div class="line"><span class="lineno">  308</span>    <span class="keywordflow">if</span> (<a class="code hl_variable" href="classeonc_1_1ObjectiveFunction.html#a9d74eea28a1c17f36202adff592ca871">params</a>.optimizer_options().convergence_metric == <span class="stringliteral">&quot;norm&quot;</span>) {</div>
+<div class="line"><span class="lineno">  309</span>      <span class="keywordflow">return</span> <a class="code hl_variable" href="#af62737aa3ba51d841b8e2a24555eeead">matter</a>-&gt;getForcesFreeV().norm();</div>
+<div class="line"><span class="lineno">  310</span>    } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (<a class="code hl_variable" href="classeonc_1_1ObjectiveFunction.html#a9d74eea28a1c17f36202adff592ca871">params</a>.optimizer_options().convergence_metric == <span class="stringliteral">&quot;max_atom&quot;</span>) {</div>
+<div class="line"><span class="lineno">  311</span>      <span class="keywordflow">return</span> <a class="code hl_variable" href="#af62737aa3ba51d841b8e2a24555eeead">matter</a>-&gt;maxForce();</div>
+<div class="line"><span class="lineno">  312</span>    } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (<a class="code hl_variable" href="classeonc_1_1ObjectiveFunction.html#a9d74eea28a1c17f36202adff592ca871">params</a>.optimizer_options().convergence_metric ==</div>
+<div class="line"><span class="lineno">  313</span>               <span class="stringliteral">&quot;max_component&quot;</span>) {</div>
+<div class="line"><span class="lineno">  314</span>      <span class="keywordflow">return</span> <a class="code hl_variable" href="#af62737aa3ba51d841b8e2a24555eeead">matter</a>-&gt;getForces().cwiseAbs().maxCoeff();</div>
+<div class="line"><span class="lineno">  315</span>    } <span class="keywordflow">else</span> {</div>
+<div class="line"><span class="lineno">  316</span>      <a class="code hl_define" href="EonLogger_8h.html#afe4077bbe89c5bc6e818b057a692e64a">EONC_LOG_CRITICAL</a>(<span class="stringliteral">&quot;[MinModeSaddleSearch] unknown convergence metric: {}&quot;</span>,</div>
+<div class="line"><span class="lineno">  317</span>                        <a class="code hl_variable" href="classeonc_1_1ObjectiveFunction.html#a9d74eea28a1c17f36202adff592ca871">params</a>.optimizer_options().convergence_metric);</div>
+<div class="line"><span class="lineno">  318</span>      <span class="keywordflow">throw</span> std::invalid_argument(</div>
+<div class="line"><span class="lineno">  319</span>          std::format(<span class="stringliteral">&quot;[MinModeSaddleSearch] unknown convergence_metric: {}&quot;</span>,</div>
+<div class="line"><span class="lineno">  320</span>                      <a class="code hl_variable" href="classeonc_1_1ObjectiveFunction.html#a9d74eea28a1c17f36202adff592ca871">params</a>.optimizer_options().convergence_metric));</div>
+<div class="line"><span class="lineno">  321</span>    }</div>
+<div class="line"><span class="lineno">  322</span>  }</div>
 <div class="ttc" id="aEonLogger_8h_html_afe4077bbe89c5bc6e818b057a692e64a"><div class="ttname"><a href="EonLogger_8h.html#afe4077bbe89c5bc6e818b057a692e64a">EONC_LOG_CRITICAL</a></div><div class="ttdeci">#define EONC_LOG_CRITICAL(...)</div><div class="ttdef"><b>Definition</b> <a href="EonLogger_8h_source.html#l00478">EonLogger.h:478</a></div></div>
 <div class="ttc" id="aclasseonc_1_1MinModeObjectiveFunction_html_aa2737279e7b4b1326347c7b121fd8e8b"><div class="ttname"><a href="#aa2737279e7b4b1326347c7b121fd8e8b">eonc::MinModeObjectiveFunction::evaluateCentre</a></div><div class="ttdeci">void evaluateCentre()</div><div class="ttdef"><b>Definition</b> <a href="MinModeSaddleSearch_8cpp_source.html#l00148">MinModeSaddleSearch.cpp:148</a></div></div>
 <div class="ttc" id="aclasseonc_1_1ObjectiveFunction_html_a9d74eea28a1c17f36202adff592ca871"><div class="ttname"><a href="classeonc_1_1ObjectiveFunction.html#a9d74eea28a1c17f36202adff592ca871">eonc::ObjectiveFunction::params</a></div><div class="ttdeci">const Parameters &amp; params</div><div class="ttdef"><b>Definition</b> <a href="ObjectiveFunction_8h_source.html#l00022">ObjectiveFunction.h:22</a></div></div>
@@ -545,8 +545,8 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Implements <a class="el" href="classeonc_1_1ObjectiveFunction.html#ac33d8c01a468c94e97e46add563a21c2">eonc::ObjectiveFunction</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="MinModeSaddleSearch_8cpp_source.html#l00278">278</a> of file <a class="el" href="MinModeSaddleSearch_8cpp_source.html">MinModeSaddleSearch.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  278</span>{ <span class="keywordflow">return</span> <a class="code hl_variable" href="#af62737aa3ba51d841b8e2a24555eeead">matter</a>-&gt;getPotentialEnergy(); }</div>
+<p class="definition">Definition at line <a class="el" href="MinModeSaddleSearch_8cpp_source.html#l00281">281</a> of file <a class="el" href="MinModeSaddleSearch_8cpp_source.html">MinModeSaddleSearch.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  281</span>{ <span class="keywordflow">return</span> <a class="code hl_variable" href="#af62737aa3ba51d841b8e2a24555eeead">matter</a>-&gt;getPotentialEnergy(); }</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -684,10 +684,13 @@ Additional Inherited Members</h2></td></tr>
 <div class="line"><span class="lineno">  268</span>    } <span class="keywordflow">else</span> {</div>
 <div class="line"><span class="lineno">  269</span>      force += -2.0 * proj;</div>
 <div class="line"><span class="lineno">  270</span>    }</div>
-<div class="line"><span class="lineno">  271</span> </div>
-<div class="line"><span class="lineno">  272</span>    VectorXd forceV = VectorXd::Map(force.data(), 3 * <a class="code hl_variable" href="#af62737aa3ba51d841b8e2a24555eeead">matter</a>-&gt;numberOfAtoms());</div>
-<div class="line"><span class="lineno">  273</span>    <span class="keywordflow">return</span> -forceV;</div>
-<div class="line"><span class="lineno">  274</span>  }</div>
+<div class="line"><span class="lineno">  271</span>    <span class="comment">// The mode reversal can put a component on a fixed atom when the</span></div>
+<div class="line"><span class="lineno">  272</span>    <span class="comment">// solver&#39;s eigenvector is not masked. The translation must not.</span></div>
+<div class="line"><span class="lineno">  273</span>    force = force.array() * <a class="code hl_variable" href="#af62737aa3ba51d841b8e2a24555eeead">matter</a>-&gt;getFree().array();</div>
+<div class="line"><span class="lineno">  274</span> </div>
+<div class="line"><span class="lineno">  275</span>    VectorXd forceV = VectorXd::Map(force.data(), 3 * <a class="code hl_variable" href="#af62737aa3ba51d841b8e2a24555eeead">matter</a>-&gt;numberOfAtoms());</div>
+<div class="line"><span class="lineno">  276</span>    <span class="keywordflow">return</span> -forceV;</div>
+<div class="line"><span class="lineno">  277</span>  }</div>
 <div class="ttc" id="aEigen_8h_html_a427ffeef0bf8105f9563078d30c121e5"><div class="ttname"><a href="Eigen_8h.html#a427ffeef0bf8105f9563078d30c121e5">matDot</a></div><div class="ttdeci">double matDot(const AtomMatrix &amp;a, const AtomMatrix &amp;b)</div><div class="ttdoc">SIMD-optimized dot product for contiguous Eigen matrices.</div><div class="ttdef"><b>Definition</b> <a href="Eigen_8h_source.html#l00050">Eigen.h:50</a></div></div>
 <div class="ttc" id="aEigen_8h_html_aea209ab15a3a73f26fa44267131921dd"><div class="ttname"><a href="Eigen_8h.html#aea209ab15a3a73f26fa44267131921dd">AtomMatrix</a></div><div class="ttdeci">Eigen::Matrix&lt; double, Eigen::Dynamic, 3, eOnStorageOrder &gt; AtomMatrix</div><div class="ttdef"><b>Definition</b> <a href="Eigen_8h_source.html#l00037">Eigen.h:37</a></div></div>
 <div class="ttc" id="aEonLogger_8h_html_a3985f57d817b8b5bac1a2f71f12ea439"><div class="ttname"><a href="EonLogger_8h.html#a3985f57d817b8b5bac1a2f71f12ea439">EONC_LOG_DEBUG</a></div><div class="ttdeci">#define EONC_LOG_DEBUG(...)</div><div class="ttdef"><b>Definition</b> <a href="EonLogger_8h_source.html#l00454">EonLogger.h:454</a></div></div>
@@ -724,8 +727,8 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Implements <a class="el" href="classeonc_1_1ObjectiveFunction.html#aa06776d23dd7b6ffa23db1555d657261">eonc::ObjectiveFunction</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="MinModeSaddleSearch_8cpp_source.html#l00280">280</a> of file <a class="el" href="MinModeSaddleSearch_8cpp_source.html">MinModeSaddleSearch.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  280</span>{ <span class="keywordflow">return</span> <a class="code hl_variable" href="#af62737aa3ba51d841b8e2a24555eeead">matter</a>-&gt;getPositionsV(); }</div>
+<p class="definition">Definition at line <a class="el" href="MinModeSaddleSearch_8cpp_source.html#l00300">300</a> of file <a class="el" href="MinModeSaddleSearch_8cpp_source.html">MinModeSaddleSearch.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  300</span>{ <span class="keywordflow">return</span> <a class="code hl_variable" href="#af62737aa3ba51d841b8e2a24555eeead">matter</a>-&gt;getPositionsV(); }</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -784,11 +787,11 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Implements <a class="el" href="classeonc_1_1ObjectiveFunction.html#a90d7874f2d2686d628c9d6057f841925">eonc::ObjectiveFunction</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="MinModeSaddleSearch_8cpp_source.html#l00282">282</a> of file <a class="el" href="MinModeSaddleSearch_8cpp_source.html">MinModeSaddleSearch.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  282</span>                     {</div>
-<div class="line"><span class="lineno">  283</span>    <span class="keywordflow">return</span> <a class="code hl_function" href="#a963ad1146a73f8907d6f02bb4adff35d">getConvergence</a>() &lt; <a class="code hl_variable" href="classeonc_1_1ObjectiveFunction.html#a9d74eea28a1c17f36202adff592ca871">params</a>.saddle_search_options().converged_force;</div>
-<div class="line"><span class="lineno">  284</span>  }</div>
-<div class="ttc" id="aclasseonc_1_1MinModeObjectiveFunction_html_a963ad1146a73f8907d6f02bb4adff35d"><div class="ttname"><a href="#a963ad1146a73f8907d6f02bb4adff35d">eonc::MinModeObjectiveFunction::getConvergence</a></div><div class="ttdeci">double getConvergence()</div><div class="ttdef"><b>Definition</b> <a href="MinModeSaddleSearch_8cpp_source.html#l00286">MinModeSaddleSearch.cpp:286</a></div></div>
+<p class="definition">Definition at line <a class="el" href="MinModeSaddleSearch_8cpp_source.html#l00302">302</a> of file <a class="el" href="MinModeSaddleSearch_8cpp_source.html">MinModeSaddleSearch.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  302</span>                     {</div>
+<div class="line"><span class="lineno">  303</span>    <span class="keywordflow">return</span> <a class="code hl_function" href="#a963ad1146a73f8907d6f02bb4adff35d">getConvergence</a>() &lt; <a class="code hl_variable" href="classeonc_1_1ObjectiveFunction.html#a9d74eea28a1c17f36202adff592ca871">params</a>.saddle_search_options().converged_force;</div>
+<div class="line"><span class="lineno">  304</span>  }</div>
+<div class="ttc" id="aclasseonc_1_1MinModeObjectiveFunction_html_a963ad1146a73f8907d6f02bb4adff35d"><div class="ttname"><a href="#a963ad1146a73f8907d6f02bb4adff35d">eonc::MinModeObjectiveFunction::getConvergence</a></div><div class="ttdeci">double getConvergence()</div><div class="ttdef"><b>Definition</b> <a href="MinModeSaddleSearch_8cpp_source.html#l00306">MinModeSaddleSearch.cpp:306</a></div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -868,7 +871,7 @@ Additional Inherited Members</h2></td></tr>
 <div class="line"><span class="lineno">  159</span>    <span class="keywordflow">return</span> <a class="code hl_function" href="#acd9a980aff0ce3eefa9aef08d40aa5af">getEnergy</a>() - <a class="code hl_variable" href="#a86176941c15c209e78c6e9ab42b85803">reactantEnergy</a> &gt;</div>
 <div class="line"><span class="lineno">  160</span>           <a class="code hl_variable" href="classeonc_1_1ObjectiveFunction.html#a9d74eea28a1c17f36202adff592ca871">params</a>.saddle_search_options().max_energy;</div>
 <div class="line"><span class="lineno">  161</span>  }</div>
-<div class="ttc" id="aclasseonc_1_1MinModeObjectiveFunction_html_acd9a980aff0ce3eefa9aef08d40aa5af"><div class="ttname"><a href="#acd9a980aff0ce3eefa9aef08d40aa5af">eonc::MinModeObjectiveFunction::getEnergy</a></div><div class="ttdeci">double getEnergy()</div><div class="ttdef"><b>Definition</b> <a href="MinModeSaddleSearch_8cpp_source.html#l00278">MinModeSaddleSearch.cpp:278</a></div></div>
+<div class="ttc" id="aclasseonc_1_1MinModeObjectiveFunction_html_acd9a980aff0ce3eefa9aef08d40aa5af"><div class="ttname"><a href="#acd9a980aff0ce3eefa9aef08d40aa5af">eonc::MinModeObjectiveFunction::getEnergy</a></div><div class="ttdeci">double getEnergy()</div><div class="ttdef"><b>Definition</b> <a href="MinModeSaddleSearch_8cpp_source.html#l00281">MinModeSaddleSearch.cpp:281</a></div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -895,19 +898,19 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="MinModeSaddleSearch_8cpp_source.html#l00311">311</a> of file <a class="el" href="MinModeSaddleSearch_8cpp_source.html">MinModeSaddleSearch.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  311</span>                                          {</div>
-<div class="line"><span class="lineno">  312</span>    <a class="code hl_variable" href="#a48516dcffc1135b65369fb82c5b19e39">eigenvector</a> = seed;</div>
-<div class="line"><span class="lineno">  313</span>    <span class="keywordflow">if</span> (<span class="keyword">auto</span> *dimer = <a class="code hl_function" href="namespaceeonc.html#a609e4ec754e7f8d2ae248fccfd498955">eonc::asImprovedDimer</a>(*<a class="code hl_variable" href="#a92439c44b795cec8ccf262835b28ed2b">minModeMethod</a>)) {</div>
-<div class="line"><span class="lineno">  314</span>      dimer-&gt;init_cg = <span class="keyword">true</span>;</div>
-<div class="line"><span class="lineno">  315</span>      dimer-&gt;init_lbfgs = <span class="keyword">true</span>;</div>
-<div class="line"><span class="lineno">  316</span>      dimer-&gt;s.clear();</div>
-<div class="line"><span class="lineno">  317</span>      dimer-&gt;y.clear();</div>
-<div class="line"><span class="lineno">  318</span>      dimer-&gt;rho.clear();</div>
-<div class="line"><span class="lineno">  319</span>      dimer-&gt;gradients.clear();</div>
-<div class="line"><span class="lineno">  320</span>      dimer-&gt;positions.clear();</div>
-<div class="line"><span class="lineno">  321</span>    }</div>
-<div class="line"><span class="lineno">  322</span>  }</div>
+<p class="definition">Definition at line <a class="el" href="MinModeSaddleSearch_8cpp_source.html#l00331">331</a> of file <a class="el" href="MinModeSaddleSearch_8cpp_source.html">MinModeSaddleSearch.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  331</span>                                          {</div>
+<div class="line"><span class="lineno">  332</span>    <a class="code hl_variable" href="#a48516dcffc1135b65369fb82c5b19e39">eigenvector</a> = seed;</div>
+<div class="line"><span class="lineno">  333</span>    <span class="keywordflow">if</span> (<span class="keyword">auto</span> *dimer = <a class="code hl_function" href="namespaceeonc.html#a609e4ec754e7f8d2ae248fccfd498955">eonc::asImprovedDimer</a>(*<a class="code hl_variable" href="#a92439c44b795cec8ccf262835b28ed2b">minModeMethod</a>)) {</div>
+<div class="line"><span class="lineno">  334</span>      dimer-&gt;init_cg = <span class="keyword">true</span>;</div>
+<div class="line"><span class="lineno">  335</span>      dimer-&gt;init_lbfgs = <span class="keyword">true</span>;</div>
+<div class="line"><span class="lineno">  336</span>      dimer-&gt;s.clear();</div>
+<div class="line"><span class="lineno">  337</span>      dimer-&gt;y.clear();</div>
+<div class="line"><span class="lineno">  338</span>      dimer-&gt;rho.clear();</div>
+<div class="line"><span class="lineno">  339</span>      dimer-&gt;gradients.clear();</div>
+<div class="line"><span class="lineno">  340</span>      dimer-&gt;positions.clear();</div>
+<div class="line"><span class="lineno">  341</span>    }</div>
+<div class="line"><span class="lineno">  342</span>  }</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -936,8 +939,25 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Implements <a class="el" href="classeonc_1_1ObjectiveFunction.html#ab285e512e05c11a1438a93d72a0ec527">eonc::ObjectiveFunction</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="MinModeSaddleSearch_8cpp_source.html#l00279">279</a> of file <a class="el" href="MinModeSaddleSearch_8cpp_source.html">MinModeSaddleSearch.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  279</span>{ <a class="code hl_variable" href="#af62737aa3ba51d841b8e2a24555eeead">matter</a>-&gt;setPositionsV(x); }</div>
+<p class="definition">Definition at line <a class="el" href="MinModeSaddleSearch_8cpp_source.html#l00282">282</a> of file <a class="el" href="MinModeSaddleSearch_8cpp_source.html">MinModeSaddleSearch.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  282</span>                                       {</div>
+<div class="line"><span class="lineno">  283</span>    <span class="keyword">const</span> <a class="code hl_typedef" href="Eigen_8h.html#aea209ab15a3a73f26fa44267131921dd">AtomMatrix</a> kept = <a class="code hl_variable" href="#af62737aa3ba51d841b8e2a24555eeead">matter</a>-&gt;getPositions();</div>
+<div class="line"><span class="lineno">  284</span>    <a class="code hl_variable" href="#af62737aa3ba51d841b8e2a24555eeead">matter</a>-&gt;setPositionsV(x);</div>
+<div class="line"><span class="lineno">  285</span>    <a class="code hl_typedef" href="Eigen_8h.html#aea209ab15a3a73f26fa44267131921dd">AtomMatrix</a> updated = <a class="code hl_variable" href="#af62737aa3ba51d841b8e2a24555eeead">matter</a>-&gt;getPositions();</div>
+<div class="line"><span class="lineno">  286</span>    <span class="keywordtype">bool</span> restore = <span class="keyword">false</span>;</div>
+<div class="line"><span class="lineno">  287</span>    <span class="keyword">const</span> <span class="keywordtype">long</span> nAtoms = <a class="code hl_variable" href="#af62737aa3ba51d841b8e2a24555eeead">matter</a>-&gt;numberOfAtoms();</div>
+<div class="line"><span class="lineno">  288</span>    <span class="keywordflow">for</span> (<span class="keywordtype">long</span> i = 0; i &lt; nAtoms; ++i) {</div>
+<div class="line"><span class="lineno">  289</span>      <span class="keywordflow">for</span> (<span class="keywordtype">int</span> axis = 0; axis &lt; 3; ++axis) {</div>
+<div class="line"><span class="lineno">  290</span>        <span class="keywordflow">if</span> (<a class="code hl_variable" href="#af62737aa3ba51d841b8e2a24555eeead">matter</a>-&gt;getFixed(i, axis) &amp;&amp; updated(i, axis) != kept(i, axis)) {</div>
+<div class="line"><span class="lineno">  291</span>          updated(i, axis) = kept(i, axis);</div>
+<div class="line"><span class="lineno">  292</span>          restore = <span class="keyword">true</span>;</div>
+<div class="line"><span class="lineno">  293</span>        }</div>
+<div class="line"><span class="lineno">  294</span>      }</div>
+<div class="line"><span class="lineno">  295</span>    }</div>
+<div class="line"><span class="lineno">  296</span>    <span class="keywordflow">if</span> (restore) {</div>
+<div class="line"><span class="lineno">  297</span>      <a class="code hl_variable" href="#af62737aa3ba51d841b8e2a24555eeead">matter</a>-&gt;setPositions(updated);</div>
+<div class="line"><span class="lineno">  298</span>    }</div>
+<div class="line"><span class="lineno">  299</span>  }</div>
 </div><!-- fragment -->
 </div>
 </div>
