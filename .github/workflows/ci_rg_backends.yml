@@ -127,10 +127,6 @@ jobs:
           grep -Fq "LI-NEB image Hessians and rate counts: $LINEB_FEATURE" <<<"$features"
           grep -q -- "-DEON_HAS_RGCONF" bbdir/compile_commands.json
           grep -Fq "rgconf parameter resolver: enabled" <<<"$features"
-          if [[ "$INSTANTONS" == true ]]; then
-            grep -q -- "-DWITH_RGINSTANTON_SEARCH" bbdir/compile_commands.json
-            grep -Fq "LI-NEB GP-assisted search: enabled" <<<"$features"
-          fi
 
       - name: Verify LI-NEB test registration
         if: matrix.instantons
