@@ -1,0 +1,79 @@
+# eOn — Full Reference
+
+> Long-timescale atomic dynamics, transition-state search, nudged elastic band, ring-polymer instanton, adaptive kinetic Monte Carlo (aKMC), and `pyeonclient` Python bindings.
+
+- Documentation: https://eondocs.org/
+- Repository: https://github.com/TheochemUI/eOn
+- Compact index: https://eondocs.org/llms.txt
+- Config schema index: https://eondocs.org/schema/index.json
+- Sitemap: https://eondocs.org/sitemap.xml
+
+## Overview
+
+eOn models rare-event evolution of molecular and periodic condensed-phase atomic systems across timescales inaccessible to direct molecular dynamics. The C++ `eonclient` binary computes single-point energies, geometry minimizations, saddle-point searches, minimum-energy paths, vibrational Hessians, harmonic transition state theory (hTST) prefactors, tunnelling splittings, and thermal instanton rates. The Python `eon` package coordinates server-client adaptive kinetic Monte Carlo (aKMC), basin hopping, parallel replica dynamics, and state catalogs, while `pyeonclient` exposes `Matter`, min-mode solvers, NEB, Hessian, and prefactor routines directly in Python via nanobind.
+
+## Installation and Builds
+
+- **Conda / conda-forge**: `conda install -c conda-forge eon`
+- **Python client wheels (`pyeonclient`)**: `pip install pyeonclient`
+- **From source (Meson / Pixi)**:
+  - `pixi run meson setup builddir`
+  - `pixi run meson compile -C builddir`
+  - Optional features include `-Dwith_mpi=true`, `-Dwith_lammps=true`, `-Dwith_xtb=true`, `-Dwith_metatomic=true`, `-Dwith_gpr=true`, `-Dwith_tests=true`.
+
+## Job Types (`[Main] job`)
+
+- **Local optimization**: `minimization` (L-BFGS, QuickMin, FIRE, CG, SD, `xtsci`/`rgmin`).
+- **Minimum-energy path & saddle finding**:
+  - `nudged_elastic_band` (CI-NEB, solid-state NEB, geometric spring / `rgsaddle` band steppers)
+  - `saddle_search` & `process_search` (Dimer, Lanczos, Davidson, ARTn, GPR-Dimer)
+  - `lineb` (fixed-energy line-integral NEB via `spectral-instanton`)
+- **Quantum tunnelling & rates**:
+  - `instanton` (WKB along NEB, ring-polymer instanton below crossover, parabolic barrier factor above crossover, PI-QTST planes)
+  - `hessian` & `prefactor` (vibrational modes, harmonic TST prefactors)
+  - `finite_difference` (curvature scan at the least-coordinated atom)
+  - `oh_tst` (optimal hyperplane transition state theory)
+- **Long-timescale & global sampling**:
+  - `akmc` (adaptive kinetic Monte Carlo with `amsel` coarse-graining, `readcon-db` corpus, KDB recycling)
+  - `basin_hopping`, `global_optimization` (minima hopping), `monte_carlo`
+  - `dynamics`, `parallel_replica`, `hyperdynamics`, `tad` (temperature accelerated dynamics), `replica_exchange`
+- **Potential server**: `serve` (Cap'n Proto RPC server via `rgpot` protocol).
+
+## Interatomic Potentials (`[Potential] potential`)
+
+- **In-process `rgpot` kernels & dlopen engines** (`potential = rgpot`, `[RgpotPot]`):
+  - `nwchemc` (in-process NWChem), `cpmdc` (in-process CPMD with MPI calculator groups), `metatomic` (dlopen MLIP engine), `xtb`, `eam`
+  - Built-in `rgpot` empirical/dispersion potentials: `lj`, `ljcluster`, `morse_pt`, `zbl`, `dftd3`, `dftd4`, `mopac`, `expr`
+- **Native / external interfaces**: `lammps`, `vasp`, `mpi`, `ext_pot`, `ase_orca`, `ase_nwchem`, `socketnwchem`, `ams`, `ams_io`, `metatomic`, `xtb`, `emt`, `eam_al`, `cuh2`, `edip`, `fehe`, `lenosky_si`, `spce`, `sw_si`, `tersoff_si`, `tip4p`, `tip4p_h`, `tip4p_pt`, `gpr`.
+
+## Structure Formats and Corpus Storage
+
+- Native `.con` structure and trajectory I/O backed by `readcon` (spec 3, binary64 round-trip precision, per-axis atom constraints) and `readcon-db` corpus storage.
+- Structure equivalence and catalog matching via IRA (`[IRA]`) and `amsel` (`[amsel]`).
+
+## `config.ini` Schema Reference
+
+Every `config.ini` section has a machine-validated JSON Schema published under `https://eondocs.org/schema/` (generated from `packages/eon-schema`):
+
+- Index: https://eondocs.org/schema/index.json
+- Core: `main.json`, `potential.json`, `optimizer.json`, `structure-comparison.json`, `communicator.json`, `paths.json`, `debug.json`, `serve.json`, `refine.json`
+- Saddle & path: `nudged-elastic-band.json`, `saddle-search.json`, `process-search.json`, `dimer.json`, `lanczos.json`, `davidson.json`, `artn.json`, `gpr-dimer.json`, `bgsd.json`, `lineb.json`, `instanton.json`, `hessian.json`, `prefactor.json`
+- Optimizers: `lbfgs.json`, `cg.json`, `fire.json`, `quickmin.json`, `sd.json`, `xtsci.json`
+- Long-timescale & sampling: `akmc.json`, `amsel.json`, `coarse-graining.json`, `recycling.json`, `kdb.json`, `ira.json`, `basin-hopping.json`, `dynamics.json`, `parallel-replica.json`, `hyperdynamics.json`, `distributed-replica.json`
+- Potentials: `rgpotpot.json`, `cpmd.json`, `metatomic.json`, `xtbpot.json`, `zblpot.json`, `socketnwchempot.json`, `ase-nwchem.json`, `ase-orca.json`, `ams.json`, `ams-io.json`, `amsenv.json`
+
+## Key User Guide Pages
+
+- User guide index: https://eondocs.org/user_guide/index.html
+- `pyeonclient`: https://eondocs.org/user_guide/pyeonclient.html
+- General parameters: https://eondocs.org/user_guide/main.html
+- Potentials: https://eondocs.org/user_guide/potential.html
+- `rgpot` integration & `RgpotPot`: https://eondocs.org/user_guide/rgpot_integration.html and https://eondocs.org/user_guide/rgpot_pot.html
+- Metatomic backends: https://eondocs.org/user_guide/rgpot_metatomic.html
+- Nudged elastic band: https://eondocs.org/user_guide/neb.html
+- Line-integral NEB (LI-NEB): https://eondocs.org/user_guide/lineb.html
+- Tunnelling splittings & instantons: https://eondocs.org/user_guide/instanton.html
+- Adaptive kinetic Monte Carlo (aKMC): https://eondocs.org/user_guide/akmc.html
+- Serve mode: https://eondocs.org/user_guide/serve_mode.html
+- Neighbor lists: https://eondocs.org/user_guide/neighbor_lists.html
+- AiiDA plugin (`aiida-eon`): https://eondocs.org/user_guide/aiida.html
