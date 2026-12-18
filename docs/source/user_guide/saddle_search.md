@@ -45,6 +45,8 @@ epicenter are displaced. The default is 4 angstroms, the same distance the
 client uses when the key is omitted. Each displaced atom receives a random perturbation
 drawn from a Gaussian distribution with standard deviation
 `displace_magnitude` (in Ångströms) independently in each Cartesian direction.
+When positive confinement is on, `confine_positive_min_move` is the minimum
+force component. That is the key the client reads.
 
 `void_bias_fraction` mixes a repulsive neighbor direction into that
 displacement. Zero, the default, leaves the Gaussian direction unchanged.
