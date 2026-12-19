@@ -123,3 +123,107 @@ def test_rgpot_cutoff_alias_is_allowed():
     bad = unknown_ini_keys({"RgpotPot": {"cutOffRy": 40, "not_a_key": 1}})
     assert "RgpotPot.cutOffRy" not in bad
     assert "RgpotPot.not_a_key" in bad
+
+
+_RGCONF_INI = """\
+[GPR Dimer]
+rotation_opt_method = cg
+translation_opt_method = lbfgs
+divisor_t_dimer = 4
+gpr_variance = 0.02
+[SocketNWChemPot]
+unix_socket_path = /tmp/nwchem.sock
+[Lineb]
+images = 3
+energy = 0.25
+"""
+
+
+def test_resolve_ini_with_rgconf_canonical_fields():
+    pytest.importorskip("rgconf")
+    from eon_schema.config import resolve_ini_with_rgconf
+
+    fields = resolve_ini_with_rgconf(_RGCONF_INI)
+    assert fields["saddleSearch.gprDimer.rotationOptMethod"] == "cg"
+    assert fields["saddleSearch.gprDimer.translationOptMethod"] == "lbfgs"
+    assert fields["saddleSearch.gprDimer.divisorT"] == pytest.approx(4)
+    assert fields["saddleSearch.gprDimer.gp.covarianceNoiseVariance"] == pytest.approx(
+        0.02
+    )
+    assert fields["eonLegacy.socketNwchem.unixSocket"] == "/tmp/nwchem.sock"
+    assert fields["lineb.images"] == pytest.approx(3)
+    assert fields["lineb.energyEv"] == pytest.approx(0.25)
+    detailed = resolve_ini_with_rgconf(_RGCONF_INI, detailed=True)
+    assert detailed["profile"] == "eonLegacyIni"
+    assert (
+        detailed["fields"]["saddleSearch.gprDimer.rotationOptMethod"]["status"]
+        == "explicitlySet"
+    )
+
+
+def test_hydrate_ini_with_rgconf_maps_aliases(tmp_path: Path):
+    pytest.importorskip("rgconf")
+    from eon_schema.config import hydrate_ini_with_rgconf
+
+    path = tmp_path / "config.ini"
+    path.write_text(_RGCONF_INI)
+    hydrated, explicit = hydrate_ini_with_rgconf(path)
+    assert explicit["GPR Dimer"]["rotation_opt_method"] == "cg"
+    assert explicit["GPR Dimer"]["translation_opt_method"] == "lbfgs"
+    assert explicit["GPR Dimer"]["divisor_t_dimer"] == pytest.approx(4)
+    assert explicit["GPR Dimer"]["gpr_variance"] == pytest.approx(0.02)
+    assert explicit["SocketNWChemPot"]["unix_socket_path"] == "/tmp/nwchem.sock"
+    assert explicit["Lineb"]["images"] == pytest.approx(3)
+    assert explicit["Lineb"]["energy"] == pytest.approx(0.25)
+    assert hydrated["GPR Dimer"]["gpr_variance"] == pytest.approx(0.02)
+    assert hydrated["Main"]["job"] == "minimization"
+    assert "job" not in explicit.get("Main", {})
+
+
+def test_resolve_ini_with_rgconf_canonicalizes_case_colon_and_spacing():
+    pytest.importorskip("rgconf")
+    from eon_schema.config import resolve_ini_with_rgconf
+
+    fields = resolve_ini_with_rgconf(
+        "[ gpr  dimer ] ; block\n"
+        "Rotation_Opt_Method: cg\n"
+        "[main]\n"
+        "Temperature: 250\n"
+    )
+    assert fields["runtime.temperatureK"] == pytest.approx(250)
+    assert fields["saddleSearch.gprDimer.rotationOptMethod"] == "cg"
+
+
+def test_hydrate_ini_with_rgconf_canonicalizes_case_and_keeps_equals(tmp_path: Path):
+    pytest.importorskip("rgconf")
+    from eon_schema.config import hydrate_ini_with_rgconf
+
+    path = tmp_path / "config.ini"
+    path.write_text(
+        "[ gpr  dimer ]\n"
+        "Rotation_Opt_Method: cg\n"
+        "gpr_variance = 0.02\n"
+        "[SocketNWChemPot]\n"
+        "unix_socket_path = /tmp/a=b=c\n"
+    )
+    hydrated, explicit = hydrate_ini_with_rgconf(path)
+    assert explicit["GPR Dimer"]["rotation_opt_method"] == "cg"
+    assert explicit["GPR Dimer"]["gpr_variance"] == pytest.approx(0.02)
+    assert explicit["SocketNWChemPot"]["unix_socket_path"] == "/tmp/a=b=c"
+    assert hydrated["GPR Dimer"]["rotation_opt_method"] == "cg"
+
+
+def test_resolve_ini_with_rgconf_reports_unknown_and_multiline():
+    pytest.importorskip("rgconf")
+    from eon_schema.config import resolve_ini_with_rgconf
+
+    with pytest.raises(ValueError, match="unknown parameter"):
+        resolve_ini_with_rgconf(
+            "[GPR Dimer]\nrotation_opt_method = cg\nnot_a_key = 1\n"
+        )
+    with pytest.raises(ValueError, match="expected key = value"):
+        resolve_ini_with_rgconf(
+            "[SocketNWChemPot]\n"
+            "unix_socket_path = /tmp/nwchem.sock\n"
+            "    continued\n"
+        )

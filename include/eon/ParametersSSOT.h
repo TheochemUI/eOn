@@ -46,6 +46,30 @@ resolve_ini_detailed_via_rgconf(const std::string &ini_text,
 /// Resolved default values for a named rgconf compatibility profile.
 std::string
 rgconf_profile_defaults_json_str(const std::string &profile = "eonLegacyIni");
+
+/// Resolve an eOn TOML document to canonical parameter names (eonLegacyIni).
+std::string
+resolve_toml_fields_via_rgconf(const std::string &toml_text,
+                               const std::string &path = "<toml>");
+
+/// Resolve an eOn TOML document to the provenance envelope (eonLegacyIni).
+std::string
+resolve_toml_detailed_via_rgconf(const std::string &toml_text,
+                                 const std::string &path = "<toml>");
+
+/// Apply canonical fields the user set in a detailed rgconf envelope.
+/// Profile defaults are not written onto Parameters.
+int apply_rgconf_detailed_json(const std::string &detailed_json,
+                               Parameters &params);
+
+/// Resolve catalog INI aliases through rgconf and apply fields the user set.
+/// Section and key matching follows INIReader: ASCII case-insensitive, ':'
+/// or '=', and an inline ';' comment (whitespace before the semicolon) is
+/// not part of the value. Profile defaults are not written. A repeated key,
+/// a multiline value, and a catalog rejection stay with the legacy loader,
+/// and the return is 0 so load_ini_text keeps its existing codes.
+int apply_rgconf_overlay(const std::string &ini_text, std::string_view source,
+                         Parameters &params);
 #endif
 
 } // namespace eonc::config

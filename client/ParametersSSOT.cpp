@@ -11,9 +11,19 @@
 #include <memory>
 #include <rgconf.h>
 #endif
+#include <cctype>
+#include <cerrno>
+#include <cstdlib>
+#include <limits>
+#include <mutex>
 #include <stdexcept>
 #include <string>
+#include <string_view>
+#include <unordered_map>
 #include <unordered_set>
+#include <vector>
+
+#include "eon/EonLogger.h"
 
 namespace eonc::config {
 namespace {
@@ -295,6 +305,308 @@ std::string take_rgconf_text(int rc, char *raw) {
   return std::string(owned.get());
 }
 
+std::string json_string(const nlohmann::json &object, const char *key) {
+  const auto it = object.find(key);
+  if (it == object.end() || !it->is_string())
+    return {};
+  return it->get<std::string>();
+}
+
+struct IniAlias {
+  std::string section;
+  std::string key;
+};
+
+using IniAliasMap = std::unordered_map<std::string, IniAlias>;
+
+std::string fold_ini_token(std::string_view text) {
+  std::string out;
+  out.reserve(text.size());
+  for (unsigned char ch : text)
+    out.push_back(static_cast<char>(std::tolower(ch)));
+  return out;
+}
+
+std::string ini_alias_id(std::string_view section, std::string_view key) {
+  return fold_ini_token(section) + "\n" + fold_ini_token(key);
+}
+
+std::string_view trim_ws(std::string_view text) {
+  while (!text.empty() &&
+         std::isspace(static_cast<unsigned char>(text.front())) != 0)
+    text.remove_prefix(1);
+  while (!text.empty() &&
+         std::isspace(static_cast<unsigned char>(text.back())) != 0)
+    text.remove_suffix(1);
+  return text;
+}
+
+// inih treats ';' as an inline comment only when whitespace precedes it.
+// '#' starts a full-line comment and is not an inline comment.
+std::string_view strip_ini_inline_comment(std::string_view text) {
+  bool was_space = false;
+  for (std::size_t i = 0; i < text.size(); ++i) {
+    const unsigned char ch = static_cast<unsigned char>(text[i]);
+    if (was_space && ch == ';')
+      return trim_ws(text.substr(0, i));
+    was_space = std::isspace(ch) != 0;
+  }
+  return trim_ws(text);
+}
+
+// INIReader::GetInteger uses strtol(..., 0): leading zeros are octal, a
+// fractional tail is truncated toward zero, and the conversion stops at the
+// first unconverted character.
+bool legacy_strtol(std::string_view text, long &out) {
+  if (text.empty())
+    return false;
+  const std::string tmp(text);
+  char *end = nullptr;
+  errno = 0;
+  const long number = std::strtol(tmp.c_str(), &end, 0);
+  if (end == tmp.c_str())
+    return false;
+  out = number;
+  return true;
+}
+
+std::shared_ptr<const IniAliasMap> known_ini_aliases() {
+  static std::mutex mu;
+  static std::shared_ptr<const IniAliasMap> cached;
+  static bool noted_failure = false;
+  std::lock_guard<std::mutex> lock(mu);
+  if (cached && !cached->empty())
+    return cached;
+  auto out = std::make_shared<IniAliasMap>();
+  try {
+    char *raw = nullptr;
+    const int rc = rgconf_catalog_json(&raw);
+    const auto text = take_rgconf_text(rc, raw);
+    const auto cat = nlohmann::json::parse(text);
+    const auto params = cat.find("params");
+    if (params != cat.end() && params->is_array()) {
+      for (const auto &param : *params) {
+        const auto aliases = param.find("aliases");
+        if (aliases == param.end() || !aliases->is_array())
+          continue;
+        for (const auto &alias : *aliases) {
+          if (!alias.is_object() || json_string(alias, "format") != "ini")
+            continue;
+          const auto section = json_string(alias, "section");
+          const auto key = json_string(alias, "key");
+          if (section.empty() || key.empty())
+            continue;
+          out->emplace(ini_alias_id(section, key), IniAlias{section, key});
+        }
+      }
+    }
+  } catch (const std::exception &err) {
+    out->clear();
+    if (!noted_failure) {
+      noted_failure = true;
+      EONC_LOG_WARNING("rgconf INI alias catalog is unavailable: {}",
+                       err.what());
+    }
+  }
+  if (out->empty()) {
+    if (!noted_failure) {
+      noted_failure = true;
+      EONC_LOG_WARNING("rgconf INI alias catalog is empty");
+    }
+    return out;
+  }
+  cached = out;
+  return cached;
+}
+
+// Rewrite catalog aliases into the spelling rgconf matches, using the same
+// INIReader/inih view of the document: ASCII case-insensitive sections and
+// keys, ':' or '=' separators, full-line '#' and ';' comments, and inline
+// ';' comments preceded by whitespace. A second assignment of the same
+// folded key is omitted so Get()'s newline concatenation and GetReal's
+// first value stay as the legacy loader left them. divisor_t_dimer is the
+// exception: it is stored with GetInteger, so the first strtol result is
+// what the overlay may repeat.
+std::string filter_known_ini(const std::string &text, const IniAliasMap &known) {
+  struct Kept {
+    std::string section;
+    std::string key;
+    std::string value;
+    bool conflict = false;
+  };
+  std::vector<Kept> kept;
+  std::unordered_map<std::string, std::size_t> index;
+  std::string section;
+  int prev = -1;
+  bool prev_was_key = false;
+
+  std::string_view source(text);
+  if (source.size() >= 3 && static_cast<unsigned char>(source[0]) == 0xEF &&
+      static_cast<unsigned char>(source[1]) == 0xBB &&
+      static_cast<unsigned char>(source[2]) == 0xBF)
+    source.remove_prefix(3);
+
+  std::size_t cursor = 0;
+  while (cursor < source.size()) {
+    std::size_t end = source.find('\n', cursor);
+    if (end == std::string_view::npos)
+      end = source.size();
+    std::string_view raw(source.data() + cursor, end - cursor);
+    if (!raw.empty() && raw.back() == '\r')
+      raw.remove_suffix(1);
+    cursor = end < source.size() ? end + 1 : source.size();
+
+    const bool indented =
+        !raw.empty() &&
+        std::isspace(static_cast<unsigned char>(raw.front())) != 0;
+    const auto line = trim_ws(raw);
+    if (line.empty() || line.front() == '#' || line.front() == ';')
+      continue;
+    // inih checks continuation before section headers, and only while the
+    // previous name is still open. A multiline value is left with the
+    // legacy loader so a partial first line cannot replace it.
+    if (indented && prev_was_key) {
+      if (prev >= 0)
+        kept[static_cast<std::size_t>(prev)].conflict = true;
+      continue;
+    }
+
+    if (line.front() == '[') {
+      prev = -1;
+      prev_was_key = false;
+      bool was_space = false;
+      bool parsed = false;
+      for (std::size_t i = 1; i < line.size(); ++i) {
+        const unsigned char ch = static_cast<unsigned char>(line[i]);
+        if (was_space && ch == ';')
+          break;
+        if (ch == ']') {
+          const auto inner = trim_ws(line.substr(1, i - 1));
+          if (!inner.empty()) {
+            section.assign(inner);
+            parsed = true;
+          }
+          break;
+        }
+        was_space = std::isspace(ch) != 0;
+      }
+      if (!parsed)
+        section.clear();
+      continue;
+    }
+
+    bool was_space = false;
+    std::string_view key;
+    std::string_view value;
+    bool split = false;
+    for (std::size_t i = 0; i < line.size(); ++i) {
+      const unsigned char ch = static_cast<unsigned char>(line[i]);
+      if (was_space && ch == ';')
+        break;
+      if (ch == '=' || ch == ':') {
+        key = trim_ws(line.substr(0, i));
+        value = strip_ini_inline_comment(line.substr(i + 1));
+        split = !key.empty();
+        break;
+      }
+      was_space = std::isspace(ch) != 0;
+    }
+    prev_was_key = true;
+    if (!split || section.empty()) {
+      prev = -1;
+      continue;
+    }
+    const auto id = ini_alias_id(section, key);
+    const auto alias = known.find(id);
+    if (alias == known.end()) {
+      prev = -1;
+      continue;
+    }
+
+    std::string stored(value);
+    bool bad_integer = false;
+    if (alias->second.key == "divisor_t_dimer") {
+      long parsed = 0;
+      if (!legacy_strtol(stored, parsed))
+        bad_integer = true;
+      else
+        stored = std::to_string(parsed);
+    }
+
+    const auto found = index.find(id);
+    if (found == index.end()) {
+      index.emplace(id, kept.size());
+      Kept slot;
+      slot.section = alias->second.section;
+      slot.key = alias->second.key;
+      slot.value = std::move(stored);
+      slot.conflict = bad_integer;
+      kept.push_back(std::move(slot));
+      prev = static_cast<int>(kept.size() - 1);
+      continue;
+    }
+    prev = static_cast<int>(found->second);
+    auto &slot = kept[found->second];
+    if (slot.key == "divisor_t_dimer")
+      continue;
+    slot.conflict = true;
+  }
+
+  std::string out;
+  std::string open_section;
+  bool wrote = false;
+  for (const auto &slot : kept) {
+    if (slot.conflict)
+      continue;
+    if (!wrote || open_section != slot.section) {
+      out.push_back('[');
+      out += slot.section;
+      out += "]\n";
+      open_section = slot.section;
+      wrote = true;
+    }
+    out += slot.key;
+    out += " = ";
+    out += slot.value;
+    out.push_back('\n');
+  }
+  return out;
+}
+
+bool user_set(const nlohmann::json &field) {
+  const auto status = json_string(field, "status");
+  return status == "explicitlySet" || status == "deprecatedAlias" ||
+         status == "layeredOverride" || status == "mutatedMidRun";
+}
+
+const nlohmann::json *user_value(const nlohmann::json &fields, const char *key) {
+  const auto it = fields.find(key);
+  if (it == fields.end() || !it->is_object() || !user_set(*it))
+    return nullptr;
+  const auto value = it->find("value");
+  if (value == it->end() || value->is_null())
+    return nullptr;
+  return &(*value);
+}
+
+bool as_double(const nlohmann::json &value, double &out) {
+  if (!value.is_number())
+    return false;
+  out = value.get<double>();
+  return std::isfinite(out);
+}
+
+void assign_gpr_method(std::string &slot, const nlohmann::json &value) {
+  if (!value.is_string())
+    return;
+  const auto token = value.get<std::string>();
+  // Canonical renames such as mapLbfgs and quickMin are not the spellings
+  // the GPR dimer stores. Leave the legacy loader's token in that case.
+  if (token == "cg" || token == "lbfgs" || token == "fire" || token == "sd" ||
+      token == "qm")
+    slot = token;
+}
+
 } // namespace
 
 std::string resolve_ini_fields_via_rgconf(const std::string &ini_text,
@@ -318,6 +630,104 @@ std::string rgconf_profile_defaults_json_str(const std::string &profile) {
   const int rc = rgconf_profile_defaults_json(profile.c_str(), &raw);
   return take_rgconf_text(rc, raw);
 }
+
+std::string resolve_toml_fields_via_rgconf(const std::string &toml_text,
+                                          const std::string &path) {
+  char *raw = nullptr;
+  const int rc = rgconf_resolve_toml_fields_json(
+      "eonLegacyIni", toml_text.c_str(), path.c_str(), &raw);
+  return take_rgconf_text(rc, raw);
+}
+
+std::string resolve_toml_detailed_via_rgconf(const std::string &toml_text,
+                                            const std::string &path) {
+  char *raw = nullptr;
+  const int rc = rgconf_resolve_toml_detailed_json(
+      "eonLegacyIni", toml_text.c_str(), path.c_str(), &raw);
+  return take_rgconf_text(rc, raw);
+}
+
+int apply_rgconf_detailed_json(const std::string &detailed_json,
+                               Parameters &params) {
+  const auto detailed = nlohmann::json::parse(detailed_json);
+  const auto fields_it = detailed.find("fields");
+  if (fields_it == detailed.end() || !fields_it->is_object())
+    return 0;
+  const auto &fields = *fields_it;
+  if (const auto *value = user_value(fields, "runtime.temperatureK")) {
+    double number = 0.0;
+    if (as_double(*value, number))
+      ParametersLoadAccess::main_options(params).temperature = number;
+  }
+  if (const auto *value = user_value(fields, "lineb.energyEv")) {
+    double number = 0.0;
+    if (as_double(*value, number))
+      ParametersLoadAccess::lineb_options(params).energy = number;
+  }
+  if (const auto *value = user_value(fields, "saddleSearch.gprDimer.divisorT")) {
+    double number = 0.0;
+    // The eOn field is a long filled by INIReader::GetInteger (strtol),
+    // which truncates toward zero. llround would store 5 for 4.6.
+    // ldexp(1, digits) is the first magnitude that does not fit.
+    if (as_double(*value, number)) {
+      const double truncated = std::trunc(number);
+      const double lowest =
+          static_cast<double>(std::numeric_limits<long>::min());
+      if (truncated >= lowest &&
+          truncated < std::ldexp(1.0, std::numeric_limits<long>::digits))
+        ParametersLoadAccess::gpr_dimer_options(params).divisor_t_dimer_gp =
+            static_cast<long>(truncated);
+    }
+  }
+  if (const auto *value = user_value(
+          fields, "saddleSearch.gprDimer.gp.covarianceNoiseVariance")) {
+    double number = 0.0;
+    if (as_double(*value, number))
+      ParametersLoadAccess::gpr_dimer_options(params).gpr_params.sigma2 =
+          number;
+  }
+  if (const auto *value =
+          user_value(fields, "saddleSearch.gprDimer.rotationOptMethod"))
+    assign_gpr_method(
+        ParametersLoadAccess::gpr_dimer_options(params).rot_opt_method,
+        *value);
+  if (const auto *value =
+          user_value(fields, "saddleSearch.gprDimer.translationOptMethod"))
+    assign_gpr_method(
+        ParametersLoadAccess::gpr_dimer_options(params).trans_opt_method,
+        *value);
+  if (const auto *value =
+          user_value(fields, "eonLegacy.socketNwchem.unixSocket")) {
+    if (value->is_string())
+      ParametersLoadAccess::socket_nwchem_options(params).unix_socket_path =
+          value->get<std::string>();
+  }
+  return 0;
+}
+
+int apply_rgconf_overlay(const std::string &ini_text, std::string_view source,
+                         Parameters &params) {
+  const auto known = known_ini_aliases();
+  if (!known || known->empty())
+    return 0;
+  const std::string covered = filter_known_ini(ini_text, *known);
+  if (covered.empty())
+    return 0;
+  try {
+    const std::string path = source.empty() ? std::string("<ini>")
+                                            : std::string(source);
+    const std::string detailed =
+        resolve_ini_detailed_via_rgconf(covered, path);
+    return apply_rgconf_detailed_json(detailed, params);
+  } catch (const std::exception &err) {
+    // The legacy loader already accepted this document. A catalog rejection
+    // (negative pair cutoff, an enum the client still stores raw) must not
+    // turn that success into a load error.
+    EONC_LOG_WARNING(
+        "rgconf overlay left the legacy INI values in place: {}", err.what());
+    return 0;
+  }
+}
 #endif
 
 bool ssot_has_field(const char *section, const char *key) {
@@ -335,10 +745,18 @@ void resolve_lineb_search_fields(Parameters &params,
     return;
 #ifdef WITH_RGINSTANTON_SEARCH
   char *raw = nullptr;
-  if (rgconf_resolve_lineb_sections_json(
-          "eonLegacyIni", sections.dump().c_str(), "eOn parameters", &raw) != 0)
-    throw std::invalid_argument(rgconf_last_error());
+  const int rc = rgconf_resolve_lineb_sections_json(
+      "eonLegacyIni", sections.dump().c_str(), "eOn parameters", &raw);
+  // Own the buffer before throwing. rgconf_last_error() is copied only when
+  // it is a non-empty string; invalid_argument(const char*) requires one.
   const std::unique_ptr<char, decltype(&rgconf_free)> fields(raw, rgconf_free);
+  if (rc != 0) {
+    const char *err = rgconf_last_error();
+    throw std::invalid_argument(
+        err != nullptr && err[0] != '\0' ? err : "rgconf call failed");
+  }
+  if (fields.get() == nullptr)
+    throw std::invalid_argument("rgconf returned no lineb resolution");
   options.resolved_search_fields = fields.get();
 #else
   static_cast<void>(sections);

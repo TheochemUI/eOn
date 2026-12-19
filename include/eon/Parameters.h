@@ -44,10 +44,15 @@ public:
   int load(std::string_view filename);
   int load(FILE *file);
   int load_ini_text(std::string_view ini_text);
+  /// Resolve a TOML document with rgconf (profile eonLegacyIni) and apply
+  /// fields the user set. Returns 1 when this binary has no rgconf or the
+  /// document does not resolve. Does not replace load_ini_text.
+  int load_rgconf_toml(std::string_view toml_text);
   int load_json(std::string_view json_str);
   std::string to_json() const;
 
-  /// Last load source recorded by load / load_ini_text / load_json.
+  /// Last load source recorded by load / load_ini_text / load_rgconf_toml /
+  /// load_json.
   /// Empty before the first load. Moved-from objects return empty.
   [[nodiscard]] std::string_view last_load_source() const;
   /// Last load return code (0 ok). Zero before the first load.

@@ -21,6 +21,7 @@ keywords = ["eOn", "schema", "capnp", "pydantic", "AKMC", "pyeonclient"]
 
 [project.optional-dependencies]
 rgpycrumbs = ["rgpycrumbs>=1.10.4"]
+rgconf = ["rgconf>=0.6.0"]
 
 [project.urls]
 Homepage = "https://github.com/TheochemUI/eOn"

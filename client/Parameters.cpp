@@ -21,7 +21,10 @@
 #include <cerrno>
 #include <cstdio>
 #include <cstring>
+#include <exception>
 #include <filesystem>
+#include <fstream>
+#include <iterator>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -130,6 +133,16 @@ int Parameters::load(std::string_view filename) {
     }
   }
 
+#ifdef EON_HAS_RGCONF
+  if (error == 0) {
+    std::ifstream in{std::filesystem::path{filename}};
+    if (in) {
+      const std::string text((std::istreambuf_iterator<char>(in)),
+                             std::istreambuf_iterator<char>());
+      error = eonc::config::apply_rgconf_overlay(text, filename, *this);
+    }
+  }
+#endif
   record_load(filename, error);
   return error;
 }
@@ -189,6 +202,10 @@ int Parameters::load(FILE *file) {
                    "dynamics_state_check_interval");
     error = 1;
   }
+#ifdef EON_HAS_RGCONF
+  if (error == 0)
+    error = eonc::config::apply_rgconf_overlay(buffer, kFileSource, *this);
+#endif
   record_load(kFileSource, error);
   return error;
 }
@@ -201,9 +218,34 @@ int Parameters::load_ini_text(std::string_view ini_text) {
     record_load(kIniSource, 1);
     return 1;
   }
-  const int error = eonc::config::load_ini(ini, *this);
+  int error = eonc::config::load_ini(ini, *this);
+#ifdef EON_HAS_RGCONF
+  if (error == 0)
+    error = eonc::config::apply_rgconf_overlay(std::string(ini_text), kIniSource,
+                                              *this);
+#endif
   record_load(kIniSource, error);
   return error;
+}
+
+int Parameters::load_rgconf_toml(std::string_view toml_text) {
+#ifdef EON_HAS_RGCONF
+  try {
+    const std::string detailed = eonc::config::resolve_toml_detailed_via_rgconf(
+        std::string(toml_text), "<toml>");
+    const int error = eonc::config::apply_rgconf_detailed_json(detailed, *this);
+    record_load("<toml>", error);
+    return error;
+  } catch (const std::exception &err) {
+    EONC_LOG_ERROR("Can't load rgconf TOML: {}", err.what());
+    record_load("<toml>", 1);
+    return 1;
+  }
+#else
+  (void)toml_text;
+  record_load("<toml>", 1);
+  return 1;
+#endif
 }
 
 int Parameters::load_json(std::string_view json_str) {
