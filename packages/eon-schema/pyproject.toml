@@ -20,6 +20,7 @@ classifiers = [
 keywords = ["eOn", "schema", "capnp", "pydantic", "AKMC", "pyeonclient"]
 
 [project.optional-dependencies]
+pydantic = ["pydantic>=2.0"]
 rgpycrumbs = ["rgpycrumbs>=1.10.4"]
 rgconf = ["rgconf>=0.6.0"]
 
