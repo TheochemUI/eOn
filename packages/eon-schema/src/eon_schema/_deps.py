@@ -4,14 +4,26 @@ from __future__ import annotations
 
 import importlib
 import os
-from typing import Any, Optional
+from typing import Any
+
+# Extras declared in pyproject.toml. pydantic is a hard dependency; the extra
+# stays so older `eon-schema[pydantic]` install strings keep working.
+_PACKAGE_EXTRAS = {
+    "pydantic": "eon-schema[pydantic]",
+    "rgconf": "eon-schema[rgconf]",
+    "rgpycrumbs": "eon-schema[rgpycrumbs]",
+}
+
+
+def _extra_for(module: str) -> str | None:
+    return _PACKAGE_EXTRAS.get(module.split(".", 1)[0])
 
 
 def ensure_import(
     module: str,
     *,
-    install_spec: Optional[str] = None,
-    extra_hint: Optional[str] = None,
+    install_spec: str | None = None,
+    extra_hint: str | None = None,
 ) -> Any:
     """Import *module*, optionally auto-installing via rgpycrumbs.
 
@@ -51,8 +63,10 @@ def ensure_import(
             f"Missing optional dependency {module!r}.",
             f"  pip install {spec!r}",
             f"  uv pip install {spec!r}",
-            "  # or: pip install 'eon-schema[pydantic]'",
         ]
+        extra = _extra_for(module)
+        if extra is not None and extra_hint is None:
+            hints.append(f"  # or: pip install '{extra}'")
         if not auto:
             hints.append(
                 "Opt-in auto-install (requires rgpycrumbs + uv on PATH): "
