@@ -660,5 +660,185 @@ TEST_CASE("rgconf resolves eonLegacyIni fields and profile defaults",
   REQUIRE(defaults.at("optimizer.method") == "cg");
   REQUIRE(defaults.at("optimizer.backend") == "eonLegacy");
 }
+
+TEST_CASE("rgconf v0.6.0 resolves GPR Dimer, socket, and lineb image aliases",
+          "[params][ssot][rgconf]") {
+  using eonc::config::resolve_ini_detailed_via_rgconf;
+  using eonc::config::resolve_ini_fields_via_rgconf;
+  using eonc::config::resolve_toml_detailed_via_rgconf;
+  using eonc::config::resolve_toml_fields_via_rgconf;
+
+  const char *ini = "[GPR Dimer]\n"
+                    "rotation_opt_method = cg\n"
+                    "translation_opt_method = lbfgs\n"
+                    "divisor_t_dimer = 4\n"
+                    "gpr_variance = 0.02\n"
+                    "[SocketNWChemPot]\n"
+                    "unix_socket_path = /tmp/nwchem.sock\n"
+                    "[Lineb]\n"
+                    "images = 3\n"
+                    "energy = 0.25\n";
+
+  const auto fields = nlohmann::json::parse(resolve_ini_fields_via_rgconf(ini));
+  REQUIRE(fields.at("saddleSearch.gprDimer.rotationOptMethod") == "cg");
+  REQUIRE(fields.at("saddleSearch.gprDimer.translationOptMethod") == "lbfgs");
+  REQUIRE(fields.at("saddleSearch.gprDimer.divisorT").get<double>() ==
+          Catch::Approx(4.0));
+  REQUIRE(fields.at("saddleSearch.gprDimer.gp.covarianceNoiseVariance")
+              .get<double>() == Catch::Approx(0.02));
+  REQUIRE(fields.at("eonLegacy.socketNwchem.unixSocket") ==
+          "/tmp/nwchem.sock");
+  REQUIRE(fields.at("lineb.images").get<double>() == Catch::Approx(3.0));
+  REQUIRE(fields.at("lineb.energyEv").get<double>() == Catch::Approx(0.25));
+
+  const auto detailed =
+      nlohmann::json::parse(resolve_ini_detailed_via_rgconf(ini));
+  REQUIRE(detailed.at("fields")
+              .at("saddleSearch.gprDimer.rotationOptMethod")
+              .at("status") == "explicitlySet");
+  REQUIRE(detailed.at("fields")
+              .at("eonLegacy.socketNwchem.unixSocket")
+              .at("value") == "/tmp/nwchem.sock");
+  REQUIRE(detailed.at("fields").at("lineb.images").at("status") ==
+          "explicitlySet");
+
+  const char *toml = "[runtime]\n"
+                     "job = \"minimization\"\n"
+                     "temperatureK = 250\n"
+                     "[lineb]\n"
+                     "images = 3\n"
+                     "energyEv = 0.25\n"
+                     "[saddleSearch.gprDimer]\n"
+                     "rotationOptMethod = \"cg\"\n"
+                     "translationOptMethod = \"lbfgs\"\n"
+                     "divisorT = 4\n"
+                     "[saddleSearch.gprDimer.gp]\n"
+                     "covarianceNoiseVariance = 0.02\n"
+                     "[eonLegacy.socketNwchem]\n"
+                     "unixSocket = \"/tmp/nwchem.sock\"\n";
+  const auto toml_fields =
+      nlohmann::json::parse(resolve_toml_fields_via_rgconf(toml));
+  REQUIRE(toml_fields.at("runtime.job") == "minimization");
+  REQUIRE(toml_fields.at("runtime.temperatureK").get<double>() ==
+          Catch::Approx(250.0));
+  REQUIRE(toml_fields.at("lineb.images").get<double>() == Catch::Approx(3.0));
+  REQUIRE(toml_fields.at("saddleSearch.gprDimer.rotationOptMethod") == "cg");
+  REQUIRE(toml_fields.at("saddleSearch.gprDimer.gp.covarianceNoiseVariance")
+              .get<double>() == Catch::Approx(0.02));
+  REQUIRE(toml_fields.at("eonLegacy.socketNwchem.unixSocket") ==
+          "/tmp/nwchem.sock");
+  const auto toml_detailed =
+      nlohmann::json::parse(resolve_toml_detailed_via_rgconf(toml));
+  REQUIRE(toml_detailed.at("profile") == "eonLegacyIni");
+  REQUIRE(toml_detailed.at("fields")
+              .at("saddleSearch.gprDimer.translationOptMethod")
+              .at("value") == "lbfgs");
+
+  Parameters mixed;
+  REQUIRE(mixed.load_ini_text("[Main]\n"
+                              "temperature = 275\n"
+                              "[Instanton]\n"
+                              "beads = 16\n"
+                              "[GPR Dimer]\n"
+                              "rotation_opt_method = cg\n"
+                              "divisor_t_dimer = 4\n"
+                              "gpr_variance = 0.02\n"
+                              "not_a_real_gpr_key = 1\n"
+                              "[SocketNWChemPot]\n"
+                              "unix_socket_path = eon_sock\n") == 0);
+  REQUIRE(mixed.main_options().job == JobType::Unknown);
+  REQUIRE(mixed.main_options().temperature == Catch::Approx(275.0));
+  REQUIRE(mixed.instanton_options().beads == 16);
+  REQUIRE(mixed.gpr_dimer_options().rot_opt_method == "cg");
+  REQUIRE(mixed.gpr_dimer_options().divisor_t_dimer_gp == 4);
+  REQUIRE(mixed.gpr_dimer_options().gpr_params.sigma2 == Catch::Approx(0.02));
+  REQUIRE(mixed.socket_nwchem_options().unix_socket_path == "eon_sock");
+
+  Parameters from_toml;
+  REQUIRE(from_toml.load_rgconf_toml(
+              "[saddleSearch.gprDimer]\n"
+              "divisorT = 4\n"
+              "rotationOptMethod = \"cg\"\n"
+              "[eonLegacy.socketNwchem]\n"
+              "unixSocket = \"/tmp/nwchem.sock\"\n") == 0);
+  REQUIRE(from_toml.main_options().temperature == Catch::Approx(300.0));
+  REQUIRE(from_toml.gpr_dimer_options().divisor_t_dimer_gp == 4);
+  REQUIRE(from_toml.gpr_dimer_options().rot_opt_method == "cg");
+  REQUIRE(from_toml.socket_nwchem_options().unix_socket_path ==
+          "/tmp/nwchem.sock");
+  REQUIRE(from_toml.load_rgconf_toml("not toml {\n") != 0);
+}
+
+TEST_CASE("rgconf overlay keeps the INIReader value",
+          "[params][ssot][rgconf]") {
+  // Case, ':', and a later exact-case duplicate must not replace the first
+  // INIReader value. divisor_t_dimer follows GetInteger (strtol), not llround.
+  // An inline ';' comment is not part of a socket path. '#' is not an inline
+  // comment. Unknown keys stay with the legacy loader.
+  Parameters folded;
+  REQUIRE(folded.load_ini_text("[MAIN]\n"
+                               "Temperature: 275\n"
+                               "[Main]\n"
+                               "temperature = 100\n"
+                               "[gpr dimer]\n"
+                               "divisor_t_dimer = 4.6\n"
+                               "[GPR Dimer]\n"
+                               "divisor_t_dimer = 9\n"
+                               "[SocketNWChemPot]\n"
+                               "unix_socket_path = /tmp/eon.sock ; primary\n"
+                               "not_a_real_socket_key = 1\n") == 0);
+  REQUIRE(folded.main_options().job == JobType::Unknown);
+  REQUIRE(folded.main_options().temperature == Catch::Approx(275.0));
+  REQUIRE(folded.gpr_dimer_options().divisor_t_dimer_gp == 4);
+  REQUIRE(folded.socket_nwchem_options().unix_socket_path == "/tmp/eon.sock");
+
+  Parameters hashed;
+  REQUIRE(hashed.load_ini_text("[Main]\n"
+                               "temperature = 450 # kelvin\n"
+                               "[SocketNWChemPot]\n"
+                               "unix_socket_path = /tmp/eon#sock\n") == 0);
+  REQUIRE(hashed.main_options().temperature == Catch::Approx(450.0));
+  REQUIRE(hashed.socket_nwchem_options().unix_socket_path == "/tmp/eon#sock");
+
+  Parameters tight;
+  REQUIRE(tight.load_ini_text("[SocketNWChemPot]\n"
+                              "unix_socket_path = /tmp/eon.sock;primary\n") ==
+          0);
+  REQUIRE(tight.socket_nwchem_options().unix_socket_path ==
+          "/tmp/eon.sock;primary");
+
+  Parameters octal;
+  REQUIRE(octal.load_ini_text("[GPR Dimer]\n"
+                              "divisor_t_dimer = 010\n") == 0);
+  REQUIRE(octal.gpr_dimer_options().divisor_t_dimer_gp == 8);
+
+  Parameters fractional;
+  REQUIRE(fractional.load_ini_text("[GPR Dimer]\n"
+                                   "divisor_t_dimer = 4.6\n") == 0);
+  REQUIRE(fractional.gpr_dimer_options().divisor_t_dimer_gp == 4);
+
+  Parameters dup;
+  REQUIRE(dup.load_ini_text("[Main]\n"
+                            "temperature = 275\n"
+                            "temperature = 100\n"
+                            "[SocketNWChemPot]\n"
+                            "unix_socket_path = /tmp/eon.sock\n") == 0);
+  REQUIRE(dup.main_options().temperature == Catch::Approx(275.0));
+  REQUIRE(dup.socket_nwchem_options().unix_socket_path == "/tmp/eon.sock");
+
+  Parameters job;
+  REQUIRE(job.load_ini_text("[Main]\n"
+                            "job = saddle_search\n"
+                            "temperature = 275\n") == 0);
+  REQUIRE(job.main_options().job == JobType::Saddle_Search);
+  REQUIRE(job.main_options().temperature == Catch::Approx(275.0));
+
+  Parameters toml_div;
+  REQUIRE(toml_div.load_rgconf_toml("[saddleSearch.gprDimer]\n"
+                                    "divisorT = 4.6\n") == 0);
+  REQUIRE(toml_div.gpr_dimer_options().divisor_t_dimer_gp == 4);
+  REQUIRE(toml_div.main_options().job == JobType::Process_Search);
+  REQUIRE(toml_div.main_options().temperature == Catch::Approx(300.0));
+}
 #endif
 } // namespace tests

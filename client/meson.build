@@ -443,7 +443,8 @@ _rgconf_ini = false
 if rgconf_dep.found()
     if _rgconf_from_subproject
         # has_function rejects a declare_dependency whose cdylib is not
-        # built yet. The v0.4.0 wrap exports the INI entry points.
+        # built yet. The pinned wrap exports the INI and TOML field entry
+        # points and rgconf_catalog_json.
         _rgconf_ini = true
     else
         _rgconf_ini = meson.get_compiler('cpp').has_function(
@@ -452,6 +453,18 @@ if rgconf_dep.found()
             dependencies: rgconf_dep,
         ) and meson.get_compiler('cpp').has_function(
             'rgconf_resolve_ini_detailed_json',
+            prefix: '#include <rgconf.h>',
+            dependencies: rgconf_dep,
+        ) and meson.get_compiler('cpp').has_function(
+            'rgconf_resolve_toml_fields_json',
+            prefix: '#include <rgconf.h>',
+            dependencies: rgconf_dep,
+        ) and meson.get_compiler('cpp').has_function(
+            'rgconf_resolve_toml_detailed_json',
+            prefix: '#include <rgconf.h>',
+            dependencies: rgconf_dep,
+        ) and meson.get_compiler('cpp').has_function(
+            'rgconf_catalog_json',
             prefix: '#include <rgconf.h>',
             dependencies: rgconf_dep,
         )

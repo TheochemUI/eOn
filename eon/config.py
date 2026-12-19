@@ -71,6 +71,138 @@ def canonical_listed_value(raw, values):
     return None
 
 
+def _norm_ws(text):
+    """Collapse whitespace so ``GPR  Dimer`` matches the catalog spelling."""
+    return " ".join(str(text).split())
+
+
+def _split_ini_opt(line):
+    """Split ``key = value`` or ``key: value`` on the first delimiter.
+
+    The value may itself contain ``=`` or ``:``. None when the line is not
+    an assignment.
+    """
+    eq = line.find("=")
+    colon = line.find(":")
+    if eq < 0 and colon < 0:
+        return None
+    if eq < 0 or (colon >= 0 and colon < eq):
+        idx = colon
+    else:
+        idx = eq
+    key = line[:idx].strip()
+    if not key:
+        return None
+    return key, line[idx + 1:].strip()
+
+
+def _rgconf_known_pairs(catalog):
+    """Casefolded INI aliases mapped back to catalog spelling.
+
+    rgconf 0.6.0 matches ``(section, key)`` exactly and only accepts ``=``.
+    Returns ``(pairs, sections)`` where ``pairs[(section_cf, key_cf)]`` is
+    ``(section, key)`` and ``sections[section_cf]`` is the section spelling.
+    """
+    pairs = {}
+    sections = {}
+    for param in catalog.get("params") or []:
+        for alias in param.get("aliases") or []:
+            if not isinstance(alias, dict) or alias.get("format") != "ini":
+                continue
+            section = alias.get("section")
+            key = alias.get("key")
+            if not section or not key:
+                continue
+            section = str(section)
+            key = str(key)
+            sec_cf = _norm_ws(section).casefold()
+            sections.setdefault(sec_cf, section)
+            pairs.setdefault((sec_cf, _norm_ws(key).casefold()), (section, key))
+    return pairs, sections
+
+
+def _filter_ini_to_known(text, pairs, sections, drop_unknown=True):
+    """Project an INI document onto catalog aliases.
+
+    Section and key lookup ignores case and repeated whitespace, then the
+    emitted header and key use the catalog spelling. A ``:`` delimiter is
+    rewritten to ``=``. A trailing comment on a section header is ignored
+    (``[GPR Dimer] ; note``). Values keep embedded ``=`` signs.
+
+    When *drop_unknown* is true, assignments the catalog does not list are
+    omitted so the rest of the file can resolve. Lines that are not
+    assignments are kept inside a known section: dropping them would
+    truncate a multiline value and report a success rgconf rejects.
+    """
+    out = []
+    section = ""
+    section_cf = ""
+    section_known = False
+    wrote = False
+
+    def ensure_header():
+        nonlocal wrote
+        if not wrote:
+            out.append("[%s]" % section)
+            wrote = True
+
+    for raw in (text or "").splitlines():
+        line = raw.strip()
+        if not line or line[0] in "#;":
+            continue
+        if line.startswith("["):
+            end = line.find("]")
+            wrote = False
+            if end < 0:
+                section = ""
+                section_cf = ""
+                section_known = False
+                if not drop_unknown:
+                    out.append(line)
+                continue
+            header = _norm_ws(line[1:end])
+            section_cf = header.casefold()
+            canonical = sections.get(section_cf)
+            if canonical is None:
+                section = header
+                section_known = False
+                if not drop_unknown:
+                    out.append(line)
+                continue
+            section = canonical
+            section_known = True
+            continue
+        if not section:
+            if not drop_unknown:
+                out.append(line)
+            continue
+        opt = _split_ini_opt(line)
+        if opt is None:
+            if section_known or not drop_unknown:
+                if section_known:
+                    ensure_header()
+                out.append(line)
+            continue
+        key, value = opt
+        if not section_known:
+            if not drop_unknown:
+                out.append(line)
+            continue
+        pair = pairs.get((section_cf, _norm_ws(key).casefold()))
+        if pair is None:
+            if drop_unknown:
+                continue
+            ensure_header()
+            out.append(line)
+            continue
+        canon_key = pair[1]
+        ensure_header()
+        out.append("%s = %s" % (canon_key, value))
+    if not out:
+        return ""
+    return "\n".join(out) + "\n"
+
+
 class ConfigSection:
     def __init__(self, name):
         self.name = name
@@ -86,6 +218,7 @@ class ConfigKey:
 class ConfigClass:
     def __init__(self):
         self.init_done = False
+        self.rgconf_fields = None
         self.format = []
 
         y = yaml.load(
@@ -463,6 +596,15 @@ class ConfigClass:
 
         self.mpi_poll_period = parser.getfloat('Potential', 'mpi_poll_period')
 
+        raw_ini = ""
+        if config_path_read:
+            try:
+                raw_ini = Path(config_path_read).read_text(encoding="utf-8")
+            except OSError:
+                raw_ini = ""
+        self.rgconf_fields = ConfigClass.resolve_rgconf_fields(
+            raw_ini, config_path_read or "<ini>")
+
         del parser
 
     @staticmethod
@@ -537,6 +679,34 @@ class ConfigClass:
                     'displacement and discards the start amsel planned. '
                     'Remove the key or set it to load\n' % kind)
         return wrong
+
+    @staticmethod
+    def resolve_rgconf_fields(ini_text, path="<ini>"):
+        """Detailed eonLegacyIni resolution, or None when rgconf is absent.
+
+        Keys outside the rgconf catalog are omitted. Section and key
+        spelling is matched case-insensitively and rewritten to the catalog
+        form, and ``:`` is accepted as a delimiter. A document the catalog
+        rejects raises ValueError. None means the rgconf runtime is missing,
+        not that validation failed.
+        """
+        try:
+            import rgconf
+        except ImportError:
+            return None
+        try:
+            catalog = rgconf.catalog()
+        except RuntimeError as exc:
+            # The pure-Python package imports without the native extension.
+            if "neither rgconf._core nor librgconf_c_abi" in str(exc):
+                return None
+            raise
+        pairs, sections = _rgconf_known_pairs(catalog)
+        covered = _filter_ini_to_known(ini_text or "", pairs, sections)
+        if not covered.strip():
+            return None
+        return rgconf.resolve_ini_detailed(
+            "eonLegacyIni", covered, path or "<ini>")
 
     def init_from_cli(self, args):
         """Load config from the first positional path, or config.ini in CWD.
