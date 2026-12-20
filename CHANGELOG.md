@@ -2,6 +2,17 @@
 
 <!-- towncrier release notes start -->
 
+## [3.9.0](https://github.com/TheochemUI/eOn/tree/v3.9.0) - 2026-12-20
+
+### Added
+
+- Wire `eonc::safemath` (`include/eon/SafeMath.h`) to optional `rgsafemath` v0.10.0 (`0e225ed`, `-Dwith_rgsafemath`, `subprojects/rgsafemath.wrap`): accelerate `safe_normalized`, `safe_normalize_inplace`, `safe_angle`, and `safe_acute_angle` with cross-architecture 0-bit exact SIMD Blue norms and subnormal-safe Kahan half-angle kernels when linked (with matching scaled pure-C++ fallbacks otherwise) across dimer, Lanczos, NEB, Hessian, L-BFGS, FIRE, and basin-hopping hot paths.
+
+### Fixed
+
+- Positive confinement uses the ini key confine_positive_min_move, the minimum force component. The schema name was not read by the client.
+
+
 ## [3.8.0](https://github.com/TheochemUI/eOn/tree/v3.8.0) - 2026-12-17
 
 ### Changed
