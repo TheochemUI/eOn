@@ -193,6 +193,16 @@ TEST_CASE("safe_normalized returns zero for null vector under FPE traps",
   REQUIRE(n.norm() == Catch::Approx(0.0));
   Eigen::Vector3d u = eonc::safemath::safe_normalized(Eigen::Vector3d(3, 0, 0));
   REQUIRE(u.norm() == Catch::Approx(1.0));
+  Eigen::Vector3d big =
+      eonc::safemath::safe_normalized(Eigen::Vector3d(3e200, -4e200, 0.0));
+  REQUIRE(big(0) == Catch::Approx(0.6).epsilon(1e-14));
+  REQUIRE(big(1) == Catch::Approx(-0.8).epsilon(1e-14));
+  Eigen::Vector2d a(1.0, 0.0);
+  Eigen::Vector2d b(1.0, 1e-160);
+  REQUIRE(eonc::safemath::safe_angle(a, b) ==
+          Catch::Approx(1e-160).epsilon(1e-12));
+  REQUIRE(eonc::safemath::safe_acute_angle(a, -a) ==
+          Catch::Approx(0.0).margin(1e-15));
   eonc::disableFPE();
   feclearexcept(FE_ALL_EXCEPT);
 }

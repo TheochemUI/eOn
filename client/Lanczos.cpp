@@ -191,7 +191,7 @@ void Lanczos::compute(std::shared_ptr<Matter> matter, AtomMatrix direction,
 
       evEst = Q.block(0, 0, size, i + 1) * evT;
       eonc::safemath::safe_normalize_inplace(evEst);
-      statsAngle = eonc::safemath::safe_acos(std::fabs(evEst.dot(evOldEst))) *
+      statsAngle = eonc::safemath::safe_acute_angle(evEst, evOldEst) *
                    (180 / eonc::helpers::pi);
       statsTorque = ewAbsRelErr;
       evOldEst = evEst;
