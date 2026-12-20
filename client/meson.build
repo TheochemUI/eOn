@@ -368,6 +368,33 @@ endif
 threads_dep = dependency('threads', required: true)
 _deps += threads_dep
 
+_rgsafemath_opt = get_option('with_rgsafemath')
+with_rgsafemath = false
+if not _rgsafemath_opt.disabled()
+    rgsafemath_dep = dependency(
+        'rgsafemath',
+        version: '>=0.10.0',
+        method: 'pkg-config',
+        required: false,
+    )
+    if not rgsafemath_dep.found()
+        _rgsm_tree = fs.exists(meson.project_source_root() / 'subprojects' / 'rgsafemath' / 'meson.build')
+        if _rgsafemath_opt.enabled() or (_rgsafemath_opt.auto() and _rgsm_tree)
+            _rgsm_proj = subproject('rgsafemath', required: _rgsafemath_opt)
+            if _rgsm_proj.found()
+                rgsafemath_dep = _rgsm_proj.get_variable('rgsafemath_dep')
+            endif
+        endif
+    endif
+    if rgsafemath_dep.found()
+        with_rgsafemath = true
+        _deps += rgsafemath_dep
+        _args += ['-DEON_HAS_RGSAFEMATH']
+    elif _rgsafemath_opt.enabled()
+        error('with_rgsafemath=enabled but rgsafemath >= 0.10.0 was not found via pkg-config or subprojects/rgsafemath.')
+    endif
+endif
+
 _rgmin_req = get_option('with_rgmin')
 if get_option('with_xtsci')
     if _rgmin_req.disabled()

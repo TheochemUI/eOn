@@ -18,6 +18,8 @@
 
 #include <Eigen/Eigenvalues>
 
+#include "eon/SafeMath.h"
+
 #include <algorithm>
 #include <cmath>
 #include <fstream>
@@ -200,7 +202,7 @@ runAfterInstanton(const Parameters &params, Potential &pot,
         EONC_LOG_WARNING("[Instanton] piqtst: the unstable mode makes {:.3f} "
                          "rad with the reactant-saddle line; planes follow "
                          "the line",
-                         std::acos(v.dot(lineDir)));
+                         eonc::safemath::safe_angle(v, lineDir));
       }
     } else {
       EONC_LOG_WARNING("[Instanton] piqtst: the saddle Hessian has no "

@@ -369,11 +369,8 @@ void ImprovedDimer::compute(std::shared_ptr<Matter> matter,
         z += s[i] * (alpha[i] - bv);
       }
 
-      double vd = std::clamp(-eonc::safemath::safe_normalized(z).dot(
-                                 eonc::safemath::safe_normalized(F_R)),
-                             -1.0, 1.0);
       double angle =
-          eonc::safemath::safe_acos(vd) * (180.0 / eonc::helpers::pi);
+          eonc::safemath::safe_angle(-z, F_R) * (180.0 / eonc::helpers::pi);
 
       if (angle > 87.0) {
         s.clear();

@@ -173,7 +173,7 @@ void Dimer::compute(std::shared_ptr<Matter> matter,
   statsCurvature = curvature;
   direction = direction.array() * freeMask.array();
   eonc::safemath::safe_normalize_inplace(direction);
-  statsAngle = eonc::safemath::safe_acos(matDot(direction, initialDirection));
+  statsAngle = eonc::safemath::safe_angle(direction, initialDirection);
   statsAngle *= (180.0 / eonc::helpers::pi);
   statsRotations = rotations;
   eigenvalue = curvature;
