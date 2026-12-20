@@ -13,6 +13,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstddef>
 #include <type_traits>
 
 #ifdef EON_HAS_RGSAFEMATH
@@ -87,11 +88,11 @@ template <typename Derived>
                   Eigen::DirectAccessBit) {
       if (is_contiguous(v)) {
         return rgsafemath_blue_norm2(v.derived().data(),
-                                     static_cast<size_t>(v.size()));
+                                     static_cast<std::size_t>(v.size()));
       }
     }
     const typename Derived::PlainObject tmp = v.eval();
-    return rgsafemath_blue_norm2(tmp.data(), static_cast<size_t>(tmp.size()));
+    return rgsafemath_blue_norm2(tmp.data(), static_cast<std::size_t>(tmp.size()));
   }
 #endif
   const double max_abs = v.cwiseAbs().maxCoeff();
@@ -158,14 +159,14 @@ template <typename DerivedA, typename DerivedB>
                      Eigen::DirectAccessBit)) {
         if (detail::is_contiguous(a) && detail::is_contiguous(b)) {
           ang = rgsafemath_angle_rad(a.derived().data(), b.derived().data(),
-                                     static_cast<size_t>(a.size()));
+                                     static_cast<std::size_t>(a.size()));
           return std::isfinite(ang) ? ang : 0.0;
         }
       }
       const typename DerivedA::PlainObject ae = a.eval();
       const typename DerivedB::PlainObject be = b.eval();
       ang = rgsafemath_angle_rad(ae.data(), be.data(),
-                                 static_cast<size_t>(ae.size()));
+                                 static_cast<std::size_t>(ae.size()));
       return std::isfinite(ang) ? ang : 0.0;
     }
   }
@@ -211,14 +212,14 @@ template <typename DerivedA, typename DerivedB>
         if (detail::is_contiguous(a) && detail::is_contiguous(b)) {
           ang = rgsafemath_acute_angle_rad(a.derived().data(),
                                            b.derived().data(),
-                                           static_cast<size_t>(a.size()));
+                                           static_cast<std::size_t>(a.size()));
           return std::isfinite(ang) ? ang : 0.0;
         }
       }
       const typename DerivedA::PlainObject ae = a.eval();
       const typename DerivedB::PlainObject be = b.eval();
       ang = rgsafemath_acute_angle_rad(ae.data(), be.data(),
-                                       static_cast<size_t>(ae.size()));
+                                       static_cast<std::size_t>(ae.size()));
       return std::isfinite(ang) ? ang : 0.0;
     }
   }
