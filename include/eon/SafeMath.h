@@ -71,8 +71,7 @@ template <typename Derived>
                 Eigen::DirectAccessBit) {
     const auto &ev = v.derived();
     return ev.innerStride() == 1 &&
-           (ev.rows() == 1 || ev.cols() == 1 ||
-            ev.outerStride() == ev.innerSize());
+           (ev.outerSize() <= 1 || ev.outerStride() == ev.innerSize());
   }
   return false;
 }
@@ -142,15 +141,13 @@ template <typename DerivedA, typename DerivedB>
     constexpr bool same_order =
         ((Eigen::internal::traits<DerivedA>::Flags & Eigen::RowMajorBit) ==
          (Eigen::internal::traits<DerivedB>::Flags & Eigen::RowMajorBit));
-    if (a.size() == b.size() &&
+    if (a.rows() == b.rows() && a.cols() == b.cols() &&
         (same_order || a.rows() == 1 || a.cols() == 1)) {
-      if (min_norm > eps) [[unlikely]] {
-        const double na = detail::blue_norm2(a);
-        const double nb = detail::blue_norm2(b);
-        if (!(na >= min_norm && nb >= min_norm && std::isfinite(na) &&
-              std::isfinite(nb))) {
-          return 0.0;
-        }
+      const double na = detail::blue_norm2(a);
+      const double nb = detail::blue_norm2(b);
+      if (!(na >= min_norm && nb >= min_norm && std::isfinite(na) &&
+            std::isfinite(nb))) {
+        return 0.0;
       }
       double ang = 0.0;
       if constexpr ((Eigen::internal::traits<DerivedA>::Flags &
@@ -194,15 +191,13 @@ template <typename DerivedA, typename DerivedB>
     constexpr bool same_order =
         ((Eigen::internal::traits<DerivedA>::Flags & Eigen::RowMajorBit) ==
          (Eigen::internal::traits<DerivedB>::Flags & Eigen::RowMajorBit));
-    if (a.size() == b.size() &&
+    if (a.rows() == b.rows() && a.cols() == b.cols() &&
         (same_order || a.rows() == 1 || a.cols() == 1)) {
-      if (min_norm > eps) [[unlikely]] {
-        const double na = detail::blue_norm2(a);
-        const double nb = detail::blue_norm2(b);
-        if (!(na >= min_norm && nb >= min_norm && std::isfinite(na) &&
-              std::isfinite(nb))) {
-          return 0.0;
-        }
+      const double na = detail::blue_norm2(a);
+      const double nb = detail::blue_norm2(b);
+      if (!(na >= min_norm && nb >= min_norm && std::isfinite(na) &&
+            std::isfinite(nb))) {
+        return 0.0;
       }
       double ang = 0.0;
       if constexpr ((Eigen::internal::traits<DerivedA>::Flags &

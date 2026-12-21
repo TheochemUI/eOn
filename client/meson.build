@@ -373,14 +373,18 @@ with_rgsafemath = false
 if not _rgsafemath_opt.disabled()
     rgsafemath_dep = dependency(
         'rgsafemath',
-        version: '>=0.10.0',
+        version: '>=0.10.1',
         method: 'pkg-config',
         required: false,
     )
     if not rgsafemath_dep.found()
         _rgsm_tree = fs.exists(meson.project_source_root() / 'subprojects' / 'rgsafemath' / 'meson.build')
         if _rgsafemath_opt.enabled() or (_rgsafemath_opt.auto() and _rgsm_tree)
-            _rgsm_proj = subproject('rgsafemath', required: _rgsafemath_opt)
+            _rgsm_proj = subproject(
+                'rgsafemath',
+                required: _rgsafemath_opt,
+                default_options: ['build_fortran=false', 'build_tests=false'],
+            )
             if _rgsm_proj.found()
                 rgsafemath_dep = _rgsm_proj.get_variable('rgsafemath_dep')
             endif
@@ -391,7 +395,7 @@ if not _rgsafemath_opt.disabled()
         _deps += rgsafemath_dep
         _args += ['-DEON_HAS_RGSAFEMATH']
     elif _rgsafemath_opt.enabled()
-        error('with_rgsafemath=enabled but rgsafemath >= 0.10.0 was not found via pkg-config or subprojects/rgsafemath.')
+        error('with_rgsafemath=enabled but rgsafemath >= 0.10.1 was not found via pkg-config or subprojects/rgsafemath.')
     endif
 endif
 

@@ -6,7 +6,7 @@
 
 ### Added
 
-- Wire `eonc::safemath` (`include/eon/SafeMath.h`) to optional `rgsafemath` v0.10.0 (`0e225ed`, `-Dwith_rgsafemath`, `subprojects/rgsafemath.wrap`): accelerate `safe_normalized`, `safe_normalize_inplace`, `safe_angle`, and `safe_acute_angle` with cross-architecture 0-bit exact SIMD Blue norms and subnormal-safe Kahan half-angle kernels when linked (with matching scaled pure-C++ fallbacks otherwise) across dimer, Lanczos, NEB, Hessian, L-BFGS, FIRE, and basin-hopping hot paths.
+- Wire `eonc::safemath` (`include/eon/SafeMath.h`) to optional `rgsafemath` v0.10.1 (`27864e1`, `-Dwith_rgsafemath`, `subprojects/rgsafemath.wrap`): accelerate `safe_normalized`, `safe_normalize_inplace`, `safe_angle`, and `safe_acute_angle` with cross-architecture 0-bit exact SIMD Blue norms and subnormal-safe Kahan half-angle kernels when linked (with matching scaled pure-C++ fallbacks otherwise) across `Dimer`, `ImprovedDimer`, `Lanczos`, `Davidson`, `NudgedElasticBand`, `NEBSpringForce`, `Hessian`, `LBFGS`, `ConjugateGradients`, `SteepestDescent`, `PIQTSTJob`, and `ReplicaExchangeJob`.
 
 ### Fixed
 
