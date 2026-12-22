@@ -207,7 +207,8 @@ build finds the library in `site-packages/.eon_akmc.mesonpy.libs`. A build that 
 `-Dwith_rgsafemath=auto`, the default, takes vector norms and angles from
 [rgsafemath](https://github.com/OmniPotentRPC/rgsafemath) 0.10.1 or newer when
 pkg-config finds it or `subprojects/rgsafemath` holds a checkout. `enabled`
-also fetches and builds the pinned `subprojects/rgsafemath.wrap`, and
+also fetches and builds the pinned `subprojects/rgsafemath.wrap`, as every
+build with `-Dwrap_mode=forcefallback` does, the wheels among them.
 `disabled` keeps eOn's own formulas. `eonclient --features` lists
 `rgsafemath norms and angles` when the library is linked.
 

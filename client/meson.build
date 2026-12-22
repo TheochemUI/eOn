@@ -372,15 +372,24 @@ _deps += threads_dep
 _rgsafemath_opt = get_option('with_rgsafemath')
 with_rgsafemath = false
 if not _rgsafemath_opt.disabled()
-    rgsafemath_dep = dependency(
-        'rgsafemath',
-        version: '>=0.10.1',
-        method: 'pkg-config',
-        required: false,
-    )
+    # wrap_mode=forcefallback takes the wrap. dependency() would build it with
+    # its own defaults, which add a Fortran binding and tests, so the fallback
+    # goes through the subproject() call below.
+    _rgsm_wrap = get_option('wrap_mode') == 'forcefallback'
+    if _rgsm_wrap
+        rgsafemath_dep = dependency('', required: false)
+    else
+        rgsafemath_dep = dependency(
+            'rgsafemath',
+            version: '>=0.10.1',
+            method: 'pkg-config',
+            required: false,
+            allow_fallback: false,
+        )
+    endif
     if not rgsafemath_dep.found()
         _rgsm_tree = fs.exists(meson.project_source_root() / 'subprojects' / 'rgsafemath' / 'meson.build')
-        if _rgsafemath_opt.enabled() or (_rgsafemath_opt.auto() and _rgsm_tree)
+        if _rgsafemath_opt.enabled() or _rgsm_wrap or _rgsm_tree
             _rgsm_proj = subproject(
                 'rgsafemath',
                 required: _rgsafemath_opt,
@@ -460,7 +469,15 @@ _rgconf_from_subproject = false
 if get_option('with_rgconf').disabled()
     rgconf_dep = disabler()
 else
-    rgconf_dep = dependency('rgconf', method: 'pkg-config', required: false)
+    # With a fallback allowed, wrap_mode=forcefallback builds the wrap for auto
+    # too and then drops it, because the dependency it declares does not match
+    # a pkg-config lookup.
+    rgconf_dep = dependency(
+        'rgconf',
+        method: 'pkg-config',
+        required: false,
+        allow_fallback: false,
+    )
     if not rgconf_dep.found() and get_option('with_rgconf').enabled()
         _rgconf_proj = subproject(
             'rgconf',
