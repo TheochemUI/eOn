@@ -196,7 +196,8 @@ For a native build of the fixed-energy job, install the rginstanton C library an
 configure eOn with `-Dwith_rginstanton=true`. The
 {doc}`LI-NEB tutorial <../tutorials/lineb>` gives the dependency build
 commands and a Morse example. The PyPI `eon-akmc` build already passes that
-option. It compiles the pinned `subprojects/rginstanton.wrap` source and
+option. It compiles the pinned `subprojects/rginstanton.wrap` source, which
+needs Rust 1.89 or newer, and
 installs `librginstanton` next to `libeonclib`, which is the library the
 installed `eonclient` loads for `job = lineb`. A `pip install` of that
 build finds the library in `site-packages/.eon_akmc.mesonpy.libs`. A build that finds

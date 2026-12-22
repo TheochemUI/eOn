@@ -1,7 +1,7 @@
 project(
     'rginstanton',
     'c',
-    version: '0.1.0',
+    version: '0.6.0',
     meson_version: '>=1.3.0',
     license: 'MIT',
     default_options: ['warning_level=0'],
@@ -16,8 +16,8 @@ cc = meson.get_compiler('c')
 py = import('python').find_installation('python3', modules: [], pure: false)
 
 rust_ver = run_command(rustc, '--version', check: true).stdout().strip().split()
-if rust_ver.length() < 2 or not rust_ver[1].version_compare('>=1.88.0')
-    error('rginstanton requires rustc >= 1.88 (edition 2024)')
+if rust_ver.length() < 2 or not rust_ver[1].version_compare('>=1.89.0')
+    error('rginstanton requires rustc >= 1.89')
 endif
 rust_host = ''
 foreach line : run_command(rustc, '-vV', check: true).stdout().split('\n')

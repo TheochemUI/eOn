@@ -105,7 +105,7 @@ def test_workflow_installs_the_wheel_host_before_cibuildwheel():
     assert 'flang = ">=19.1.7,<20"' in pixi
     assert "eigen" in pixi
     assert "capnproto" in pixi
-    assert 'rust = ">=1.88"' in pixi
+    assert 'rust = ">=1.89"' in pixi
 
 
 def test_windows_client_stays_an_archive_and_ships_wheel_dlls():
