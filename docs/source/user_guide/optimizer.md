@@ -254,17 +254,32 @@ switch: in such a build the existing keys pick the rgsaddle path.
 
 | Input | Build without rgsaddle | Build with ``-Dwith_rgsaddle=true`` |
 |---|---|---|
-| ``[Nudged Elastic Band] opt_method = lbfgs``, ``fire`` or ``xtsci``, non-geometric spring | eOn optimizer on the band objective | rgsaddle band session |
-| ``[Nudged Elastic Band] opt_method = cg``, ``sd``, ``qm``, or a geometric spring | eOn optimizer | eOn optimizer |
+| ``[Nudged Elastic Band] opt_method = lbfgs``, ``fire`` or ``xtsci``, on a band the session takes | optimizer on the band objective | rgsaddle band session |
+| ``[Nudged Elastic Band] opt_method = cg``, ``sd``, ``qm``, or any other band | optimizer on the band objective | optimizer on the band objective |
 | ``[Saddle Search] min_mode_method = dimer``, ``lanczos`` or ``xtsci`` | eOn dimer or Lanczos (``xtsci`` is an error) | rotation in an rgsaddle session |
 | ``min_mode_method = davidson``, ``gprdimer`` | eOn | eOn |
+
+The session takes a band when it assembles the force that eOn assembles.
+That is a band with
+
+- a uniform spring: no ``geometric_spring``, ``energy_weighted`` or
+  ``onsager_machlup``;
+- the improved tangent: no ``old_tangent``;
+- ``doubly_nudged`` only together with ``doubly_nudged_switching``;
+- every fixed atom held on all three axes, and at one place in every
+  image, the product included.
+
+The optimizer on the band objective steps every other band, so both builds
+converge on the same force. For ``opt_method = xtsci`` that optimizer is
+rgmin's, and a build without rgmin refuses the band.
 
 ``eonclient --features`` lists ``rgsaddle band and min-mode`` in such a
 build. In the band session ``[Xtsci] method = fire`` is the band stepper
 and ``method = lbfgs`` selects the L-BFGS session; ``opt_method = lbfgs``
 and ``fire`` pick the matching stepper. ``[Optimizer] refine_*`` does not
 apply to a band stepped by rgsaddle. Matter still owns the images, and
-the NEB loop still owns climbing policy, resampling, and the spline.
+the NEB loop owns resampling and the spline. The session chooses its own
+climbing image, by the rule in <project:neb.md>.
 The surface callback returns a status. The first band request carries
 every image. Later requests carry the interior images, or one image.
 When the coordinates already match, that image stays put and its energy

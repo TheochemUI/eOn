@@ -22,6 +22,7 @@
 
 #include <algorithm>
 #include <cstddef>
+#include <cstdint>
 #include <format>
 #include <iostream>
 #include <stdexcept>
@@ -45,8 +46,7 @@ rgsaddle_status_t solidSurfaceCallback(void *user,
                                             : xtsciSolidBandSurface(self, req));
 }
 
-// rgsaddle cells are row-major with rows the lattice vectors, as eOn's
-// cell rows are; Eigen stores a Matrix3d column-major.
+// rgsaddle cells are row-major with rows the lattice vectors.
 void cellToRowMajor(const Matrix3d &cell, double *out) {
   for (int r = 0; r < 3; ++r) {
     for (int c = 0; c < 3; ++c) {
@@ -72,19 +72,30 @@ rgsaddle_status_t surfaceCallback(void *user, rgsaddle_surface_request_t *req) {
       self == nullptr ? RGSADDLE_SURFACE_FAILED : xtsciBandSurface(self, req));
 }
 
-int32_t tangentKind(const neb_options_t &neb) {
-  return neb.climbing_image.use_old_tangent ? RGSADDLE_TANGENT_SIMPLE
-                                            : RGSADDLE_TANGENT_IMPROVED;
-}
-
-int32_t springKind(const neb_options_t &neb) {
-  if (neb.spring.om.enabled) {
-    return RGSADDLE_SPRING_ONSAGER_MACHLUP;
+// Every image holds the same atoms, each on all three axes, at one place.
+bool fixedAtomsShareOnePlace(const NudgedElasticBand &neb) {
+  // rgsaddle takes two rows of an atom for one place within this distance.
+  constexpr double samePlace = 1e-10;
+  const Matter &first = *neb.path.front();
+  // A solid-state band moves an atom with its cell. The origin alone is one
+  // place in every cell.
+  AtomMatrix anchor = AtomMatrix::Zero(neb.atoms, 3);
+  if (!neb.solidState()) {
+    anchor = first.getPositions();
   }
-  if (neb.spring.weighting.enabled) {
-    return RGSADDLE_SPRING_WEIGHTED;
+  for (const auto &image : neb.path) {
+    const AtomMatrix shift = image->pbc(image->getPositions() - anchor);
+    for (long j = 0; j < neb.atoms; ++j) {
+      const auto mask = image->getFixedMask(j);
+      const bool any = mask[0] || mask[1] || mask[2];
+      const bool all = mask[0] && mask[1] && mask[2];
+      if (mask != first.getFixedMask(j) || any != all ||
+          (all && shift.row(j).cwiseAbs().maxCoeff() > samePlace)) {
+        return false;
+      }
+    }
   }
-  return RGSADDLE_SPRING_UNIFORM;
+  return true;
 }
 
 int32_t projectionKind(const neb_options_t &neb) {
@@ -150,11 +161,6 @@ void checkBandOptions(const NudgedElasticBand &neb, const neb_options_t &opt,
   if (neb.atoms < 2) {
     throw std::invalid_argument(
         "band_precon = exp needs at least two atoms per image");
-  }
-  if (springKind(opt) != RGSADDLE_SPRING_UNIFORM) {
-    throw std::invalid_argument(
-        "band_precon = exp needs a uniform spring; energy_weighted and "
-        "onsager_machlup are refused");
   }
   if (bandHasFixedAtoms(neb)) {
     throw std::invalid_argument(
@@ -377,6 +383,20 @@ int xtsciSolidBandSurface([[maybe_unused]] void *user,
 #endif
 }
 
+bool XtsciBand::carries(const NudgedElasticBand &neb,
+                        const neb_options_t &options) {
+  const auto &spring = options.spring;
+  const bool uniform =
+      !spring.geometric && !spring.om.enabled && !spring.weighting.enabled;
+  // rgsaddle's doubly nudged force always has the switching function. The
+  // plain elastic band goes before the doubly nudged one, here as in eOn.
+  const bool projected =
+      spring.use_elastic_band || !spring.doubly_nudged || spring.use_switching;
+  return uniform && projected && !options.climbing_image.use_old_tangent &&
+         neb.path.front()->numberOfFreeAtoms() > 0 &&
+         fixedAtomsShareOnePlace(neb);
+}
+
 XtsciBand::XtsciBand(NudgedElasticBand &neb, const Parameters &params)
     : m_neb{&neb},
       m_maxMove{params.optimizer_options().max_move},
@@ -388,13 +408,16 @@ XtsciBand::XtsciBand(NudgedElasticBand &neb, const Parameters &params)
   }
   const auto &nebOpt = params.neb_options();
   checkBandOptions(neb, nebOpt, stamp);
+  if (!carries(neb, nebOpt)) {
+    throw std::invalid_argument(
+        "the rgsaddle band takes a uniform spring, the improved tangent, "
+        "doubly_nudged only with doubly_nudged_switching, a free atom, and "
+        "each fixed atom held on all three axes at one place in every image");
+  }
   const auto nImages = static_cast<int64_t>(neb.numImages + 2);
   const auto nAtoms = static_cast<int64_t>(neb.atoms);
   if (nImages < 3 || nAtoms < 1) {
     throw std::runtime_error("rgsaddle band needs at least 3 images");
-  }
-  if (springKind(nebOpt) == RGSADDLE_SPRING_WEIGHTED) {
-    m_springKs.assign(static_cast<size_t>(nImages - 1), nebOpt.spring.constant);
   }
   rgsaddle_band_config_t config{};
   config.version = RGSADDLE_VERSION_INIT;
@@ -413,14 +436,12 @@ XtsciBand::XtsciBand(NudgedElasticBand &neb, const Parameters &params)
   // shape the surface callback reads.
   config.flags |= RGSADDLE_BAND_NO_MIN_MODE;
 #endif
-  config.tangent = tangentKind(nebOpt);
-  config.spring = springKind(nebOpt);
+  config.tangent = RGSADDLE_TANGENT_IMPROVED;
+  config.spring = RGSADDLE_SPRING_UNIFORM;
   config.projection = projectionKind(nebOpt);
   config.method = methodKind(params);
-  config.spring_k = nebOpt.spring.om.enabled
-                        ? nebOpt.spring.constant * nebOpt.spring.om.k_scale
-                        : nebOpt.spring.constant;
-  config.spring_ks = m_springKs.empty() ? nullptr : m_springKs.data();
+  config.spring_k = nebOpt.spring.constant;
+  config.spring_ks = nullptr;
   if (nebOpt.climbing_image.enabled) {
 #if RGSADDLE_ABI_MINOR >= 17
     // eOn's ci_after and ci_after_rel as given; either may be 0.

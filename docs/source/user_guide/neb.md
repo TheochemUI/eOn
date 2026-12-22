@@ -164,7 +164,8 @@ spacing closer to even: the longest over the shortest chord is 1.12,
 
 The Onsager-Machlup variant replaces the standard spring force with an
 action-based spring that adapts per-image based on the local force magnitude.
-Enable with `onsager_machlup = true` in the NEB section.
+Enable with `onsager_machlup = true` in the NEB section. eOn's projection
+assembles this spring in every build; an rgsaddle session does not take it.
 
 ### OCINEB (hybrid dimer refinement)
 
@@ -204,12 +205,23 @@ climbing_image_method = true
 climbing_image_converged_only = true
 ```
 
-The client sets the climb flag only when climbing is active and the highest
-interior image is strictly above the higher endpoint.
+Which image climbs depends on what steps the band; the table in
+<project:optimizer.md> says which that is.
+
+eOn's own projection sets the climb flag only when climbing is active and the
+highest interior image is strictly above the higher endpoint.
 A fixed-cell band compares potential energy.
 A solid-state band compares enthalpy.
 A monotonic band keeps the spring on every interior image.
 While climbing is on, that image stays put while its energy is above both neighbours, and it moves to the highest interior image when the local-maximum test fails.
+
+An rgsaddle session climbs with the highest interior image and picks it again
+at every evaluation. On a fixed-cell band that image climbs below a higher
+endpoint as well, because a saddle lies between it and an endpoint that is a
+minimum. The session keeps the spring on it when an endpoint at or above it is
+not a minimum: when the force on that endpoint, along the vector to its
+neighbour image, is larger than `converged_force`. A solid-state session wants
+the enthalpy above both endpoints, as eOn's projection does.
 With `climbing_image_method` on, either force test activates climbing.
 One test requires the band force to be under the initial force times `ci_after_rel`.
 The other requires it to be under `ci_after`.
@@ -404,9 +416,10 @@ climbing_image_method = true
 ```
 
 In a client built with `-Dwith_rgsaddle=true`, `opt_method = lbfgs`,
-`fire` or `xtsci` with a non-geometric spring steps the band in an
-rgsaddle session; `cg`, `sd` and `qm` keep eOn's band optimizer. The
-table in <project:optimizer.md> lists which input runs where.
+`fire` or `xtsci` steps a band with a uniform spring and the improved
+tangent in an rgsaddle session; `cg`, `sd` and `qm` keep eOn's band
+optimizer. The table in <project:optimizer.md> lists which input runs
+where.
 `[Optimizer] opt_backend = rgmin` does not move the band step; it moves
 the endpoint relaxations.
 

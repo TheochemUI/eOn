@@ -24,6 +24,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <vector>
 
 namespace tests {
 
@@ -529,6 +530,57 @@ TEST_CASE_METHOD(NEBRegressionFixture,
   double relDiff = std::abs(E_uniform - E_weighted) /
                    std::max(std::abs(E_uniform), std::abs(E_weighted));
   REQUIRE(relDiff < 0.5); // Within 50% (different methods, same saddle)
+}
+
+TEST_CASE_METHOD(NEBRegressionFixture,
+                 "Energy-weighted springs balance on the converged band",
+                 "[neb][regression][energy_weighted]") {
+  auto &options = ParametersLoadAccess::neb_options(params);
+#ifdef WITH_RGMIN
+  options.opt_method = GENERATE(OptType::LBFGS, OptType::FIRE, OptType::XTSCI);
+#else
+  options.opt_method = GENERATE(OptType::LBFGS, OptType::FIRE);
+#endif
+  options.spring.weighting.enabled = true;
+  options.spring.weighting.trigger = 0.0;
+  options.spring.weighting.k_min = 1.0;
+  options.spring.weighting.k_max = 10.0;
+  // Ends with one centroid give tangents without a net translation. The mean
+  // force each image loses then leaves the spring term
+  // k(i) d(i) - k(i-1) d(i-1) whole, and orthogonal to the rest of the
+  // projected force, so it is below converged_force on the converged band.
+  AtomMatrix ends = product->getPositions();
+  ends.rowwise() += reactant->getPositions().colwise().mean().eval() -
+                    ends.colwise().mean().eval();
+  product->setPositions(ends);
+
+  NudgedElasticBand neb(reactant, product, params, pot);
+  REQUIRE(neb.compute() == NudgedElasticBand::NEBStatus::GOOD);
+
+  // Asgeirsson et al., J. Chem. Theory Comput. 17, 4929 (2021), eqs. 3 and 4.
+  std::vector<double> energy;
+  for (const auto &image : neb.path) {
+    energy.push_back(image->getPotentialEnergy());
+  }
+  const double top = *std::max_element(energy.begin() + 1, energy.end() - 1);
+  const double base = std::max(energy.front(), energy.back());
+  std::vector<double> stiffness;
+  std::vector<double> pull;
+  for (size_t i = 1; i < energy.size(); ++i) {
+    const double upper = std::max(energy[i - 1], energy[i]);
+    const double alpha = upper > base ? (top - upper) / (top - base) : 1.0;
+    stiffness.push_back((1.0 - alpha) * options.spring.weighting.k_max +
+                        alpha * options.spring.weighting.k_min);
+    pull.push_back(stiffness.back() *
+                   neb.path[i]->distanceTo(*neb.path[i - 1]));
+  }
+  const auto [soft, stiff] =
+      std::minmax_element(stiffness.begin(), stiffness.end());
+  REQUIRE(*stiff > 2.0 * *soft);
+  for (size_t i = 1; i < pull.size(); ++i) {
+    CAPTURE(i, pull[i - 1], pull[i]);
+    REQUIRE(std::abs(pull[i] - pull[i - 1]) <= options.force_tolerance + 1e-10);
+  }
 }
 
 TEST_CASE_METHOD(NEBRegressionFixture,

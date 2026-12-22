@@ -64,7 +64,7 @@ std::unique_ptr<BandSession> makeBandSession(NudgedElasticBand &neb,
   const auto bandMethod = options.opt_method;
   if ((bandMethod == OptType::XTSCI || bandMethod == OptType::LBFGS ||
        bandMethod == OptType::FIRE) &&
-      !options.spring.geometric) {
+      XtsciBand::carries(neb, options)) {
     return std::make_unique<XtsciBand>(neb, params);
   }
   return nullptr;
@@ -338,9 +338,12 @@ NudgedElasticBand::NEBStatus NudgedElasticBand::compute() {
     const auto &band = params.neb_options().band;
     if (band.precon != "none" || band.stepper != "auto") {
       throw std::invalid_argument(
-          "band_precon and band_stepper act on the rgsaddle band: a build "
-          "with rgsaddle, opt_method lbfgs, fire or xtsci, and no "
-          "geometric_spring");
+          "band_precon and band_stepper act on the rgsaddle band. It needs a "
+          "build with rgsaddle, opt_method lbfgs, fire or xtsci, a uniform "
+          "spring (no geometric_spring, energy_weighted or onsager_machlup), "
+          "no old_tangent, doubly_nudged only with doubly_nudged_switching, "
+          "and each fixed atom held on all three axes at one place in every "
+          "image");
     }
     optim = eonc::helpers::create::mkOptim(
         objf, params.neb_options().opt_method, params);

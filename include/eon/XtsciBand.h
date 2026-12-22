@@ -29,8 +29,17 @@ class NudgedElasticBand;
 /// projected-force assembly and the inner stepper.
 class XtsciBand final : public BandSession {
 public:
+  /// Throws std::invalid_argument for a band that carries() turns down.
   XtsciBand(NudgedElasticBand &neb, const Parameters &params);
   ~XtsciBand() override;
+
+  /// True when the session assembles the force that eOn projects for
+  /// `options`: a uniform spring, the improved tangent, the doubly nudged
+  /// force with its switching function, and every fixed atom held on all
+  /// three axes at one place in every image. An eOn optimizer steps any
+  /// other band.
+  [[nodiscard]] static bool carries(const NudgedElasticBand &neb,
+                                    const neb_options_t &options);
 
   void syncFromPath() override;
   void reset() override;
@@ -48,7 +57,6 @@ private:
 
   NudgedElasticBand *m_neb;
   RgsaddleBand *m_band{nullptr};
-  std::vector<double> m_springKs;
   std::vector<double> m_cell;
   std::vector<AtomMatrix> m_fixed;
   double m_maxMove{0.2};

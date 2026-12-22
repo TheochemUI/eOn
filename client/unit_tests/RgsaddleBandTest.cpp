@@ -19,7 +19,10 @@
 #include "eon/Potential.h"
 #include "eon/XtsciBand.h"
 #include <algorithm>
+#include <functional>
 #include <memory>
+#include <stdexcept>
+#include <string>
 #include <tuple>
 #include <vector>
 
@@ -538,6 +541,96 @@ TEST_CASE("the exp metric refuses fixed atoms",
   REQUIRE_NOTHROW(eonc::XtsciBand(*neb, fixture.params));
 }
 #endif
+
+TEST_CASE("the rgsaddle band takes only what its session assembles",
+          "[neb][rgsaddle][projection]") {
+  struct Case {
+    std::string name;
+    bool carried;
+    std::function<void(neb_options_t &, NudgedElasticBand &)> change;
+  };
+  const auto row = GENERATE(values<Case>({
+      {"defaults", true, [](neb_options_t &, NudgedElasticBand &) {}},
+      {"doubly_nudged with doubly_nudged_switching", true,
+       [](neb_options_t &options, NudgedElasticBand &) {
+         options.spring.doubly_nudged = true;
+         options.spring.use_switching = true;
+       }},
+      {"doubly_nudged alone", false,
+       [](neb_options_t &options, NudgedElasticBand &) {
+         options.spring.doubly_nudged = true;
+       }},
+      {"elastic_band", true,
+       [](neb_options_t &options, NudgedElasticBand &) {
+         options.spring.use_elastic_band = true;
+       }},
+      {"elastic_band before doubly_nudged", true,
+       [](neb_options_t &options, NudgedElasticBand &) {
+         options.spring.use_elastic_band = true;
+         options.spring.doubly_nudged = true;
+       }},
+      {"geometric_spring", false,
+       [](neb_options_t &options, NudgedElasticBand &) {
+         options.spring.geometric = true;
+       }},
+      {"energy_weighted", false,
+       [](neb_options_t &options, NudgedElasticBand &) {
+         options.spring.weighting.enabled = true;
+       }},
+      {"onsager_machlup", false,
+       [](neb_options_t &options, NudgedElasticBand &) {
+         options.spring.om.enabled = true;
+       }},
+      {"old_tangent", false,
+       [](neb_options_t &options, NudgedElasticBand &) {
+         options.climbing_image.use_old_tangent = true;
+       }},
+      {"an atom fixed at one place", true,
+       [](neb_options_t &, NudgedElasticBand &neb) {
+         for (auto &image : neb.path) {
+           image->setFixed(1, 1);
+         }
+       }},
+      {"an atom fixed where the product moves it", false,
+       [](neb_options_t &, NudgedElasticBand &neb) {
+         for (auto &image : neb.path) {
+           image->setFixed(0, 1);
+         }
+       }},
+      {"an atom fixed on one axis", false,
+       [](neb_options_t &, NudgedElasticBand &neb) {
+         for (auto &image : neb.path) {
+           image->setFixedMask(1, {false, false, true});
+         }
+       }},
+      {"an atom fixed in one image", false,
+       [](neb_options_t &, NudgedElasticBand &neb) {
+         neb.path[2]->setFixed(1, 1);
+       }},
+      {"every atom fixed", false,
+       [](neb_options_t &, NudgedElasticBand &neb) {
+         const AtomMatrix place = neb.path.front()->getPositions();
+         for (auto &image : neb.path) {
+           image->setPositions(place);
+           for (long j = 0; j < neb.atoms; ++j) {
+             image->setFixed(j, 1);
+           }
+         }
+       }},
+  }));
+  CAPTURE(row.name);
+  LJBand fixture(OptType::LBFGS);
+  auto neb = fixture.neb();
+  auto &options = ParametersLoadAccess::neb_options(fixture.params);
+  row.change(options, *neb);
+  REQUIRE(eonc::XtsciBand::carries(*neb, options) == row.carried);
+  if (row.carried) {
+    REQUIRE_NOTHROW(eonc::XtsciBand(*neb, fixture.params));
+  } else {
+    REQUIRE_THROWS_AS(eonc::XtsciBand(*neb, fixture.params),
+                      std::invalid_argument);
+  }
+}
 
 TEST_CASE("a one-row band request evaluates off the band",
           "[neb][rgsaddle][band_precon]") {
