@@ -14,6 +14,7 @@
 #include "eon/NudgedElasticBand.h"
 #include "eon/SolidStateNEB.h"
 
+#include "BandSurface.h"
 #include "ForEachImage.h"
 
 #include "RgsaddleBandRequest.h"
@@ -269,15 +270,6 @@ int xtsciBandSurface(void *user, void *request) {
       return RGSADDLE_SHAPE;
     }
     const auto dof = static_cast<Eigen::Index>(3 * nAtoms);
-    std::vector<Matter *> carried;
-    std::vector<long> owners;
-    carried.reserve(static_cast<size_t>(rows));
-    owners.reserve(static_cast<size_t>(rows));
-    for (int64_t r = 0; r < rows; ++r) {
-      const auto i = static_cast<size_t>(first + r);
-      carried.push_back(neb->path[i].get());
-      owners.push_back(neb->imageOwner(i));
-    }
     // Row r: the session's coordinates onto its image. The fixed endpoints
     // and a start point the band already evaluated come back from the
     // image's own cache.
@@ -289,41 +281,8 @@ int xtsciBandSurface(void *user, void *request) {
       }
       moveTo(*neb->path[i], pos);
     };
-    auto report = [&](int64_t r) {
-      Matter &image = *carried[static_cast<size_t>(r)];
-      req->energies[r] = image.getPotentialEnergy();
-      const double *src = image.getForces().data();
-      double *grad = req->gradients + r * dof;
-      for (Eigen::Index k = 0; k < dof; ++k) {
-        grad[k] = -src[k];
-      }
-    };
-    Potential &pot = *carried.front()->getPotential();
-    if (self->m_threads && rows > 1 && !pot.supportsBatchEvaluation() &&
-        eonc::canComputeConcurrently(carried)) {
-      // One pass on the image pool: each row is placed, evaluated and
-      // read back on the thread that took it.
-      eonc::forEachImage(static_cast<long>(rows), [&](long k) {
-        const auto r = static_cast<int64_t>(k - 1);
-        place(r);
-        Matter &image = *carried[static_cast<size_t>(r)];
-        if (image.needsForceUpdate()) {
-          image.getForcesRaw();
-        }
-        report(r);
-      });
-    } else {
-      for (int64_t r = 0; r < rows; ++r) {
-        place(r);
-      }
-      // One batch for every carried image, so calculator groups or a
-      // batched model take them together; otherwise in turn. Each image
-      // carries its band identity, as in the classic update.
-      eonc::evaluateTogether(pot, carried, false, owners);
-      for (int64_t r = 0; r < rows; ++r) {
-        report(r);
-      }
-    }
+    eonc::neb::evaluateBandRows(*neb, first, rows, place, req->energies,
+                                req->gradients, self->m_threads);
     return RGSADDLE_OK;
   } catch (...) {
     return RGSADDLE_SURFACE_FAILED;

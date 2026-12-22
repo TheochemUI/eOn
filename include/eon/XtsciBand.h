@@ -11,6 +11,7 @@
 */
 #pragma once
 
+#include "BandSession.h"
 #include "Eigen.h"
 #include "Parameters.h"
 
@@ -26,20 +27,14 @@ class NudgedElasticBand;
 
 /// One rgsaddle band step. Matter owns positions; the session owns the
 /// projected-force assembly and the inner stepper.
-class XtsciBand {
+class XtsciBand final : public BandSession {
 public:
   XtsciBand(NudgedElasticBand &neb, const Parameters &params);
-  ~XtsciBand();
+  ~XtsciBand() override;
 
-  XtsciBand(const XtsciBand &) = delete;
-  XtsciBand &operator=(const XtsciBand &) = delete;
-
-  /// Copy the current path into the session.
-  void syncFromPath();
-  /// Drop stepper history after a host reparameterization.
-  void reset();
-  /// Assemble the band force and take one stepper step.
-  void step(double maxMove);
+  void syncFromPath() override;
+  void reset() override;
+  void step(double maxMove) override;
 
 private:
   friend int xtsciBandSurface(void *user, void *request);

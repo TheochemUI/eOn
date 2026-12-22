@@ -1660,7 +1660,7 @@ if with_rgmin
 endif
 
 if get_option('with_rgsaddle')
-    eonclib_sources += ['XtsciBand.cpp', 'XtsciMinMode.cpp']
+    eonclib_sources += ['BandSurface.cpp', 'XtsciBand.cpp', 'XtsciMinMode.cpp']
 endif
 
 eonclient_sources = ['ClientEON.cpp', 'CommandLine.cpp']

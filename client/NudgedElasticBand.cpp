@@ -53,6 +53,26 @@ namespace eonc {
 
 namespace fs = std::filesystem;
 
+namespace {
+
+#ifdef WITH_RGSADDLE
+// The library session that steps this band, or none when an eOn optimizer
+// steps it.
+std::unique_ptr<BandSession> makeBandSession(NudgedElasticBand &neb,
+                                             const Parameters &params) {
+  const auto &options = params.neb_options();
+  const auto bandMethod = options.opt_method;
+  if ((bandMethod == OptType::XTSCI || bandMethod == OptType::LBFGS ||
+       bandMethod == OptType::FIRE) &&
+      !options.spring.geometric) {
+    return std::make_unique<XtsciBand>(neb, params);
+  }
+  return nullptr;
+}
+#endif
+
+} // namespace
+
 // Nudged Elastic Band definitions
 // First constructor: Now delegates to the second constructor
 NudgedElasticBand::NudgedElasticBand(std::shared_ptr<Matter> initialPassed,
@@ -307,17 +327,12 @@ NudgedElasticBand::NEBStatus NudgedElasticBand::compute() {
 
   bool switched{false};
 #ifdef WITH_RGSADDLE
-  std::unique_ptr<XtsciBand> rustBand;
+  std::unique_ptr<BandSession> rustBand = makeBandSession(*this, params);
 #endif
   std::unique_ptr<Optimizer> optim;
   std::unique_ptr<Optimizer> refine_optim;
 #ifdef WITH_RGSADDLE
-  const auto bandMethod = params.neb_options().opt_method;
-  if (!params.neb_options().spring.geometric &&
-      (bandMethod == OptType::XTSCI || bandMethod == OptType::LBFGS ||
-       bandMethod == OptType::FIRE)) {
-    rustBand = std::make_unique<XtsciBand>(*this, params);
-  } else
+  if (!rustBand)
 #endif
   {
     const auto &band = params.neb_options().band;
