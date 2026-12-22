@@ -421,8 +421,8 @@ XtsciBand::XtsciBand(NudgedElasticBand &neb, const Parameters &params)
   }
   rgsaddle_band_config_t config{};
   config.version = RGSADDLE_VERSION_INIT;
-  // eOn removes the mean force of an image only when every atom is free
-  // (eonc::neb::zeroTranslation). With a fixed atom the mean stays, so the
+  // eOn removes the mean force only along an axis on which no atom is fixed
+  // (eonc::neb::constrainForce). With a fixed atom the mean stays, so the
   // session never pushes fixed atoms that the host pins back after the step.
   config.flags = 0;
   if (!neb.path.empty() &&

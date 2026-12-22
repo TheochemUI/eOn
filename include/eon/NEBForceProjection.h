@@ -31,7 +31,10 @@ AtomMatrix climbingImageForce(const AtomMatrix &force,
 AtomMatrix computeDNEB(const AtomMatrix &forceSpring, const AtomMatrix &tangent,
                        const AtomMatrix &forcePerp, bool useSwitching = true);
 
-/// Zero net translational force for fully free systems.
-void zeroTranslation(AtomMatrix &projectedForce, int nFreeAtoms, int nAtoms);
+/// Zero the fixed coordinates of an image's force, then remove its mean along
+/// every axis on which no atom is fixed: a rigid shift along such an axis
+/// changes no energy. One atom alone keeps its force. `free` is
+/// Matter::getFree(), 1 for a free coordinate and 0 for a fixed one.
+void constrainForce(AtomMatrix &force, const AtomMatrix &free);
 
 } // namespace eonc::neb

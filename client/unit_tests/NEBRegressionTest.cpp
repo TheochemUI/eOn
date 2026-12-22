@@ -584,6 +584,37 @@ TEST_CASE_METHOD(NEBRegressionFixture,
 }
 
 TEST_CASE_METHOD(NEBRegressionFixture,
+                 "An atom fixed on one axis keeps that coordinate in a band",
+                 "[neb][regression][fixed_atoms]") {
+  auto &options = ParametersLoadAccess::neb_options(params);
+  options.opt_method = GENERATE(OptType::LBFGS, OptType::FIRE, OptType::CG);
+  options.climbing_image.enabled = GENERATE(false, true);
+  options.max_iterations = 10;
+  options.force_tolerance = 1e-12;
+  const double held = reactant->getPosition(0, 2);
+  AtomMatrix ends = product->getPositions();
+  ends.col(2).array() += held - ends(0, 2);
+  product->setPositions(ends);
+  reactant->setFixedMask(0, {false, false, true});
+  product->setFixedMask(0, {false, false, true});
+
+  NudgedElasticBand neb(reactant, product, params, pot);
+  std::vector<double> start;
+  for (long i = 1; i <= neb.numImages; ++i) {
+    start.push_back(neb.path[i]->getPosition(0, 0));
+  }
+  static_cast<void>(neb.compute());
+  REQUIRE(neb.lastIteration() == options.max_iterations);
+  for (long i = 1; i <= neb.numImages; ++i) {
+    CAPTURE(i);
+    CHECK((*neb.projectedForce[i])(0, 2) == 0.0);
+    CHECK(std::abs(neb.path[i]->getPosition(0, 2) - held) <= 1e-12);
+    // The free axes of the same atom move with the band.
+    CHECK(std::abs(neb.path[i]->getPosition(0, 0) - start[i - 1]) > 1e-6);
+  }
+}
+
+TEST_CASE_METHOD(NEBRegressionFixture,
                  "Climbing image finds higher barrier than plain NEB",
                  "[neb][regression]") {
   // Plain NEB

@@ -52,13 +52,14 @@ AtomMatrix computeDNEB(const AtomMatrix &forceSpring, const AtomMatrix &tangent,
   return AtomMatrix::Zero(tangent.rows(), tangent.cols());
 }
 
-void zeroTranslation(AtomMatrix &projectedForce, int nFreeAtoms, int nAtoms) {
-  if (nFreeAtoms == nAtoms && projectedForce.rows() > 1) {
-    for (int j = 0; j <= 2; j++) {
-      double translationMag = projectedForce.col(j).sum();
-      int natoms = projectedForce.col(j).size();
-      projectedForce.col(j).array() -=
-          translationMag / static_cast<double>(natoms);
+void constrainForce(AtomMatrix &force, const AtomMatrix &free) {
+  force.array() *= free.array();
+  if (force.rows() < 2) {
+    return;
+  }
+  for (int axis = 0; axis < 3; ++axis) {
+    if (free.col(axis).minCoeff() > 0.5) {
+      force.col(axis).array() -= force.col(axis).mean();
     }
   }
 }

@@ -387,28 +387,34 @@ TEST_CASE("buildProjectionStrategy stores doubly_nudged_switching", "[neb]") {
   REQUIRE(on->use_switching);
 }
 
-// ===== zeroTranslation =====================================================
+// ===== constrainForce ======================================================
 
-TEST_CASE("zeroTranslation: removes net translation when all atoms free",
+TEST_CASE("constrainForce: a free image loses its mean force", "[neb]") {
+  AtomMatrix force = make3({3, 6, 9, 1, 2, 3, 2, 4, 6});
+
+  eonc::neb::constrainForce(force, AtomMatrix::Ones(3, 3));
+
+  // The column means are 2, 4 and 6.
+  REQUIRE(force == make3({1, 2, 3, -1, -2, -3, 0, 0, 0}));
+}
+
+TEST_CASE("constrainForce: a fixed atom takes no force and keeps the mean",
           "[neb]") {
   AtomMatrix force = make3({3, 6, 9, 1, 2, 3, 2, 4, 6});
 
-  eonc::neb::zeroTranslation(force, 3, 3);
+  eonc::neb::constrainForce(force, make3({1, 1, 1, 0, 0, 0, 1, 1, 1}));
 
-  // Each column should now sum to zero
-  for (int c = 0; c < 3; ++c) {
-    REQUIRE(force.col(c).sum() == Catch::Approx(0.0).margin(1e-12));
-  }
+  REQUIRE(force == make3({3, 6, 9, 0, 0, 0, 2, 4, 6}));
 }
 
-TEST_CASE("zeroTranslation: no-op when nFreeAtoms != nAtoms", "[neb]") {
+TEST_CASE("constrainForce: an atom fixed on one axis anchors that axis only",
+          "[neb]") {
   AtomMatrix force = make3({3, 6, 9, 1, 2, 3, 2, 4, 6});
-  AtomMatrix original = force;
 
-  // Only 2 of 3 atoms free => should not modify
-  eonc::neb::zeroTranslation(force, 2, 3);
+  eonc::neb::constrainForce(force, make3({1, 1, 0, 1, 1, 1, 1, 1, 1}));
 
-  REQUIRE_THAT(force, eonc::helpers::test::IsApprox(original, 1e-15));
+  // x and y lose their mean; z keeps it, less the fixed entry.
+  REQUIRE(force == make3({1, 2, 0, -1, -2, 3, 0, 0, 6}));
 }
 
 // ===== UniformSpring (computeSpringForce) ==================================
@@ -776,13 +782,20 @@ TEST_CASE("findSplineExtrema: no real stationary point stores nothing",
   REQUIRE(result.numExtrema == 0);
 }
 
-TEST_CASE("zeroTranslation preserves force for single-atom systems", "[neb]") {
+TEST_CASE("constrainForce: one atom alone keeps its free force", "[neb]") {
   AtomMatrix f(1, 3);
   f << 1.5, -2.0, 0.75;
-  eonc::neb::zeroTranslation(f, 1, 1);
+  eonc::neb::constrainForce(f, AtomMatrix::Ones(1, 3));
   REQUIRE(f(0, 0) == Catch::Approx(1.5));
   REQUIRE(f(0, 1) == Catch::Approx(-2.0));
   REQUIRE(f(0, 2) == Catch::Approx(0.75));
+
+  AtomMatrix free(1, 3);
+  free << 1.0, 1.0, 0.0;
+  eonc::neb::constrainForce(f, free);
+  REQUIRE(f(0, 0) == Catch::Approx(1.5));
+  REQUIRE(f(0, 1) == Catch::Approx(-2.0));
+  REQUIRE(f(0, 2) == 0.0);
 }
 
 } // namespace tests

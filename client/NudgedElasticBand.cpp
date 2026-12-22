@@ -1004,18 +1004,8 @@ void NudgedElasticBand::updateForces(bool ci_active) {
     }
 
     // The spring force acts along the tangent, which has a component on a
-    // fixed atom whenever the endpoints place it differently; a fixed atom
-    // carries no force on the band.
-    if (path[i]->numberOfFreeAtoms() < path[i]->numberOfAtoms()) {
-      for (long j = 0; j < atoms; j++) {
-        if (path[i]->getFixed(j)) {
-          projectedForce[i]->row(j).setZero();
-        }
-      }
-    }
-
-    eonc::neb::zeroTranslation(*projectedForce[i], path[i]->numberOfFreeAtoms(),
-                               path[i]->numberOfAtoms());
+    // fixed coordinate whenever the endpoints place it differently.
+    eonc::neb::constrainForce(*projectedForce[i], path[i]->getFree());
   };
   if (numImages > 1 && params.main_options().parallel) {
     eonc::forEachImage(numImages, projectImage);
@@ -1263,13 +1253,7 @@ void NudgedElasticBand::projectSolidState(bool ci_active) {
     projectedCellForce[static_cast<size_t>(i)](0, 1) = 0.0;
     projectedCellForce[static_cast<size_t>(i)](0, 2) = 0.0;
     projectedCellForce[static_cast<size_t>(i)](1, 2) = 0.0;
-    for (long atom = 0; atom < atoms; ++atom) {
-      if (path[i]->getFixed(atom)) {
-        projectedForce[i]->row(atom).setZero();
-      }
-    }
-    eonc::neb::zeroTranslation(*projectedForce[i], path[i]->numberOfFreeAtoms(),
-                               path[i]->numberOfAtoms());
+    eonc::neb::constrainForce(*projectedForce[i], path[i]->getFree());
   }
 }
 
