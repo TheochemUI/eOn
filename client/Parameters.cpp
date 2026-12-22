@@ -242,7 +242,7 @@ int Parameters::load_rgconf_toml(std::string_view toml_text) {
     return 1;
   }
 #else
-  (void)toml_text;
+  static_cast<void>(toml_text);
   record_load("<toml>", 1);
   return 1;
 #endif
