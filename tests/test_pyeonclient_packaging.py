@@ -6,6 +6,7 @@ import os
 import shutil
 import subprocess
 import sys
+import zipfile
 from pathlib import Path
 
 import pytest
@@ -13,6 +14,12 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 PYPROJECT = ROOT / "pyproject-pyeonclient.toml"
 BUILD_SCRIPT = ROOT / "scripts" / "pyeonclient_build_wheel.sh"
+REPAIR_SCRIPT = ROOT / "scripts" / "pyeonclient_repair_wheel.sh"
+
+needs_gcc_and_patchelf = pytest.mark.skipif(
+    shutil.which("gcc") is None or shutil.which("patchelf") is None,
+    reason="gcc and patchelf are required",
+)
 
 
 def _load_toml():
@@ -25,6 +32,53 @@ def _load_toml():
 
 def _have_compiler() -> bool:
     return shutil.which("c++") is not None or shutil.which("g++") is not None
+
+
+def _shared_object(path: Path, source: str, *flags: str) -> Path:
+    """Compile C source to ``path``; every library in ``flags`` becomes NEEDED."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    subprocess.run(
+        [
+            "gcc",
+            "-shared",
+            "-fPIC",
+            "-o",
+            str(path),
+            "-x",
+            "c",
+            "-",
+            "-x",
+            "none",
+            "-Wl,--no-as-needed",
+            *flags,
+        ],
+        input=source.encode(),
+        check=True,
+    )
+    return path
+
+
+def _repair(tmp_path: Path, core: Path, *, build_root: Path, search: Path):
+    """Pack ``core`` into a wheel and repair it: (output, member names)."""
+    whl = tmp_path / "pyeonclient-0.0.0-py3-none-linux_x86_64.whl"
+    with zipfile.ZipFile(whl, "w") as archive:
+        archive.write(core, "pyeonclient/_core.abi3.so")
+        archive.writestr("pyeonclient-0.0.0.dist-info/RECORD", "")
+    search.mkdir(exist_ok=True)
+    env = os.environ.copy()
+    env["PYEONCLIENT_BUILD_ROOT"] = str(build_root)
+    env["PYEONCLIENT_VENDOR_SEARCH_PATHS"] = str(search)
+    env["LD_LIBRARY_PATH"] = ""
+    proc = subprocess.run(
+        ["bash", str(REPAIR_SCRIPT), str(whl)],
+        cwd=core.parent,
+        env=env,
+        capture_output=True,
+        text=True,
+    )
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    with zipfile.ZipFile(whl) as archive:
+        return proc.stdout, archive.namelist()
 
 
 def test_pyproject_identity_and_extras():
@@ -59,9 +113,8 @@ def test_build_wheel_script_variants_disambiguated():
     assert "base wheel must not use +metatomic" in text or "local version" in text
     # portable PyPI: vendor capnp / strip host RPATH (torch-style)
     assert "pyeonclient_repair_wheel" in text
-    repair = ROOT / "scripts" / "pyeonclient_repair_wheel.sh"
-    assert repair.is_file()
-    rtext = repair.read_text()
+    assert REPAIR_SCRIPT.is_file()
+    rtext = REPAIR_SCRIPT.read_text()
     assert "patchelf" in rtext
     assert "libcapnp" in rtext or "vendor" in rtext
     # One bundled SONAME. Lennard-Jones is not its own shared object.
@@ -76,144 +129,63 @@ def test_build_wheel_script_variants_disambiguated():
     assert "export RUSTFLAGS=" in text
 
 
-def test_repair_vendors_readcon_db_from_the_build_tree(tmp_path: Path):
-    """The wheel NEEDs libreadcon_db.so, which stays in the cargo build tree."""
-    gcc = shutil.which("gcc")
-    patchelf = shutil.which("patchelf")
-    if gcc is None or patchelf is None:
-        pytest.skip("gcc and patchelf are required")
-    build = tmp_path / "cargo-out"
-    build.mkdir()
-    db = build / "libreadcon_db.so"
-    subprocess.run(
-        [gcc, "-shared", "-fPIC", "-o", str(db), "-x", "c", "-"],
-        input=b"void readcon_db_open(void) {}\n",
-        check=True,
-    )
-    core = tmp_path / "src" / "pyeonclient" / "_core.abi3.so"
-    core.parent.mkdir(parents=True)
-    subprocess.run(
-        [
-            gcc,
-            "-shared",
-            "-fPIC",
-            "-o",
-            str(core),
-            "-x",
-            "c",
-            "-",
-            f"-L{build}",
-            "-Wl,--no-as-needed",
-            "-lreadcon_db",
-            "-Wl,--as-needed",
-            "-Wl,-rpath,$ORIGIN",
-        ],
-        input=(
-            b"void readcon_db_open(void);\n"
-            b"void eon_core(void) { readcon_db_open(); }\n"
-        ),
-        check=True,
-    )
-    whl = tmp_path / "pyeonclient-0.0.0-py3-none-linux_x86_64.whl"
-    record = "pyeonclient-0.0.0.dist-info/RECORD"
-    import zipfile
+@needs_gcc_and_patchelf
+@pytest.mark.parametrize(
+    "built_as", ["libreadcon_db.so", "libreadcon_db-deadbeef.so"]
+)
+def test_repair_vendors_readcon_db_from_the_build_tree(tmp_path: Path, built_as: str):
+    """The wheel NEEDs libreadcon_db.so, which stays in the cargo build tree.
 
-    with zipfile.ZipFile(whl, "w") as archive:
-        archive.write(core, "pyeonclient/_core.abi3.so")
-        archive.writestr(record, "")
-    env = os.environ.copy()
-    env["PYEONCLIENT_BUILD_ROOT"] = str(build)
-    env["PYEONCLIENT_VENDOR_SEARCH_PATHS"] = str(tmp_path / "nowhere")
-    env["LD_LIBRARY_PATH"] = ""
-    (tmp_path / "nowhere").mkdir()
-    proc = subprocess.run(
-        ["bash", str(ROOT / "scripts" / "pyeonclient_repair_wheel.sh"), str(whl)],
-        cwd=tmp_path / "src",
-        env=env,
-        capture_output=True,
-        text=True,
+    Cargo's deps directory adds a hash to the file name; NEEDED is the SONAME.
+    """
+    build = tmp_path / "cargo-out"
+    db = _shared_object(
+        build / built_as,
+        "void readcon_db_open(void) {}\n",
+        "-Wl,-soname,libreadcon_db.so",
     )
-    assert proc.returncode == 0, proc.stdout + proc.stderr
-    assert "seed-readcon-db:" in proc.stdout
-    with zipfile.ZipFile(whl) as archive:
-        names = archive.namelist()
+    core = _shared_object(
+        tmp_path / "src" / "pyeonclient" / "_core.abi3.so",
+        "void readcon_db_open(void);\nvoid eon_core(void) { readcon_db_open(); }\n",
+        str(db),
+        "-Wl,-rpath,$ORIGIN",
+    )
+    stdout, names = _repair(
+        tmp_path, core, build_root=build, search=tmp_path / "nowhere"
+    )
+    assert f"seed-readcon-db: {db}" in stdout
     assert ".pyeonclient.mesonpy.libs/libreadcon_db.so" in names
 
 
-def test_repair_vendors_hashed_readcon_db_soname(tmp_path: Path):
-    """Cargo deps names the cdylib libreadcon_db-<hash>.so; NEEDED is the SONAME."""
-    gcc = shutil.which("gcc")
-    patchelf = shutil.which("patchelf")
-    if gcc is None or patchelf is None:
-        pytest.skip("gcc and patchelf are required")
-    build = tmp_path / "cargo-out"
-    build.mkdir()
-    hashed = build / "libreadcon_db-deadbeef.so"
-    subprocess.run(
-        [
-            gcc,
-            "-shared",
-            "-fPIC",
-            "-o",
-            str(hashed),
-            "-Wl,-soname,libreadcon_db.so",
-            "-x",
-            "c",
-            "-",
-        ],
-        input=b"void readcon_db_open(void) {}\n",
-        check=True,
+# zstd follows the same rule. It is not a case here because readelf, which the
+# script runs, can itself load libzstd from the search path.
+@needs_gcc_and_patchelf
+@pytest.mark.parametrize("compressor", ["libbz2.so.1.0", "liblzma.so.5"])
+def test_repair_vendors_the_compressors_of_a_dependency(
+    tmp_path: Path, compressor: str
+):
+    """chemfiles NEEDs compressors whose SONAME the target system may not have."""
+    deps = tmp_path / "deps"
+    packer = _shared_object(
+        deps / compressor,
+        "void eon_test_pack(void) {}\n",
+        f"-Wl,-soname,{compressor}",
     )
-    core = tmp_path / "src" / "pyeonclient" / "_core.abi3.so"
-    core.parent.mkdir(parents=True)
-    subprocess.run(
-        [
-            gcc,
-            "-shared",
-            "-fPIC",
-            "-o",
-            str(core),
-            "-x",
-            "c",
-            "-",
-            "-x",
-            "none",
-            "-Wl,--no-as-needed",
-            str(hashed),
-            "-Wl,--as-needed",
-            "-Wl,-rpath,$ORIGIN",
-        ],
-        input=(
-            b"void readcon_db_open(void);\n"
-            b"void eon_core(void) { readcon_db_open(); }\n"
-        ),
-        check=True,
+    chemfiles = _shared_object(
+        deps / "libchemfiles.so",
+        "void eon_test_pack(void);\nvoid eon_test_read(void) { eon_test_pack(); }\n",
+        "-Wl,-soname,libchemfiles.so",
+        str(packer),
     )
-    whl = tmp_path / "pyeonclient-0.0.0-py3-none-linux_x86_64.whl"
-    record = "pyeonclient-0.0.0.dist-info/RECORD"
-    import zipfile
-
-    with zipfile.ZipFile(whl, "w") as archive:
-        archive.write(core, "pyeonclient/_core.abi3.so")
-        archive.writestr(record, "")
-    env = os.environ.copy()
-    env["PYEONCLIENT_BUILD_ROOT"] = str(build)
-    env["PYEONCLIENT_VENDOR_SEARCH_PATHS"] = str(tmp_path / "nowhere")
-    env["LD_LIBRARY_PATH"] = ""
-    (tmp_path / "nowhere").mkdir()
-    proc = subprocess.run(
-        ["bash", str(ROOT / "scripts" / "pyeonclient_repair_wheel.sh"), str(whl)],
-        cwd=tmp_path / "src",
-        env=env,
-        capture_output=True,
-        text=True,
+    core = _shared_object(
+        tmp_path / "src" / "pyeonclient" / "_core.abi3.so",
+        "void eon_test_read(void);\nvoid eon_core(void) { eon_test_read(); }\n",
+        str(chemfiles),
+        "-Wl,-rpath,$ORIGIN",
     )
-    assert proc.returncode == 0, proc.stdout + proc.stderr
-    assert "seed-readcon-db:" in proc.stdout
-    assert "libreadcon_db-deadbeef.so" in proc.stdout
-    with zipfile.ZipFile(whl) as archive:
-        names = archive.namelist()
-    assert ".pyeonclient.mesonpy.libs/libreadcon_db.so" in names
+    _, names = _repair(tmp_path, core, build_root=core.parent, search=deps)
+    assert ".pyeonclient.mesonpy.libs/libchemfiles.so" in names
+    assert f".pyeonclient.mesonpy.libs/{compressor}" in names
 
 
 def test_workflow_publish_excludes_metatomic_local_version():
@@ -304,8 +276,7 @@ def test_base_wheel_build_and_import(tmp_path):
     # against the repaired artifact, the one that ships. This mirrors
     # .github/workflows/pyeonclient-wheels.yml, which runs auditwheel and then
     # this script.
-    repair = ROOT / "scripts" / "pyeonclient_repair_wheel.sh"
-    if repair.is_file():
+    if REPAIR_SCRIPT.is_file():
         # The script walks NEEDED entries to a fixpoint, but resolves each one
         # through ldd, which searches the default loader path. capnp's own
         # dependencies (libkj, libkj-async) live in the environment's lib
@@ -322,7 +293,7 @@ def test_base_wheel_build_and_import(tmp_path):
             )
             repair_env["PYEONCLIENT_VENDOR_SEARCH_PATHS"] = search
         rep = subprocess.run(
-            ["bash", str(repair), str(whl)],
+            ["bash", str(REPAIR_SCRIPT), str(whl)],
             cwd=str(ROOT),
             env=repair_env,
             capture_output=True,
