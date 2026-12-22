@@ -22,7 +22,10 @@ is_system_lib() {
     libc.so*|libm.so*|libmvec.so*|libdl.so*|librt.so*|libpthread.so*|libresolv.so*|libutil.so*) return 0 ;;
     libgcc_s.so*|libstdc++.so*|libgomp.so*) return 0 ;;
     libgfortran.so*|libquadmath.so*) return 0 ;;
-    libz.so*|libbz2.so*|liblzma.so*|libzstd.so*) return 0 ;;
+    # zlib is the only compressor in the manylinux policies. The others go
+    # into the wheel: conda-forge links libbz2.so.1.0, and a distribution
+    # that names the same library libbz2.so.1 cannot load that.
+    libz.so*) return 0 ;;
     libpython*.so*) return 0 ;;
     # Pip-provided extras. Vendoring torch/CUDA inflates the wheel and
     # still misses libtorch.so (only libtorch_cpu.so is on disk).
