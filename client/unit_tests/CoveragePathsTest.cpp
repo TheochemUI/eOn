@@ -32,6 +32,7 @@
 #include "eon/NEBForceProjection.h"
 #include "eon/NEBInitialPaths.hpp"
 #include "eon/NEBOcinebController.h"
+#include "eon/NEBTangent.h"
 #include "eon/NudgedElasticBand.h"
 #include "eon/NudgedElasticBandJob.h"
 #include "eon/OHTSTJob.h"
@@ -1132,10 +1133,10 @@ TEST_CASE("band tangents and a transition refine stay finite",
   next.col(0).setLinSpaced(0.2, 0.8);
   prev.col(1).setLinSpaced(0.1, 0.4);
   const AtomMatrix tangent =
-      eonc::neb::computeTangent(next, prev, 1.2, 0.4, 0.9, false);
+      eonc::neb::ImprovedTangent{}.compute(next, prev, 1.2, 0.4, 0.9);
   REQUIRE(tangent.allFinite());
   const AtomMatrix oldTangent =
-      eonc::neb::computeTangent(next, prev, 1.2, 0.4, 0.9, true);
+      eonc::neb::SimpleTangent{}.compute(next, prev, 1.2, 0.4, 0.9);
   REQUIRE(oldTangent.allFinite());
   AtomMatrix force = AtomMatrix::Ones(4, 3);
   const AtomMatrix perp = eonc::neb::forcePerp(force, tangent);

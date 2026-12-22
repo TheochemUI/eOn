@@ -16,13 +16,6 @@
 
 namespace eonc::neb {
 
-/// Compute the tangent vector at image i using the improved tangent scheme.
-/// Returns a normalized tangent vector.
-AtomMatrix computeTangent(const AtomMatrix &posDiffNext,
-                          const AtomMatrix &posDiffPrev, double energy,
-                          double energyPrev, double energyNext,
-                          bool use_old_tangent);
-
 /// Compute the perpendicular component of force relative to the tangent.
 AtomMatrix forcePerp(const AtomMatrix &force, const AtomMatrix &tangent);
 

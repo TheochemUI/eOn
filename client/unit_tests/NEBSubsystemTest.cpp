@@ -599,8 +599,8 @@ namespace {
 
 /// Lightweight wrapper around Matter for spline extrema tests.
 /// We cannot easily construct a full Matter without a .con file and potential,
-/// so instead we test findSplineExtrema through the computeTangent +
-/// cubic-spline math directly. We verify the cubic spline coefficient logic
+/// so instead we test findSplineExtrema through the cubic-spline math
+/// directly. We verify the cubic spline coefficient logic
 /// with a hand-computed example.
 
 /// Test the cubic spline extrema math directly using the polynomial
