@@ -1,5 +1,6 @@
 """The GP dimer checkout stays untracked, and eOn does not carry its wrap."""
 
+import re
 import subprocess
 from pathlib import Path
 
@@ -36,6 +37,14 @@ def test_gpr_optim_wrap_is_not_in_the_tree():
     assert "gpr_optim.wrap" not in workflow.replace(
         "test ! -e subprojects/gpr_optim.wrap", ""
     )
+
+
+def test_install_page_names_the_revision_the_workflow_builds():
+    workflow = (ROOT / ".github" / "workflows" / "ci_build_gprd.yml").read_text()
+    pin = re.search(r"^  GPR_OPTIM_REV: ([0-9a-f]{40})$", workflow, re.M)
+    assert pin is not None
+    install = (ROOT / "docs" / "source" / "install" / "index.md").read_text()
+    assert f"git -C subprojects/gpr_optim checkout {pin.group(1)}" in install
 
 
 def test_gp_dimer_workflow_does_not_use_a_private_key():

@@ -1696,13 +1696,13 @@ eonclib_sources += [
 # rgpot) link flags they do not need. Attach only to eonclib / executables.
 #
 # A checkout at subprojects/gpr_optim turns the GP dimer on under
-# -Dwith_gprd=auto (the default) on Linux:
-#   rsync -a ../gpr_optim/ subprojects/gpr_optim/
-# Without one the build leaves min_mode_method=gprdimer off.
+# -Dwith_gprd=auto (the default) on Linux. Without one the build leaves
+# min_mode_method=gprdimer off. docs/source/install/index.md names the
+# revision that builds here.
 _gprd_opt = get_option('with_gprd')
 _gprd_tree = fs.exists(meson.project_source_root() / 'subprojects' / 'gpr_optim' / 'meson.build')
 if _gprd_opt.enabled() and not _gprd_tree
-    error('with_gprd=enabled needs a gpr_optim checkout in subprojects/gpr_optim (rsync -a ../gpr_optim/ subprojects/gpr_optim/).')
+    error('with_gprd=enabled needs a checkout of https://github.com/TheochemUI/gpridge in subprojects/gpr_optim, at the revision docs/source/install/index.md names.')
 endif
 # auto: try the subproject and leave the dimer off when it cannot be
 # fetched. enabled: the same failure stops configuration.

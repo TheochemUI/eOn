@@ -129,13 +129,11 @@ the classical dimer angle.
 `min_mode_method = gprdimer` runs the Gaussian process dimer of
 {cite:t}`ss-goswamiEfficientImplementationGaussian2025`, with the adaptive
 pruning of {cite:t}`ss-goswamiAdaptivePruningIncreased2025b` under `use_prune`.
-It builds from a
-`gpr_optim` checkout in `subprojects/gpr_optim`, for example
-`rsync -a ../gpr_optim/ subprojects/gpr_optim/`. Under `-Dwith_gprd=auto`
-(the default) a Linux build links that checkout when it is there and leaves
-the dimer off when it is not. `-Dwith_gprd=enabled` stops configuration
-instead. `-Dwith_gprd=disabled` omits the method. The install page has the same `rsync` next to the
-default `meson setup`.
+It builds from a checkout of gpridge 0.3.0 in `subprojects/gpr_optim`;
+{doc}`../install/index` has the commands and the revision. Under
+`-Dwith_gprd=auto` (the default) a Linux build links a checkout that
+configures and leaves the dimer off otherwise. `-Dwith_gprd=enabled` stops
+configuration instead. `-Dwith_gprd=disabled` omits the method.
 
 ## Intrinsic reaction coordinate after the saddle
 
