@@ -25,26 +25,38 @@ jobs:
             rgsaddle_rev: d6a21092e1014ec394ba94b6761e7bb0d1b2d562
             rgmin_repo: OmniPotentRPC/rgmin
             rgmin_rev: f2527782713dcf4b4d5d91af9da1bba80c32bc0c
+            rginstanton_rev: c16b64bd3feda198886b15095d3a5d3a1c3f6e74 # v0.1.0
             instantons: true
           - label: saddle-0.9-with-instantons
             rgsaddle_repo: OmniPotentRPC/rgsaddle
             rgsaddle_rev: 89c4a0697e29ca013f09dea9279ea968ce742bb8
             rgmin_repo: OmniPotentRPC/rgmin
             rgmin_rev: d5c80fb682c5c91145b6e8622b4d0da71c50e900
+            rginstanton_rev: c16b64bd3feda198886b15095d3a5d3a1c3f6e74 # v0.1.0
+            instantons: true
+          - label: saddle-2.0-with-instantons
+            rgsaddle_repo: OmniPotentRPC/rgsaddle
+            rgsaddle_rev: da0a25099673212cedddc16e7cedfc29b213770d # v2.0.0
+            rgsaddle_features: capi,descriptor-core
+            rgmin_repo: OmniPotentRPC/rgmin
+            rgmin_rev: 1a0851361b82af21f7af9e42cfaf1a70859cc2ba # v1.6.2
+            rginstanton_rev: c251a75967f10587990fe75b551f13e0bea69aa8 # v0.6.0
             instantons: true
           - label: instantons-only
             rgmin_repo: OmniPotentRPC/rgmin
             rgmin_rev: f2527782713dcf4b4d5d91af9da1bba80c32bc0c
+            rginstanton_rev: c251a75967f10587990fe75b551f13e0bea69aa8 # v0.6.0
             instantons: true
     name: test (${{ matrix.label }})
     env:
       SADDLE: ${{ matrix.rgsaddle_repo && 'true' || 'false' }}
       INSTANTONS: ${{ matrix.instantons && 'true' || 'false' }}
-      RGINSTANTON_REV: c16b64bd3feda198886b15095d3a5d3a1c3f6e74  # v0.1.0
+      RGINSTANTON_REV: ${{ matrix.rginstanton_rev }}
       RGMIN_REPO: ${{ matrix.rgmin_repo }}
       RGMIN_REV: ${{ matrix.rgmin_rev }}
       RGSADDLE_REV: ${{ matrix.rgsaddle_rev }}
       RGSADDLE_REPO: ${{ matrix.rgsaddle_repo }}
+      RGSADDLE_FEATURES: ${{ matrix.rgsaddle_features || 'capi' }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
@@ -82,7 +94,7 @@ jobs:
           if [[ "$SADDLE" == true ]]; then
             git clone --filter=blob:none "https://github.com/$RGSADDLE_REPO" "$RUNNER_TEMP/rgsaddle"
             git -C "$RUNNER_TEMP/rgsaddle" checkout --detach "$RGSADDLE_REV"
-            (cd "$RUNNER_TEMP/rgsaddle" && cargo cinstall --release --features capi \
+            (cd "$RUNNER_TEMP/rgsaddle" && cargo cinstall --release --features "$RGSADDLE_FEATURES" \
               --prefix="$prefix" --libdir="$prefix/lib")
           fi
           if [[ "$INSTANTONS" == true ]]; then
@@ -91,7 +103,8 @@ jobs:
             (cd "$RUNNER_TEMP/rginstanton" && cargo cinstall --locked --release --features capi \
               --prefix="$prefix" --libdir="$prefix/lib")
           fi
-          rgconf_rev=2d800341862fc7c0c4374119cb1fcf78b217428c
+          # The revision of the wrap, so both ways to link rgconf agree.
+          rgconf_rev=$(sed -n 's/^revision = //p' subprojects/rgconf.wrap)
           git clone --filter=blob:none https://github.com/OmniPotentRPC/rgconf.git "$RUNNER_TEMP/rgconf"
           git -C "$RUNNER_TEMP/rgconf" checkout --detach "$rgconf_rev"
           meson setup "$RUNNER_TEMP/rgconf-build" "$RUNNER_TEMP/rgconf" \
@@ -107,6 +120,7 @@ jobs:
       - name: Compile
         env:
           LINEB_FEATURE: ${{ matrix.instantons && 'enabled' || 'disabled' }}
+          SOAP_FEATURE: ${{ contains(matrix.rgsaddle_features, 'descriptor') && 'enabled' || 'disabled' }}
         shell: pixi run bash -e {0}
         run: |
           export PKG_CONFIG_PATH="$RG_PREFIX/lib/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
@@ -120,6 +134,7 @@ jobs:
           echo "$features"
           grep -q "rgmin minimizers" <<<"$features"
           grep -Fq "rgsaddle band and min-mode: ${{ matrix.rgsaddle_repo && 'enabled' || 'disabled' }}" <<<"$features"
+          grep -Fq "rgsaddle descriptor-space (SOAP) band: $SOAP_FEATURE" <<<"$features"
           grep -Fq "rginstanton fixed-energy LI-NEB: $LINEB_FEATURE" <<<"$features"
           grep -Fq "LI-NEB phase-resolved counts: $LINEB_FEATURE" <<<"$features"
           grep -Fq "LI-NEB rate orbit output: $LINEB_FEATURE" <<<"$features"

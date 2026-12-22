@@ -200,9 +200,10 @@ The refinement is off by default.
 This recipe takes a dimer search that converges at 1e-3 eV/Å and refines its saddle to 1e-5 eV/Å.
 
 1. Build the client against rgsaddle with `meson setup bbdir -Dwith_rgsaddle=true`.
-   The refinement needs rgsaddle C application binary interface (ABI) 1.15 or newer, which the pinned rgsaddle 0.2.2 provides.
+   The refinement needs rgsaddle C application binary interface (ABI) 1.15 or newer, which rgsaddle 0.2.2 and later releases provide.
    Without it, or with an older rgsaddle library loaded, the client stops the job at its start.
-   On a band or another large free set the refinement is faster with rgsaddle 0.3.2, as the measurements below show, but eOn's continuous integration (CI) tests only the pinned rgsaddle.
+   On a band or another large free set the refinement is faster with rgsaddle 0.3.2, as the measurements below show.
+   eOn's continuous integration (CI) builds and tests the client with rgsaddle 0.2.2, 0.8.0, 0.9.0 and 2.0.0.
 2. Add the refinement keys to `[Saddle Search]`, next to the search's own settings.
 
    ```{code-block} ini
@@ -282,7 +283,7 @@ That series builds on the main branch at 276a984 and is not in a release yet.
 | NEB, `benchmarks/data/neb_morse_pt` | 175 | 277, 1.7e-4, 3.1 s | 465, 7.4e-6, 1207 s | 427, 1.8e-6, 3.2 s |
 | NEB, `examples/neb-al` | 401 | 240, 2.2e-4, 0.87 s | not finished after 3600 s | 373, 3.4e-6, 0.90 s |
 
-With the pinned rgsaddle 0.2.2:
+With rgsaddle 0.2.2:
 
 | Case | Free atoms | Search | Refined | Tightened |
 | --- | --- | --- | --- | --- |

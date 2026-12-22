@@ -1,0 +1,1 @@
+The workflow for rgmin, rgsaddle and rginstanton also builds and tests the client with rgsaddle 2.0.0 and its SOAP band, rgmin 1.6.2 and rginstanton 0.6.0. It reads the rgconf revision from `subprojects/rgconf.wrap`.
