@@ -17,6 +17,7 @@
 #include "ForEachImage.h"
 
 #include "RgsaddleBandRequest.h"
+#include "RgsaddleStatus.h"
 
 #include <algorithm>
 #include <cstddef>
@@ -68,15 +69,6 @@ rgsaddle_status_t surfaceCallback(void *user, rgsaddle_surface_request_t *req) {
   auto *self = static_cast<XtsciBand *>(user);
   return static_cast<rgsaddle_status_t>(
       self == nullptr ? RGSADDLE_SURFACE_FAILED : xtsciBandSurface(self, req));
-}
-
-void checkStatus(int rc, const char *what) {
-  if (rc == RGSADDLE_OK) {
-    return;
-  }
-  throw std::runtime_error(
-      std::string(what) + ": " +
-      rgsaddle_status_name(static_cast<rgsaddle_status_t>(rc)));
 }
 
 int32_t tangentKind(const neb_options_t &neb) {
@@ -431,7 +423,7 @@ XtsciBand::XtsciBand(NudgedElasticBand &neb, const Parameters &params)
       m_maxMove{params.optimizer_options().max_move},
       m_threads{params.main_options().parallel} {
   rgsaddle_version_t stamp{};
-  checkStatus(rgsaddle_abi_stamp(&stamp), "rgsaddle_abi_stamp");
+  checkRgsaddle(rgsaddle_abi_stamp(&stamp), "rgsaddle_abi_stamp");
   if (stamp.major != RGSADDLE_ABI_MAJOR) {
     throw std::runtime_error("incompatible rgsaddle ABI");
   }
@@ -538,7 +530,7 @@ XtsciBand::XtsciBand(NudgedElasticBand &neb, const Parameters &params)
     if (rc != RGSADDLE_OK) {
       rgsaddle_band_free(m_band);
       m_band = nullptr;
-      checkStatus(rc, "rgsaddle_band_set_saddle_check");
+      checkRgsaddle(rc, "rgsaddle_band_set_saddle_check");
     }
   }
 #endif
@@ -550,7 +542,7 @@ XtsciBand::XtsciBand(NudgedElasticBand &neb, const Parameters &params)
     if (rc != RGSADDLE_OK) {
       rgsaddle_band_free(m_band);
       m_band = nullptr;
-      checkStatus(rc, "rgsaddle_band_set_exp_precon");
+      checkRgsaddle(rc, "rgsaddle_band_set_exp_precon");
     }
   }
 #endif
@@ -577,17 +569,17 @@ void XtsciBand::syncFromPath() {
     const AtomMatrix &pos = m_neb->path[static_cast<size_t>(i)]->getPositions();
     std::copy(pos.data(), pos.data() + dof, positions.begin() + i * dof);
   });
-  checkStatus(rgsaddle_band_set_positions(m_band, positions.data()),
-              "rgsaddle_band_set_positions");
+  checkRgsaddle(rgsaddle_band_set_positions(m_band, positions.data()),
+                "rgsaddle_band_set_positions");
 }
 
 void XtsciBand::reset() {
 #if RGSADDLE_ABI_MINOR >= 5
   // Same surface: drop the optimizer history and climbing state, keep the
   // endpoint energies and the last evaluation.
-  checkStatus(rgsaddle_band_restart(m_band), "rgsaddle_band_restart");
+  checkRgsaddle(rgsaddle_band_restart(m_band), "rgsaddle_band_restart");
 #else
-  checkStatus(rgsaddle_band_reset(m_band), "rgsaddle_band_reset");
+  checkRgsaddle(rgsaddle_band_reset(m_band), "rgsaddle_band_reset");
 #endif
 }
 
@@ -625,11 +617,11 @@ void XtsciBand::step(double maxMove) {
     return;
   }
 #endif
-  checkStatus(rc, "xts_band_step");
+  checkRgsaddle(rc, "xts_band_step");
   const auto dof = static_cast<std::ptrdiff_t>(m_fixed[0].size());
   std::vector<double> positions(m_fixed.size() * static_cast<size_t>(dof), 0.0);
-  checkStatus(rgsaddle_band_positions(m_band, positions.data()),
-              "rgsaddle_band_positions");
+  checkRgsaddle(rgsaddle_band_positions(m_band, positions.data()),
+                "rgsaddle_band_positions");
   // The session reports -1 until an image climbs; the host then holds no
   // climbing image either, so its convergence test reads the whole band.
   m_neb->climbingImage = report.ci_index > 0 ? report.ci_index : 0;
@@ -708,13 +700,14 @@ void XtsciBand::stepSolid() {
   if (!m_surfaceError.empty()) {
     throw std::invalid_argument(m_surfaceError);
   }
-  checkStatus(rc, "rgsaddle_band_step_solid");
+  checkRgsaddle(rc, "rgsaddle_band_step_solid");
   const auto dof = static_cast<std::ptrdiff_t>(3 * nAtoms);
   std::vector<double> positions(static_cast<size_t>(nImages * dof));
   std::vector<double> cells(static_cast<size_t>(nImages * 9));
-  checkStatus(rgsaddle_band_positions(m_band, positions.data()),
-              "rgsaddle_band_positions");
-  checkStatus(rgsaddle_band_cells(m_band, cells.data()), "rgsaddle_band_cells");
+  checkRgsaddle(rgsaddle_band_positions(m_band, positions.data()),
+                "rgsaddle_band_positions");
+  checkRgsaddle(rgsaddle_band_cells(m_band, cells.data()),
+                "rgsaddle_band_cells");
   for (int64_t i = 1; i + 1 < nImages; ++i) {
     Matter &image = *m_neb->path[static_cast<size_t>(i)];
     AtomMatrix pos =
