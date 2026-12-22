@@ -427,7 +427,8 @@ std::shared_ptr<const IniAliasMap> known_ini_aliases() {
 // first value stay as the legacy loader left them. divisor_t_dimer is the
 // exception: it is stored with GetInteger, so the first strtol result is
 // what the overlay may repeat.
-std::string filter_known_ini(const std::string &text, const IniAliasMap &known) {
+std::string filter_known_ini(const std::string &text,
+                             const IniAliasMap &known) {
   struct Kept {
     std::string section;
     std::string key;
@@ -579,7 +580,8 @@ bool user_set(const nlohmann::json &field) {
          status == "layeredOverride" || status == "mutatedMidRun";
 }
 
-const nlohmann::json *user_value(const nlohmann::json &fields, const char *key) {
+const nlohmann::json *user_value(const nlohmann::json &fields,
+                                 const char *key) {
   const auto it = fields.find(key);
   if (it == fields.end() || !it->is_object() || !user_set(*it))
     return nullptr;
@@ -632,7 +634,7 @@ std::string rgconf_profile_defaults_json_str(const std::string &profile) {
 }
 
 std::string resolve_toml_fields_via_rgconf(const std::string &toml_text,
-                                          const std::string &path) {
+                                           const std::string &path) {
   char *raw = nullptr;
   const int rc = rgconf_resolve_toml_fields_json(
       "eonLegacyIni", toml_text.c_str(), path.c_str(), &raw);
@@ -640,7 +642,7 @@ std::string resolve_toml_fields_via_rgconf(const std::string &toml_text,
 }
 
 std::string resolve_toml_detailed_via_rgconf(const std::string &toml_text,
-                                            const std::string &path) {
+                                             const std::string &path) {
   char *raw = nullptr;
   const int rc = rgconf_resolve_toml_detailed_json(
       "eonLegacyIni", toml_text.c_str(), path.c_str(), &raw);
@@ -664,7 +666,8 @@ int apply_rgconf_detailed_json(const std::string &detailed_json,
     if (as_double(*value, number))
       ParametersLoadAccess::lineb_options(params).energy = number;
   }
-  if (const auto *value = user_value(fields, "saddleSearch.gprDimer.divisorT")) {
+  if (const auto *value =
+          user_value(fields, "saddleSearch.gprDimer.divisorT")) {
     double number = 0.0;
     // The eOn field is a long filled by INIReader::GetInteger (strtol),
     // which truncates toward zero. llround would store 5 for 4.6.
@@ -689,8 +692,7 @@ int apply_rgconf_detailed_json(const std::string &detailed_json,
   if (const auto *value =
           user_value(fields, "saddleSearch.gprDimer.rotationOptMethod"))
     assign_gpr_method(
-        ParametersLoadAccess::gpr_dimer_options(params).rot_opt_method,
-        *value);
+        ParametersLoadAccess::gpr_dimer_options(params).rot_opt_method, *value);
   if (const auto *value =
           user_value(fields, "saddleSearch.gprDimer.translationOptMethod"))
     assign_gpr_method(
@@ -714,17 +716,16 @@ int apply_rgconf_overlay(const std::string &ini_text, std::string_view source,
   if (covered.empty())
     return 0;
   try {
-    const std::string path = source.empty() ? std::string("<ini>")
-                                            : std::string(source);
-    const std::string detailed =
-        resolve_ini_detailed_via_rgconf(covered, path);
+    const std::string path =
+        source.empty() ? std::string("<ini>") : std::string(source);
+    const std::string detailed = resolve_ini_detailed_via_rgconf(covered, path);
     return apply_rgconf_detailed_json(detailed, params);
   } catch (const std::exception &err) {
     // The legacy loader already accepted this document. A catalog rejection
     // (negative pair cutoff, an enum the client still stores raw) must not
     // turn that success into a load error.
-    EONC_LOG_WARNING(
-        "rgconf overlay left the legacy INI values in place: {}", err.what());
+    EONC_LOG_WARNING("rgconf overlay left the legacy INI values in place: {}",
+                     err.what());
     return 0;
   }
 }

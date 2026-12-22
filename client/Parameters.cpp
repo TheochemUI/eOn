@@ -221,8 +221,8 @@ int Parameters::load_ini_text(std::string_view ini_text) {
   int error = eonc::config::load_ini(ini, *this);
 #ifdef EON_HAS_RGCONF
   if (error == 0)
-    error = eonc::config::apply_rgconf_overlay(std::string(ini_text), kIniSource,
-                                              *this);
+    error = eonc::config::apply_rgconf_overlay(std::string(ini_text),
+                                               kIniSource, *this);
 #endif
   record_load(kIniSource, error);
   return error;

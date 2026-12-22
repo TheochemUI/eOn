@@ -686,8 +686,7 @@ TEST_CASE("rgconf v0.6.0 resolves GPR Dimer, socket, and lineb image aliases",
           Catch::Approx(4.0));
   REQUIRE(fields.at("saddleSearch.gprDimer.gp.covarianceNoiseVariance")
               .get<double>() == Catch::Approx(0.02));
-  REQUIRE(fields.at("eonLegacy.socketNwchem.unixSocket") ==
-          "/tmp/nwchem.sock");
+  REQUIRE(fields.at("eonLegacy.socketNwchem.unixSocket") == "/tmp/nwchem.sock");
   REQUIRE(fields.at("lineb.images").get<double>() == Catch::Approx(3.0));
   REQUIRE(fields.at("lineb.energyEv").get<double>() == Catch::Approx(0.25));
 
@@ -755,12 +754,12 @@ TEST_CASE("rgconf v0.6.0 resolves GPR Dimer, socket, and lineb image aliases",
   REQUIRE(mixed.socket_nwchem_options().unix_socket_path == "eon_sock");
 
   Parameters from_toml;
-  REQUIRE(from_toml.load_rgconf_toml(
-              "[saddleSearch.gprDimer]\n"
-              "divisorT = 4\n"
-              "rotationOptMethod = \"cg\"\n"
-              "[eonLegacy.socketNwchem]\n"
-              "unixSocket = \"/tmp/nwchem.sock\"\n") == 0);
+  REQUIRE(from_toml.load_rgconf_toml("[saddleSearch.gprDimer]\n"
+                                     "divisorT = 4\n"
+                                     "rotationOptMethod = \"cg\"\n"
+                                     "[eonLegacy.socketNwchem]\n"
+                                     "unixSocket = \"/tmp/nwchem.sock\"\n") ==
+          0);
   REQUIRE(from_toml.main_options().temperature == Catch::Approx(300.0));
   REQUIRE(from_toml.gpr_dimer_options().divisor_t_dimer_gp == 4);
   REQUIRE(from_toml.gpr_dimer_options().rot_opt_method == "cg");
