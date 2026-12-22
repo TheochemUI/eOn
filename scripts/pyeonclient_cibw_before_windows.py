@@ -34,7 +34,9 @@ def main(argv: list[str]) -> int:
             "-U",
             "pip",
             "nanobind>=2.4,<3",
-            "meson>=1.3",
+            # The range of pyproject-pyeonclient.toml on Windows, which this
+            # environment serves when the build runs without isolation.
+            "meson>=1.3,<1.13",
             "ninja",
             "meson-python",
         ]
