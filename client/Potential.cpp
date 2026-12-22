@@ -30,10 +30,6 @@
 #include "eon/potentials/CatLearnPot/CatLearnPot.h"
 #endif
 
-#ifdef WITH_GPRD
-#include "eon/potentials/GPRPotential/GPRPotential.h"
-#endif
-
 #include "eon/potentials/ExtPot/ExtPot.h"
 #include "eon/potentials/PluginLoader.h"
 #include "eon/potentials/RgpotAdapter/RgpotAdapter.h"

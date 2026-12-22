@@ -1686,8 +1686,6 @@ if _gprd_try
         with_gprd = true
         libgprd = libgprd_proj.get_variable('gpr_optim_dep')
         gprd_deps = libgprd_proj.get_variable('gpr_optim_deps')
-        # subdir('potentials/GPRPotential')
-        # potentials += [ gprpot ]
         _args += ['-DWITH_GPRD']
         eonclib_sources += ['AtomicGPDimer.cpp', 'GPRHelpers.cpp']
         _gprd_extra_deps = [libgprd, gprd_deps]
