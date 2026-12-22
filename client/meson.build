@@ -343,6 +343,7 @@ features_list = [
     ['WITH_RGMIN', 'rgmin minimizers'],
     ['WITH_RGSADDLE', 'rgsaddle band and min-mode'],
     ['WITH_RGSADDLE_BAND_PRECON', 'rgsaddle band exp metric and ODE12r'],
+    ['WITH_RGSADDLE_DESCRIPTOR_BAND', 'rgsaddle descriptor-space (SOAP) band'],
     ['WITH_RGINSTANTON', 'rginstanton fixed-energy LI-NEB'],
     ['WITH_RGINSTANTON', 'LI-NEB phase-resolved counts'],
     ['WITH_RGINSTANTON', 'LI-NEB rate orbit output'],
@@ -430,6 +431,7 @@ if with_rgmin
     endif
 endif
 
+with_rgsaddle_descriptor_band = false
 if get_option('with_rgsaddle')
     # 0.2.0: typed surface callback, interior-only band requests.
     rgsaddle_dep = dependency(
@@ -450,6 +452,17 @@ if get_option('with_rgsaddle')
     # 0.3.0: rgsaddle_band_set_exp_precon and RGSADDLE_METHOD_ODE12R.
     if rgsaddle_dep.version().version_compare('>=0.3.0')
         _args += ['-DWITH_RGSADDLE_BAND_PRECON']
+    endif
+    # 2.0.0: the descriptor-space band ([SOAP NEB]). Its header declares it in
+    # every build, and the library exports it with the cargo feature
+    # descriptor-core or descriptor, so the symbol decides.
+    if meson.get_compiler('cpp').has_function(
+        'rgsaddle_descriptor_band_create',
+        prefix: '#include <rgsaddle.h>',
+        dependencies: rgsaddle_dep,
+    )
+        with_rgsaddle_descriptor_band = true
+        _args += ['-DWITH_RGSADDLE_DESCRIPTOR_BAND']
     endif
 endif
 
@@ -1661,6 +1674,9 @@ endif
 
 if get_option('with_rgsaddle')
     eonclib_sources += ['BandSurface.cpp', 'XtsciBand.cpp', 'XtsciMinMode.cpp']
+    if with_rgsaddle_descriptor_band
+        eonclib_sources += ['DescriptorBand.cpp']
+    endif
 endif
 
 eonclient_sources = ['ClientEON.cpp', 'CommandLine.cpp']
@@ -2747,6 +2763,9 @@ if get_option('with_tests')
         ['test_emt_cu', 'EMTCuTest.cpp', 'cu_fcc'],
         ['test_neb_subsystem', 'NEBSubsystemTest.cpp', ''],
         ['test_neb_zoom', 'NEBZoomTest.cpp', ''],
+        # Without rgsaddle 2.0.0 it checks the refusals only. With it, five
+        # converged SOAP bands take about 35 s of processor time.
+        ['test_descriptor_band', 'DescriptorBandTest.cpp', 'neb_lj13', 300],
     ]
     # posix_spawn. On Windows the only case is skipped and Catch2 exits 4.
     if not is_windows
@@ -2785,7 +2804,9 @@ if get_option('with_tests')
     endif
     if get_option('with_xtb')
         test_array += [['test_xtb', 'XTBTest.cpp', 'sulfolene']]
-        test_array += [['test_cineb_xtb', 'CINEBXTBTest.cpp', 'cineb_xtb', 120]]
+        # With rgsaddle 2.0.0 it also converges two Cartesian and two SOAP
+        # bands, about 3500 force calls.
+        test_array += [['test_cineb_xtb', 'CINEBXTBTest.cpp', 'cineb_xtb', 300]]
     endif
     if get_option('with_serve')
         test_array += [['test_serve_spec', 'ServeSpecParseTest.cpp', '']]

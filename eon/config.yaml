@@ -454,6 +454,63 @@ Nudged Elastic Band:
 
 ################################################################################
 
+SOAP NEB:
+
+    options:
+
+        # descriptor_riemannian measures the band in SOAP space and needs a
+        # client built with rgsaddle 2.0.0 or newer.
+        soap_neb_mode:
+            kind: string
+            default: euclidean
+            values:
+                - euclidean
+                - descriptor_riemannian
+
+        # Relative to the mean eigenvalue of J^T J; 0 takes the shrinkage
+        # estimate.
+        tikhonov_lambda:
+            kind: float
+            default: 0.01
+
+        # Angstrom, the largest displacement of one atom in one band step.
+        max_move:
+            kind: float
+            default: 0.05
+
+        cutoff_radius:
+            kind: float
+            default: 4.0
+
+        density_width:
+            kind: float
+            default: 0.3
+
+        max_radial:
+            kind: int
+            default: 6
+
+        max_angular:
+            kind: int
+            default: 4
+
+        # The descriptor band takes 0.5 only.
+        smoothing_width:
+            kind: float
+            default: 0.5
+
+        # The descriptor band always projects; false is refused.
+        project_tangent_to_manifold:
+            kind: boolean
+            default: True
+
+        # true is refused: the band starts from the initializer path.
+        geodesic_descriptor_init:
+            kind: boolean
+            default: False
+
+################################################################################
+
 Distributed Replica:
 
     options:

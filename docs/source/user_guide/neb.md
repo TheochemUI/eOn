@@ -50,6 +50,8 @@ figures (full history, 1:1 reaction-valley panel, structure strip), see
   the atoms. The cell stays lower triangular, and the tangent uses one
   Jacobian for atomic displacements and cell strain
   ([doi:10.1063/1.3684549](https://doi.org/10.1063/1.3684549)).
+- Band whose tangents and springs live in SOAP space, enabled with
+  `[SOAP NEB] soap_neb_mode = descriptor_riemannian`.
 
 ```{versionadded} 2.0
 - The energy weighted varying springs method of {cite:t}`neb-asgeirssonNudgedElasticBand2021`.
@@ -385,6 +387,105 @@ solid_state_weight = 1.0
 solid_state_pressure = 0.0
 ```
 
+### Band in SOAP space
+
+A Cartesian band measures the distance between two images by the
+difference of their coordinates.
+`[SOAP NEB] soap_neb_mode = descriptor_riemannian` measures it by the
+difference of their SOAP vectors
+({cite:t}`neb-bartokRepresentingChemicalEnvironments2013`), taken for all
+atoms one after another. That distance weighs how the surroundings of each
+atom change, and turning an image as a whole adds nothing to it. The images
+still move in Cartesian coordinates. The saddle point belongs to the
+potential and does not depend on this choice. The spacing of the images
+does, and so does the route the band takes to its final path.
+
+```{code-block} ini
+[Nudged Elastic Band]
+images = 10
+climbing_image_method = true
+opt_method = lbfgs
+
+[SOAP NEB]
+soap_neb_mode = descriptor_riemannian
+cutoff_radius = 6.0
+```
+
+The band runs in an rgsaddle session, so it needs a client built with
+`-Dwith_rgsaddle=true` against rgsaddle 2.0.0 or newer, compiled with its
+cargo feature `descriptor-core`. `eonclient --features` then lists
+`rgsaddle descriptor-space (SOAP) band`. Every other build refuses the key.
+
+With $p_i$ the SOAP vector of image $i$, $J_i$ its derivative by the
+coordinates and $G_i = J_i^T J_i + \lambda_i I$, the tangent is
+
+$$
+\hat t_i \propto G_i^{-1} J_i^T\, \tau_i ,
+$$
+
+where $\tau_i$ is the improved tangent of
+{cite:t}`neb-henkelmanImprovedTangentEstimate2000` between $p_{i-1}$, $p_i$
+and $p_{i+1}$. An image that does not climb feels
+
+$$
+F_i = F_i^\perp +
+\frac{|J_i \hat t_i|}{|J_i \hat t_i|^2 + \lambda_i}
+\left(k_{i+1} |p_{i+1} - p_i| - k_i |p_i - p_{i-1}|\right)\hat t_i ,
+$$
+
+with $F_i^\perp$ the part of the potential force perpendicular to
+$\hat t_i$ and $k_i$ the spring constant between images $i-1$ and $i$. The
+climbing image has the parallel part of the potential force reversed and no
+spring. `spring`, `ew_ksp_min` and `ew_ksp_max` therefore act on SOAP
+distances. `tikhonov_lambda` gives $\lambda_i$ as a fraction of the mean
+eigenvalue of $J_i^T J_i$; 0 takes the shrinkage estimate of
+{cite:t}`neb-chenShrinkageAlgorithmsMMSE2010`. Where the SOAP path turns
+back on itself, or $\lambda_i$ outweighs $J_i$ along the tangent, rgsaddle
+blends $\hat t_i$ with the improved tangent of the coordinates.
+
+**Cutoff.** The springs do not see a pair that is further apart than
+`cutoff_radius`. Take a cutoff longer than every pair distance that changes
+along the path. In the cycloaddition below the fragments of the reactant are
+up to 4.6 Å apart. With the default of 4.0 Å its first image drifted away
+until the band stopped at the iteration limit, and with 5.0 and 6.0 Å it
+converged.
+
+**Convergence.** The session reports its largest force component. eOn
+multiplies it by the largest value that `[Optimizer] convergence_metric` can
+then have: $\sqrt{3N}$ for `norm` with $N$ free atoms, $\sqrt 3$ for
+`max_atom`, and 1 for `max_component`. The band has converged when that bound
+is below `converged_force`. `ci_after` and `ci_after_rel` are compared with
+the same bound. The bound is never below the metric itself, so a band stops
+later here than a Cartesian one with the same `converged_force`.
+
+**Other keys.** Every image has to converge:
+`climbing_image_converged_only` does not apply. Energy-weighted springs act
+from the first step, without `ew_trigger`. `[SOAP NEB] max_move` caps the
+step in place of `[Optimizer] max_move`. `opt_method` is `lbfgs`, `fire` or
+`xtsci`. The job refuses `elastic_band`, `doubly_nudged`, `onsager_machlup`,
+`geometric_spring`, `old_tangent`, `band_precon`, `band_stepper`, `ci_mmf`,
+`zoom_neb` and `solid_state`, and an atom that is fixed on one or two axes.
+
+GFN2-xTB gives the same saddle on both bands:
+
+| Reaction | Band | Iterations | Force calls | Barrier (eV) |
+| --- | --- | --- | --- | --- |
+| HCN to HNC, 8 images | Cartesian | 87 | 696 | 3.17537 |
+| | SOAP, 4.0 Å | 30 | 240 | 3.17537 |
+| | SOAP, 6.0 Å | 31 | 248 | 3.17537 |
+| Claisen rearrangement of allyl vinyl ether, 8 images | Cartesian | 349 | 2792 | 0.85779 |
+| | SOAP, 6.0 Å | 203 | 1624 | 0.85779 |
+| Cycloaddition of N₂O to ethylene, 10 images | Cartesian | 121 | 1212 | 0.45610 |
+| | SOAP, 5.0 Å | 325 | 3252 | 0.45612 |
+| | SOAP, 6.0 Å | 256 | 2562 | 0.45612 |
+
+Both bands had energy-weighted springs from 0.972 to 9.72, L-BFGS,
+`converged_force = 0.0514221` in the `norm` metric for every image,
+`ci_after = 0.5` and `ci_after_rel = 0.8`. `max_move` was 0.1 Å for the
+Cartesian band and 0.05 Å for the SOAP band. Every climbing image has one
+direction of negative curvature. `client/unit_tests/CINEBXTBTest.cpp`
+compares the two bands on the first and the last reaction.
+
 ### Parallel evaluation
 
 ```{versionchanged} 3.5.0
@@ -455,6 +556,14 @@ See {doc}`/tutorials/dict_config` for the full programmatic workflow.
 
 ```{eval-rst}
 .. autopydantic_model:: eon.schema.NudgedElasticBandConfig
+```
+
+```{code-block} ini
+[SOAP NEB]
+```
+
+```{eval-rst}
+.. autopydantic_model:: eon.schema.SoapNebConfig
 ```
 
 ## Outputs

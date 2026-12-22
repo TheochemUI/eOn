@@ -83,6 +83,14 @@ public:
   /// tangents, from the images' current energies and positions. The
   /// projected force stays as the session assembled it.
   void adoptSessionProjection(long ciIndex);
+  /// As adoptSessionProjection for a session that reports the size of its
+  /// projected force but not the force: `force`, in the units of the
+  /// convergence metric, is what convergenceForce() returns until the next
+  /// step. projectedForce holds eOn's Cartesian projection of the same band.
+  void adoptSessionForce(double force, long ciIndex);
+  /// Convergence force of the first iteration, or -1 before compute() has
+  /// one. ci_after_rel is measured from it.
+  [[nodiscard]] double baselineForce() const noexcept { return baseline_force; }
   void findExtrema(void);
   void printImageData(bool writeToFile = false, size_t idx = 0);
 
@@ -130,6 +138,8 @@ private:
   bool ci_enabled_{false}; // runtime CI state, set by compute()
   bool ew_active_{false};  // runtime energy-weighting latch, set by compute()
   double baseline_force{-1.0};
+  // Set by a session whose projected force stays inside the library.
+  std::optional<double> sessionForce_;
   Parameters params;
   std::shared_ptr<Potential> pot;
   NEBStatus status;

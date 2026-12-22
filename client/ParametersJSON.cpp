@@ -256,6 +256,23 @@ json to_json(const Parameters &p) {
     };
   }
 
+  // [SOAP NEB]
+  {
+    const auto &soap = ParametersLoadAccess::neb_options(p).soap;
+    j["SOAP NEB"] = {
+        {"soap_neb_mode", soap.mode},
+        {"tikhonov_lambda", soap.damping},
+        {"project_tangent_to_manifold", soap.project_tangent},
+        {"geodesic_descriptor_init", soap.geodesic_init},
+        {"max_move", soap.max_move},
+        {"cutoff_radius", soap.cutoff},
+        {"smoothing_width", soap.smoothing_width},
+        {"density_width", soap.density_width},
+        {"max_radial", soap.max_radial},
+        {"max_angular", soap.max_angular},
+    };
+  }
+
   // [Dimer]
   j["Dimer"] = {
       {"rotation_angle", ParametersLoadAccess::dimer_options(p).rotation_angle},
@@ -795,6 +812,22 @@ void from_json(const json &j, Parameters &p) {
       JSON_OPT(z, "stability_count", zoom.stability_count);
       JSON_OPT(z, "max_iterations", zoom.max_iterations);
     }
+  }
+
+  // [SOAP NEB]
+  if (j.contains("SOAP NEB")) {
+    auto &s = j.at("SOAP NEB");
+    auto &soap = ParametersLoadAccess::neb_options(p).soap;
+    JSON_OPT(s, "soap_neb_mode", soap.mode);
+    JSON_OPT(s, "tikhonov_lambda", soap.damping);
+    JSON_OPT(s, "project_tangent_to_manifold", soap.project_tangent);
+    JSON_OPT(s, "geodesic_descriptor_init", soap.geodesic_init);
+    JSON_OPT(s, "max_move", soap.max_move);
+    JSON_OPT(s, "cutoff_radius", soap.cutoff);
+    JSON_OPT(s, "smoothing_width", soap.smoothing_width);
+    JSON_OPT(s, "density_width", soap.density_width);
+    JSON_OPT(s, "max_radial", soap.max_radial);
+    JSON_OPT(s, "max_angular", soap.max_angular);
   }
 
   // [Dimer]

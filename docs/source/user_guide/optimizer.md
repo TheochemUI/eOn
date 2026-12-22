@@ -256,6 +256,7 @@ switch: in such a build the existing keys pick the rgsaddle path.
 |---|---|---|
 | ``[Nudged Elastic Band] opt_method = lbfgs``, ``fire`` or ``xtsci``, on a band the session takes | optimizer on the band objective | rgsaddle band session |
 | ``[Nudged Elastic Band] opt_method = cg``, ``sd``, ``qm``, or any other band | optimizer on the band objective | optimizer on the band objective |
+| ``[SOAP NEB] soap_neb_mode = descriptor_riemannian`` | refused | rgsaddle descriptor band session (rgsaddle 2.0.0 or newer) |
 | ``[Saddle Search] min_mode_method = dimer``, ``lanczos`` or ``xtsci`` | eOn dimer or Lanczos (``xtsci`` is an error) | rotation in an rgsaddle session |
 | ``min_mode_method = davidson``, ``gprdimer`` | eOn | eOn |
 

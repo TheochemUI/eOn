@@ -2837,6 +2837,94 @@ class NudgedElasticBandConfig(BaseModel):
     )
 
 
+class SoapNebConfig(BaseModel):
+    """config.ini [SOAP NEB] section: the space a nudged elastic band measures
+    distance in. ``soap_neb_mode = descriptor_riemannian`` takes the tangents
+    and the spring lengths between the SOAP vectors of the images and steps
+    the images in Cartesian coordinates. It needs a client built with rgsaddle
+    2.0.0 or newer. ``soap_neb_mode = euclidean`` reads nothing else here."""
+
+    model_config = ConfigDict(use_attribute_docstrings=True, allow_inf_nan=False)
+
+    soap_neb_mode: Literal["euclidean", "descriptor_riemannian"] = Field(
+        default="euclidean",
+        description=(
+            "euclidean is the Cartesian band of [Nudged Elastic Band]. "
+            "descriptor_riemannian measures the band in SOAP space."
+        ),
+    )
+    tikhonov_lambda: float = Field(
+        default=0.01,
+        ge=0,
+        description=(
+            "Damping added to the pullback metric J^T J, relative to its mean "
+            "eigenvalue. 0 takes the shrinkage estimate of "
+            "doi:10.1109/TSP.2010.2053029 instead."
+        ),
+    )
+    max_move: float = Field(
+        default=0.05,
+        gt=0,
+        description=(
+            "Largest displacement of one atom in one band step, in Angstrom. "
+            "The descriptor band does not read [Optimizer] max_move."
+        ),
+    )
+    cutoff_radius: float = Field(
+        default=4.0,
+        gt=0,
+        description="Radius of the SOAP neighbourhood, in Angstrom.",
+    )
+    density_width: float = Field(
+        default=0.3,
+        gt=0,
+        description="Width of the Gaussian on each neighbour, in Angstrom.",
+    )
+    max_radial: int = Field(
+        default=6, ge=1, description="Radial basis functions per species."
+    )
+    max_angular: int = Field(
+        default=4, ge=0, description="Highest angular momentum of the expansion."
+    )
+    smoothing_width: float = Field(
+        default=0.5,
+        description=(
+            "Width of the cosine that closes the cutoff, in Angstrom. The "
+            "descriptor band takes 0.5 only."
+        ),
+    )
+    project_tangent_to_manifold: bool = Field(
+        default=True,
+        description=(
+            "Project the tangent onto the tangent space of the descriptor map. "
+            "The descriptor band always does; false is refused."
+        ),
+    )
+    geodesic_descriptor_init: bool = Field(
+        default=False,
+        description=(
+            "Start from a geodesic in descriptor space. The band starts from "
+            "the [Nudged Elastic Band] initializer; true is refused."
+        ),
+    )
+
+    @model_validator(mode="after")
+    def refuse_what_the_descriptor_band_cannot_do(self):
+        if self.soap_neb_mode == "euclidean":
+            return self
+        if self.smoothing_width != 0.5:
+            raise ValueError("descriptor_riemannian takes smoothing_width = 0.5 only")
+        if not self.project_tangent_to_manifold:
+            raise ValueError(
+                "descriptor_riemannian needs project_tangent_to_manifold = true"
+            )
+        if self.geodesic_descriptor_init:
+            raise ValueError(
+                "descriptor_riemannian needs geodesic_descriptor_init = false"
+            )
+        return self
+
+
 class LanczosConfig(BaseModel):
     model_config = ConfigDict(use_attribute_docstrings=True)
 
@@ -3709,6 +3797,7 @@ class Config(BaseModel):
     paths: PathsConfig
     dimer: DimerConfig
     neb: NudgedElasticBandConfig
+    soap_neb: SoapNebConfig = Field(default_factory=SoapNebConfig)
     lanczos: LanczosConfig
     davidson: DavidsonConfig
     hessian: HessianConfig

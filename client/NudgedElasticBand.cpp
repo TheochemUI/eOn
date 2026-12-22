@@ -29,6 +29,9 @@
 #ifdef WITH_RGSADDLE
 #include "eon/XtsciBand.h"
 #endif
+#ifdef WITH_RGSADDLE_DESCRIPTOR_BAND
+#include "eon/DescriptorBand.h"
+#endif
 #include "magic_enum/magic_enum.hpp"
 
 #include "ForEachImage.h"
@@ -41,6 +44,7 @@
 #include <memory>
 #include <mutex>
 #include <stdexcept>
+#include <string_view>
 #include <thread>
 #ifdef EON_PARALLEL_NEB
 #include <algorithm>
@@ -55,12 +59,23 @@ namespace fs = std::filesystem;
 
 namespace {
 
+// [SOAP NEB] soap_neb_mode. rgconf names the value without its underscore.
+bool descriptorBandRequested(const neb_options_t &neb) {
+  return neb.soap.mode == "descriptor_riemannian" ||
+         neb.soap.mode == "descriptorriemannian";
+}
+
 #ifdef WITH_RGSADDLE
 // The library session that steps this band, or none when an eOn optimizer
 // steps it.
 std::unique_ptr<BandSession> makeBandSession(NudgedElasticBand &neb,
                                              const Parameters &params) {
   const auto &options = params.neb_options();
+#ifdef WITH_RGSADDLE_DESCRIPTOR_BAND
+  if (descriptorBandRequested(options)) {
+    return std::make_unique<DescriptorBand>(neb, params);
+  }
+#endif
   const auto bandMethod = options.opt_method;
   if ((bandMethod == OptType::XTSCI || bandMethod == OptType::LBFGS ||
        bandMethod == OptType::FIRE) &&
@@ -70,6 +85,75 @@ std::unique_ptr<BandSession> makeBandSession(NudgedElasticBand &neb,
   return nullptr;
 }
 #endif
+
+// Everything the descriptor band cannot do, refused before the endpoints are
+// evaluated.
+void refuseDescriptorBandCombination(
+    const Parameters &params,
+    const std::vector<std::shared_ptr<Matter>> &path) {
+  const auto &neb = params.neb_options();
+  const auto &soap = neb.soap;
+  if (soap.mode == "euclidean") {
+    return;
+  }
+  if (!descriptorBandRequested(neb)) {
+    throw std::invalid_argument(
+        std::format("[SOAP NEB] soap_neb_mode is euclidean or "
+                    "descriptor_riemannian, not '{}'",
+                    soap.mode));
+  }
+  auto refuse = [](bool found, std::string_view reason) {
+    if (found) {
+      throw std::invalid_argument(std::format(
+          "[SOAP NEB] soap_neb_mode = descriptor_riemannian {}", reason));
+    }
+  };
+  refuse(neb.opt_method != OptType::LBFGS && neb.opt_method != OptType::FIRE &&
+             neb.opt_method != OptType::XTSCI,
+         "steps the band by opt_method lbfgs, fire or xtsci");
+  refuse(neb.spring.use_elastic_band || neb.spring.doubly_nudged ||
+             neb.spring.om.enabled || neb.spring.geometric ||
+             neb.climbing_image.use_old_tangent,
+         "has its own tangent and springs: elastic_band, doubly_nudged, "
+         "onsager_machlup, geometric_spring and old_tangent do not apply");
+  refuse(neb.band.precon != "none" || neb.band.stepper != "auto",
+         "does not take band_precon or band_stepper: they act on the "
+         "Cartesian rgsaddle band");
+  refuse(neb.climbing_image.ocineb.use_mmf,
+         "does not run ci_mmf: the min-mode walk moves the climbing image "
+         "outside the band");
+  refuse(neb.zoom.enabled, "does not run zoom_neb");
+  refuse(neb.solid_state.enabled,
+         "does not move a cell: solid_state is refused");
+  refuse(!(neb.force_tolerance > 0.0), "needs a positive converged_force");
+  refuse(!(soap.damping >= 0.0) || !std::isfinite(soap.damping),
+         "needs tikhonov_lambda >= 0; 0 takes the shrinkage estimate");
+  refuse(!(soap.max_move > 0.0) || !std::isfinite(soap.max_move),
+         "needs a positive [SOAP NEB] max_move");
+  refuse(!(soap.cutoff > 0.0) || !std::isfinite(soap.cutoff),
+         "needs a positive cutoff_radius");
+  refuse(!(soap.density_width > 0.0) || !std::isfinite(soap.density_width),
+         "needs a positive density_width");
+  refuse(soap.max_radial < 1 || soap.max_angular < 0,
+         "needs max_radial >= 1 and max_angular >= 0");
+  refuse(soap.smoothing_width != 0.5,
+         "smooths the cutoff over 0.5 Angstrom; rgsaddle takes no other "
+         "smoothing_width");
+  refuse(!soap.project_tangent,
+         "always projects the tangent onto the descriptor manifold: "
+         "project_tangent_to_manifold = false has no counterpart");
+  refuse(soap.geodesic_init,
+         "starts from the [Nudged Elastic Band] initializer path: "
+         "geodesic_descriptor_init is not available");
+  for (long atom = 0; atom < path.front()->numberOfAtoms(); ++atom) {
+    const auto mask = path.front()->getFixedMask(atom);
+    refuse(mask[0] != mask[1] || mask[1] != mask[2],
+           "holds an atom on all three axes or on none");
+  }
+#ifndef WITH_RGSADDLE_DESCRIPTOR_BAND
+  refuse(true, "needs a build with rgsaddle 2.0.0 or newer");
+#endif
+}
 
 } // namespace
 
@@ -273,6 +357,7 @@ NudgedElasticBand::NudgedElasticBand(std::vector<Matter> initPath,
   // Common final setup
   movedAfterForceCall = true;
   prepareSolidState();
+  refuseDescriptorBandCombination(params, path);
   // Name images before the endpoint evaluation. The host matches a
   // system to a band index by the position pointer.
   if (pot) {
@@ -314,6 +399,7 @@ NudgedElasticBand::NEBStatus NudgedElasticBand::compute() {
   iteration_ = 0;
   long &iteration = iteration_;
   this->status = NEBStatus::RUNNING;
+  sessionForce_.reset();
 
   QUILL_LOG_DEBUG(log, "Nudged elastic band calculation started.");
 
@@ -724,6 +810,9 @@ NudgedElasticBand::NEBStatus NudgedElasticBand::compute() {
 
 // generate the force value that is compared to the convergence criterion
 double NudgedElasticBand::convergenceForce() {
+  if (sessionForce_) {
+    return *sessionForce_;
+  }
   if (movedAfterForceCall)
     updateForces();
 
@@ -1043,6 +1132,15 @@ void NudgedElasticBand::adoptSessionProjection(long ciIndex) {
         },
         tangentStrat_);
   }
+}
+
+void NudgedElasticBand::adoptSessionForce(double force, long ciIndex) {
+  // Every image holds an evaluation, so this projects without a force call.
+  // It refreshes the highest image (sp.con) and the tangents (neb.dat).
+  updateForces();
+  climbingImage = (ciIndex > 0 && ciIndex <= numImages) ? ciIndex : 0;
+  sessionForce_ = force;
+  movedAfterForceCall = false;
 }
 
 // Thin wrappers delegating to eonc::neb:: free functions

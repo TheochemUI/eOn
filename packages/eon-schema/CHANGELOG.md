@@ -5,6 +5,8 @@
 ### Added
 
 - ``LinebConfig`` and ``job = lineb`` for the fixed-energy LI-NEB section.
+- ``SoapNebConfig`` for ``[SOAP NEB]``, the band that takes its tangents and
+  springs in SOAP space.
 - ``OptimizerConfig.opt_backend`` (``eon`` or ``rgmin``) picks who runs the
   ``lbfgs``, ``fire``, ``cg``, ``sd`` and ``qm`` optimizers.
 - ``XtsciConfig.method`` accepts ``quickmin``.
