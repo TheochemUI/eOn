@@ -525,20 +525,36 @@ TEST_CASE("the exp metric refuses a non-uniform spring and one atom",
                       ContainsSubstring("two atoms"));
 }
 
-TEST_CASE("the exp metric refuses fixed atoms",
-          "[neb][rgsaddle][band_precon]") {
-  using Catch::Matchers::ContainsSubstring;
-  LJBand fixture(OptType::LBFGS, "exp");
+TEST_CASE("the exp metric and ode12r leave a fixed atom in place",
+          "[neb][rgsaddle][band_precon][fixed_atoms]") {
+  const auto [precon, stepper] = GENERATE(table<std::string, std::string>(
+      {{"exp", "auto"}, {"exp", "ode12r"}, {"none", "ode12r"}}));
+  CAPTURE(precon, stepper);
+  LJBand fixture(OptType::LBFGS, precon, stepper);
   auto neb = fixture.neb();
   for (auto &image : neb->path) {
     image->setFixed(1, 1);
   }
-  REQUIRE_THROWS_WITH(eonc::XtsciBand(*neb, fixture.params),
-                      ContainsSubstring("refused with fixed atoms"));
-  auto &band = ParametersLoadAccess::neb_options(fixture.params).band;
-  band.precon = "none";
-  band.stepper = "ode12r";
-  REQUIRE_NOTHROW(eonc::XtsciBand(*neb, fixture.params));
+#if RGSADDLE_ABI_MINOR < 39
+  if (precon == "exp") {
+    REQUIRE_THROWS_WITH(neb->compute(), Catch::Matchers::ContainsSubstring(
+                                            "rgsaddle 0.5.0 or newer"));
+    return;
+  }
+#endif
+  std::vector<AtomMatrix> start;
+  for (const auto &image : neb->path) {
+    start.push_back(image->getPositions());
+  }
+  static_cast<void>(neb->compute());
+  for (long i = 1; i <= neb->numImages; ++i) {
+    CAPTURE(i);
+    const auto k = static_cast<size_t>(i);
+    const AtomMatrix moved = neb->path[k]->getPositions() - start[k];
+    REQUIRE(moved.row(1).cwiseAbs().maxCoeff() == 0.0);
+    REQUIRE(moved.row(0).cwiseAbs().maxCoeff() > 1e-6);
+    REQUIRE(neb->projectedForce[k]->row(1).cwiseAbs().maxCoeff() == 0.0);
+  }
 }
 #endif
 

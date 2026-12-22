@@ -20,6 +20,18 @@
 
 namespace eonc::neb {
 
+std::vector<uint8_t> fixedAtomMask(const Matter &image) {
+  std::vector<uint8_t> mask;
+  if (image.numberOfFreeAtoms() == image.numberOfAtoms()) {
+    return mask;
+  }
+  mask.reserve(static_cast<size_t>(image.numberOfAtoms()));
+  for (long atom = 0; atom < image.numberOfAtoms(); ++atom) {
+    mask.push_back(image.getFixed(atom) != 0 ? 1 : 0);
+  }
+  return mask;
+}
+
 void evaluateBandRows(NudgedElasticBand &neb, int64_t first, int64_t rows,
                       const std::function<void(int64_t)> &place,
                       double *energies, double *gradients, bool threads) {

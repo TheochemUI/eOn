@@ -269,4 +269,55 @@ TEST_CASE("ci_after is a value of the convergence metric",
 }
 #endif
 
+#if defined(WITH_RGSADDLE_BAND_PRECON) && RGSADDLE_ABI_MINOR >= 39
+TEST_CASE("the exp metric reaches the LJ13 saddle with an atom fixed",
+          "[neb][rgsaddle][band_precon][climbing_image][fixed_atoms]") {
+  // Holding one atom takes the three translations from the cluster, so the
+  // saddle of the free cluster stays a saddle.
+  const OptType method = GENERATE(OptType::LBFGS, OptType::FIRE);
+  CAPTURE(static_cast<int>(method));
+  Parameters params;
+  ParametersLoadAccess::main_options(params).parallel = false;
+  ParametersLoadAccess::potential_options(params).potential = PotType::LJ;
+  auto &options = ParametersLoadAccess::neb_options(params);
+  options.opt_method = method;
+  options.image_count = 7;
+  options.max_iterations = 1000;
+  options.force_tolerance = 0.01;
+  options.climbing_image.enabled = true;
+  options.climbing_image.ocineb.use_mmf = false;
+  options.initialization.method = NEBInit::LINEAR;
+  options.endpoints.minimize = false;
+  options.band.precon = "exp";
+  ParametersLoadAccess::optimizer_options(params).max_move = 0.1;
+  auto pot = eonc::helpers::sharePotential(
+      eonc::helpers::makePotential(PotType::LJ, params));
+  auto reactant = std::make_shared<Matter>(pot, params);
+  auto product = std::make_shared<Matter>(pot, params);
+  Matter saddle(pot, params);
+  reactant->con2matter(std::string("reactant.con"));
+  product->con2matter(std::string("product.con"));
+  saddle.con2matter(std::string("saddle.con"));
+  const Eigen::RowVector3d anchor = reactant->getPositions().row(0);
+  AtomMatrix ends = product->getPositions();
+  ends.rowwise() += anchor - ends.row(0);
+  product->setPositions(ends);
+  reactant->setFixed(0, true);
+  product->setFixed(0, true);
+
+  NudgedElasticBand neb(reactant, product, params, pot);
+  REQUIRE(neb.compute() == NudgedElasticBand::NEBStatus::GOOD);
+  REQUIRE(neb.climbingImage > 0);
+  REQUIRE(
+      neb.path[static_cast<size_t>(neb.climbingImage)]->getPotentialEnergy() ==
+      Catch::Approx(saddle.getPotentialEnergy()).margin(1e-2));
+  for (long i = 1; i <= neb.numImages; ++i) {
+    CAPTURE(i);
+    REQUIRE((neb.path[static_cast<size_t>(i)]->getPositions().row(0) - anchor)
+                .cwiseAbs()
+                .maxCoeff() <= 1e-10);
+  }
+}
+#endif
+
 } // namespace tests

@@ -13,12 +13,18 @@
 
 #include <cstdint>
 #include <functional>
+#include <vector>
 
 namespace eonc {
 
+class Matter;
 class NudgedElasticBand;
 
 namespace neb {
+
+/// One byte per atom for a library session: 1 for an atom fixed on all three
+/// axes, 0 otherwise. Empty when no atom is.
+[[nodiscard]] std::vector<uint8_t> fixedAtomMask(const Matter &image);
 
 /// Energies and energy gradients of `rows` consecutive band images for a
 /// library session, row r from image first + r.

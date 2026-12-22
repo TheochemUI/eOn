@@ -2673,10 +2673,11 @@ class NudgedElasticBandConfig(BaseModel):
     2016) in the band projection, as Makri, Ortner and Kermode (2019)
     write it. The spring constant is then the dimensionless
     ``kappa = spring / mu``. Needs the rgsaddle band (``opt_method`` lbfgs,
-    fire or xtsci on a build linked to rgsaddle 0.3.0 or newer). Refused with
-    ``solid_state``, with one atom per image, and with ``energy_weighted``
-    or ``onsager_machlup``. Also refused when any atom is fixed, until
-    rgsaddle offers a fixed-atom mask for the metric. Experimental: it does
+    fire or xtsci on a build linked to rgsaddle 0.3.0 or newer) with a
+    uniform spring and the improved tangent. Refused with ``solid_state``
+    and with one atom per image. With fixed atoms it needs rgsaddle 0.5.0 or
+    newer and acts on the free atoms. Each fixed atom is then fixed on all
+    three axes and sits at one place in every image. Experimental: it does
     not yet reproduce the 2019 method.
     """
     band_precon_mu: float = Field(

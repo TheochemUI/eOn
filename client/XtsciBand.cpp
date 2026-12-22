@@ -132,17 +132,6 @@ int32_t projectionKind(const neb_options_t &neb) {
   return RGSADDLE_PROJECTION_NEB;
 }
 
-#ifdef WITH_RGSADDLE_BAND_PRECON
-bool bandHasFixedAtoms(const NudgedElasticBand &neb) {
-  for (const auto &image : neb.path) {
-    if (image->numberOfFreeAtoms() < image->numberOfAtoms()) {
-      return true;
-    }
-  }
-  return false;
-}
-#endif
-
 // band_precon and band_stepper, refused here where rgsaddle 0.3.0 would
 // refuse the metric. A library older than ABI minor 22 reads ODE12r as
 // FIRE, so the loaded library is checked as well as the header.
@@ -186,11 +175,13 @@ void checkBandOptions(const NudgedElasticBand &neb, const neb_options_t &opt,
     throw std::invalid_argument(
         "band_precon = exp needs at least two atoms per image");
   }
-  if (bandHasFixedAtoms(neb)) {
+  if (std::min<uint32_t>(stamp.minor, RGSADDLE_ABI_MINOR) < 39 &&
+      neb.path.front()->numberOfFixedAtoms() > 0) {
     throw std::invalid_argument(
-        "band_precon = exp is refused with fixed atoms: the rgsaddle band "
-        "metric has no fixed-atom mask, so the step would move fixed atoms "
-        "that eOn pins back. Free every atom, or keep band_precon = none");
+        "band_precon = exp with fixed atoms needs rgsaddle 0.5.0 or newer: "
+        "the band metric of an older one has no fixed-atom mask, so the step "
+        "would move fixed atoms that eOn pins back. Free every atom, or keep "
+        "band_precon = none");
   }
 #endif
 }
@@ -446,13 +437,10 @@ XtsciBand::XtsciBand(NudgedElasticBand &neb, const Parameters &params)
   rgsaddle_band_config_t config{};
   config.version = RGSADDLE_VERSION_INIT;
   // eOn removes the mean force only along an axis on which no atom is fixed
-  // (eonc::neb::constrainForce). With a fixed atom the mean stays, so the
-  // session never pushes fixed atoms that the host pins back after the step.
-  config.flags = 0;
-  if (!neb.path.empty() &&
-      neb.path[0]->numberOfFreeAtoms() < neb.path[0]->numberOfAtoms()) {
-    config.flags |= RGSADDLE_BAND_KEEP_TRANSLATION;
-  }
+  // (eonc::neb::constrainForce). The session keeps the mean for a fixed-atom
+  // mask by itself; the flag says the same to a library without that mask.
+  const std::vector<uint8_t> fixed = neb::fixedAtomMask(*neb.path.front());
+  config.flags = fixed.empty() ? 0 : RGSADDLE_BAND_KEEP_TRANSLATION;
 #if RGSADDLE_ABI_MINOR >= 21
   // From minor 21 a climbing session refines its climbing image alone
   // unless told not to. eOn's own controller runs OCI-NEB (ci_mmf), so
@@ -556,6 +544,13 @@ XtsciBand::XtsciBand(NudgedElasticBand &neb, const Parameters &params)
   if (gated) {
     apply(rgsaddle_band_set_force_gate(m_band, gate.norm),
           "rgsaddle_band_set_force_gate");
+  }
+#endif
+#if RGSADDLE_ABI_MINOR >= 39
+  // The session holds these atoms, and the exp metric leaves them out.
+  if (stamp.minor >= 39 && !fixed.empty()) {
+    apply(rgsaddle_band_set_fixed_atoms(m_band, fixed.data(), nAtoms),
+          "rgsaddle_band_set_fixed_atoms");
   }
 #endif
 #if RGSADDLE_ABI_MINOR >= 40
