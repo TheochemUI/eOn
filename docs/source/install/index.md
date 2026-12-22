@@ -204,6 +204,13 @@ build finds the library in `site-packages/.eon_akmc.mesonpy.libs`. A build that 
 `forcefallback`. For saddle-search methods, select
 `-Dwith_rgsaddle=true`. Both options may be enabled in the same client.
 
+`-Dwith_rgsafemath=auto`, the default, takes vector norms and angles from
+[rgsafemath](https://github.com/OmniPotentRPC/rgsafemath) 0.10.1 or newer when
+pkg-config finds it or `subprojects/rgsafemath` holds a checkout. `enabled`
+also fetches and builds the pinned `subprojects/rgsafemath.wrap`, and
+`disabled` keeps eOn's own formulas. `eonclient --features` lists
+`rgsafemath norms and angles` when the library is linked.
+
 The full listing of options is found in the `meson_options.txt` file. These can
 all be turned on and off at the command line. As an example see the [LAMMPS
 integration instructions](project:../user_guide/lammps_pot.md).

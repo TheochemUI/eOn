@@ -350,6 +350,7 @@ features_list = [
     ['WITH_RGINSTANTON', 'LI-NEB image Hessians and rate counts'],
     ['WITH_RGINSTANTON_SEARCH', 'LI-NEB GP-assisted search'],
     ['EON_HAS_RGCONF', 'rgconf parameter resolver'],
+    ['EON_HAS_RGSAFEMATH', 'rgsafemath norms and angles'],
 ]
 
 # features_string + version.h are assembled AFTER optional with_* blocks append
