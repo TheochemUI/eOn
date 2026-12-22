@@ -14,10 +14,13 @@
 #include "eon/SafeMath.h"
 #include "eon/fpe_handler.h"
 
+#include <algorithm>
 #include <cfenv>
 #include <cmath>
 #include <cstdint>
 #include <limits>
+#include <numbers>
+#include <random>
 #include <stdexcept>
 
 #if defined(__APPLE__) && defined(__x86_64__)
@@ -205,6 +208,48 @@ TEST_CASE("safe_normalized returns zero for null vector under FPE traps",
           Catch::Approx(0.0).margin(1e-15));
   eonc::disableFPE();
   feclearexcept(FE_ALL_EXCEPT);
+}
+
+TEST_CASE("safe_angle agrees with the arccosine away from 0 and pi",
+          "[safemath]") {
+  // With u = 2^-53 and n components, the cosine of two normalized vectors
+  // is off by at most (2n + 4) u, and |d acos(c) / dc| = 1 / sin(theta).
+  // The half-angle form is off by at most sqrt(2) (2n + 8) u. Their sum,
+  // with a few u for the two library calls, stays below
+  // (5n + 40) u / sin(theta).
+  constexpr double u = std::numeric_limits<double>::epsilon() / 2.0;
+  std::mt19937_64 gen(20001);
+  std::normal_distribution<double> normal;
+  for (const int n : {3, 30, 300}) {
+    for (int trial = 0; trial < 200; ++trial) {
+      Eigen::VectorXd a(n);
+      Eigen::VectorXd b(n);
+      for (int i = 0; i < n; ++i) {
+        a(i) = normal(gen);
+        b(i) = normal(gen);
+      }
+      const double angle = eonc::safemath::safe_angle(a, b);
+      const double cosine = a.normalized().dot(b.normalized());
+      const double bound = (5.0 * n + 40.0) * u / std::sin(angle);
+      INFO("n = " << n << ", angle = " << angle << ", bound = " << bound);
+      CHECK(std::abs(angle - eonc::safemath::safe_acos(cosine)) <= bound);
+      CHECK(std::abs(eonc::safemath::safe_acute_angle(a, b) -
+                     std::min(angle, std::numbers::pi - angle)) <= bound);
+    }
+  }
+}
+
+TEST_CASE("safe_angle resolves angles the cosine rounds away", "[safemath]") {
+  // cos(1e-9) = 1 - 5e-19 rounds to 1, so an arccosine returns 0 and pi.
+  constexpr double t = 1.0e-9;
+  const Eigen::Vector2d a(1.0, 0.0);
+  const Eigen::Vector2d b(std::cos(t), std::sin(t));
+  REQUIRE(eonc::safemath::safe_acos(a.dot(b)) == 0.0);
+  CHECK(eonc::safemath::safe_angle(a, b) == Catch::Approx(t).epsilon(1e-14));
+  CHECK(std::numbers::pi - eonc::safemath::safe_angle(a, -b) ==
+        Catch::Approx(t).margin(4.0 * std::numeric_limits<double>::epsilon()));
+  CHECK(eonc::safemath::safe_acute_angle(a, -b) ==
+        Catch::Approx(t).epsilon(1e-14));
 }
 
 // Models the LAMMPS worker contract: client main arms traps, the forked pot
