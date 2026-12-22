@@ -21,12 +21,14 @@
 #include "RgsaddleStatus.h"
 
 #include <algorithm>
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <format>
 #include <iostream>
 #include <stdexcept>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace eonc {
@@ -97,6 +99,28 @@ bool fixedAtomsShareOnePlace(const NudgedElasticBand &neb) {
   }
   return true;
 }
+
+#if RGSADDLE_ABI_MINOR >= 22
+// The norm the climbing trigger is measured in, and the factor that turns a
+// value of eOn's convergence metric into it.
+struct ForceGate {
+  rgsaddle_force_gate_t norm;
+  double scale;
+};
+
+ForceGate forceGate(std::string_view metric, long images) {
+  if (metric == "max_atom") {
+    return {RGSADDLE_FORCE_MAX_ATOM, 1.0};
+  }
+  if (metric == "max_component") {
+    return {RGSADDLE_FORCE_LINF, 1.0};
+  }
+  // eOn takes the largest image norm. rgsaddle's norm spans the interior
+  // images, so over the root of their number it is the root mean square of
+  // the image norms, which is at most the largest of them.
+  return {RGSADDLE_FORCE_L2, std::sqrt(static_cast<double>(images))};
+}
+#endif
 
 int32_t projectionKind(const neb_options_t &neb) {
   if (neb.spring.use_elastic_band) {
@@ -442,6 +466,17 @@ XtsciBand::XtsciBand(NudgedElasticBand &neb, const Parameters &params)
   config.method = methodKind(params);
   config.spring_k = nebOpt.spring.constant;
   config.spring_ks = nullptr;
+  double triggerForce = nebOpt.climbing_image.trigger_force;
+#if RGSADDLE_ABI_MINOR >= 22
+  // A library older than minor 22 measures the trigger in the largest force
+  // component, whatever the convergence metric is.
+  const bool gated = stamp.minor >= 22;
+  const ForceGate gate =
+      forceGate(params.optimizer_options().convergence_metric, neb.numImages);
+  if (gated) {
+    triggerForce *= gate.scale;
+  }
+#endif
   if (nebOpt.climbing_image.enabled) {
 #if RGSADDLE_ABI_MINOR >= 17
     // eOn's ci_after and ci_after_rel as given; either may be 0.
@@ -452,7 +487,7 @@ XtsciBand::XtsciBand(NudgedElasticBand &neb, const Parameters &params)
                                    ? nebOpt.climbing_image.trigger_factor
                                    : 1.0e-300;
 #endif
-    config.ci_trigger_force = nebOpt.climbing_image.trigger_force;
+    config.ci_trigger_force = triggerForce;
   } else {
     config.ci_trigger_factor = 0.0;
     config.ci_trigger_force = 0.0;
@@ -473,6 +508,15 @@ XtsciBand::XtsciBand(NudgedElasticBand &neb, const Parameters &params)
     std::copy(pos.data(), pos.data() + pos.size(),
               positions.begin() + static_cast<std::ptrdiff_t>(i * pos.size()));
   }
+  // The destructor of a half-built object does not run, so a refused setting
+  // frees the session here.
+  [[maybe_unused]] auto apply = [this](int rc, const char *what) {
+    if (rc != RGSADDLE_OK) {
+      rgsaddle_band_free(m_band);
+      m_band = nullptr;
+    }
+    checkRgsaddle(rc, what);
+  };
   if (m_solid) {
 #if RGSADDLE_ABI_MINOR >= 17
     // Each image keeps its cell; prepareSolidState already put every cell
@@ -488,6 +532,12 @@ XtsciBand::XtsciBand(NudgedElasticBand &neb, const Parameters &params)
     if (m_band == nullptr) {
       throw std::runtime_error("rgsaddle_band_create_solid failed");
     }
+#if RGSADDLE_ABI_MINOR >= 22
+    if (gated) {
+      apply(rgsaddle_band_set_force_gate(m_band, gate.norm),
+            "rgsaddle_band_set_force_gate");
+    }
+#endif
     return;
 #else
     throw std::runtime_error(
@@ -502,28 +552,26 @@ XtsciBand::XtsciBand(NudgedElasticBand &neb, const Parameters &params)
   if (m_band == nullptr) {
     throw std::runtime_error("rgsaddle_band_create failed");
   }
+#if RGSADDLE_ABI_MINOR >= 22
+  if (gated) {
+    apply(rgsaddle_band_set_force_gate(m_band, gate.norm),
+          "rgsaddle_band_set_force_gate");
+  }
+#endif
 #if RGSADDLE_ABI_MINOR >= 40
   // Plain CI-NEB stops on the band force. The optional curvature
   // certification displaces the climbing image to probe its Hessian.
   if (stamp.minor >= 40 && !nebOpt.climbing_image.ocineb.use_mmf) {
-    const int rc = rgsaddle_band_set_saddle_check(m_band, nullptr);
-    if (rc != RGSADDLE_OK) {
-      rgsaddle_band_free(m_band);
-      m_band = nullptr;
-      checkRgsaddle(rc, "rgsaddle_band_set_saddle_check");
-    }
+    apply(rgsaddle_band_set_saddle_check(m_band, nullptr),
+          "rgsaddle_band_set_saddle_check");
   }
 #endif
 #ifdef WITH_RGSADDLE_BAND_PRECON
   if (nebOpt.band.precon == "exp") {
     // a, c_stab and r_cut_factor at 0 take rgsaddle's 3, 0.1 and 2.
-    const int rc = rgsaddle_band_set_exp_precon(m_band, 0.0, 0.0,
-                                                nebOpt.band.precon_mu, 0.0);
-    if (rc != RGSADDLE_OK) {
-      rgsaddle_band_free(m_band);
-      m_band = nullptr;
-      checkRgsaddle(rc, "rgsaddle_band_set_exp_precon");
-    }
+    apply(rgsaddle_band_set_exp_precon(m_band, 0.0, 0.0, nebOpt.band.precon_mu,
+                                       0.0),
+          "rgsaddle_band_set_exp_precon");
   }
 #endif
 }

@@ -10,14 +10,18 @@
 ** https://github.com/TheochemUI/eOn
 */
 
+#include "../RgsaddleBandRequest.h"
 #include "TestUtils.hpp"
 #include "catch2/catch_amalgamated.hpp"
 #include "eon/NudgedElasticBand.h"
 #include "eon/Potential.h"
 
+#include <algorithm>
+#include <cmath>
 #include <functional>
 #include <memory>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace tests {
@@ -178,5 +182,91 @@ TEST_CASE("a stepped band carries the force the client projects",
                 .maxCoeff() <= bound);
   }
 }
+
+#if RGSADDLE_ABI_MINOR >= 22
+namespace {
+
+/// The band force under one convergence metric. `norm` is the root mean square
+/// of the image norms, which is never above the largest of them.
+double bandForce(const NudgedElasticBand &neb, const std::string &metric) {
+  double sum = 0.0;
+  double atom = 0.0;
+  double component = 0.0;
+  for (long i = 1; i <= neb.numImages; ++i) {
+    const AtomMatrix &force = *neb.projectedForce[static_cast<size_t>(i)];
+    sum += force.squaredNorm();
+    atom = std::max(atom, force.rowwise().norm().maxCoeff());
+    component = std::max(component, force.cwiseAbs().maxCoeff());
+  }
+  if (metric == "norm") {
+    return std::sqrt(sum / static_cast<double>(neb.numImages));
+  }
+  return metric == "max_atom" ? atom : component;
+}
+
+} // namespace
+
+TEST_CASE("ci_after is a value of the convergence metric",
+          "[neb][rgsaddle][climbing_image][ci_activation]") {
+  const std::string metric =
+      GENERATE(as<std::string>{}, "norm", "max_atom", "max_component");
+  const OptType method = GENERATE(OptType::LBFGS, OptType::FIRE);
+  CAPTURE(metric, static_cast<int>(method));
+  // One step from the linear path, with the climbing image armed under
+  // `ciAfter`, or never for 0.
+  auto stepped = [&](double ciAfter) {
+    Parameters params;
+    ParametersLoadAccess::main_options(params).parallel = false;
+    ParametersLoadAccess::potential_options(params).potential = PotType::LJ;
+    auto &options = ParametersLoadAccess::neb_options(params);
+    options.opt_method = method;
+    options.image_count = 5;
+    options.max_iterations = 2;
+    options.force_tolerance = 1e-12;
+    options.climbing_image.enabled = ciAfter > 0.0;
+    options.climbing_image.ocineb.use_mmf = false;
+    options.climbing_image.trigger_force = ciAfter;
+    options.climbing_image.trigger_factor = 0.0;
+    options.initialization.method = NEBInit::LINEAR;
+    options.endpoints.minimize = false;
+    auto &optimizer = ParametersLoadAccess::optimizer_options(params);
+    optimizer.max_move = 0.05;
+    optimizer.convergence_metric = metric;
+    auto pot = eonc::helpers::sharePotential(
+        eonc::helpers::makePotential(PotType::LJ, params));
+    auto reactant = std::make_shared<Matter>(pot, params);
+    auto product = std::make_shared<Matter>(pot, params);
+    reactant->con2matter(std::string("reactant.con"));
+    product->con2matter(std::string("product.con"));
+    auto neb =
+        std::make_unique<NudgedElasticBand>(reactant, product, params, pot);
+    neb->updateForces(false);
+    const double before = bandForce(*neb, metric);
+    static_cast<void>(neb->compute());
+    return std::make_pair(std::move(neb), before);
+  };
+
+  const auto [plain, before] = stepped(0.0);
+  const double after = bandForce(*plain, metric);
+  REQUIRE(after < 0.9 * before);
+  if (metric != "max_component") {
+    // The largest component is under the first trigger below already, so a
+    // trigger read as a component would arm the climbing image.
+    REQUIRE(bandForce(*plain, "max_component") < 0.99 * after);
+  }
+
+  const auto [waiting, start] = stepped(0.99 * after);
+  REQUIRE(start == before);
+  REQUIRE(waiting->climbingImage == 0);
+  for (long i = 1; i <= plain->numImages; ++i) {
+    CAPTURE(i);
+    REQUIRE(waiting->path[static_cast<size_t>(i)]->getPositions() ==
+            plain->path[static_cast<size_t>(i)]->getPositions());
+  }
+
+  const auto armed = stepped(1.01 * after).first;
+  REQUIRE(armed->climbingImage > 0);
+}
+#endif
 
 } // namespace tests

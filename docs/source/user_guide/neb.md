@@ -222,9 +222,14 @@ minimum. The session keeps the spring on it when an endpoint at or above it is
 not a minimum: when the force on that endpoint, along the vector to its
 neighbour image, is larger than `converged_force`. A solid-state session wants
 the enthalpy above both endpoints, as eOn's projection does.
+
 With `climbing_image_method` on, either force test activates climbing.
 One test requires the band force to be under the initial force times `ci_after_rel`.
 The other requires it to be under `ci_after`.
+Both forces are in the units of `[Optimizer] convergence_metric`. For `norm`
+an rgsaddle session compares the root mean square of the image norms, where
+eOn's projection compares the largest one. A session of rgsaddle older than
+0.3.0 compares the largest force component under every metric.
 `ci_after` is a server option.
 `ci_after_rel` is not in `eon/config.yaml`, so the server rejects a file that sets it.
 
