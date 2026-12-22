@@ -1,0 +1,1 @@
+`-Dwith_gprd=enabled` links again when rgpot is built from its subproject. The archive of rgpot's pair list entered the command that archives gpr_optim, and gpr_optim's engine library, which eOn does not load, stopped the build on undefined minimage symbols.

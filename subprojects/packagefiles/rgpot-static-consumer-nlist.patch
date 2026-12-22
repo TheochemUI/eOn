@@ -1,0 +1,18 @@
+--- a/meson.build
++++ b/meson.build
+@@ -897,6 +897,15 @@
+             link_args: [_fastnlist_tgt.full_path()] + _fast_native,
+         )
+         fastnlist_native_dep = fastnlist_dep
++        if host_system != 'windows'
++            # A consumer that is itself a static library must not see the
++            # archive as a generated source: meson then hands it to ar as
++            # the first file name, which is the archive ar writes. The
++            # consumer links librgpot, so the archive is built before it.
++            fastnlist_native_dep = declare_dependency(
++                link_args: [_fastnlist_tgt.full_path()] + _fast_native,
++            )
++        endif
+     endif
+     message(
+         'fast pair list: enabled (rustc minor ' + _fast_minor.to_string() + ')',

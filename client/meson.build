@@ -1708,6 +1708,12 @@ if _gprd_try
         'do_install': true,
         'buildtype': 'release',
         'linalg_backend': get_option('gprd_linalg_backend'),
+        # gpr_optim also builds a shared engine library, which eOn does not
+        # load. The minimage headers it compiles against are the overlay
+        # above, and the mi_* code sits in the umbrella Rust archive that
+        # only eOn's own targets link. Without this option that library
+        # stops the build on undefined mi_* symbols.
+        'b_lundef': false,
     }
     libgprd_proj = subproject(
         'gpr_optim',
