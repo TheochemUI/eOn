@@ -44,8 +44,9 @@ chemfiles-lib = ">=0.10.4,<0.11"
 
 [pypi-dependencies]
 towncrier = ">=25.8.0, <26"
-readcon = ">=0.20.0, <1"
-readcon-db = ">=0.1.6, <1"
+# Same bounds as pyproject.toml, which gives the reason.
+readcon = ">=0.20.0, <0.25"
+readcon-db = ">=0.1.6, <0.3"
 readcon-ops = { git = "https://github.com/lode-org/readcon-ops.git", rev = "4d7881a3cec5952143b8ec9f859f054c5eddfd6e" }
 vesin = ">=0.6.1, <0.7"
 linkcell = ">=0.3.5, <0.4"
