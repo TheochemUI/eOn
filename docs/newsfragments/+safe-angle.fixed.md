@@ -1,1 +1,0 @@
-The angles that end or restart a rotation in the dimer, improved dimer, Davidson and Lanczos searches, and the angle in the PI-QTST mode warning, come from `2 atan2(|u - v|, |u + v|)` of the unit vectors. The arccosine it replaces cannot tell an angle below 1.5e-8 rad from zero, and the PI-QTST one had no clamp, so a cosine that rounded above 1 printed NaN.

@@ -213,6 +213,15 @@ that build links `rgsafemath.dll` and installs it next to `eonclient`.
 `disabled` keeps eOn's own formulas. `eonclient --features` lists
 `rgsafemath norms and angles` when the library is linked.
 
+`-Dwith_rgconf=auto`, the default, links
+[rgconf](https://github.com/OmniPotentRPC/rgconf) when pkg-config finds it, and
+`enabled` builds the pinned `subprojects/rgconf.wrap` otherwise. Such a client
+resolves `config.ini` through the key catalog of rgconf after its own reader.
+The server does the same when the Python package is installed
+(`pip install 'rgconf>=0.6.0'`). Keys the catalog does not list keep the value
+of eOn's reader. A file the catalog refuses is loaded as it is without rgconf,
+with a warning that gives the reason.
+
 The full listing of options is found in the `meson_options.txt` file. These can
 all be turned on and off at the command line. As an example see the [LAMMPS
 integration instructions](project:../user_guide/lammps_pot.md).

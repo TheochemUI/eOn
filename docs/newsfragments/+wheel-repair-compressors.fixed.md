@@ -1,1 +1,0 @@
-A pyeonclient wheel from `scripts/pyeonclient_build_wheel.sh` carries the bzip2, xz and zstd libraries that chemfiles needs. A wheel built against conda-forge libraries failed to import with `libbz2.so.1.0: cannot open shared object file` on distributions that name that library `libbz2.so.1`. The release workflow runs auditwheel after this script, which adds what is missing.
