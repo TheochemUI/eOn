@@ -343,6 +343,7 @@ features_list = [
     ['WITH_RGMIN', 'rgmin minimizers'],
     ['WITH_RGSADDLE', 'rgsaddle band and min-mode'],
     ['WITH_RGSADDLE_BAND_PRECON', 'rgsaddle band exp metric and ODE12r'],
+    ['WITH_RGSADDLE_DESCRIPTOR_BAND', 'rgsaddle descriptor-space (SOAP) band'],
     ['WITH_RGINSTANTON', 'rginstanton fixed-energy LI-NEB'],
     ['WITH_RGINSTANTON', 'LI-NEB phase-resolved counts'],
     ['WITH_RGINSTANTON', 'LI-NEB rate orbit output'],
@@ -479,6 +480,7 @@ if with_rgmin
     endif
 endif
 
+with_rgsaddle_descriptor_band = false
 if get_option('with_rgsaddle')
     # 0.2.0: typed surface callback, interior-only band requests.
     rgsaddle_dep = dependency(
@@ -499,6 +501,17 @@ if get_option('with_rgsaddle')
     # 0.3.0: rgsaddle_band_set_exp_precon and RGSADDLE_METHOD_ODE12R.
     if rgsaddle_dep.version().version_compare('>=0.3.0')
         _args += ['-DWITH_RGSADDLE_BAND_PRECON']
+    endif
+    # 2.0.0: the descriptor-space band ([SOAP NEB]). Its header declares it in
+    # every build, and the library exports it with the cargo feature
+    # descriptor-core or descriptor, so the symbol decides.
+    if meson.get_compiler('cpp').has_function(
+        'rgsaddle_descriptor_band_create',
+        prefix: '#include <rgsaddle.h>',
+        dependencies: rgsaddle_dep,
+    )
+        with_rgsaddle_descriptor_band = true
+        _args += ['-DWITH_RGSADDLE_DESCRIPTOR_BAND']
     endif
 endif
 
@@ -1712,7 +1725,10 @@ if with_rgmin
 endif
 
 if get_option('with_rgsaddle')
-    eonclib_sources += ['XtsciBand.cpp', 'XtsciMinMode.cpp']
+    eonclib_sources += ['BandSurface.cpp', 'XtsciBand.cpp', 'XtsciMinMode.cpp']
+    if with_rgsaddle_descriptor_band
+        eonclib_sources += ['DescriptorBand.cpp']
+    endif
 endif
 
 eonclient_sources = ['ClientEON.cpp', 'CommandLine.cpp']
@@ -1732,13 +1748,13 @@ eonclib_sources += [
 # rgpot) link flags they do not need. Attach only to eonclib / executables.
 #
 # A checkout at subprojects/gpr_optim turns the GP dimer on under
-# -Dwith_gprd=auto (the default) on Linux:
-#   rsync -a ../gpr_optim/ subprojects/gpr_optim/
-# Without one the build leaves min_mode_method=gprdimer off.
+# -Dwith_gprd=auto (the default) on Linux. Without one the build leaves
+# min_mode_method=gprdimer off. docs/source/install/index.md names the
+# revision that builds here.
 _gprd_opt = get_option('with_gprd')
 _gprd_tree = fs.exists(meson.project_source_root() / 'subprojects' / 'gpr_optim' / 'meson.build')
 if _gprd_opt.enabled() and not _gprd_tree
-    error('with_gprd=enabled needs a gpr_optim checkout in subprojects/gpr_optim (rsync -a ../gpr_optim/ subprojects/gpr_optim/).')
+    error('with_gprd=enabled needs a checkout of https://github.com/TheochemUI/gpridge in subprojects/gpr_optim, at the revision docs/source/install/index.md names.')
 endif
 # auto: try the subproject and leave the dimer off when it cannot be
 # fetched. enabled: the same failure stops configuration.
@@ -1760,6 +1776,12 @@ if _gprd_try
         'do_install': true,
         'buildtype': 'release',
         'linalg_backend': get_option('gprd_linalg_backend'),
+        # gpr_optim also builds a shared engine library, which eOn does not
+        # load. The minimage headers it compiles against are the overlay
+        # above, and the mi_* code sits in the umbrella Rust archive that
+        # only eOn's own targets link. Without this option that library
+        # stops the build on undefined mi_* symbols.
+        'b_lundef': false,
     }
     libgprd_proj = subproject(
         'gpr_optim',
@@ -2793,6 +2815,9 @@ if get_option('with_tests')
         ['test_emt_cu', 'EMTCuTest.cpp', 'cu_fcc'],
         ['test_neb_subsystem', 'NEBSubsystemTest.cpp', ''],
         ['test_neb_zoom', 'NEBZoomTest.cpp', ''],
+        # Without rgsaddle 2.0.0 it checks the refusals only. With it, five
+        # converged SOAP bands take about 35 s of processor time.
+        ['test_descriptor_band', 'DescriptorBandTest.cpp', 'neb_lj13', 300],
     ]
     # posix_spawn. On Windows the only case is skipped and Catch2 exits 4.
     if not is_windows
@@ -2831,7 +2856,9 @@ if get_option('with_tests')
     endif
     if get_option('with_xtb')
         test_array += [['test_xtb', 'XTBTest.cpp', 'sulfolene']]
-        test_array += [['test_cineb_xtb', 'CINEBXTBTest.cpp', 'cineb_xtb', 120]]
+        # With rgsaddle 2.0.0 it also converges two Cartesian and two SOAP
+        # bands, about 3500 force calls.
+        test_array += [['test_cineb_xtb', 'CINEBXTBTest.cpp', 'cineb_xtb', 300]]
     endif
     if get_option('with_serve')
         test_array += [['test_serve_spec', 'ServeSpecParseTest.cpp', '']]
@@ -3034,6 +3061,12 @@ if get_option('with_tests')
             _case_env.set('RGPOT_CPMDC_ENGINE', cpmd_interface_fixture.full_path())
             _case_env.set('RGPOT_CPMD_ENGINE', cpmd_interface_fixture.full_path())
             _case_depends += [cpmd_interface_fixture]
+        endif
+        if test.get(0) in ['test_xtb', 'test_cineb_xtb']
+            # Meson runs one test program per core. xtb would start one OpenMP
+            # thread per core in each of them, and every barrier then waits
+            # until the thread on a busy core is scheduled again.
+            _case_env.set('OMP_NUM_THREADS', '1')
         endif
         if test.get(0) in ['test_client_timing', 'test_process_search_threading']
             _case_depends += [ec]

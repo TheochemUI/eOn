@@ -18,7 +18,7 @@
 #include <vector>
 
 #ifdef WITH_RGSADDLE
-#include <rgsaddle.h>
+#include "RgsaddleStatus.h"
 #endif
 
 namespace eonc {
@@ -81,14 +81,6 @@ rgsaddle_status_t refineCallback(void *user, rgsaddle_surface_request_t *req) {
   }
 }
 
-void check(int rc, const char *what) {
-  if (rc != RGSADDLE_OK) {
-    throw std::runtime_error(
-        std::string(what) + ": " +
-        rgsaddle_status_name(static_cast<rgsaddle_status_t>(rc)));
-  }
-}
-
 void checkPrfoKeys(const Parameters &params) {
   const auto &opt = params.saddle_search_options().prfo_refine;
   if (!(opt.force > 0.0) || opt.max_iterations < 1) {
@@ -100,7 +92,7 @@ void checkPrfoKeys(const Parameters &params) {
 // The header can be newer than the library loaded at run time.
 void checkPrfoLibrary() {
   rgsaddle_version_t stamp{};
-  check(rgsaddle_abi_stamp(&stamp), "rgsaddle_abi_stamp");
+  checkRgsaddle(rgsaddle_abi_stamp(&stamp), "rgsaddle_abi_stamp");
   if (stamp.major != RGSADDLE_ABI_MAJOR || stamp.minor < 15) {
     throw std::runtime_error(
         "prfo_refine needs rgsaddle ABI 1.15 or newer at run time (loaded " +
@@ -180,20 +172,22 @@ PrfoRefineResult prfoRefineSaddle(Matter &matter, const AtomMatrix &mode,
   try {
     // TS-BFGS (1), the transition-state Broyden-Fletcher-Goldfarb-Shanno
     // update. Plain BFGS (0) can stall at a saddle.
-    check(rgsaddle_sella_saddle_set_hess_update(session, 1),
-          "rgsaddle_sella_saddle_set_hess_update");
-    check(rgsaddle_sella_saddle_seed_mode(session, freeMode.data(), curvature),
-          "rgsaddle_sella_saddle_seed_mode");
+    checkRgsaddle(rgsaddle_sella_saddle_set_hess_update(session, 1),
+                  "rgsaddle_sella_saddle_set_hess_update");
+    checkRgsaddle(
+        rgsaddle_sella_saddle_seed_mode(session, freeMode.data(), curvature),
+        "rgsaddle_sella_saddle_seed_mode");
     rgsaddle_report_t report{};
     while (!result.converged && result.steps < opt.max_iterations) {
-      check(rgsaddle_sella_saddle_step(session, refineCallback, &surf, &report),
-            "rgsaddle_sella_saddle_step");
+      checkRgsaddle(
+          rgsaddle_sella_saddle_step(session, refineCallback, &surf, &report),
+          "rgsaddle_sella_saddle_step");
       ++result.steps;
       result.converged = report.status == RGSADDLE_STATUS_CONVERGED;
     }
     VectorXd x(3 * nFree);
-    check(rgsaddle_sella_saddle_position(session, x.data()),
-          "rgsaddle_sella_saddle_position");
+    checkRgsaddle(rgsaddle_sella_saddle_position(session, x.data()),
+                  "rgsaddle_sella_saddle_position");
     if (x != surf.x) {
       matter.setPositionsFreeV((surf.mask.array() > 0.5).select(x, surf.start));
     }

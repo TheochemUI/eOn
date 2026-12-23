@@ -736,6 +736,31 @@ struct neb_options_t {
     std::string stepper{"auto"};
   } band;
 
+  /// [SOAP NEB]: where the band measures distance. "euclidean" is the
+  /// Cartesian band. "descriptor_riemannian" takes tangents and springs
+  /// between the SOAP vectors of the images (rgsaddle 2.0.0 or newer).
+  /// Lengths are in Angstrom.
+  struct soap_options_t {
+    std::string mode{"euclidean"};
+    /// Tikhonov lambda added to J^T J, relative to the mean squared
+    /// singular value of the descriptor Jacobian J. Zero takes the
+    /// oracle-approximating shrinkage estimate instead.
+    double damping{0.01};
+    /// The rgsaddle band always projects; false is refused.
+    bool project_tangent{true};
+    /// Start from a geodesic in descriptor space; true is refused.
+    bool geodesic_init{false};
+    /// Largest displacement of one atom in one band step.
+    double max_move{0.05};
+    double cutoff{4.0};
+    /// Width of the cosine that closes the cutoff; rgsaddle takes 0.5 only.
+    double smoothing_width{0.5};
+    /// Width of the Gaussian on each neighbour.
+    double density_width{0.3};
+    long max_radial{6};
+    long max_angular{4};
+  } soap;
+
   /// Temperature in kelvin for the harmonic quantum free-energy profile.
   /// Zero leaves the band on the potential energy.
   double quantum_temperature{0.0};

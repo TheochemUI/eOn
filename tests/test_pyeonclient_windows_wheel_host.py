@@ -106,7 +106,7 @@ def test_workflow_installs_the_wheel_host_before_cibuildwheel():
     assert 'flang = ">=19.1.7,<20"' in pixi
     assert "eigen" in pixi
     assert "capnproto" in pixi
-    assert 'rust = ">=1.88"' in pixi
+    assert 'rust = ">=1.89"' in pixi
 
 
 def test_each_windows_build_environment_takes_a_meson_that_accepts_flang():

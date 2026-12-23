@@ -14,7 +14,7 @@
 #include <stdexcept>
 
 #ifdef WITH_RGSADDLE
-#include <rgsaddle.h>
+#include "RgsaddleStatus.h"
 #if RGSADDLE_ABI_MINOR >= 14
 #define EONC_RGSADDLE_IRC 1
 #endif
@@ -24,7 +24,6 @@
 #include <algorithm>
 #include <deque>
 #include <memory>
-#include <string>
 #endif
 
 namespace eonc {
@@ -84,14 +83,6 @@ rgsaddle_status_t surfaceCallback(void *user, rgsaddle_surface_request_t *req) {
   }
 }
 
-void checkStatus(int rc, const char *what) {
-  if (rc != RGSADDLE_OK) {
-    throw std::runtime_error(
-        std::string(what) + ": " +
-        rgsaddle_status_name(static_cast<rgsaddle_status_t>(rc)));
-  }
-}
-
 IrcBranch followBranch(RgsaddleIrc *session, IrcUser &ctx, long maxSteps,
                        Eigen::Index n) {
   IrcBranch branch;
@@ -99,10 +90,10 @@ IrcBranch followBranch(RgsaddleIrc *session, IrcUser &ctx, long maxSteps,
   Eigen::VectorXd last;
   for (long k = 0; k < maxSteps && !branch.reachedMinimum; ++k) {
     rgsaddle_report_t report{};
-    checkStatus(rgsaddle_irc_step(session, surfaceCallback, &ctx, &report),
-                "rgsaddle_irc_step");
-    checkStatus(rgsaddle_irc_position(session, x.data()),
-                "rgsaddle_irc_position");
+    checkRgsaddle(rgsaddle_irc_step(session, surfaceCallback, &ctx, &report),
+                  "rgsaddle_irc_step");
+    checkRgsaddle(rgsaddle_irc_position(session, x.data()),
+                  "rgsaddle_irc_position");
     ++branch.steps;
     // rgsaddle reports a minimum only after the first step and at a largest
     // atomic force at or below config.force_tol, which followIrc sets.

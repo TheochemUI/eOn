@@ -35,7 +35,7 @@ fortran-compiler = ">=1.10.0,<2"
 pyyaml = ">=6.0,<7"
 sccache = ">=0.8,<1"
 quill = ">=11.0.2,<12"
-rust = ">=1.88,<2"
+rust = ">=1.89,<2"
 # Direct RGPOT (non-Windows) links rgpot's NWChem/CPMD frontends, which need
 # Cap'n Proto. Windows builds leave that arm off.
 capnproto = ">=1.0,<2"

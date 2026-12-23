@@ -130,10 +130,9 @@ configure error. ``-Dwith_xtsci=true`` is the deprecated spelling of
 cargo cinstall --release --features capi --prefix="$PREFIX"
 ```
 
-rgmin 0.5.0 and 0.6.0, as well as the LI-NEB build's pinned 0.7.0
-candidate, install the C header and its DLPack dependency. With an
-older checkout that generates its header, copy the C++-compatible headers
-from that checkout into the same prefix:
+rgmin 0.5.0 and newer install the C header and its DLPack dependency.
+With an older checkout that generates its header, copy the C++-compatible
+headers from that checkout into the same prefix:
 
 ```{code-block} bash
 cp include/rgmin.h "$PREFIX/include/"
@@ -173,7 +172,8 @@ checks the eindir ABI stamp, the gradient feature bit, and the semantic
 descriptor (eV, angstrom, analytic forces) before dispatch.
 ``Optimizer::run`` then calls ``rgmin_minimize_eindir`` unless the step
 needs a host Hessian, the method is ``fire2``, ``precon`` is
-``rgmin_exp``, or the session explicitly selects the L-BFGS line search.
+``rgmin_exp``, the force has no energy (a collective IDPP path), or the
+session explicitly selects the L-BFGS line search.
 For ordinary Euclidean energy minimization eOn uses strong Wolfe L-BFGS
 with either the scalar or exponential inverse-Hessian seed. ``step()`` stays one
 ``rgmin_solver_t`` iteration. Both paths give ``fire``, ``fire2`` and
@@ -203,6 +203,15 @@ window used by the rematch INI. The pair / Lindh matrix is still
 built in eOn. Two-loop plus that matrix is \(H_0 = P^{-1}\);
 ``qn_step = newton`` is regularized Newton on the same ``P``.
 ``method = newton`` is a different, memoryless Newton solver.
+
+A band and a min-mode saddle search follow a force that no energy belongs
+to, so no energy can judge their steps and ``accept`` does not apply.
+There ``method = lbfgs`` takes one step of at most ``max_move`` per force
+call, with the memory resets and the first scale of eOn's own L-BFGS, and
+``fire``, ``fire2``, ``quickmin`` and ``bb`` take one force call per step
+as well. The other methods search along a line for a lower energy. They
+are for minimizations. The search ends at the tolerance of the band or of
+the saddle search, also when ``[Optimizer] converged_force`` is larger.
 
 The native ``[LBFGS]`` optimizer is unchanged. ``lbfgs_step``,
 ``lbfgs_precon``, and ``lbfgs_accept`` still drive it, and the
@@ -254,17 +263,33 @@ switch: in such a build the existing keys pick the rgsaddle path.
 
 | Input | Build without rgsaddle | Build with ``-Dwith_rgsaddle=true`` |
 |---|---|---|
-| ``[Nudged Elastic Band] opt_method = lbfgs``, ``fire`` or ``xtsci``, non-geometric spring | eOn optimizer on the band objective | rgsaddle band session |
-| ``[Nudged Elastic Band] opt_method = cg``, ``sd``, ``qm``, or a geometric spring | eOn optimizer | eOn optimizer |
+| ``[Nudged Elastic Band] opt_method = lbfgs``, ``fire`` or ``xtsci``, on a band the session takes | optimizer on the band objective | rgsaddle band session |
+| ``[Nudged Elastic Band] opt_method = cg``, ``sd``, ``qm``, or any other band | optimizer on the band objective | optimizer on the band objective |
+| ``[SOAP NEB] soap_neb_mode = descriptor_riemannian`` | refused | rgsaddle descriptor band session (rgsaddle 2.0.0 or newer) |
 | ``[Saddle Search] min_mode_method = dimer``, ``lanczos`` or ``xtsci`` | eOn dimer or Lanczos (``xtsci`` is an error) | rotation in an rgsaddle session |
 | ``min_mode_method = davidson``, ``gprdimer`` | eOn | eOn |
+
+The session takes a band when it assembles the force that eOn assembles.
+That is a band with
+
+- a uniform spring: no ``geometric_spring``, ``energy_weighted`` or
+  ``onsager_machlup``;
+- the improved tangent: no ``old_tangent``;
+- ``doubly_nudged`` only together with ``doubly_nudged_switching``;
+- every fixed atom held on all three axes, and at one place in every
+  image, the product included.
+
+The optimizer on the band objective steps every other band, so both builds
+converge on the same force. For ``opt_method = xtsci`` that optimizer is
+rgmin's, and a build without rgmin refuses the band.
 
 ``eonclient --features`` lists ``rgsaddle band and min-mode`` in such a
 build. In the band session ``[Xtsci] method = fire`` is the band stepper
 and ``method = lbfgs`` selects the L-BFGS session; ``opt_method = lbfgs``
 and ``fire`` pick the matching stepper. ``[Optimizer] refine_*`` does not
 apply to a band stepped by rgsaddle. Matter still owns the images, and
-the NEB loop still owns climbing policy, resampling, and the spline.
+the NEB loop owns resampling and the spline. The session chooses its own
+climbing image, by the rule in <project:neb.md>.
 The surface callback returns a status. The first band request carries
 every image. Later requests carry the interior images, or one image.
 When the coordinates already match, that image stays put and its energy

@@ -150,10 +150,10 @@ public:
       : ObjectiveFunction(params), idpp_obj(idpp), zbl_pot(zbl), path(p),
         zbl_weight(weight) {}
 
-  double getEnergy() override {
-    // IDPP "Energy" (Residual) + ZBL Energy
-    return idpp_obj->getEnergy();
-  }
+  // The IDPP residual alone. The repulsion enters the gradient only, so no
+  // energy test may judge a step of this objective.
+  double getEnergy() override { return idpp_obj->getEnergy(); }
+  bool gradientMatchesEnergy() const override { return false; }
 
   VectorXd getGradient(bool fdstep = false) override {
     // 1. Get IDPP Gradient (forces atoms towards interpolated distances)

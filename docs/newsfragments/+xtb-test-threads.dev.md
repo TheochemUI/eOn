@@ -1,0 +1,1 @@
+The XTB test programs run with one OpenMP thread each. Meson starts one program per core, and with one thread per core in each program `test_xtb` took between 0.3 and more than 30 seconds on the Windows runner.

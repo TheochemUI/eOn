@@ -12,6 +12,8 @@
 #include <limits>
 #include <stdexcept>
 
+#include "SafeMath.h"
+
 namespace eonc::tunneling {
 
 /// Exact Gaussian elimination of a stable physical mass-weighted harmonic bath.
@@ -118,7 +120,7 @@ public:
       if (!(z > 0) || !std::isfinite(z))
         throw std::invalid_argument(
             "thermal bath frequency overflows or underflows");
-      value -= z / 2 + std::log(-std::expm1(-z));
+      value -= safemath::log_two_sinh(z / 2);
     }
     return value;
   }

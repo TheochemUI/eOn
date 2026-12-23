@@ -53,6 +53,30 @@ inline constexpr double eps = 1e-300;
   return std::atan(num / denom);
 }
 
+/// ln(2 sinh x) for x > 0, finite for every finite x. The sinh itself
+/// overflows above x = 710.
+[[nodiscard]] inline double log_two_sinh(double x) {
+#ifdef EON_HAS_RGSAFEMATH
+  return x + rgsafemath_log1mexp(2.0 * x);
+#else
+  return x + std::log(-std::expm1(-2.0 * x));
+#endif
+}
+
+/// ln(exp(a) + exp(b)). Minus infinity is the logarithm of an empty term.
+[[nodiscard]] inline double log_add_exp(double a, double b) {
+#ifdef EON_HAS_RGSAFEMATH
+  return rgsafemath_log_add_exp_certified(a, b);
+#else
+  const double hi = a < b ? b : a;
+  const double lo = a < b ? a : b;
+  if (std::isinf(lo)) {
+    return hi;
+  }
+  return hi + std::log1p(std::exp(lo - hi));
+#endif
+}
+
 } // namespace eonc::safemath
 
 // Eigen-dependent utilities, available only when Eigen is already included.

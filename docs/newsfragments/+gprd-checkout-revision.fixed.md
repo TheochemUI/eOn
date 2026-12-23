@@ -1,0 +1,1 @@
+The install page and the messages about `min_mode_method = gprdimer` name the gpridge revision that eOn builds against, and a test keeps it equal to the one the GP dimer workflow builds. They asked for any checkout of `gpr_optim`, and a current one does not configure inside eOn.

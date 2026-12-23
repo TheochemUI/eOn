@@ -1278,6 +1278,26 @@ int load_ini(const INIReader &ini, Parameters &params) {
           neb_section, "minimize_endpoints_for_ipath",
           ParametersLoadAccess::neb_options(params).endpoints.use_path_file);
 
+  // [SOAP NEB] //
+
+  const std::string soap_section = "SOAP NEB";
+  auto &soap = ParametersLoadAccess::neb_options(params).soap;
+  soap.mode = toLowerCase(ini.Get(soap_section, "soap_neb_mode", soap.mode));
+  soap.damping = ini.GetReal(soap_section, "tikhonov_lambda", soap.damping);
+  soap.project_tangent = ini.GetBoolean(
+      soap_section, "project_tangent_to_manifold", soap.project_tangent);
+  soap.geodesic_init = ini.GetBoolean(soap_section, "geodesic_descriptor_init",
+                                      soap.geodesic_init);
+  soap.max_move = ini.GetReal(soap_section, "max_move", soap.max_move);
+  soap.cutoff = ini.GetReal(soap_section, "cutoff_radius", soap.cutoff);
+  soap.smoothing_width =
+      ini.GetReal(soap_section, "smoothing_width", soap.smoothing_width);
+  soap.density_width =
+      ini.GetReal(soap_section, "density_width", soap.density_width);
+  soap.max_radial = ini.GetInteger(soap_section, "max_radial", soap.max_radial);
+  soap.max_angular =
+      ini.GetInteger(soap_section, "max_angular", soap.max_angular);
+
   // [Dynamics] //
 
   ParametersLoadAccess::dynamics_options(params).time_step_input = ini.GetReal(

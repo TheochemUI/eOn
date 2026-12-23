@@ -46,6 +46,7 @@ MODEL_INI_SECTION: dict[str, str] = {
     "SaddleSearchConfig": "Saddle Search",
     "DimerConfig": "Dimer",
     "NudgedElasticBandConfig": "Nudged Elastic Band",
+    "SoapNebConfig": "SOAP NEB",
     "LanczosConfig": "Lanczos",
     "DavidsonConfig": "Davidson",
     "ARTnConfig": "ARTn",

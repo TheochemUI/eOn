@@ -1,0 +1,1 @@
+The bundled rginstanton is 0.6.0 instead of 0.1.0. The Morse tutorial keeps its action and its rate and takes 492 surface calls instead of 534. For a molecule the library now removes rigid motion from the forces on the interior images. Building it from source needs Rust 1.89 or newer.

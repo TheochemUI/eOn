@@ -287,18 +287,15 @@ Eigen::VectorXd LBFGS::getStep(double a_maxMove, const Eigen::VectorXd &a_f) {
     return eonc::geometry::maxAtomMotionAppliedV(H0 * f, a_maxMove);
   }
 
-  double vd =
-      eonc::exact::dot(eonc::exact::normalized(d), eonc::exact::normalized(f));
-  if (vd > 1.0)
-    vd = 1.0;
-  if (vd < -1.0)
-    vd = -1.0;
-  double angle = eonc::safemath::safe_acos(vd) * (180.0 / eonc::helpers::pi);
-  if (angle > 90.0 && m_optConfig.opts.lbfgs.angle_reset) {
+  // An angle above 90 degrees is a negative d·f. The exact dot product has
+  // the true sign, so every machine resets at the same step; an acos rounds
+  // to 90 for a cosine in (-1.1e-16, 0). The angle is for the log line.
+  if (m_optConfig.opts.lbfgs.angle_reset && eonc::exact::dot(d, f) < 0.0) {
     QUILL_LOG_DEBUG(m_log,
                     "[LBFGS] reset memory, angle between LBFGS angle and "
                     "force too large: {:.4f}",
-                    angle);
+                    eonc::safemath::safe_angle(d, f) *
+                        (180.0 / eonc::helpers::pi));
     reset();
     return eonc::geometry::maxAtomMotionAppliedV(H0 * f, a_maxMove);
   }

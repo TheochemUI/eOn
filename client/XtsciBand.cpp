@@ -14,16 +14,21 @@
 #include "eon/NudgedElasticBand.h"
 #include "eon/SolidStateNEB.h"
 
+#include "BandSurface.h"
 #include "ForEachImage.h"
 
 #include "RgsaddleBandRequest.h"
+#include "RgsaddleStatus.h"
 
 #include <algorithm>
+#include <cmath>
 #include <cstddef>
+#include <cstdint>
 #include <format>
 #include <iostream>
 #include <stdexcept>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace eonc {
@@ -43,8 +48,7 @@ rgsaddle_status_t solidSurfaceCallback(void *user,
                                             : xtsciSolidBandSurface(self, req));
 }
 
-// rgsaddle cells are row-major with rows the lattice vectors, as eOn's
-// cell rows are; Eigen stores a Matrix3d column-major.
+// rgsaddle cells are row-major with rows the lattice vectors.
 void cellToRowMajor(const Matrix3d &cell, double *out) {
   for (int r = 0; r < 3; ++r) {
     for (int c = 0; c < 3; ++c) {
@@ -70,29 +74,53 @@ rgsaddle_status_t surfaceCallback(void *user, rgsaddle_surface_request_t *req) {
       self == nullptr ? RGSADDLE_SURFACE_FAILED : xtsciBandSurface(self, req));
 }
 
-void checkStatus(int rc, const char *what) {
-  if (rc == RGSADDLE_OK) {
-    return;
+// Every image holds the same atoms, each on all three axes, at one place.
+bool fixedAtomsShareOnePlace(const NudgedElasticBand &neb) {
+  // rgsaddle takes two rows of an atom for one place within this distance.
+  constexpr double samePlace = 1e-10;
+  const Matter &first = *neb.path.front();
+  // A solid-state band moves an atom with its cell. The origin alone is one
+  // place in every cell.
+  AtomMatrix anchor = AtomMatrix::Zero(neb.atoms, 3);
+  if (!neb.solidState()) {
+    anchor = first.getPositions();
   }
-  throw std::runtime_error(
-      std::string(what) + ": " +
-      rgsaddle_status_name(static_cast<rgsaddle_status_t>(rc)));
+  for (const auto &image : neb.path) {
+    const AtomMatrix shift = image->pbc(image->getPositions() - anchor);
+    for (long j = 0; j < neb.atoms; ++j) {
+      const auto mask = image->getFixedMask(j);
+      const bool any = mask[0] || mask[1] || mask[2];
+      const bool all = mask[0] && mask[1] && mask[2];
+      if (mask != first.getFixedMask(j) || any != all ||
+          (all && shift.row(j).cwiseAbs().maxCoeff() > samePlace)) {
+        return false;
+      }
+    }
+  }
+  return true;
 }
 
-int32_t tangentKind(const neb_options_t &neb) {
-  return neb.climbing_image.use_old_tangent ? RGSADDLE_TANGENT_SIMPLE
-                                            : RGSADDLE_TANGENT_IMPROVED;
-}
+#if RGSADDLE_ABI_MINOR >= 22
+// The norm the climbing trigger is measured in, and the factor that turns a
+// value of eOn's convergence metric into it.
+struct ForceGate {
+  rgsaddle_force_gate_t norm;
+  double scale;
+};
 
-int32_t springKind(const neb_options_t &neb) {
-  if (neb.spring.om.enabled) {
-    return RGSADDLE_SPRING_ONSAGER_MACHLUP;
+ForceGate forceGate(std::string_view metric, long images) {
+  if (metric == "max_atom") {
+    return {RGSADDLE_FORCE_MAX_ATOM, 1.0};
   }
-  if (neb.spring.weighting.enabled) {
-    return RGSADDLE_SPRING_WEIGHTED;
+  if (metric == "max_component") {
+    return {RGSADDLE_FORCE_LINF, 1.0};
   }
-  return RGSADDLE_SPRING_UNIFORM;
+  // eOn takes the largest image norm. rgsaddle's norm spans the interior
+  // images, so over the root of their number it is the root mean square of
+  // the image norms, which is at most the largest of them.
+  return {RGSADDLE_FORCE_L2, std::sqrt(static_cast<double>(images))};
 }
+#endif
 
 int32_t projectionKind(const neb_options_t &neb) {
   if (neb.spring.use_elastic_band) {
@@ -103,17 +131,6 @@ int32_t projectionKind(const neb_options_t &neb) {
   }
   return RGSADDLE_PROJECTION_NEB;
 }
-
-#ifdef WITH_RGSADDLE_BAND_PRECON
-bool bandHasFixedAtoms(const NudgedElasticBand &neb) {
-  for (const auto &image : neb.path) {
-    if (image->numberOfFreeAtoms() < image->numberOfAtoms()) {
-      return true;
-    }
-  }
-  return false;
-}
-#endif
 
 // band_precon and band_stepper, refused here where rgsaddle 0.3.0 would
 // refuse the metric. A library older than ABI minor 22 reads ODE12r as
@@ -158,16 +175,13 @@ void checkBandOptions(const NudgedElasticBand &neb, const neb_options_t &opt,
     throw std::invalid_argument(
         "band_precon = exp needs at least two atoms per image");
   }
-  if (springKind(opt) != RGSADDLE_SPRING_UNIFORM) {
+  if (std::min<uint32_t>(stamp.minor, RGSADDLE_ABI_MINOR) < 39 &&
+      neb.path.front()->numberOfFixedAtoms() > 0) {
     throw std::invalid_argument(
-        "band_precon = exp needs a uniform spring; energy_weighted and "
-        "onsager_machlup are refused");
-  }
-  if (bandHasFixedAtoms(neb)) {
-    throw std::invalid_argument(
-        "band_precon = exp is refused with fixed atoms: the rgsaddle band "
-        "metric has no fixed-atom mask, so the step would move fixed atoms "
-        "that eOn pins back. Free every atom, or keep band_precon = none");
+        "band_precon = exp with fixed atoms needs rgsaddle 0.5.0 or newer: "
+        "the band metric of an older one has no fixed-atom mask, so the step "
+        "would move fixed atoms that eOn pins back. Free every atom, or keep "
+        "band_precon = none");
   }
 #endif
 }
@@ -277,15 +291,6 @@ int xtsciBandSurface(void *user, void *request) {
       return RGSADDLE_SHAPE;
     }
     const auto dof = static_cast<Eigen::Index>(3 * nAtoms);
-    std::vector<Matter *> carried;
-    std::vector<long> owners;
-    carried.reserve(static_cast<size_t>(rows));
-    owners.reserve(static_cast<size_t>(rows));
-    for (int64_t r = 0; r < rows; ++r) {
-      const auto i = static_cast<size_t>(first + r);
-      carried.push_back(neb->path[i].get());
-      owners.push_back(neb->imageOwner(i));
-    }
     // Row r: the session's coordinates onto its image. The fixed endpoints
     // and a start point the band already evaluated come back from the
     // image's own cache.
@@ -297,41 +302,8 @@ int xtsciBandSurface(void *user, void *request) {
       }
       moveTo(*neb->path[i], pos);
     };
-    auto report = [&](int64_t r) {
-      Matter &image = *carried[static_cast<size_t>(r)];
-      req->energies[r] = image.getPotentialEnergy();
-      const double *src = image.getForces().data();
-      double *grad = req->gradients + r * dof;
-      for (Eigen::Index k = 0; k < dof; ++k) {
-        grad[k] = -src[k];
-      }
-    };
-    Potential &pot = *carried.front()->getPotential();
-    if (self->m_threads && rows > 1 && !pot.supportsBatchEvaluation() &&
-        eonc::canComputeConcurrently(carried)) {
-      // One pass on the image pool: each row is placed, evaluated and
-      // read back on the thread that took it.
-      eonc::forEachImage(static_cast<long>(rows), [&](long k) {
-        const auto r = static_cast<int64_t>(k - 1);
-        place(r);
-        Matter &image = *carried[static_cast<size_t>(r)];
-        if (image.needsForceUpdate()) {
-          image.getForcesRaw();
-        }
-        report(r);
-      });
-    } else {
-      for (int64_t r = 0; r < rows; ++r) {
-        place(r);
-      }
-      // One batch for every carried image, so calculator groups or a
-      // batched model take them together; otherwise in turn. Each image
-      // carries its band identity, as in the classic update.
-      eonc::evaluateTogether(pot, carried, false, owners);
-      for (int64_t r = 0; r < rows; ++r) {
-        report(r);
-      }
-    }
+    eonc::neb::evaluateBandRows(*neb, first, rows, place, req->energies,
+                                req->gradients, self->m_threads);
     return RGSADDLE_OK;
   } catch (...) {
     return RGSADDLE_SURFACE_FAILED;
@@ -426,35 +398,49 @@ int xtsciSolidBandSurface([[maybe_unused]] void *user,
 #endif
 }
 
+bool XtsciBand::carries(const NudgedElasticBand &neb,
+                        const neb_options_t &options) {
+  const auto &spring = options.spring;
+  const bool uniform =
+      !spring.geometric && !spring.om.enabled && !spring.weighting.enabled;
+  // rgsaddle's doubly nudged force always has the switching function. The
+  // plain elastic band goes before the doubly nudged one, here as in eOn.
+  const bool projected =
+      spring.use_elastic_band || !spring.doubly_nudged || spring.use_switching;
+  return uniform && projected && !options.climbing_image.use_old_tangent &&
+         neb.path.front()->numberOfFreeAtoms() > 0 &&
+         fixedAtomsShareOnePlace(neb);
+}
+
 XtsciBand::XtsciBand(NudgedElasticBand &neb, const Parameters &params)
     : m_neb{&neb},
       m_maxMove{params.optimizer_options().max_move},
       m_threads{params.main_options().parallel} {
   rgsaddle_version_t stamp{};
-  checkStatus(rgsaddle_abi_stamp(&stamp), "rgsaddle_abi_stamp");
+  checkRgsaddle(rgsaddle_abi_stamp(&stamp), "rgsaddle_abi_stamp");
   if (stamp.major != RGSADDLE_ABI_MAJOR) {
     throw std::runtime_error("incompatible rgsaddle ABI");
   }
   const auto &nebOpt = params.neb_options();
   checkBandOptions(neb, nebOpt, stamp);
+  if (!carries(neb, nebOpt)) {
+    throw std::invalid_argument(
+        "the rgsaddle band takes a uniform spring, the improved tangent, "
+        "doubly_nudged only with doubly_nudged_switching, a free atom, and "
+        "each fixed atom held on all three axes at one place in every image");
+  }
   const auto nImages = static_cast<int64_t>(neb.numImages + 2);
   const auto nAtoms = static_cast<int64_t>(neb.atoms);
   if (nImages < 3 || nAtoms < 1) {
     throw std::runtime_error("rgsaddle band needs at least 3 images");
   }
-  if (springKind(nebOpt) == RGSADDLE_SPRING_WEIGHTED) {
-    m_springKs.assign(static_cast<size_t>(nImages - 1), nebOpt.spring.constant);
-  }
   rgsaddle_band_config_t config{};
   config.version = RGSADDLE_VERSION_INIT;
-  // eOn removes the mean force of an image only when every atom is free
-  // (eonc::neb::zeroTranslation). With a fixed atom the mean stays, so the
-  // session never pushes fixed atoms that the host pins back after the step.
-  config.flags = 0;
-  if (!neb.path.empty() &&
-      neb.path[0]->numberOfFreeAtoms() < neb.path[0]->numberOfAtoms()) {
-    config.flags |= RGSADDLE_BAND_KEEP_TRANSLATION;
-  }
+  // eOn removes the mean force only along an axis on which no atom is fixed
+  // (eonc::neb::constrainForce). The session keeps the mean for a fixed-atom
+  // mask by itself; the flag says the same to a library without that mask.
+  const std::vector<uint8_t> fixed = neb::fixedAtomMask(*neb.path.front());
+  config.flags = fixed.empty() ? 0 : RGSADDLE_BAND_KEEP_TRANSLATION;
 #if RGSADDLE_ABI_MINOR >= 21
   // From minor 21 a climbing session refines its climbing image alone
   // unless told not to. eOn's own controller runs OCI-NEB (ci_mmf), so
@@ -462,14 +448,23 @@ XtsciBand::XtsciBand(NudgedElasticBand &neb, const Parameters &params)
   // shape the surface callback reads.
   config.flags |= RGSADDLE_BAND_NO_MIN_MODE;
 #endif
-  config.tangent = tangentKind(nebOpt);
-  config.spring = springKind(nebOpt);
+  config.tangent = RGSADDLE_TANGENT_IMPROVED;
+  config.spring = RGSADDLE_SPRING_UNIFORM;
   config.projection = projectionKind(nebOpt);
   config.method = methodKind(params);
-  config.spring_k = nebOpt.spring.om.enabled
-                        ? nebOpt.spring.constant * nebOpt.spring.om.k_scale
-                        : nebOpt.spring.constant;
-  config.spring_ks = m_springKs.empty() ? nullptr : m_springKs.data();
+  config.spring_k = nebOpt.spring.constant;
+  config.spring_ks = nullptr;
+  double triggerForce = nebOpt.climbing_image.trigger_force;
+#if RGSADDLE_ABI_MINOR >= 22
+  // A library older than minor 22 measures the trigger in the largest force
+  // component, whatever the convergence metric is.
+  const bool gated = stamp.minor >= 22;
+  const ForceGate gate =
+      forceGate(params.optimizer_options().convergence_metric, neb.numImages);
+  if (gated) {
+    triggerForce *= gate.scale;
+  }
+#endif
   if (nebOpt.climbing_image.enabled) {
 #if RGSADDLE_ABI_MINOR >= 17
     // eOn's ci_after and ci_after_rel as given; either may be 0.
@@ -480,7 +475,7 @@ XtsciBand::XtsciBand(NudgedElasticBand &neb, const Parameters &params)
                                    ? nebOpt.climbing_image.trigger_factor
                                    : 1.0e-300;
 #endif
-    config.ci_trigger_force = nebOpt.climbing_image.trigger_force;
+    config.ci_trigger_force = triggerForce;
   } else {
     config.ci_trigger_factor = 0.0;
     config.ci_trigger_force = 0.0;
@@ -501,6 +496,15 @@ XtsciBand::XtsciBand(NudgedElasticBand &neb, const Parameters &params)
     std::copy(pos.data(), pos.data() + pos.size(),
               positions.begin() + static_cast<std::ptrdiff_t>(i * pos.size()));
   }
+  // The destructor of a half-built object does not run, so a refused setting
+  // frees the session here.
+  [[maybe_unused]] auto apply = [this](int rc, const char *what) {
+    if (rc != RGSADDLE_OK) {
+      rgsaddle_band_free(m_band);
+      m_band = nullptr;
+    }
+    checkRgsaddle(rc, what);
+  };
   if (m_solid) {
 #if RGSADDLE_ABI_MINOR >= 17
     // Each image keeps its cell; prepareSolidState already put every cell
@@ -516,6 +520,12 @@ XtsciBand::XtsciBand(NudgedElasticBand &neb, const Parameters &params)
     if (m_band == nullptr) {
       throw std::runtime_error("rgsaddle_band_create_solid failed");
     }
+#if RGSADDLE_ABI_MINOR >= 22
+    if (gated) {
+      apply(rgsaddle_band_set_force_gate(m_band, gate.norm),
+            "rgsaddle_band_set_force_gate");
+    }
+#endif
     return;
 #else
     throw std::runtime_error(
@@ -530,28 +540,33 @@ XtsciBand::XtsciBand(NudgedElasticBand &neb, const Parameters &params)
   if (m_band == nullptr) {
     throw std::runtime_error("rgsaddle_band_create failed");
   }
+#if RGSADDLE_ABI_MINOR >= 22
+  if (gated) {
+    apply(rgsaddle_band_set_force_gate(m_band, gate.norm),
+          "rgsaddle_band_set_force_gate");
+  }
+#endif
+#if RGSADDLE_ABI_MINOR >= 39
+  // The session holds these atoms, and the exp metric leaves them out.
+  if (stamp.minor >= 39 && !fixed.empty()) {
+    apply(rgsaddle_band_set_fixed_atoms(m_band, fixed.data(), nAtoms),
+          "rgsaddle_band_set_fixed_atoms");
+  }
+#endif
 #if RGSADDLE_ABI_MINOR >= 40
   // Plain CI-NEB stops on the band force. The optional curvature
   // certification displaces the climbing image to probe its Hessian.
   if (stamp.minor >= 40 && !nebOpt.climbing_image.ocineb.use_mmf) {
-    const int rc = rgsaddle_band_set_saddle_check(m_band, nullptr);
-    if (rc != RGSADDLE_OK) {
-      rgsaddle_band_free(m_band);
-      m_band = nullptr;
-      checkStatus(rc, "rgsaddle_band_set_saddle_check");
-    }
+    apply(rgsaddle_band_set_saddle_check(m_band, nullptr),
+          "rgsaddle_band_set_saddle_check");
   }
 #endif
 #ifdef WITH_RGSADDLE_BAND_PRECON
   if (nebOpt.band.precon == "exp") {
     // a, c_stab and r_cut_factor at 0 take rgsaddle's 3, 0.1 and 2.
-    const int rc = rgsaddle_band_set_exp_precon(m_band, 0.0, 0.0,
-                                                nebOpt.band.precon_mu, 0.0);
-    if (rc != RGSADDLE_OK) {
-      rgsaddle_band_free(m_band);
-      m_band = nullptr;
-      checkStatus(rc, "rgsaddle_band_set_exp_precon");
-    }
+    apply(rgsaddle_band_set_exp_precon(m_band, 0.0, 0.0, nebOpt.band.precon_mu,
+                                       0.0),
+          "rgsaddle_band_set_exp_precon");
   }
 #endif
 }
@@ -577,17 +592,17 @@ void XtsciBand::syncFromPath() {
     const AtomMatrix &pos = m_neb->path[static_cast<size_t>(i)]->getPositions();
     std::copy(pos.data(), pos.data() + dof, positions.begin() + i * dof);
   });
-  checkStatus(rgsaddle_band_set_positions(m_band, positions.data()),
-              "rgsaddle_band_set_positions");
+  checkRgsaddle(rgsaddle_band_set_positions(m_band, positions.data()),
+                "rgsaddle_band_set_positions");
 }
 
 void XtsciBand::reset() {
 #if RGSADDLE_ABI_MINOR >= 5
   // Same surface: drop the optimizer history and climbing state, keep the
   // endpoint energies and the last evaluation.
-  checkStatus(rgsaddle_band_restart(m_band), "rgsaddle_band_restart");
+  checkRgsaddle(rgsaddle_band_restart(m_band), "rgsaddle_band_restart");
 #else
-  checkStatus(rgsaddle_band_reset(m_band), "rgsaddle_band_reset");
+  checkRgsaddle(rgsaddle_band_reset(m_band), "rgsaddle_band_reset");
 #endif
 }
 
@@ -625,11 +640,11 @@ void XtsciBand::step(double maxMove) {
     return;
   }
 #endif
-  checkStatus(rc, "xts_band_step");
+  checkRgsaddle(rc, "xts_band_step");
   const auto dof = static_cast<std::ptrdiff_t>(m_fixed[0].size());
   std::vector<double> positions(m_fixed.size() * static_cast<size_t>(dof), 0.0);
-  checkStatus(rgsaddle_band_positions(m_band, positions.data()),
-              "rgsaddle_band_positions");
+  checkRgsaddle(rgsaddle_band_positions(m_band, positions.data()),
+                "rgsaddle_band_positions");
   // The session reports -1 until an image climbs; the host then holds no
   // climbing image either, so its convergence test reads the whole band.
   m_neb->climbingImage = report.ci_index > 0 ? report.ci_index : 0;
@@ -708,13 +723,14 @@ void XtsciBand::stepSolid() {
   if (!m_surfaceError.empty()) {
     throw std::invalid_argument(m_surfaceError);
   }
-  checkStatus(rc, "rgsaddle_band_step_solid");
+  checkRgsaddle(rc, "rgsaddle_band_step_solid");
   const auto dof = static_cast<std::ptrdiff_t>(3 * nAtoms);
   std::vector<double> positions(static_cast<size_t>(nImages * dof));
   std::vector<double> cells(static_cast<size_t>(nImages * 9));
-  checkStatus(rgsaddle_band_positions(m_band, positions.data()),
-              "rgsaddle_band_positions");
-  checkStatus(rgsaddle_band_cells(m_band, cells.data()), "rgsaddle_band_cells");
+  checkRgsaddle(rgsaddle_band_positions(m_band, positions.data()),
+                "rgsaddle_band_positions");
+  checkRgsaddle(rgsaddle_band_cells(m_band, cells.data()),
+                "rgsaddle_band_cells");
   for (int64_t i = 1; i + 1 < nImages; ++i) {
     Matter &image = *m_neb->path[static_cast<size_t>(i)];
     AtomMatrix pos =

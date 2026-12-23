@@ -16,13 +16,6 @@
 
 namespace eonc::neb {
 
-/// Compute the tangent vector at image i using the improved tangent scheme.
-/// Returns a normalized tangent vector.
-AtomMatrix computeTangent(const AtomMatrix &posDiffNext,
-                          const AtomMatrix &posDiffPrev, double energy,
-                          double energyPrev, double energyNext,
-                          bool use_old_tangent);
-
 /// Compute the perpendicular component of force relative to the tangent.
 AtomMatrix forcePerp(const AtomMatrix &force, const AtomMatrix &tangent);
 
@@ -38,7 +31,10 @@ AtomMatrix climbingImageForce(const AtomMatrix &force,
 AtomMatrix computeDNEB(const AtomMatrix &forceSpring, const AtomMatrix &tangent,
                        const AtomMatrix &forcePerp, bool useSwitching = true);
 
-/// Zero net translational force for fully free systems.
-void zeroTranslation(AtomMatrix &projectedForce, int nFreeAtoms, int nAtoms);
+/// Zero the fixed coordinates of an image's force, then remove its mean along
+/// every axis on which no atom is fixed: a rigid shift along such an axis
+/// changes no energy. One atom alone keeps its force. `free` is
+/// Matter::getFree(), 1 for a free coordinate and 0 for a fixed one.
+void constrainForce(AtomMatrix &force, const AtomMatrix &free);
 
 } // namespace eonc::neb

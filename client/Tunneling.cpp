@@ -22,6 +22,7 @@
 #include "eon/Parameters.h"
 #include "eon/PotentialOwner.h"
 #include "eon/RingPolymerPotential.h"
+#include "eon/SafeMath.h"
 
 #include <Eigen/Eigenvalues>
 #include <Eigen/LU>
@@ -510,13 +511,6 @@ double wkbLogRateAlongPath(const Profile &profile, double beta,
   // factor has died. E is measured from the reactant.
   const double eMax = barrier + 40.0 / beta;
   const int points = 600;
-  auto logAdd = [](double a, double b) {
-    if (a == -std::numeric_limits<double>::infinity()) {
-      return b;
-    }
-    const double m = std::max(a, b);
-    return m + std::log(std::exp(a - m) + std::exp(b - m));
-  };
   double logTerms = -std::numeric_limits<double>::infinity();
   double prevLog = -std::numeric_limits<double>::infinity();
   double prevE = 0.0;
@@ -532,15 +526,15 @@ double wkbLogRateAlongPath(const Profile &profile, double beta,
         theta > 20.0 ? -2.0 * theta : -std::log1p(std::exp(2.0 * theta));
     const double logF = logP - beta * energy;
     if (k > 0) {
-      const double segment =
-          std::log(0.5 * (energy - prevE)) + logAdd(prevLog, logF);
-      logTerms = logAdd(logTerms, segment);
+      const double segment = std::log(0.5 * (energy - prevE)) +
+                             safemath::log_add_exp(prevLog, logF);
+      logTerms = safemath::log_add_exp(logTerms, segment);
     }
     prevLog = logF;
     prevE = energy;
   }
   const double logFlux = logTerms - std::log(2.0 * std::numbers::pi * kHbar);
-  return logFlux + std::log(2.0 * std::sinh(0.5 * beta * hwReactant));
+  return logFlux + safemath::log_two_sinh(0.5 * beta * hwReactant);
 }
 
 Profile bandProfile(const std::vector<std::shared_ptr<Matter>> &band,
@@ -5471,8 +5465,6 @@ double quantumHarmonicTstLogRate(const MatrixXd &hessReactant,
     throw std::overflow_error(
         "harmonic TST: beta hbar is not finite and positive");
   }
-  // ln(2 sinh(x / 2)) without overflow for large x, and without the
-  // cancellation of 1 - exp(-x) for small x.
   auto logTwoSinhHalf = [bh](double omega) {
     if (omega > 1.0 && bh > std::numeric_limits<double>::max() / omega) {
       throw std::overflow_error("harmonic TST: beta hbar omega overflows");
@@ -5481,7 +5473,7 @@ double quantumHarmonicTstLogRate(const MatrixXd &hessReactant,
     if (!(x > 0.0)) {
       throw std::underflow_error("harmonic TST: beta hbar omega underflows");
     }
-    return 0.5 * x + std::log(-std::expm1(-x));
+    return safemath::log_two_sinh(0.5 * x);
   };
   double logRatio = 0.0;
   for (long m = 0; m < lr.size(); ++m) {
