@@ -88,13 +88,13 @@ default Pixi shell as described in {doc}`../install/index`. In that shell,
 run the project's `ensure_cbindgen` task for the readcon build, which
 requires cbindgen 0.29.0 or newer. Install the rginstanton C library under
 a private prefix with the Rust and C/C++ toolchains from that shell.
-rginstanton 0.6.0 needs Rust 1.89 or newer.
+rginstanton 0.7.0 needs Rust 1.89 or newer.
 
 ```bash
 pixi run ensure_cbindgen
 prefix="$PWD/build-lineb-deps"
 mkdir -p "$prefix"
-git clone --branch v0.6.0 --depth 1 https://github.com/lode-org/rginstanton.git "$prefix/src/rginstanton"
+git clone --branch v0.7.0 --depth 1 https://github.com/lode-org/rginstanton.git "$prefix/src/rginstanton"
 cargo install cargo-c --version 0.10.23 --locked --root "$prefix/tools"
 export PATH="$prefix/tools/bin:$PATH"
 export CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER="$CC"
@@ -145,7 +145,7 @@ print(counts["surface_calls"])
 print(counts["potential_calls"])
 ```
 
-With rginstanton 0.6.0 the action is 36.6004. The solver requests
+With rginstanton 0.7.0 the action is 36.6004. The solver requests
 492 surface evaluations, distributed across seeding (104), optimization
 (9), path preparation (119), dynamics (195), and quadrature (65).
 With rginstanton 0.1.0, which eOn 3.7.1 bundles, the action is the same and
