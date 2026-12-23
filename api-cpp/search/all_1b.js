@@ -14,7 +14,6 @@ var searchData=
   ['zeroeigenvalue_11',['zeroEigenvalue',['../structeonc_1_1tunneling_1_1RingSpectrum.html#a704e4e56e2ca7eb7e1d1f0fb28f1b8ef',1,'eonc::tunneling::RingSpectrum::zeroEigenvalue'],['../structeonc_1_1tunneling_1_1RateInstanton.html#a68fc9f409e43c5fa7b08d40ea8cfcd60',1,'eonc::tunneling::RateInstanton::zeroEigenvalue']]],
   ['zeromode_12',['zeroMode',['../structeonc_1_1tunneling_1_1Instanton.html#a2e55a8e3a2a96d8bf7e8ea96ad4cde11',1,'eonc::tunneling::Instanton']]],
   ['zeropointdifference_13',['zeroPointDifference',['../namespaceeonc_1_1tunneling.html#a17cfc6419320d8b3ad88acb7efeac72f',1,'eonc::tunneling']]],
-  ['zerotranslation_14',['zeroTranslation',['../namespaceeonc_1_1neb.html#a321f9a64a7765a9c96e31a75f6fac665',1,'eonc::neb']]],
-  ['zoom_15',['zoom',['../structeonc_1_1neb__options__t.html#a25d97fc22a3afb5d8301ed36665b183b',1,'eonc::neb_options_t']]],
-  ['zoom_5foptions_5ft_16',['zoom_options_t',['../structeonc_1_1neb__options__t_1_1zoom__options__t.html',1,'eonc::neb_options_t']]]
+  ['zoom_14',['zoom',['../structeonc_1_1neb__options__t.html#a25d97fc22a3afb5d8301ed36665b183b',1,'eonc::neb_options_t']]],
+  ['zoom_5foptions_5ft_15',['zoom_options_t',['../structeonc_1_1neb__options__t_1_1zoom__options__t.html',1,'eonc::neb_options_t']]]
 ];

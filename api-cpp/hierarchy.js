@@ -6,6 +6,10 @@ var hierarchy =
     [ "eonc::ase_orca_options_t", "structeonc_1_1ase__orca__options__t.html", null ],
     [ "eonc::geometry::atom", "structeonc_1_1geometry_1_1atom.html", null ],
     [ "eonc::neb_options_t::band_options_t", "structeonc_1_1neb__options__t_1_1band__options__t.html", null ],
+    [ "eonc::BandSession", "classeonc_1_1BandSession.html", [
+      [ "eonc::DescriptorBand", "classeonc_1_1DescriptorBand.html", null ],
+      [ "eonc::XtsciBand", "classeonc_1_1XtsciBand.html", null ]
+    ] ],
     [ "eonc::tunneling::BandWall", "structeonc_1_1tunneling_1_1BandWall.html", null ],
     [ "eonc::tunneling::BandWalls", "structeonc_1_1tunneling_1_1BandWalls.html", null ],
     [ "eonc::basin_hopping_options_t", "structeonc_1_1basin__hopping__options__t.html", null ],
@@ -290,6 +294,7 @@ var hierarchy =
     [ "eonc::cite::Registry", "classeonc_1_1cite_1_1Registry.html", null ],
     [ "eonc::RegistryLifetime", "structeonc_1_1RegistryLifetime.html", null ],
     [ "eonc::replica_exchange_options_t", "structeonc_1_1replica__exchange__options__t.html", null ],
+    [ "eonc::DescriptorBand::Report", "structeonc_1_1DescriptorBand_1_1Report.html", null ],
     [ "eonc::rgpot_options_t", "structeonc_1_1rgpot__options__t.html", null ],
     [ "RGPotEngine", "classRGPotEngine.html", null ],
     [ "RgpotEngineCallbacks", "structRgpotEngineCallbacks.html", null ],
@@ -308,6 +313,7 @@ var hierarchy =
     [ "eonc::tunneling::RingSeed", "structeonc_1_1tunneling_1_1RingSeed.html", null ],
     [ "eonc::tunneling::RingSpectrum", "structeonc_1_1tunneling_1_1RingSpectrum.html", null ],
     [ "eonc::tunneling::RotationZeroModes", "structeonc_1_1tunneling_1_1RotationZeroModes.html", null ],
+    [ "eonc::DescriptorBand::Row", "structeonc_1_1DescriptorBand_1_1Row.html", null ],
     [ "eonc::RpcCapabilitiesView", "structeonc_1_1RpcCapabilitiesView.html", null ],
     [ "eonc::RpcServerCapabilitiesPair", "structeonc_1_1RpcServerCapabilitiesPair.html", null ],
     [ "eonc::Runtime", "classeonc_1_1Runtime.html", null ],
@@ -327,6 +333,7 @@ var hierarchy =
     [ "eonc::ServeEndpoint", "structeonc_1_1ServeEndpoint.html", null ],
     [ "eonc::shared_flag", "structeonc_1_1shared__flag.html", null ],
     [ "eonc::neb::SimpleTangent", "structeonc_1_1neb_1_1SimpleTangent.html", null ],
+    [ "eonc::neb_options_t::soap_options_t", "structeonc_1_1neb__options__t_1_1soap__options__t.html", null ],
     [ "eonc::socket_nwchem_options_t", "structeonc_1_1socket__nwchem__options__t.html", null ],
     [ "eonc::neb_options_t::solid_state_options_t", "structeonc_1_1neb__options__t_1_1solid__state__options__t.html", null ],
     [ "eonc::tunneling::Splitting", "structeonc_1_1tunneling_1_1Splitting.html", null ],
@@ -349,7 +356,6 @@ var hierarchy =
     [ "XTBEngineLoader", "classXTBEngineLoader.html", null ],
     [ "XTBEngineOptions", "structXTBEngineOptions.html", null ],
     [ "eonc::optimizer_options_t::xtsci_t", "structeonc_1_1optimizer__options__t_1_1xtsci__t.html", null ],
-    [ "eonc::XtsciBand", "classeonc_1_1XtsciBand.html", null ],
     [ "eonc::zbl_options_t", "structeonc_1_1zbl__options__t.html", null ],
     [ "eonc::neb_options_t::zoom_options_t", "structeonc_1_1neb__options__t_1_1zoom__options__t.html", null ]
 ];

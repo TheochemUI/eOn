@@ -351,8 +351,8 @@ left in it. A failed call leaves everything in place for inspection.
 minimizations in a process search, then build a second potential when the
 potential asks for one instance per image. `ext_pot` does. Each instance
 takes the next `extpot_<pid>_<n>`, so the two calls do not share
-`from_eon_to_extpot`. An error on the second thread is stored, the first
-thread is joined, and the stored error is raised. `parallel = false` runs
+`from_eon_to_extpot`, and both run at the same time. When one of them fails,
+the other one ends before the error is raised. `parallel = false` runs
 both images on the one instance, one after the other.
 
 ```{important}

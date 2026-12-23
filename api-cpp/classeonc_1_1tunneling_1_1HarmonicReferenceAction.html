@@ -271,7 +271,7 @@ Private Attributes</h2></td></tr>
 <div class="textblock"><p>Exact nonnegative harmonic-reference links in mass-weighted coordinates. </p>
 <p>tau = beta*hbar/N. Add correction(q) to the sum of physical bead energies; the physical energy zero is retained. The residual-potential splitting is second order, and is exact only when the residual commutes with the reference. This action does not define a real-time transmission factor or rate prefactor. </p>
 
-<p class="definition">Definition at line <a class="el" href="HarmonicReferenceAction_8h_source.html#l00022">22</a> of file <a class="el" href="HarmonicReferenceAction_8h_source.html">HarmonicReferenceAction.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HarmonicReferenceAction_8h_source.html#l00024">24</a> of file <a class="el" href="HarmonicReferenceAction_8h_source.html">HarmonicReferenceAction.h</a>.</p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="ac1fe7c542e58b143bf8cf6ebf38669ac" name="ac1fe7c542e58b143bf8cf6ebf38669ac"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ac1fe7c542e58b143bf8cf6ebf38669ac">&#9670;&#160;</a></span>HarmonicReferenceAction()</h2>
@@ -305,56 +305,56 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="HarmonicReferenceAction_8h_source.html#l00024">24</a> of file <a class="el" href="HarmonicReferenceAction_8h_source.html">HarmonicReferenceAction.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">   26</span>      : <a class="code hl_variable" href="#ad86fb692915bdff7a28a0014bd83f5ba">h0_</a>(h0), <a class="code hl_variable" href="#ae4854052cab8a4ceb6dc4089d310cebf">center_</a>(center) {</div>
-<div class="line"><span class="lineno">   27</span>    <span class="keywordflow">if</span> (!(tau &gt; 0.0) || !std::isfinite(tau) || center.size() == 0 ||</div>
-<div class="line"><span class="lineno">   28</span>        !center.allFinite() || h0.rows() != center.size() ||</div>
-<div class="line"><span class="lineno">   29</span>        h0.cols() != center.size() || !h0.allFinite() ||</div>
-<div class="line"><span class="lineno">   30</span>        !h0.isApprox(h0.transpose(),</div>
-<div class="line"><span class="lineno">   31</span>                     32 * std::numeric_limits&lt;double&gt;::epsilon())) {</div>
-<div class="line"><span class="lineno">   32</span>      <span class="keywordflow">throw</span> std::invalid_argument(</div>
-<div class="line"><span class="lineno">   33</span>          <span class="stringliteral">&quot;harmonic reference requires finite symmetric H0 and positive tau&quot;</span>);</div>
-<div class="line"><span class="lineno">   34</span>    }</div>
-<div class="line"><span class="lineno">   35</span>    <a class="code hl_variable" href="#ad86fb692915bdff7a28a0014bd83f5ba">h0_</a> = 0.5 * h0 + 0.5 * h0.transpose();</div>
-<div class="line"><span class="lineno">   36</span>    Eigen::SelfAdjointEigenSolver&lt;Eigen::MatrixXd&gt; eig(<a class="code hl_variable" href="#ad86fb692915bdff7a28a0014bd83f5ba">h0_</a>);</div>
-<div class="line"><span class="lineno">   37</span>    <span class="keywordflow">if</span> (eig.info() != Eigen::Success || eig.eigenvalues().minCoeff() &lt; 0.0) {</div>
-<div class="line"><span class="lineno">   38</span>      <span class="keywordflow">throw</span> std::invalid_argument(<span class="stringliteral">&quot;harmonic reference requires nonnegative H0&quot;</span>);</div>
-<div class="line"><span class="lineno">   39</span>    }</div>
-<div class="line"><span class="lineno">   40</span>    Eigen::VectorXd b(center.size()), d(center.size());</div>
-<div class="line"><span class="lineno">   41</span>    <a class="code hl_variable" href="#a5598ef21df8762f27aa61be04792c3ad">logMeasurePerBead_</a> = 0.0;</div>
-<div class="line"><span class="lineno">   42</span>    <span class="keywordflow">for</span> (Eigen::Index i = 0; i &lt; center.size(); ++i) {</div>
-<div class="line"><span class="lineno">   43</span>      <span class="keyword">const</span> <span class="keywordtype">double</span> omega = std::sqrt(eig.eigenvalues()[i]);</div>
-<div class="line"><span class="lineno">   44</span>      <span class="keyword">const</span> <span class="keywordtype">double</span> z = tau * omega;</div>
-<div class="line"><span class="lineno">   45</span>      <span class="keywordflow">if</span> (!std::isfinite(z)) {</div>
-<div class="line"><span class="lineno">   46</span>        <span class="keywordflow">throw</span> std::invalid_argument(</div>
-<div class="line"><span class="lineno">   47</span>            <span class="stringliteral">&quot;harmonic reference frequency-time product overflows&quot;</span>);</div>
-<div class="line"><span class="lineno">   48</span>      }</div>
-<div class="line"><span class="lineno">   49</span>      <span class="keywordtype">double</span> logRatio;</div>
-<div class="line"><span class="lineno">   50</span>      <span class="keywordflow">if</span> (z &lt; 1e-4) {</div>
-<div class="line"><span class="lineno">   51</span>        <span class="keyword">const</span> <span class="keywordtype">double</span> z2 = z * z;</div>
-<div class="line"><span class="lineno">   52</span>        <span class="keyword">const</span> <span class="keywordtype">double</span> ratio = 1.0 - z2 / 6.0 + 7.0 * z2 * z2 / 360.0;</div>
-<div class="line"><span class="lineno">   53</span>        b[i] = ratio / tau / tau;</div>
-<div class="line"><span class="lineno">   54</span>        logRatio = -z2 / 6.0 + z2 * z2 / 180.0;</div>
-<div class="line"><span class="lineno">   55</span>      } <span class="keywordflow">else</span> {</div>
-<div class="line"><span class="lineno">   56</span>        logRatio =</div>
-<div class="line"><span class="lineno">   57</span>            std::log(2.0) + std::log(z) - z - std::log(-std::expm1(-2 * z));</div>
-<div class="line"><span class="lineno">   58</span>        b[i] = std::exp(logRatio) / tau / tau;</div>
-<div class="line"><span class="lineno">   59</span>      }</div>
-<div class="line"><span class="lineno">   60</span>      d[i] = 2 * omega * std::tanh(z / 2) / tau;</div>
-<div class="line"><span class="lineno">   61</span>      <a class="code hl_variable" href="#a5598ef21df8762f27aa61be04792c3ad">logMeasurePerBead_</a> += 0.5 * logRatio;</div>
-<div class="line"><span class="lineno">   62</span>    }</div>
-<div class="line"><span class="lineno">   63</span>    <a class="code hl_variable" href="#aa7f28bf32b4a3e458049c8eca918a4fa">b_</a> = eig.eigenvectors() * b.asDiagonal() * eig.eigenvectors().transpose();</div>
-<div class="line"><span class="lineno">   64</span>    <a class="code hl_variable" href="#a1b672fb0e7b90c56240dc45d0fd87c96">d_</a> = eig.eigenvectors() * d.asDiagonal() * eig.eigenvectors().transpose();</div>
-<div class="line"><span class="lineno">   65</span>    <span class="keywordflow">if</span> (!<a class="code hl_variable" href="#aa7f28bf32b4a3e458049c8eca918a4fa">b_</a>.allFinite() || !<a class="code hl_variable" href="#a1b672fb0e7b90c56240dc45d0fd87c96">d_</a>.allFinite() ||</div>
-<div class="line"><span class="lineno">   66</span>        !std::isfinite(<a class="code hl_variable" href="#a5598ef21df8762f27aa61be04792c3ad">logMeasurePerBead_</a>)) {</div>
-<div class="line"><span class="lineno">   67</span>      <span class="keywordflow">throw</span> std::invalid_argument(<span class="stringliteral">&quot;harmonic reference coefficients overflow&quot;</span>);</div>
-<div class="line"><span class="lineno">   68</span>    }</div>
-<div class="line"><span class="lineno">   69</span>  }</div>
-<div class="ttc" id="aclasseonc_1_1tunneling_1_1HarmonicReferenceAction_html_a1b672fb0e7b90c56240dc45d0fd87c96"><div class="ttname"><a href="#a1b672fb0e7b90c56240dc45d0fd87c96">eonc::tunneling::HarmonicReferenceAction::d_</a></div><div class="ttdeci">Eigen::MatrixXd d_</div><div class="ttdef"><b>Definition</b> <a href="HarmonicReferenceAction_8h_source.html#l00129">HarmonicReferenceAction.h:129</a></div></div>
-<div class="ttc" id="aclasseonc_1_1tunneling_1_1HarmonicReferenceAction_html_a5598ef21df8762f27aa61be04792c3ad"><div class="ttname"><a href="#a5598ef21df8762f27aa61be04792c3ad">eonc::tunneling::HarmonicReferenceAction::logMeasurePerBead_</a></div><div class="ttdeci">double logMeasurePerBead_</div><div class="ttdef"><b>Definition</b> <a href="HarmonicReferenceAction_8h_source.html#l00131">HarmonicReferenceAction.h:131</a></div></div>
-<div class="ttc" id="aclasseonc_1_1tunneling_1_1HarmonicReferenceAction_html_aa7f28bf32b4a3e458049c8eca918a4fa"><div class="ttname"><a href="#aa7f28bf32b4a3e458049c8eca918a4fa">eonc::tunneling::HarmonicReferenceAction::b_</a></div><div class="ttdeci">Eigen::MatrixXd b_</div><div class="ttdef"><b>Definition</b> <a href="HarmonicReferenceAction_8h_source.html#l00129">HarmonicReferenceAction.h:129</a></div></div>
-<div class="ttc" id="aclasseonc_1_1tunneling_1_1HarmonicReferenceAction_html_ad86fb692915bdff7a28a0014bd83f5ba"><div class="ttname"><a href="#ad86fb692915bdff7a28a0014bd83f5ba">eonc::tunneling::HarmonicReferenceAction::h0_</a></div><div class="ttdeci">Eigen::MatrixXd h0_</div><div class="ttdef"><b>Definition</b> <a href="HarmonicReferenceAction_8h_source.html#l00129">HarmonicReferenceAction.h:129</a></div></div>
-<div class="ttc" id="aclasseonc_1_1tunneling_1_1HarmonicReferenceAction_html_ae4854052cab8a4ceb6dc4089d310cebf"><div class="ttname"><a href="#ae4854052cab8a4ceb6dc4089d310cebf">eonc::tunneling::HarmonicReferenceAction::center_</a></div><div class="ttdeci">Eigen::VectorXd center_</div><div class="ttdef"><b>Definition</b> <a href="HarmonicReferenceAction_8h_source.html#l00130">HarmonicReferenceAction.h:130</a></div></div>
+<p class="definition">Definition at line <a class="el" href="HarmonicReferenceAction_8h_source.html#l00026">26</a> of file <a class="el" href="HarmonicReferenceAction_8h_source.html">HarmonicReferenceAction.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">   28</span>      : <a class="code hl_variable" href="#ad86fb692915bdff7a28a0014bd83f5ba">h0_</a>(h0), <a class="code hl_variable" href="#ae4854052cab8a4ceb6dc4089d310cebf">center_</a>(center) {</div>
+<div class="line"><span class="lineno">   29</span>    <span class="keywordflow">if</span> (!(tau &gt; 0.0) || !std::isfinite(tau) || center.size() == 0 ||</div>
+<div class="line"><span class="lineno">   30</span>        !center.allFinite() || h0.rows() != center.size() ||</div>
+<div class="line"><span class="lineno">   31</span>        h0.cols() != center.size() || !h0.allFinite() ||</div>
+<div class="line"><span class="lineno">   32</span>        !h0.isApprox(h0.transpose(),</div>
+<div class="line"><span class="lineno">   33</span>                     32 * std::numeric_limits&lt;double&gt;::epsilon())) {</div>
+<div class="line"><span class="lineno">   34</span>      <span class="keywordflow">throw</span> std::invalid_argument(</div>
+<div class="line"><span class="lineno">   35</span>          <span class="stringliteral">&quot;harmonic reference requires finite symmetric H0 and positive tau&quot;</span>);</div>
+<div class="line"><span class="lineno">   36</span>    }</div>
+<div class="line"><span class="lineno">   37</span>    <a class="code hl_variable" href="#ad86fb692915bdff7a28a0014bd83f5ba">h0_</a> = 0.5 * h0 + 0.5 * h0.transpose();</div>
+<div class="line"><span class="lineno">   38</span>    Eigen::SelfAdjointEigenSolver&lt;Eigen::MatrixXd&gt; eig(<a class="code hl_variable" href="#ad86fb692915bdff7a28a0014bd83f5ba">h0_</a>);</div>
+<div class="line"><span class="lineno">   39</span>    <span class="keywordflow">if</span> (eig.info() != Eigen::Success || eig.eigenvalues().minCoeff() &lt; 0.0) {</div>
+<div class="line"><span class="lineno">   40</span>      <span class="keywordflow">throw</span> std::invalid_argument(<span class="stringliteral">&quot;harmonic reference requires nonnegative H0&quot;</span>);</div>
+<div class="line"><span class="lineno">   41</span>    }</div>
+<div class="line"><span class="lineno">   42</span>    Eigen::VectorXd b(center.size()), d(center.size());</div>
+<div class="line"><span class="lineno">   43</span>    <a class="code hl_variable" href="#a5598ef21df8762f27aa61be04792c3ad">logMeasurePerBead_</a> = 0.0;</div>
+<div class="line"><span class="lineno">   44</span>    <span class="keywordflow">for</span> (Eigen::Index i = 0; i &lt; center.size(); ++i) {</div>
+<div class="line"><span class="lineno">   45</span>      <span class="keyword">const</span> <span class="keywordtype">double</span> omega = std::sqrt(eig.eigenvalues()[i]);</div>
+<div class="line"><span class="lineno">   46</span>      <span class="keyword">const</span> <span class="keywordtype">double</span> z = tau * omega;</div>
+<div class="line"><span class="lineno">   47</span>      <span class="keywordflow">if</span> (!std::isfinite(z)) {</div>
+<div class="line"><span class="lineno">   48</span>        <span class="keywordflow">throw</span> std::invalid_argument(</div>
+<div class="line"><span class="lineno">   49</span>            <span class="stringliteral">&quot;harmonic reference frequency-time product overflows&quot;</span>);</div>
+<div class="line"><span class="lineno">   50</span>      }</div>
+<div class="line"><span class="lineno">   51</span>      <span class="keywordtype">double</span> logRatio;</div>
+<div class="line"><span class="lineno">   52</span>      <span class="keywordflow">if</span> (z &lt; 1e-4) {</div>
+<div class="line"><span class="lineno">   53</span>        <span class="keyword">const</span> <span class="keywordtype">double</span> z2 = z * z;</div>
+<div class="line"><span class="lineno">   54</span>        <span class="keyword">const</span> <span class="keywordtype">double</span> ratio = 1.0 - z2 / 6.0 + 7.0 * z2 * z2 / 360.0;</div>
+<div class="line"><span class="lineno">   55</span>        b[i] = ratio / tau / tau;</div>
+<div class="line"><span class="lineno">   56</span>        logRatio = -z2 / 6.0 + z2 * z2 / 180.0;</div>
+<div class="line"><span class="lineno">   57</span>      } <span class="keywordflow">else</span> {</div>
+<div class="line"><span class="lineno">   58</span>        logRatio = std::log(2.0) + std::log(z) - <a class="code hl_function" href="namespaceeonc_1_1safemath.html#aebc35576e08ea1aeafcc644a819a2a9e">safemath::log_two_sinh</a>(z);</div>
+<div class="line"><span class="lineno">   59</span>        b[i] = std::exp(logRatio) / tau / tau;</div>
+<div class="line"><span class="lineno">   60</span>      }</div>
+<div class="line"><span class="lineno">   61</span>      d[i] = 2 * omega * std::tanh(z / 2) / tau;</div>
+<div class="line"><span class="lineno">   62</span>      <a class="code hl_variable" href="#a5598ef21df8762f27aa61be04792c3ad">logMeasurePerBead_</a> += 0.5 * logRatio;</div>
+<div class="line"><span class="lineno">   63</span>    }</div>
+<div class="line"><span class="lineno">   64</span>    <a class="code hl_variable" href="#aa7f28bf32b4a3e458049c8eca918a4fa">b_</a> = eig.eigenvectors() * b.asDiagonal() * eig.eigenvectors().transpose();</div>
+<div class="line"><span class="lineno">   65</span>    <a class="code hl_variable" href="#a1b672fb0e7b90c56240dc45d0fd87c96">d_</a> = eig.eigenvectors() * d.asDiagonal() * eig.eigenvectors().transpose();</div>
+<div class="line"><span class="lineno">   66</span>    <span class="keywordflow">if</span> (!<a class="code hl_variable" href="#aa7f28bf32b4a3e458049c8eca918a4fa">b_</a>.allFinite() || !<a class="code hl_variable" href="#a1b672fb0e7b90c56240dc45d0fd87c96">d_</a>.allFinite() ||</div>
+<div class="line"><span class="lineno">   67</span>        !std::isfinite(<a class="code hl_variable" href="#a5598ef21df8762f27aa61be04792c3ad">logMeasurePerBead_</a>)) {</div>
+<div class="line"><span class="lineno">   68</span>      <span class="keywordflow">throw</span> std::invalid_argument(<span class="stringliteral">&quot;harmonic reference coefficients overflow&quot;</span>);</div>
+<div class="line"><span class="lineno">   69</span>    }</div>
+<div class="line"><span class="lineno">   70</span>  }</div>
+<div class="ttc" id="aclasseonc_1_1tunneling_1_1HarmonicReferenceAction_html_a1b672fb0e7b90c56240dc45d0fd87c96"><div class="ttname"><a href="#a1b672fb0e7b90c56240dc45d0fd87c96">eonc::tunneling::HarmonicReferenceAction::d_</a></div><div class="ttdeci">Eigen::MatrixXd d_</div><div class="ttdef"><b>Definition</b> <a href="HarmonicReferenceAction_8h_source.html#l00130">HarmonicReferenceAction.h:130</a></div></div>
+<div class="ttc" id="aclasseonc_1_1tunneling_1_1HarmonicReferenceAction_html_a5598ef21df8762f27aa61be04792c3ad"><div class="ttname"><a href="#a5598ef21df8762f27aa61be04792c3ad">eonc::tunneling::HarmonicReferenceAction::logMeasurePerBead_</a></div><div class="ttdeci">double logMeasurePerBead_</div><div class="ttdef"><b>Definition</b> <a href="HarmonicReferenceAction_8h_source.html#l00132">HarmonicReferenceAction.h:132</a></div></div>
+<div class="ttc" id="aclasseonc_1_1tunneling_1_1HarmonicReferenceAction_html_aa7f28bf32b4a3e458049c8eca918a4fa"><div class="ttname"><a href="#aa7f28bf32b4a3e458049c8eca918a4fa">eonc::tunneling::HarmonicReferenceAction::b_</a></div><div class="ttdeci">Eigen::MatrixXd b_</div><div class="ttdef"><b>Definition</b> <a href="HarmonicReferenceAction_8h_source.html#l00130">HarmonicReferenceAction.h:130</a></div></div>
+<div class="ttc" id="aclasseonc_1_1tunneling_1_1HarmonicReferenceAction_html_ad86fb692915bdff7a28a0014bd83f5ba"><div class="ttname"><a href="#ad86fb692915bdff7a28a0014bd83f5ba">eonc::tunneling::HarmonicReferenceAction::h0_</a></div><div class="ttdeci">Eigen::MatrixXd h0_</div><div class="ttdef"><b>Definition</b> <a href="HarmonicReferenceAction_8h_source.html#l00130">HarmonicReferenceAction.h:130</a></div></div>
+<div class="ttc" id="aclasseonc_1_1tunneling_1_1HarmonicReferenceAction_html_ae4854052cab8a4ceb6dc4089d310cebf"><div class="ttname"><a href="#ae4854052cab8a4ceb6dc4089d310cebf">eonc::tunneling::HarmonicReferenceAction::center_</a></div><div class="ttdeci">Eigen::VectorXd center_</div><div class="ttdef"><b>Definition</b> <a href="HarmonicReferenceAction_8h_source.html#l00131">HarmonicReferenceAction.h:131</a></div></div>
+<div class="ttc" id="anamespaceeonc_1_1safemath_html_aebc35576e08ea1aeafcc644a819a2a9e"><div class="ttname"><a href="namespaceeonc_1_1safemath.html#aebc35576e08ea1aeafcc644a819a2a9e">eonc::safemath::log_two_sinh</a></div><div class="ttdeci">double log_two_sinh(double x)</div><div class="ttdoc">ln(2 sinh x) for x &gt; 0, finite for every finite x.</div><div class="ttdef"><b>Definition</b> <a href="SafeMath_8h_source.html#l00058">SafeMath.h:58</a></div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -384,19 +384,19 @@ Private Attributes</h2></td></tr>
 
 <p>Rows are beads; columns are ordered mass-weighted coordinates. </p>
 
-<p class="definition">Definition at line <a class="el" href="HarmonicReferenceAction_8h_source.html#l00080">80</a> of file <a class="el" href="HarmonicReferenceAction_8h_source.html">HarmonicReferenceAction.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">   80</span>                                                  {</div>
-<div class="line"><span class="lineno">   81</span>    <a class="code hl_function" href="#a44c9a16b612832a1d04ebe6fd0275491">validate</a>(q);</div>
-<div class="line"><span class="lineno">   82</span>    <span class="keywordtype">double</span> value = 0.0;</div>
-<div class="line"><span class="lineno">   83</span>    <span class="keywordflow">for</span> (Eigen::Index j = 0; j &lt; q.rows(); ++j) {</div>
-<div class="line"><span class="lineno">   84</span>      <span class="keyword">const</span> Eigen::VectorXd x = q.row(j).transpose() - <a class="code hl_variable" href="#ae4854052cab8a4ceb6dc4089d310cebf">center_</a>;</div>
-<div class="line"><span class="lineno">   85</span>      <span class="keyword">const</span> Eigen::VectorXd dx =</div>
-<div class="line"><span class="lineno">   86</span>          q.row((j + 1) % q.rows()).transpose() - q.row(j).transpose();</div>
-<div class="line"><span class="lineno">   87</span>      value += 0.5 * x.dot((<a class="code hl_variable" href="#a1b672fb0e7b90c56240dc45d0fd87c96">d_</a> - <a class="code hl_variable" href="#ad86fb692915bdff7a28a0014bd83f5ba">h0_</a>) * x) + 0.5 * dx.dot(<a class="code hl_variable" href="#aa7f28bf32b4a3e458049c8eca918a4fa">b_</a> * dx);</div>
-<div class="line"><span class="lineno">   88</span>    }</div>
-<div class="line"><span class="lineno">   89</span>    <span class="keywordflow">return</span> value;</div>
-<div class="line"><span class="lineno">   90</span>  }</div>
-<div class="ttc" id="aclasseonc_1_1tunneling_1_1HarmonicReferenceAction_html_a44c9a16b612832a1d04ebe6fd0275491"><div class="ttname"><a href="#a44c9a16b612832a1d04ebe6fd0275491">eonc::tunneling::HarmonicReferenceAction::validate</a></div><div class="ttdeci">void validate(const Eigen::MatrixXd &amp;q) const</div><div class="ttdef"><b>Definition</b> <a href="HarmonicReferenceAction_8h_source.html#l00123">HarmonicReferenceAction.h:123</a></div></div>
+<p class="definition">Definition at line <a class="el" href="HarmonicReferenceAction_8h_source.html#l00081">81</a> of file <a class="el" href="HarmonicReferenceAction_8h_source.html">HarmonicReferenceAction.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">   81</span>                                                  {</div>
+<div class="line"><span class="lineno">   82</span>    <a class="code hl_function" href="#a44c9a16b612832a1d04ebe6fd0275491">validate</a>(q);</div>
+<div class="line"><span class="lineno">   83</span>    <span class="keywordtype">double</span> value = 0.0;</div>
+<div class="line"><span class="lineno">   84</span>    <span class="keywordflow">for</span> (Eigen::Index j = 0; j &lt; q.rows(); ++j) {</div>
+<div class="line"><span class="lineno">   85</span>      <span class="keyword">const</span> Eigen::VectorXd x = q.row(j).transpose() - <a class="code hl_variable" href="#ae4854052cab8a4ceb6dc4089d310cebf">center_</a>;</div>
+<div class="line"><span class="lineno">   86</span>      <span class="keyword">const</span> Eigen::VectorXd dx =</div>
+<div class="line"><span class="lineno">   87</span>          q.row((j + 1) % q.rows()).transpose() - q.row(j).transpose();</div>
+<div class="line"><span class="lineno">   88</span>      value += 0.5 * x.dot((<a class="code hl_variable" href="#a1b672fb0e7b90c56240dc45d0fd87c96">d_</a> - <a class="code hl_variable" href="#ad86fb692915bdff7a28a0014bd83f5ba">h0_</a>) * x) + 0.5 * dx.dot(<a class="code hl_variable" href="#aa7f28bf32b4a3e458049c8eca918a4fa">b_</a> * dx);</div>
+<div class="line"><span class="lineno">   89</span>    }</div>
+<div class="line"><span class="lineno">   90</span>    <span class="keywordflow">return</span> value;</div>
+<div class="line"><span class="lineno">   91</span>  }</div>
+<div class="ttc" id="aclasseonc_1_1tunneling_1_1HarmonicReferenceAction_html_a44c9a16b612832a1d04ebe6fd0275491"><div class="ttname"><a href="#a44c9a16b612832a1d04ebe6fd0275491">eonc::tunneling::HarmonicReferenceAction::validate</a></div><div class="ttdeci">void validate(const Eigen::MatrixXd &amp;q) const</div><div class="ttdef"><b>Definition</b> <a href="HarmonicReferenceAction_8h_source.html#l00124">HarmonicReferenceAction.h:124</a></div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -423,19 +423,19 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="HarmonicReferenceAction_8h_source.html#l00092">92</a> of file <a class="el" href="HarmonicReferenceAction_8h_source.html">HarmonicReferenceAction.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">   92</span>                                                                 {</div>
-<div class="line"><span class="lineno">   93</span>    <a class="code hl_function" href="#a44c9a16b612832a1d04ebe6fd0275491">validate</a>(q);</div>
-<div class="line"><span class="lineno">   94</span>    Eigen::MatrixXd result(q.rows(), q.cols());</div>
-<div class="line"><span class="lineno">   95</span>    <span class="keywordflow">for</span> (Eigen::Index j = 0; j &lt; q.rows(); ++j) {</div>
-<div class="line"><span class="lineno">   96</span>      <span class="keyword">const</span> Eigen::VectorXd x = q.row(j).transpose() - <a class="code hl_variable" href="#ae4854052cab8a4ceb6dc4089d310cebf">center_</a>;</div>
-<div class="line"><span class="lineno">   97</span>      <span class="keyword">const</span> Eigen::VectorXd lap =</div>
-<div class="line"><span class="lineno">   98</span>          2 * q.row(j).transpose() - q.row((j + 1) % q.rows()).transpose() -</div>
-<div class="line"><span class="lineno">   99</span>          q.row((j + q.rows() - 1) % q.rows()).transpose();</div>
-<div class="line"><span class="lineno">  100</span>      result.row(j) = ((<a class="code hl_variable" href="#a1b672fb0e7b90c56240dc45d0fd87c96">d_</a> - <a class="code hl_variable" href="#ad86fb692915bdff7a28a0014bd83f5ba">h0_</a>) * x + <a class="code hl_variable" href="#aa7f28bf32b4a3e458049c8eca918a4fa">b_</a> * lap).transpose();</div>
-<div class="line"><span class="lineno">  101</span>    }</div>
-<div class="line"><span class="lineno">  102</span>    <span class="keywordflow">return</span> result;</div>
-<div class="line"><span class="lineno">  103</span>  }</div>
+<p class="definition">Definition at line <a class="el" href="HarmonicReferenceAction_8h_source.html#l00093">93</a> of file <a class="el" href="HarmonicReferenceAction_8h_source.html">HarmonicReferenceAction.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">   93</span>                                                                 {</div>
+<div class="line"><span class="lineno">   94</span>    <a class="code hl_function" href="#a44c9a16b612832a1d04ebe6fd0275491">validate</a>(q);</div>
+<div class="line"><span class="lineno">   95</span>    Eigen::MatrixXd result(q.rows(), q.cols());</div>
+<div class="line"><span class="lineno">   96</span>    <span class="keywordflow">for</span> (Eigen::Index j = 0; j &lt; q.rows(); ++j) {</div>
+<div class="line"><span class="lineno">   97</span>      <span class="keyword">const</span> Eigen::VectorXd x = q.row(j).transpose() - <a class="code hl_variable" href="#ae4854052cab8a4ceb6dc4089d310cebf">center_</a>;</div>
+<div class="line"><span class="lineno">   98</span>      <span class="keyword">const</span> Eigen::VectorXd lap =</div>
+<div class="line"><span class="lineno">   99</span>          2 * q.row(j).transpose() - q.row((j + 1) % q.rows()).transpose() -</div>
+<div class="line"><span class="lineno">  100</span>          q.row((j + q.rows() - 1) % q.rows()).transpose();</div>
+<div class="line"><span class="lineno">  101</span>      result.row(j) = ((<a class="code hl_variable" href="#a1b672fb0e7b90c56240dc45d0fd87c96">d_</a> - <a class="code hl_variable" href="#ad86fb692915bdff7a28a0014bd83f5ba">h0_</a>) * x + <a class="code hl_variable" href="#aa7f28bf32b4a3e458049c8eca918a4fa">b_</a> * lap).transpose();</div>
+<div class="line"><span class="lineno">  102</span>    }</div>
+<div class="line"><span class="lineno">  103</span>    <span class="keywordflow">return</span> result;</div>
+<div class="line"><span class="lineno">  104</span>  }</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -464,22 +464,22 @@ Private Attributes</h2></td></tr>
 
 <p>Flattening order is bead-major, including the N=1 and N=2 cycles. </p>
 
-<p class="definition">Definition at line <a class="el" href="HarmonicReferenceAction_8h_source.html#l00106">106</a> of file <a class="el" href="HarmonicReferenceAction_8h_source.html">HarmonicReferenceAction.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  106</span>                                                    {</div>
-<div class="line"><span class="lineno">  107</span>    <span class="keywordflow">if</span> (beads &lt; 1)</div>
-<div class="line"><span class="lineno">  108</span>      <span class="keywordflow">throw</span> std::invalid_argument(<span class="stringliteral">&quot;ring requires at least one bead&quot;</span>);</div>
-<div class="line"><span class="lineno">  109</span>    <span class="keyword">const</span> Eigen::Index f = <a class="code hl_variable" href="#ae4854052cab8a4ceb6dc4089d310cebf">center_</a>.size();</div>
-<div class="line"><span class="lineno">  110</span>    Eigen::MatrixXd result = Eigen::MatrixXd::Zero(beads * f, beads * f);</div>
-<div class="line"><span class="lineno">  111</span>    <span class="keywordflow">for</span> (<span class="keywordtype">long</span> j = 0; j &lt; beads; ++j) {</div>
-<div class="line"><span class="lineno">  112</span>      <span class="keyword">const</span> <span class="keywordtype">long</span> k = (j + 1) % beads;</div>
-<div class="line"><span class="lineno">  113</span>      result.block(j * f, j * f, f, f) += <a class="code hl_variable" href="#a1b672fb0e7b90c56240dc45d0fd87c96">d_</a> - <a class="code hl_variable" href="#ad86fb692915bdff7a28a0014bd83f5ba">h0_</a>;</div>
-<div class="line"><span class="lineno">  114</span>      result.block(j * f, j * f, f, f) += <a class="code hl_variable" href="#aa7f28bf32b4a3e458049c8eca918a4fa">b_</a>;</div>
-<div class="line"><span class="lineno">  115</span>      result.block(k * f, k * f, f, f) += <a class="code hl_variable" href="#aa7f28bf32b4a3e458049c8eca918a4fa">b_</a>;</div>
-<div class="line"><span class="lineno">  116</span>      result.block(j * f, k * f, f, f) -= <a class="code hl_variable" href="#aa7f28bf32b4a3e458049c8eca918a4fa">b_</a>;</div>
-<div class="line"><span class="lineno">  117</span>      result.block(k * f, j * f, f, f) -= <a class="code hl_variable" href="#aa7f28bf32b4a3e458049c8eca918a4fa">b_</a>;</div>
-<div class="line"><span class="lineno">  118</span>    }</div>
-<div class="line"><span class="lineno">  119</span>    <span class="keywordflow">return</span> result;</div>
-<div class="line"><span class="lineno">  120</span>  }</div>
+<p class="definition">Definition at line <a class="el" href="HarmonicReferenceAction_8h_source.html#l00107">107</a> of file <a class="el" href="HarmonicReferenceAction_8h_source.html">HarmonicReferenceAction.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  107</span>                                                    {</div>
+<div class="line"><span class="lineno">  108</span>    <span class="keywordflow">if</span> (beads &lt; 1)</div>
+<div class="line"><span class="lineno">  109</span>      <span class="keywordflow">throw</span> std::invalid_argument(<span class="stringliteral">&quot;ring requires at least one bead&quot;</span>);</div>
+<div class="line"><span class="lineno">  110</span>    <span class="keyword">const</span> Eigen::Index f = <a class="code hl_variable" href="#ae4854052cab8a4ceb6dc4089d310cebf">center_</a>.size();</div>
+<div class="line"><span class="lineno">  111</span>    Eigen::MatrixXd result = Eigen::MatrixXd::Zero(beads * f, beads * f);</div>
+<div class="line"><span class="lineno">  112</span>    <span class="keywordflow">for</span> (<span class="keywordtype">long</span> j = 0; j &lt; beads; ++j) {</div>
+<div class="line"><span class="lineno">  113</span>      <span class="keyword">const</span> <span class="keywordtype">long</span> k = (j + 1) % beads;</div>
+<div class="line"><span class="lineno">  114</span>      result.block(j * f, j * f, f, f) += <a class="code hl_variable" href="#a1b672fb0e7b90c56240dc45d0fd87c96">d_</a> - <a class="code hl_variable" href="#ad86fb692915bdff7a28a0014bd83f5ba">h0_</a>;</div>
+<div class="line"><span class="lineno">  115</span>      result.block(j * f, j * f, f, f) += <a class="code hl_variable" href="#aa7f28bf32b4a3e458049c8eca918a4fa">b_</a>;</div>
+<div class="line"><span class="lineno">  116</span>      result.block(k * f, k * f, f, f) += <a class="code hl_variable" href="#aa7f28bf32b4a3e458049c8eca918a4fa">b_</a>;</div>
+<div class="line"><span class="lineno">  117</span>      result.block(j * f, k * f, f, f) -= <a class="code hl_variable" href="#aa7f28bf32b4a3e458049c8eca918a4fa">b_</a>;</div>
+<div class="line"><span class="lineno">  118</span>      result.block(k * f, j * f, f, f) -= <a class="code hl_variable" href="#aa7f28bf32b4a3e458049c8eca918a4fa">b_</a>;</div>
+<div class="line"><span class="lineno">  119</span>    }</div>
+<div class="line"><span class="lineno">  120</span>    <span class="keywordflow">return</span> result;</div>
+<div class="line"><span class="lineno">  121</span>  }</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -506,8 +506,8 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="HarmonicReferenceAction_8h_source.html#l00071">71</a> of file <a class="el" href="HarmonicReferenceAction_8h_source.html">HarmonicReferenceAction.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">   71</span>{ <span class="keywordflow">return</span> <a class="code hl_variable" href="#aa7f28bf32b4a3e458049c8eca918a4fa">b_</a>; }</div>
+<p class="definition">Definition at line <a class="el" href="HarmonicReferenceAction_8h_source.html#l00072">72</a> of file <a class="el" href="HarmonicReferenceAction_8h_source.html">HarmonicReferenceAction.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">   72</span>{ <span class="keywordflow">return</span> <a class="code hl_variable" href="#aa7f28bf32b4a3e458049c8eca918a4fa">b_</a>; }</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -534,12 +534,12 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="HarmonicReferenceAction_8h_source.html#l00073">73</a> of file <a class="el" href="HarmonicReferenceAction_8h_source.html">HarmonicReferenceAction.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">   73</span>                                                {</div>
-<div class="line"><span class="lineno">   74</span>    <span class="keywordflow">if</span> (beads &lt; 1)</div>
-<div class="line"><span class="lineno">   75</span>      <span class="keywordflow">throw</span> std::invalid_argument(<span class="stringliteral">&quot;ring requires at least one bead&quot;</span>);</div>
-<div class="line"><span class="lineno">   76</span>    <span class="keywordflow">return</span> beads * <a class="code hl_variable" href="#a5598ef21df8762f27aa61be04792c3ad">logMeasurePerBead_</a>;</div>
-<div class="line"><span class="lineno">   77</span>  }</div>
+<p class="definition">Definition at line <a class="el" href="HarmonicReferenceAction_8h_source.html#l00074">74</a> of file <a class="el" href="HarmonicReferenceAction_8h_source.html">HarmonicReferenceAction.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">   74</span>                                                {</div>
+<div class="line"><span class="lineno">   75</span>    <span class="keywordflow">if</span> (beads &lt; 1)</div>
+<div class="line"><span class="lineno">   76</span>      <span class="keywordflow">throw</span> std::invalid_argument(<span class="stringliteral">&quot;ring requires at least one bead&quot;</span>);</div>
+<div class="line"><span class="lineno">   77</span>    <span class="keywordflow">return</span> beads * <a class="code hl_variable" href="#a5598ef21df8762f27aa61be04792c3ad">logMeasurePerBead_</a>;</div>
+<div class="line"><span class="lineno">   78</span>  }</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -566,8 +566,8 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="HarmonicReferenceAction_8h_source.html#l00072">72</a> of file <a class="el" href="HarmonicReferenceAction_8h_source.html">HarmonicReferenceAction.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">   72</span>{ <span class="keywordflow">return</span> <a class="code hl_variable" href="#a1b672fb0e7b90c56240dc45d0fd87c96">d_</a>; }</div>
+<p class="definition">Definition at line <a class="el" href="HarmonicReferenceAction_8h_source.html#l00073">73</a> of file <a class="el" href="HarmonicReferenceAction_8h_source.html">HarmonicReferenceAction.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">   73</span>{ <span class="keywordflow">return</span> <a class="code hl_variable" href="#a1b672fb0e7b90c56240dc45d0fd87c96">d_</a>; }</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -594,13 +594,13 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="HarmonicReferenceAction_8h_source.html#l00123">123</a> of file <a class="el" href="HarmonicReferenceAction_8h_source.html">HarmonicReferenceAction.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  123</span>                                              {</div>
-<div class="line"><span class="lineno">  124</span>    <span class="keywordflow">if</span> (q.rows() &lt; 1 || q.cols() != <a class="code hl_variable" href="#ae4854052cab8a4ceb6dc4089d310cebf">center_</a>.size() || !q.allFinite()) {</div>
-<div class="line"><span class="lineno">  125</span>      <span class="keywordflow">throw</span> std::invalid_argument(</div>
-<div class="line"><span class="lineno">  126</span>          <span class="stringliteral">&quot;ring coordinates have invalid shape or values&quot;</span>);</div>
-<div class="line"><span class="lineno">  127</span>    }</div>
-<div class="line"><span class="lineno">  128</span>  }</div>
+<p class="definition">Definition at line <a class="el" href="HarmonicReferenceAction_8h_source.html#l00124">124</a> of file <a class="el" href="HarmonicReferenceAction_8h_source.html">HarmonicReferenceAction.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  124</span>                                              {</div>
+<div class="line"><span class="lineno">  125</span>    <span class="keywordflow">if</span> (q.rows() &lt; 1 || q.cols() != <a class="code hl_variable" href="#ae4854052cab8a4ceb6dc4089d310cebf">center_</a>.size() || !q.allFinite()) {</div>
+<div class="line"><span class="lineno">  126</span>      <span class="keywordflow">throw</span> std::invalid_argument(</div>
+<div class="line"><span class="lineno">  127</span>          <span class="stringliteral">&quot;ring coordinates have invalid shape or values&quot;</span>);</div>
+<div class="line"><span class="lineno">  128</span>    }</div>
+<div class="line"><span class="lineno">  129</span>  }</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -625,7 +625,7 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="HarmonicReferenceAction_8h_source.html#l00129">129</a> of file <a class="el" href="HarmonicReferenceAction_8h_source.html">HarmonicReferenceAction.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HarmonicReferenceAction_8h_source.html#l00130">130</a> of file <a class="el" href="HarmonicReferenceAction_8h_source.html">HarmonicReferenceAction.h</a>.</p>
 
 </div>
 </div>
@@ -649,7 +649,7 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="HarmonicReferenceAction_8h_source.html#l00130">130</a> of file <a class="el" href="HarmonicReferenceAction_8h_source.html">HarmonicReferenceAction.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HarmonicReferenceAction_8h_source.html#l00131">131</a> of file <a class="el" href="HarmonicReferenceAction_8h_source.html">HarmonicReferenceAction.h</a>.</p>
 
 </div>
 </div>
@@ -673,7 +673,7 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="HarmonicReferenceAction_8h_source.html#l00129">129</a> of file <a class="el" href="HarmonicReferenceAction_8h_source.html">HarmonicReferenceAction.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HarmonicReferenceAction_8h_source.html#l00130">130</a> of file <a class="el" href="HarmonicReferenceAction_8h_source.html">HarmonicReferenceAction.h</a>.</p>
 
 </div>
 </div>
@@ -697,7 +697,7 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="HarmonicReferenceAction_8h_source.html#l00129">129</a> of file <a class="el" href="HarmonicReferenceAction_8h_source.html">HarmonicReferenceAction.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HarmonicReferenceAction_8h_source.html#l00130">130</a> of file <a class="el" href="HarmonicReferenceAction_8h_source.html">HarmonicReferenceAction.h</a>.</p>
 
 </div>
 </div>
@@ -721,7 +721,7 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="HarmonicReferenceAction_8h_source.html#l00131">131</a> of file <a class="el" href="HarmonicReferenceAction_8h_source.html">HarmonicReferenceAction.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HarmonicReferenceAction_8h_source.html#l00132">132</a> of file <a class="el" href="HarmonicReferenceAction_8h_source.html">HarmonicReferenceAction.h</a>.</p>
 
 </div>
 </div>

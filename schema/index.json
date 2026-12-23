@@ -225,6 +225,23 @@
         "zoom_max_iterations"
       ]
     },
+    "SOAP NEB": {
+      "model": "SoapNebConfig",
+      "file": "soap-neb.json",
+      "id": "https://eondocs.org/schema/soap-neb.json",
+      "keys": [
+        "soap_neb_mode",
+        "tikhonov_lambda",
+        "max_move",
+        "cutoff_radius",
+        "density_width",
+        "max_radial",
+        "max_angular",
+        "smoothing_width",
+        "project_tangent_to_manifold",
+        "geodesic_descriptor_init"
+      ]
+    },
     "Lanczos": {
       "model": "LanczosConfig",
       "file": "lanczos.json",

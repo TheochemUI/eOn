@@ -503,7 +503,7 @@ data-aria-dark="Switch to auto color mode">
           <section id="follow-the-intrinsic-reaction-coordinate-from-a-saddle">
 <h1>Follow the intrinsic reaction coordinate from a saddle<a class="headerlink" href="#follow-the-intrinsic-reaction-coordinate-from-a-saddle" title="Link to this heading">¶</a></h1>
 <p>This how-to shows you how to check which two minima a saddle connects.
-It follows the intrinsic reaction coordinate (IRC) <span id="id1">[<a class="reference internal" href="#id19" title="Kenichi Fukui. The path of chemical reactions - the IRC approach. Accounts of Chemical Research, 14(12):363–368, December 1981. doi:10.1021/ar00072a001.">IRC_Fuk81</a>]</span> downhill from the saddle in both directions.
+It follows the intrinsic reaction coordinate (IRC) <span id="id1">[<a class="reference internal" href="#id21" title="Kenichi Fukui. The path of chemical reactions - the IRC approach. Accounts of Chemical Research, 14(12):363–368, December 1981. doi:10.1021/ar00072a001.">IRC_Fuk81</a>]</span> downhill from the saddle in both directions.
 You add three lines to <code class="docutils literal notranslate"><span class="pre">[Saddle</span> <span class="pre">Search]</span></code> and run <code class="docutils literal notranslate"><span class="pre">eonclient</span></code> once.
 You get the path, its energy profile and the two relaxed end states.</p>
 <p>The example is the Morse Pt saddle from <a class="reference internal" href="pt_saddle.html"><span class="doc">Morse Pt saddle search (built-in potential)</span></a>: one free Pt atom on a fixed Pt slab.
@@ -653,7 +653,7 @@ From inside <code class="docutils literal notranslate"><span class="pre">irc_pt<
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">python<span class="w"> </span>../docs/source/tutorials/systems/data/irc_pt/plot_irc.py<span class="w"> </span>.<span class="w"> </span>irc_energy.png
 </span></pre></div>
 </div>
-<figure class="align-default" id="id128">
+<figure class="align-default" id="id130">
 <img alt="Energy relative to the saddle against distance along the IRC, where both branches fall from the saddle at zero, the min1 branch ends near -0.158 eV at -0.79 Angstroms and the min2 branch near -0.170 eV at 0.81 Angstroms." src="../../_images/irc_energy.png" />
 <figcaption>
 <p><span class="caption-text">Energy along the IRC from the Morse Pt saddle.
@@ -661,7 +661,7 @@ Open circles are the ends after relaxation.
 The min1 branch is densely sampled
 because rgsaddle halves the step after each rejected trial
 and keeps the shorter step for the rest of that branch.
-The plot reads <a class="reference download internal" download="" href="../../_downloads/204bde51c276557bd34d6e3f38ecfe05/irc.dat"><code class="xref download docutils literal notranslate"><span class="pre">data/irc_pt/irc.dat</span></code></a> and <a class="reference download internal" download="" href="../../_downloads/a326472f7296e1a8720ccafec8299540/results.dat"><code class="xref download docutils literal notranslate"><span class="pre">data/irc_pt/results.dat</span></code></a> from this run.</span><a class="headerlink" href="#id128" title="Link to this image">¶</a></p>
+The plot reads <a class="reference download internal" download="" href="../../_downloads/204bde51c276557bd34d6e3f38ecfe05/irc.dat"><code class="xref download docutils literal notranslate"><span class="pre">data/irc_pt/irc.dat</span></code></a> and <a class="reference download internal" download="" href="../../_downloads/a326472f7296e1a8720ccafec8299540/results.dat"><code class="xref download docutils literal notranslate"><span class="pre">data/irc_pt/results.dat</span></code></a> from this run.</span><a class="headerlink" href="#id130" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
 </section>
@@ -773,7 +773,7 @@ Keep the IRC to small free regions for now.</p>
 <h2>References<a class="headerlink" href="#references" title="Link to this heading">¶</a></h2>
 <div class="docutils container" id="id2">
 <div role="list" class="citation-list">
-<div class="citation" id="id19" role="doc-biblioentry">
+<div class="citation" id="id21" role="doc-biblioentry">
 <span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id1">IRC_Fuk81</a><span class="fn-bracket">]</span></span>
 <p>Kenichi Fukui. The path of chemical reactions - the IRC approach. <em>Accounts of Chemical Research</em>, 14(12):363–368, December 1981. <a class="reference external" href="https://doi.org/10.1021/ar00072a001">doi:10.1021/ar00072a001</a>.</p>
 </div>

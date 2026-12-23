@@ -245,12 +245,98 @@ Functions</h2></td></tr>
 <tr class="memitem:a54d5df2519372b82461f76667d6f0223" id="r_a54d5df2519372b82461f76667d6f0223"><td class="memItemLeft">double&#160;</td><td class="memItemRight"><a class="el" href="#a54d5df2519372b82461f76667d6f0223">safe_acos</a> (double x)</td></tr>
 <tr class="memitem:aca143ad04605edfbb9163b099c295c05" id="r_aca143ad04605edfbb9163b099c295c05"><td class="memItemLeft">double&#160;</td><td class="memItemRight"><a class="el" href="#aca143ad04605edfbb9163b099c295c05">safe_sqrt</a> (double x)</td></tr>
 <tr class="memitem:ae572c9b3d0188d4e2aa49f3a61b2fcdd" id="r_ae572c9b3d0188d4e2aa49f3a61b2fcdd"><td class="memItemLeft">double&#160;</td><td class="memItemRight"><a class="el" href="#ae572c9b3d0188d4e2aa49f3a61b2fcdd">safe_atan_ratio</a> (double num, double denom, double fallback=0.0)</td></tr>
+<tr class="memitem:aebc35576e08ea1aeafcc644a819a2a9e" id="r_aebc35576e08ea1aeafcc644a819a2a9e"><td class="memItemLeft">double&#160;</td><td class="memItemRight"><a class="el" href="#aebc35576e08ea1aeafcc644a819a2a9e">log_two_sinh</a> (double x)</td></tr>
+<tr class="memdesc:aebc35576e08ea1aeafcc644a819a2a9e"><td class="mdescLeft">&#160;</td><td class="mdescRight">ln(2 sinh x) for x &gt; 0, finite for every finite x.  <br /></td></tr>
+<tr class="memitem:aa0e509bc17d7abca447cb9bf18d26aa6" id="r_aa0e509bc17d7abca447cb9bf18d26aa6"><td class="memItemLeft">double&#160;</td><td class="memItemRight"><a class="el" href="#aa0e509bc17d7abca447cb9bf18d26aa6">log_add_exp</a> (double a, double b)</td></tr>
+<tr class="memdesc:aa0e509bc17d7abca447cb9bf18d26aa6"><td class="mdescLeft">&#160;</td><td class="mdescRight">ln(exp(a) + exp(b)). Minus infinity is the logarithm of an empty term.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
 Variables</h2></td></tr>
 <tr class="memitem:a57c5f23e983b67c789337e2108c86c8c" id="r_a57c5f23e983b67c789337e2108c86c8c"><td class="memItemLeft">constexpr double&#160;</td><td class="memItemRight"><a class="el" href="#a57c5f23e983b67c789337e2108c86c8c">eps</a> = 1e-300</td></tr>
 </table>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
+<a id="aa0e509bc17d7abca447cb9bf18d26aa6" name="aa0e509bc17d7abca447cb9bf18d26aa6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa0e509bc17d7abca447cb9bf18d26aa6">&#9670;&#160;</a></span>log_add_exp()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">double eonc::safemath::log_add_exp </td>
+          <td>(</td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>a</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>b</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>ln(exp(a) + exp(b)). Minus infinity is the logarithm of an empty term. </p>
+
+<p class="definition">Definition at line <a class="el" href="SafeMath_8h_source.html#l00067">67</a> of file <a class="el" href="SafeMath_8h_source.html">SafeMath.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">   67</span>                                                            {</div>
+<div class="line"><span class="lineno">   68</span><span class="preprocessor">#ifdef EON_HAS_RGSAFEMATH</span></div>
+<div class="line"><span class="lineno">   69</span>  <span class="keywordflow">return</span> rgsafemath_log_add_exp_certified(a, b);</div>
+<div class="line"><span class="lineno">   70</span><span class="preprocessor">#else</span></div>
+<div class="line"><span class="lineno">   71</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> hi = a &lt; b ? b : a;</div>
+<div class="line"><span class="lineno">   72</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> lo = a &lt; b ? a : b;</div>
+<div class="line"><span class="lineno">   73</span>  <span class="keywordflow">if</span> (std::isinf(lo)) {</div>
+<div class="line"><span class="lineno">   74</span>    <span class="keywordflow">return</span> hi;</div>
+<div class="line"><span class="lineno">   75</span>  }</div>
+<div class="line"><span class="lineno">   76</span>  <span class="keywordflow">return</span> hi + std::log1p(std::exp(lo - hi));</div>
+<div class="line"><span class="lineno">   77</span><span class="preprocessor">#endif</span></div>
+<div class="line"><span class="lineno">   78</span>}</div>
+</div><!-- fragment -->
+</div>
+</div>
+<a id="aebc35576e08ea1aeafcc644a819a2a9e" name="aebc35576e08ea1aeafcc644a819a2a9e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aebc35576e08ea1aeafcc644a819a2a9e">&#9670;&#160;</a></span>log_two_sinh()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">double eonc::safemath::log_two_sinh </td>
+          <td>(</td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>x</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>ln(2 sinh x) for x &gt; 0, finite for every finite x. </p>
+<p>The sinh itself overflows above x = 710. </p>
+
+<p class="definition">Definition at line <a class="el" href="SafeMath_8h_source.html#l00058">58</a> of file <a class="el" href="SafeMath_8h_source.html">SafeMath.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">   58</span>                                                   {</div>
+<div class="line"><span class="lineno">   59</span><span class="preprocessor">#ifdef EON_HAS_RGSAFEMATH</span></div>
+<div class="line"><span class="lineno">   60</span>  <span class="keywordflow">return</span> x + rgsafemath_log1mexp(2.0 * x);</div>
+<div class="line"><span class="lineno">   61</span><span class="preprocessor">#else</span></div>
+<div class="line"><span class="lineno">   62</span>  <span class="keywordflow">return</span> x + std::log(-std::expm1(-2.0 * x));</div>
+<div class="line"><span class="lineno">   63</span><span class="preprocessor">#endif</span></div>
+<div class="line"><span class="lineno">   64</span>}</div>
+</div><!-- fragment -->
+</div>
+</div>
 <a id="a54d5df2519372b82461f76667d6f0223" name="a54d5df2519372b82461f76667d6f0223"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a54d5df2519372b82461f76667d6f0223">&#9670;&#160;</a></span>safe_acos()</h2>
 
