@@ -201,7 +201,7 @@ This recipe takes a dimer search that converges at 1e-3 eV/Å and refines its sa
    The refinement needs rgsaddle C application binary interface (ABI) 1.15 or newer, which rgsaddle 0.2.2 and later releases provide.
    Without it, or with an older rgsaddle library loaded, the client stops the job at its start.
    On a band or another large free set the refinement is faster with rgsaddle 0.3.2, as the measurements below show.
-   eOn's continuous integration (CI) builds and tests the client with rgsaddle 0.2.2, 0.8.0, 0.9.0 and 2.0.0.
+   eOn's continuous integration (CI) builds and tests the client with rgsaddle 0.2.2, 0.8.0, 0.9.0 and 2.1.0.
 2. Add the refinement keys to `[Saddle Search]`, next to the search's own settings.
 
    ```{code-block} ini

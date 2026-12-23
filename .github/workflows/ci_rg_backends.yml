@@ -34,12 +34,12 @@ jobs:
             rgmin_rev: d5c80fb682c5c91145b6e8622b4d0da71c50e900
             rginstanton_rev: c16b64bd3feda198886b15095d3a5d3a1c3f6e74 # v0.1.0
             instantons: true
-          - label: saddle-2.0-with-instantons
+          - label: saddle-2.1-with-instantons
             rgsaddle_repo: OmniPotentRPC/rgsaddle
-            rgsaddle_rev: da0a25099673212cedddc16e7cedfc29b213770d # v2.0.0
+            rgsaddle_rev: c6a9f0973958bb62c9156aa7f86fdec0faf1a1b0 # v2.1.0
             rgsaddle_features: capi,descriptor-core
             rgmin_repo: OmniPotentRPC/rgmin
-            rgmin_rev: 1a0851361b82af21f7af9e42cfaf1a70859cc2ba # v1.6.2
+            rgmin_rev: 4a1bc66118c68e6b204b5b7339d92b386ba2a2a6 # v1.7.0
             rginstanton_rev: c251a75967f10587990fe75b551f13e0bea69aa8 # v0.6.0
             instantons: true
           - label: instantons-only
