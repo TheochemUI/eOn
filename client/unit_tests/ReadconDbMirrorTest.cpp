@@ -48,7 +48,7 @@ TEST_CASE("loaded rkrdb_open matches the python package version",
   set_library_override(nullptr);
   eonc::io::readcon_db_mirror_reset();
   REQUIRE(eonc::io::readcon_db_mirror_ok());
-  REQUIRE(std::string(eonc::io::readcon_db_loaded_version()) == "0.1.6");
+  REQUIRE(std::string(eonc::io::readcon_db_loaded_version()) == "0.3.2");
 }
 
 TEST_CASE("missing readcon-db leaves IoStatus unchanged", "[readcon-db]") {

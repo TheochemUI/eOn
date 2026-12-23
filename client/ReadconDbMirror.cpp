@@ -556,9 +556,9 @@ six_decimal_tokens(std::string_view text) {
   return lines;
 }
 
-/// readcon-db 0.1.6 writes extended frames with six decimals, while a reread
-/// writes round-trip text. Numbers compare at six decimals on both sides, so
-/// a difference below that does not count.
+/// A corpus that readcon-db 0.1.6 wrote holds extended frames with six
+/// decimals, while a reread writes round-trip text. Numbers compare at six
+/// decimals on both sides, so a difference below that does not count.
 bool same_frame(const std::optional<std::string> &stored,
                 const std::string &disk) {
   if (!stored) {

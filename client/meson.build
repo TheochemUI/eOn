@@ -1163,7 +1163,7 @@ _lc_pc = dependency(
 )
 _rkr_pc = dependency(
     'readcon-core',
-    version: '>=0.20.0',
+    version: '>=0.27.2',
     method: 'pkg-config',
     required: false,
     allow_fallback: false,
@@ -1193,7 +1193,7 @@ else
     ).get_variable('linkcell_dep')
     readcon_dep = subproject(
         'readcon-core',
-        version: '>=0.20.0',
+        version: '>=0.27.2',
         default_options: {
             'with_tests': false,
             'with_examples': false,
@@ -1332,7 +1332,7 @@ _readcon_db_wheel_dll = []
 _readcon_db_wheel_so = []
 readcon_db_dep = dependency(
     'readcon-db',
-    version: '>=0.1.6',
+    version: '>=0.3.2',
     method: 'pkg-config',
     required: false,
     allow_fallback: false,
@@ -1340,7 +1340,7 @@ readcon_db_dep = dependency(
 if not readcon_db_dep.found()
     readcon_db_proj = subproject(
         'readcon-db',
-        version: '>=0.1.6',
+        version: '>=0.3.2',
         default_options: {
             'with_tests': false,
             'default_library': 'shared',
@@ -1429,7 +1429,7 @@ if not readcon_db_dep.found()
 else
     _readcon_db_version = readcon_db_dep.version()
     if _readcon_db_version == ''
-        _readcon_db_version = '0.1.6'
+        _readcon_db_version = '0.3.2'
     endif
     # A wrap fallback is already found(), and its link line is the cdylib
     # path. A bare -lreadcon_db has no -L under the wheel's conda linker.

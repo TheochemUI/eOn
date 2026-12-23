@@ -21,7 +21,8 @@ lto = false
 [dependencies]
 # default-features off: the client meson forwards no cargo features, and a
 # future default (chemfiles, cuda) must not appear only in this archive.
-readcon-core = { path = "../../../subprojects/readcon-core", default-features = false }
+# capi compiles the rkr_* symbols.
+readcon-core = { path = "../../../subprojects/readcon-core", default-features = false, features = ["capi"] }
 linkcell = { path = "../../../subprojects/linkcell", features = ["capi", "parallel"] }
 minimage = { path = "../../../subprojects/minimage", features = ["capi"] }
 

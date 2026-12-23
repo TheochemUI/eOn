@@ -441,17 +441,62 @@ TEST_CASE("an append without a held generation extends the one on disk",
   REQUIRE_FALSE(ec);
   REQUIRE(eonc::io::corpus_generation_of(path) ==
           eonc::io::corpus_generation_id(canonical, first));
-  const auto texts = eonc::io::corpus_generation_frame_texts(path);
-  const auto stored = text_xs(texts, dir / "scratch.con");
-  REQUIRE(stored.size() == xs.size());
-  for (std::size_t i = 0; i < xs.size(); ++i) {
-    REQUIRE_THAT(stored[i], Catch::Matchers::WithinAbs(xs[i], 1e-6));
+  REQUIRE(disk_xs(path) == xs);
+  REQUIRE(text_xs(eonc::io::corpus_generation_frame_texts(path),
+                  dir / "scratch.con") == xs);
+  fs::remove_all(dir, ec);
+}
+
+TEST_CASE("an append extends a generation whose frames hold six decimals",
+          "[con][corpus]") {
+  if (!eonc::io::corpus_extend_ok()) {
+    SKIP("libreadcon_db cannot extend a trajectory");
   }
-  if (xs[1] == 2.123456789) {
-    // The extend stored six decimals; the file holds round-trip text.
-    REQUIRE(texts[1].find("2.123457 ") != std::string::npos);
-    REQUIRE(read_bytes(path).find("2.123456789 ") != std::string::npos);
+  RawCorpus api;
+  REQUIRE(load_raw_corpus(api));
+  const auto dir = corpus_job("eon-corpus-generation-six-decimals");
+  const auto file = dir / "movie.con";
+  MatterHolder hold;
+  std::vector<readcon::ConFrame> one, two;
+  place_cu(*hold.matter, 1.0);
+  one.push_back(eonc::io::matterToConFrame(*hold.matter, nullptr));
+  place_cu(*hold.matter, 2.123456789);
+  two.push_back(eonc::io::matterToConFrame(*hold.matter, nullptr));
+  const std::string first = readcon::write_frames_to_string(one);
+  write_frames(file, {first, readcon::write_frames_to_string(two)});
+
+  // readcon-db 0.1.6 kept the first frame as it was written and gave every
+  // appended frame six decimals.
+  {
+    readcon::ConFrameWriter writer(dir / "scratch.con", 6);
+    writer.extend(two);
   }
+  const std::string rounded = read_bytes(dir / "scratch.con");
+  REQUIRE(rounded.find("2.123457 ") != std::string::npos);
+
+  std::error_code ec;
+  const auto canonical = fs::weakly_canonical(file, ec);
+  REQUIRE_FALSE(ec);
+  const std::string path = canonical.string();
+  const auto tid = eonc::io::corpus_generation_id(path, first);
+  const auto db = (canonical.parent_path() / "readcon.db").string();
+  std::size_t id = 0;
+  std::uint32_t nframes = 0;
+  REQUIRE(api.open(db.c_str(), &id) == 0);
+  REQUIRE(api.append(id, tid, (first + rounded).c_str(), path.c_str(),
+                     &nframes) == 0);
+  REQUIRE(nframes == 2);
+  REQUIRE(api.close(id) == 0);
+
+  eonc::io::forget_corpus_generation(path);
+  eonc::io::resetConAppendState();
+  place_cu(*hold.matter, 3.987654321);
+  REQUIRE(eonc::io::io_ok(hold.matter->matter2con(path, true)));
+  REQUIRE(eonc::io::corpus_generation_of(path) == tid);
+  REQUIRE(disk_xs(path) == std::vector<double>{1.0, 2.123456789, 3.987654321});
+  REQUIRE(text_xs(eonc::io::corpus_generation_frame_texts(path),
+                  dir / "scratch.con") ==
+          std::vector<double>{1.0, 2.123457, 3.987654321});
   fs::remove_all(dir, ec);
 }
 

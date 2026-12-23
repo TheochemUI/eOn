@@ -1451,9 +1451,9 @@ TEST_CASE("writeConForces set after Matter construction is still written",
   std::filesystem::remove(tmpfile);
 }
 
-// Spec minor 1 rejects a velocities section with no units.time. The
-// convel writer records that unit, and the minor-1 reader accepts it.
-TEST_CASE("convel write is accepted by the spec minor 1 reader",
+// CON version 4 requires units.time in a frame with velocities and takes the
+// unit of the numbers from it.
+TEST_CASE("convel write names the unit of its velocities",
           "[confileio][convel][units]") {
   Parameters params;
   ParametersLoadAccess::potential_options(params).potential = PotType::LJ;
@@ -1474,9 +1474,11 @@ TEST_CASE("convel write is accepted by the spec minor 1 reader",
   const auto frame = readcon::read_first_frame(path);
   REQUIRE(frame.has_velocities());
   REQUIRE(frame.atoms().size() == static_cast<size_t>(m->numberOfAtoms()));
-  const auto json = frame.metadata_json();
-  const bool has_time = json.find("\"time\"") != std::string::npos;
-  REQUIRE(has_time);
+  REQUIRE(frame.spec_version() == RKR_CON_SPEC_VERSION);
+  const auto units = nlohmann::json::parse(frame.metadata_json()).at("units");
+  // The second letter is the Angstrom sign in UTF-8.
+  CHECK(units.at("time") == "(u*\xC3\x85^2/eV)^0.5");
+  CHECK(units.at("length") == "angstrom");
   std::filesystem::remove(path);
 }
 
