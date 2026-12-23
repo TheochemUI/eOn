@@ -1,4 +1,6 @@
 import math
+import re
+import sys
 
 import pytest
 
@@ -7,6 +9,7 @@ from eon_schema.jobs import (
     job_result_capnp_path,
     job_result_dumps,
     job_result_from_wire,
+    job_result_legacy_dict,
     job_result_loads,
     job_result_scalars_from_results_dat,
     job_result_to_wire,
@@ -235,3 +238,133 @@ def test_rgpot_engine_survives_native_result_wire_round_trip():
     assert identity["engine_version"] == "orca/3.6.0"
     assert job_result_from_wire(job_result_to_wire({"rgpot": identity}))["rgpot"] == identity
     assert job_result_loads(job_result_dumps({"rgpot": identity}))["rgpot"] == identity
+
+
+def struct_fields(struct: str) -> dict[str, str]:
+    """Names and types of the fields of one struct, read from the schema file."""
+    text = job_result_capnp_path().read_text(encoding="utf-8")
+    body = re.search(rf"^struct {struct} {{\n(.*?)^}}", text, re.S | re.M).group(1)
+    return dict(re.findall(r"^  (\w+) @\d+ :(\w+)", body, re.M))
+
+
+def snake(name: str) -> str:
+    return re.sub(r"[A-Z]", lambda upper: "_" + upper[0].lower(), name)
+
+
+FORCE_CALLS = {name: n for n, name in enumerate(struct_fields("ForceCalls"), 3)}
+STAMP = {
+    name: "eon.compatibility.v1" if kind == "Text" else n
+    for n, (name, kind) in enumerate(struct_fields("EngineCompatibility").items(), 1)
+}
+
+
+@pytest.fixture(params=["packed", "json"])
+def encoding(request, monkeypatch):
+    """Both forms of ``job_result_dumps``: with pycapnp and without it."""
+    if request.param == "packed":
+        pytest.importorskip("capnp")
+    else:
+        monkeypatch.setitem(sys.modules, "capnp", None)
+
+
+def test_every_scalar_of_the_schema_has_a_wire_name():
+    kinds = {"Text", "Bool", "Int32", "Int64", "Float64"}
+    scalars = [name for name, kind in struct_fields("JobResult").items() if kind in kinds]
+    assert "statusCode" in scalars and "hasDynamics" in scalars
+    for name in scalars:
+        assert job_result_to_wire({snake(name): 1}) == {name: 1}
+        assert job_result_from_wire({name: 1}) == {snake(name): 1}
+
+
+def test_every_part_of_a_result_survives_the_encoding(encoding):
+    result = {
+        "job_type": "process_search",
+        "status_code": 3,
+        "status_text": "Barrier too high",
+        "potential_energy_saddle": 1.5,
+        "force_calls": FORCE_CALLS,
+        "optimizer": {
+            "schema": "eon.optimizer.v1",
+            "backend": "xtsci",
+            "xts_abi": {"major": 1, "minor": 78, "layout": 2},
+            "has_eindir": True,
+            "eindir": {
+                snake(name): n for n, name in enumerate(struct_fields("EindirAbi"), 1)
+            },
+        },
+        "compatibility": {"engine_compatibility": STAMP},
+        "rgpot": {"schema": "eon.rgpot.v1", "name": "lj", "version": "3.7.0"},
+        "landfold_artifacts": [
+            {
+                "schema": "landfold.fes.v1",
+                "source_run_id": "run-7",
+                "input_digest": "sha256:abc",
+                "engine_compatibility": {snake(name): val for name, val in STAMP.items()},
+            }
+        ],
+        "extras": [{"key": "final_eigenvalue", "value": -0.5}],
+        "saddle": {
+            "positions": [0.0, 0.5, 1.0],
+            "box": [9.0, 0.0, 0.0, 0.0, 9.0, 0.0, 0.0, 0.0, 9.0],
+            "atomicNumbers": [78],
+            "energy": 1.5,
+            "hasEnergy": True,
+        },
+        "mode": [0.0, 1.0, 0.0],
+    }
+    again = job_result_loads(job_result_dumps(result))
+    assert {name: again[name] for name in result} == result
+
+
+def test_every_force_call_count_has_a_results_dat_key():
+    names = {part: f"force_calls_{part}" for part in FORCE_CALLS} | {
+        "total": "total_force_calls"
+    }
+    legacy = {key: FORCE_CALLS[part] for part, key in names.items()}
+    assert job_result_legacy_dict({"force_calls": FORCE_CALLS}) == legacy
+    read = job_result_scalars_from_results_dat(dict_to_results_dat(legacy))
+    assert read["force_calls"] == FORCE_CALLS
+
+
+def test_replica_dynamics_minimization_calls_are_read():
+    read = job_result_scalars_from_results_dat(
+        "9 total_force_calls\n4 force_calls_minimize\n5 force_calls_dynamics\n"
+    )["force_calls"]
+    assert (read["total"], read["minimization"], read["dynamics"]) == (9, 4, 5)
+
+
+def test_extras_and_a_plain_call_count_are_encoded(encoding):
+    again = job_result_loads(
+        job_result_dumps({"force_calls": 12, "extras": {"final_eigenvalue": -0.5}})
+    )
+    assert again["force_calls"]["total"] == 12
+    assert again["extras"] == [{"key": "final_eigenvalue", "value": -0.5}]
+
+
+def test_numpy_values_are_encoded(encoding):
+    np = pytest.importorskip("numpy")
+    again = job_result_loads(
+        job_result_dumps(
+            {
+                "status_code": np.int64(3),
+                "potential_energy": np.float32(1.5),
+                "mode": np.array([0.0, 1.0, 0.0]),
+            }
+        )
+    )
+    assert again["status_code"] == 3
+    assert again["potential_energy"] == 1.5
+    assert again["mode"] == [0.0, 1.0, 0.0]
+
+
+def test_a_value_that_cannot_be_encoded_is_an_error(encoding):
+    with pytest.raises(ValueError, match="JobResult.* cannot hold <object"):
+        job_result_dumps({"status_code": 0, "saddle": object()})
+
+
+def test_the_packed_form_names_the_field_that_does_not_fit():
+    pytest.importorskip("capnp")
+    with pytest.raises(ValueError, match=r"JobResult\.extras\[0\]\.value cannot hold 'yes'"):
+        job_result_dumps({"extras": {"connected": "yes"}})
+    with pytest.raises(ValueError, match=r"JobResult\.statusCode cannot hold 'good'"):
+        job_result_dumps({"status_code": "good"})
