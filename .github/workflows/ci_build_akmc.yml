@@ -8,7 +8,7 @@ permissions:
 jobs:
   build_eon:
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 60
+    timeout-minutes: 90
     name: test (${{ matrix.os }})
     strategy:
       fail-fast: false
