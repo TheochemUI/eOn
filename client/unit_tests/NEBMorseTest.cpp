@@ -19,6 +19,7 @@
 #include "eon/NEBOcinebController.h"
 #include "eon/NEBSplineExtrema.h"
 #include "eon/NudgedElasticBand.h"
+#include "eon/Optimizer.h"
 #include "eon/PotCapabilities.h"
 #include "eon/PotRegistry.h"
 #include "eon/Potential.h"
@@ -1089,6 +1090,18 @@ TEST_CASE("Collective IDPP lastMaxForce ignores frozen atoms",
   REQUIRE(g.size() == 3);
   REQUIRE(of.getConvergence() ==
           Catch::Approx(g.lpNorm<Eigen::Infinity>()).margin(1e-12));
+
+  // The energy of the band stays at zero while its force does not, with the
+  // repulsion on top as well. No energy test may judge a step of either.
+  auto idpp = std::make_shared<CollectiveIDPPObjectiveFunction>(path, params);
+  ZBLRepulsiveIDPPObjective repulsive(
+      idpp, eonc::helpers::neb_paths::createZBLPotential(), path, params);
+  REQUIRE(repulsive.getGradient().norm() > 0.0);
+  REQUIRE(repulsive.getEnergy() == 0.0);
+  ParametersLoadAccess::optimizer_options(params).backend = "rgmin";
+  using eonc::helpers::create::rgminMethodFor;
+  CHECK_FALSE(rgminMethodFor(*idpp, OptType::LBFGS, params));
+  CHECK_FALSE(rgminMethodFor(repulsive, OptType::LBFGS, params));
 }
 
 TEST_CASE_METHOD(NEBLJFixture, "NEB with OCINEB hybrid dimer",
