@@ -219,17 +219,17 @@ if _bundle_rgpot_runtime
     endforeach
 endif
 
-if eon_rust_runtime_dll.length() > 0
+foreach _dll_name, _dll : rust_runtime_dlls
     custom_target(
-        'eon-rust-abi-for-pyeonclient',
-        input: eon_rust_runtime_dll,
-        output: 'eon_rust_abi.dll',
+        'pyeonclient-' + _dll_name,
+        input: _dll,
+        output: _dll_name,
         command: [py, '-c', 'import shutil, sys; shutil.copy2(sys.argv[1], sys.argv[2])', '@INPUT@', '@OUTPUT@'],
         install: true,
         install_dir: py.get_install_dir() / 'pyeonclient',
         build_by_default: true,
     )
-endif
+endforeach
 
 # The extension imports readcon_db.dll / NEEDs libreadcon_db.so. The
 # subproject install is skipped, and the repair step runs after
