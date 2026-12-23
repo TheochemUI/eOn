@@ -1,5 +1,8 @@
 var NAVTREEINDEX20 =
 {
+"classeonc_1_1cite_1_1Registry.html#a143c2f3e6efcd371e75f497cec5e30e1":[3,0,1,0,1,9],
+"classeonc_1_1cite_1_1Registry.html#a143c2f3e6efcd371e75f497cec5e30e1":[5,0,0,0,1,9],
+"classeonc_1_1cite_1_1Registry.html#a1b5bba921eaccd46e7eaa4951b9f8902":[3,0,1,0,1,13],
 "classeonc_1_1cite_1_1Registry.html#a1b5bba921eaccd46e7eaa4951b9f8902":[5,0,0,0,1,13],
 "classeonc_1_1cite_1_1Registry.html#a1da0a438a695d767868528b1ddd19e74":[3,0,1,0,1,7],
 "classeonc_1_1cite_1_1Registry.html#a1da0a438a695d767868528b1ddd19e74":[5,0,0,0,1,7],
@@ -246,8 +249,5 @@ var NAVTREEINDEX20 =
 "classeonc_1_1pathintegral_1_1RingPolymer.html#adbb7ad3036840c5f284a419455ee1396":[3,0,1,14,1,65],
 "classeonc_1_1pathintegral_1_1RingPolymer.html#adbb7ad3036840c5f284a419455ee1396":[5,0,0,7,1,65],
 "classeonc_1_1pathintegral_1_1RingPolymer.html#adc71fcb35c3aa1c816a4378f549f1734":[3,0,1,14,1,61],
-"classeonc_1_1pathintegral_1_1RingPolymer.html#adc71fcb35c3aa1c816a4378f549f1734":[5,0,0,7,1,61],
-"classeonc_1_1pathintegral_1_1RingPolymer.html#ae2b2f31afa60e99fd0122e0c95eaa3b5":[3,0,1,14,1,18],
-"classeonc_1_1pathintegral_1_1RingPolymer.html#ae2b2f31afa60e99fd0122e0c95eaa3b5":[5,0,0,7,1,18],
-"classeonc_1_1pathintegral_1_1RingPolymer.html#ae57abbd1e8d7495c2d508562effcded8":[3,0,1,14,1,30]
+"classeonc_1_1pathintegral_1_1RingPolymer.html#adc71fcb35c3aa1c816a4378f549f1734":[5,0,0,7,1,61]
 };

@@ -1,5 +1,8 @@
 var NAVTREEINDEX17 =
 {
+"classeonc_1_1PluginLoader.html#a808ed27cbe75f94d1f953a47badee475":[3,0,1,148,7],
+"classeonc_1_1PluginLoader.html#a808ed27cbe75f94d1f953a47badee475":[5,0,0,134,7],
+"classeonc_1_1PluginLoader.html#a8d3f636e5289cebf412b685a441d70c0":[3,0,1,148,6],
 "classeonc_1_1PluginLoader.html#a8d3f636e5289cebf412b685a441d70c0":[5,0,0,134,6],
 "classeonc_1_1PluginLoader.html#a9c56df19116b9756be74dc0d54345018":[3,0,1,148,12],
 "classeonc_1_1PluginLoader.html#a9c56df19116b9756be74dc0d54345018":[5,0,0,134,12],
@@ -246,8 +249,5 @@ var NAVTREEINDEX17 =
 "classeonc_1_1ProcessSearchJob.html#aecac3f3d3d7154454afd7104a7f16258":[3,0,1,158,5],
 "classeonc_1_1ProcessSearchJob.html#aecac3f3d3d7154454afd7104a7f16258":[5,0,0,144,5],
 "classeonc_1_1ProcessSearchJob.html#aedf5f342cc5c90bd9d8c7f83a485a6bd":[3,0,1,158,11],
-"classeonc_1_1ProcessSearchJob.html#aedf5f342cc5c90bd9d8c7f83a485a6bd":[5,0,0,144,11],
-"classeonc_1_1Quickmin.html":[3,0,1,159],
-"classeonc_1_1Quickmin.html":[5,0,0,145],
-"classeonc_1_1Quickmin.html#a190e46af2be89154a4b8ac6c7a89afb4":[3,0,1,159,0]
+"classeonc_1_1ProcessSearchJob.html#aedf5f342cc5c90bd9d8c7f83a485a6bd":[5,0,0,144,11]
 };

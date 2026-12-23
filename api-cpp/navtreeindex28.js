@@ -1,5 +1,8 @@
 var NAVTREEINDEX28 =
 {
+"structeonc_1_1CalculatorGroupUse.html#a3840a7954b711a1f7180e3e0a6ff07ee":[5,0,0,25,12],
+"structeonc_1_1CalculatorGroupUse.html#a42410668eec18e8e137455449d4aa0ae":[3,0,1,39,8],
+"structeonc_1_1CalculatorGroupUse.html#a42410668eec18e8e137455449d4aa0ae":[5,0,0,25,8],
 "structeonc_1_1CalculatorGroupUse.html#a59c61c0b941bfe21acd71f89ce649a4c":[3,0,1,39,0],
 "structeonc_1_1CalculatorGroupUse.html#a59c61c0b941bfe21acd71f89ce649a4c":[5,0,0,25,0],
 "structeonc_1_1CalculatorGroupUse.html#a819790c46eade5b8c34ec6e77041a47d":[3,0,1,39,7],
@@ -246,8 +249,5 @@ var NAVTREEINDEX28 =
 "structeonc_1_1IrcPath.html#a858124e96babf9d187bdd8b2a0d276a0":[5,0,0,95,1],
 "structeonc_1_1JobResultEnvelope.html":[3,0,1,112],
 "structeonc_1_1JobResultEnvelope.html":[5,0,0,98],
-"structeonc_1_1JobResultEnvelope.html#a0042f31b72db4c9fb86ae2221747e529":[3,0,1,112,10],
-"structeonc_1_1JobResultEnvelope.html#a0042f31b72db4c9fb86ae2221747e529":[5,0,0,98,10],
-"structeonc_1_1JobResultEnvelope.html#a062d9b81e51daf875404f7aad5bf8bad":[3,0,1,112,8],
-"structeonc_1_1JobResultEnvelope.html#a062d9b81e51daf875404f7aad5bf8bad":[5,0,0,98,8]
+"structeonc_1_1JobResultEnvelope.html#a0042f31b72db4c9fb86ae2221747e529":[3,0,1,112,10]
 };

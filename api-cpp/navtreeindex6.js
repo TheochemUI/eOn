@@ -1,5 +1,6 @@
 var NAVTREEINDEX6 =
 {
+"classSocketNWChemPot.html#a8114bf311fc165c49690f46be6c1204d":[5,0,41,19],
 "classSocketNWChemPot.html#a84411a28ac06ad1eb79aff65735e7c73":[5,0,41,23],
 "classSocketNWChemPot.html#a8f5d875bdc7874566820f95b4d2ec761":[5,0,41,3],
 "classSocketNWChemPot.html#a971d1197e7f4468055f433e2f3517f19":[5,0,41,29],
@@ -248,6 +249,5 @@ var NAVTREEINDEX6 =
 "classeonc_1_1BGSDObjectiveFunction.html#a858077ffc687dee14ccbf1ed4d4dd435":[3,0,1,36,6],
 "classeonc_1_1BGSDObjectiveFunction.html#a858077ffc687dee14ccbf1ed4d4dd435":[5,0,0,22,6],
 "classeonc_1_1BGSDObjectiveFunction.html#aa2e755d304941d04f0df51e378e2c4dc":[3,0,1,36,18],
-"classeonc_1_1BGSDObjectiveFunction.html#aa2e755d304941d04f0df51e378e2c4dc":[5,0,0,22,18],
-"classeonc_1_1BGSDObjectiveFunction.html#aaa49dbb934dea5d2c809f02e3036d48d":[3,0,1,36,2]
+"classeonc_1_1BGSDObjectiveFunction.html#aa2e755d304941d04f0df51e378e2c4dc":[5,0,0,22,18]
 };

@@ -1,5 +1,8 @@
 var NAVTREEINDEX19 =
 {
+"classeonc_1_1SteepestDescent.html":[3,0,1,177],
+"classeonc_1_1SteepestDescent.html":[5,0,0,163],
+"classeonc_1_1SteepestDescent.html#a03de35a02b5935f20025b89356311c06":[3,0,1,177,2],
 "classeonc_1_1SteepestDescent.html#a03de35a02b5935f20025b89356311c06":[5,0,0,163,2],
 "classeonc_1_1SteepestDescent.html#a35859d7a8bfd9104e06c92865f9ca75d":[3,0,1,177,1],
 "classeonc_1_1SteepestDescent.html#a35859d7a8bfd9104e06c92865f9ca75d":[5,0,0,163,1],
@@ -246,8 +249,5 @@ var NAVTREEINDEX19 =
 "classeonc_1_1ZBLRepulsiveIDPPObjective.html#aec7c934278d51458b09f51415adb911d":[3,0,1,193,12],
 "classeonc_1_1ZBLRepulsiveIDPPObjective.html#aec7c934278d51458b09f51415adb911d":[5,0,0,179,12],
 "classeonc_1_1cite_1_1Registry.html":[3,0,1,0,1],
-"classeonc_1_1cite_1_1Registry.html":[5,0,0,0,1],
-"classeonc_1_1cite_1_1Registry.html#a143c2f3e6efcd371e75f497cec5e30e1":[3,0,1,0,1,9],
-"classeonc_1_1cite_1_1Registry.html#a143c2f3e6efcd371e75f497cec5e30e1":[5,0,0,0,1,9],
-"classeonc_1_1cite_1_1Registry.html#a1b5bba921eaccd46e7eaa4951b9f8902":[3,0,1,0,1,13]
+"classeonc_1_1cite_1_1Registry.html":[5,0,0,0,1]
 };

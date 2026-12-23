@@ -1,5 +1,6 @@
 var NAVTREEINDEX7 =
 {
+"classeonc_1_1BGSDObjectiveFunction.html#aaa49dbb934dea5d2c809f02e3036d48d":[3,0,1,36,2],
 "classeonc_1_1BGSDObjectiveFunction.html#aaa49dbb934dea5d2c809f02e3036d48d":[5,0,0,22,2],
 "classeonc_1_1BGSDObjectiveFunction.html#aafdd30e603e34e75b6e7cf1fa3e6db54":[3,0,1,36,10],
 "classeonc_1_1BGSDObjectiveFunction.html#aafdd30e603e34e75b6e7cf1fa3e6db54":[5,0,0,22,10],
@@ -248,6 +249,5 @@ var NAVTREEINDEX7 =
 "classeonc_1_1ConjugateGradients.html#a3ac964ba30a70201233f36389f22e2c9":[3,0,1,43,5],
 "classeonc_1_1ConjugateGradients.html#a3ac964ba30a70201233f36389f22e2c9":[5,0,0,29,5],
 "classeonc_1_1ConjugateGradients.html#a59e7cb42c970482dd523e0f52956433e":[3,0,1,43,9],
-"classeonc_1_1ConjugateGradients.html#a59e7cb42c970482dd523e0f52956433e":[5,0,0,29,9],
-"classeonc_1_1ConjugateGradients.html#a64fdf457c0ab0d0e5172b88039915c6e":[3,0,1,43,0]
+"classeonc_1_1ConjugateGradients.html#a59e7cb42c970482dd523e0f52956433e":[5,0,0,29,9]
 };

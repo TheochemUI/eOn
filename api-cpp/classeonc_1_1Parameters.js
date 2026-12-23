@@ -79,6 +79,7 @@ var classeonc_1_1Parameters =
     [ "load", "classeonc_1_1Parameters.html#add5819bb5f8d6da5fd26c2ae868d98d7", null ],
     [ "load_ini_text", "classeonc_1_1Parameters.html#ac80a7e2bc6a143258359c22906af40b1", null ],
     [ "load_json", "classeonc_1_1Parameters.html#af15ad5d3b950e5146316661f2e96d34d", null ],
+    [ "load_rgconf_toml", "classeonc_1_1Parameters.html#a828a5a335580e513e4f601fe810910b4", null ],
     [ "main_options", "classeonc_1_1Parameters.html#a59bac76bd6b84cbdc50887d30346e129", null ],
     [ "metatomic_options", "classeonc_1_1Parameters.html#a021fc65b0ee76c5adaea0ecdd803e706", null ],
     [ "monte_carlo_options", "classeonc_1_1Parameters.html#a153bd4090578822b305f670766bbbef3", null ],

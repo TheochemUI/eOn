@@ -302,10 +302,12 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:add5819bb5f8d6da5fd26c2ae868d98d7" id="r_add5819bb5f8d6da5fd26c2ae868d98d7"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#add5819bb5f8d6da5fd26c2ae868d98d7">load</a> (std::string_view filename)</td></tr>
 <tr class="memitem:af0f91723cea229bcd9a4b9f0d5aa7968" id="r_af0f91723cea229bcd9a4b9f0d5aa7968"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#af0f91723cea229bcd9a4b9f0d5aa7968">load</a> (FILE *file)</td></tr>
 <tr class="memitem:ac80a7e2bc6a143258359c22906af40b1" id="r_ac80a7e2bc6a143258359c22906af40b1"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#ac80a7e2bc6a143258359c22906af40b1">load_ini_text</a> (std::string_view ini_text)</td></tr>
+<tr class="memitem:a828a5a335580e513e4f601fe810910b4" id="r_a828a5a335580e513e4f601fe810910b4"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#a828a5a335580e513e4f601fe810910b4">load_rgconf_toml</a> (std::string_view toml_text)</td></tr>
+<tr class="memdesc:a828a5a335580e513e4f601fe810910b4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Resolve a TOML document with rgconf (profile eonLegacyIni) and apply fields the user set.  <br /></td></tr>
 <tr class="memitem:af15ad5d3b950e5146316661f2e96d34d" id="r_af15ad5d3b950e5146316661f2e96d34d"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#af15ad5d3b950e5146316661f2e96d34d">load_json</a> (std::string_view json_str)</td></tr>
 <tr class="memitem:a792649de95c48a1231ec4a2ff022794c" id="r_a792649de95c48a1231ec4a2ff022794c"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="#a792649de95c48a1231ec4a2ff022794c">to_json</a> () const</td></tr>
 <tr class="memitem:aa2f7e707523b9786e16e3c25a8574fec" id="r_aa2f7e707523b9786e16e3c25a8574fec"><td class="memItemLeft">std::string_view&#160;</td><td class="memItemRight"><a class="el" href="#aa2f7e707523b9786e16e3c25a8574fec">last_load_source</a> () const</td></tr>
-<tr class="memdesc:aa2f7e707523b9786e16e3c25a8574fec"><td class="mdescLeft">&#160;</td><td class="mdescRight">Last load source recorded by load / load_ini_text / load_json.  <br /></td></tr>
+<tr class="memdesc:aa2f7e707523b9786e16e3c25a8574fec"><td class="mdescLeft">&#160;</td><td class="mdescRight">Last load source recorded by load / load_ini_text / load_rgconf_toml / load_json.  <br /></td></tr>
 <tr class="memitem:a59c37edc90075a8dea6494248f8e4d29" id="r_a59c37edc90075a8dea6494248f8e4d29"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#a59c37edc90075a8dea6494248f8e4d29">last_load_error</a> () const</td></tr>
 <tr class="memdesc:a59c37edc90075a8dea6494248f8e4d29"><td class="mdescLeft">&#160;</td><td class="mdescRight">Last load return code (0 ok). Zero before the first load.  <br /></td></tr>
 <tr class="memitem:ac1d9b7ffb405f82b911232026cad1a45" id="r_ac1d9b7ffb405f82b911232026cad1a45"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ac1d9b7ffb405f82b911232026cad1a45">set_mpi_client_comm</a> (std::uintptr_t raw)</td></tr>
@@ -388,7 +390,7 @@ Friends</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="Parameters_8h_source.html#l00059">59</a> of file <a class="el" href="Parameters_8h_source.html">Parameters.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Parameters_8h_source.html#l00064">64</a> of file <a class="el" href="Parameters_8h_source.html">Parameters.h</a>.</p>
 
 </div>
 </div>
@@ -404,7 +406,7 @@ Friends</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="Parameters_8h_source.html#l00094">94</a> of file <a class="el" href="Parameters_8h_source.html">Parameters.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Parameters_8h_source.html#l00099">99</a> of file <a class="el" href="Parameters_8h_source.html">Parameters.h</a>.</p>
 
 </div>
 </div>
@@ -420,7 +422,7 @@ Friends</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="Parameters_8h_source.html#l00076">76</a> of file <a class="el" href="Parameters_8h_source.html">Parameters.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Parameters_8h_source.html#l00081">81</a> of file <a class="el" href="Parameters_8h_source.html">Parameters.h</a>.</p>
 
 </div>
 </div>
@@ -436,7 +438,7 @@ Friends</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="Parameters_8h_source.html#l00075">75</a> of file <a class="el" href="Parameters_8h_source.html">Parameters.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Parameters_8h_source.html#l00080">80</a> of file <a class="el" href="Parameters_8h_source.html">Parameters.h</a>.</p>
 
 </div>
 </div>
@@ -452,7 +454,7 @@ Friends</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="Parameters_8h_source.html#l00089">89</a> of file <a class="el" href="Parameters_8h_source.html">Parameters.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Parameters_8h_source.html#l00094">94</a> of file <a class="el" href="Parameters_8h_source.html">Parameters.h</a>.</p>
 
 </div>
 </div>
@@ -468,7 +470,7 @@ Friends</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="Parameters_8h_source.html#l00092">92</a> of file <a class="el" href="Parameters_8h_source.html">Parameters.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Parameters_8h_source.html#l00097">97</a> of file <a class="el" href="Parameters_8h_source.html">Parameters.h</a>.</p>
 
 </div>
 </div>
@@ -484,7 +486,7 @@ Friends</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="Parameters_8h_source.html#l00074">74</a> of file <a class="el" href="Parameters_8h_source.html">Parameters.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Parameters_8h_source.html#l00079">79</a> of file <a class="el" href="Parameters_8h_source.html">Parameters.h</a>.</p>
 
 </div>
 </div>
@@ -500,7 +502,7 @@ Friends</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="Parameters_8h_source.html#l00056">56</a> of file <a class="el" href="Parameters_8h_source.html">Parameters.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Parameters_8h_source.html#l00061">61</a> of file <a class="el" href="Parameters_8h_source.html">Parameters.h</a>.</p>
 
 </div>
 </div>
@@ -516,7 +518,7 @@ Friends</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="Parameters_8h_source.html#l00079">79</a> of file <a class="el" href="Parameters_8h_source.html">Parameters.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Parameters_8h_source.html#l00084">84</a> of file <a class="el" href="Parameters_8h_source.html">Parameters.h</a>.</p>
 
 </div>
 </div>
@@ -532,7 +534,7 @@ Friends</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="Parameters_8h_source.html#l00096">96</a> of file <a class="el" href="Parameters_8h_source.html">Parameters.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Parameters_8h_source.html#l00101">101</a> of file <a class="el" href="Parameters_8h_source.html">Parameters.h</a>.</p>
 
 </div>
 </div>
@@ -548,7 +550,7 @@ Friends</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="Parameters_8h_source.html#l00062">62</a> of file <a class="el" href="Parameters_8h_source.html">Parameters.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Parameters_8h_source.html#l00067">67</a> of file <a class="el" href="Parameters_8h_source.html">Parameters.h</a>.</p>
 
 </div>
 </div>
@@ -564,7 +566,7 @@ Friends</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="Parameters_8h_source.html#l00071">71</a> of file <a class="el" href="Parameters_8h_source.html">Parameters.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Parameters_8h_source.html#l00076">76</a> of file <a class="el" href="Parameters_8h_source.html">Parameters.h</a>.</p>
 
 </div>
 </div>
@@ -580,7 +582,7 @@ Friends</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="Parameters_8h_source.html#l00083">83</a> of file <a class="el" href="Parameters_8h_source.html">Parameters.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Parameters_8h_source.html#l00088">88</a> of file <a class="el" href="Parameters_8h_source.html">Parameters.h</a>.</p>
 
 </div>
 </div>
@@ -596,7 +598,7 @@ Friends</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="Parameters_8h_source.html#l00063">63</a> of file <a class="el" href="Parameters_8h_source.html">Parameters.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Parameters_8h_source.html#l00068">68</a> of file <a class="el" href="Parameters_8h_source.html">Parameters.h</a>.</p>
 
 </div>
 </div>
@@ -612,7 +614,7 @@ Friends</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="Parameters_8h_source.html#l00090">90</a> of file <a class="el" href="Parameters_8h_source.html">Parameters.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Parameters_8h_source.html#l00095">95</a> of file <a class="el" href="Parameters_8h_source.html">Parameters.h</a>.</p>
 
 </div>
 </div>
@@ -628,7 +630,7 @@ Friends</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="Parameters_8h_source.html#l00073">73</a> of file <a class="el" href="Parameters_8h_source.html">Parameters.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Parameters_8h_source.html#l00078">78</a> of file <a class="el" href="Parameters_8h_source.html">Parameters.h</a>.</p>
 
 </div>
 </div>
@@ -644,7 +646,7 @@ Friends</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="Parameters_8h_source.html#l00072">72</a> of file <a class="el" href="Parameters_8h_source.html">Parameters.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Parameters_8h_source.html#l00077">77</a> of file <a class="el" href="Parameters_8h_source.html">Parameters.h</a>.</p>
 
 </div>
 </div>
@@ -660,7 +662,7 @@ Friends</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="Parameters_8h_source.html#l00081">81</a> of file <a class="el" href="Parameters_8h_source.html">Parameters.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Parameters_8h_source.html#l00086">86</a> of file <a class="el" href="Parameters_8h_source.html">Parameters.h</a>.</p>
 
 </div>
 </div>
@@ -676,7 +678,7 @@ Friends</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="Parameters_8h_source.html#l00088">88</a> of file <a class="el" href="Parameters_8h_source.html">Parameters.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Parameters_8h_source.html#l00093">93</a> of file <a class="el" href="Parameters_8h_source.html">Parameters.h</a>.</p>
 
 </div>
 </div>
@@ -692,7 +694,7 @@ Friends</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="Parameters_8h_source.html#l00098">98</a> of file <a class="el" href="Parameters_8h_source.html">Parameters.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Parameters_8h_source.html#l00103">103</a> of file <a class="el" href="Parameters_8h_source.html">Parameters.h</a>.</p>
 
 </div>
 </div>
@@ -708,7 +710,7 @@ Friends</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="Parameters_8h_source.html#l00095">95</a> of file <a class="el" href="Parameters_8h_source.html">Parameters.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Parameters_8h_source.html#l00100">100</a> of file <a class="el" href="Parameters_8h_source.html">Parameters.h</a>.</p>
 
 </div>
 </div>
@@ -724,7 +726,7 @@ Friends</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="Parameters_8h_source.html#l00078">78</a> of file <a class="el" href="Parameters_8h_source.html">Parameters.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Parameters_8h_source.html#l00083">83</a> of file <a class="el" href="Parameters_8h_source.html">Parameters.h</a>.</p>
 
 </div>
 </div>
@@ -740,7 +742,7 @@ Friends</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="Parameters_8h_source.html#l00099">99</a> of file <a class="el" href="Parameters_8h_source.html">Parameters.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Parameters_8h_source.html#l00104">104</a> of file <a class="el" href="Parameters_8h_source.html">Parameters.h</a>.</p>
 
 </div>
 </div>
@@ -756,7 +758,7 @@ Friends</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="Parameters_8h_source.html#l00057">57</a> of file <a class="el" href="Parameters_8h_source.html">Parameters.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Parameters_8h_source.html#l00062">62</a> of file <a class="el" href="Parameters_8h_source.html">Parameters.h</a>.</p>
 
 </div>
 </div>
@@ -772,7 +774,7 @@ Friends</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="Parameters_8h_source.html#l00077">77</a> of file <a class="el" href="Parameters_8h_source.html">Parameters.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Parameters_8h_source.html#l00082">82</a> of file <a class="el" href="Parameters_8h_source.html">Parameters.h</a>.</p>
 
 </div>
 </div>
@@ -788,7 +790,7 @@ Friends</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="Parameters_8h_source.html#l00091">91</a> of file <a class="el" href="Parameters_8h_source.html">Parameters.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Parameters_8h_source.html#l00096">96</a> of file <a class="el" href="Parameters_8h_source.html">Parameters.h</a>.</p>
 
 </div>
 </div>
@@ -804,7 +806,7 @@ Friends</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="Parameters_8h_source.html#l00064">64</a> of file <a class="el" href="Parameters_8h_source.html">Parameters.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Parameters_8h_source.html#l00069">69</a> of file <a class="el" href="Parameters_8h_source.html">Parameters.h</a>.</p>
 
 </div>
 </div>
@@ -820,7 +822,7 @@ Friends</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="Parameters_8h_source.html#l00082">82</a> of file <a class="el" href="Parameters_8h_source.html">Parameters.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Parameters_8h_source.html#l00087">87</a> of file <a class="el" href="Parameters_8h_source.html">Parameters.h</a>.</p>
 
 </div>
 </div>
@@ -836,7 +838,7 @@ Friends</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="Parameters_8h_source.html#l00097">97</a> of file <a class="el" href="Parameters_8h_source.html">Parameters.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Parameters_8h_source.html#l00102">102</a> of file <a class="el" href="Parameters_8h_source.html">Parameters.h</a>.</p>
 
 </div>
 </div>
@@ -852,7 +854,7 @@ Friends</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="Parameters_8h_source.html#l00070">70</a> of file <a class="el" href="Parameters_8h_source.html">Parameters.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Parameters_8h_source.html#l00075">75</a> of file <a class="el" href="Parameters_8h_source.html">Parameters.h</a>.</p>
 
 </div>
 </div>
@@ -868,7 +870,7 @@ Friends</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="Parameters_8h_source.html#l00084">84</a> of file <a class="el" href="Parameters_8h_source.html">Parameters.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Parameters_8h_source.html#l00089">89</a> of file <a class="el" href="Parameters_8h_source.html">Parameters.h</a>.</p>
 
 </div>
 </div>
@@ -884,7 +886,7 @@ Friends</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="Parameters_8h_source.html#l00058">58</a> of file <a class="el" href="Parameters_8h_source.html">Parameters.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Parameters_8h_source.html#l00063">63</a> of file <a class="el" href="Parameters_8h_source.html">Parameters.h</a>.</p>
 
 </div>
 </div>
@@ -900,7 +902,7 @@ Friends</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="Parameters_8h_source.html#l00080">80</a> of file <a class="el" href="Parameters_8h_source.html">Parameters.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Parameters_8h_source.html#l00085">85</a> of file <a class="el" href="Parameters_8h_source.html">Parameters.h</a>.</p>
 
 </div>
 </div>
@@ -916,7 +918,7 @@ Friends</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="Parameters_8h_source.html#l00068">68</a> of file <a class="el" href="Parameters_8h_source.html">Parameters.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Parameters_8h_source.html#l00073">73</a> of file <a class="el" href="Parameters_8h_source.html">Parameters.h</a>.</p>
 
 </div>
 </div>
@@ -932,7 +934,7 @@ Friends</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="Parameters_8h_source.html#l00087">87</a> of file <a class="el" href="Parameters_8h_source.html">Parameters.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Parameters_8h_source.html#l00092">92</a> of file <a class="el" href="Parameters_8h_source.html">Parameters.h</a>.</p>
 
 </div>
 </div>
@@ -948,7 +950,7 @@ Friends</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="Parameters_8h_source.html#l00066">66</a> of file <a class="el" href="Parameters_8h_source.html">Parameters.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Parameters_8h_source.html#l00071">71</a> of file <a class="el" href="Parameters_8h_source.html">Parameters.h</a>.</p>
 
 </div>
 </div>
@@ -964,7 +966,7 @@ Friends</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="Parameters_8h_source.html#l00069">69</a> of file <a class="el" href="Parameters_8h_source.html">Parameters.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Parameters_8h_source.html#l00074">74</a> of file <a class="el" href="Parameters_8h_source.html">Parameters.h</a>.</p>
 
 </div>
 </div>
@@ -980,7 +982,7 @@ Friends</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="Parameters_8h_source.html#l00093">93</a> of file <a class="el" href="Parameters_8h_source.html">Parameters.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Parameters_8h_source.html#l00098">98</a> of file <a class="el" href="Parameters_8h_source.html">Parameters.h</a>.</p>
 
 </div>
 </div>
@@ -996,7 +998,7 @@ Friends</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="Parameters_8h_source.html#l00065">65</a> of file <a class="el" href="Parameters_8h_source.html">Parameters.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Parameters_8h_source.html#l00070">70</a> of file <a class="el" href="Parameters_8h_source.html">Parameters.h</a>.</p>
 
 </div>
 </div>
@@ -1012,7 +1014,7 @@ Friends</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="Parameters_8h_source.html#l00067">67</a> of file <a class="el" href="Parameters_8h_source.html">Parameters.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Parameters_8h_source.html#l00072">72</a> of file <a class="el" href="Parameters_8h_source.html">Parameters.h</a>.</p>
 
 </div>
 </div>
@@ -1028,7 +1030,7 @@ Friends</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="Parameters_8h_source.html#l00085">85</a> of file <a class="el" href="Parameters_8h_source.html">Parameters.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Parameters_8h_source.html#l00090">90</a> of file <a class="el" href="Parameters_8h_source.html">Parameters.h</a>.</p>
 
 </div>
 </div>
@@ -1044,7 +1046,7 @@ Friends</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="Parameters_8h_source.html#l00086">86</a> of file <a class="el" href="Parameters_8h_source.html">Parameters.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Parameters_8h_source.html#l00091">91</a> of file <a class="el" href="Parameters_8h_source.html">Parameters.h</a>.</p>
 
 </div>
 </div>
@@ -1060,7 +1062,7 @@ Friends</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="Parameters_8h_source.html#l00060">60</a> of file <a class="el" href="Parameters_8h_source.html">Parameters.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Parameters_8h_source.html#l00065">65</a> of file <a class="el" href="Parameters_8h_source.html">Parameters.h</a>.</p>
 
 </div>
 </div>
@@ -1076,7 +1078,7 @@ Friends</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="Parameters_8h_source.html#l00061">61</a> of file <a class="el" href="Parameters_8h_source.html">Parameters.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Parameters_8h_source.html#l00066">66</a> of file <a class="el" href="Parameters_8h_source.html">Parameters.h</a>.</p>
 
 </div>
 </div>
@@ -1096,16 +1098,16 @@ Friends</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="Parameters_8cpp_source.html#l00063">63</a> of file <a class="el" href="Parameters_8cpp_source.html">Parameters.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">   64</span>    : <a class="code hl_variable" href="#a67d48172041dcdedf0253dce46095c02">impl_</a>(std::make_unique&lt;Impl&gt;()) {</div>
-<div class="line"><span class="lineno">   65</span>  <span class="comment">// Covered groups: defaults originate from schema/eon_params.capnp via</span></div>
-<div class="line"><span class="lineno">   66</span>  <span class="comment">// apply_ssot_defaults (codegen). Uncovered groups still use NSDMI.</span></div>
-<div class="line"><span class="lineno">   67</span>  <a class="code hl_function" href="namespaceeonc_1_1config.html#a26678e5e35275ab0aa6eb96a1f1b3012">eonc::config::apply_ssot_defaults</a>(*<span class="keyword">this</span>);</div>
-<div class="line"><span class="lineno">   68</span>  <span class="comment">// Resolve computed fields via validate_and_link.</span></div>
-<div class="line"><span class="lineno">   69</span>  <a class="code hl_function" href="namespaceeonc_1_1config.html#a78d7cf925cc0890b91729530015d1018">eonc::config::validate_and_link</a>(*<span class="keyword">this</span>);</div>
-<div class="line"><span class="lineno">   70</span>}</div>
-<div class="ttc" id="aclasseonc_1_1Parameters_html_a67d48172041dcdedf0253dce46095c02"><div class="ttname"><a href="#a67d48172041dcdedf0253dce46095c02">eonc::Parameters::impl_</a></div><div class="ttdeci">std::unique_ptr&lt; Impl &gt; impl_</div><div class="ttdef"><b>Definition</b> <a href="Parameters_8h_source.html#l00159">Parameters.h:159</a></div></div>
-<div class="ttc" id="anamespaceeonc_1_1config_html_a26678e5e35275ab0aa6eb96a1f1b3012"><div class="ttname"><a href="namespaceeonc_1_1config.html#a26678e5e35275ab0aa6eb96a1f1b3012">eonc::config::apply_ssot_defaults</a></div><div class="ttdeci">void apply_ssot_defaults(Parameters &amp;p)</div><div class="ttdoc">Apply SSoT defaults for covered groups (Main, Potential, Optimizer, Structure Comparison,...</div><div class="ttdef"><b>Definition</b> <a href="ParametersSSOT_8cpp_source.html#l00115">ParametersSSOT.cpp:115</a></div></div>
+<p class="definition">Definition at line <a class="el" href="Parameters_8cpp_source.html#l00066">66</a> of file <a class="el" href="Parameters_8cpp_source.html">Parameters.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">   67</span>    : <a class="code hl_variable" href="#a67d48172041dcdedf0253dce46095c02">impl_</a>(std::make_unique&lt;Impl&gt;()) {</div>
+<div class="line"><span class="lineno">   68</span>  <span class="comment">// Covered groups: defaults originate from schema/eon_params.capnp via</span></div>
+<div class="line"><span class="lineno">   69</span>  <span class="comment">// apply_ssot_defaults (codegen). Uncovered groups still use NSDMI.</span></div>
+<div class="line"><span class="lineno">   70</span>  <a class="code hl_function" href="namespaceeonc_1_1config.html#a26678e5e35275ab0aa6eb96a1f1b3012">eonc::config::apply_ssot_defaults</a>(*<span class="keyword">this</span>);</div>
+<div class="line"><span class="lineno">   71</span>  <span class="comment">// Resolve computed fields via validate_and_link.</span></div>
+<div class="line"><span class="lineno">   72</span>  <a class="code hl_function" href="namespaceeonc_1_1config.html#a78d7cf925cc0890b91729530015d1018">eonc::config::validate_and_link</a>(*<span class="keyword">this</span>);</div>
+<div class="line"><span class="lineno">   73</span>}</div>
+<div class="ttc" id="aclasseonc_1_1Parameters_html_a67d48172041dcdedf0253dce46095c02"><div class="ttname"><a href="#a67d48172041dcdedf0253dce46095c02">eonc::Parameters::impl_</a></div><div class="ttdeci">std::unique_ptr&lt; Impl &gt; impl_</div><div class="ttdef"><b>Definition</b> <a href="Parameters_8h_source.html#l00164">Parameters.h:164</a></div></div>
+<div class="ttc" id="anamespaceeonc_1_1config_html_a26678e5e35275ab0aa6eb96a1f1b3012"><div class="ttname"><a href="namespaceeonc_1_1config.html#a26678e5e35275ab0aa6eb96a1f1b3012">eonc::config::apply_ssot_defaults</a></div><div class="ttdeci">void apply_ssot_defaults(Parameters &amp;p)</div><div class="ttdoc">Apply SSoT defaults for covered groups (Main, Potential, Optimizer, Structure Comparison,...</div><div class="ttdef"><b>Definition</b> <a href="ParametersSSOT_8cpp_source.html#l00125">ParametersSSOT.cpp:125</a></div></div>
 <div class="ttc" id="anamespaceeonc_1_1config_html_a78d7cf925cc0890b91729530015d1018"><div class="ttname"><a href="namespaceeonc_1_1config.html#a78d7cf925cc0890b91729530015d1018">eonc::config::validate_and_link</a></div><div class="ttdeci">void validate_and_link(Parameters &amp;params)</div><div class="ttdoc">Resolve cross-group defaults and time unit conversions.</div><div class="ttdef"><b>Definition</b> <a href="ParametersINI_8cpp_source.html#l02083">ParametersINI.cpp:2083</a></div></div>
 </div><!-- fragment -->
 </div>
@@ -1152,7 +1154,7 @@ Friends</h2></td></tr>
 
 <p class="definition">Definition at line <a class="el" href="ParametersAccess_8cpp_source.html#l00031">31</a> of file <a class="el" href="ParametersAccess_8cpp_source.html">ParametersAccess.cpp</a>.</p>
 <div class="fragment"><div class="line"><span class="lineno">   32</span>    : <a class="code hl_variable" href="#a67d48172041dcdedf0253dce46095c02">impl_</a>(std::make_unique&lt;Impl&gt;(other.<a class="code hl_variable" href="classParameters.html#a67d48172041dcdedf0253dce46095c02">impl_</a> ? *other.<a class="code hl_variable" href="classParameters.html#a67d48172041dcdedf0253dce46095c02">impl_</a> : <a class="code hl_struct" href="structeonc_1_1Parameters_1_1Impl.html">Impl</a>{})) {}</div>
-<div class="ttc" id="aclassParameters_html_a67d48172041dcdedf0253dce46095c02"><div class="ttname"><a href="classParameters.html#a67d48172041dcdedf0253dce46095c02">Parameters::impl_</a></div><div class="ttdeci">std::unique_ptr&lt; Impl &gt; impl_</div><div class="ttdef"><b>Definition</b> <a href="Parameters_8h_source.html#l00159">Parameters.h:159</a></div></div>
+<div class="ttc" id="aclassParameters_html_a67d48172041dcdedf0253dce46095c02"><div class="ttname"><a href="classParameters.html#a67d48172041dcdedf0253dce46095c02">Parameters::impl_</a></div><div class="ttdeci">std::unique_ptr&lt; Impl &gt; impl_</div><div class="ttdef"><b>Definition</b> <a href="Parameters_8h_source.html#l00164">Parameters.h:164</a></div></div>
 <div class="ttc" id="astructeonc_1_1Parameters_1_1Impl_html"><div class="ttname"><a href="structeonc_1_1Parameters_1_1Impl.html">eonc::Parameters::Impl</a></div><div class="ttdef"><b>Definition</b> <a href="ParametersImpl_8h_source.html#l00022">ParametersImpl.h:22</a></div></div>
 </div><!-- fragment -->
 </div>
@@ -1755,7 +1757,7 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Last load source recorded by load / load_ini_text / load_json. </p>
+<p>Last load source recorded by load / load_ini_text / load_rgconf_toml / load_json. </p>
 <p>Empty before the first load. Moved-from objects return empty. </p>
 
 <p class="definition">Definition at line <a class="el" href="ParametersAccess_8cpp_source.html#l00050">50</a> of file <a class="el" href="ParametersAccess_8cpp_source.html">ParametersAccess.cpp</a>.</p>
@@ -1802,65 +1804,69 @@ Friends</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="Parameters_8cpp_source.html#l00137">137</a> of file <a class="el" href="Parameters_8cpp_source.html">Parameters.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  137</span>                               {</div>
-<div class="line"><span class="lineno">  138</span>  <span class="keyword">constexpr</span> std::string_view kFileSource{<span class="stringliteral">&quot;&lt;FILE*&gt;&quot;</span>};</div>
-<div class="line"><span class="lineno">  139</span>  <span class="keywordflow">if</span> (!file) {</div>
-<div class="line"><span class="lineno">  140</span>    <a class="code hl_define" href="EonLogger_8h.html#a4cf9b473cf6a1d850b3725fca6805f86">EONC_LOG_ERROR</a>(<span class="stringliteral">&quot;Can&#39;t load INI from a null FILE*&quot;</span>);</div>
-<div class="line"><span class="lineno">  141</span>    <a class="code hl_function" href="#a800175a3ff2d8ffa60a2dad44ebecab7">record_load</a>(kFileSource, 1);</div>
-<div class="line"><span class="lineno">  142</span>    <span class="keywordflow">return</span> 1;</div>
-<div class="line"><span class="lineno">  143</span>  }</div>
-<div class="line"><span class="lineno">  144</span>  <span class="keywordflow">if</span> (fseek(file, 0, SEEK_END) != 0) {</div>
-<div class="line"><span class="lineno">  145</span>    <a class="code hl_define" href="EonLogger_8h.html#a4cf9b473cf6a1d850b3725fca6805f86">EONC_LOG_ERROR</a>(<span class="stringliteral">&quot;Can&#39;t seek INI FILE*&quot;</span>);</div>
-<div class="line"><span class="lineno">  146</span>    <a class="code hl_function" href="#a800175a3ff2d8ffa60a2dad44ebecab7">record_load</a>(kFileSource, 1);</div>
-<div class="line"><span class="lineno">  147</span>    <span class="keywordflow">return</span> 1;</div>
-<div class="line"><span class="lineno">  148</span>  }</div>
-<div class="line"><span class="lineno">  149</span>  <span class="keyword">const</span> <span class="keywordtype">long</span> size = ftell(file);</div>
-<div class="line"><span class="lineno">  150</span>  <span class="keywordflow">if</span> (size &lt; 0) {</div>
-<div class="line"><span class="lineno">  151</span>    <a class="code hl_define" href="EonLogger_8h.html#a4cf9b473cf6a1d850b3725fca6805f86">EONC_LOG_ERROR</a>(<span class="stringliteral">&quot;Can&#39;t tell INI FILE* size&quot;</span>);</div>
-<div class="line"><span class="lineno">  152</span>    <a class="code hl_function" href="#a800175a3ff2d8ffa60a2dad44ebecab7">record_load</a>(kFileSource, 1);</div>
-<div class="line"><span class="lineno">  153</span>    <span class="keywordflow">return</span> 1;</div>
-<div class="line"><span class="lineno">  154</span>  }</div>
-<div class="line"><span class="lineno">  155</span>  <span class="keywordflow">if</span> (fseek(file, 0, SEEK_SET) != 0) {</div>
-<div class="line"><span class="lineno">  156</span>    <a class="code hl_define" href="EonLogger_8h.html#a4cf9b473cf6a1d850b3725fca6805f86">EONC_LOG_ERROR</a>(<span class="stringliteral">&quot;Can&#39;t rewind INI FILE*&quot;</span>);</div>
-<div class="line"><span class="lineno">  157</span>    <a class="code hl_function" href="#a800175a3ff2d8ffa60a2dad44ebecab7">record_load</a>(kFileSource, 1);</div>
-<div class="line"><span class="lineno">  158</span>    <span class="keywordflow">return</span> 1;</div>
-<div class="line"><span class="lineno">  159</span>  }</div>
-<div class="line"><span class="lineno">  160</span> </div>
-<div class="line"><span class="lineno">  161</span>  std::string buffer(<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(size), <span class="charliteral">&#39;\0&#39;</span>);</div>
-<div class="line"><span class="lineno">  162</span>  <span class="keywordflow">if</span> (fread(buffer.data(), 1, <span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(size), file) !=</div>
-<div class="line"><span class="lineno">  163</span>      <span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(size)) {</div>
-<div class="line"><span class="lineno">  164</span>    <a class="code hl_define" href="EonLogger_8h.html#a4cf9b473cf6a1d850b3725fca6805f86">EONC_LOG_ERROR</a>(<span class="stringliteral">&quot;Couldn&#39;t read the ini file from FILE*&quot;</span>);</div>
+<p class="definition">Definition at line <a class="el" href="Parameters_8cpp_source.html#l00150">150</a> of file <a class="el" href="Parameters_8cpp_source.html">Parameters.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  150</span>                               {</div>
+<div class="line"><span class="lineno">  151</span>  <span class="keyword">constexpr</span> std::string_view kFileSource{<span class="stringliteral">&quot;&lt;FILE*&gt;&quot;</span>};</div>
+<div class="line"><span class="lineno">  152</span>  <span class="keywordflow">if</span> (!file) {</div>
+<div class="line"><span class="lineno">  153</span>    <a class="code hl_define" href="EonLogger_8h.html#a4cf9b473cf6a1d850b3725fca6805f86">EONC_LOG_ERROR</a>(<span class="stringliteral">&quot;Can&#39;t load INI from a null FILE*&quot;</span>);</div>
+<div class="line"><span class="lineno">  154</span>    <a class="code hl_function" href="#a800175a3ff2d8ffa60a2dad44ebecab7">record_load</a>(kFileSource, 1);</div>
+<div class="line"><span class="lineno">  155</span>    <span class="keywordflow">return</span> 1;</div>
+<div class="line"><span class="lineno">  156</span>  }</div>
+<div class="line"><span class="lineno">  157</span>  <span class="keywordflow">if</span> (fseek(file, 0, SEEK_END) != 0) {</div>
+<div class="line"><span class="lineno">  158</span>    <a class="code hl_define" href="EonLogger_8h.html#a4cf9b473cf6a1d850b3725fca6805f86">EONC_LOG_ERROR</a>(<span class="stringliteral">&quot;Can&#39;t seek INI FILE*&quot;</span>);</div>
+<div class="line"><span class="lineno">  159</span>    <a class="code hl_function" href="#a800175a3ff2d8ffa60a2dad44ebecab7">record_load</a>(kFileSource, 1);</div>
+<div class="line"><span class="lineno">  160</span>    <span class="keywordflow">return</span> 1;</div>
+<div class="line"><span class="lineno">  161</span>  }</div>
+<div class="line"><span class="lineno">  162</span>  <span class="keyword">const</span> <span class="keywordtype">long</span> size = ftell(file);</div>
+<div class="line"><span class="lineno">  163</span>  <span class="keywordflow">if</span> (size &lt; 0) {</div>
+<div class="line"><span class="lineno">  164</span>    <a class="code hl_define" href="EonLogger_8h.html#a4cf9b473cf6a1d850b3725fca6805f86">EONC_LOG_ERROR</a>(<span class="stringliteral">&quot;Can&#39;t tell INI FILE* size&quot;</span>);</div>
 <div class="line"><span class="lineno">  165</span>    <a class="code hl_function" href="#a800175a3ff2d8ffa60a2dad44ebecab7">record_load</a>(kFileSource, 1);</div>
 <div class="line"><span class="lineno">  166</span>    <span class="keywordflow">return</span> 1;</div>
 <div class="line"><span class="lineno">  167</span>  }</div>
-<div class="line"><span class="lineno">  168</span> </div>
-<div class="line"><span class="lineno">  169</span>  INIReader ini(buffer.c_str(), buffer.size());</div>
-<div class="line"><span class="lineno">  170</span>  <span class="keywordflow">if</span> (ini.ParseError() != 0) {</div>
-<div class="line"><span class="lineno">  171</span>    <a class="code hl_define" href="EonLogger_8h.html#a4cf9b473cf6a1d850b3725fca6805f86">EONC_LOG_ERROR</a>(<span class="stringliteral">&quot;Couldn&#39;t parse the ini file from FILE*&quot;</span>);</div>
-<div class="line"><span class="lineno">  172</span>    <a class="code hl_function" href="#a800175a3ff2d8ffa60a2dad44ebecab7">record_load</a>(kFileSource, 1);</div>
-<div class="line"><span class="lineno">  173</span>    <span class="keywordflow">return</span> 1;</div>
-<div class="line"><span class="lineno">  174</span>  }</div>
-<div class="line"><span class="lineno">  175</span> </div>
-<div class="line"><span class="lineno">  176</span>  <span class="keywordtype">int</span> <a class="code hl_function" href="namespaceeonc_1_1dynlib.html#a793e2f7806f01afcc170a5b8054f4e6f">error</a> = <a class="code hl_function" href="namespaceeonc_1_1config.html#a3e57e41ae85c74b6c76ba011b2d6946c">eonc::config::load_ini</a>(ini, *<span class="keyword">this</span>);</div>
-<div class="line"><span class="lineno">  177</span>  <span class="comment">// Same validation as the filename overload</span></div>
-<div class="line"><span class="lineno">  178</span>  <span class="comment">// (duplicated intentionally for now; will be extracted to validate())</span></div>
-<div class="line"><span class="lineno">  179</span>  <span class="keywordflow">if</span> (<a class="code hl_variable" href="#a67d48172041dcdedf0253dce46095c02">impl_</a>-&gt;parallel_replica_options_.state_check_interval &gt;</div>
-<div class="line"><span class="lineno">  180</span>          <a class="code hl_variable" href="#a67d48172041dcdedf0253dce46095c02">impl_</a>-&gt;dynamics_options_.time &amp;&amp;</div>
-<div class="line"><span class="lineno">  181</span>      magic_enum::enum_name&lt;JobType&gt;(<a class="code hl_variable" href="#a67d48172041dcdedf0253dce46095c02">impl_</a>-&gt;main_options_.job) ==</div>
-<div class="line"><span class="lineno">  182</span>          <span class="stringliteral">&quot;parallel_replica&quot;</span>) {</div>
-<div class="line"><span class="lineno">  183</span>    <a class="code hl_define" href="EonLogger_8h.html#a4cf9b473cf6a1d850b3725fca6805f86">EONC_LOG_ERROR</a>(<span class="stringliteral">&quot;[Parallel Replica] state_check_interval must be &lt;= time&quot;</span>);</div>
-<div class="line"><span class="lineno">  184</span>    <a class="code hl_function" href="namespaceeonc_1_1dynlib.html#a793e2f7806f01afcc170a5b8054f4e6f">error</a> = 1;</div>
-<div class="line"><span class="lineno">  185</span>  }</div>
-<div class="line"><span class="lineno">  186</span>  <span class="keywordflow">if</span> (<a class="code hl_variable" href="#a67d48172041dcdedf0253dce46095c02">impl_</a>-&gt;saddle_search_options_.dynamics.record_interval_input &gt;</div>
-<div class="line"><span class="lineno">  187</span>      <a class="code hl_variable" href="#a67d48172041dcdedf0253dce46095c02">impl_</a>-&gt;saddle_search_options_.dynamics.state_check_interval_input) {</div>
-<div class="line"><span class="lineno">  188</span>    <a class="code hl_define" href="EonLogger_8h.html#a4cf9b473cf6a1d850b3725fca6805f86">EONC_LOG_ERROR</a>(<span class="stringliteral">&quot;[Saddle Search] dynamics_record_interval must be &lt;= &quot;</span></div>
-<div class="line"><span class="lineno">  189</span>                   <span class="stringliteral">&quot;dynamics_state_check_interval&quot;</span>);</div>
-<div class="line"><span class="lineno">  190</span>    <a class="code hl_function" href="namespaceeonc_1_1dynlib.html#a793e2f7806f01afcc170a5b8054f4e6f">error</a> = 1;</div>
-<div class="line"><span class="lineno">  191</span>  }</div>
-<div class="line"><span class="lineno">  192</span>  <a class="code hl_function" href="#a800175a3ff2d8ffa60a2dad44ebecab7">record_load</a>(kFileSource, error);</div>
-<div class="line"><span class="lineno">  193</span>  <span class="keywordflow">return</span> <a class="code hl_function" href="namespaceeonc_1_1dynlib.html#a793e2f7806f01afcc170a5b8054f4e6f">error</a>;</div>
-<div class="line"><span class="lineno">  194</span>}</div>
+<div class="line"><span class="lineno">  168</span>  <span class="keywordflow">if</span> (fseek(file, 0, SEEK_SET) != 0) {</div>
+<div class="line"><span class="lineno">  169</span>    <a class="code hl_define" href="EonLogger_8h.html#a4cf9b473cf6a1d850b3725fca6805f86">EONC_LOG_ERROR</a>(<span class="stringliteral">&quot;Can&#39;t rewind INI FILE*&quot;</span>);</div>
+<div class="line"><span class="lineno">  170</span>    <a class="code hl_function" href="#a800175a3ff2d8ffa60a2dad44ebecab7">record_load</a>(kFileSource, 1);</div>
+<div class="line"><span class="lineno">  171</span>    <span class="keywordflow">return</span> 1;</div>
+<div class="line"><span class="lineno">  172</span>  }</div>
+<div class="line"><span class="lineno">  173</span> </div>
+<div class="line"><span class="lineno">  174</span>  std::string buffer(<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(size), <span class="charliteral">&#39;\0&#39;</span>);</div>
+<div class="line"><span class="lineno">  175</span>  <span class="keywordflow">if</span> (fread(buffer.data(), 1, <span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(size), file) !=</div>
+<div class="line"><span class="lineno">  176</span>      <span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(size)) {</div>
+<div class="line"><span class="lineno">  177</span>    <a class="code hl_define" href="EonLogger_8h.html#a4cf9b473cf6a1d850b3725fca6805f86">EONC_LOG_ERROR</a>(<span class="stringliteral">&quot;Couldn&#39;t read the ini file from FILE*&quot;</span>);</div>
+<div class="line"><span class="lineno">  178</span>    <a class="code hl_function" href="#a800175a3ff2d8ffa60a2dad44ebecab7">record_load</a>(kFileSource, 1);</div>
+<div class="line"><span class="lineno">  179</span>    <span class="keywordflow">return</span> 1;</div>
+<div class="line"><span class="lineno">  180</span>  }</div>
+<div class="line"><span class="lineno">  181</span> </div>
+<div class="line"><span class="lineno">  182</span>  INIReader ini(buffer.c_str(), buffer.size());</div>
+<div class="line"><span class="lineno">  183</span>  <span class="keywordflow">if</span> (ini.ParseError() != 0) {</div>
+<div class="line"><span class="lineno">  184</span>    <a class="code hl_define" href="EonLogger_8h.html#a4cf9b473cf6a1d850b3725fca6805f86">EONC_LOG_ERROR</a>(<span class="stringliteral">&quot;Couldn&#39;t parse the ini file from FILE*&quot;</span>);</div>
+<div class="line"><span class="lineno">  185</span>    <a class="code hl_function" href="#a800175a3ff2d8ffa60a2dad44ebecab7">record_load</a>(kFileSource, 1);</div>
+<div class="line"><span class="lineno">  186</span>    <span class="keywordflow">return</span> 1;</div>
+<div class="line"><span class="lineno">  187</span>  }</div>
+<div class="line"><span class="lineno">  188</span> </div>
+<div class="line"><span class="lineno">  189</span>  <span class="keywordtype">int</span> <a class="code hl_function" href="namespaceeonc_1_1dynlib.html#a793e2f7806f01afcc170a5b8054f4e6f">error</a> = <a class="code hl_function" href="namespaceeonc_1_1config.html#a3e57e41ae85c74b6c76ba011b2d6946c">eonc::config::load_ini</a>(ini, *<span class="keyword">this</span>);</div>
+<div class="line"><span class="lineno">  190</span>  <span class="comment">// Same validation as the filename overload</span></div>
+<div class="line"><span class="lineno">  191</span>  <span class="comment">// (duplicated intentionally for now; will be extracted to validate())</span></div>
+<div class="line"><span class="lineno">  192</span>  <span class="keywordflow">if</span> (<a class="code hl_variable" href="#a67d48172041dcdedf0253dce46095c02">impl_</a>-&gt;parallel_replica_options_.state_check_interval &gt;</div>
+<div class="line"><span class="lineno">  193</span>          <a class="code hl_variable" href="#a67d48172041dcdedf0253dce46095c02">impl_</a>-&gt;dynamics_options_.time &amp;&amp;</div>
+<div class="line"><span class="lineno">  194</span>      magic_enum::enum_name&lt;JobType&gt;(<a class="code hl_variable" href="#a67d48172041dcdedf0253dce46095c02">impl_</a>-&gt;main_options_.job) ==</div>
+<div class="line"><span class="lineno">  195</span>          <span class="stringliteral">&quot;parallel_replica&quot;</span>) {</div>
+<div class="line"><span class="lineno">  196</span>    <a class="code hl_define" href="EonLogger_8h.html#a4cf9b473cf6a1d850b3725fca6805f86">EONC_LOG_ERROR</a>(<span class="stringliteral">&quot;[Parallel Replica] state_check_interval must be &lt;= time&quot;</span>);</div>
+<div class="line"><span class="lineno">  197</span>    <a class="code hl_function" href="namespaceeonc_1_1dynlib.html#a793e2f7806f01afcc170a5b8054f4e6f">error</a> = 1;</div>
+<div class="line"><span class="lineno">  198</span>  }</div>
+<div class="line"><span class="lineno">  199</span>  <span class="keywordflow">if</span> (<a class="code hl_variable" href="#a67d48172041dcdedf0253dce46095c02">impl_</a>-&gt;saddle_search_options_.dynamics.record_interval_input &gt;</div>
+<div class="line"><span class="lineno">  200</span>      <a class="code hl_variable" href="#a67d48172041dcdedf0253dce46095c02">impl_</a>-&gt;saddle_search_options_.dynamics.state_check_interval_input) {</div>
+<div class="line"><span class="lineno">  201</span>    <a class="code hl_define" href="EonLogger_8h.html#a4cf9b473cf6a1d850b3725fca6805f86">EONC_LOG_ERROR</a>(<span class="stringliteral">&quot;[Saddle Search] dynamics_record_interval must be &lt;= &quot;</span></div>
+<div class="line"><span class="lineno">  202</span>                   <span class="stringliteral">&quot;dynamics_state_check_interval&quot;</span>);</div>
+<div class="line"><span class="lineno">  203</span>    <a class="code hl_function" href="namespaceeonc_1_1dynlib.html#a793e2f7806f01afcc170a5b8054f4e6f">error</a> = 1;</div>
+<div class="line"><span class="lineno">  204</span>  }</div>
+<div class="line"><span class="lineno">  205</span><span class="preprocessor">#ifdef EON_HAS_RGCONF</span></div>
+<div class="line"><span class="lineno">  206</span>  <span class="keywordflow">if</span> (error == 0)</div>
+<div class="line"><span class="lineno">  207</span>    <a class="code hl_function" href="namespaceeonc_1_1dynlib.html#a793e2f7806f01afcc170a5b8054f4e6f">error</a> = eonc::config::apply_rgconf_overlay(buffer, kFileSource, *<span class="keyword">this</span>);</div>
+<div class="line"><span class="lineno">  208</span><span class="preprocessor">#endif</span></div>
+<div class="line"><span class="lineno">  209</span>  <a class="code hl_function" href="#a800175a3ff2d8ffa60a2dad44ebecab7">record_load</a>(kFileSource, error);</div>
+<div class="line"><span class="lineno">  210</span>  <span class="keywordflow">return</span> <a class="code hl_function" href="namespaceeonc_1_1dynlib.html#a793e2f7806f01afcc170a5b8054f4e6f">error</a>;</div>
+<div class="line"><span class="lineno">  211</span>}</div>
 <div class="ttc" id="aEonLogger_8h_html_a4cf9b473cf6a1d850b3725fca6805f86"><div class="ttname"><a href="EonLogger_8h.html#a4cf9b473cf6a1d850b3725fca6805f86">EONC_LOG_ERROR</a></div><div class="ttdeci">#define EONC_LOG_ERROR(...)</div><div class="ttdef"><b>Definition</b> <a href="EonLogger_8h_source.html#l00472">EonLogger.h:472</a></div></div>
 <div class="ttc" id="aclasseonc_1_1Parameters_html_a800175a3ff2d8ffa60a2dad44ebecab7"><div class="ttname"><a href="#a800175a3ff2d8ffa60a2dad44ebecab7">eonc::Parameters::record_load</a></div><div class="ttdeci">void record_load(std::string_view source, int error)</div><div class="ttdef"><b>Definition</b> <a href="ParametersAccess_8cpp_source.html#l00058">ParametersAccess.cpp:58</a></div></div>
 <div class="ttc" id="anamespaceeonc_1_1config_html_a3e57e41ae85c74b6c76ba011b2d6946c"><div class="ttname"><a href="namespaceeonc_1_1config.html#a3e57e41ae85c74b6c76ba011b2d6946c">eonc::config::load_ini</a></div><div class="ttdeci">int load_ini(const INIReader &amp;ini, Parameters &amp;params)</div><div class="ttdoc">Parse all INI sections into the Parameters struct.</div><div class="ttdef"><b>Definition</b> <a href="ParametersINI_8cpp_source.html#l00049">ParametersINI.cpp:49</a></div></div>
@@ -1883,71 +1889,81 @@ Friends</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="Parameters_8cpp_source.html#l00072">72</a> of file <a class="el" href="Parameters_8cpp_source.html">Parameters.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">   72</span>                                            {</div>
-<div class="line"><span class="lineno">   73</span>  INIReader ini{std::string(filename)};</div>
-<div class="line"><span class="lineno">   74</span>  <span class="keywordflow">if</span> (ini.ParseError() != 0) {</div>
-<div class="line"><span class="lineno">   75</span>    <a class="code hl_define" href="EonLogger_8h.html#a4cf9b473cf6a1d850b3725fca6805f86">EONC_LOG_ERROR</a>(<span class="stringliteral">&quot;Can&#39;t load INI file: {}&quot;</span>, filename);</div>
-<div class="line"><span class="lineno">   76</span>    <a class="code hl_function" href="#a800175a3ff2d8ffa60a2dad44ebecab7">record_load</a>(filename, 1);</div>
-<div class="line"><span class="lineno">   77</span>    <span class="keywordflow">return</span> 1;</div>
-<div class="line"><span class="lineno">   78</span>  }</div>
-<div class="line"><span class="lineno">   79</span> </div>
-<div class="line"><span class="lineno">   80</span>  <span class="keywordtype">int</span> <a class="code hl_function" href="namespaceeonc_1_1dynlib.html#a793e2f7806f01afcc170a5b8054f4e6f">error</a> = <a class="code hl_function" href="namespaceeonc_1_1config.html#a3e57e41ae85c74b6c76ba011b2d6946c">eonc::config::load_ini</a>(ini, *<span class="keyword">this</span>);</div>
-<div class="line"><span class="lineno">   81</span>  <span class="keywordflow">if</span> (ini.HasValue(<span class="stringliteral">&quot;RgpotPot&quot;</span>, <span class="stringliteral">&quot;table_path&quot;</span>)) {</div>
-<div class="line"><span class="lineno">   82</span>    <span class="keyword">auto</span> &amp;table_path = <a class="code hl_variable" href="#a67d48172041dcdedf0253dce46095c02">impl_</a>-&gt;rgpot_options_.table_path;</div>
-<div class="line"><span class="lineno">   83</span>    table_path = resolve_beside(table_path, filename);</div>
-<div class="line"><span class="lineno">   84</span>  }</div>
-<div class="line"><span class="lineno">   85</span> </div>
-<div class="line"><span class="lineno">   86</span>  <span class="comment">// Sanity Checks</span></div>
-<div class="line"><span class="lineno">   87</span>  <span class="keywordflow">if</span> (<a class="code hl_variable" href="#a67d48172041dcdedf0253dce46095c02">impl_</a>-&gt;parallel_replica_options_.state_check_interval &gt;</div>
-<div class="line"><span class="lineno">   88</span>          <a class="code hl_variable" href="#a67d48172041dcdedf0253dce46095c02">impl_</a>-&gt;dynamics_options_.time &amp;&amp;</div>
-<div class="line"><span class="lineno">   89</span>      magic_enum::enum_name&lt;JobType&gt;(<a class="code hl_variable" href="#a67d48172041dcdedf0253dce46095c02">impl_</a>-&gt;main_options_.job) ==</div>
-<div class="line"><span class="lineno">   90</span>          <span class="stringliteral">&quot;parallel_replica&quot;</span>) {</div>
-<div class="line"><span class="lineno">   91</span>    <a class="code hl_define" href="EonLogger_8h.html#a4cf9b473cf6a1d850b3725fca6805f86">EONC_LOG_ERROR</a>(<span class="stringliteral">&quot;[Parallel Replica] state_check_interval must be &lt;= time&quot;</span>);</div>
-<div class="line"><span class="lineno">   92</span>    <a class="code hl_function" href="namespaceeonc_1_1dynlib.html#a793e2f7806f01afcc170a5b8054f4e6f">error</a> = 1;</div>
-<div class="line"><span class="lineno">   93</span>  }</div>
-<div class="line"><span class="lineno">   94</span> </div>
-<div class="line"><span class="lineno">   95</span>  <span class="keywordflow">if</span> (!<a class="code hl_variable" href="#a67d48172041dcdedf0253dce46095c02">impl_</a>-&gt;neb_options_.initialization.input_path.empty() &amp;&amp;</div>
-<div class="line"><span class="lineno">   96</span>      <a class="code hl_variable" href="#a67d48172041dcdedf0253dce46095c02">impl_</a>-&gt;neb_options_.initialization.method == <a class="code hl_enumvalue" href="namespaceeonc.html#a323be6616e43feab55a65202288b9459aaac544aacc3615aada24897a215f5046">NEBInit::LINEAR</a>) {</div>
-<div class="line"><span class="lineno">   97</span>    <a class="code hl_define" href="EonLogger_8h.html#a85fddaf0620c36ee3fcf865df53a9327">EONC_LOG_WARNING</a>(</div>
-<div class="line"><span class="lineno">   98</span>        <span class="stringliteral">&quot;[Nudged Elastic Band] &#39;initial_path_in&#39; is provided, but &quot;</span></div>
-<div class="line"><span class="lineno">   99</span>        <span class="stringliteral">&quot;&#39;initializer&#39; defaults to linear. &quot;</span></div>
-<div class="line"><span class="lineno">  100</span>        <span class="stringliteral">&quot;Ensure this is intentional, as the loaded path will not be &quot;</span></div>
-<div class="line"><span class="lineno">  101</span>        <span class="stringliteral">&quot;used without initializer set to file.&quot;</span>);</div>
-<div class="line"><span class="lineno">  102</span>  }</div>
-<div class="line"><span class="lineno">  103</span> </div>
-<div class="line"><span class="lineno">  104</span>  <span class="keywordflow">if</span> (<a class="code hl_variable" href="#a67d48172041dcdedf0253dce46095c02">impl_</a>-&gt;saddle_search_options_.dynamics.record_interval_input &gt;</div>
-<div class="line"><span class="lineno">  105</span>      <a class="code hl_variable" href="#a67d48172041dcdedf0253dce46095c02">impl_</a>-&gt;saddle_search_options_.dynamics.state_check_interval_input) {</div>
-<div class="line"><span class="lineno">  106</span>    <a class="code hl_define" href="EonLogger_8h.html#a4cf9b473cf6a1d850b3725fca6805f86">EONC_LOG_ERROR</a>(<span class="stringliteral">&quot;[Saddle Search] dynamics_record_interval must be &lt;= &quot;</span></div>
-<div class="line"><span class="lineno">  107</span>                   <span class="stringliteral">&quot;dynamics_state_check_interval&quot;</span>);</div>
-<div class="line"><span class="lineno">  108</span>    <a class="code hl_function" href="namespaceeonc_1_1dynlib.html#a793e2f7806f01afcc170a5b8054f4e6f">error</a> = 1;</div>
-<div class="line"><span class="lineno">  109</span>  }</div>
-<div class="line"><span class="lineno">  110</span> </div>
-<div class="line"><span class="lineno">  111</span>  <span class="keywordflow">if</span> (<a class="code hl_variable" href="#a67d48172041dcdedf0253dce46095c02">impl_</a>-&gt;potential_options_.potential == <a class="code hl_enumvalue" href="namespaceeonc.html#a175de7946a44a0ade4cdbc0c762661d2a065d784b407aa4ed171c0461a8e7cca7">PotType::AMS</a> ||</div>
-<div class="line"><span class="lineno">  112</span>      <a class="code hl_variable" href="#a67d48172041dcdedf0253dce46095c02">impl_</a>-&gt;potential_options_.potential == <a class="code hl_enumvalue" href="namespaceeonc.html#a175de7946a44a0ade4cdbc0c762661d2ad23bca783a57775346200e444f8a25ea">PotType::AMS_IO</a>) {</div>
-<div class="line"><span class="lineno">  113</span>    <span class="comment">// generate_run allows DFTB with resources and FORCEFIELD alone.</span></div>
-<div class="line"><span class="lineno">  114</span>    <span class="keyword">const</span> <span class="keywordtype">bool</span> dftb_with_resources =</div>
-<div class="line"><span class="lineno">  115</span>        ams_engine_name_is(<a class="code hl_variable" href="#a67d48172041dcdedf0253dce46095c02">impl_</a>-&gt;ams_options_.engine, <span class="stringliteral">&quot;DFTB&quot;</span>) &amp;&amp;</div>
-<div class="line"><span class="lineno">  116</span>        !<a class="code hl_variable" href="#a67d48172041dcdedf0253dce46095c02">impl_</a>-&gt;ams_options_.resources.empty();</div>
-<div class="line"><span class="lineno">  117</span>    <span class="keyword">const</span> <span class="keywordtype">bool</span> forcefield_engine =</div>
-<div class="line"><span class="lineno">  118</span>        ams_engine_name_is(<a class="code hl_variable" href="#a67d48172041dcdedf0253dce46095c02">impl_</a>-&gt;ams_options_.engine, <span class="stringliteral">&quot;FORCEFIELD&quot;</span>);</div>
-<div class="line"><span class="lineno">  119</span>    <span class="keywordflow">if</span> (<a class="code hl_variable" href="#a67d48172041dcdedf0253dce46095c02">impl_</a>-&gt;ams_options_.forcefield.empty() &amp;&amp;</div>
-<div class="line"><span class="lineno">  120</span>        <a class="code hl_variable" href="#a67d48172041dcdedf0253dce46095c02">impl_</a>-&gt;ams_options_.model.empty() &amp;&amp; <a class="code hl_variable" href="#a67d48172041dcdedf0253dce46095c02">impl_</a>-&gt;ams_options_.xc.empty() &amp;&amp;</div>
-<div class="line"><span class="lineno">  121</span>        !dftb_with_resources &amp;&amp; !forcefield_engine) {</div>
-<div class="line"><span class="lineno">  122</span>      <a class="code hl_define" href="EonLogger_8h.html#a4cf9b473cf6a1d850b3725fca6805f86">EONC_LOG_ERROR</a>(<span class="stringliteral">&quot;[AMS] Must provide atleast forcefield or model or xc&quot;</span>);</div>
-<div class="line"><span class="lineno">  123</span>      <a class="code hl_function" href="namespaceeonc_1_1dynlib.html#a793e2f7806f01afcc170a5b8054f4e6f">error</a> = 1;</div>
-<div class="line"><span class="lineno">  124</span>    }</div>
-<div class="line"><span class="lineno">  125</span> </div>
-<div class="line"><span class="lineno">  126</span>    <span class="keywordflow">if</span> (!<a class="code hl_variable" href="#a67d48172041dcdedf0253dce46095c02">impl_</a>-&gt;ams_options_.forcefield.empty() &amp;&amp;</div>
-<div class="line"><span class="lineno">  127</span>        !<a class="code hl_variable" href="#a67d48172041dcdedf0253dce46095c02">impl_</a>-&gt;ams_options_.model.empty() &amp;&amp; !<a class="code hl_variable" href="#a67d48172041dcdedf0253dce46095c02">impl_</a>-&gt;ams_options_.xc.empty()) {</div>
-<div class="line"><span class="lineno">  128</span>      <a class="code hl_define" href="EonLogger_8h.html#a4cf9b473cf6a1d850b3725fca6805f86">EONC_LOG_ERROR</a>(<span class="stringliteral">&quot;[AMS] Must provide either forcefield or model&quot;</span>);</div>
-<div class="line"><span class="lineno">  129</span>      <a class="code hl_function" href="namespaceeonc_1_1dynlib.html#a793e2f7806f01afcc170a5b8054f4e6f">error</a> = 1;</div>
-<div class="line"><span class="lineno">  130</span>    }</div>
-<div class="line"><span class="lineno">  131</span>  }</div>
-<div class="line"><span class="lineno">  132</span> </div>
-<div class="line"><span class="lineno">  133</span>  <a class="code hl_function" href="#a800175a3ff2d8ffa60a2dad44ebecab7">record_load</a>(filename, error);</div>
-<div class="line"><span class="lineno">  134</span>  <span class="keywordflow">return</span> <a class="code hl_function" href="namespaceeonc_1_1dynlib.html#a793e2f7806f01afcc170a5b8054f4e6f">error</a>;</div>
-<div class="line"><span class="lineno">  135</span>}</div>
+<p class="definition">Definition at line <a class="el" href="Parameters_8cpp_source.html#l00075">75</a> of file <a class="el" href="Parameters_8cpp_source.html">Parameters.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">   75</span>                                            {</div>
+<div class="line"><span class="lineno">   76</span>  INIReader ini{std::string(filename)};</div>
+<div class="line"><span class="lineno">   77</span>  <span class="keywordflow">if</span> (ini.ParseError() != 0) {</div>
+<div class="line"><span class="lineno">   78</span>    <a class="code hl_define" href="EonLogger_8h.html#a4cf9b473cf6a1d850b3725fca6805f86">EONC_LOG_ERROR</a>(<span class="stringliteral">&quot;Can&#39;t load INI file: {}&quot;</span>, filename);</div>
+<div class="line"><span class="lineno">   79</span>    <a class="code hl_function" href="#a800175a3ff2d8ffa60a2dad44ebecab7">record_load</a>(filename, 1);</div>
+<div class="line"><span class="lineno">   80</span>    <span class="keywordflow">return</span> 1;</div>
+<div class="line"><span class="lineno">   81</span>  }</div>
+<div class="line"><span class="lineno">   82</span> </div>
+<div class="line"><span class="lineno">   83</span>  <span class="keywordtype">int</span> <a class="code hl_function" href="namespaceeonc_1_1dynlib.html#a793e2f7806f01afcc170a5b8054f4e6f">error</a> = <a class="code hl_function" href="namespaceeonc_1_1config.html#a3e57e41ae85c74b6c76ba011b2d6946c">eonc::config::load_ini</a>(ini, *<span class="keyword">this</span>);</div>
+<div class="line"><span class="lineno">   84</span>  <span class="keywordflow">if</span> (ini.HasValue(<span class="stringliteral">&quot;RgpotPot&quot;</span>, <span class="stringliteral">&quot;table_path&quot;</span>)) {</div>
+<div class="line"><span class="lineno">   85</span>    <span class="keyword">auto</span> &amp;table_path = <a class="code hl_variable" href="#a67d48172041dcdedf0253dce46095c02">impl_</a>-&gt;rgpot_options_.table_path;</div>
+<div class="line"><span class="lineno">   86</span>    table_path = resolve_beside(table_path, filename);</div>
+<div class="line"><span class="lineno">   87</span>  }</div>
+<div class="line"><span class="lineno">   88</span> </div>
+<div class="line"><span class="lineno">   89</span>  <span class="comment">// Sanity Checks</span></div>
+<div class="line"><span class="lineno">   90</span>  <span class="keywordflow">if</span> (<a class="code hl_variable" href="#a67d48172041dcdedf0253dce46095c02">impl_</a>-&gt;parallel_replica_options_.state_check_interval &gt;</div>
+<div class="line"><span class="lineno">   91</span>          <a class="code hl_variable" href="#a67d48172041dcdedf0253dce46095c02">impl_</a>-&gt;dynamics_options_.time &amp;&amp;</div>
+<div class="line"><span class="lineno">   92</span>      magic_enum::enum_name&lt;JobType&gt;(<a class="code hl_variable" href="#a67d48172041dcdedf0253dce46095c02">impl_</a>-&gt;main_options_.job) ==</div>
+<div class="line"><span class="lineno">   93</span>          <span class="stringliteral">&quot;parallel_replica&quot;</span>) {</div>
+<div class="line"><span class="lineno">   94</span>    <a class="code hl_define" href="EonLogger_8h.html#a4cf9b473cf6a1d850b3725fca6805f86">EONC_LOG_ERROR</a>(<span class="stringliteral">&quot;[Parallel Replica] state_check_interval must be &lt;= time&quot;</span>);</div>
+<div class="line"><span class="lineno">   95</span>    <a class="code hl_function" href="namespaceeonc_1_1dynlib.html#a793e2f7806f01afcc170a5b8054f4e6f">error</a> = 1;</div>
+<div class="line"><span class="lineno">   96</span>  }</div>
+<div class="line"><span class="lineno">   97</span> </div>
+<div class="line"><span class="lineno">   98</span>  <span class="keywordflow">if</span> (!<a class="code hl_variable" href="#a67d48172041dcdedf0253dce46095c02">impl_</a>-&gt;neb_options_.initialization.input_path.empty() &amp;&amp;</div>
+<div class="line"><span class="lineno">   99</span>      <a class="code hl_variable" href="#a67d48172041dcdedf0253dce46095c02">impl_</a>-&gt;neb_options_.initialization.method == <a class="code hl_enumvalue" href="namespaceeonc.html#a323be6616e43feab55a65202288b9459aaac544aacc3615aada24897a215f5046">NEBInit::LINEAR</a>) {</div>
+<div class="line"><span class="lineno">  100</span>    <a class="code hl_define" href="EonLogger_8h.html#a85fddaf0620c36ee3fcf865df53a9327">EONC_LOG_WARNING</a>(</div>
+<div class="line"><span class="lineno">  101</span>        <span class="stringliteral">&quot;[Nudged Elastic Band] &#39;initial_path_in&#39; is provided, but &quot;</span></div>
+<div class="line"><span class="lineno">  102</span>        <span class="stringliteral">&quot;&#39;initializer&#39; defaults to linear. &quot;</span></div>
+<div class="line"><span class="lineno">  103</span>        <span class="stringliteral">&quot;Ensure this is intentional, as the loaded path will not be &quot;</span></div>
+<div class="line"><span class="lineno">  104</span>        <span class="stringliteral">&quot;used without initializer set to file.&quot;</span>);</div>
+<div class="line"><span class="lineno">  105</span>  }</div>
+<div class="line"><span class="lineno">  106</span> </div>
+<div class="line"><span class="lineno">  107</span>  <span class="keywordflow">if</span> (<a class="code hl_variable" href="#a67d48172041dcdedf0253dce46095c02">impl_</a>-&gt;saddle_search_options_.dynamics.record_interval_input &gt;</div>
+<div class="line"><span class="lineno">  108</span>      <a class="code hl_variable" href="#a67d48172041dcdedf0253dce46095c02">impl_</a>-&gt;saddle_search_options_.dynamics.state_check_interval_input) {</div>
+<div class="line"><span class="lineno">  109</span>    <a class="code hl_define" href="EonLogger_8h.html#a4cf9b473cf6a1d850b3725fca6805f86">EONC_LOG_ERROR</a>(<span class="stringliteral">&quot;[Saddle Search] dynamics_record_interval must be &lt;= &quot;</span></div>
+<div class="line"><span class="lineno">  110</span>                   <span class="stringliteral">&quot;dynamics_state_check_interval&quot;</span>);</div>
+<div class="line"><span class="lineno">  111</span>    <a class="code hl_function" href="namespaceeonc_1_1dynlib.html#a793e2f7806f01afcc170a5b8054f4e6f">error</a> = 1;</div>
+<div class="line"><span class="lineno">  112</span>  }</div>
+<div class="line"><span class="lineno">  113</span> </div>
+<div class="line"><span class="lineno">  114</span>  <span class="keywordflow">if</span> (<a class="code hl_variable" href="#a67d48172041dcdedf0253dce46095c02">impl_</a>-&gt;potential_options_.potential == <a class="code hl_enumvalue" href="namespaceeonc.html#a175de7946a44a0ade4cdbc0c762661d2a065d784b407aa4ed171c0461a8e7cca7">PotType::AMS</a> ||</div>
+<div class="line"><span class="lineno">  115</span>      <a class="code hl_variable" href="#a67d48172041dcdedf0253dce46095c02">impl_</a>-&gt;potential_options_.potential == <a class="code hl_enumvalue" href="namespaceeonc.html#a175de7946a44a0ade4cdbc0c762661d2ad23bca783a57775346200e444f8a25ea">PotType::AMS_IO</a>) {</div>
+<div class="line"><span class="lineno">  116</span>    <span class="comment">// generate_run allows DFTB with resources and FORCEFIELD alone.</span></div>
+<div class="line"><span class="lineno">  117</span>    <span class="keyword">const</span> <span class="keywordtype">bool</span> dftb_with_resources =</div>
+<div class="line"><span class="lineno">  118</span>        ams_engine_name_is(<a class="code hl_variable" href="#a67d48172041dcdedf0253dce46095c02">impl_</a>-&gt;ams_options_.engine, <span class="stringliteral">&quot;DFTB&quot;</span>) &amp;&amp;</div>
+<div class="line"><span class="lineno">  119</span>        !<a class="code hl_variable" href="#a67d48172041dcdedf0253dce46095c02">impl_</a>-&gt;ams_options_.resources.empty();</div>
+<div class="line"><span class="lineno">  120</span>    <span class="keyword">const</span> <span class="keywordtype">bool</span> forcefield_engine =</div>
+<div class="line"><span class="lineno">  121</span>        ams_engine_name_is(<a class="code hl_variable" href="#a67d48172041dcdedf0253dce46095c02">impl_</a>-&gt;ams_options_.engine, <span class="stringliteral">&quot;FORCEFIELD&quot;</span>);</div>
+<div class="line"><span class="lineno">  122</span>    <span class="keywordflow">if</span> (<a class="code hl_variable" href="#a67d48172041dcdedf0253dce46095c02">impl_</a>-&gt;ams_options_.forcefield.empty() &amp;&amp;</div>
+<div class="line"><span class="lineno">  123</span>        <a class="code hl_variable" href="#a67d48172041dcdedf0253dce46095c02">impl_</a>-&gt;ams_options_.model.empty() &amp;&amp; <a class="code hl_variable" href="#a67d48172041dcdedf0253dce46095c02">impl_</a>-&gt;ams_options_.xc.empty() &amp;&amp;</div>
+<div class="line"><span class="lineno">  124</span>        !dftb_with_resources &amp;&amp; !forcefield_engine) {</div>
+<div class="line"><span class="lineno">  125</span>      <a class="code hl_define" href="EonLogger_8h.html#a4cf9b473cf6a1d850b3725fca6805f86">EONC_LOG_ERROR</a>(<span class="stringliteral">&quot;[AMS] Must provide atleast forcefield or model or xc&quot;</span>);</div>
+<div class="line"><span class="lineno">  126</span>      <a class="code hl_function" href="namespaceeonc_1_1dynlib.html#a793e2f7806f01afcc170a5b8054f4e6f">error</a> = 1;</div>
+<div class="line"><span class="lineno">  127</span>    }</div>
+<div class="line"><span class="lineno">  128</span> </div>
+<div class="line"><span class="lineno">  129</span>    <span class="keywordflow">if</span> (!<a class="code hl_variable" href="#a67d48172041dcdedf0253dce46095c02">impl_</a>-&gt;ams_options_.forcefield.empty() &amp;&amp;</div>
+<div class="line"><span class="lineno">  130</span>        !<a class="code hl_variable" href="#a67d48172041dcdedf0253dce46095c02">impl_</a>-&gt;ams_options_.model.empty() &amp;&amp; !<a class="code hl_variable" href="#a67d48172041dcdedf0253dce46095c02">impl_</a>-&gt;ams_options_.xc.empty()) {</div>
+<div class="line"><span class="lineno">  131</span>      <a class="code hl_define" href="EonLogger_8h.html#a4cf9b473cf6a1d850b3725fca6805f86">EONC_LOG_ERROR</a>(<span class="stringliteral">&quot;[AMS] Must provide either forcefield or model&quot;</span>);</div>
+<div class="line"><span class="lineno">  132</span>      <a class="code hl_function" href="namespaceeonc_1_1dynlib.html#a793e2f7806f01afcc170a5b8054f4e6f">error</a> = 1;</div>
+<div class="line"><span class="lineno">  133</span>    }</div>
+<div class="line"><span class="lineno">  134</span>  }</div>
+<div class="line"><span class="lineno">  135</span> </div>
+<div class="line"><span class="lineno">  136</span><span class="preprocessor">#ifdef EON_HAS_RGCONF</span></div>
+<div class="line"><span class="lineno">  137</span>  <span class="keywordflow">if</span> (error == 0) {</div>
+<div class="line"><span class="lineno">  138</span>    std::ifstream in{std::filesystem::path{filename}};</div>
+<div class="line"><span class="lineno">  139</span>    <span class="keywordflow">if</span> (in) {</div>
+<div class="line"><span class="lineno">  140</span>      <span class="keyword">const</span> std::string text((std::istreambuf_iterator&lt;char&gt;(in)),</div>
+<div class="line"><span class="lineno">  141</span>                             std::istreambuf_iterator&lt;char&gt;());</div>
+<div class="line"><span class="lineno">  142</span>      <a class="code hl_function" href="namespaceeonc_1_1dynlib.html#a793e2f7806f01afcc170a5b8054f4e6f">error</a> = eonc::config::apply_rgconf_overlay(text, filename, *<span class="keyword">this</span>);</div>
+<div class="line"><span class="lineno">  143</span>    }</div>
+<div class="line"><span class="lineno">  144</span>  }</div>
+<div class="line"><span class="lineno">  145</span><span class="preprocessor">#endif</span></div>
+<div class="line"><span class="lineno">  146</span>  <a class="code hl_function" href="#a800175a3ff2d8ffa60a2dad44ebecab7">record_load</a>(filename, error);</div>
+<div class="line"><span class="lineno">  147</span>  <span class="keywordflow">return</span> <a class="code hl_function" href="namespaceeonc_1_1dynlib.html#a793e2f7806f01afcc170a5b8054f4e6f">error</a>;</div>
+<div class="line"><span class="lineno">  148</span>}</div>
 <div class="ttc" id="aEonLogger_8h_html_a85fddaf0620c36ee3fcf865df53a9327"><div class="ttname"><a href="EonLogger_8h.html#a85fddaf0620c36ee3fcf865df53a9327">EONC_LOG_WARNING</a></div><div class="ttdeci">#define EONC_LOG_WARNING(...)</div><div class="ttdef"><b>Definition</b> <a href="EonLogger_8h_source.html#l00466">EonLogger.h:466</a></div></div>
 <div class="ttc" id="anamespaceeonc_html_a175de7946a44a0ade4cdbc0c762661d2a065d784b407aa4ed171c0461a8e7cca7"><div class="ttname"><a href="namespaceeonc.html#a175de7946a44a0ade4cdbc0c762661d2a065d784b407aa4ed171c0461a8e7cca7">eonc::PotType::AMS</a></div><div class="ttdeci">@ AMS</div><div class="ttdef"><b>Definition</b> <a href="BaseStructures_8h_source.html#l00059">BaseStructures.h:59</a></div></div>
 <div class="ttc" id="anamespaceeonc_html_a175de7946a44a0ade4cdbc0c762661d2ad23bca783a57775346200e444f8a25ea"><div class="ttname"><a href="namespaceeonc.html#a175de7946a44a0ade4cdbc0c762661d2ad23bca783a57775346200e444f8a25ea">eonc::PotType::AMS_IO</a></div><div class="ttdeci">@ AMS_IO</div><div class="ttdef"><b>Definition</b> <a href="BaseStructures_8h_source.html#l00060">BaseStructures.h:60</a></div></div>
@@ -1970,19 +1986,24 @@ Friends</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="Parameters_8cpp_source.html#l00196">196</a> of file <a class="el" href="Parameters_8cpp_source.html">Parameters.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  196</span>                                                     {</div>
-<div class="line"><span class="lineno">  197</span>  <span class="keyword">constexpr</span> std::string_view kIniSource{<span class="stringliteral">&quot;&lt;ini&gt;&quot;</span>};</div>
-<div class="line"><span class="lineno">  198</span>  INIReader ini(ini_text.data(), ini_text.size());</div>
-<div class="line"><span class="lineno">  199</span>  <span class="keywordflow">if</span> (ini.ParseError() != 0) {</div>
-<div class="line"><span class="lineno">  200</span>    <a class="code hl_define" href="EonLogger_8h.html#a4cf9b473cf6a1d850b3725fca6805f86">EONC_LOG_ERROR</a>(<span class="stringliteral">&quot;Couldn&#39;t parse INI from memory&quot;</span>);</div>
-<div class="line"><span class="lineno">  201</span>    <a class="code hl_function" href="#a800175a3ff2d8ffa60a2dad44ebecab7">record_load</a>(kIniSource, 1);</div>
-<div class="line"><span class="lineno">  202</span>    <span class="keywordflow">return</span> 1;</div>
-<div class="line"><span class="lineno">  203</span>  }</div>
-<div class="line"><span class="lineno">  204</span>  <span class="keyword">const</span> <span class="keywordtype">int</span> <a class="code hl_function" href="namespaceeonc_1_1dynlib.html#a793e2f7806f01afcc170a5b8054f4e6f">error</a> = <a class="code hl_function" href="namespaceeonc_1_1config.html#a3e57e41ae85c74b6c76ba011b2d6946c">eonc::config::load_ini</a>(ini, *<span class="keyword">this</span>);</div>
-<div class="line"><span class="lineno">  205</span>  <a class="code hl_function" href="#a800175a3ff2d8ffa60a2dad44ebecab7">record_load</a>(kIniSource, error);</div>
-<div class="line"><span class="lineno">  206</span>  <span class="keywordflow">return</span> <a class="code hl_function" href="namespaceeonc_1_1dynlib.html#a793e2f7806f01afcc170a5b8054f4e6f">error</a>;</div>
-<div class="line"><span class="lineno">  207</span>}</div>
+<p class="definition">Definition at line <a class="el" href="Parameters_8cpp_source.html#l00213">213</a> of file <a class="el" href="Parameters_8cpp_source.html">Parameters.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  213</span>                                                     {</div>
+<div class="line"><span class="lineno">  214</span>  <span class="keyword">constexpr</span> std::string_view kIniSource{<span class="stringliteral">&quot;&lt;ini&gt;&quot;</span>};</div>
+<div class="line"><span class="lineno">  215</span>  INIReader ini(ini_text.data(), ini_text.size());</div>
+<div class="line"><span class="lineno">  216</span>  <span class="keywordflow">if</span> (ini.ParseError() != 0) {</div>
+<div class="line"><span class="lineno">  217</span>    <a class="code hl_define" href="EonLogger_8h.html#a4cf9b473cf6a1d850b3725fca6805f86">EONC_LOG_ERROR</a>(<span class="stringliteral">&quot;Couldn&#39;t parse INI from memory&quot;</span>);</div>
+<div class="line"><span class="lineno">  218</span>    <a class="code hl_function" href="#a800175a3ff2d8ffa60a2dad44ebecab7">record_load</a>(kIniSource, 1);</div>
+<div class="line"><span class="lineno">  219</span>    <span class="keywordflow">return</span> 1;</div>
+<div class="line"><span class="lineno">  220</span>  }</div>
+<div class="line"><span class="lineno">  221</span>  <span class="keywordtype">int</span> <a class="code hl_function" href="namespaceeonc_1_1dynlib.html#a793e2f7806f01afcc170a5b8054f4e6f">error</a> = <a class="code hl_function" href="namespaceeonc_1_1config.html#a3e57e41ae85c74b6c76ba011b2d6946c">eonc::config::load_ini</a>(ini, *<span class="keyword">this</span>);</div>
+<div class="line"><span class="lineno">  222</span><span class="preprocessor">#ifdef EON_HAS_RGCONF</span></div>
+<div class="line"><span class="lineno">  223</span>  <span class="keywordflow">if</span> (error == 0)</div>
+<div class="line"><span class="lineno">  224</span>    <a class="code hl_function" href="namespaceeonc_1_1dynlib.html#a793e2f7806f01afcc170a5b8054f4e6f">error</a> = eonc::config::apply_rgconf_overlay(std::string(ini_text),</div>
+<div class="line"><span class="lineno">  225</span>                                               kIniSource, *<span class="keyword">this</span>);</div>
+<div class="line"><span class="lineno">  226</span><span class="preprocessor">#endif</span></div>
+<div class="line"><span class="lineno">  227</span>  <a class="code hl_function" href="#a800175a3ff2d8ffa60a2dad44ebecab7">record_load</a>(kIniSource, error);</div>
+<div class="line"><span class="lineno">  228</span>  <span class="keywordflow">return</span> <a class="code hl_function" href="namespaceeonc_1_1dynlib.html#a793e2f7806f01afcc170a5b8054f4e6f">error</a>;</div>
+<div class="line"><span class="lineno">  229</span>}</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -2001,14 +2022,55 @@ Friends</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="Parameters_8cpp_source.html#l00209">209</a> of file <a class="el" href="Parameters_8cpp_source.html">Parameters.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  209</span>                                                 {</div>
-<div class="line"><span class="lineno">  210</span>  <span class="keyword">constexpr</span> std::string_view kJsonSource{<span class="stringliteral">&quot;&lt;json&gt;&quot;</span>};</div>
-<div class="line"><span class="lineno">  211</span>  <span class="keyword">const</span> <span class="keywordtype">int</span> <a class="code hl_function" href="namespaceeonc_1_1dynlib.html#a793e2f7806f01afcc170a5b8054f4e6f">error</a> = <a class="code hl_function" href="namespaceeonc_1_1config.html#a5718e3ce02ab2c35e2c1dfa43f1d4e36">eonc::config::load_json</a>(json_str, *<span class="keyword">this</span>);</div>
-<div class="line"><span class="lineno">  212</span>  <a class="code hl_function" href="#a800175a3ff2d8ffa60a2dad44ebecab7">record_load</a>(kJsonSource, error);</div>
-<div class="line"><span class="lineno">  213</span>  <span class="keywordflow">return</span> <a class="code hl_function" href="namespaceeonc_1_1dynlib.html#a793e2f7806f01afcc170a5b8054f4e6f">error</a>;</div>
-<div class="line"><span class="lineno">  214</span>}</div>
+<p class="definition">Definition at line <a class="el" href="Parameters_8cpp_source.html#l00251">251</a> of file <a class="el" href="Parameters_8cpp_source.html">Parameters.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  251</span>                                                 {</div>
+<div class="line"><span class="lineno">  252</span>  <span class="keyword">constexpr</span> std::string_view kJsonSource{<span class="stringliteral">&quot;&lt;json&gt;&quot;</span>};</div>
+<div class="line"><span class="lineno">  253</span>  <span class="keyword">const</span> <span class="keywordtype">int</span> <a class="code hl_function" href="namespaceeonc_1_1dynlib.html#a793e2f7806f01afcc170a5b8054f4e6f">error</a> = <a class="code hl_function" href="namespaceeonc_1_1config.html#a5718e3ce02ab2c35e2c1dfa43f1d4e36">eonc::config::load_json</a>(json_str, *<span class="keyword">this</span>);</div>
+<div class="line"><span class="lineno">  254</span>  <a class="code hl_function" href="#a800175a3ff2d8ffa60a2dad44ebecab7">record_load</a>(kJsonSource, error);</div>
+<div class="line"><span class="lineno">  255</span>  <span class="keywordflow">return</span> <a class="code hl_function" href="namespaceeonc_1_1dynlib.html#a793e2f7806f01afcc170a5b8054f4e6f">error</a>;</div>
+<div class="line"><span class="lineno">  256</span>}</div>
 <div class="ttc" id="anamespaceeonc_1_1config_html_a5718e3ce02ab2c35e2c1dfa43f1d4e36"><div class="ttname"><a href="namespaceeonc_1_1config.html#a5718e3ce02ab2c35e2c1dfa43f1d4e36">eonc::config::load_json</a></div><div class="ttdeci">int load_json(std::string_view json_str, Parameters &amp;params)</div><div class="ttdoc">Load Parameters from a JSON string. Returns 0 on success.</div><div class="ttdef"><b>Definition</b> <a href="ParametersJSON_8cpp_source.html#l01071">ParametersJSON.cpp:1071</a></div></div>
+</div><!-- fragment -->
+</div>
+</div>
+<a id="a828a5a335580e513e4f601fe810910b4" name="a828a5a335580e513e4f601fe810910b4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a828a5a335580e513e4f601fe810910b4">&#9670;&#160;</a></span>load_rgconf_toml()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int eonc::Parameters::load_rgconf_toml </td>
+          <td>(</td>
+          <td class="paramtype">std::string_view</td>          <td class="paramname"><span class="paramname"><em>toml_text</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Resolve a TOML document with rgconf (profile eonLegacyIni) and apply fields the user set. </p>
+<p>Returns 1 when this binary has no rgconf or the document does not resolve. Does not replace load_ini_text. </p>
+
+<p class="definition">Definition at line <a class="el" href="Parameters_8cpp_source.html#l00231">231</a> of file <a class="el" href="Parameters_8cpp_source.html">Parameters.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  231</span>                                                         {</div>
+<div class="line"><span class="lineno">  232</span><span class="preprocessor">#ifdef EON_HAS_RGCONF</span></div>
+<div class="line"><span class="lineno">  233</span>  <span class="keywordflow">try</span> {</div>
+<div class="line"><span class="lineno">  234</span>    <span class="keyword">const</span> std::string detailed = eonc::config::resolve_toml_detailed_via_rgconf(</div>
+<div class="line"><span class="lineno">  235</span>        std::string(toml_text), <span class="stringliteral">&quot;&lt;toml&gt;&quot;</span>);</div>
+<div class="line"><span class="lineno">  236</span>    <span class="keyword">const</span> <span class="keywordtype">int</span> <a class="code hl_function" href="namespaceeonc_1_1dynlib.html#a793e2f7806f01afcc170a5b8054f4e6f">error</a> = eonc::config::apply_rgconf_detailed_json(detailed, *<span class="keyword">this</span>);</div>
+<div class="line"><span class="lineno">  237</span>    <a class="code hl_function" href="#a800175a3ff2d8ffa60a2dad44ebecab7">record_load</a>(<span class="stringliteral">&quot;&lt;toml&gt;&quot;</span>, error);</div>
+<div class="line"><span class="lineno">  238</span>    <span class="keywordflow">return</span> <a class="code hl_function" href="namespaceeonc_1_1dynlib.html#a793e2f7806f01afcc170a5b8054f4e6f">error</a>;</div>
+<div class="line"><span class="lineno">  239</span>  } <span class="keywordflow">catch</span> (<span class="keyword">const</span> std::exception &amp;err) {</div>
+<div class="line"><span class="lineno">  240</span>    <a class="code hl_define" href="EonLogger_8h.html#a4cf9b473cf6a1d850b3725fca6805f86">EONC_LOG_ERROR</a>(<span class="stringliteral">&quot;Can&#39;t load rgconf TOML: {}&quot;</span>, err.what());</div>
+<div class="line"><span class="lineno">  241</span>    <a class="code hl_function" href="#a800175a3ff2d8ffa60a2dad44ebecab7">record_load</a>(<span class="stringliteral">&quot;&lt;toml&gt;&quot;</span>, 1);</div>
+<div class="line"><span class="lineno">  242</span>    <span class="keywordflow">return</span> 1;</div>
+<div class="line"><span class="lineno">  243</span>  }</div>
+<div class="line"><span class="lineno">  244</span><span class="preprocessor">#else</span></div>
+<div class="line"><span class="lineno">  245</span>  <span class="keyword">static_cast&lt;</span><span class="keywordtype">void</span><span class="keyword">&gt;</span>(toml_text);</div>
+<div class="line"><span class="lineno">  246</span>  <a class="code hl_function" href="#a800175a3ff2d8ffa60a2dad44ebecab7">record_load</a>(<span class="stringliteral">&quot;&lt;toml&gt;&quot;</span>, 1);</div>
+<div class="line"><span class="lineno">  247</span>  <span class="keywordflow">return</span> 1;</div>
+<div class="line"><span class="lineno">  248</span><span class="preprocessor">#endif</span></div>
+<div class="line"><span class="lineno">  249</span>}</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -2616,10 +2678,10 @@ Friends</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="Parameters_8cpp_source.html#l00216">216</a> of file <a class="el" href="Parameters_8cpp_source.html">Parameters.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  216</span>                                    {</div>
-<div class="line"><span class="lineno">  217</span>  <span class="keywordflow">return</span> <a class="code hl_function" href="namespaceeonc_1_1config.html#a77aada85affc5e6c5eec9ee1a63504c9">eonc::config::to_json</a>(*this).dump(2);</div>
-<div class="line"><span class="lineno">  218</span>}</div>
+<p class="definition">Definition at line <a class="el" href="Parameters_8cpp_source.html#l00258">258</a> of file <a class="el" href="Parameters_8cpp_source.html">Parameters.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  258</span>                                    {</div>
+<div class="line"><span class="lineno">  259</span>  <span class="keywordflow">return</span> <a class="code hl_function" href="namespaceeonc_1_1config.html#a77aada85affc5e6c5eec9ee1a63504c9">eonc::config::to_json</a>(*this).dump(2);</div>
+<div class="line"><span class="lineno">  260</span>}</div>
 <div class="ttc" id="anamespaceeonc_1_1config_html_a77aada85affc5e6c5eec9ee1a63504c9"><div class="ttname"><a href="namespaceeonc_1_1config.html#a77aada85affc5e6c5eec9ee1a63504c9">eonc::config::to_json</a></div><div class="ttdeci">json to_json(const Parameters &amp;p)</div><div class="ttdoc">Serialize all Parameters to JSON.</div><div class="ttdef"><b>Definition</b> <a href="ParametersJSON_8cpp_source.html#l00055">ParametersJSON.cpp:55</a></div></div>
 </div><!-- fragment -->
 </div>
@@ -2768,7 +2830,7 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="Parameters_8h_source.html#l00153">153</a> of file <a class="el" href="Parameters_8h_source.html">Parameters.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Parameters_8h_source.html#l00158">158</a> of file <a class="el" href="Parameters_8h_source.html">Parameters.h</a>.</p>
 
 </div>
 </div>
@@ -2793,7 +2855,7 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="Parameters_8h_source.html#l00159">159</a> of file <a class="el" href="Parameters_8h_source.html">Parameters.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Parameters_8h_source.html#l00164">164</a> of file <a class="el" href="Parameters_8h_source.html">Parameters.h</a>.</p>
 
 </div>
 </div>
