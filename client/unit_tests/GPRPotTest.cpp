@@ -237,19 +237,17 @@ TEST_CASE("Each word of [GPRPot] is checked before the model is read",
   for (const Row &row : rows) {
     for (const std::string &word : row.words) {
       CAPTURE(row.name, word);
-      REQUIRE_THROWS_WITH(
-          build(row, word),
-          Catch::Matchers::ContainsSubstring("absent-training.npz"));
+      REQUIRE_THROWS_WITH(build(row, word), Catch::Matchers::ContainsSubstring(
+                                                "absent-training.npz"));
     }
     std::string known;
     for (const std::string &word : row.words) {
       known += (known.empty() ? "" : ", ") + word;
     }
-    REQUIRE_THROWS_WITH(build(row, "other"),
-                        Catch::Matchers::Equals(std::string("[GPRPot] ") +
-                                                row.name +
-                                                " = other is not one of " +
-                                                known));
+    REQUIRE_THROWS_WITH(
+        build(row, "other"),
+        Catch::Matchers::Equals(std::string("[GPRPot] ") + row.name +
+                                " = other is not one of " + known));
   }
   REQUIRE_THROWS_WITH(
       build(rows[0], "Student_T"),
