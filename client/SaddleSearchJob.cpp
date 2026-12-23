@@ -72,9 +72,7 @@ std::vector<std::string> SaddleSearchJob::run() {
                         displacementFilename, modeFilename);
       throw std::runtime_error("missing displacement.con and direction.dat");
     }
-    if (std::filesystem::exists(modeFilename)) {
-      mode = eonc::helpers::loadMode(modeFilename, initial->numberOfAtoms());
-    }
+    mode = eonc::helpers::searchDirection(*saddle, *initial, modeFilename);
   } else if (!standaloneARTn && eonc::helpers::applyClientDisplacement(
                                     *saddle, *initial, params, &mode)) {
     // listed_atoms / random / last_atom / least_coordinated / not_fcc_hcp
