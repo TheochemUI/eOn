@@ -7,6 +7,7 @@ config.ini checks.
 
 from __future__ import annotations
 
+import configparser
 import sys
 from types import SimpleNamespace
 
@@ -176,6 +177,64 @@ def test_resolve_rgconf_fields_preserves_hash_inside_text():
         detailed["fields"]["eonLegacy.socketNwchem.unixSocket"]["value"]
         == "/tmp/foo#bar"
     )
+
+
+@pytest.mark.parametrize(
+    "value", ["/tmp/a;b", "/tmp/a # b", "/tmp/a ; b", "/tmp/it's#b", '/tmp/"a"#b']
+)
+def test_resolve_rgconf_fields_reads_text_as_the_server_does(value):
+    pytest.importorskip("rgconf")
+    text = "[SocketNWChemPot]\nunix_socket_path = %s\n" % value
+    parser = configparser.ConfigParser()
+    parser.read_string(text)
+    assert parser.get("SocketNWChemPot", "unix_socket_path") == value
+    detailed = ConfigClass.resolve_rgconf_fields(text)
+    assert (
+        detailed["fields"]["eonLegacy.socketNwchem.unixSocket"]["value"] == value
+    )
+
+
+@pytest.mark.parametrize(
+    ("value", "sent"),
+    [
+        ("/tmp/eon.sock", "/tmp/eon.sock"),
+        ("/tmp/a#b", '"/tmp/a#b"'),
+        ("/tmp/a;b", '"/tmp/a;b"'),
+        ('"/tmp/a#b"', '"/tmp/a#b"'),
+        ("'/tmp/a#b'", "'/tmp/a#b'"),
+        ("/tmp/it's#b", '"/tmp/it\'s#b"'),
+        ('"a" # "b"', '\'"a" # "b"\''),
+    ],
+)
+def test_rgconf_gets_hash_and_semicolon_in_quotes(monkeypatch, value, sent):
+    """rgconf 0.7.0 starts a comment at a ``#`` or ``;`` outside quotes."""
+    alias = {
+        "format": "ini",
+        "section": "SocketNWChemPot",
+        "key": "unix_socket_path",
+    }
+    catalog = {"params": [{"key": "eonLegacy.socketNwchem.unixSocket",
+                           "aliases": [alias]}]}
+    fake = SimpleNamespace(
+        catalog=lambda: catalog,
+        resolve_ini_detailed=lambda profile, text, path: text,
+    )
+    monkeypatch.setitem(sys.modules, "rgconf", fake)
+    text = ConfigClass.resolve_rgconf_fields(
+        "[SocketNWChemPot]\nunix_socket_path = %s\n" % value
+    )
+    assert text == "[SocketNWChemPot]\nunix_socket_path = %s\n" % sent
+
+
+def test_a_hash_beside_both_kinds_of_quotes_is_refused(monkeypatch):
+    alias = {"format": "ini", "section": "Main", "key": "note"}
+    fake = SimpleNamespace(
+        catalog=lambda: {"params": [{"key": "main.note", "aliases": [alias]}]},
+        resolve_ini_detailed=lambda profile, text, path: text,
+    )
+    monkeypatch.setitem(sys.modules, "rgconf", fake)
+    with pytest.raises(ValueError, match="both kinds of quotes"):
+        ConfigClass.resolve_rgconf_fields("[Main]\nnote = it's \"a\" # b\n")
 
 
 def test_resolve_rgconf_fields_does_not_truncate_multiline_values():

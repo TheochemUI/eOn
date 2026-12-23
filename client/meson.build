@@ -2855,7 +2855,10 @@ if get_option('with_tests')
         test_array += [['test_mta_engine_abi', 'MetatomicEngineAbiTest.cpp', '']]
     endif
     if get_option('with_xtb')
-        test_array += [['test_xtb', 'XTBTest.cpp', 'sulfolene']]
+        # The assertions take a fraction of a second. The first evaluation also
+        # loads libxtb and its BLAS (MKL on Windows), and on a busy Windows
+        # runner the program has taken 20 s, and more than the usual 30.
+        test_array += [['test_xtb', 'XTBTest.cpp', 'sulfolene', 300]]
         # With rgsaddle 2.0.0 it also converges two Cartesian and two SOAP
         # bands, about 3500 force calls.
         test_array += [['test_cineb_xtb', 'CINEBXTBTest.cpp', 'cineb_xtb', 300]]

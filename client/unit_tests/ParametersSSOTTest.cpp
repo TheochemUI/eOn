@@ -806,6 +806,18 @@ TEST_CASE("rgconf overlay keeps the INIReader value",
   REQUIRE(tight.socket_nwchem_options().unix_socket_path ==
           "/tmp/eon.sock;primary");
 
+  // Neither rgconf 0.6.0 nor 0.7.0, which knows comments behind a value, may
+  // shorten a path. The last one has both kinds of quotes.
+  for (const char *path :
+       {"/tmp/a;b#c", "/tmp/it's#1", "/tmp/\"a\"#1", "/tmp/it's\"a\"#1"}) {
+    CAPTURE(path);
+    Parameters quoted;
+    REQUIRE(quoted.load_ini_text(
+                std::string("[SocketNWChemPot]\nunix_socket_path = ") + path +
+                "\n") == 0);
+    REQUIRE(quoted.socket_nwchem_options().unix_socket_path == path);
+  }
+
   Parameters octal;
   REQUIRE(octal.load_ini_text("[GPR Dimer]\n"
                               "divisor_t_dimer = 010\n") == 0);

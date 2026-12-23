@@ -1,4 +1,4 @@
-"""Resolve and hydrate eOn config.ini through rgconf 0.6.0.
+"""Resolve and hydrate eOn config.ini through rgconf 0.6.0 or newer.
 
 ``resolve_ini_with_rgconf`` returns the canonical field map (or detailed
 provenance envelope / LI-NEB map) from ``eonLegacyIni`` or ``eonServerYaml``.
@@ -196,6 +196,27 @@ def _split_ini_opt(line: str) -> tuple[str, str] | None:
     return key, line[idx + 1 :].strip()
 
 
+def _rgconf_value(value: str) -> str:
+    """Put a value with ``#`` or ``;`` in quotes.
+
+    Both characters belong to the value in the parser of eOn. rgconf 0.7.0
+    and newer start a comment at one that stands outside quotes. Every
+    version takes a pair of quotes around the value off again.
+    """
+    if "#" not in value and ";" not in value:
+        return value
+    for quote in "\"'":
+        if value[0] == value[-1] == quote and value.count(quote) == 2:
+            return value
+    for quote in "\"'":
+        if quote not in value:
+            return quote + value + quote
+    raise ValueError(
+        "rgconf cannot read a value with '#' or ';' and both kinds of "
+        f"quotes: {value}"
+    )
+
+
 def _rgconf_ini_index(
     catalog: Mapping[str, Any],
 ) -> tuple[dict[tuple[str, str], tuple[str, str]], dict[str, str]]:
@@ -226,7 +247,10 @@ def _project_ini_for_rgconf(
     *,
     drop_unknown: bool,
 ) -> str:
-    """Rewrite INI spelling so rgconf's exact matcher recognizes case/spacing/colon."""
+    """Rewrite INI spelling so rgconf's exact matcher recognizes case/spacing/colon.
+
+    A value with ``#`` or ``;`` is written in quotes, see :func:`_rgconf_value`.
+    """
     pairs, sections = _rgconf_ini_index(catalog)
     out: list[str] = []
     section = ""
@@ -277,7 +301,9 @@ def _project_ini_for_rgconf(
                     ensure_header()
                 out.append(line)
             continue
-        key, value = opt
+        key, raw_value = opt
+        value = _rgconf_value(raw_value)
+        line = line[: len(line) - len(raw_value)] + value
         if not section_known:
             if not drop_unknown:
                 out.append(line)
