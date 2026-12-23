@@ -120,7 +120,8 @@ jobs:
           # Prefer actions/setup-python over any conda/pixi python on PATH
           export PATH="${pythonLocation}:${pythonLocation}/Scripts:${PATH}"
           python -m pip install -U pip
-          python -m pip install meson ninja
+          # meson 1.13 passes C warning flags to flang, which rejects them.
+          python -m pip install "meson<1.13" ninja
           python -m pip install "torch>=2.10,<2.11"
           python -m pip install \
             "metatomic-torch>=0.1.15,<0.2" \
