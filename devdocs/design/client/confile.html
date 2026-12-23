@@ -697,7 +697,14 @@ unintended degrees of freedom.</p>
 <p>The <code class="docutils literal notranslate"><span class="pre">readcon-core</span></code> library is fetched as a Meson subproject via
 <code class="docutils literal notranslate"><span class="pre">subprojects/readcon-core.wrap</span></code> and linked statically. The wrap pins v0.20.0,
 and <code class="docutils literal notranslate"><span class="pre">client/meson.build</span></code> asks for <code class="docutils literal notranslate"><span class="pre">&gt;=0.20.0</span></code> on both resolution paths.
-<code class="docutils literal notranslate"><span class="pre">eon/fileio.py</span></code> needs the companion <code class="docutils literal notranslate"><span class="pre">readcon</span></code> package at <code class="docutils literal notranslate"><span class="pre">&gt;=0.20.0</span></code>.</p>
+<code class="docutils literal notranslate"><span class="pre">eon/fileio.py</span></code> needs the companion <code class="docutils literal notranslate"><span class="pre">readcon</span></code> package at <code class="docutils literal notranslate"><span class="pre">&gt;=0.20.0,&lt;0.25</span></code>.</p>
+<p>The upper bound keeps the two sides on one CON version. The server writes
+<code class="docutils literal notranslate"><span class="pre">pos.con</span></code> through the package, and the client reads it with the <code class="docutils literal notranslate"><span class="pre">readcon-core</span></code> of
+the wrap. v0.20.0 reads CON versions up to 3, and readcon 0.25 writes version 4,
+which the client refuses with <code class="docutils literal notranslate"><span class="pre">unsupported</span> <span class="pre">con_spec_version:</span> <span class="pre">4</span></code>. Raise the bound
+in <code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code>, <code class="docutils literal notranslate"><span class="pre">pixi.toml</span></code> and <code class="docutils literal notranslate"><span class="pre">environment.yml</span></code> together with the wrap.
+<code class="docutils literal notranslate"><span class="pre">tests/test_readcon_adoption.py</span></code> compares them with <code class="docutils literal notranslate"><span class="pre">readcon_spec_version</span></code> in
+<code class="docutils literal notranslate"><span class="pre">include/eon/JobResult.h</span></code>.</p>
 </section>
 <section id="updating-the-subproject">
 <h2>Updating the subproject<a class="headerlink" href="#updating-the-subproject" title="Link to this heading">¶</a></h2>

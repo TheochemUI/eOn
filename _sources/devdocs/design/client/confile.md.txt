@@ -169,7 +169,15 @@ unintended degrees of freedom.
 The `readcon-core` library is fetched as a Meson subproject via
 `subprojects/readcon-core.wrap` and linked statically. The wrap pins v0.20.0,
 and `client/meson.build` asks for `>=0.20.0` on both resolution paths.
-`eon/fileio.py` needs the companion `readcon` package at `>=0.20.0`.
+`eon/fileio.py` needs the companion `readcon` package at `>=0.20.0,<0.25`.
+
+The upper bound keeps the two sides on one CON version. The server writes
+`pos.con` through the package, and the client reads it with the `readcon-core` of
+the wrap. v0.20.0 reads CON versions up to 3, and readcon 0.25 writes version 4,
+which the client refuses with `unsupported con_spec_version: 4`. Raise the bound
+in `pyproject.toml`, `pixi.toml` and `environment.yml` together with the wrap.
+`tests/test_readcon_adoption.py` compares them with `readcon_spec_version` in
+`include/eon/JobResult.h`.
 
 ## Updating the subproject
 
