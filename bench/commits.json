@@ -240,7 +240,12 @@
     "10241": "fix(client): keep fixed atoms still under rgsaddle and release 3.8.0",
     "10242": "docs: merge context7 indexing (#882)",
     "10243": "chore(merge): sync develop into the 3.8.0 release",
-    "10254": "chore(stats): refresh public adoption metrics"
+    "10259": "chore(stats): refresh public adoption metrics",
+    "10309": "ci(basic): run the configuration tests with rgconf",
+    "10313": "docs(install): describe -Dwith_rgconf",
+    "10314": "chore(release): complete the notes of 3.9.0",
+    "10321": "fix(packaging): keep readcon below the release that writes CON version 4",
+    "10324": "fix(packaging): compile no unit tests in a pip installation"
   },
   "dcbade17ecc8386a4ee5804354b4994c8ba1d6d8": "update lammps webpage",
   "292bc143343709b10fb7ed150ae5bb493748b289": "gitig: Update",
@@ -482,5 +487,10 @@
   "5f08da61e8ddc023b574487c09c7addc9f92dc66": "fix(client): keep fixed atoms still under rgsaddle and release 3.8.0",
   "95c72a07d6542926ff4834cb63d02ec43448568d": "docs: merge context7 indexing (#882)",
   "64774a7bc7d3b6d4c4b19fd64cb14052abe89e58": "chore(merge): sync develop into the 3.8.0 release",
-  "721f8abec6702f789de7836b690f78b127a9a5f3": "chore(stats): refresh public adoption metrics"
+  "721f8abec6702f789de7836b690f78b127a9a5f3": "chore(stats): refresh public adoption metrics",
+  "ca2bfea8401bae888c9b9a021ee4e16b02e02f80": "ci(basic): run the configuration tests with rgconf",
+  "70c5895c7a3adc19614a02382fcda68986007188": "docs(install): describe -Dwith_rgconf",
+  "d33fe017bd8adc21118550ff1661fae0d2ff5aa5": "chore(release): complete the notes of 3.9.0",
+  "6a7e6acaf65d8182e5f35e025d1df0d846a0000c": "fix(packaging): keep readcon below the release that writes CON version 4",
+  "cdd3091052708d843862ed89f2a21b19f0b55e84": "fix(packaging): compile no unit tests in a pip installation"
 }
