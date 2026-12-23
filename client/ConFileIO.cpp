@@ -86,15 +86,20 @@ void apply_frame_metadata(readcon::ConFrameBuilder &builder,
                           bool with_velocities = false) {
   // eOn writes native Cartesian coordinates in Angstrom and energies in eV.
   // These identifiers make generated frames self-describing to readcon
-  // consumers without changing the CON geometry sections. Keys the caller
-  // already set in raw_json are left as written.
+  // consumers without changing the CON geometry sections. Other keys the
+  // caller set in raw_json are left as written.
   nlohmann::json doc = nlohmann::json::object();
   if (metadata != nullptr && metadata->raw_json &&
       !metadata->raw_json->empty()) {
     doc = nlohmann::json::parse(*metadata->raw_json);
   }
-  if (with_velocities && !doc.contains("units")) {
-    // Spec minor 1 rejects a velocities section that has no units.time.
+  // The builder stamps the CON version it writes. In the metadata of a frame
+  // that was read, minor and patch belong to the version of that frame.
+  doc.erase("con_spec_minor");
+  doc.erase("con_spec_patch");
+  if (with_velocities) {
+    // The units of Matter. Units that raw_json brings along describe the
+    // numbers of another file.
     doc["units"] = {{"energy", "eV"},
                     {"length", "angstrom"},
                     {"mass", "amu"},

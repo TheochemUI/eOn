@@ -24,6 +24,7 @@
 #include <fstream>
 #include <iterator>
 #include <new>
+#include <nlohmann/json.hpp>
 #include <sstream>
 #include <string>
 
@@ -1131,7 +1132,49 @@ std::shared_ptr<Matter> make_reactant(Parameters &params,
   m->con2matter(std::string("reactant.con"));
   return m;
 }
+
+/// Line 2 of the first frame of a CON file.
+nlohmann::json line_two(const std::string &path) {
+  std::istringstream text(read_file_text(path));
+  std::string line;
+  std::getline(text, line);
+  std::getline(text, line);
+  return nlohmann::json::parse(line);
+}
 } // namespace
+
+// A frame carries the version of the library that writes it, not the one of
+// the file its metadata was read from.
+TEST_CASE("ConFileIO states the CON version of the writer on a rewritten frame",
+          "[confileio][metadata][spec]") {
+  Parameters params;
+  std::shared_ptr<Potential> pot;
+  auto m = make_reactant(params, pot);
+  const std::string path =
+      (std::filesystem::temp_directory_path() / "_test_rewritten_version.con")
+          .string();
+  const auto written = [&](const eonc::io::ConFrameMetadata *meta) {
+    REQUIRE(eonc::io::io_ok(eonc::io::matter2con(*m, path, false, meta)));
+    auto doc = line_two(path);
+    std::filesystem::remove(path);
+    return doc;
+  };
+
+  const auto plain = written(nullptr);
+  REQUIRE(plain.contains("con_spec_version"));
+  REQUIRE(plain.contains("con_spec_minor"));
+
+  eonc::io::ConFrameMetadata meta;
+  meta.raw_json = R"({"con_spec_version":2,"con_spec_minor":7,)"
+                  R"("con_spec_patch":9,"stage":"movie"})";
+  const auto rewritten = written(&meta);
+  CHECK(rewritten.at("stage") == "movie");
+  for (const auto *key :
+       {"con_spec_version", "con_spec_minor", "con_spec_patch"}) {
+    CAPTURE(key);
+    CHECK(rewritten.value(key, -1) == plain.value(key, -1));
+  }
+}
 
 TEST_CASE("ConFileIO append leaves a complete movie after every frame",
           "[confileio][append]") {
