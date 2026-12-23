@@ -3062,6 +3062,12 @@ if get_option('with_tests')
             _case_env.set('RGPOT_CPMD_ENGINE', cpmd_interface_fixture.full_path())
             _case_depends += [cpmd_interface_fixture]
         endif
+        if test.get(0) in ['test_xtb', 'test_cineb_xtb']
+            # Meson runs one test program per core. xtb would start one OpenMP
+            # thread per core in each of them, and every barrier then waits
+            # until the thread on a busy core is scheduled again.
+            _case_env.set('OMP_NUM_THREADS', '1')
+        endif
         if test.get(0) in ['test_client_timing', 'test_process_search_threading']
             _case_depends += [ec]
         elif test.get(0) == 'test_serve_spec'
