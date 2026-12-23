@@ -199,6 +199,14 @@ def test_live_repo_uses_eon_kmc_dist_name():
     assert "blocked_pypi_name" in pypi_ncl
 
 
+def test_a_pip_build_leaves_the_unit_tests_out():
+    """The unit tests need Eigen 3.4 where the client builds with 3.3."""
+    import tomllib
+
+    data = tomllib.loads((REPO / "pyproject.toml").read_text(encoding="utf-8"))
+    assert "-Dwith_tests=false" in data["tool"]["meson-python"]["args"]["setup"]
+
+
 def test_nickel_gha_sources_exist_and_match_generated_header():
     """Nickel is the source of truth; generated YAML must exist alongside .ncl."""
     gha = REPO / "ci" / "gha"

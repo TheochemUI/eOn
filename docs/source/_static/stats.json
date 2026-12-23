@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-14T23:54:27Z",
+  "updated_utc": "2026-12-21T13:48:44Z",
   "project": {
     "name": "eOn",
     "slug": "eon",
@@ -14,19 +14,19 @@
       "url": "https://pypi.org/project/pyeonclient/",
       "latest_version": "0.5.1",
       "releases": 12,
-      "last_day": 2,
-      "last_week": 55,
-      "last_month": 394,
-      "downloads": 2534,
+      "last_day": 14,
+      "last_week": 72,
+      "last_month": 438,
+      "downloads": 2606,
       "status": "ok",
-      "fetched_at": "2026-12-14T23:54:27Z"
+      "fetched_at": "2026-12-21T13:48:44Z"
     }
   },
   "conda_forge": {
     "eon": {
       "name": "eon",
       "url": "https://anaconda.org/conda-forge/eon",
-      "downloads": 114795,
+      "downloads": 115708,
       "latest_version": "3.7.1",
       "versions": 19,
       "platforms": [
@@ -37,7 +37,7 @@
         "win-64"
       ],
       "status": "ok",
-      "fetched_at": "2026-12-14T23:54:27Z"
+      "fetched_at": "2026-12-21T13:48:44Z"
     }
   },
   "npm": {},
@@ -48,13 +48,13 @@
     "stars": 19,
     "forks": 4,
     "watchers": 2,
-    "open_issues": 53,
-    "release_count": 34,
-    "latest_tag": "v3.7.1",
-    "release_downloads": 3683,
+    "open_issues": 52,
+    "release_count": 35,
+    "latest_tag": "v3.8.0",
+    "release_downloads": 3688,
     "contributors": 19,
     "status": "ok",
-    "fetched_at": "2026-12-14T23:54:27Z"
+    "fetched_at": "2026-12-21T13:48:44Z"
   },
   "scholarly": {
     "works": [
@@ -67,7 +67,7 @@
         "openalex_citations": 1,
         "citations": 1,
         "status": "ok",
-        "fetched_at": "2026-12-14T23:54:27Z"
+        "fetched_at": "2026-12-21T13:48:44Z"
       },
       {
         "doi": "10.1088/0965-0393/22/5/055002",
@@ -75,10 +75,10 @@
         "kind": "paper",
         "own": true,
         "crossref_citations": 81,
-        "openalex_citations": 99,
-        "citations": 99,
+        "openalex_citations": 100,
+        "citations": 100,
         "status": "ok",
-        "fetched_at": "2026-12-14T23:54:27Z"
+        "fetched_at": "2026-12-21T13:48:44Z"
       },
       {
         "doi": "10.48550/arXiv.2510.21368",
@@ -89,7 +89,7 @@
         "openalex_citations": 4,
         "citations": 4,
         "status": "ok",
-        "fetched_at": "2026-12-14T23:54:27Z"
+        "fetched_at": "2026-12-21T13:48:44Z"
       },
       {
         "doi": "10.1021/acs.jctc.5c00866",
@@ -97,10 +97,10 @@
         "kind": "paper",
         "own": true,
         "crossref_citations": 8,
-        "openalex_citations": 12,
-        "citations": 12,
+        "openalex_citations": 13,
+        "citations": 13,
         "status": "ok",
-        "fetched_at": "2026-12-14T23:54:27Z"
+        "fetched_at": "2026-12-21T13:48:44Z"
       },
       {
         "doi": "10.1002/cphc.202500730",
@@ -108,21 +108,21 @@
         "kind": "paper",
         "own": true,
         "crossref_citations": 2,
-        "openalex_citations": 8,
-        "citations": 8,
+        "openalex_citations": 9,
+        "citations": 9,
         "status": "ok",
-        "fetched_at": "2026-12-14T23:54:27Z"
+        "fetched_at": "2026-12-21T13:48:44Z"
       },
       {
         "doi": "10.3389/fchem.2026.1807063",
         "label": "OCI-NEB",
         "kind": "paper",
         "own": true,
-        "crossref_citations": 2,
-        "openalex_citations": 4,
-        "citations": 4,
+        "crossref_citations": 3,
+        "openalex_citations": 6,
+        "citations": 6,
         "status": "ok",
-        "fetched_at": "2026-12-14T23:54:27Z"
+        "fetched_at": "2026-12-21T13:48:44Z"
       },
       {
         "doi": "10.1016/j.mex.2026.103899",
@@ -130,10 +130,10 @@
         "kind": "paper",
         "own": true,
         "crossref_citations": 0,
-        "openalex_citations": 1,
-        "citations": 1,
+        "openalex_citations": 2,
+        "citations": 2,
         "status": "ok",
-        "fetched_at": "2026-12-14T23:54:27Z"
+        "fetched_at": "2026-12-21T13:48:44Z"
       },
       {
         "doi": "10.1063/5.0283639",
@@ -141,10 +141,10 @@
         "kind": "paper",
         "own": true,
         "crossref_citations": 4,
-        "openalex_citations": 6,
-        "citations": 6,
+        "openalex_citations": 7,
+        "citations": 7,
         "status": "ok",
-        "fetched_at": "2026-12-14T23:54:27Z"
+        "fetched_at": "2026-12-21T13:48:44Z"
       }
     ],
     "zenodo": [
@@ -153,17 +153,17 @@
         "doi": "10.5281/zenodo.18529495",
         "label": "Zenodo Concept Archive",
         "note": "(all eOn releases)",
-        "unique_downloads": 258,
-        "unique_views": 1238,
+        "unique_downloads": 287,
+        "unique_views": 1339,
         "status": "ok",
-        "fetched_at": "2026-12-14T23:54:27Z"
+        "fetched_at": "2026-12-21T13:48:44Z"
       }
     ],
-    "total_citations": 135,
-    "zenodo_downloads": 258,
-    "zenodo_views": 1238,
+    "total_citations": 142,
+    "zenodo_downloads": 287,
+    "zenodo_views": 1339,
     "status": "ok",
-    "fetched_at": "2026-12-14T23:54:27Z"
+    "fetched_at": "2026-12-21T13:48:44Z"
   },
   "antics": {
     "mode": "dashboard",
@@ -177,17 +177,17 @@
     "top_sources": [],
     "top_countries": [],
     "status": "ok",
-    "fetched_at": "2026-12-14T23:54:27Z"
+    "fetched_at": "2026-12-21T13:48:44Z"
   },
   "ecosystems": [],
   "totals": {
-    "all_downloads": 121270,
+    "all_downloads": 122289,
     "crates_downloads": 0,
-    "pypi_downloads": 2534,
-    "conda_forge_downloads": 114795,
-    "github_release_downloads": 3683,
-    "zenodo_downloads": 258,
-    "citations": 135
+    "pypi_downloads": 2606,
+    "conda_forge_downloads": 115708,
+    "github_release_downloads": 3688,
+    "zenodo_downloads": 287,
+    "citations": 142
   },
   "history": [
     {
@@ -211,6 +211,18 @@
       "github_releases": 3683,
       "github_stars": 19,
       "citations": 135,
+      "antics_visitor_days": 0,
+      "antics_pageviews": 0
+    },
+    {
+      "date": "2026-12-21",
+      "all_downloads": 122289,
+      "crates_downloads": 0,
+      "pypi_downloads": 2606,
+      "conda_forge_downloads": 115708,
+      "github_releases": 3688,
+      "github_stars": 19,
+      "citations": 142,
       "antics_visitor_days": 0,
       "antics_pageviews": 0
     }

@@ -16,6 +16,7 @@
 #include "catch2/catch_amalgamated.hpp"
 #include "eon/EonLogger.h"
 
+#include <algorithm>
 #include <chrono>
 #include <filesystem>
 #include <fstream>
@@ -69,11 +70,7 @@ TEST_CASE("client logger keeps order, flushes, and sleeps when idle",
   for (int i = 0; i < lines; ++i) {
     QUILL_LOG_INFO(log, "line {}", i);
   }
-  const auto start = std::chrono::steady_clock::now();
   log->flush_log();
-  const auto flushed = std::chrono::steady_clock::now() - start;
-  // One idle sleep at most before the backend sees the flush.
-  REQUIRE(flushed < std::chrono::milliseconds(500));
 
   std::ifstream in(dir / "client_quill.log");
   std::vector<std::string> got;
@@ -86,6 +83,18 @@ TEST_CASE("client logger keeps order, flushes, and sleeps when idle",
   for (int i = 0; i < lines; ++i) {
     REQUIRE(got[static_cast<size_t>(i)] == "line " + std::to_string(i));
   }
+
+  // The backend sees a flush after one idle sleep at most. A busy machine
+  // only adds to a sample, so the shortest of ten carries that sleep. The
+  // bound leaves room for the 15.6 ms timer step of Windows in both threads.
+  auto shortest = std::chrono::steady_clock::duration::max();
+  for (int i = 0; i < 10; ++i) {
+    QUILL_LOG_INFO(log, "flush {}", i);
+    const auto start = std::chrono::steady_clock::now();
+    log->flush_log();
+    shortest = std::min(shortest, std::chrono::steady_clock::now() - start);
+  }
+  REQUIRE(shortest < std::chrono::milliseconds(100));
 
 #if defined(__linux__)
   // Idle, the backend wakes about once per kBackendSleep: some 200 times

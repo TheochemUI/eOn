@@ -13,6 +13,12 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstddef>
+#include <type_traits>
+
+#ifdef EON_HAS_RGSAFEMATH
+#include <rgsafemath.h>
+#endif
 
 namespace eonc::safemath {
 
@@ -57,12 +63,55 @@ inline constexpr double eps = 1e-300;
 #if defined(EIGEN_CORE_H) || defined(EIGEN_CORE_MODULE_H)
 namespace eonc::safemath {
 
+namespace detail {
+
+template <typename Derived>
+[[nodiscard]] inline bool is_contiguous(const Eigen::MatrixBase<Derived> &v) {
+  if constexpr (Eigen::internal::traits<Derived>::Flags &
+                Eigen::DirectAccessBit) {
+    const auto &ev = v.derived();
+    return ev.innerStride() == 1 &&
+           (ev.outerSize() <= 1 || ev.outerStride() == ev.innerSize());
+  }
+  return false;
+}
+
+template <typename Derived>
+[[nodiscard]] double blue_norm2(const Eigen::MatrixBase<Derived> &v) {
+  if (v.size() == 0) {
+    return 0.0;
+  }
+#ifdef EON_HAS_RGSAFEMATH
+  if constexpr (std::is_same_v<typename Derived::Scalar, double>) {
+    if constexpr (Eigen::internal::traits<Derived>::Flags &
+                  Eigen::DirectAccessBit) {
+      if (is_contiguous(v)) {
+        return rgsafemath_blue_norm2(v.derived().data(),
+                                     static_cast<std::size_t>(v.size()));
+      }
+    }
+    const typename Derived::PlainObject tmp = v.eval();
+    return rgsafemath_blue_norm2(tmp.data(), static_cast<std::size_t>(tmp.size()));
+  }
+#endif
+  const double max_abs = v.cwiseAbs().maxCoeff();
+  if (!std::isfinite(max_abs)) {
+    return max_abs;
+  }
+  if (max_abs == 0.0) {
+    return 0.0;
+  }
+  return max_abs * (v / max_abs).norm();
+}
+
+} // namespace detail
+
 template <typename Derived>
 [[nodiscard]] auto safe_normalized(const Eigen::MatrixBase<Derived> &v,
                                    double min_norm = eps) {
   using ResultType = typename Derived::PlainObject;
-  double n = v.norm();
-  if (n < min_norm) [[unlikely]] {
+  const double n = detail::blue_norm2(v);
+  if (!(n >= min_norm && std::isfinite(n))) [[unlikely]] {
     return ResultType::Zero(v.rows(), v.cols()).eval();
   }
   return (v / n).eval();
@@ -71,12 +120,116 @@ template <typename Derived>
 template <typename Derived>
 void safe_normalize_inplace(Eigen::MatrixBase<Derived> &v,
                             double min_norm = eps) {
-  double n = v.norm();
-  if (n < min_norm) [[unlikely]] {
+  const double n = detail::blue_norm2(v);
+  if (!(n >= min_norm && std::isfinite(n))) [[unlikely]] {
     v.derived().setZero();
   } else {
     v.derived() /= n;
   }
+}
+
+/// Kahan §12 singularity-free angle in [0, pi] via rgsafemath SIMD Blue norm
+/// (when EON_HAS_RGSAFEMATH is enabled) or scaled 2 * atan2(||u - v||, ||u + v||),
+/// preserving full 53-bit precision near 0 and pi without acos loss, overflow, or NaN.
+template <typename DerivedA, typename DerivedB>
+[[nodiscard]] double safe_angle(const Eigen::MatrixBase<DerivedA> &a,
+                                const Eigen::MatrixBase<DerivedB> &b,
+                                double min_norm = eps) {
+#ifdef EON_HAS_RGSAFEMATH
+  if constexpr (std::is_same_v<typename DerivedA::Scalar, double> &&
+                std::is_same_v<typename DerivedB::Scalar, double>) {
+    constexpr bool same_order =
+        ((Eigen::internal::traits<DerivedA>::Flags & Eigen::RowMajorBit) ==
+         (Eigen::internal::traits<DerivedB>::Flags & Eigen::RowMajorBit));
+    if (a.rows() == b.rows() && a.cols() == b.cols() &&
+        (same_order || a.rows() == 1 || a.cols() == 1)) {
+      const double na = detail::blue_norm2(a);
+      const double nb = detail::blue_norm2(b);
+      if (!(na >= min_norm && nb >= min_norm && std::isfinite(na) &&
+            std::isfinite(nb))) {
+        return 0.0;
+      }
+      double ang = 0.0;
+      if constexpr ((Eigen::internal::traits<DerivedA>::Flags &
+                     Eigen::DirectAccessBit) &&
+                    (Eigen::internal::traits<DerivedB>::Flags &
+                     Eigen::DirectAccessBit)) {
+        if (detail::is_contiguous(a) && detail::is_contiguous(b)) {
+          ang = rgsafemath_angle_rad(a.derived().data(), b.derived().data(),
+                                     static_cast<std::size_t>(a.size()));
+          return std::isfinite(ang) ? ang : 0.0;
+        }
+      }
+      const typename DerivedA::PlainObject ae = a.eval();
+      const typename DerivedB::PlainObject be = b.eval();
+      ang = rgsafemath_angle_rad(ae.data(), be.data(),
+                                 static_cast<std::size_t>(ae.size()));
+      return std::isfinite(ang) ? ang : 0.0;
+    }
+  }
+#endif
+  const double na = detail::blue_norm2(a);
+  const double nb = detail::blue_norm2(b);
+  if (!(na >= min_norm && nb >= min_norm && std::isfinite(na) &&
+        std::isfinite(nb))) {
+    return 0.0;
+  }
+  const auto ua = (a / na).eval();
+  const auto ub = (b / nb).eval();
+  return 2.0 * std::atan2(detail::blue_norm2(ua - ub),
+                          detail::blue_norm2(ua + ub));
+}
+
+/// Kahan §12 singularity-free acute axis angle in [0, pi/2] between unsigned directions.
+template <typename DerivedA, typename DerivedB>
+[[nodiscard]] double safe_acute_angle(const Eigen::MatrixBase<DerivedA> &a,
+                                      const Eigen::MatrixBase<DerivedB> &b,
+                                      double min_norm = eps) {
+#ifdef EON_HAS_RGSAFEMATH
+  if constexpr (std::is_same_v<typename DerivedA::Scalar, double> &&
+                std::is_same_v<typename DerivedB::Scalar, double>) {
+    constexpr bool same_order =
+        ((Eigen::internal::traits<DerivedA>::Flags & Eigen::RowMajorBit) ==
+         (Eigen::internal::traits<DerivedB>::Flags & Eigen::RowMajorBit));
+    if (a.rows() == b.rows() && a.cols() == b.cols() &&
+        (same_order || a.rows() == 1 || a.cols() == 1)) {
+      const double na = detail::blue_norm2(a);
+      const double nb = detail::blue_norm2(b);
+      if (!(na >= min_norm && nb >= min_norm && std::isfinite(na) &&
+            std::isfinite(nb))) {
+        return 0.0;
+      }
+      double ang = 0.0;
+      if constexpr ((Eigen::internal::traits<DerivedA>::Flags &
+                     Eigen::DirectAccessBit) &&
+                    (Eigen::internal::traits<DerivedB>::Flags &
+                     Eigen::DirectAccessBit)) {
+        if (detail::is_contiguous(a) && detail::is_contiguous(b)) {
+          ang = rgsafemath_acute_angle_rad(a.derived().data(),
+                                           b.derived().data(),
+                                           static_cast<std::size_t>(a.size()));
+          return std::isfinite(ang) ? ang : 0.0;
+        }
+      }
+      const typename DerivedA::PlainObject ae = a.eval();
+      const typename DerivedB::PlainObject be = b.eval();
+      ang = rgsafemath_acute_angle_rad(ae.data(), be.data(),
+                                       static_cast<std::size_t>(ae.size()));
+      return std::isfinite(ang) ? ang : 0.0;
+    }
+  }
+#endif
+  const double na = detail::blue_norm2(a);
+  const double nb = detail::blue_norm2(b);
+  if (!(na >= min_norm && nb >= min_norm && std::isfinite(na) &&
+        std::isfinite(nb))) {
+    return 0.0;
+  }
+  const auto ua = (a / na).eval();
+  const auto ub = (b / nb).eval();
+  const double nd = detail::blue_norm2(ua - ub);
+  const double ns = detail::blue_norm2(ua + ub);
+  return (nd <= ns) ? (2.0 * std::atan2(nd, ns)) : (2.0 * std::atan2(ns, nd));
 }
 
 } // namespace eonc::safemath

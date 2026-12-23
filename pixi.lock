@@ -30383,7 +30383,9 @@ packages:
   requires_dist:
   - pydantic>=2.0
   - typing-extensions>=4.0
+  - pydantic>=2.0 ; extra == 'pydantic'
   - rgpycrumbs>=1.10.4 ; extra == 'rgpycrumbs'
+  - rgconf>=0.6.0 ; extra == 'rgconf'
   requires_python: '>=3.11'
 - pypi: git+https://github.com/lode-org/minimage.git?rev=0545e172d88a887c6d9d8e3977e5c12fc1ba6f38#0545e172d88a887c6d9d8e3977e5c12fc1ba6f38
   name: minimage

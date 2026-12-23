@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import importlib.util
 import subprocess
+import tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -106,6 +107,26 @@ def test_workflow_installs_the_wheel_host_before_cibuildwheel():
     assert "eigen" in pixi
     assert "capnproto" in pixi
     assert 'rust = ">=1.88"' in pixi
+
+
+def test_each_windows_build_environment_takes_a_meson_that_accepts_flang():
+    """The isolated build reads the project file, the other one the script.
+
+    The metatomic job installs meson with pip next to torch.
+    """
+    before = (ROOT / "scripts" / "pyeonclient_cibw_before_windows.py").read_text(
+        encoding="utf-8"
+    )
+    requires = tomllib.loads(PYPROJECT.read_text(encoding="utf-8"))["build-system"][
+        "requires"
+    ]
+    assert '"meson>=1.3,<1.13"' in before
+    assert "meson>=1.3,<1.13; platform_system == 'Windows'" in requires
+    assert "meson>=1.3; platform_system != 'Windows'" in requires
+    metatomic = (ROOT / ".github" / "workflows" / "ci_metatomic.yml").read_text(
+        encoding="utf-8"
+    )
+    assert 'python -m pip install "meson<1.13" ninja' in metatomic
 
 
 def test_windows_client_stays_an_archive_and_ships_wheel_dlls():

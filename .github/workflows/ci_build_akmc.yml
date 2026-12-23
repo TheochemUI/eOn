@@ -8,7 +8,7 @@ permissions:
 jobs:
   build_eon:
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 60
+    timeout-minutes: 90
     name: test (${{ matrix.os }})
     strategy:
       fail-fast: false
@@ -213,7 +213,7 @@ jobs:
         shell: pixi run bash -e {0}
         run: |
           python tools/gitversion.py --write eon/version.py
-          python -m pip install -q 'pytest>=8' 'pytest-datadir>=1.5' 'pytest-timeout>=2' 'sh>=2'
+          python -m pip install -q 'pytest>=8' 'pytest-datadir>=1.5' 'pytest-timeout>=2' 'sh>=2' 'rgconf>=0.6.0'
           # Wheel rebuild lives in pyeonclient-wheels.yml; this job already
           # compiled the client and does not ship capnp-rpc.pc.
           export PYEONCLIENT_SKIP_WHEEL_BUILD=1

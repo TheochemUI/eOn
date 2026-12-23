@@ -228,7 +228,7 @@ int Parameters::load_ini_text(std::string_view ini_text) {
   return error;
 }
 
-int Parameters::load_rgconf_toml([[maybe_unused]] std::string_view toml_text) {
+int Parameters::load_rgconf_toml(std::string_view toml_text) {
 #ifdef EON_HAS_RGCONF
   try {
     const std::string detailed = eonc::config::resolve_toml_detailed_via_rgconf(
@@ -242,6 +242,7 @@ int Parameters::load_rgconf_toml([[maybe_unused]] std::string_view toml_text) {
     return 1;
   }
 #else
+  static_cast<void>(toml_text);
   record_load("<toml>", 1);
   return 1;
 #endif

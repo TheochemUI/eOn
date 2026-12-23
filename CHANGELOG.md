@@ -2,6 +2,25 @@
 
 <!-- towncrier release notes start -->
 
+## [3.9.0](https://github.com/TheochemUI/eOn/tree/v3.9.0) - 2026-12-23
+
+### Added
+
+- `-Dwith_rgsafemath` links the [rgsafemath](https://github.com/OmniPotentRPC/rgsafemath) C library for vector norms and angles. `auto`, the default, takes an installed rgsafemath 0.10.1 or newer, and the pinned wrap when its sources are already in `subprojects` or the build runs with `--wrap-mode=forcefallback`. `enabled` builds the wrap when no such library is installed, and `disabled` keeps eOn's own formulas. `eonclient --features` says which one is linked.
+- A client that links rgconf (`-Dwith_rgconf`) also resolves its configuration through the key catalog of rgconf 0.6, and so does the server when the Python package `rgconf` 0.6.0 or newer is installed. A key the catalog does not list keeps the value of eOn's own reader. A file the catalog refuses is loaded as it is without rgconf, and a warning gives the reason.
+- `Parameters::load_rgconf_toml` takes the temperature, the energy of a fixed-energy band, five settings of the GP dimer and the NWChem socket path from a TOML document. It returns 1 in a client without rgconf.
+
+### Fixed
+
+- The server and `eon-schema` name the minimum force component of positive confinement `confine_positive_min_move`, as the client does. They used `confine_positive_min_force`, which the client never read, so the setting had no effect, and the server refused the name that works. A `config.ini` with the old name now stops the server with `unknown option`.
+- A search with the GP dimer adds its force calls to the counter of its potential. It overwrote the counter, so `total_force_calls` missed the calls made before the search, and the difference of two readings could wrap to a very large number.
+- The angles that end or restart a rotation in the dimer, improved dimer, Davidson and Lanczos searches, and the angle in the PI-QTST mode warning, come from `2 atan2(|u - v|, |u + v|)` of the unit vectors. The arccosine it replaces cannot tell an angle below 1.5e-8 rad from zero, and the PI-QTST one had no clamp, so a cosine that rounded above 1 printed NaN.
+- The Windows wheels of pyeonclient build again. A build with `-Dwrap_mode=forcefallback` no longer compiles the rgconf wrap when `-Dwith_rgconf` is `auto`, and no longer compiles the Fortran binding and the tests of rgsafemath. The Windows build takes meson older than 1.13, because newer versions reject flang, and links the rgsafemath wrap as a DLL, because the linker accepts one static Rust library only.
+- A pyeonclient wheel from `scripts/pyeonclient_build_wheel.sh` carries the bzip2, xz and zstd libraries that chemfiles needs. A wheel built against conda-forge libraries failed to import with `libbz2.so.1.0: cannot open shared object file` on distributions that name that library `libbz2.so.1`. The release workflow runs auditwheel after this script, which adds what is missing.
+- An AKMC run with `eon-akmc` from PyPI finds processes again. The server writes `pos.con` through the Python package `readcon`, which writes CON version 4 from 0.25 on, and the client reads up to version 3. With a newer `readcon` every job failed with `unsupported con_spec_version: 4`. The package now requires `readcon` below 0.25 and `readcon-db` below 0.3. An installation of 3.8.0 works again with these two versions.
+- An installation of `eon-akmc` from the source distribution no longer compiles the unit tests of the client, which it never installs. They need Eigen 3.4, so the installation stopped on a system with Eigen 3.3.
+
+
 ## [3.8.0](https://github.com/TheochemUI/eOn/tree/v3.8.0) - 2026-12-17
 
 ### Changed

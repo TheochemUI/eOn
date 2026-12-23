@@ -1,14 +1,17 @@
 [project]
 name = "eon-akmc"
-version = "3.8.0"
+version = "3.9.0"
 description = "eOn kinetic Monte Carlo / AKMC (PyPI: eon-akmc; import eon)"
 authors = [
     {name = "Rohit Goswami", email = "rgoswami@ieee.org"},
 ]
 dependencies = [
     "numpy>=1.26.4,<3",
-    "readcon>=0.20.0,<1",
-    "readcon-db>=0.1.6,<1",
+    # readcon 0.25 writes CON version 4. The client reads up to version 3
+    # (subprojects/readcon-core.wrap), so the server must not write a newer one.
+    "readcon>=0.20.0,<0.25",
+    # readcon-db 0.3 requires readcon 0.25 or newer.
+    "readcon-db>=0.1.6,<0.3",
     "vesin>=0.6.1,<1",
     "eon-schema>=0.2.4,<1",
     "xxhash>=3.4.0,<4",
@@ -55,6 +58,9 @@ build-backend = "mesonpy"
 [tool.meson-python.args]
 setup = [
     '-Dwrap_mode=forcefallback',
+    # pip installs no test program, and the unit tests need Eigen 3.4 where the
+    # client builds with 3.3.
+    '-Dwith_tests=false',
     # The sdist/wheel installs eonclient. Build the pinned rginstanton
     # cdylib (subprojects/rginstanton.wrap) and install it beside libeonclib
     # so the installed client can run job = lineb.

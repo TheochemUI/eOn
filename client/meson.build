@@ -350,6 +350,7 @@ features_list = [
     ['WITH_RGINSTANTON', 'LI-NEB image Hessians and rate counts'],
     ['WITH_RGINSTANTON_SEARCH', 'LI-NEB GP-assisted search'],
     ['EON_HAS_RGCONF', 'rgconf parameter resolver'],
+    ['EON_HAS_RGSAFEMATH', 'rgsafemath norms and angles'],
 ]
 
 # features_string + version.h are assembled AFTER optional with_* blocks append
@@ -367,6 +368,86 @@ endif
 
 threads_dep = dependency('threads', required: true)
 _deps += threads_dep
+
+# link.exe refuses a second Rust standard library in one image (LNK2005), and
+# the pair list of the rgpot wrap links one statically. The other Rust
+# libraries of the wraps are DLLs there. The dictionary maps their file names
+# to the build targets, and the Python package carries copies of them.
+_msvc_link = is_windows and cc.get_argument_syntax() == 'msvc'
+rust_runtime_dlls = {}
+
+_rgsafemath_opt = get_option('with_rgsafemath')
+with_rgsafemath = false
+if not _rgsafemath_opt.disabled()
+    # wrap_mode=forcefallback takes the wrap. dependency() would build it with
+    # its own defaults, which add a Fortran binding and tests, so the fallback
+    # goes through the subproject() call below.
+    _rgsm_wrap = get_option('wrap_mode') == 'forcefallback'
+    if _rgsm_wrap
+        rgsafemath_dep = dependency('', required: false)
+    else
+        rgsafemath_dep = dependency(
+            'rgsafemath',
+            version: '>=0.10.1',
+            method: 'pkg-config',
+            required: false,
+            allow_fallback: false,
+        )
+    endif
+    if not rgsafemath_dep.found()
+        _rgsm_tree = fs.exists(meson.project_source_root() / 'subprojects' / 'rgsafemath' / 'meson.build')
+        if _rgsafemath_opt.enabled() or _rgsm_wrap or _rgsm_tree
+            _rgsm_proj = subproject(
+                'rgsafemath',
+                required: _rgsafemath_opt,
+                default_options: ['build_fortran=false', 'build_tests=false'],
+            )
+            if _rgsm_proj.found()
+                rgsafemath_dep = _rgsm_proj.get_variable('rgsafemath_dep')
+                if _msvc_link
+                    # The wrap declares its static library. cargo writes the
+                    # DLL and the import library in the same build.
+                    _rgsm_runtime = custom_target(
+                        'rgsafemath-runtime',
+                        input: _rgsm_proj.get_variable('rgsafemath_lib'),
+                        output: [
+                            'rgsafemath.dll.lib',
+                            'rgsafemath_order.c',
+                            'rgsafemath.dll',
+                        ],
+                        command: [
+                            py,
+                            files('rust/copy_msvc_implib.py'),
+                            '@INPUT@',
+                            '@OUTPUT0@',
+                            '@OUTPUT1@',
+                            '@OUTPUT2@',
+                        ],
+                        install: true,
+                        install_dir: [false, false, get_option('bindir')],
+                        build_by_default: true,
+                    )
+                    rgsafemath_dep = declare_dependency(
+                        link_args: [_rgsm_runtime[0].full_path()],
+                        sources: [_rgsm_runtime[1]],
+                        dependencies: rgsafemath_dep.partial_dependency(
+                            compile_args: true,
+                            includes: true,
+                        ),
+                    )
+                    rust_runtime_dlls += {'rgsafemath.dll': _rgsm_runtime[2]}
+                endif
+            endif
+        endif
+    endif
+    if rgsafemath_dep.found()
+        with_rgsafemath = true
+        _deps += rgsafemath_dep
+        _args += ['-DEON_HAS_RGSAFEMATH']
+    elif _rgsafemath_opt.enabled()
+        error('with_rgsafemath=enabled but rgsafemath >= 0.10.1 was not found via pkg-config or subprojects/rgsafemath.')
+    endif
+endif
 
 _rgmin_req = get_option('with_rgmin')
 if get_option('with_xtsci')
@@ -428,7 +509,15 @@ _rgconf_from_subproject = false
 if get_option('with_rgconf').disabled()
     rgconf_dep = disabler()
 else
-    rgconf_dep = dependency('rgconf', method: 'pkg-config', required: false)
+    # With a fallback allowed, wrap_mode=forcefallback builds the wrap for auto
+    # too and then drops it, because the dependency it declares does not match
+    # a pkg-config lookup.
+    rgconf_dep = dependency(
+        'rgconf',
+        method: 'pkg-config',
+        required: false,
+        allow_fallback: false,
+    )
     if not rgconf_dep.found() and get_option('with_rgconf').enabled()
         _rgconf_proj = subproject(
             'rgconf',
@@ -1040,7 +1129,6 @@ _deps += [vesin_dep]
 # that mode would treat the headers-only overlays as a found dependency
 # and skip the umbrella. MinimumImage.cpp would then have no mi_* at
 # link time.
-eon_rust_runtime_dll = []
 readcon_order_srcs = []
 _readcon_runtime_dir = ''
 _have_readcon_dll_beside = false
@@ -1126,14 +1214,10 @@ else
     endif
     _eon_rust_profile = get_option('buildtype') == 'debug' ? 'debug' : 'release'
     _eon_rust_lib = is_windows ? 'eon_rust_abi.lib' : 'libeon_rust_abi.a'
-    # The wrapped rgpot fast pair list embeds the Rust standard library in
-    # its static archive. MSVC consumers import the eOn Rust ABI from a DLL
-    # so the two runtimes occupy distinct link units.
-    _rust_dll = is_windows and cc.get_argument_syntax() == 'msvc'
-    _abi_outputs = [_rust_dll ? 'eon_rust_abi.dll.lib' : _eon_rust_lib, 'eon_rust_abi_order.c']
+    _abi_outputs = [_msvc_link ? 'eon_rust_abi.dll.lib' : _eon_rust_lib, 'eon_rust_abi_order.c']
     _abi_runtime_arg = []
     _abi_install_dirs = [false, false]
-    if _rust_dll
+    if _msvc_link
         _abi_outputs += ['eon_rust_abi.dll']
         _abi_runtime_arg += ['@OUTPUT2@']
         _abi_install_dirs += [get_option('bindir')]
@@ -1161,13 +1245,13 @@ else
             _rust_linker_key,
             _rust_linker,
         ] + _abi_runtime_arg,
-        install: _rust_dll,
+        install: _msvc_link,
         install_dir: _abi_install_dirs,
         depend_files: files(_abi_depfiles),
         build_by_default: true,
     )
-    if _rust_dll
-        eon_rust_runtime_dll = [eon_rust_abi[2]]
+    if _msvc_link
+        rust_runtime_dlls += {'eon_rust_abi.dll': eon_rust_abi[2]}
     endif
     _rust_sys = []
     if host_system == 'linux'

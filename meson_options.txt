@@ -88,3 +88,5 @@ option('install_eon_server', type : 'boolean', value : true,
 # auto: use chemfiles-lib from the env, else build the CMake wrap.
 option('with_chemfiles', type : 'feature', value : 'auto',
        description : 'Read non-.con structure files through chemfiles. Output stays .con')
+option('with_rgsafemath', type : 'feature', value : 'auto',
+       description : 'Link rgsafemath C ABI for certified SIMD Blue norms and Kahan angles')

@@ -140,7 +140,7 @@ void Davidson::compute(std::shared_ptr<Matter> matter, AtomMatrix direction,
                                                std::fabs(ewOld), 1.0);
     ewOld = ew;
     statsTorque = std::max(ewAbsRelErr, residNorm / (std::fabs(ew) + 1e-12));
-    statsAngle = eonc::safemath::safe_acos(std::fabs(evEst.dot(evOldEst))) *
+    statsAngle = eonc::safemath::safe_acute_angle(evEst, evOldEst) *
                  (180 / eonc::helpers::pi);
     evOldEst = evEst;
 

@@ -67,3 +67,36 @@ assert counts["total"] == sum(v for phase, v in counts.items() if phase != "tota
 assert len(readcon.read_con("lineb-orbit.con")) == 8
 print("PASS eight-bead Morse")
 PY
+
+# The server writes pos.con through the readcon that pip resolved, and the
+# client reads it with the readcon-core inside the wheel. A readcon that writes
+# a newer CON version makes every job of the server fail at this file.
+case_dir=$(mktemp -d)
+cd "${case_dir}"
+python - "${PROJECT}/examples/akmc-al/pos.con" <<'PY'
+import sys
+
+from eon import fileio
+
+fileio.savecon("pos.con", fileio.loadcon(sys.argv[1]))
+PY
+cat > config.ini <<'INI'
+[Main]
+job = minimization
+
+[Potential]
+potential = eam_al
+
+[Optimizer]
+converged_force = 1e-2
+INI
+env -u LD_LIBRARY_PATH eonclient
+python - <<'PY'
+from eon import fileio
+
+start = fileio.loadcon("pos.con")
+relaxed = fileio.loadcon("min.con")
+assert len(relaxed) == len(start)
+assert relaxed.names == start.names
+print("PASS geometry from the server to the client and back")
+PY
