@@ -273,6 +273,28 @@ TEST_CASE("log_two_sinh is ln(2 sinh x) at every size of x", "[safemath]") {
   CHECK(std::fetestexcept(FE_OVERFLOW | FE_INVALID | FE_DIVBYZERO) == 0);
 }
 
+TEST_CASE("log_add_exp adds terms outside the range of a double",
+          "[safemath]") {
+  using eonc::safemath::log_add_exp;
+  constexpr double u = std::numeric_limits<double>::epsilon() / 2.0;
+  constexpr double empty = -std::numeric_limits<double>::infinity();
+  std::feclearexcept(FE_ALL_EXCEPT);
+  // e^s + 3 e^s = 4 e^s
+  for (const double s : {-2000.0, -1.0, 0.0, 2000.0}) {
+    const double sum = log_add_exp(s, s + std::log(3.0));
+    INFO("s = " << s << ", sum = " << sum);
+    CHECK(std::abs(sum - (s + std::log(4.0))) <= 6.0 * u * (2.0 + std::abs(s)));
+    CHECK(log_add_exp(s + std::log(3.0), s) == sum);
+  }
+  // A small term is not lost against 1.
+  CHECK(log_add_exp(0.0, -40.0) == Catch::Approx(std::exp(-40.0)));
+  CHECK(log_add_exp(0.0, -800.0) == 0.0);
+  CHECK(log_add_exp(empty, 3.0) == 3.0);
+  CHECK(log_add_exp(3.0, empty) == 3.0);
+  CHECK(log_add_exp(empty, empty) == empty);
+  CHECK(std::fetestexcept(FE_OVERFLOW | FE_INVALID | FE_DIVBYZERO) == 0);
+}
+
 // Models the LAMMPS worker contract: client main arms traps, the forked pot
 // worker must demote them before any external force eval (PairEAM::compute
 // can raise FE_DIVBYZERO). Without demotion the child re-stormed under the
