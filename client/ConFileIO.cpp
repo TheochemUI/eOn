@@ -213,6 +213,43 @@ std::vector<size_t> matter_order(const std::vector<readcon::Atom> &atoms) {
   return order;
 }
 
+/// Factor from the velocities of a frame to those of Matter, which are in
+/// Angstrom per (amu*Angstrom^2/eV)^0.5.
+///
+/// Up to CON version 3 the numbers have that unit whatever units.time says.
+/// From version 4 on units.time names the unit, and the reader refuses a
+/// velocity frame without it.
+double velocity_scale(const readcon::ConFrame &frame) {
+  if (!frame.has_velocities() || frame.spec_version() < 4) {
+    return 1.0;
+  }
+  const auto doc = nlohmann::json::parse(frame.metadata_json());
+  std::string unit = doc.at("units").at("time").get<std::string>();
+  std::erase_if(unit, [](char c) { return c == ' ' || c == '\t'; });
+  // The second spelling has the Angstrom letter in UTF-8.
+  if (unit == "(amu*angstrom^2/eV)^0.5" || unit == "(u*\xC3\x85^2/eV)^0.5") {
+    return 1.0;
+  }
+  double seconds = 0.0;
+  if (unit == "fs" || unit == "femtosecond") {
+    seconds = 1e-15;
+  } else if (unit == "ps" || unit == "picosecond") {
+    seconds = 1e-12;
+  } else if (unit == "ns" || unit == "nanosecond") {
+    seconds = 1e-9;
+  } else if (unit == "s" || unit == "second") {
+    seconds = 1.0;
+  } else {
+    throw std::runtime_error(
+        std::format("velocities in the time unit '{}' of units.time", unit));
+  }
+  // The CON specification fixes these to CODATA 2018.
+  constexpr double kAmu = 1.66053906660e-27;        // kg
+  constexpr double kAngstrom = 1e-10;               // m
+  constexpr double kElectronVolt = 1.602176634e-19; // J
+  return std::sqrt(kAmu * kAngstrom * kAngstrom / kElectronVolt) / seconds;
+}
+
 /// On-disk fingerprint of a .con this process wrote. A streaming append
 /// trusts its own tail only while both fields still match, so a file
 /// replaced behind our back is re-parsed before anything is added to it.
@@ -741,6 +778,8 @@ single_axis_fixed_warning(const readcon::ConFrame &frame) {
 IoStatus con2matter(Matter &m, const readcon::ConFrame &frame,
                     ConFrameMetadata *out_metadata) {
   try {
+    // An unknown unit throws here, before m changes.
+    const double velocityScale = velocity_scale(frame);
     if (auto warn = single_axis_fixed_warning(frame)) {
       EONC_LOG_WARNING("{}", *warn);
     }
@@ -843,6 +882,7 @@ IoStatus con2matter(Matter &m, const readcon::ConFrame &frame,
     if (any_velocity || frame.has_velocities()) {
       // setVelocities() would zero a fixed axis and the atom id would no
       // longer carry the velocity from the file.
+      velocities *= velocityScale;
       m.setVelocitiesRaw(velocities);
     }
 

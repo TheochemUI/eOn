@@ -1,0 +1,1 @@
+Client and server read the velocities of a CON version 4 file in the unit that `units.time` names. They convert `fs`, `ps`, `ns` and `s` to eOn's unit, `(u*Å^2/eV)^0.5`, and refuse a file that names any other unit. In a file of version 3 or older the numbers are in eOn's unit, whatever its label says.
