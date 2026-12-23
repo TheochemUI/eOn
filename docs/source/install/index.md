@@ -31,7 +31,7 @@ pixi add eon
 micromamba install -c conda-forge eon
 ```
 
-Those commands install the release available on conda-forge. For a source build, use the instructions below. `pixi.toml` records version 3.8.0 for this checkout. The conda-forge package does not contain the CPMD engine. It is built without `-Drgpot:with_mpi=enabled`, so it does not ship calculator groups or in-process CPMD.
+Those commands install the release available on conda-forge. For a source build, use the instructions below. `pixi.toml` records version 3.9.0 for this checkout. The conda-forge package does not contain the CPMD engine. It is built without `-Drgpot:with_mpi=enabled`, so it does not ship calculator groups or in-process CPMD.
 
 For a fixed-energy LI-NEB calculation on Linux x86-64 or ARM64, follow the
 {ref}`eOn 3.7.1 Pixi installation instructions <lineb-pixi-install>`.
@@ -215,6 +215,15 @@ build with `-Dwrap_mode=forcefallback` does, the wheels among them. With MSVC
 that build links `rgsafemath.dll` and installs it next to `eonclient`.
 `disabled` keeps eOn's own formulas. `eonclient --features` lists
 `rgsafemath norms and angles` when the library is linked.
+
+`-Dwith_rgconf=auto`, the default, links
+[rgconf](https://github.com/OmniPotentRPC/rgconf) when pkg-config finds it, and
+`enabled` builds the pinned `subprojects/rgconf.wrap` otherwise. Such a client
+resolves `config.ini` through the key catalog of rgconf after its own reader.
+The server does the same when the Python package is installed
+(`pip install 'rgconf>=0.6.0'`). Keys the catalog does not list keep the value
+of eOn's reader. A file the catalog refuses is loaded as it is without rgconf,
+with a warning that gives the reason.
 
 The full listing of options is found in the `meson_options.txt` file. These can
 all be turned on and off at the command line. As an example see the [LAMMPS

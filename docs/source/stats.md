@@ -8,9 +8,9 @@ Public, aggregate adoption and distribution metrics for `eOn`, refreshed automat
 
 | Metric | Value | Scope |
 | --- | --- | --- |
-| **Total Downloads** | **121,270** | PyPI + conda-forge + GitHub + Zenodo |
-| **GitHub Community** | **19 stars \| 4 forks** | 34 releases (v3.7.1) |
-| **Scholarly Citations** | **135** | 8 tracked DOI(s) |
+| **Total Downloads** | **122,289** | PyPI + conda-forge + GitHub + Zenodo |
+| **GitHub Community** | **19 stars \| 4 forks** | 35 releases (v3.8.0) |
+| **Scholarly Citations** | **142** | 8 tracked DOI(s) |
 | **Distribution Channels** | **3 channels** | PyPI + conda-forge + GitHub + Zenodo |
 
 ```{figure} fig/adoption_summary.svg
@@ -18,30 +18,30 @@ Public, aggregate adoption and distribution metrics for `eOn`, refreshed automat
 :align: center
 :width: 100%
 
-Cumulative tracked downloads as of 2026-12-14 UTC (updated weekly via GitHub Actions).
+Cumulative tracked downloads as of 2026-12-21 UTC (updated weekly via GitHub Actions).
 ```
 
 ## Package Registries & Releases
 
 | Channel | Package / Artifact | Latest | Total Downloads | Recent / Notes |
 |---|---|---|---:|---|
-| [PyPI](https://pypi.org/project/pyeonclient/) | `pyeonclient` | `0.5.1` | 2,534 | 394 (30d), 12 releases |
-| [conda-forge](https://anaconda.org/conda-forge/eon) | `eon` | `3.7.1` | 114,795 | 19 versions (linux-64, linux-aarch64, osx-64, osx-arm64) |
-| [GitHub Releases](https://github.com/TheochemUI/eOn/releases) | `Release assets & installers` | `v3.7.1` | 3,683 | 34 tagged releases |
+| [PyPI](https://pypi.org/project/pyeonclient/) | `pyeonclient` | `0.5.1` | 2,606 | 438 (30d), 12 releases |
+| [conda-forge](https://anaconda.org/conda-forge/eon) | `eon` | `3.7.1` | 115,708 | 19 versions (linux-64, linux-aarch64, osx-64, osx-arm64) |
+| [GitHub Releases](https://github.com/TheochemUI/eOn/releases) | `Release assets & installers` | `v3.8.0` | 3,688 | 35 tagged releases |
 
 ## Scholarly Impact & Reproducibility Archives
 
 | Source | Identifier | Citations / Downloads | Views / Notes |
 |---|---|---|---|
 | eOn (Zenodo) | [doi:10.5281/zenodo.18529495](https://doi.org/10.5281/zenodo.18529495) | 0 (Crossref) / 1 (OpenAlex) | paper |
-| eOn (2014) | [doi:10.1088/0965-0393/22/5/055002](https://doi.org/10.1088/0965-0393/22/5/055002) | 81 (Crossref) / 99 (OpenAlex) | paper |
+| eOn (2014) | [doi:10.1088/0965-0393/22/5/055002](https://doi.org/10.1088/0965-0393/22/5/055002) | 81 (Crossref) / 100 (OpenAlex) | paper |
 | eOn 2.x/3.x | [doi:10.48550/arXiv.2510.21368](https://doi.org/10.48550/arXiv.2510.21368) | 0 (Crossref) / 4 (OpenAlex) | paper |
-| GPR-Dimer | [doi:10.1021/acs.jctc.5c00866](https://doi.org/10.1021/acs.jctc.5c00866) | 8 (Crossref) / 12 (OpenAlex) | paper |
-| GPR Adaptive Pruning | [doi:10.1002/cphc.202500730](https://doi.org/10.1002/cphc.202500730) | 2 (Crossref) / 8 (OpenAlex) | paper |
-| OCI-NEB | [doi:10.3389/fchem.2026.1807063](https://doi.org/10.3389/fchem.2026.1807063) | 2 (Crossref) / 4 (OpenAlex) | paper |
-| NEB Workflows | [doi:10.1016/j.mex.2026.103899](https://doi.org/10.1016/j.mex.2026.103899) | 0 (Crossref) / 1 (OpenAlex) | paper |
-| Dimer Rotation Removal | [doi:10.1063/5.0283639](https://doi.org/10.1063/5.0283639) | 4 (Crossref) / 6 (OpenAlex) | paper |
-| Zenodo Concept Archive | [doi:10.5281/zenodo.18529495](https://doi.org/10.5281/zenodo.18529495) | 258 unique downloads | 1,238 unique views (all eOn releases) |
+| GPR-Dimer | [doi:10.1021/acs.jctc.5c00866](https://doi.org/10.1021/acs.jctc.5c00866) | 8 (Crossref) / 13 (OpenAlex) | paper |
+| GPR Adaptive Pruning | [doi:10.1002/cphc.202500730](https://doi.org/10.1002/cphc.202500730) | 2 (Crossref) / 9 (OpenAlex) | paper |
+| OCI-NEB | [doi:10.3389/fchem.2026.1807063](https://doi.org/10.3389/fchem.2026.1807063) | 3 (Crossref) / 6 (OpenAlex) | paper |
+| NEB Workflows | [doi:10.1016/j.mex.2026.103899](https://doi.org/10.1016/j.mex.2026.103899) | 0 (Crossref) / 2 (OpenAlex) | paper |
+| Dimer Rotation Removal | [doi:10.1063/5.0283639](https://doi.org/10.1063/5.0283639) | 4 (Crossref) / 7 (OpenAlex) | paper |
+| Zenodo Concept Archive | [doi:10.5281/zenodo.18529495](https://doi.org/10.5281/zenodo.18529495) | 287 unique downloads | 1,339 unique views (all eOn releases) |
 
 ## Documentation Traffic
 
@@ -49,4 +49,4 @@ Documentation pages on `eondocs.org` use cookieless, privacy-respecting [Antics]
 
 ## Updating These Statistics
 
-This page and `docs/source/_static/stats.json` are regenerated automatically each week by `.github/workflows/update_stats.yml` using `TurtleTech-ehf/meerkat`. Last updated: **2026-12-14T23:54:27Z**.
+This page and `docs/source/_static/stats.json` are regenerated automatically each week by `.github/workflows/update_stats.yml` using `TurtleTech-ehf/meerkat`. Last updated: **2026-12-21T13:48:44Z**.

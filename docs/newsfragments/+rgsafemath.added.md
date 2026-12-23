@@ -1,1 +1,0 @@
-`-Dwith_rgsafemath` links the [rgsafemath](https://github.com/OmniPotentRPC/rgsafemath) C library for vector norms and angles. `auto`, the default, takes an installed rgsafemath 0.10.1 or newer; `enabled` builds the pinned wrap when none is installed; `disabled` keeps eOn's own formulas. `eonclient --features` says which one is linked.

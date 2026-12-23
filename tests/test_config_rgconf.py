@@ -1,10 +1,14 @@
 """Optional rgconf resolution on ConfigClass.
 
-Skipped when rgconf is not installed. A missing library leaves
-``rgconf_fields`` as None and does not change config.ini checks.
+Skipped when rgconf is not installed. A missing library, and a file the
+catalog refuses, leave ``rgconf_fields`` as None and do not change the
+config.ini checks.
 """
 
 from __future__ import annotations
+
+import sys
+from types import SimpleNamespace
 
 import pytest
 
@@ -82,6 +86,51 @@ def test_config_init_records_rgconf_fields(tmp_path):
     )
     assert body["eonLegacy.socketNwchem.unixSocket"]["value"] == "/tmp/nwchem.sock"
     assert body["eonLegacy.socketNwchem.unixSocket"]["status"] == "explicitlySet"
+
+
+# eOn takes both values. The catalog of rgconf 0.6.0 lists neither.
+_OUTSIDE_THE_CATALOG = """\
+[Main]
+random_seed = -1
+temperature = 250
+[Potential]
+potential = emt
+"""
+
+
+def _assert_loads_without_fields(tmp_path, capsys):
+    path = tmp_path / "config.ini"
+    path.write_text(_OUTSIDE_THE_CATALOG)
+    cfg = ConfigClass()
+    cfg.init(str(path))
+    assert cfg.main_temperature == pytest.approx(250)
+    assert cfg.main_random_seed is None
+    assert cfg.rgconf_fields is None
+    err = capsys.readouterr().err
+    assert "rgconf did not resolve the configuration" in err
+    return err
+
+
+def test_config_init_accepts_values_outside_the_catalog(tmp_path, capsys):
+    pytest.importorskip("rgconf")
+    with pytest.raises(ValueError):
+        ConfigClass.resolve_rgconf_fields(_OUTSIDE_THE_CATALOG)
+    _assert_loads_without_fields(tmp_path, capsys)
+
+
+def test_config_init_reports_a_refusal_and_goes_on(tmp_path, monkeypatch, capsys):
+    """The same path where rgconf is not installed."""
+    alias = {"format": "ini", "section": "Potential", "key": "potential"}
+    catalog = {"params": [{"key": "potential.kind", "aliases": [alias]}]}
+
+    def refuse(profile, text, path):
+        assert "potential = emt" in text
+        raise ValueError("potential: value `emt` is not one of none, nwchem")
+
+    fake = SimpleNamespace(catalog=lambda: catalog, resolve_ini_detailed=refuse)
+    monkeypatch.setitem(sys.modules, "rgconf", fake)
+    err = _assert_loads_without_fields(tmp_path, capsys)
+    assert "potential: value `emt`" in err
 
 
 def test_resolve_rgconf_fields_canonicalizes_case_colon_and_spacing():
@@ -178,7 +227,6 @@ def test_resolve_rgconf_fields_does_not_swallow_other_errors(monkeypatch):
 
 def test_resolve_rgconf_fields_missing_import_is_none(monkeypatch):
     import builtins
-    import sys
 
     real = builtins.__import__
 

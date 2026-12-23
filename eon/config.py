@@ -600,10 +600,18 @@ class ConfigClass:
         if config_path_read:
             try:
                 raw_ini = Path(config_path_read).read_text(encoding="utf-8")
-            except OSError:
+            except (OSError, UnicodeDecodeError):
                 raw_ini = ""
-        self.rgconf_fields = ConfigClass.resolve_rgconf_fields(
-            raw_ini, config_path_read or "<ini>")
+        # The checks above have accepted the file. The rgconf catalog has its
+        # own names for some values and refuses others that eOn takes, such as
+        # potential = emt or random_seed = -1. The client keeps its values
+        # then and logs a warning, and so does the server.
+        try:
+            self.rgconf_fields = ConfigClass.resolve_rgconf_fields(
+                raw_ini, config_path_read or "<ini>")
+        except ValueError as exc:
+            sys.stderr.write(
+                'rgconf did not resolve the configuration: %s\n' % exc)
 
         del parser
 
@@ -687,8 +695,9 @@ class ConfigClass:
         Keys outside the rgconf catalog are omitted. Section and key
         spelling is matched case-insensitively and rewritten to the catalog
         form, and ``:`` is accepted as a delimiter. A document the catalog
-        rejects raises ValueError. None means the rgconf runtime is missing,
-        not that validation failed.
+        rejects raises ValueError, which :meth:`init` reports without
+        stopping. None means the rgconf runtime is missing, not that
+        validation failed.
         """
         try:
             import rgconf

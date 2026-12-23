@@ -10,6 +10,15 @@
 - ``OptimizerConfig.opt_backend`` (``eon`` or ``rgmin``) picks who runs the
   ``lbfgs``, ``fire``, ``cg``, ``sd`` and ``qm`` optimizers.
 - ``XtsciConfig.method`` accepts ``quickmin``.
+- ``eon_schema.config.resolve_ini_with_rgconf`` and ``hydrate_ini_with_rgconf``
+  read a ``config.ini`` through the key catalog of rgconf 0.6.0 or newer. The
+  extra ``eon-schema[rgconf]`` installs it.
+- The extra ``eon-schema[pydantic]`` that older install instructions name.
+
+### Changed
+
+- ``SaddleSearchConfig.confine_positive_min_force`` is
+  ``confine_positive_min_move``, the key the client reads.
 
 ## [0.2.4] — 2026-10-04
 
