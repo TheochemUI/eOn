@@ -12,6 +12,7 @@
 #include "eon/Prefactor.h"
 #include "eon/HelperFunctions.h"
 #include "eon/Hessian.h"
+#include "eon/SafeMath.h"
 
 #include "eon/EonLogger.h"
 #include <algorithm>
@@ -156,17 +157,24 @@ int eonc::Prefactor::getPrefactors(const Parameters &parameters, Matter *min1,
     double h = 4.135667e-15;                                           // eV*s
     double temp = (h_bar / (2.0 * kB_T));
 
+    // (kB T / h) prod 2 sinh(minimum) / prod 2 sinh(saddle), as a sum of
+    // logarithms. A sinh above an argument of 710 is infinite.
+    auto lnTwoSinh = [temp](double eigenvalue) {
+      return safemath::log_two_sinh(temp * (std::sqrt(eigenvalue) / 10.18e-15));
+    };
+    double lnPref1 = std::log(kB_T / h);
+    double lnPref2 = lnPref1;
     for (int i = 0; i < min1Freqs.size(); i++) {
-      pref1 *= std::sinh(temp * (std::sqrt(min1Freqs[i]) / 10.18e-15));
-      pref2 *= std::sinh(temp * (std::sqrt(min2Freqs[i]) / 10.18e-15));
-
+      lnPref1 += lnTwoSinh(min1Freqs[i]);
+      lnPref2 += lnTwoSinh(min2Freqs[i]);
       if (saddleFreqs[i] > 0) {
-        pref1 /= std::sinh(temp * (std::sqrt(saddleFreqs[i]) / 10.18e-15));
-        pref2 /= std::sinh(temp * (std::sqrt(saddleFreqs[i]) / 10.18e-15));
+        const double saddleTerm = lnTwoSinh(saddleFreqs[i]);
+        lnPref1 -= saddleTerm;
+        lnPref2 -= saddleTerm;
       }
     }
-    pref1 = (2.0 * kB_T / h) * pref1;
-    pref2 = (2.0 * kB_T / h) * pref2;
+    pref1 = std::exp(lnPref1);
+    pref2 = std::exp(lnPref2);
   }
   EONC_LOG_DEBUG("[Prefactor] reactant to product prefactor: {:.3e}", pref1);
   EONC_LOG_DEBUG("[Prefactor] product to reactant prefactor: {:.3e}", pref2);

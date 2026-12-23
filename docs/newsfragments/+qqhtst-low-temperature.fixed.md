@@ -1,0 +1,1 @@
+`[Prefactor] rate_estimation = qqhtst` gives a number when a mode has hbar omega above 1420 k_B T, for example an O-H stretch below 3.8 K. A hyperbolic sine overflowed for the minimum and for the saddle, and their quotient was not a number.
