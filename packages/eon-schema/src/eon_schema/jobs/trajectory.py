@@ -35,6 +35,7 @@ _KERNELS = {
     "dftd3": "D3Pot",
     "dftd4": "D4Pot",
     "zbl": "ZBLPot",
+    "gpr": "GPRPot",
     "mopac": "MOPACPot",
     "expr": "ExprPot",
     "rgpot": "RgpotPot",

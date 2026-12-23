@@ -72,6 +72,7 @@ MODEL_INI_SECTION: dict[str, str] = {
     "Metatomic": "Metatomic",
     "XTBPot": "XTBPot",
     "ZBLPot": "ZBLPot",
+    "GPRPot": "GPRPot",
     "SocketNWChemPot": "SocketNWChemPot",
     "RgpotPot": "RgpotPot",
     "Cpmd": "cpmd",

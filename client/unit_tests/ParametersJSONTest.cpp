@@ -14,11 +14,13 @@
 #include "TestUtils.hpp"
 #include "catch2/catch_amalgamated.hpp"
 #include "eon/Parameters.h"
+#include "eon/ParametersSSOT.h"
 
 #include <filesystem>
 #include <fstream>
 #include <nlohmann/json.hpp>
 #include <stdexcept>
+#include <string>
 #include <string_view>
 #include <vector>
 
@@ -620,6 +622,51 @@ TEST_CASE("JSON RgpotPot omits xtb_charge resets it from charge",
   nlohmann::json present = {{"RgpotPot", {{"charge", 5}, {"xtb_charge", 2.5}}}};
   eonc::config::from_json(present, kept);
   REQUIRE(kept.rgpot_options().xtb_charge == Catch::Approx(2.5));
+}
+
+TEST_CASE("Every GPRPot key is read from INI and JSON",
+          "[params][json][ini][gpr]") {
+  const nlohmann::json every = {{"model_path", "gp-state.npz"},
+                                {"training_path", "rows.npz"},
+                                {"library_path", "libgpridge.so"},
+                                {"process", "student_t"},
+                                {"fit_objective", "marginal_likelihood"},
+                                {"prior_mean", "zbl"},
+                                {"likelihood_noise_variance", 1.0e-6},
+                                {"max_iterations", 50},
+                                {"function_tolerance", 2.0e-3},
+                                {"solution_tolerance", 3.0e-3},
+                                {"student_t_shape", 4.0},
+                                {"student_t_scale", 5.0},
+                                {"frozen_activation_radius", 6.0},
+                                {"rff_features", -1},
+                                {"rff_force_tolerance_fraction", 0.07},
+                                {"use_rigid_null_deflation", true},
+                                {"posterior_solver", "cholesky"},
+                                {"jitter_variance", 8.0e-5},
+                                {"answer_outside_support", true},
+                                {"predict_variance", false}};
+  const auto defaults = eonc::config::to_json(Parameters{}).at("GPRPot");
+  REQUIRE(defaults.size() == every.size());
+  std::string ini = "[Potential]\npotential = gpr\n[GPRPot]\n";
+  for (const auto &[key, value] : every.items()) {
+    CAPTURE(key);
+    REQUIRE(eonc::config::ssot_has_field("GPRPot", key.c_str()));
+    REQUIRE(defaults.at(key) != value);
+    ini += key + " = " +
+           (value.is_string() ? value.get<std::string>() : value.dump()) + "\n";
+  }
+
+  Parameters from_ini;
+  REQUIRE(from_ini.load_ini_text(ini) == 0);
+  REQUIRE(from_ini.potential_options().potential == PotType::GPR);
+  REQUIRE(eonc::config::to_json(from_ini).at("GPRPot") == every);
+
+  nlohmann::json section;
+  section["GPRPot"] = every;
+  Parameters loaded;
+  eonc::config::from_json(section, loaded);
+  REQUIRE(eonc::config::to_json(loaded).at("GPRPot") == every);
 }
 
 TEST_CASE("Physical Hessian displacement survives INI and JSON configuration",

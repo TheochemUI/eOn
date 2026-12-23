@@ -2673,6 +2673,105 @@ ZBLPot:
 
 ################################################################################
 
+GPRPot:
+    options:
+        # Exactly one of model_path and training_path is set.
+        model_path:
+            kind: string
+            default: ""
+
+        training_path:
+            kind: string
+            default: ""
+
+        library_path:
+            kind: string
+            default: ""
+
+        process:
+            kind: string
+            default: "gaussian"
+            values:
+                - gaussian
+                - student_t
+
+        fit_objective:
+            kind: string
+            default: "maximum_a_posteriori"
+            values:
+                - maximum_a_posteriori
+                - marginal_likelihood
+
+        prior_mean:
+            kind: string
+            default: "constant"
+            values:
+                - constant
+                - zbl
+                - morse
+
+        likelihood_noise_variance:
+            kind: float
+            default: 0.0001
+
+        max_iterations:
+            kind: int
+            default: 400
+
+        function_tolerance:
+            kind: float
+            default: 0.001
+
+        solution_tolerance:
+            kind: float
+            default: 0.001
+
+        student_t_shape:
+            kind: float
+            default: 1.0e-20
+
+        student_t_scale:
+            kind: float
+            default: 1.0e-20
+
+        frozen_activation_radius:
+            kind: float
+            default: 0.0
+
+        rff_features:
+            kind: int
+            default: 0
+
+        rff_force_tolerance_fraction:
+            kind: float
+            default: 0.0
+
+        use_rigid_null_deflation:
+            kind: boolean
+            default: False
+
+        posterior_solver:
+            kind: string
+            default: "library_default"
+            values:
+                - library_default
+                - hs_svd
+                - cholesky
+
+        jitter_variance:
+            kind: float
+            default: 0.0001
+
+        answer_outside_support:
+            kind: boolean
+            default: False
+
+        predict_variance:
+            kind: boolean
+            default: True
+
+################################################################################
+
 SocketNWChemPot:
     options:
         host:

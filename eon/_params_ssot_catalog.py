@@ -246,6 +246,160 @@ CATALOG = {
       ],
       "struct": "DynamicsOptions"
     },
+    "GPRPot": {
+      "accessor": "gpr_pot_options",
+      "fields": [
+        {
+          "capnp": "model_path",
+          "default": "",
+          "ordinal": 0,
+          "snake": "model_path",
+          "type": "Text"
+        },
+        {
+          "capnp": "training_path",
+          "default": "",
+          "ordinal": 1,
+          "snake": "training_path",
+          "type": "Text"
+        },
+        {
+          "capnp": "library_path",
+          "default": "",
+          "ordinal": 2,
+          "snake": "library_path",
+          "type": "Text"
+        },
+        {
+          "capnp": "process",
+          "default": "gaussian",
+          "ordinal": 3,
+          "snake": "process",
+          "type": "Text"
+        },
+        {
+          "capnp": "fit_objective",
+          "default": "maximum_a_posteriori",
+          "ordinal": 4,
+          "snake": "fit_objective",
+          "type": "Text"
+        },
+        {
+          "capnp": "prior_mean",
+          "default": "constant",
+          "ordinal": 5,
+          "snake": "prior_mean",
+          "type": "Text"
+        },
+        {
+          "capnp": "likelihood_noise_variance",
+          "default": 0.0001,
+          "ordinal": 6,
+          "snake": "likelihood_noise_variance",
+          "type": "Float64"
+        },
+        {
+          "capnp": "max_iterations",
+          "cxx_cast": "static_cast<int>",
+          "default": 400,
+          "ordinal": 7,
+          "snake": "max_iterations",
+          "type": "Int32"
+        },
+        {
+          "capnp": "function_tolerance",
+          "default": 0.001,
+          "ordinal": 8,
+          "snake": "function_tolerance",
+          "type": "Float64"
+        },
+        {
+          "capnp": "solution_tolerance",
+          "default": 0.001,
+          "ordinal": 9,
+          "snake": "solution_tolerance",
+          "type": "Float64"
+        },
+        {
+          "capnp": "student_t_shape",
+          "default": 1e-20,
+          "ordinal": 10,
+          "snake": "student_t_shape",
+          "type": "Float64"
+        },
+        {
+          "capnp": "student_t_scale",
+          "default": 1e-20,
+          "ordinal": 11,
+          "snake": "student_t_scale",
+          "type": "Float64"
+        },
+        {
+          "capnp": "frozen_activation_radius",
+          "default": 0.0,
+          "ordinal": 12,
+          "snake": "frozen_activation_radius",
+          "type": "Float64"
+        },
+        {
+          "capnp": "rff_features",
+          "cxx_cast": "static_cast<int>",
+          "default": 0,
+          "ordinal": 13,
+          "snake": "rff_features",
+          "type": "Int32"
+        },
+        {
+          "capnp": "rff_force_tolerance_fraction",
+          "default": 0.0,
+          "ordinal": 14,
+          "snake": "rff_force_tolerance_fraction",
+          "type": "Float64"
+        },
+        {
+          "capnp": "use_rigid_null_deflation",
+          "default": False,
+          "ordinal": 15,
+          "snake": "use_rigid_null_deflation",
+          "type": "Bool"
+        },
+        {
+          "capnp": "posterior_solver",
+          "default": "library_default",
+          "ordinal": 16,
+          "snake": "posterior_solver",
+          "type": "Text"
+        },
+        {
+          "capnp": "jitter_variance",
+          "default": 0.0001,
+          "ordinal": 17,
+          "snake": "jitter_variance",
+          "type": "Float64"
+        },
+        {
+          "capnp": "answer_outside_support",
+          "default": False,
+          "ordinal": 18,
+          "snake": "answer_outside_support",
+          "type": "Bool"
+        },
+        {
+          "capnp": "predict_variance",
+          "default": True,
+          "ordinal": 19,
+          "snake": "predict_variance",
+          "type": "Bool"
+        }
+      ],
+      "ini_when": "potential=GPR",
+      "json_name": "GPRPot",
+      "project": [
+        "ini",
+        "json"
+      ],
+      "struct": "GprPotOptions"
+    },
     "Instanton": {
       "fields": [
         {
