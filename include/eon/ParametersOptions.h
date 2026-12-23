@@ -194,6 +194,34 @@ struct mopac_options_t {
   std::string engine_path;
 };
 
+// [GPRPot]: the Gaussian-process model of rgpot (GPRPot over libgpridge).
+// Names and defaults are those of rgpot::GPRConfig.
+struct gpr_pot_options_t {
+  /// Trained state written by gpridge. Fixes every key of the fit.
+  std::string model_path;
+  /// Training archive (.npz) to fit a model to. One of the two is set.
+  std::string training_path;
+  /// libgpridge; empty takes GPRIDGE_LIBRARY, then the loader path.
+  std::string library_path;
+  std::string process{"gaussian"};
+  std::string fit_objective{"maximum_a_posteriori"};
+  std::string prior_mean{"constant"};
+  double likelihood_noise_variance{1.0e-4};
+  int max_iterations{400};
+  double function_tolerance{1.0e-3};
+  double solution_tolerance{1.0e-3};
+  double student_t_shape{1.0e-20};
+  double student_t_scale{1.0e-20};
+  double frozen_activation_radius{0.0};
+  int rff_features{0};
+  double rff_force_tolerance_fraction{0.0};
+  bool use_rigid_null_deflation{false};
+  std::string posterior_solver{"library_default"};
+  double jitter_variance{1.0e-4};
+  bool answer_outside_support{false};
+  bool predict_variance{true};
+};
+
 // [SocketNWChemPot] //
 struct socket_nwchem_options_t {
   std::string host{"127.0.0.1"};

@@ -27,7 +27,22 @@
 #include "rgpot/ForceStructs.hpp"
 #include "rgpot/pot_caps.hpp"
 
+namespace rgpot {
+class GPRPot; // Not in every rgpot this header compiles against.
+} // namespace rgpot
+
 namespace eonc {
+
+/// Whether the images of a band share one kernel that serves one thread at
+/// a time. A PerInstance kernel otherwise gets an instance per image: each
+/// image keeps its own neighbour table, and the images run on threads.
+/// Neither helps a kernel that keeps nothing of the last geometry, takes a
+/// band in one call, and is expensive to construct.
+template <class RPot> struct ImagesShareKernel : std::false_type {};
+
+/// The model is the same at every geometry, and an instance costs a
+/// hyperparameter fit.
+template <> struct ImagesShareKernel<rgpot::GPRPot> : std::true_type {};
 
 /// Recreate an independent kernel with its original construction parameters.
 class RgpotImageProvider {
@@ -213,7 +228,8 @@ public:
   [[nodiscard]] bool needsPerImageInstance() const noexcept override {
     const auto caps = pot_.caps();
     return caps.perImageInstances ||
-           caps.reentrancy == rgpot::Reentrancy::PerInstance;
+           (caps.reentrancy == rgpot::Reentrancy::PerInstance &&
+            !eonc::ImagesShareKernel<RPot>::value);
   }
 
   [[nodiscard]] bool isSharedInstanceThreadSafe() const noexcept override {

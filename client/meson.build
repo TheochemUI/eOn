@@ -2646,6 +2646,7 @@ if get_option('with_tests')
         ['test_quantum_free_energy', 'QuantumFreeEnergyTest.cpp', ''],
         ['test_pot', 'PotTest.cpp', 'neb_morse'],
         ['test_rgpot_adapter', 'RgpotAdapterTest.cpp', 'neb_morse'],
+        ['test_gpr_pot', 'GPRPotTest.cpp', ''],
         # ['approve_params', 'ApproveParams.cpp', ''], # needs to handle additional parameters
         ['test_zbl', 'ZBLPotTest.cpp', 'au_si'],
         ['test_extpot', 'ExtPotTest.cpp', 'extpot'],

@@ -83,9 +83,9 @@ calls of every image are then part of `total_force_calls`.
 Returns whether `forceBatch()` takes several structures in one call. When
 `true`, NEB hands every image that moved to the job's instance in one
 call and starts no threads, whatever the other two methods return.
-MetatomicPotential works this way: one model evaluates the whole band. An
-ASE calculator with a batch call and `[RgpotPot]` with calculator groups
-do the same.
+MetatomicPotential and `potential = gpr` work this way: one model evaluates
+the whole band. An ASE calculator with a batch call and `[RgpotPot]` with
+calculator groups do the same.
 
 ## Decision table
 
@@ -106,6 +106,12 @@ A `reentrancy` of `SharedInstance` maps to `isThreadSafe()`, `PerInstance`
 to `needsPerImageInstance()`, and `ProcessSerial` to neither, which is the
 last row above. `perImageInstances` also asks for an instance per image,
 and `batched` maps to `supportsBatchEvaluation()`.
+
+`rgpot::GPRPot` is `PerInstance` and `batched`, and its images share one
+instance all the same. `ImagesShareKernel` in `RgpotAdapter.h` names the
+kernels whose only state is a model that every image reads, so
+`needsPerImageInstance()` is `false` for them and a band loads and trains
+the model once.
 
 The Fortran kernels declare `PerInstance` and `perImageInstances`: they
 carry no mutable module state, and each instance owns its neighbour

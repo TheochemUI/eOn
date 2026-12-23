@@ -107,6 +107,7 @@ def test_python_defaults_main_temperature():
         "Process Search",
         "RgpotPot",
         "Lineb",
+        "GPRPot",
     ],
 )
 def test_parity_yaml_keys_subset_of_ssot(section):
@@ -129,6 +130,7 @@ def test_parity_yaml_keys_subset_of_ssot(section):
         "Process Search",
         "RgpotPot",
         "Lineb",
+        "GPRPot",
     ],
 )
 def test_parity_yaml_defaults_match_ssot(section):

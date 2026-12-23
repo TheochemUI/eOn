@@ -67,3 +67,26 @@
     o.adjacent_alignment = GD::LINEB_ADJACENT_ALIGNMENT;
     o.search_model = std::string(GD::LINEB_SEARCH_MODEL);
   }
+  {
+    auto &o = ParametersLoadAccess::gpr_pot_options(p);
+    o.model_path = std::string(GD::GPRPOT_MODEL_PATH);
+    o.training_path = std::string(GD::GPRPOT_TRAINING_PATH);
+    o.library_path = std::string(GD::GPRPOT_LIBRARY_PATH);
+    o.process = std::string(GD::GPRPOT_PROCESS);
+    o.fit_objective = std::string(GD::GPRPOT_FIT_OBJECTIVE);
+    o.prior_mean = std::string(GD::GPRPOT_PRIOR_MEAN);
+    o.likelihood_noise_variance = GD::GPRPOT_LIKELIHOOD_NOISE_VARIANCE;
+    o.max_iterations = GD::GPRPOT_MAX_ITERATIONS;
+    o.function_tolerance = GD::GPRPOT_FUNCTION_TOLERANCE;
+    o.solution_tolerance = GD::GPRPOT_SOLUTION_TOLERANCE;
+    o.student_t_shape = GD::GPRPOT_STUDENT_T_SHAPE;
+    o.student_t_scale = GD::GPRPOT_STUDENT_T_SCALE;
+    o.frozen_activation_radius = GD::GPRPOT_FROZEN_ACTIVATION_RADIUS;
+    o.rff_features = GD::GPRPOT_RFF_FEATURES;
+    o.rff_force_tolerance_fraction = GD::GPRPOT_RFF_FORCE_TOLERANCE_FRACTION;
+    o.use_rigid_null_deflation = GD::GPRPOT_USE_RIGID_NULL_DEFLATION;
+    o.posterior_solver = std::string(GD::GPRPOT_POSTERIOR_SOLVER);
+    o.jitter_variance = GD::GPRPOT_JITTER_VARIANCE;
+    o.answer_outside_support = GD::GPRPOT_ANSWER_OUTSIDE_SUPPORT;
+    o.predict_variance = GD::GPRPOT_PREDICT_VARIANCE;
+  }

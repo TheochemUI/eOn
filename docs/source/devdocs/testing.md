@@ -25,6 +25,7 @@ All tests are registered via meson's array iteration pattern and run with
 | `test_matter` | `MatterTest.cpp` | `neb_morse` | Matter construction, copy, PBC, forces |
 | `test_pot` | `PotTest.cpp` | `neb_morse` | LJ potential energy/force sanity |
 | `test_zbl` | `ZBLPotTest.cpp` | `au_si` | ZBL potential switching function |
+| `test_gpr_pot` | `GPRPotTest.cpp` | -- | `[GPRPot]` options, and one kernel for the images of a band |
 | `test_extpot` | `ExtPotTest.cpp` | `extpot` | External potential file interface |
 | `test_proj_rot_trans` | `ProjectOutRotTransTest.cpp` | -- | Rotation/translation projection |
 | `test_epicenters` | `EpiCentersTest.cpp` | `Pt_Heptamer_FrozenLayers` | Displacement epicenter selection |

@@ -31,6 +31,7 @@ struct Parameters::Impl {
   dftd_options_t dftd_options_{};
   expr_options_t expr_options_{};
   mopac_options_t mopac_options_{};
+  gpr_pot_options_t gpr_pot_options_{};
   socket_nwchem_options_t socket_nwchem_options_{};
   rgpot_options_t rgpot_options_{};
   structure_comparison_options_t structure_comparison_options_{};

@@ -1686,6 +1686,7 @@ TEST_CASE("const parameter views are readable", "[parameters][coverage]") {
   static_cast<void>(view.dftd_options());
   static_cast<void>(view.expr_options());
   static_cast<void>(view.mopac_options());
+  static_cast<void>(view.gpr_pot_options());
   static_cast<void>(view.socket_nwchem_options());
   static_cast<void>(view.rgpot_options());
   static_cast<void>(view.structure_comparison_options());

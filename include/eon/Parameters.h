@@ -67,6 +67,7 @@ public:
   using dftd_options_t = eonc::dftd_options_t;
   using expr_options_t = eonc::expr_options_t;
   using mopac_options_t = eonc::mopac_options_t;
+  using gpr_pot_options_t = eonc::gpr_pot_options_t;
   using socket_nwchem_options_t = eonc::socket_nwchem_options_t;
   using rgpot_options_t = eonc::rgpot_options_t;
   using structure_comparison_options_t = eonc::structure_comparison_options_t;
@@ -116,6 +117,7 @@ public:
   const dftd_options_t &dftd_options() const;
   const expr_options_t &expr_options() const;
   const mopac_options_t &mopac_options() const;
+  const gpr_pot_options_t &gpr_pot_options() const;
   const socket_nwchem_options_t &socket_nwchem_options() const;
   const rgpot_options_t &rgpot_options() const;
   const structure_comparison_options_t &structure_comparison_options() const;
@@ -186,6 +188,8 @@ struct ParametersLoadAccess {
   static const expr_options_t &expr_options(const Parameters &p);
   static mopac_options_t &mopac_options(Parameters &p);
   static const mopac_options_t &mopac_options(const Parameters &p);
+  static gpr_pot_options_t &gpr_pot_options(Parameters &p);
+  static const gpr_pot_options_t &gpr_pot_options(const Parameters &p);
   static socket_nwchem_options_t &socket_nwchem_options(Parameters &p);
   static const socket_nwchem_options_t &
   socket_nwchem_options(const Parameters &p);

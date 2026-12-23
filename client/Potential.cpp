@@ -12,7 +12,9 @@
 #include "eon/EonLogger.h"
 #include <cctype>
 #include <csignal>
+#include <cstdint>
 #include <ctime>
+#include <initializer_list>
 #include <limits>
 #include <memory>
 #include <span>
@@ -38,6 +40,12 @@
 #include "rgpot/LennardJones/LJPot.hpp"
 #include "rgpot/Morse/MorsePot.hpp"
 #include "rgpot/ZBL/ZBLPot.hpp"
+// An rgpot that has GPRPot always builds it: libgpridge is opened at run
+// time, so there is no feature macro to test.
+#if defined(__has_include) && __has_include("rgpot/GPRPot/GPRPot.hpp")
+#include "rgpot/GPRPot/GPRPot.hpp"
+#define EON_RGPOT_HAS_GPR
+#endif
 #ifdef RGPOT_HAS_DFTD3
 #include "rgpot/D3Pot/D3Pot.hpp"
 #endif
@@ -161,6 +169,71 @@ template <class Config> Config pair_config(const Parameters &params) {
   }
   return cfg;
 }
+
+#ifdef EON_RGPOT_HAS_GPR
+// The enumerator that a word of [GPRPot] names, in any case.
+template <class Enum>
+Enum gpr_choice(const char *key, const std::string &value,
+                std::initializer_list<std::pair<const char *, Enum>> choices) {
+  const std::string word = lower_copy(value);
+  std::string known;
+  for (const auto &[name, choice] : choices) {
+    if (word == name) {
+      return choice;
+    }
+    known += known.empty() ? "" : ", ";
+    known += name;
+  }
+  throw std::runtime_error(std::string("[GPRPot] ") + key + " = " + value +
+                           " is not one of " + known);
+}
+
+// GPRPot itself refuses numbers out of range and keys that exclude each
+// other.
+rgpot::GPRConfig gpr_config(const Parameters &params) {
+  const auto &o = params.gpr_pot_options();
+  if (o.max_iterations < 1) {
+    throw std::runtime_error("[GPRPot] max_iterations must be at least 1");
+  }
+  return rgpot::GPRConfig{
+      .model_path = o.model_path,
+      .training_path = o.training_path,
+      .library_path = o.library_path,
+      .process = gpr_choice<rgpot::GPRProcess>(
+          "process", o.process,
+          {{"gaussian", rgpot::GPRProcess::Gaussian},
+           {"student_t", rgpot::GPRProcess::StudentT}}),
+      .fit_objective = gpr_choice<rgpot::GPRFitObjective>(
+          "fit_objective", o.fit_objective,
+          {{"maximum_a_posteriori", rgpot::GPRFitObjective::MaximumAPosteriori},
+           {"marginal_likelihood",
+            rgpot::GPRFitObjective::MarginalLikelihood}}),
+      .prior_mean = gpr_choice<rgpot::GPRPriorMean>(
+          "prior_mean", o.prior_mean,
+          {{"constant", rgpot::GPRPriorMean::Constant},
+           {"zbl", rgpot::GPRPriorMean::ZBL},
+           {"morse", rgpot::GPRPriorMean::Morse}}),
+      .likelihood_noise_variance = o.likelihood_noise_variance,
+      .max_iterations = static_cast<std::uint32_t>(o.max_iterations),
+      .function_tolerance = o.function_tolerance,
+      .solution_tolerance = o.solution_tolerance,
+      .student_t_shape = o.student_t_shape,
+      .student_t_scale = o.student_t_scale,
+      .frozen_activation_radius = o.frozen_activation_radius,
+      .rff_features = o.rff_features,
+      .rff_force_tolerance_fraction = o.rff_force_tolerance_fraction,
+      .use_rigid_null_deflation = o.use_rigid_null_deflation,
+      .posterior_solver = gpr_choice<rgpot::GPRPosteriorSolver>(
+          "posterior_solver", o.posterior_solver,
+          {{"library_default", rgpot::GPRPosteriorSolver::LibraryDefault},
+           {"hs_svd", rgpot::GPRPosteriorSolver::HsSvd},
+           {"cholesky", rgpot::GPRPosteriorSolver::Cholesky}}),
+      .jitter_variance = o.jitter_variance,
+      .answer_outside_support = o.answer_outside_support,
+      .predict_variance = o.predict_variance,
+  };
+}
+#endif
 
 #ifdef RGPOT_HAS_EXPR
 #ifdef RGPOT_HAS_DFTD3
@@ -523,6 +596,16 @@ std::unique_ptr<Potential> makePotential(PotType ptype,
             .model = params.mopac_options().model,
             .engine_path = params.mopac_options().engine_path,
         });
+    break;
+  }
+  case PotType::GPR: {
+#ifdef EON_RGPOT_HAS_GPR
+    return makeRgpot<rgpot::GPRPot>(PotType::GPR, params, gpr_config(params));
+#else
+    throw std::runtime_error(
+        "potential = gpr needs an rgpot with GPRPot, and this client was "
+        "compiled against one without it");
+#endif
     break;
   }
 #ifdef RGPOT_HAS_EXPR

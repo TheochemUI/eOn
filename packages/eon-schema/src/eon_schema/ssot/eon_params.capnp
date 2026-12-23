@@ -318,6 +318,47 @@ struct LinebOptions {
 }
 
 # ---------------------------------------------------------------------
+# [GPRPot]
+# potential = gpr, the Gaussian-process model of rgpot (GPRPot), which
+# opens libgpridge at run time. Names and defaults are those of its
+# GPRConfig. Exactly one of model_path and training_path is set.
+# ---------------------------------------------------------------------
+
+# section: GPRPot
+# accessor: gpr_pot_options
+# json: GPRPot
+# project: ini,json
+# ini-when: potential=GPR
+struct GprPotOptions {
+  model_path @0 :Text = "";
+  training_path @1 :Text = "";
+  library_path @2 :Text = "";
+  # gaussian or student_t
+  process @3 :Text = "gaussian";
+  # maximum_a_posteriori or marginal_likelihood
+  fit_objective @4 :Text = "maximum_a_posteriori";
+  # constant, zbl or morse
+  prior_mean @5 :Text = "constant";
+  likelihood_noise_variance @6 :Float64 = 1.0e-4;
+  # cxx-cast: static_cast<int>
+  max_iterations @7 :Int32 = 400;
+  function_tolerance @8 :Float64 = 1.0e-3;
+  solution_tolerance @9 :Float64 = 1.0e-3;
+  student_t_shape @10 :Float64 = 1.0e-20;
+  student_t_scale @11 :Float64 = 1.0e-20;
+  frozen_activation_radius @12 :Float64 = 0.0;
+  # cxx-cast: static_cast<int>
+  rff_features @13 :Int32 = 0;
+  rff_force_tolerance_fraction @14 :Float64 = 0.0;
+  use_rigid_null_deflation @15 :Bool = false;
+  # library_default, hs_svd or cholesky
+  posterior_solver @16 :Text = "library_default";
+  jitter_variance @17 :Float64 = 1.0e-4;
+  answer_outside_support @18 :Bool = false;
+  predict_variance @19 :Bool = true;
+}
+
+# ---------------------------------------------------------------------
 # Root message: schema-backed parameters document
 # ---------------------------------------------------------------------
 struct EonParameters {
@@ -332,4 +373,5 @@ struct EonParameters {
   dynamics @7 :DynamicsOptions;
   instanton @8 :InstantonOptions;
   lineb @9 :LinebOptions;
+  gprPot @10 :GprPotOptions;
 }
