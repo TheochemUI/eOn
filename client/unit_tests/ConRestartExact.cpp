@@ -17,8 +17,10 @@
 #include "eon/Matter.h"
 #include "eon/Parameters.h"
 
+#include <algorithm>
 #include <cmath>
 #include <cstdint>
+#include <cstdlib>
 #include <cstring>
 #include <filesystem>
 #include <fstream>
@@ -36,6 +38,9 @@
 #include <windows.h>
 #else
 #include <dlfcn.h>
+#include <spawn.h>
+#include <sys/wait.h>
+#include <unistd.h>
 #endif
 
 namespace {
@@ -206,6 +211,8 @@ struct RawCorpus {
   int (*close)(std::size_t) = nullptr;
   int (*append)(std::size_t, std::uint64_t, const char *, const char *,
                 std::uint32_t *) = nullptr;
+  int (*frame_hash)(std::size_t, std::uint64_t, std::uint32_t,
+                    std::uint8_t *) = nullptr;
 };
 
 void *raw_corpus_symbol(const char *name) {
@@ -233,7 +240,11 @@ bool load_raw_corpus(RawCorpus &api) {
   api.append = reinterpret_cast<int (*)(
       std::size_t, std::uint64_t, const char *, const char *, std::uint32_t *)>(
       raw_corpus_symbol("rkrdb_append_trajectory_str"));
-  return api.open != nullptr && api.close != nullptr && api.append != nullptr;
+  api.frame_hash = reinterpret_cast<int (*)(std::size_t, std::uint64_t,
+                                            std::uint32_t, std::uint8_t *)>(
+      raw_corpus_symbol("rkrdb_frame_hash"));
+  return api.open != nullptr && api.close != nullptr && api.append != nullptr &&
+         api.frame_hash != nullptr;
 }
 
 void write_frames(const fs::path &path, const std::vector<std::string> &texts) {
@@ -305,6 +316,77 @@ TEST_CASE("the corpus generation holds the initial frame and the appends",
                   dir / "scratch.con") == expect);
   std::error_code ec;
   fs::remove_all(dir, ec);
+}
+
+TEST_CASE("a client stores its last appended frames when it exits",
+          "[con][corpus]") {
+#ifndef _WIN32
+  const char *client = std::getenv("EONCLIENT");
+  const char *systems = std::getenv("EON_TEST_SYSTEMS_DIR");
+  if (client == nullptr || systems == nullptr ||
+      !eonc::io::corpus_extend_ok()) {
+    SKIP("needs EONCLIENT, EON_TEST_SYSTEMS_DIR and libreadcon_db");
+  }
+  RawCorpus api;
+  REQUIRE(load_raw_corpus(api));
+  const auto dir = corpus_job("eon-corpus-client-exit");
+  fs::copy_file(fs::path(systems) / "neb_morse" / "reactant.con",
+                dir / "pos.con");
+  std::ofstream(dir / "config.ini") << "[Main]\n"
+                                       "job = dynamics\n"
+                                       "temperature = 300\n"
+                                       "random_seed = 42\n"
+                                       "[Potential]\n"
+                                       "potential = lj\n"
+                                       "[Dynamics]\n"
+                                       "time_step = 1.0\n"
+                                       "time = 5.0\n"
+                                       "[Debug]\n"
+                                       "write_movies = true\n";
+  int status = 1;
+  {
+    extern char **environ;
+    const CwdGuard cwd(dir);
+    char *argv[] = {const_cast<char *>(client), nullptr};
+    pid_t pid = 0;
+    REQUIRE(posix_spawn(&pid, client, nullptr, nullptr, argv, environ) == 0);
+    REQUIRE(waitpid(pid, &status, 0) == pid);
+  }
+  REQUIRE(WIFEXITED(status));
+  REQUIRE(WEXITSTATUS(status) == 0);
+
+  // Fewer frames than a group of 64, so the exit alone stores the appended
+  // ones.
+  std::error_code ec;
+  const auto file = fs::weakly_canonical(dir / "dynamics.con", ec);
+  REQUIRE_FALSE(ec);
+  const auto frames = static_cast<std::uint32_t>(disk_xs(file).size());
+  REQUIRE(frames > 1);
+  REQUIRE(frames < 64);
+
+  // Every frame of the movie has the same number of lines.
+  const std::string text = read_bytes(file);
+  const auto lines = std::count(text.begin(), text.end(), '\n') / frames;
+  std::size_t end = 0;
+  for (long line = 0; line < lines; ++line) {
+    end = text.find('\n', end) + 1;
+  }
+  const auto tid =
+      eonc::io::corpus_generation_id(file.string(), text.substr(0, end));
+  std::size_t id = 0;
+  REQUIRE(api.open((file.parent_path() / "readcon.db").string().c_str(), &id) ==
+          0);
+  std::uint32_t stored = 0;
+  std::uint8_t hash[16];
+  while (api.frame_hash(id, tid, stored, hash) == 0) {
+    ++stored;
+  }
+  REQUIRE(api.close(id) == 0);
+  REQUIRE(stored == frames);
+  fs::remove_all(dir, ec);
+#else
+  SKIP("eonclient spawn covers the POSIX client");
+#endif
 }
 
 TEST_CASE("an overwrite with the same first frame starts a corpus generation",

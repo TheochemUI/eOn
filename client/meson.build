@@ -3062,7 +3062,11 @@ if get_option('with_tests')
             _case_env.set('RGPOT_CPMD_ENGINE', cpmd_interface_fixture.full_path())
             _case_depends += [cpmd_interface_fixture]
         endif
-        if test.get(0) in ['test_client_timing', 'test_process_search_threading']
+        if test.get(0) in [
+            'test_client_timing',
+            'test_con_restart_exact',
+            'test_process_search_threading',
+        ]
             _case_depends += [ec]
         elif test.get(0) == 'test_serve_spec'
             # Spawn eonclient. The shared test env is one object, so this
