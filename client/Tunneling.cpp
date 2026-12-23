@@ -22,6 +22,7 @@
 #include "eon/Parameters.h"
 #include "eon/PotentialOwner.h"
 #include "eon/RingPolymerPotential.h"
+#include "eon/SafeMath.h"
 
 #include <Eigen/Eigenvalues>
 #include <Eigen/LU>
@@ -540,7 +541,7 @@ double wkbLogRateAlongPath(const Profile &profile, double beta,
     prevE = energy;
   }
   const double logFlux = logTerms - std::log(2.0 * std::numbers::pi * kHbar);
-  return logFlux + std::log(2.0 * std::sinh(0.5 * beta * hwReactant));
+  return logFlux + safemath::log_two_sinh(0.5 * beta * hwReactant);
 }
 
 Profile bandProfile(const std::vector<std::shared_ptr<Matter>> &band,
