@@ -1,3 +1,7 @@
+import math
+
+import pytest
+
 from eon_schema.jobs import (
     dict_to_results_dat,
     job_result_capnp_path,
@@ -70,6 +74,36 @@ def test_results_dat_roundtrip_scalars():
     )
     assert "0 termination_reason" in again
     assert "42 total_force_calls" in again
+
+
+@pytest.mark.parametrize(
+    "text", ["Success", "Barrier too high", "Nonnegative initial mode, aborting"]
+)
+def test_status_text_keeps_all_its_words(text):
+    sample = (
+        "3 termination_reason\n"
+        f"{text} termination_reason_text\n"
+        "7 total_force_calls\n"
+    )
+    assert results_dat_to_dict(sample) == {
+        "termination_reason": 3,
+        "termination_reason_text": text,
+        "total_force_calls": 7,
+    }
+    assert job_result_scalars_from_results_dat(sample)["status_text"] == text
+
+
+@pytest.mark.parametrize("commit", ["12345678", "1234e567", "abc123de"])
+def test_build_identity_stays_text(commit):
+    assert results_dat_to_dict(f"{commit} engine_build_identity\n") == {
+        "engine_build_identity": commit
+    }
+
+
+def test_values_that_are_not_finite_are_floats():
+    parsed = results_dat_to_dict("nan prefactor\n-inf barrier\n")
+    assert math.isnan(parsed["prefactor"])
+    assert parsed["barrier"] == -math.inf
 
 
 def test_job_result_wire_roundtrip():

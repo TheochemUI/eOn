@@ -20,6 +20,14 @@
 - ``SaddleSearchConfig.confine_positive_min_force`` is
   ``confine_positive_min_move``, the key the client reads.
 
+### Fixed
+
+- ``results_dat_to_dict`` takes the last word of a line as the key. A status
+  text of several words, ``Barrier too high termination_reason_text``, was
+  stored as ``{"too": "Barrier"}`` and ``status_text`` stayed empty.
+- A build identity that reads as a number, ``12345678`` or ``1234e567``, and
+  the other text records stay text. ``nan`` and ``inf`` become floats.
+
 ## [0.2.4] — 2026-10-04
 
 ### Added

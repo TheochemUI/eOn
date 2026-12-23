@@ -35,25 +35,60 @@ def job_result_capnp_path() -> Path:
     raise FileNotFoundError("eon_job_result.capnp not found (package or monorepo)")
 
 
+# Keys of text values. A commit hash of digits only, or of digits around one
+# "e", reads as a number, so the values under these keys are not converted.
+_RESULTS_DAT_TEXT = frozenset(
+    {
+        "termination_reason_text",
+        "job_type",
+        "potential_type",
+        "optimizer",
+        "opt_backend",
+        "xtsci_method",
+        "eindir_abi",
+        "optimizer_backend",
+        "optimizer_provenance_schema",
+        "compatibility_schema",
+        "compatibility_engine_protocol_family",
+        "compatibility_readcon_min_version",
+        "compatibility_eon_schema_min_version",
+        "compatibility_rgpycrumbs_min_version",
+        "compatibility_chemparseplot_min_version",
+        "engine_id",
+        "engine_version",
+        "engine_build_identity",
+        "rgpot_schema",
+        "rgpot_name",
+        "rgpot_backend",
+        "rgpot_version",
+        "rgpot_engine_version",
+    }
+)
+
+
+def _number_or_text(raw: str) -> Any:
+    for number in (int, float):
+        try:
+            return number(raw)
+        except ValueError:
+            pass
+    return raw
+
+
 def results_dat_to_dict(text: str) -> Dict[str, Any]:
-    """Parse classic ``results.dat`` lines into a dict (legacy adapter)."""
+    """Parse ``results.dat`` lines, ``<value> <key>``, into a dict.
+
+    The key is the last word of a line and the value is everything before it:
+    a status text such as ``Barrier too high`` has several words. A value that
+    reads as a number becomes ``int`` or ``float``, unless its key holds text.
+    """
     results: Dict[str, Any] = {}
     for line in text.splitlines():
-        parts = line.split()
+        parts = line.rsplit(None, 1)
         if len(parts) < 2:
             continue
-        key = parts[1]
-        raw = parts[0]
-        if "." in raw or "e" in raw.lower() or "E" in raw:
-            try:
-                results[key] = float(raw)
-                continue
-            except ValueError:
-                pass
-        try:
-            results[key] = int(raw)
-        except ValueError:
-            results[key] = raw
+        raw, key = parts[0].strip(), parts[1]
+        results[key] = raw if key in _RESULTS_DAT_TEXT else _number_or_text(raw)
     return results
 
 
@@ -221,11 +256,10 @@ def _provenance_from_results(d: Mapping[str, Any]) -> Dict[str, Any]:
     }
     if eindir is not None:
         optimizer["eindir"] = eindir
-    rgpot_version = d.get("rgpot_version", "")
     rgpot = {
         "schema": d.get("rgpot_schema", ""),
         "name": d.get("rgpot_name", d.get("potential_type", "")),
-        "version": rgpot_version if isinstance(rgpot_version, str) else str(rgpot_version),
+        "version": d.get("rgpot_version", ""),
     }
     if d.get("rgpot_backend"):
         rgpot["backend"] = d["rgpot_backend"]
