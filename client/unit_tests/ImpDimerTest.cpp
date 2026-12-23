@@ -10,6 +10,7 @@
 ** https://github.com/TheochemUI/eOn
 */
 
+#include "../ForEachImage.h"
 #include "TestUtils.hpp"
 #include "catch2/catch_amalgamated.hpp"
 #include "eon/HelperFunctions.h"
@@ -18,6 +19,7 @@
 #include "eon/MinModeSaddleSearch.h"
 #include "eon/Parameters.h"
 
+#include <algorithm>
 #include <atomic>
 #include <chrono>
 #include <cmath>
@@ -71,12 +73,15 @@ TEST_CASE("ImprovedDimer computes eigenvalue on displaced cluster",
 
 // A per-image backend (like ext_pot) that cannot be shared across threads.
 // Each force() call records whether another thread was already inside the
-// same instance.
+// same instance, and how many instances computed at once.
 class ExclusivePerImagePot final : public eonc::Potential {
 public:
   struct Log {
     std::atomic<int> overlaps{0};
     std::atomic<int> instancesUsed{0};
+    std::atomic<int> running{0};
+    std::atomic<bool> met{false};
+    std::atomic<bool> gaveUp{false};
   };
   explicit ExclusivePerImagePot(std::shared_ptr<Log> log)
       : Potential(PotType::UNKNOWN),
@@ -102,9 +107,23 @@ public:
     if (!used_.exchange(true)) {
       log_->instancesUsed.fetch_add(1);
     }
+    if (log_->running.fetch_add(1) > 0) {
+      log_->met = true;
+    }
+    // The first image waits for the second. An evaluation in series ends
+    // the wait at its limit, once.
+    const auto limit =
+        std::chrono::steady_clock::now() + std::chrono::seconds(5);
+    while (!log_->met && !log_->gaveUp) {
+      std::this_thread::sleep_for(std::chrono::milliseconds(1));
+      if (std::chrono::steady_clock::now() > limit) {
+        log_->gaveUp = true;
+      }
+    }
     // Long enough for the two dimer images to meet if they share this
     // instance.
     std::this_thread::sleep_for(std::chrono::milliseconds(2));
+    log_->running.fetch_sub(1);
     const double curvature[3] = {-10.0, 0.1, 5.0};
     double e = 0.0;
     for (long a = 0; a < nAtoms; ++a) {
@@ -147,13 +166,90 @@ TEST_CASE("ImprovedDimer evaluates per-image potentials on separate instances",
   mode << 1.0, 1.0, 1.0;
   mode /= std::sqrt(3.0);
 
+  // On one core the pool starts no helper of its own.
+  eonc::detail::ImagePool::instance().ensureThreads(1);
   ImprovedDimer dimer(matter, parameters, pot);
   dimer.compute(matter, mode);
 
   // The two images ran at the same time on two instances, never on one.
+  REQUIRE(log->met.load());
   REQUIRE(log->instancesUsed.load() >= 2);
   REQUIRE(log->overlaps.load() == 0);
   REQUIRE(dimer.getEigenvalue() == Catch::Approx(-10.0).margin(0.5));
+}
+
+// A batching potential that keeps the largest cell entry it was given.
+class CellRecordingPot final : public eonc::Potential {
+public:
+  CellRecordingPot()
+      : Potential(PotType::UNKNOWN) {}
+
+  [[nodiscard]] bool supportsBatchEvaluation() const noexcept override {
+    return true;
+  }
+
+  void force(long nAtoms, const double *positions, const int *atomicNrs,
+             double *forces, double *energy, double *variance,
+             const double *box) override {
+    static_cast<void>(atomicNrs);
+    const double curvature[3] = {-10.0, 0.1, 5.0};
+    double e = 0.0;
+    for (long i = 0; i < 3 * nAtoms; ++i) {
+      forces[i] = -curvature[i % 3] * positions[i];
+      e += 0.5 * curvature[i % 3] * positions[i] * positions[i];
+    }
+    for (int i = 0; i < 9; ++i) {
+      largestCellEntry = std::max(largestCellEntry, std::abs(box[i]));
+    }
+    *energy = e;
+    if (variance != nullptr) {
+      *variance = 0.0;
+    }
+  }
+
+  void forceBatch(long nSystems, long nAtoms, const double *const *positions,
+                  const int *const *atomicNrs, double *const *forces,
+                  double *energies, double *variances,
+                  const double *const *boxes) override {
+    largestBatch = std::max(largestBatch, nSystems);
+    for (long s = 0; s < nSystems; ++s) {
+      force(nAtoms, positions[s], atomicNrs[s], forces[s], &energies[s],
+            variances == nullptr ? nullptr : &variances[s], boxes[s]);
+    }
+  }
+
+  double largestCellEntry{0.0};
+  long largestBatch{0};
+};
+
+TEST_CASE("ImprovedDimer gives a batching potential no cell for an isolated "
+          "system",
+          "[ImprovedDimer][batch]") {
+  // A potential reads periodic images from a cell that is not zero, as the
+  // other evaluations of the client tell it.
+  Parameters parameters;
+  auto pot = std::make_shared<CellRecordingPot>();
+  auto matter = std::make_shared<Matter>(pot, parameters);
+  matter->resize(1);
+  matter->setAtomicNr(0, 1);
+  matter->setMass(0, 1.0);
+  matter->setCell(Matrix3d::Identity() * 20.0);
+  AtomMatrix start(1, 3);
+  start << 0.1, 0.1, 0.1;
+  matter->setPositions(start);
+  AtomMatrix mode(1, 3);
+  mode << 1.0, 1.0, 1.0;
+
+  matter->setPeriodic(false);
+  ImprovedDimer isolated(matter, parameters, pot);
+  isolated.compute(matter, mode);
+  REQUIRE(pot->largestBatch == 2);
+  REQUIRE(pot->largestCellEntry == 0.0);
+
+  matter->setPeriodic(true);
+  ImprovedDimer periodic(matter, parameters, pot);
+  periodic.compute(matter, mode);
+  REQUIRE(pot->largestCellEntry == 20.0);
 }
 
 // Diagonal Hessian, E = 0.5 (c_x x^2 + c_y y^2 + c_z z^2), one or more atoms.
