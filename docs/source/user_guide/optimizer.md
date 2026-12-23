@@ -172,7 +172,8 @@ checks the eindir ABI stamp, the gradient feature bit, and the semantic
 descriptor (eV, angstrom, analytic forces) before dispatch.
 ``Optimizer::run`` then calls ``rgmin_minimize_eindir`` unless the step
 needs a host Hessian, the method is ``fire2``, ``precon`` is
-``rgmin_exp``, or the session explicitly selects the L-BFGS line search.
+``rgmin_exp``, the force has no energy (a collective IDPP path), or the
+session explicitly selects the L-BFGS line search.
 For ordinary Euclidean energy minimization eOn uses strong Wolfe L-BFGS
 with either the scalar or exponential inverse-Hessian seed. ``step()`` stays one
 ``rgmin_solver_t`` iteration. Both paths give ``fire``, ``fire2`` and
@@ -202,6 +203,15 @@ window used by the rematch INI. The pair / Lindh matrix is still
 built in eOn. Two-loop plus that matrix is \(H_0 = P^{-1}\);
 ``qn_step = newton`` is regularized Newton on the same ``P``.
 ``method = newton`` is a different, memoryless Newton solver.
+
+A band and a min-mode saddle search follow a force that no energy belongs
+to, so no energy can judge their steps and ``accept`` does not apply.
+There ``method = lbfgs`` takes one step of at most ``max_move`` per force
+call, with the memory resets and the first scale of eOn's own L-BFGS, and
+``fire``, ``fire2``, ``quickmin`` and ``bb`` take one force call per step
+as well. The other methods search along a line for a lower energy. They
+are for minimizations. The search ends at the tolerance of the band or of
+the saddle search, also when ``[Optimizer] converged_force`` is larger.
 
 The native ``[LBFGS]`` optimizer is unchanged. ``lbfgs_step``,
 ``lbfgs_precon``, and ``lbfgs_accept`` still drive it, and the
