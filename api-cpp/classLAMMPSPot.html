@@ -1549,7 +1549,7 @@ Additional Inherited Members</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Whether NEB should create separate Potential instances per image for true parallel force evaluation. </p>
-<p>When true, NEB calls makePotential() once per image instead of sharing one instance. Override in potentials that use internal mutexes (e.g. <a class="el" href="classMetatomicPotential.html" title="A potential class that uses a metatomic model for energy and force calculations.">MetatomicPotential</a>). </p>
+<p>When true, NEB takes one instance per image from makeImagePotential() instead of sharing one. Override in potentials that keep state per geometry or per call. </p>
 
 <p>Reimplemented from <a class="el" href="classeonc_1_1Potential.html#a8b83745c9898990f848daafa4c351c2f">eonc::Potential</a>.</p>
 

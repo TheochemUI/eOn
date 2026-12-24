@@ -514,7 +514,7 @@ data-aria-dark="Switch to auto color mode">
     </span>
   </span>
 </a><div class="edit-this-page">
-  <a href="https://github.com/TheochemUI/eOn/blob/main/docs/source/user_guide/optimizer.md">Edit this page</a>
+  <a href="https://github.com/TheochemUI/eOn/blob/develop/docs/source/user_guide/optimizer.md">Edit this page</a>
 </div><div id="ethical-ad-placement" data-ea-publisher="readthedocs"></div></div>
   </aside>
   <div class="rside-overlay js-menu" role="button" aria-label="Close Table of Contents" aria-controls="rside" aria-expanded="false"></div>
@@ -584,12 +584,12 @@ data-aria-dark="Switch to auto color mode">
 <p>The eOn optimizers skip a line search when taking the steepest-descent step.</p>
 </div>
 <p>There are several other ways in which the <code class="docutils literal notranslate"><span class="pre">eOn</span></code> implementations differ from a
-standard optimizer software suite<a class="footnote-reference brackets" href="#id130" id="id1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a> . Some prominent reasons are:</p>
+standard optimizer software suite<a class="footnote-reference brackets" href="#id132" id="id1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a> . Some prominent reasons are:</p>
 <ul class="simple">
 <li><p>They are written for the <a class="reference internal" href="neb.html"><span class="std std-doc">Nudged elastic band</span></a>, whose energy surface has no
 closed form</p>
 <ul>
-<li><p>Especially in the global band optimization approach <span id="id2">[<a class="reference internal" href="#id82" title="Daniel Sheppard, Rye Terrell, and Graeme Henkelman. Optimization methods for finding minimum energy paths. The Journal of Chemical Physics, 128(13):134106, April 2008. doi:10.1063/1.2841941.">OPT_STH08</a>]</span>.</p></li>
+<li><p>Especially in the global band optimization approach <span id="id2">[<a class="reference internal" href="#id84" title="Daniel Sheppard, Rye Terrell, and Graeme Henkelman. Optimization methods for finding minimum energy paths. The Journal of Chemical Physics, 128(13):134106, April 2008. doi:10.1063/1.2841941.">OPT_STH08</a>]</span>.</p></li>
 </ul>
 </li>
 <li><p>They are specialized for atomic systems</p></li>
@@ -1071,10 +1071,9 @@ configure error. <code class="docutils literal notranslate"><span class="pre">-D
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">cargo<span class="w"> </span>cinstall<span class="w"> </span>--release<span class="w"> </span>--features<span class="w"> </span>capi<span class="w"> </span>--prefix<span class="o">=</span><span class="s2">&quot;</span><span class="nv">$PREFIX</span><span class="s2">&quot;</span>
 </span></pre></div>
 </div>
-<p>rgmin 0.5.0 and 0.6.0, as well as the LI-NEB build’s pinned 0.7.0
-candidate, install the C header and its DLPack dependency. With an
-older checkout that generates its header, copy the C++-compatible headers
-from that checkout into the same prefix:</p>
+<p>rgmin 0.5.0 and newer install the C header and its DLPack dependency.
+With an older checkout that generates its header, copy the C++-compatible
+headers from that checkout into the same prefix:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">cp<span class="w"> </span>include/rgmin.h<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$PREFIX</span><span class="s2">/include/&quot;</span>
 </span><span data-line="2">cp<span class="w"> </span>-r<span class="w"> </span>include/dlpack<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$PREFIX</span><span class="s2">/include/&quot;</span>
 </span></pre></div>
@@ -1109,7 +1108,8 @@ checks the eindir ABI stamp, the gradient feature bit, and the semantic
 descriptor (eV, angstrom, analytic forces) before dispatch.
 <code class="docutils literal notranslate"><span class="pre">Optimizer::run</span></code> then calls <code class="docutils literal notranslate"><span class="pre">rgmin_minimize_eindir</span></code> unless the step
 needs a host Hessian, the method is <code class="docutils literal notranslate"><span class="pre">fire2</span></code>, <code class="docutils literal notranslate"><span class="pre">precon</span></code> is
-<code class="docutils literal notranslate"><span class="pre">rgmin_exp</span></code>, or the session explicitly selects the L-BFGS line search.
+<code class="docutils literal notranslate"><span class="pre">rgmin_exp</span></code>, the force has no energy (a collective IDPP path), or the
+session explicitly selects the L-BFGS line search.
 For ordinary Euclidean energy minimization eOn uses strong Wolfe L-BFGS
 with either the scalar or exponential inverse-Hessian seed. <code class="docutils literal notranslate"><span class="pre">step()</span></code> stays one
 <code class="docutils literal notranslate"><span class="pre">rgmin_solver_t</span></code> iteration. Both paths give <code class="docutils literal notranslate"><span class="pre">fire</span></code>, <code class="docutils literal notranslate"><span class="pre">fire2</span></code> and
@@ -1137,12 +1137,20 @@ window used by the rematch INI. The pair / Lindh matrix is still
 built in eOn. Two-loop plus that matrix is (H_0 = P^{-1});
 <code class="docutils literal notranslate"><span class="pre">qn_step</span> <span class="pre">=</span> <span class="pre">newton</span></code> is regularized Newton on the same <code class="docutils literal notranslate"><span class="pre">P</span></code>.
 <code class="docutils literal notranslate"><span class="pre">method</span> <span class="pre">=</span> <span class="pre">newton</span></code> is a different, memoryless Newton solver.</p>
+<p>A band and a min-mode saddle search follow a force that no energy belongs
+to, so no energy can judge their steps and <code class="docutils literal notranslate"><span class="pre">accept</span></code> does not apply.
+There <code class="docutils literal notranslate"><span class="pre">method</span> <span class="pre">=</span> <span class="pre">lbfgs</span></code> takes one step of at most <code class="docutils literal notranslate"><span class="pre">max_move</span></code> per force
+call, with the memory resets and the first scale of eOn’s own L-BFGS, and
+<code class="docutils literal notranslate"><span class="pre">fire</span></code>, <code class="docutils literal notranslate"><span class="pre">fire2</span></code>, <code class="docutils literal notranslate"><span class="pre">quickmin</span></code> and <code class="docutils literal notranslate"><span class="pre">bb</span></code> take one force call per step
+as well. The other methods search along a line for a lower energy. They
+are for minimizations. The search ends at the tolerance of the band or of
+the saddle search, also when <code class="docutils literal notranslate"><span class="pre">[Optimizer]</span> <span class="pre">converged_force</span></code> is larger.</p>
 <p>The native <code class="docutils literal notranslate"><span class="pre">[LBFGS]</span></code> optimizer is unchanged. <code class="docutils literal notranslate"><span class="pre">lbfgs_step</span></code>,
 <code class="docutils literal notranslate"><span class="pre">lbfgs_precon</span></code>, and <code class="docutils literal notranslate"><span class="pre">lbfgs_accept</span></code> still drive it, and the
 rgmin adapter falls back to them when the <code class="docutils literal notranslate"><span class="pre">[Xtsci]</span></code> fields are
 left at their defaults.</p>
 <p><code class="docutils literal notranslate"><span class="pre">precon</span> <span class="pre">=</span> <span class="pre">rgmin_exp</span></code> is the Exp preconditioner of
-<span id="id3">Packwood <em>et al.</em> [<a class="reference internal" href="#id72" title="David Packwood, James Kermode, Letif Mones, Noam Bernstein, John Woolley, Nicholas Gould, Christoph Ortner, and Gábor Csányi. A universal preconditioner for simulating condensed phase materials. The Journal of Chemical Physics, 144(16):164109, April 2016. doi:10.1063/1.4947024.">OPT_PKM+16</a>]</span> built inside
+<span id="id3">Packwood <em>et al.</em> [<a class="reference internal" href="#id74" title="David Packwood, James Kermode, Letif Mones, Noam Bernstein, John Woolley, Nicholas Gould, Christoph Ortner, and Gábor Csányi. A universal preconditioner for simulating condensed phase materials. The Journal of Chemical Physics, 144(16):164109, April 2016. doi:10.1063/1.4947024.">OPT_PKM+16</a>]</span> built inside
 rgmin instead of eOn. The adapter sends the minimum-image atom pairs
 within <code class="docutils literal notranslate"><span class="pre">2</span> <span class="pre">r_nn</span></code> (or <code class="docutils literal notranslate"><span class="pre">[LBFGS]</span> <span class="pre">lbfgs_precon_rcut</span></code>) with
 <code class="docutils literal notranslate"><span class="pre">lbfgs_precon_A</span></code>. rgmin assembles the sparse matrix with
@@ -1303,31 +1311,49 @@ switch: in such a build the existing keys pick the rgsaddle path.</p>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">[Nudged</span> <span class="pre">Elastic</span> <span class="pre">Band]</span> <span class="pre">opt_method</span> <span class="pre">=</span> <span class="pre">lbfgs</span></code>, <code class="docutils literal notranslate"><span class="pre">fire</span></code> or <code class="docutils literal notranslate"><span class="pre">xtsci</span></code>, non-geometric spring</p></td>
-<td><p>eOn optimizer on the band objective</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">[Nudged</span> <span class="pre">Elastic</span> <span class="pre">Band]</span> <span class="pre">opt_method</span> <span class="pre">=</span> <span class="pre">lbfgs</span></code>, <code class="docutils literal notranslate"><span class="pre">fire</span></code> or <code class="docutils literal notranslate"><span class="pre">xtsci</span></code>, on a band the session takes</p></td>
+<td><p>optimizer on the band objective</p></td>
 <td><p>rgsaddle band session</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">[Nudged</span> <span class="pre">Elastic</span> <span class="pre">Band]</span> <span class="pre">opt_method</span> <span class="pre">=</span> <span class="pre">cg</span></code>, <code class="docutils literal notranslate"><span class="pre">sd</span></code>, <code class="docutils literal notranslate"><span class="pre">qm</span></code>, or a geometric spring</p></td>
-<td><p>eOn optimizer</p></td>
-<td><p>eOn optimizer</p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">[Nudged</span> <span class="pre">Elastic</span> <span class="pre">Band]</span> <span class="pre">opt_method</span> <span class="pre">=</span> <span class="pre">cg</span></code>, <code class="docutils literal notranslate"><span class="pre">sd</span></code>, <code class="docutils literal notranslate"><span class="pre">qm</span></code>, or any other band</p></td>
+<td><p>optimizer on the band objective</p></td>
+<td><p>optimizer on the band objective</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">[Saddle</span> <span class="pre">Search]</span> <span class="pre">min_mode_method</span> <span class="pre">=</span> <span class="pre">dimer</span></code>, <code class="docutils literal notranslate"><span class="pre">lanczos</span></code> or <code class="docutils literal notranslate"><span class="pre">xtsci</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">[SOAP</span> <span class="pre">NEB]</span> <span class="pre">soap_neb_mode</span> <span class="pre">=</span> <span class="pre">descriptor_riemannian</span></code></p></td>
+<td><p>refused</p></td>
+<td><p>rgsaddle descriptor band session (rgsaddle 2.0.0 or newer)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">[Saddle</span> <span class="pre">Search]</span> <span class="pre">min_mode_method</span> <span class="pre">=</span> <span class="pre">dimer</span></code>, <code class="docutils literal notranslate"><span class="pre">lanczos</span></code> or <code class="docutils literal notranslate"><span class="pre">xtsci</span></code></p></td>
 <td><p>eOn dimer or Lanczos (<code class="docutils literal notranslate"><span class="pre">xtsci</span></code> is an error)</p></td>
 <td><p>rotation in an rgsaddle session</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">min_mode_method</span> <span class="pre">=</span> <span class="pre">davidson</span></code>, <code class="docutils literal notranslate"><span class="pre">gprdimer</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">min_mode_method</span> <span class="pre">=</span> <span class="pre">davidson</span></code>, <code class="docutils literal notranslate"><span class="pre">gprdimer</span></code></p></td>
 <td><p>eOn</p></td>
 <td><p>eOn</p></td>
 </tr>
 </tbody>
 </table>
 </div>
+<p>The session takes a band when it assembles the force that eOn assembles.
+That is a band with</p>
+<ul class="simple">
+<li><p>a uniform spring: no <code class="docutils literal notranslate"><span class="pre">geometric_spring</span></code>, <code class="docutils literal notranslate"><span class="pre">energy_weighted</span></code> or
+<code class="docutils literal notranslate"><span class="pre">onsager_machlup</span></code>;</p></li>
+<li><p>the improved tangent: no <code class="docutils literal notranslate"><span class="pre">old_tangent</span></code>;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">doubly_nudged</span></code> only together with <code class="docutils literal notranslate"><span class="pre">doubly_nudged_switching</span></code>;</p></li>
+<li><p>every fixed atom held on all three axes, and at one place in every
+image, the product included.</p></li>
+</ul>
+<p>The optimizer on the band objective steps every other band, so both builds
+converge on the same force. For <code class="docutils literal notranslate"><span class="pre">opt_method</span> <span class="pre">=</span> <span class="pre">xtsci</span></code> that optimizer is
+rgmin’s, and a build without rgmin refuses the band.</p>
 <p><code class="docutils literal notranslate"><span class="pre">eonclient</span> <span class="pre">--features</span></code> lists <code class="docutils literal notranslate"><span class="pre">rgsaddle</span> <span class="pre">band</span> <span class="pre">and</span> <span class="pre">min-mode</span></code> in such a
 build. In the band session <code class="docutils literal notranslate"><span class="pre">[Xtsci]</span> <span class="pre">method</span> <span class="pre">=</span> <span class="pre">fire</span></code> is the band stepper
 and <code class="docutils literal notranslate"><span class="pre">method</span> <span class="pre">=</span> <span class="pre">lbfgs</span></code> selects the L-BFGS session; <code class="docutils literal notranslate"><span class="pre">opt_method</span> <span class="pre">=</span> <span class="pre">lbfgs</span></code>
 and <code class="docutils literal notranslate"><span class="pre">fire</span></code> pick the matching stepper. <code class="docutils literal notranslate"><span class="pre">[Optimizer]</span> <span class="pre">refine_*</span></code> does not
 apply to a band stepped by rgsaddle. Matter still owns the images, and
-the NEB loop still owns climbing policy, resampling, and the spline.
+the NEB loop owns resampling and the spline. The session chooses its own
+climbing image, by the rule in <a class="reference internal" href="neb.html"><span class="std std-doc">Nudged elastic band</span></a>.
 The surface callback returns a status. The first band request carries
 every image. Later requests carry the interior images, or one image.
 When the coordinates already match, that image stays put and its energy
@@ -1399,11 +1425,11 @@ of the host dimer and does not reach the session.</p>
 <h2>References<a class="headerlink" href="#references" title="Link to this heading">¶</a></h2>
 <div class="docutils container" id="id4">
 <div role="list" class="citation-list">
-<div class="citation" id="id72" role="doc-biblioentry">
+<div class="citation" id="id74" role="doc-biblioentry">
 <span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id3">OPT_PKM+16</a><span class="fn-bracket">]</span></span>
 <p>David Packwood, James Kermode, Letif Mones, Noam Bernstein, John Woolley, Nicholas Gould, Christoph Ortner, and Gábor Csányi. A universal preconditioner for simulating condensed phase materials. <em>The Journal of Chemical Physics</em>, 144(16):164109, April 2016. <a class="reference external" href="https://doi.org/10.1063/1.4947024">doi:10.1063/1.4947024</a>.</p>
 </div>
-<div class="citation" id="id82" role="doc-biblioentry">
+<div class="citation" id="id84" role="doc-biblioentry">
 <span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id2">OPT_STH08</a><span class="fn-bracket">]</span></span>
 <p>Daniel Sheppard, Rye Terrell, and Graeme Henkelman. Optimization methods for finding minimum energy paths. <em>The Journal of Chemical Physics</em>, 128(13):134106, April 2008. <a class="reference external" href="https://doi.org/10.1063/1.2841941">doi:10.1063/1.2841941</a>.</p>
 </div>
@@ -1413,7 +1439,7 @@ of the host dimer and does not reach the session.</p>
 </section>
 <hr class="footnotes docutils" />
 <aside class="footnote-list brackets">
-<aside class="footnote brackets" id="id130" role="doc-footnote">
+<aside class="footnote brackets" id="id132" role="doc-footnote">
 <span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id1">1</a><span class="fn-bracket">]</span></span>
 <p>e.g. as may be found in <code class="docutils literal notranslate"><span class="pre">scipy</span></code> or <code class="docutils literal notranslate"><span class="pre">ceres</span></code> for instance</p>
 </aside>

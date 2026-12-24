@@ -871,6 +871,8 @@ results: dictionary of values, written one “<value> <key>” line each</p>
 <dt class="sig sig-object py" id="eon.fileio.parse_results">
 <span class="sig-prename descclassname"><span class="pre">eon.fileio.</span></span><span class="sig-name descname"><span class="pre">parse_results</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">filein</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/eon/fileio.html#parse_results"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#eon.fileio.parse_results" title="Link to this definition">¶</a></dt>
 <dd><p>Reads a results.dat file and gives a dictionary of the values contained therein</p>
+<p>A line is “<value> <key>”. The key is the last word, because a status text
+such as “Barrier too high” has several.</p>
 </dd></dl>
 
 <dl class="py function">

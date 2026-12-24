@@ -34,6 +34,8 @@ var structeonc_1_1ParametersLoadAccess =
     [ "gp_surrogate_options", "structeonc_1_1ParametersLoadAccess.html#a00ab9f4ca793e1b243147c368338244a", null ],
     [ "gpr_dimer_options", "structeonc_1_1ParametersLoadAccess.html#a4c24a9d7d5f7a5a0387ba0623b6f87bb", null ],
     [ "gpr_dimer_options", "structeonc_1_1ParametersLoadAccess.html#aaf7ac7d434ffe242830db440a94e3403", null ],
+    [ "gpr_pot_options", "structeonc_1_1ParametersLoadAccess.html#acea08677ed341bd0c0b2e6999a62b5e7", null ],
+    [ "gpr_pot_options", "structeonc_1_1ParametersLoadAccess.html#afee95edc47141ab1c8b841654d474d90", null ],
     [ "hessian_options", "structeonc_1_1ParametersLoadAccess.html#a6e91df4f74ac53877d1fc28ff7dbf9bd", null ],
     [ "hessian_options", "structeonc_1_1ParametersLoadAccess.html#a5c626b1fcdf60ad4f69ec26855683fdf", null ],
     [ "hyperdynamics_options", "structeonc_1_1ParametersLoadAccess.html#a18252b6ee22aa298fe83cc2dfdc6b902", null ],

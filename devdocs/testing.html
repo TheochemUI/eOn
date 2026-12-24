@@ -430,7 +430,7 @@ data-aria-dark="Switch to auto color mode">
     </span>
   </span>
 </a><div class="edit-this-page">
-  <a href="https://github.com/TheochemUI/eOn/blob/main/docs/source/devdocs/testing.md">Edit this page</a>
+  <a href="https://github.com/TheochemUI/eOn/blob/develop/docs/source/devdocs/testing.md">Edit this page</a>
 </div><div id="ethical-ad-placement" data-ea-publisher="readthedocs"></div></div>
   </aside>
   <div class="rside-overlay js-menu" role="button" aria-label="Close Table of Contents" aria-controls="rside" aria-expanded="false"></div>
@@ -539,57 +539,62 @@ All tests are registered via meson’s array iteration pattern and run with
 <td><p><code class="docutils literal notranslate"><span class="pre">au_si</span></code></p></td>
 <td><p>ZBL potential switching function</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">test_extpot</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">test_gpr_pot</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">GPRPotTest.cpp</span></code></p></td>
+<td><p>–</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[GPRPot]</span></code> options, and one kernel for the images of a band</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">test_extpot</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">ExtPotTest.cpp</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">extpot</span></code></p></td>
 <td><p>External potential file interface</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">test_proj_rot_trans</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">test_proj_rot_trans</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">ProjectOutRotTransTest.cpp</span></code></p></td>
 <td><p>–</p></td>
 <td><p>Rotation/translation projection</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">test_epicenters</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">test_epicenters</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">EpiCentersTest.cpp</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">Pt_Heptamer_FrozenLayers</span></code></p></td>
 <td><p>Displacement epicenter selection</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">test_storage_order</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">test_storage_order</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">StorageOrderTest.cpp</span></code></p></td>
 <td><p>–</p></td>
 <td><p>Eigen storage order verification</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">test_pot_registry</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">test_pot_registry</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">PotRegistryTest.cpp</span></code></p></td>
 <td><p>–</p></td>
 <td><p>Force call tracking registry</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">test_neb_lj</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">test_neb_lj</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">NEBMorseTest.cpp</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">neb_morse</span></code></p></td>
 <td><p>NEB convergence on Morse cluster</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">test_neb_regression</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">test_neb_regression</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">NEBRegressionTest.cpp</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">neb_morse</span></code></p></td>
 <td><p>NEB regression (CI-NEB barrier)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">test_dimer</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">test_dimer</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">DimerTest.cpp</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">neb_morse</span></code></p></td>
 <td><p>Eigenmode strategy pattern</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">test_saddle</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">test_saddle</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">SaddleSearchTest.cpp</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">neb_morse</span></code></p></td>
 <td><p>MinModeSaddleSearch integration</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">test_confileio</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">test_confileio</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">ConFileIOTest.cpp</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">neb_morse</span></code></p></td>
 <td><p>CON file round-trip I/O</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">test_socket_nwchem</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">test_socket_nwchem</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">SocketNWChemPotTest.cpp</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">nwchem_test</span></code></p></td>
 <td><p>NWChem socket potential (needs nwchem)</p></td>

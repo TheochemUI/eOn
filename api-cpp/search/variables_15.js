@@ -19,8 +19,9 @@ var searchData=
   ['use_5fpath_5ffile_16',['use_path_file',['../structeonc_1_1neb__options__t_1_1endpoint__options__t.html#a21717cbec3dcf5cd247136eaf4cd69b3',1,'eonc::neb_options_t::endpoint_options_t']]],
   ['use_5fpbc_17',['use_pbc',['../structeonc_1_1ira__options__t.html#aef2742750b8cfe52f3ec450e84bc88b7',1,'eonc::ira_options_t']]],
   ['use_5fprune_18',['use_prune',['../structeonc_1_1gpr__dimer__options__t_1_1prune__params__t.html#a9411b70e8d432fcfef0a9574b6998b30',1,'eonc::gpr_dimer_options_t::prune_params_t']]],
-  ['use_5fswitching_19',['use_switching',['../structeonc_1_1neb_1_1DNEB__Projection.html#a86794cbde0892504923b7b8770150265',1,'eonc::neb::DNEB_Projection::use_switching'],['../structeonc_1_1neb__options__t_1_1spring__options__t.html#ab305b24a7c65ef6483633bb218333b70',1,'eonc::neb_options_t::spring_options_t::use_switching']]],
-  ['usedonlast_5f_20',['usedOnLast_',['../classeonc_1_1tunneling_1_1RingPolymerPotential.html#a00502dd1608e81f44aafbfb58d7c4429',1,'eonc::tunneling::RingPolymerPotential']]],
-  ['useperiodicboundaries_21',['usePeriodicBoundaries',['../classeonc_1_1Matter.html#aaf6a7b6df1641c0e351abefb3bf5f6bd',1,'eonc::Matter::usePeriodicBoundaries'],['../classMatter.html#aaf6a7b6df1641c0e351abefb3bf5f6bd',1,'Matter::usePeriodicBoundaries']]],
-  ['user_5f_22',['user_',['../classeonc_1_1HostSurfacePotential.html#a4d9b3ecc02b31a644ac2b3b1e2327907',1,'eonc::HostSurfacePotential']]]
+  ['use_5frigid_5fnull_5fdeflation_19',['use_rigid_null_deflation',['../structeonc_1_1gpr__pot__options__t.html#a072eeebf33f4fbd092339e4a882d857d',1,'eonc::gpr_pot_options_t']]],
+  ['use_5fswitching_20',['use_switching',['../structeonc_1_1neb_1_1DNEB__Projection.html#a86794cbde0892504923b7b8770150265',1,'eonc::neb::DNEB_Projection::use_switching'],['../structeonc_1_1neb__options__t_1_1spring__options__t.html#ab305b24a7c65ef6483633bb218333b70',1,'eonc::neb_options_t::spring_options_t::use_switching']]],
+  ['usedonlast_5f_21',['usedOnLast_',['../classeonc_1_1tunneling_1_1RingPolymerPotential.html#a00502dd1608e81f44aafbfb58d7c4429',1,'eonc::tunneling::RingPolymerPotential']]],
+  ['useperiodicboundaries_22',['usePeriodicBoundaries',['../classeonc_1_1Matter.html#aaf6a7b6df1641c0e351abefb3bf5f6bd',1,'eonc::Matter::usePeriodicBoundaries'],['../classMatter.html#aaf6a7b6df1641c0e351abefb3bf5f6bd',1,'Matter::usePeriodicBoundaries']]],
+  ['user_5f_23',['user_',['../classeonc_1_1HostSurfacePotential.html#a4d9b3ecc02b31a644ac2b3b1e2327907',1,'eonc::HostSurfacePotential']]]
 ];

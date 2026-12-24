@@ -92,7 +92,7 @@ var searchData=
   ['xtsci_89',['xtsci',['../structeonc_1_1JobResultProvenance.html#a22247e076caf84d623c66ddb8b3c01d5',1,'eonc::JobResultProvenance::xtsci'],['../structeonc_1_1optimizer__options__t.html#acca28ae813934018cd3812df676ef2e1',1,'eonc::optimizer_options_t::xtsci']]],
   ['xtsci_5fmethod_90',['xtsci_method',['../structeonc_1_1optimizer__options__t.html#acc0ff43c401ceac1e05987e84260294d',1,'eonc::optimizer_options_t']]],
   ['xtsci_5ft_91',['xtsci_t',['../structeonc_1_1optimizer__options__t_1_1xtsci__t.html',1,'eonc::optimizer_options_t']]],
-  ['xtsciband_92',['XtsciBand',['../classeonc_1_1XtsciBand.html',1,'eonc::XtsciBand'],['../classeonc_1_1XtsciBand.html#ab57f4bb2ffdb9aa74a6a048bb0dcff5e',1,'eonc::XtsciBand::XtsciBand(NudgedElasticBand &amp;neb, const Parameters &amp;params)'],['../classeonc_1_1XtsciBand.html#acfc36c65ec32d2ecab3d57c430ee7e9f',1,'eonc::XtsciBand::XtsciBand(const XtsciBand &amp;)=delete']]],
+  ['xtsciband_92',['XtsciBand',['../classeonc_1_1XtsciBand.html',1,'eonc::XtsciBand'],['../classeonc_1_1XtsciBand.html#ab57f4bb2ffdb9aa74a6a048bb0dcff5e',1,'eonc::XtsciBand::XtsciBand()']]],
   ['xtsciband_2ecpp_93',['XtsciBand.cpp',['../XtsciBand_8cpp.html',1,'']]],
   ['xtsciband_2eh_94',['XtsciBand.h',['../XtsciBand_8h.html',1,'']]],
   ['xtscibandsurface_95',['xtsciBandSurface',['../classeonc_1_1XtsciBand.html#a58dd62d9064c58a1e4bf7343009cebc1',1,'eonc::XtsciBand::xtsciBandSurface()'],['../namespaceeonc.html#abac49da7032d8cd2918bc7c108ee5a04',1,'eonc::xtsciBandSurface()']]],
