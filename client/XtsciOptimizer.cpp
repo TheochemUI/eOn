@@ -608,10 +608,11 @@ int XtsciOptimizer::run(size_t a_maxIterations, double a_maxMove) {
   // step() stays one session iteration so the host loop keeps its memory.
   // rgmin_minimize_eindir takes no FIRE variant, so fire2 stays on the
   // session. rgmin_exp rebuilds its pair list from step(), so it stays
-  // there too. So does a force without an energy: the entry takes no
-  // acceptance rule either.
+  // there too. So do a manifold and a force without an energy: the entry
+  // takes neither a manifold nor an acceptance rule.
   if (m_eindir != nullptr && m_objf->gradientMatchesEnergy() && !want_hess &&
-      method != RGMIN_FIRE2 && precon != kRgminExp && !usesWolfeLbfgs()) {
+      m_optConfig.opts.xtsci.manifold == "euclidean" && method != RGMIN_FIRE2 &&
+      precon != kRgminExp && !usesWolfeLbfgs()) {
     if (m_x.size() == 0) {
       m_x = m_objf->getPositions();
     }

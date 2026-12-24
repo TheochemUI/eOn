@@ -440,6 +440,79 @@ TEST_CASE("Xtsci.precon = rgmin_exp refuses a host Hessian step",
 
 #endif
 
+namespace {
+
+Parameters manifoldParams(const std::string &a_method,
+                          const std::string &a_manifold) {
+  Parameters params = ljParams(OptType::XTSCI, "eon");
+  auto &xtsci = ParametersLoadAccess::optimizer_options(params).xtsci;
+  xtsci.method = a_method;
+  xtsci.manifold = a_manifold;
+  return params;
+}
+
+/// x.A x / 2. On the unit sphere its minimum is half the lowest eigenvalue.
+class Rayleigh final : public ObjectiveFunction {
+public:
+  explicit Rayleigh(const Parameters &a_params)
+      : ObjectiveFunction(a_params),
+        m_a(4, 4),
+        m_x(4) {
+    m_a << 4.0, 1.0, 0.0, 0.5, //
+        1.0, 3.0, 0.7, 0.0,    //
+        0.0, 0.7, 2.0, 0.3,    //
+        0.5, 0.0, 0.3, 5.0;
+    m_x << 0.5, 0.5, 0.5, 0.5;
+  }
+  double getEnergy() override { return 0.5 * m_x.dot(m_a * m_x); }
+  VectorXd getGradient(bool) override { return m_a * m_x; }
+  void setPositions(const VectorXd &a_x) override { m_x = a_x; }
+  VectorXd getPositions() override { return m_x; }
+  int degreesOfFreedom() override { return static_cast<int>(m_x.size()); }
+  bool isConverged() override { return getConvergence() < tolerance; }
+  double getConvergence() override {
+    const VectorXd g = m_a * m_x;
+    return (g - g.dot(m_x) * m_x).norm();
+  }
+  VectorXd difference(const VectorXd &a_a, const VectorXd &a_b) override {
+    return a_a - a_b;
+  }
+  /// In ascending order.
+  [[nodiscard]] VectorXd eigenvalues() const {
+    return Eigen::SelfAdjointEigenSolver<MatrixXd>(m_a).eigenvalues();
+  }
+
+  static constexpr double tolerance = 1.0e-6;
+
+private:
+  MatrixXd m_a;
+  VectorXd m_x;
+};
+
+} // namespace
+
+TEST_CASE("a complete minimization keeps to its manifold",
+          "[optimizer][rgmin][manifold]") {
+  const auto method = GENERATE(as<std::string>{}, "steepest", "lbfgs");
+  CAPTURE(method);
+  Parameters params = manifoldParams(method, "sphere");
+  ParametersLoadAccess::optimizer_options(params).converged_force = 1.0e-8;
+  auto objf = std::make_shared<Rayleigh>(params);
+  auto solver = eonc::helpers::create::mkOptim(objf, OptType::XTSCI, params);
+  CHECK(solver->run(500, 0.2) == 1);
+  // A vector of four that is divided by its norm is a unit vector up to a few
+  // roundings. A step off the sphere shortens it by far more.
+  CHECK(std::abs(objf->getPositions().norm() - 1.0) <
+        8.0 * std::numeric_limits<double>::epsilon());
+  // A residual r leaves the Rayleigh quotient at most r^2 / gap above the
+  // lowest eigenvalue, where gap is its distance from the second one.
+  const VectorXd levels = objf->eigenvalues();
+  const double above = objf->getEnergy() - 0.5 * levels(0);
+  CAPTURE(above);
+  CHECK(above <
+        Rayleigh::tolerance * Rayleigh::tolerance / (levels(1) - levels(0)));
+}
+
 TEST_CASE("opt_method = xtsci still reads [Xtsci] method",
           "[optimizer][rgmin]") {
   Parameters params = ljParams(OptType::XTSCI, "eon");
