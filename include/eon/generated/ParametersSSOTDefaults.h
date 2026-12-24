@@ -152,5 +152,25 @@ struct GeneratedDefaults {
   static constexpr auto LINEB_IMAGE_HESSIAN_STEP = 0.0;
   static constexpr auto LINEB_ADJACENT_ALIGNMENT = false;
   static constexpr auto LINEB_SEARCH_MODEL = std::string_view{"direct"};
+  static constexpr auto GPRPOT_MODEL_PATH = std::string_view{""};
+  static constexpr auto GPRPOT_TRAINING_PATH = std::string_view{""};
+  static constexpr auto GPRPOT_LIBRARY_PATH = std::string_view{""};
+  static constexpr auto GPRPOT_PROCESS = std::string_view{"gaussian"};
+  static constexpr auto GPRPOT_FIT_OBJECTIVE = std::string_view{"maximum_a_posteriori"};
+  static constexpr auto GPRPOT_PRIOR_MEAN = std::string_view{"constant"};
+  static constexpr auto GPRPOT_LIKELIHOOD_NOISE_VARIANCE = 0.0001;
+  static constexpr auto GPRPOT_MAX_ITERATIONS = 400;
+  static constexpr auto GPRPOT_FUNCTION_TOLERANCE = 0.001;
+  static constexpr auto GPRPOT_SOLUTION_TOLERANCE = 0.001;
+  static constexpr auto GPRPOT_STUDENT_T_SHAPE = 1e-20;
+  static constexpr auto GPRPOT_STUDENT_T_SCALE = 1e-20;
+  static constexpr auto GPRPOT_FROZEN_ACTIVATION_RADIUS = 0.0;
+  static constexpr auto GPRPOT_RFF_FEATURES = 0;
+  static constexpr auto GPRPOT_RFF_FORCE_TOLERANCE_FRACTION = 0.0;
+  static constexpr auto GPRPOT_USE_RIGID_NULL_DEFLATION = false;
+  static constexpr auto GPRPOT_POSTERIOR_SOLVER = std::string_view{"library_default"};
+  static constexpr auto GPRPOT_JITTER_VARIANCE = 0.0001;
+  static constexpr auto GPRPOT_ANSWER_OUTSIDE_SUPPORT = false;
+  static constexpr auto GPRPOT_PREDICT_VARIANCE = true;
 };
 } // namespace eonc::params_ssot

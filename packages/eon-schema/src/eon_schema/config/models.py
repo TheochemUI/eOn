@@ -694,7 +694,8 @@ class PotentialConfig(BaseModel):
        expression and comma-separated terms: lj, morse, zbl, d3, d4).
      - ``ext_pot``: External potential with system call interface.
      - ``fehe``: Potential for iron-hydrogen systems.
-     - ``gpr``: Gaussian process regression potential.
+     - ``gpr``: Gaussian-process model of one set of atoms, through rgpot and
+       libgpridge (``[GPRPot]``).
      - ``lammps``: The LAMMPS potentials.
      - ``lenosky_si``: Lenosky potential, for silicon.
      - ``lj``: Lennard-Jones potential in reduced units (served by rgpot).
@@ -776,6 +777,150 @@ class ZBLPot(BaseModel):
     )
     cut_global: float = Field(
         default=2.5, description="Global cutoff for the ZBL interaction."
+    )
+
+
+class GPRPot(BaseModel):
+    """Gaussian-process model of a potential energy surface (``potential = gpr``)."""
+
+    model_config = ConfigDict(use_attribute_docstrings=True)
+
+    model_path: str = Field(
+        default="",
+        description=(
+            "Trained state written by gpridge (``gp-state.npz``). It fixes the"
+            " fit, so the keys from ``process`` to ``use_rigid_null_deflation``"
+            " keep their defaults. Exactly one of ``model_path`` and"
+            " ``training_path`` is set."
+        ),
+    )
+    training_path: str = Field(
+        default="",
+        description=(
+            "NumPy ``.npz`` archive to fit a model to: ``R`` (n x 3N, Angstrom),"
+            " ``E`` (n, eV), ``G`` = dE/dR (n x 3N, eV/Angstrom) and"
+            " ``atomic_numbers`` (N); optional ``is_frozen`` and ``atom_types``."
+        ),
+    )
+    library_path: str = Field(
+        default="",
+        description=(
+            "The ``libgpridge`` to open. Empty takes the environment variable"
+            " ``GPRIDGE_LIBRARY``, then the search path of the loader."
+        ),
+    )
+    process: Literal["gaussian", "student_t"] = Field(
+        default="gaussian",
+        description=(
+            "``student_t`` marginalizes the signal variance over an"
+            " inverse-gamma prior."
+        ),
+    )
+    fit_objective: Literal["maximum_a_posteriori", "marginal_likelihood"] = Field(
+        default="maximum_a_posteriori",
+        description=(
+            "Objective of the hyperparameter fit: the marginal likelihood with"
+            " the length-scale priors, or alone. The second also fits the noise."
+        ),
+    )
+    prior_mean: Literal["constant", "zbl", "morse"] = Field(
+        default="constant",
+        description=(
+            "Mean the process corrects: the mean of the training energies, the"
+            " Ziegler-Biersack-Littmark repulsion, or Morse pair terms."
+        ),
+    )
+    likelihood_noise_variance: float = Field(
+        default=1.0e-4,
+        gt=0.0,
+        description=(
+            "Noise variance of an energy (eV^2) and of a gradient component"
+            " ((eV/Angstrom)^2)."
+        ),
+    )
+    max_iterations: int = Field(
+        default=400,
+        ge=1,
+        description=(
+            "Iteration limit of the hyperparameter fit. A fit that reaches it is"
+            " used."
+        ),
+    )
+    function_tolerance: float = Field(
+        default=1.0e-3, gt=0.0, description="Tolerance of the fit on the objective."
+    )
+    solution_tolerance: float = Field(
+        default=1.0e-3,
+        gt=0.0,
+        description="Tolerance of the fit on the logarithms of the hyperparameters.",
+    )
+    student_t_shape: float = Field(
+        default=1.0e-20,
+        gt=0.0,
+        description=(
+            "Shape of the inverse-gamma prior of the signal variance. Only with"
+            " ``process = student_t``."
+        ),
+    )
+    student_t_scale: float = Field(
+        default=1.0e-20,
+        gt=0.0,
+        description="Scale of that prior. Only with ``process = student_t``.",
+    )
+    frozen_activation_radius: float = Field(
+        default=0.0,
+        ge=0.0,
+        description=(
+            "Frozen atoms closer than this (Angstrom) to a moving atom in any"
+            " training row enter the model. 0 takes every frozen atom."
+        ),
+    )
+    rff_features: int = Field(
+        default=0,
+        ge=-1,
+        description=(
+            "Random Fourier features behind the posterior. 0 keeps the exact"
+            " posterior, and -1 selects the count on held-out rows."
+        ),
+    )
+    rff_force_tolerance_fraction: float = Field(
+        default=0.0,
+        ge=0.0,
+        lt=1.0,
+        description=(
+            "Held-out force error that the selection accepts, as a fraction. 0"
+            " derives it from the noise. Only with ``rff_features = -1``."
+        ),
+    )
+    use_rigid_null_deflation: bool = Field(
+        default=False,
+        description=(
+            "Deflate rigid motions from the training factorization. Only for"
+            " ``process = gaussian`` without frozen atoms."
+        ),
+    )
+    posterior_solver: Literal["library_default", "hs_svd", "cholesky"] = Field(
+        default="library_default",
+        description="Factorization behind the predictions.",
+    )
+    jitter_variance: float = Field(
+        default=1.0e-4,
+        ge=0.0,
+        description=(
+            "Added to the covariance diagonal, as a fraction of the variance of"
+            " the training energies."
+        ),
+    )
+    answer_outside_support: bool = Field(
+        default=False,
+        description=(
+            "Answer a geometry that no training row is close to. By default such"
+            " a call stops with an error."
+        ),
+    )
+    predict_variance: bool = Field(
+        default=True,
+        description="Return the predictive variance of the energy with each call.",
     )
 
 

@@ -96,6 +96,26 @@ def _split_ini_opt(line):
     return key, line[idx + 1:].strip()
 
 
+def _rgconf_value(value):
+    """Put a value with ``#`` or ``;`` in quotes.
+
+    Both characters belong to the value in this parser. rgconf 0.7.0 and
+    newer start a comment at one that stands outside quotes. Every version
+    takes a pair of quotes around the value off again.
+    """
+    if "#" not in value and ";" not in value:
+        return value
+    for quote in "\"'":
+        if value[0] == value[-1] == quote and value.count(quote) == 2:
+            return value
+    for quote in "\"'":
+        if quote not in value:
+            return quote + value + quote
+    raise ValueError(
+        "rgconf cannot read a value with '#' or ';' and both kinds of "
+        "quotes: %s" % value)
+
+
 def _rgconf_known_pairs(catalog):
     """Casefolded INI aliases mapped back to catalog spelling.
 
@@ -127,7 +147,8 @@ def _filter_ini_to_known(text, pairs, sections, drop_unknown=True):
     Section and key lookup ignores case and repeated whitespace, then the
     emitted header and key use the catalog spelling. A ``:`` delimiter is
     rewritten to ``=``. A trailing comment on a section header is ignored
-    (``[GPR Dimer] ; note``). Values keep embedded ``=`` signs.
+    (``[GPR Dimer] ; note``). Values keep embedded ``=`` signs, and stand in
+    quotes when they contain ``#`` or ``;``.
 
     When *drop_unknown* is true, assignments the catalog does not list are
     omitted so the rest of the file can resolve. Lines that are not
@@ -197,7 +218,7 @@ def _filter_ini_to_known(text, pairs, sections, drop_unknown=True):
             continue
         canon_key = pair[1]
         ensure_header()
-        out.append("%s = %s" % (canon_key, value))
+        out.append("%s = %s" % (canon_key, _rgconf_value(value)))
     if not out:
         return ""
     return "\n".join(out) + "\n"

@@ -143,6 +143,31 @@ def test_path_round_trip(fake_rgconf, tmp_path):
     assert labeled["path"] == "label.ini"
 
 
+@pytest.mark.parametrize(
+    ("value", "sent"),
+    [
+        ("lineb", "lineb"),
+        ("a#b", '"a#b"'),
+        ("a ; b", '"a ; b"'),
+        ('"a#b"', '"a#b"'),
+        ("it's#b", '"it\'s#b"'),
+        ('"a" # "b"', '\'"a" # "b"\''),
+    ],
+)
+def test_hash_and_semicolon_stand_in_quotes(fake_rgconf, value, sent):
+    """rgconf 0.7.0 starts a comment at a ``#`` or ``;`` outside quotes."""
+    listed = resolve_ini_with_rgconf(f"[main]\njob: {value}\n")
+    assert listed["text"] == f"[Main]\njob = {sent}\n"
+    # rgconf judges what the catalog does not list, with the whole value.
+    unlisted = resolve_ini_with_rgconf(f"[Main]\nnote = {value}\n[Own]\nkey = {value}\n")
+    assert unlisted["text"] == f"[Main]\nnote = {sent}\n[Own]\nkey = {sent}\n"
+
+
+def test_a_hash_beside_both_kinds_of_quotes_is_refused(fake_rgconf):
+    with pytest.raises(ValueError, match="both kinds of quotes"):
+        resolve_ini_with_rgconf("[Main]\njob = it's \"a\" # b\n")
+
+
 def test_older_rgconf_is_refused(monkeypatch):
     monkeypatch.setattr(hooks, "ensure_import", lambda *args, **kwargs: object())
     monkeypatch.setattr(hooks, "version", lambda name: "0.5.0")

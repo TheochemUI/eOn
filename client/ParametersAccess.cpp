@@ -104,6 +104,10 @@ const Parameters::mopac_options_t &Parameters::mopac_options() const {
   return impl_->mopac_options_;
 }
 
+const Parameters::gpr_pot_options_t &Parameters::gpr_pot_options() const {
+  return impl_->gpr_pot_options_;
+}
+
 const Parameters::socket_nwchem_options_t &
 Parameters::socket_nwchem_options() const {
   return impl_->socket_nwchem_options_;
@@ -339,6 +343,15 @@ mopac_options_t &ParametersLoadAccess::mopac_options(Parameters &p) {
 const mopac_options_t &
 ParametersLoadAccess::mopac_options(const Parameters &p) {
   return p.impl_->mopac_options_;
+}
+
+gpr_pot_options_t &ParametersLoadAccess::gpr_pot_options(Parameters &p) {
+  return p.ensure_impl().gpr_pot_options_;
+}
+
+const gpr_pot_options_t &
+ParametersLoadAccess::gpr_pot_options(const Parameters &p) {
+  return p.impl_->gpr_pot_options_;
 }
 
 socket_nwchem_options_t &

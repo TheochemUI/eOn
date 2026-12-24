@@ -727,7 +727,61 @@ readFiles(const std::filesystem::path &dir,
   }
   return out;
 }
+
+/// The Morse Pt search above for another job type and min-mode method.
+std::string morsePtSearchConfig(const std::string &job,
+                                const std::string &minMode) {
+  std::string text = kMorsePtSaddleConfig;
+  const auto swap = [&text](const std::string &from, const std::string &to) {
+    text.replace(text.find(from), from.size(), to);
+  };
+  swap("job = saddle_search", "job = " + job);
+  swap("min_mode_method = dimer", "min_mode_method = " + minMode);
+  return text;
+}
 } // namespace
+
+// displacement.con gives the start of a search and, measured from pos.con, its
+// direction. direction.dat of this system is the same unit vector rounded to
+// three decimals, so a search without that file has to find the same saddle.
+TEST_CASE_METHOD(JobIntegrationFixture,
+                 "SaddleSearchJob without direction.dat follows the "
+                 "displacement",
+                 "[job][saddle_search][direction][integration]") {
+  EON_REQUIRE_TEST_DATA("../saddle_search");
+  const auto minMode =
+      GENERATE(as<std::string>{}, "dimer", "lanczos", "davidson");
+  CAPTURE(minMode);
+  std::filesystem::remove(workdir / "direction.dat");
+  writeConfig(morsePtSearchConfig("saddle_search", minMode));
+
+  auto results = runJob();
+
+  REQUIRE(results["termination_reason"] == "0");
+  CHECK(std::stod(results["potential_energy_saddle"]) ==
+        Catch::Approx(-1462.008706).margin(1e-4));
+  CHECK(std::stod(results["final_eigenvalue"]) < 0.0);
+}
+
+TEST_CASE_METHOD(JobIntegrationFixture,
+                 "ProcessSearchJob without direction.dat follows the "
+                 "displacement",
+                 "[job][process_search][direction][integration]") {
+  EON_REQUIRE_TEST_DATA("../saddle_search");
+  const auto minMode =
+      GENERATE(as<std::string>{}, "dimer", "lanczos", "davidson");
+  CAPTURE(minMode);
+  std::filesystem::remove(workdir / "direction.dat");
+  writeConfig(morsePtSearchConfig("process_search", minMode));
+
+  auto results = runJob();
+
+  REQUIRE(results["termination_reason"] == "0");
+  CHECK(std::stod(results["potential_energy_saddle"]) ==
+        Catch::Approx(-1462.008706).margin(1e-4));
+  CHECK(std::stod(results["barrier_reactant_to_product"]) ==
+        Catch::Approx(0.158077).epsilon(1e-3));
+}
 
 TEST_CASE_METHOD(JobIntegrationFixture,
                  "SaddleSearchJob irc keys with irc_after off change no output",

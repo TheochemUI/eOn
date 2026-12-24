@@ -154,10 +154,10 @@ public:
   }
 
   /// Whether this potential's force() can be called from multiple threads
-  /// on the SAME instance. Python-based potentials return false.
-  /// Potentials with internal mutex (MetatomicPotential) return true but
-  /// serialize internally -- use needsPerImageInstance() to check if
-  /// separate instances would enable true parallelism.
+  /// on the SAME instance. Python-based potentials and the rgpot kernels
+  /// return false. A potential that serializes behind a mutex may return
+  /// true -- use needsPerImageInstance() to check if separate instances
+  /// would enable true parallelism.
   [[nodiscard]] virtual bool isThreadSafe() const noexcept { return true; }
 
   /// How the pot is executed. Combine with bitwise or.
@@ -181,10 +181,9 @@ public:
   }
 
   /// Whether NEB should create separate Potential instances per image
-  /// for true parallel force evaluation. When true, NEB calls
-  /// makePotential() once per image instead of sharing one instance.
-  /// Override in potentials that use internal mutexes (e.g.
-  /// MetatomicPotential).
+  /// for true parallel force evaluation. When true, NEB takes one
+  /// instance per image from makeImagePotential() instead of sharing one.
+  /// Override in potentials that keep state per geometry or per call.
   [[nodiscard]] virtual bool needsPerImageInstance() const noexcept {
     return false;
   }

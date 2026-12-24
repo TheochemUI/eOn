@@ -14,6 +14,10 @@
 #include "eon/Parameters.h"
 #include "version.h"
 
+#ifdef WITH_EINDIR
+#include <eindir-core.h>
+#endif
+
 TEST_CASE("legacy optimizer provenance omits xtsci and eindir stamps",
           "[jobresult][provenance]") {
   eonc::JobResultEnvelope env;
@@ -117,6 +121,38 @@ TEST_CASE("a job envelope takes optimizer provenance from Parameters",
   search.provenance = xts;
   REQUIRE(search.toString().find("xtsci optimizer_backend\n") !=
           std::string::npos);
+}
+
+TEST_CASE("an optimizer of rgmin records the eindir ABI it reads through",
+          "[jobresult][provenance]") {
+  // [Optimizer] opt_method = xtsci, and an eOn method moved to rgmin.
+  const auto [method, backend] = GENERATE(table<eonc::OptType, std::string>(
+      {{eonc::OptType::XTSCI, "eon"}, {eonc::OptType::LBFGS, "rgmin"}}));
+  CAPTURE(magic_enum::enum_name(method), backend);
+  eonc::Parameters params;
+  eonc::ParametersLoadAccess::optimizer_options(params).method = method;
+  eonc::ParametersLoadAccess::optimizer_options(params).backend = backend;
+  const auto provenance = eonc::provenanceForJob(params);
+  const std::string text = provenance.text();
+#ifdef WITH_EINDIR
+  const auto stamp = eindir_core_abi_stamp();
+  CHECK(provenance.has_eindir);
+  const auto holds = [&text](auto value, const std::string &key) {
+    return text.find(std::to_string(value) + " optimizer_eindir_" + key +
+                     "\n") != std::string::npos;
+  };
+  CHECK(holds(stamp.abi_major, "abi_major"));
+  CHECK(holds(stamp.abi_minor, "abi_minor"));
+  CHECK(holds(stamp.objective_layout, "objective_layout"));
+  CHECK(holds(stamp.objective_size, "objective_size"));
+  CHECK(holds(stamp.objective_align, "objective_align"));
+  CHECK(holds(stamp.dlpack_major, "dlpack_major"));
+  CHECK(holds(stamp.dlpack_minor, "dlpack_minor"));
+  CHECK(holds(stamp.features, "features"));
+#else
+  CHECK_FALSE(provenance.has_eindir);
+  CHECK(text.find("optimizer_eindir_") == std::string::npos);
+#endif
 }
 
 TEST_CASE("native job results retain the configured rgpot engine",

@@ -133,6 +133,39 @@ TEST_CASE_METHOD(SaddleSearchFixture,
 }
 
 TEST_CASE_METHOD(SaddleSearchFixture,
+                 "MinModeSaddleSearch draws the direction it is not given",
+                 "[saddle_search][direction]") {
+  // A zero direction leaves Lanczos, Davidson and the classic dimer without a
+  // mode: the curvature stays 0 and the search only relaxes.
+  const auto method =
+      GENERATE(as<std::string>{}, "dimer", "classic", "lanczos", "davidson");
+  CAPTURE(method);
+  auto &saddle = ParametersLoadAccess::saddle_search_options(params);
+  saddle.max_iterations = 1;
+  if (method == "lanczos") {
+    saddle.minmode_method = LowestEigenmode::MINMODE_LANCZOS;
+  } else if (method == "davidson") {
+    saddle.minmode_method = LowestEigenmode::MINMODE_DAVIDSON;
+  }
+  ParametersLoadAccess::dimer_options(params).improved = method == "dimer";
+
+  const AtomMatrix none = AtomMatrix::Zero(matter->numberOfAtoms(), 3);
+  const auto modeAfterOneStep = [&](long seed) {
+    eonc::rng::random(seed);
+    auto work = std::make_shared<Matter>(*matter);
+    MinModeSaddleSearch search(work, none, work->getPotentialEnergy(), params,
+                               pot);
+    search.run();
+    CHECK(search.getEigenvalue() != 0.0);
+    return search.getEigenvector();
+  };
+  const AtomMatrix mode = modeAfterOneStep(7);
+  CHECK(mode.norm() == Catch::Approx(1.0));
+  // [Main] random_seed decides the draw.
+  CHECK((modeAfterOneStep(7) - mode).norm() == 0.0);
+}
+
+TEST_CASE_METHOD(SaddleSearchFixture,
                  "MinModeSaddleSearch hits max iterations with low limit",
                  "[saddle_search]") {
   ParametersLoadAccess::saddle_search_options(params).max_iterations = 2;

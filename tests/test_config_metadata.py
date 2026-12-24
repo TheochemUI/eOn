@@ -45,6 +45,7 @@ SECTION_CLASS_NAMES = {
     "IRA": "IRAConfig",
     "BGSD": "BGSDConfig",
     "RgpotPot": "RgpotPot",
+    "GPRPot": "GPRPot",
     "cpmd": "Cpmd",
     "amsel": "AmselConfig",
 }

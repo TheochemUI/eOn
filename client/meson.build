@@ -1792,8 +1792,6 @@ if _gprd_try
         with_gprd = true
         libgprd = libgprd_proj.get_variable('gpr_optim_dep')
         gprd_deps = libgprd_proj.get_variable('gpr_optim_deps')
-        # subdir('potentials/GPRPotential')
-        # potentials += [ gprpot ]
         _args += ['-DWITH_GPRD']
         eonclib_sources += ['AtomicGPDimer.cpp', 'GPRHelpers.cpp']
         _gprd_extra_deps = [libgprd, gprd_deps]
@@ -2754,6 +2752,7 @@ if get_option('with_tests')
         ['test_quantum_free_energy', 'QuantumFreeEnergyTest.cpp', ''],
         ['test_pot', 'PotTest.cpp', 'neb_morse'],
         ['test_rgpot_adapter', 'RgpotAdapterTest.cpp', 'neb_morse'],
+        ['test_gpr_pot', 'GPRPotTest.cpp', ''],
         # ['approve_params', 'ApproveParams.cpp', ''], # needs to handle additional parameters
         ['test_zbl', 'ZBLPotTest.cpp', 'au_si'],
         ['test_extpot', 'ExtPotTest.cpp', 'extpot'],
@@ -2855,7 +2854,10 @@ if get_option('with_tests')
         test_array += [['test_mta_engine_abi', 'MetatomicEngineAbiTest.cpp', '']]
     endif
     if get_option('with_xtb')
-        test_array += [['test_xtb', 'XTBTest.cpp', 'sulfolene']]
+        # The assertions take a fraction of a second. The first evaluation also
+        # loads libxtb and its BLAS (MKL on Windows), and on a busy Windows
+        # runner the program has taken 20 s, and more than the usual 30.
+        test_array += [['test_xtb', 'XTBTest.cpp', 'sulfolene', 300]]
         # With rgsaddle 2.0.0 it also converges two Cartesian and two SOAP
         # bands, about 3500 force calls.
         test_array += [['test_cineb_xtb', 'CINEBXTBTest.cpp', 'cineb_xtb', 300]]
@@ -3061,6 +3063,12 @@ if get_option('with_tests')
             _case_env.set('RGPOT_CPMDC_ENGINE', cpmd_interface_fixture.full_path())
             _case_env.set('RGPOT_CPMD_ENGINE', cpmd_interface_fixture.full_path())
             _case_depends += [cpmd_interface_fixture]
+        endif
+        if test.get(0) in ['test_xtb', 'test_cineb_xtb']
+            # Meson runs one test program per core. xtb would start one OpenMP
+            # thread per core in each of them, and every barrier then waits
+            # until the thread on a busy core is scheduled again.
+            _case_env.set('OMP_NUM_THREADS', '1')
         endif
         if test.get(0) in [
             'test_client_timing',

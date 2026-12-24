@@ -39,13 +39,13 @@ jobs:
             rgsaddle_rev: c6a9f0973958bb62c9156aa7f86fdec0faf1a1b0 # v2.1.0
             rgsaddle_features: capi,descriptor-core
             rgmin_repo: OmniPotentRPC/rgmin
-            rgmin_rev: 4a1bc66118c68e6b204b5b7339d92b386ba2a2a6 # v1.7.0
-            rginstanton_rev: c251a75967f10587990fe75b551f13e0bea69aa8 # v0.6.0
+            rgmin_rev: b864bcf9f921aa9bb2a2a7a2a7d103af334c9f7c # v1.8.0
+            rginstanton_rev: 4bf2d83c1f71a30dbb10eaf2036774a287f3e110 # v0.7.0
             instantons: true
           - label: instantons-only
             rgmin_repo: OmniPotentRPC/rgmin
             rgmin_rev: f2527782713dcf4b4d5d91af9da1bba80c32bc0c
-            rginstanton_rev: c251a75967f10587990fe75b551f13e0bea69aa8 # v0.6.0
+            rginstanton_rev: 4bf2d83c1f71a30dbb10eaf2036774a287f3e110 # v0.7.0
             instantons: true
     name: test (${{ matrix.label }})
     env:
