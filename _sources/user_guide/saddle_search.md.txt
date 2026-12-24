@@ -129,11 +129,13 @@ the classical dimer angle.
 `min_mode_method = gprdimer` runs the Gaussian process dimer of
 {cite:t}`ss-goswamiEfficientImplementationGaussian2025`, with the adaptive
 pruning of {cite:t}`ss-goswamiAdaptivePruningIncreased2025b` under `use_prune`.
-It builds from a checkout of gpridge 0.3.0 in `subprojects/gpr_optim`;
-{doc}`../install/index` has the commands and the revision. Under
-`-Dwith_gprd=auto` (the default) a Linux build links a checkout that
-configures and leaves the dimer off otherwise. `-Dwith_gprd=enabled` stops
-configuration instead. `-Dwith_gprd=disabled` omits the method.
+It builds from a
+`gpr_optim` checkout in `subprojects/gpr_optim`, for example
+`rsync -a ../gpr_optim/ subprojects/gpr_optim/`. Under `-Dwith_gprd=auto`
+(the default) a Linux build links that checkout when it is there and leaves
+the dimer off when it is not. `-Dwith_gprd=enabled` stops configuration
+instead. `-Dwith_gprd=disabled` omits the method. The install page has the same `rsync` next to the
+default `meson setup`.
 
 ## Intrinsic reaction coordinate after the saddle
 
@@ -198,10 +200,9 @@ The refinement is off by default.
 This recipe takes a dimer search that converges at 1e-3 eV/Å and refines its saddle to 1e-5 eV/Å.
 
 1. Build the client against rgsaddle with `meson setup bbdir -Dwith_rgsaddle=true`.
-   The refinement needs rgsaddle C application binary interface (ABI) 1.15 or newer, which rgsaddle 0.2.2 and later releases provide.
+   The refinement needs rgsaddle C application binary interface (ABI) 1.15 or newer, which the pinned rgsaddle 0.2.2 provides.
    Without it, or with an older rgsaddle library loaded, the client stops the job at its start.
-   On a band or another large free set the refinement is faster with rgsaddle 0.3.2, as the measurements below show.
-   eOn's continuous integration (CI) builds and tests the client with rgsaddle 0.2.2, 0.8.0, 0.9.0 and 2.1.0.
+   On a band or another large free set the refinement is faster with rgsaddle 0.3.2, as the measurements below show, but eOn's continuous integration (CI) tests only the pinned rgsaddle.
 2. Add the refinement keys to `[Saddle Search]`, next to the search's own settings.
 
    ```{code-block} ini
@@ -281,7 +282,7 @@ That series builds on the main branch at 276a984 and is not in a release yet.
 | NEB, `benchmarks/data/neb_morse_pt` | 175 | 277, 1.7e-4, 3.1 s | 465, 7.4e-6, 1207 s | 427, 1.8e-6, 3.2 s |
 | NEB, `examples/neb-al` | 401 | 240, 2.2e-4, 0.87 s | not finished after 3600 s | 373, 3.4e-6, 0.90 s |
 
-With rgsaddle 0.2.2:
+With the pinned rgsaddle 0.2.2:
 
 | Case | Free atoms | Search | Refined | Tightened |
 | --- | --- | --- | --- | --- |

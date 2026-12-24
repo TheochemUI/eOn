@@ -254,7 +254,6 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('classeonc_1_1Z
 Public Member Functions</h2></td></tr>
 <tr class="memitem:a7ce4c2d84bf45cc62eecb56cdb13e83a" id="r_a7ce4c2d84bf45cc62eecb56cdb13e83a"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a7ce4c2d84bf45cc62eecb56cdb13e83a">ZBLRepulsiveIDPPObjective</a> (std::shared_ptr&lt; <a class="el" href="classeonc_1_1ObjectiveFunction.html#a7539f6688c5b9e68654bf0a8762e8c34">ObjectiveFunction</a> &gt; idpp, std::shared_ptr&lt; <a class="el" href="classeonc_1_1Potential.html">Potential</a> &gt; zbl, std::vector&lt; <a class="el" href="classMatter.html">Matter</a> &gt; &amp;p, const <a class="el" href="classParameters.html">Parameters</a> &amp;params, double weight=1.0)</td></tr>
 <tr class="memitem:a260d15f235d06ae312d14edebedad6c7" id="r_a260d15f235d06ae312d14edebedad6c7"><td class="memItemLeft">double&#160;</td><td class="memItemRight"><a class="el" href="#a260d15f235d06ae312d14edebedad6c7">getEnergy</a> () override</td></tr>
-<tr class="memitem:a04c8ad56f2fa01a646594a8c6c4d2ed4" id="r_a04c8ad56f2fa01a646594a8c6c4d2ed4"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a04c8ad56f2fa01a646594a8c6c4d2ed4">gradientMatchesEnergy</a> () const override</td></tr>
 <tr class="memitem:ad74a5737ea8d57236b8b5e0ac4221ebd" id="r_ad74a5737ea8d57236b8b5e0ac4221ebd"><td class="memItemLeft">VectorXd&#160;</td><td class="memItemRight"><a class="el" href="#ad74a5737ea8d57236b8b5e0ac4221ebd">getGradient</a> (bool fdstep=false) override</td></tr>
 <tr class="memitem:a40a01577f1935accb593eca541e0653a" id="r_a40a01577f1935accb593eca541e0653a"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a40a01577f1935accb593eca541e0653a">setPositions</a> (const VectorXd &amp;x) override</td></tr>
 <tr class="memitem:ade4690f7ad170f9285ccee04fe5b9924" id="r_ade4690f7ad170f9285ccee04fe5b9924"><td class="memItemLeft">VectorXd&#160;</td><td class="memItemRight"><a class="el" href="#ade4690f7ad170f9285ccee04fe5b9924">getPositions</a> () override</td></tr>
@@ -266,6 +265,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a7539f6688c5b9e68654bf0a8762e8c34 inherit pub_methods_classeonc_1_1ObjectiveFunction" id="r_a7539f6688c5b9e68654bf0a8762e8c34"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="classeonc_1_1ObjectiveFunction.html#a7539f6688c5b9e68654bf0a8762e8c34">ObjectiveFunction</a> (const <a class="el" href="classParameters.html">Parameters</a> &amp;paramsPassed)</td></tr>
 <tr class="memitem:a2757b1b7f7d80d47c033ee32adb8d667 inherit pub_methods_classeonc_1_1ObjectiveFunction" id="r_a2757b1b7f7d80d47c033ee32adb8d667"><td class="memItemLeft">virtual&#160;</td><td class="memItemRight"><a class="el" href="classeonc_1_1ObjectiveFunction.html#a2757b1b7f7d80d47c033ee32adb8d667">~ObjectiveFunction</a> ()</td></tr>
 <tr class="memitem:a1b411c5e39f354a9ec1058e84c172e54 inherit pub_methods_classeonc_1_1ObjectiveFunction" id="r_a1b411c5e39f354a9ec1058e84c172e54"><td class="memItemLeft">virtual bool&#160;</td><td class="memItemRight"><a class="el" href="classeonc_1_1ObjectiveFunction.html#a1b411c5e39f354a9ec1058e84c172e54">supportsFiniteDifferenceCurvature</a> () const</td></tr>
+<tr class="memitem:aa9f96f1fb32c3cdf731ce3ee44050f4c inherit pub_methods_classeonc_1_1ObjectiveFunction" id="r_aa9f96f1fb32c3cdf731ce3ee44050f4c"><td class="memItemLeft">virtual bool&#160;</td><td class="memItemRight"><a class="el" href="classeonc_1_1ObjectiveFunction.html#aa9f96f1fb32c3cdf731ce3ee44050f4c">gradientMatchesEnergy</a> () const</td></tr>
 <tr class="memitem:aed670e2d912830cd74f380930905a874 inherit pub_methods_classeonc_1_1ObjectiveFunction" id="r_aed670e2d912830cd74f380930905a874"><td class="memItemLeft">virtual bool&#160;</td><td class="memItemRight"><a class="el" href="classeonc_1_1ObjectiveFunction.html#aed670e2d912830cd74f380930905a874">pastClimbCeiling</a> ()</td></tr>
 <tr class="memitem:aeeaefd073a29b4e005f8a958684f296f inherit pub_methods_classeonc_1_1ObjectiveFunction" id="r_aeeaefd073a29b4e005f8a958684f296f"><td class="memItemLeft">virtual bool&#160;</td><td class="memItemRight"><a class="el" href="classeonc_1_1ObjectiveFunction.html#aeeaefd073a29b4e005f8a958684f296f">reuseDisplacementCurvature</a> () const</td></tr>
 <tr class="memitem:aa52b364b8d8eb6fcb6cddc409aaa6691 inherit pub_methods_classeonc_1_1ObjectiveFunction" id="r_aa52b364b8d8eb6fcb6cddc409aaa6691"><td class="memItemLeft">virtual std::optional&lt; double &gt;&#160;</td><td class="memItemRight"><a class="el" href="classeonc_1_1ObjectiveFunction.html#aa52b364b8d8eb6fcb6cddc409aaa6691">knownCurvature</a> () const</td></tr>
@@ -465,8 +465,11 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Implements <a class="el" href="classeonc_1_1ObjectiveFunction.html#ac33d8c01a468c94e97e46add563a21c2">eonc::ObjectiveFunction</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="IDPPObjectiveFunction_8hpp_source.html#l00155">155</a> of file <a class="el" href="IDPPObjectiveFunction_8hpp_source.html">IDPPObjectiveFunction.hpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  155</span>{ <span class="keywordflow">return</span> <a class="code hl_variable" href="#a731ba6e0e25013e977ae9c21594cbd69">idpp_obj</a>-&gt;getEnergy(); }</div>
+<p class="definition">Definition at line <a class="el" href="IDPPObjectiveFunction_8hpp_source.html#l00153">153</a> of file <a class="el" href="IDPPObjectiveFunction_8hpp_source.html">IDPPObjectiveFunction.hpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  153</span>                              {</div>
+<div class="line"><span class="lineno">  154</span>    <span class="comment">// IDPP &quot;Energy&quot; (Residual) + ZBL Energy</span></div>
+<div class="line"><span class="lineno">  155</span>    <span class="keywordflow">return</span> <a class="code hl_variable" href="#a731ba6e0e25013e977ae9c21594cbd69">idpp_obj</a>-&gt;getEnergy();</div>
+<div class="line"><span class="lineno">  156</span>  }</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -560,36 +563,6 @@ Additional Inherited Members</h2></td></tr>
 
 <p class="definition">Definition at line <a class="el" href="IDPPObjectiveFunction_8hpp_source.html#l00193">193</a> of file <a class="el" href="IDPPObjectiveFunction_8hpp_source.html">IDPPObjectiveFunction.hpp</a>.</p>
 <div class="fragment"><div class="line"><span class="lineno">  193</span>{ <span class="keywordflow">return</span> <a class="code hl_variable" href="#a731ba6e0e25013e977ae9c21594cbd69">idpp_obj</a>-&gt;getPositions(); }</div>
-</div><!-- fragment -->
-</div>
-</div>
-<a id="a04c8ad56f2fa01a646594a8c6c4d2ed4" name="a04c8ad56f2fa01a646594a8c6c4d2ed4"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a04c8ad56f2fa01a646594a8c6c4d2ed4">&#9670;&#160;</a></span>gradientMatchesEnergy()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">bool eonc::ZBLRepulsiveIDPPObjective::gradientMatchesEnergy </td>
-          <td>(</td>
-          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
-          <td> const</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Reimplemented from <a class="el" href="classeonc_1_1ObjectiveFunction.html#aa9f96f1fb32c3cdf731ce3ee44050f4c">eonc::ObjectiveFunction</a>.</p>
-
-<p class="definition">Definition at line <a class="el" href="IDPPObjectiveFunction_8hpp_source.html#l00156">156</a> of file <a class="el" href="IDPPObjectiveFunction_8hpp_source.html">IDPPObjectiveFunction.hpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  156</span>{ <span class="keywordflow">return</span> <span class="keyword">false</span>; }</div>
 </div><!-- fragment -->
 </div>
 </div>
