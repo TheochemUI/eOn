@@ -1163,7 +1163,7 @@ _lc_pc = dependency(
 )
 _rkr_pc = dependency(
     'readcon-core',
-    version: '>=0.20.0',
+    version: '>=0.27.3',
     method: 'pkg-config',
     required: false,
     allow_fallback: false,
@@ -1193,7 +1193,7 @@ else
     ).get_variable('linkcell_dep')
     readcon_dep = subproject(
         'readcon-core',
-        version: '>=0.20.0',
+        version: '>=0.27.3',
         default_options: {
             'with_tests': false,
             'with_examples': false,
@@ -1332,7 +1332,7 @@ _readcon_db_wheel_dll = []
 _readcon_db_wheel_so = []
 readcon_db_dep = dependency(
     'readcon-db',
-    version: '>=0.1.6',
+    version: '>=0.4.0',
     method: 'pkg-config',
     required: false,
     allow_fallback: false,
@@ -1340,7 +1340,7 @@ readcon_db_dep = dependency(
 if not readcon_db_dep.found()
     readcon_db_proj = subproject(
         'readcon-db',
-        version: '>=0.1.6',
+        version: '>=0.4.0',
         default_options: {
             'with_tests': false,
             'default_library': 'shared',
@@ -1429,7 +1429,7 @@ if not readcon_db_dep.found()
 else
     _readcon_db_version = readcon_db_dep.version()
     if _readcon_db_version == ''
-        _readcon_db_version = '0.1.6'
+        _readcon_db_version = '0.4.0'
     endif
     # A wrap fallback is already found(), and its link line is the cdylib
     # path. A bare -lreadcon_db has no -L under the wheel's conda linker.
@@ -3070,7 +3070,11 @@ if get_option('with_tests')
             # until the thread on a busy core is scheduled again.
             _case_env.set('OMP_NUM_THREADS', '1')
         endif
-        if test.get(0) in ['test_client_timing', 'test_process_search_threading']
+        if test.get(0) in [
+            'test_client_timing',
+            'test_con_restart_exact',
+            'test_process_search_threading',
+        ]
             _case_depends += [ec]
         elif test.get(0) == 'test_serve_spec'
             # Spawn eonclient. The shared test env is one object, so this

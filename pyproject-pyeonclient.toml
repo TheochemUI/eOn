@@ -10,7 +10,9 @@ license = {text = "BSD-3-Clause"}
 requires-python = ">=3.12"
 dependencies = [
     "numpy>=1.26.4",
-    "readcon>=0.20.0",
+    # The bindings hand frames of the client to this package. Same bound as
+    # pyproject.toml, which gives the reason.
+    "readcon>=0.27.3,<0.28",
 ]
 classifiers = [
     "Development Status :: 4 - Beta",

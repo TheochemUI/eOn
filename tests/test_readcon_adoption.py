@@ -1,8 +1,10 @@
-"""readcon-core is pinned at 0.20 and readcon-db holds campaign frames.
+"""Server and client write one CON version, and readcon-db holds campaign frames.
 
 The server writes CON files through the Python package ``readcon`` and the
-client reads them with the readcon-core of the wrap. The package has to stay
-below the release that writes a CON version the client does not read.
+client reads them with the readcon-core of the wrap. A CON file goes both
+ways, so every place that installs ``readcon`` asks for releases that write
+the version of the client. ``readcon-db`` follows the same rule, because
+server and client open one corpus.
 """
 
 import json
@@ -16,14 +18,16 @@ from packaging.specifiers import SpecifierSet
 
 ROOT = Path(__file__).resolve().parents[1]
 
-#: The last readcon that writes CON version 3 and the first that writes 4,
-#: with the readcon-db releases that belong to them.
-LAST_READABLE = {"readcon": "0.23.2", "readcon-db": "0.2.5"}
-FIRST_UNREADABLE = {"readcon": "0.25.0", "readcon-db": "0.3.0"}
+#: The last releases that write CON version 3.
+OLDER_CON_VERSION = {"readcon": "0.23.2", "readcon-db": "0.2.5"}
+#: Releases that write CON version 4, as the client does.
+SAME_CON_VERSION = {"readcon": ("0.27.3",), "readcon-db": ("0.4.0",)}
+#: The next release series. What it writes is not known here.
+NEXT_SERIES = {"readcon": "0.28.0", "readcon-db": "0.5.0"}
 
 
 def _client_con_version() -> int:
-    """The newest CON version the client reads."""
+    """The CON version the client writes, and the newest one it reads."""
     header = (ROOT / "include" / "eon" / "JobResult.h").read_text(encoding="utf-8")
     match = re.search(r"readcon_spec_version = (\d+);", header)
     assert match is not None
@@ -33,13 +37,14 @@ def _client_con_version() -> int:
 def _python_bounds() -> list[tuple[str, str, SpecifierSet]]:
     """(file, package, bound) for every place that installs readcon."""
     bounds = []
-    project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
-    for text in project["project"]["dependencies"]:
-        requirement = Requirement(text)
-        if requirement.name in LAST_READABLE:
-            bounds.append(("pyproject.toml", requirement.name, requirement.specifier))
+    for path in ("pyproject.toml", "pyproject-pyeonclient.toml"):
+        project = tomllib.loads((ROOT / path).read_text(encoding="utf-8"))
+        for text in project["project"]["dependencies"]:
+            requirement = Requirement(text)
+            if requirement.name in SAME_CON_VERSION:
+                bounds.append((path, requirement.name, requirement.specifier))
     pixi = tomllib.loads((ROOT / "pixi.toml").read_text(encoding="utf-8"))
-    for name in LAST_READABLE:
+    for name in SAME_CON_VERSION:
         spec = SpecifierSet(pixi["pypi-dependencies"][name])
         bounds.append(("pixi.toml", name, spec))
     for path in ("environment.yml", "scripts/run_coverage_python.sh"):
@@ -50,15 +55,13 @@ def _python_bounds() -> list[tuple[str, str, SpecifierSet]]:
     return bounds
 
 
-def test_readcon_pin_is_0_20_and_frames_use_the_corpus():
+def test_readcon_pin_is_0_27_and_frames_use_the_corpus():
     wrap = (ROOT / "subprojects" / "readcon-core.wrap").read_text(encoding="utf-8")
-    assert "revision = v0.20.0" in wrap
+    assert "revision = v0.27.3" in wrap
+    overlay = ROOT / "subprojects" / "packagefiles" / "readcon-core" / "meson.build"
+    assert "version: '0.27.3'" in overlay.read_text(encoding="utf-8")
     meson = (ROOT / "client" / "meson.build").read_text(encoding="utf-8")
-    assert "version: '>=0.20.0'" in meson
-    project = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
-    assert "readcon>=0.20.0" in project
-    pixi = (ROOT / "pixi.toml").read_text(encoding="utf-8")
-    assert 'readcon = ">=0.20.0' in pixi
+    assert "version: '>=0.27.3'" in meson
     db = (ROOT / "subprojects" / "readcon-db.wrap").read_text(encoding="utf-8")
     assert "lode-org/readcon-db" in db
     movie = (ROOT / "eon" / "movie.py").read_text(encoding="utf-8")
@@ -67,27 +70,28 @@ def test_readcon_pin_is_0_20_and_frames_use_the_corpus():
     assert "_saddle_text_with_mode(" in catalog
 
 
-def test_installed_readcon_is_0_20_or_newer():
-    try:
-        import readcon
-    except ImportError:
-        pytest.skip("readcon is not installed")
+def test_installed_readcon_is_inside_the_bounds():
+    readcon = pytest.importorskip("readcon")
     version = str(readcon.__version__)
-    parts = tuple(int(piece) for piece in version.split(".")[:2])
-    assert parts >= (0, 20), version
+    for path, name, spec in _python_bounds():
+        if name == "readcon":
+            assert version in spec, (path, version, str(spec))
 
 
-def test_every_readcon_bound_stops_before_the_next_con_version():
+def test_every_readcon_bound_holds_the_releases_with_the_con_version_of_the_client():
     bounds = _python_bounds()
-    assert len(bounds) == 6, bounds
+    assert len(bounds) == 7, bounds
     for path, name, spec in bounds:
-        assert LAST_READABLE[name] in spec, (path, name, str(spec))
-        assert FIRST_UNREADABLE[name] not in spec, (path, name, str(spec))
+        where = (path, name, str(spec))
+        assert OLDER_CON_VERSION[name] not in spec, where
+        for release in SAME_CON_VERSION[name]:
+            assert release in spec, where
+        assert NEXT_SERIES[name] not in spec, where
 
 
-def test_installed_readcon_writes_a_con_version_the_client_reads():
+def test_installed_readcon_writes_the_con_version_of_the_client():
     readcon = pytest.importorskip("readcon")
     frame = readcon.read_con(str(ROOT / "examples" / "akmc-al" / "pos.con"))[0]
     written = readcon.write_con_string([frame])
     metadata = json.loads(written.splitlines()[1])
-    assert metadata["con_spec_version"] <= _client_con_version()
+    assert metadata["con_spec_version"] == _client_con_version()

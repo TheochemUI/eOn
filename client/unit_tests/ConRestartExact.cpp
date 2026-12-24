@@ -17,8 +17,10 @@
 #include "eon/Matter.h"
 #include "eon/Parameters.h"
 
+#include <algorithm>
 #include <cmath>
 #include <cstdint>
+#include <cstdlib>
 #include <cstring>
 #include <filesystem>
 #include <fstream>
@@ -36,6 +38,9 @@
 #include <windows.h>
 #else
 #include <dlfcn.h>
+#include <spawn.h>
+#include <sys/wait.h>
+#include <unistd.h>
 #endif
 
 namespace {
@@ -206,6 +211,8 @@ struct RawCorpus {
   int (*close)(std::size_t) = nullptr;
   int (*append)(std::size_t, std::uint64_t, const char *, const char *,
                 std::uint32_t *) = nullptr;
+  int (*frame_hash)(std::size_t, std::uint64_t, std::uint32_t,
+                    std::uint8_t *) = nullptr;
 };
 
 void *raw_corpus_symbol(const char *name) {
@@ -233,7 +240,11 @@ bool load_raw_corpus(RawCorpus &api) {
   api.append = reinterpret_cast<int (*)(
       std::size_t, std::uint64_t, const char *, const char *, std::uint32_t *)>(
       raw_corpus_symbol("rkrdb_append_trajectory_str"));
-  return api.open != nullptr && api.close != nullptr && api.append != nullptr;
+  api.frame_hash = reinterpret_cast<int (*)(std::size_t, std::uint64_t,
+                                            std::uint32_t, std::uint8_t *)>(
+      raw_corpus_symbol("rkrdb_frame_hash"));
+  return api.open != nullptr && api.close != nullptr && api.append != nullptr &&
+         api.frame_hash != nullptr;
 }
 
 void write_frames(const fs::path &path, const std::vector<std::string> &texts) {
@@ -307,6 +318,77 @@ TEST_CASE("the corpus generation holds the initial frame and the appends",
   fs::remove_all(dir, ec);
 }
 
+TEST_CASE("a client stores its last appended frames when it exits",
+          "[con][corpus]") {
+#ifndef _WIN32
+  const char *client = std::getenv("EONCLIENT");
+  const char *systems = std::getenv("EON_TEST_SYSTEMS_DIR");
+  if (client == nullptr || systems == nullptr ||
+      !eonc::io::corpus_extend_ok()) {
+    SKIP("needs EONCLIENT, EON_TEST_SYSTEMS_DIR and libreadcon_db");
+  }
+  RawCorpus api;
+  REQUIRE(load_raw_corpus(api));
+  const auto dir = corpus_job("eon-corpus-client-exit");
+  fs::copy_file(fs::path(systems) / "neb_morse" / "reactant.con",
+                dir / "pos.con");
+  std::ofstream(dir / "config.ini") << "[Main]\n"
+                                       "job = dynamics\n"
+                                       "temperature = 300\n"
+                                       "random_seed = 42\n"
+                                       "[Potential]\n"
+                                       "potential = lj\n"
+                                       "[Dynamics]\n"
+                                       "time_step = 1.0\n"
+                                       "time = 5.0\n"
+                                       "[Debug]\n"
+                                       "write_movies = true\n";
+  int status = 1;
+  {
+    extern char **environ;
+    const CwdGuard cwd(dir);
+    char *argv[] = {const_cast<char *>(client), nullptr};
+    pid_t pid = 0;
+    REQUIRE(posix_spawn(&pid, client, nullptr, nullptr, argv, environ) == 0);
+    REQUIRE(waitpid(pid, &status, 0) == pid);
+  }
+  REQUIRE(WIFEXITED(status));
+  REQUIRE(WEXITSTATUS(status) == 0);
+
+  // Fewer frames than a group of 64, so the exit alone stores the appended
+  // ones.
+  std::error_code ec;
+  const auto file = fs::weakly_canonical(dir / "dynamics.con", ec);
+  REQUIRE_FALSE(ec);
+  const auto frames = static_cast<std::uint32_t>(disk_xs(file).size());
+  REQUIRE(frames > 1);
+  REQUIRE(frames < 64);
+
+  // Every frame of the movie has the same number of lines.
+  const std::string text = read_bytes(file);
+  const auto lines = std::count(text.begin(), text.end(), '\n') / frames;
+  std::size_t end = 0;
+  for (long line = 0; line < lines; ++line) {
+    end = text.find('\n', end) + 1;
+  }
+  const auto tid =
+      eonc::io::corpus_generation_id(file.string(), text.substr(0, end));
+  std::size_t id = 0;
+  REQUIRE(api.open((file.parent_path() / "readcon.db").string().c_str(), &id) ==
+          0);
+  std::uint32_t stored = 0;
+  std::uint8_t hash[16];
+  while (api.frame_hash(id, tid, stored, hash) == 0) {
+    ++stored;
+  }
+  REQUIRE(api.close(id) == 0);
+  REQUIRE(stored == frames);
+  fs::remove_all(dir, ec);
+#else
+  SKIP("eonclient spawn covers the POSIX client");
+#endif
+}
+
 TEST_CASE("an overwrite with the same first frame starts a corpus generation",
           "[con][corpus]") {
   if (!eonc::io::corpus_extend_ok()) {
@@ -359,17 +441,62 @@ TEST_CASE("an append without a held generation extends the one on disk",
   REQUIRE_FALSE(ec);
   REQUIRE(eonc::io::corpus_generation_of(path) ==
           eonc::io::corpus_generation_id(canonical, first));
-  const auto texts = eonc::io::corpus_generation_frame_texts(path);
-  const auto stored = text_xs(texts, dir / "scratch.con");
-  REQUIRE(stored.size() == xs.size());
-  for (std::size_t i = 0; i < xs.size(); ++i) {
-    REQUIRE_THAT(stored[i], Catch::Matchers::WithinAbs(xs[i], 1e-6));
+  REQUIRE(disk_xs(path) == xs);
+  REQUIRE(text_xs(eonc::io::corpus_generation_frame_texts(path),
+                  dir / "scratch.con") == xs);
+  fs::remove_all(dir, ec);
+}
+
+TEST_CASE("an append extends a generation whose frames hold six decimals",
+          "[con][corpus]") {
+  if (!eonc::io::corpus_extend_ok()) {
+    SKIP("libreadcon_db cannot extend a trajectory");
   }
-  if (xs[1] == 2.123456789) {
-    // The extend stored six decimals; the file holds round-trip text.
-    REQUIRE(texts[1].find("2.123457 ") != std::string::npos);
-    REQUIRE(read_bytes(path).find("2.123456789 ") != std::string::npos);
+  RawCorpus api;
+  REQUIRE(load_raw_corpus(api));
+  const auto dir = corpus_job("eon-corpus-generation-six-decimals");
+  const auto file = dir / "movie.con";
+  MatterHolder hold;
+  std::vector<readcon::ConFrame> one, two;
+  place_cu(*hold.matter, 1.0);
+  one.push_back(eonc::io::matterToConFrame(*hold.matter, nullptr));
+  place_cu(*hold.matter, 2.123456789);
+  two.push_back(eonc::io::matterToConFrame(*hold.matter, nullptr));
+  const std::string first = readcon::write_frames_to_string(one);
+  write_frames(file, {first, readcon::write_frames_to_string(two)});
+
+  // readcon-db 0.1.6 kept the first frame as it was written and gave every
+  // appended frame six decimals.
+  {
+    readcon::ConFrameWriter writer(dir / "scratch.con", 6);
+    writer.extend(two);
   }
+  const std::string rounded = read_bytes(dir / "scratch.con");
+  REQUIRE(rounded.find("2.123457 ") != std::string::npos);
+
+  std::error_code ec;
+  const auto canonical = fs::weakly_canonical(file, ec);
+  REQUIRE_FALSE(ec);
+  const std::string path = canonical.string();
+  const auto tid = eonc::io::corpus_generation_id(path, first);
+  const auto db = (canonical.parent_path() / "readcon.db").string();
+  std::size_t id = 0;
+  std::uint32_t nframes = 0;
+  REQUIRE(api.open(db.c_str(), &id) == 0);
+  REQUIRE(api.append(id, tid, (first + rounded).c_str(), path.c_str(),
+                     &nframes) == 0);
+  REQUIRE(nframes == 2);
+  REQUIRE(api.close(id) == 0);
+
+  eonc::io::forget_corpus_generation(path);
+  eonc::io::resetConAppendState();
+  place_cu(*hold.matter, 3.987654321);
+  REQUIRE(eonc::io::io_ok(hold.matter->matter2con(path, true)));
+  REQUIRE(eonc::io::corpus_generation_of(path) == tid);
+  REQUIRE(disk_xs(path) == std::vector<double>{1.0, 2.123456789, 3.987654321});
+  REQUIRE(text_xs(eonc::io::corpus_generation_frame_texts(path),
+                  dir / "scratch.con") ==
+          std::vector<double>{1.0, 2.123457, 3.987654321});
   fs::remove_all(dir, ec);
 }
 

@@ -11,6 +11,7 @@ aselite-era mini-Atoms type without requiring ASE.
 from __future__ import annotations
 
 import logging
+import math
 from typing import List, Sequence
 
 import numpy as np
@@ -19,6 +20,38 @@ import readcon
 from eon.geometry.cell import box_to_length_angle, length_angle_to_box
 
 logger = logging.getLogger("eon.structure")
+
+# (amu*angstrom^2/eV)^0.5 in seconds. The CON specification fixes the
+# constants to CODATA 2018.
+_NATURAL_TIME = math.sqrt(1.66053906660e-27 * 1e-10 * 1e-10 / 1.602176634e-19)
+_TIME_UNITS = {
+    "fs": 1e-15,
+    "femtosecond": 1e-15,
+    "ps": 1e-12,
+    "picosecond": 1e-12,
+    "ns": 1e-9,
+    "nanosecond": 1e-9,
+    "s": 1.0,
+    "second": 1.0,
+}
+
+
+def _velocity_scale(frame: "readcon.ConFrame") -> float:
+    """Factor from the velocities of a frame to those of :class:`Structure`.
+
+    ``Structure`` holds Angstrom per (amu*Angstrom^2/eV)^0.5. Up to CON
+    version 3 the numbers have that unit whatever ``units.time`` says. From
+    version 4 on ``units.time`` names the unit, and the reader refuses a
+    velocity frame without it.
+    """
+    if frame.spec_version < 4:
+        return 1.0
+    unit = frame.metadata["units"]["time"].replace(" ", "").replace("\t", "")
+    if unit in ("(amu*angstrom^2/eV)^0.5", "(u*\u00c5^2/eV)^0.5"):
+        return 1.0
+    if unit not in _TIME_UNITS:
+        raise ValueError(f"velocities in the time unit {unit!r} of units.time")
+    return _NATURAL_TIME / _TIME_UNITS[unit]
 
 
 def coerce_free(value, n: int) -> np.ndarray:
@@ -315,6 +348,8 @@ class Structure:
 
         p.forces = _section(("fx", "fy", "fz"))
         p.velocities = _section(("vx", "vy", "vz"))
+        if p.velocities is not None:
+            p.velocities *= _velocity_scale(frame)
         meta = getattr(frame, "metadata", None)
         if meta is not None:
             try:

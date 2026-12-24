@@ -24,6 +24,7 @@
 #include <fstream>
 #include <iterator>
 #include <new>
+#include <nlohmann/json.hpp>
 #include <sstream>
 #include <string>
 
@@ -919,6 +920,104 @@ TEST_CASE("convel velocity stays with a fixed atom id", "[confileio][convel]") {
   std::filesystem::remove(dst);
 }
 
+namespace {
+
+/// One free Cu atom at (1, 2, 3) with the velocity (0.1, -0.2, 0.3).
+std::string convelText(int version, const std::string &time) {
+  return "unit\n{\"con_spec_version\":" + std::to_string(version) +
+         ",\"sections\":[\"velocities\"],\"units\":{\"energy\":\"eV\","
+         "\"length\":\"angstrom\",\"time\":\"" +
+         time +
+         "\"}}\n"
+         "10.0 10.0 10.0\n"
+         "90.0 90.0 90.0\n"
+         "\n"
+         "\n"
+         "1\n"
+         "1\n"
+         "63.546\n"
+         "Cu\n"
+         "Coordinates of Component 1\n"
+         "1.0 2.0 3.0 0 1\n"
+         "\n"
+         "Cu\n"
+         "Velocities of Component 1\n"
+         "0.1 -0.2 0.3 0 1\n";
+}
+
+} // namespace
+
+TEST_CASE("convel read takes velocities in the unit the frame names",
+          "[confileio][convel]") {
+  // CON-units.18: the natural time unit is 10.180505710759414 fs.
+  constexpr double kNatural = 10.180505710759414;
+  const auto [version, unit, factor] =
+      GENERATE_COPY(table<int, const char *, double>({
+          {4, "fs", kNatural},
+          {4, "femtosecond", kNatural},
+          {4, "ps", kNatural * 1e-3},
+          {4, "picosecond", kNatural * 1e-3},
+          {4, "ns", kNatural * 1e-6},
+          {4, "nanosecond", kNatural * 1e-6},
+          {4, "s", kNatural * 1e-15},
+          {4, "second", kNatural * 1e-15},
+          {4, "(u*\xC3\x85^2/eV)^0.5", 1.0},
+          {4, "(amu*angstrom^2/eV)^0.5", 1.0},
+          {4, "(amu * angstrom^2 / eV) ^0.5", 1.0},
+          // Before version 4 the label does not count (CON-units.9).
+          {3, "fs", 1.0},
+      }));
+  CAPTURE(version, unit);
+  const auto path = std::filesystem::temp_directory_path() / "_unit.convel";
+  std::ofstream(path) << convelText(version, unit);
+
+  Parameters params;
+  ParametersLoadAccess::potential_options(params).potential = PotType::LJ;
+  auto pot = eonc::helpers::sharePotential(
+      eonc::helpers::makePotential(PotType::LJ, params));
+  Matter loaded(pot, params);
+  REQUIRE(eonc::io::io_ok(eonc::io::convel2matter(loaded, path.string())));
+  const AtomMatrix velocities = loaded.getVelocities();
+  const double file[3] = {0.1, -0.2, 0.3};
+  // Fewer than 13 roundings of at most 2^-53 separate the two sides.
+  constexpr double kBound = 13 * 0x1p-53;
+  for (int axis = 0; axis < 3; ++axis) {
+    if (factor == 1.0) {
+      REQUIRE(velocities(0, axis) == file[axis]);
+    } else {
+      REQUIRE_THAT(velocities(0, axis),
+                   Catch::Matchers::WithinRel(file[axis] * factor, kBound));
+    }
+  }
+  std::filesystem::remove(path);
+}
+
+TEST_CASE("convel read refuses a time unit it cannot convert",
+          "[confileio][convel]") {
+  const auto good = std::filesystem::temp_directory_path() / "_unit_ok.convel";
+  const auto bad = std::filesystem::temp_directory_path() / "_unit_no.convel";
+  std::ofstream(good) << convelText(4, "fs");
+  std::string text = convelText(4, "(u*bohr^2/hartree)^0.5");
+  text.replace(text.find("1.0 2.0 3.0"), 11, "4.0 5.0 6.0");
+  std::ofstream(bad) << text;
+  REQUIRE(readcon::read_first_frame(bad).has_velocities());
+
+  Parameters params;
+  ParametersLoadAccess::potential_options(params).potential = PotType::LJ;
+  auto pot = eonc::helpers::sharePotential(
+      eonc::helpers::makePotential(PotType::LJ, params));
+  Matter loaded(pot, params);
+  REQUIRE(eonc::io::io_ok(eonc::io::convel2matter(loaded, good.string())));
+  const AtomMatrix positions = loaded.getPositions();
+  const AtomMatrix velocities = loaded.getVelocities();
+  REQUIRE(eonc::io::convel2matter(loaded, bad.string()) ==
+          eonc::io::IoStatus::ReadError);
+  REQUIRE(loaded.getPositions() == positions);
+  REQUIRE(loaded.getVelocities() == velocities);
+  std::filesystem::remove(good);
+  std::filesystem::remove(bad);
+}
+
 TEST_CASE("ConFileIO writeTibble produces valid output",
           "[confileio][tibble]") {
   Parameters params;
@@ -1131,7 +1230,49 @@ std::shared_ptr<Matter> make_reactant(Parameters &params,
   m->con2matter(std::string("reactant.con"));
   return m;
 }
+
+/// Line 2 of the first frame of a CON file.
+nlohmann::json line_two(const std::string &path) {
+  std::istringstream text(read_file_text(path));
+  std::string line;
+  std::getline(text, line);
+  std::getline(text, line);
+  return nlohmann::json::parse(line);
+}
 } // namespace
+
+// A frame carries the version of the library that writes it, not the one of
+// the file its metadata was read from.
+TEST_CASE("ConFileIO states the CON version of the writer on a rewritten frame",
+          "[confileio][metadata][spec]") {
+  Parameters params;
+  std::shared_ptr<Potential> pot;
+  auto m = make_reactant(params, pot);
+  const std::string path =
+      (std::filesystem::temp_directory_path() / "_test_rewritten_version.con")
+          .string();
+  const auto written = [&](const eonc::io::ConFrameMetadata *meta) {
+    REQUIRE(eonc::io::io_ok(eonc::io::matter2con(*m, path, false, meta)));
+    auto doc = line_two(path);
+    std::filesystem::remove(path);
+    return doc;
+  };
+
+  const auto plain = written(nullptr);
+  REQUIRE(plain.contains("con_spec_version"));
+  REQUIRE(plain.contains("con_spec_minor"));
+
+  eonc::io::ConFrameMetadata meta;
+  meta.raw_json = R"({"con_spec_version":2,"con_spec_minor":7,)"
+                  R"("con_spec_patch":9,"stage":"movie"})";
+  const auto rewritten = written(&meta);
+  CHECK(rewritten.at("stage") == "movie");
+  for (const auto *key :
+       {"con_spec_version", "con_spec_minor", "con_spec_patch"}) {
+    CAPTURE(key);
+    CHECK(rewritten.value(key, -1) == plain.value(key, -1));
+  }
+}
 
 TEST_CASE("ConFileIO append leaves a complete movie after every frame",
           "[confileio][append]") {
@@ -1408,9 +1549,9 @@ TEST_CASE("writeConForces set after Matter construction is still written",
   std::filesystem::remove(tmpfile);
 }
 
-// Spec minor 1 rejects a velocities section with no units.time. The
-// convel writer records that unit, and the minor-1 reader accepts it.
-TEST_CASE("convel write is accepted by the spec minor 1 reader",
+// CON version 4 requires units.time in a frame with velocities and takes the
+// unit of the numbers from it.
+TEST_CASE("convel write names the unit of its velocities",
           "[confileio][convel][units]") {
   Parameters params;
   ParametersLoadAccess::potential_options(params).potential = PotType::LJ;
@@ -1431,9 +1572,11 @@ TEST_CASE("convel write is accepted by the spec minor 1 reader",
   const auto frame = readcon::read_first_frame(path);
   REQUIRE(frame.has_velocities());
   REQUIRE(frame.atoms().size() == static_cast<size_t>(m->numberOfAtoms()));
-  const auto json = frame.metadata_json();
-  const bool has_time = json.find("\"time\"") != std::string::npos;
-  REQUIRE(has_time);
+  REQUIRE(frame.spec_version() == RKR_CON_SPEC_VERSION);
+  const auto units = nlohmann::json::parse(frame.metadata_json()).at("units");
+  // The second letter is the Angstrom sign in UTF-8.
+  CHECK(units.at("time") == "(u*\xC3\x85^2/eV)^0.5");
+  CHECK(units.at("length") == "angstrom");
   std::filesystem::remove(path);
 }
 

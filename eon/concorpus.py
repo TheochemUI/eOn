@@ -295,9 +295,9 @@ def _normalized_frame(text: str) -> str | None:
 def _same_frame(stored: str | None, disk: str) -> bool:
     """True when a stored frame and a reread disk frame hold the same values.
 
-    readcon-db 0.1.6 writes extended frames with six decimals, while a
-    reread writes round-trip text. Both sides go through that six-decimal
-    writer, so a difference below it does not count.
+    A corpus that readcon-db 0.1.6 wrote holds extended frames with six
+    decimals, while a reread writes round-trip text. Both sides go through a
+    six-decimal writer, so a difference below that does not count.
     """
     if stored is None:
         return False
