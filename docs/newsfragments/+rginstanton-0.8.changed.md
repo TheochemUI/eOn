@@ -1,0 +1,1 @@
+The bundled rginstanton is 0.8.0 instead of 0.7.0. The Morse tutorial keeps its action and its rate. With beads left at 0 the run takes 492 surface calls. With beads set to 8 the rate calculation adds 35 surface calls, 527 in total, and writes eight frames. Building it from source needs Rust 1.89 or newer.

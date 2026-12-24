@@ -1,7 +1,7 @@
 project(
     'rginstanton',
     'c',
-    version: '0.7.0',
+    version: '0.8.0',
     meson_version: '>=1.3.0',
     license: 'MIT',
     default_options: ['warning_level=0'],
