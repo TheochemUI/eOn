@@ -1,7 +1,7 @@
 project(
     'minimage',
     'c',
-    version: '0.3.5',
+    version: '0.3.6',
     meson_version: '>=1.2.0',
     license: 'MIT',
 )
