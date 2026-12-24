@@ -1,0 +1,33 @@
+name: advisories
+# Compares the Cargo.lock of the bundled Rust crates with the RustSec advisory
+# database by the policy in client/rust/eon-rust-abi/deny.toml. The weekly run
+# reports an advisory that is published between two commits.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+  schedule:
+    - cron: "41 5 * * 1"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  cargo-deny:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install uv
+        uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
+      # The manifest names these crates by their path below subprojects/.
+      - name: Fetch the bundled crates
+        run: uvx meson@1.10.1 subprojects download readcon-core linkcell minimage
+      - uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa # v2.1.5
+        with:
+          manifest-path: client/rust/eon-rust-abi/Cargo.toml
+          command: check advisories bans sources

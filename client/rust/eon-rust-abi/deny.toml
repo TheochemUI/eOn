@@ -1,0 +1,25 @@
+# Dependency policy for cargo-deny.
+# The manifest names its crates by their path below subprojects/, so fetch
+# them first:
+#   meson subprojects download readcon-core linkcell minimage
+#   cargo deny --manifest-path client/rust/eon-rust-abi/Cargo.toml \
+#     check advisories bans sources
+
+[graph]
+all-features = true
+
+[advisories]
+version = 2
+yanked = "deny"
+ignore = []
+
+[bans]
+multiple-versions = "warn"
+wildcards = "allow"
+highlight = "all"
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+allow-git = []

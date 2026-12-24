@@ -1,0 +1,1 @@
+A workflow compares the Rust crates that the client links statically with the RustSec advisory database, on every push to `main` and `develop`, on pull requests and once a week. The policy is `client/rust/eon-rust-abi/deny.toml`.
