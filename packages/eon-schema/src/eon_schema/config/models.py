@@ -223,7 +223,7 @@ class AKMCConfig(BaseModel):
         description="The maximum number of KMC transitions in a row. In MPI or continuous mode, eOn will exit after performing this many KMC steps. If this is set to 0, eOn will run forever.",
     )
     confidence_scheme: Literal["old", "new", "sampling", "dynamics", "amsel"] = Field(
-        default="new", description="The scheme used for confidence calculation."
+        default="old", description="The scheme used for confidence calculation."
     )
     """
     Options:
@@ -2923,7 +2923,7 @@ class NudgedElasticBandConfig(BaseModel):
         description="Number of stable iterations before settling on a CI image index.",
     )
     ci_mmf_angle: float = Field(
-        default=0.8,
+        default=0.7071,
         description="Alignment threshold w.r.t NEB mode.",
     )
     ci_mmf_restore_unhelpful: bool = Field(
