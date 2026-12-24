@@ -1,7 +1,7 @@
 [wrap-git]
 directory = linkcell
 url = https://github.com/d-SEAMS/linkcell.git
-revision = v0.8.8
+revision = v0.8.9
 depth = 1
 patch_directory = linkcell
 

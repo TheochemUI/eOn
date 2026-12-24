@@ -1,7 +1,7 @@
 project(
     'linkcell',
     ['c', 'cpp'],
-    version: '0.8.8',
+    version: '0.8.9',
     meson_version: '>=1.2.0',
     license: 'MIT',
     default_options: ['cpp_std=c++17'],
