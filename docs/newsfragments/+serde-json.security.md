@@ -1,0 +1,1 @@
+The Rust crates that the client links statically take `serde_json` 1.0.157, which fixes RUSTSEC-2026-0649, RUSTSEC-2026-0650 and RUSTSEC-2026-0659, and `serde` 1.0.230 in place of the yanked 1.0.229. The JSON of a `.con` header goes through this parser.
