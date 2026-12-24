@@ -241,11 +241,14 @@
     "10242": "docs: merge context7 indexing (#882)",
     "10243": "chore(merge): sync develop into the 3.8.0 release",
     "10259": "chore(stats): refresh public adoption metrics",
-    "10309": "ci(basic): run the configuration tests with rgconf",
-    "10313": "docs(install): describe -Dwith_rgconf",
-    "10314": "chore(release): complete the notes of 3.9.0",
-    "10321": "fix(packaging): keep readcon below the release that writes CON version 4",
-    "10324": "fix(packaging): compile no unit tests in a pip installation"
+    "10308": "ci(basic): run the configuration tests with rgconf",
+    "10312": "docs(install): describe -Dwith_rgconf",
+    "10313": "chore(release): complete the notes of 3.9.0",
+    "10320": "fix(packaging): keep readcon below the release that writes CON version 4",
+    "10323": "fix(packaging): compile no unit tests in a pip installation",
+    "10372": "docs: connect the manual to its dashboard, adoption figures, citations and reading controls",
+    "10373": "docs: share the manual controls with generated API pages",
+    "10376": "docs: publish the project links and reader controls"
   },
   "dcbade17ecc8386a4ee5804354b4994c8ba1d6d8": "update lammps webpage",
   "292bc143343709b10fb7ed150ae5bb493748b289": "gitig: Update",
@@ -492,5 +495,8 @@
   "70c5895c7a3adc19614a02382fcda68986007188": "docs(install): describe -Dwith_rgconf",
   "d33fe017bd8adc21118550ff1661fae0d2ff5aa5": "chore(release): complete the notes of 3.9.0",
   "6a7e6acaf65d8182e5f35e025d1df0d846a0000c": "fix(packaging): keep readcon below the release that writes CON version 4",
-  "cdd3091052708d843862ed89f2a21b19f0b55e84": "fix(packaging): compile no unit tests in a pip installation"
+  "cdd3091052708d843862ed89f2a21b19f0b55e84": "fix(packaging): compile no unit tests in a pip installation",
+  "e69b695b40013d084281e8cb3c9dfaa918c6adcf": "docs: connect the manual to its dashboard, adoption figures, citations and reading controls",
+  "33cb1a2704176819e4b88f0083418f7996b53b35": "docs: share the manual controls with generated API pages",
+  "a4f8a49b7d7268d6527514fffdeb422847626e3b": "docs: publish the project links and reader controls"
 }
