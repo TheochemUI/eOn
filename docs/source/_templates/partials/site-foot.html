@@ -1,24 +1,6 @@
 <footer class="sy-foot">
   <div class="sy-foot-inner sy-container mx-auto">
-    <div class="manual-services" role="group" aria-label="Reading, citations and statistics">
-      <a href="{{ 'https://antics.turtletech.us/share/11182b35-c757-4d15-9907-248cce2282fc' if pagename == 'user_guide/pyeonclient' else 'https://antics.turtletech.us/share/77d22360-dabe-4cf4-aeb5-287b1bd3b71f' }}">
-        <img src="{{ pathto('_static/badges/antics-badge.svg', 1) }}" alt="Stats by Antics" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
-      </a>
-      <a href="{{ 'https://scimap.rgoswami.me/reports/eONpy#adoption' if pagename == 'user_guide/pyeonclient' else 'https://scimap.rgoswami.me/reports/eOn#adoption' }}">
-        <img src="{{ pathto('_static/badges/meerkat-badge.svg', 1) }}" alt="Tracked with Meerkat" width="188" height="36" loading="lazy" referrerpolicy="no-referrer">
-      </a>
-      <a href="{{ 'https://scimap.rgoswami.me/reports/eONpy#citation' if pagename == 'user_guide/pyeonclient' else 'https://scimap.rgoswami.me/reports/eOn#citation' }}">
-        <img src="{{ pathto('_static/badges/ookcite-badge.svg', 1) }}" alt="Cite with OokCite" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
-      </a>
-      <a href="https://snapper.turtletech.us/community/">
-        <img src="{{ pathto('_static/badges/snapper-badge.svg', 1) }}" alt="Read with Snapper" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
-      </a>
-      <button type="button" class="sembr-toggle" aria-pressed="false">
-        One sentence per line <span class="sembr-state">off</span>
-      </button>
-      <a class="service-provider" href="https://turtletech.us/">TurtleTech ehf</a>
-      <a class="service-provider" href="https://www.netlify.com/">Hosted by Netlify</a>
-    </div>
+    {% include "partials/reader-controls.html" %}
     <div class="sy-foot-reserved md:flex justify-between items-center">
       {% include "components/foot-copyright.html" %} {% include
       "partials/foot-socials.html" %}
