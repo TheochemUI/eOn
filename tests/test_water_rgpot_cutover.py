@@ -21,5 +21,5 @@ def test_water_family_uses_the_rgpot_adapters():
     assert "'with_water': get_option('with_water')" in meson
     assert "subdir('potentials/Water')" not in meson
     wrap = (ROOT / "subprojects" / "rgpot.wrap").read_text(encoding="utf-8")
-    assert "revision = 672aef430855036125c902ace024756d682e180a" in wrap
+    assert "revision = 5bb16475da06db0c3b166bebdcd1c99946e285f9" in wrap
     assert "rgpot-eam-al-r2549-literals.patch" not in wrap
