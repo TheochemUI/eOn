@@ -34,18 +34,18 @@ jobs:
             rgmin_rev: d5c80fb682c5c91145b6e8622b4d0da71c50e900
             rginstanton_rev: c16b64bd3feda198886b15095d3a5d3a1c3f6e74 # v0.1.0
             instantons: true
-          - label: saddle-2.1-with-instantons
+          - label: saddle-3.1-with-instantons
             rgsaddle_repo: OmniPotentRPC/rgsaddle
-            rgsaddle_rev: c6a9f0973958bb62c9156aa7f86fdec0faf1a1b0 # v2.1.0
+            rgsaddle_rev: aef557b8753ddd4bc1f91840dd6e2c164b75ecb5 # v3.1.0
             rgsaddle_features: capi,descriptor-core
             rgmin_repo: OmniPotentRPC/rgmin
-            rgmin_rev: b864bcf9f921aa9bb2a2a7a2a7d103af334c9f7c # v1.8.0
-            rginstanton_rev: 4bf2d83c1f71a30dbb10eaf2036774a287f3e110 # v0.7.0
+            rgmin_rev: dc804e4c05a16bd16e807085bce6b37eb3200cc1 # v2.2.0
+            rginstanton_rev: 8cc70672eb5a628e61ef14ce077deda34fdabed9 # v0.8.0
             instantons: true
           - label: instantons-only
             rgmin_repo: OmniPotentRPC/rgmin
             rgmin_rev: f2527782713dcf4b4d5d91af9da1bba80c32bc0c
-            rginstanton_rev: 4bf2d83c1f71a30dbb10eaf2036774a287f3e110 # v0.7.0
+            rginstanton_rev: 8cc70672eb5a628e61ef14ce077deda34fdabed9 # v0.8.0
             instantons: true
     name: test (${{ matrix.label }})
     env:
