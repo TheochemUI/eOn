@@ -591,6 +591,37 @@ TEST_CASE_METHOD(NEBLJFixture, "NEBObjectiveFunction interface",
     REQUIRE(conv > 0.0);
     REQUIRE(std::isfinite(conv));
   }
+
+  SECTION("getMasses has every atom of getPositions, fixed or not") {
+    const long atoms = neb->atoms;
+    for (long i = 1; i <= neb->numImages; ++i) {
+      Matter &image = *neb->path[static_cast<size_t>(i)];
+      image.setFixed(0, 1);
+      for (long atom = 0; atom < atoms; ++atom) {
+        image.setMass(atom, static_cast<double>(100 * i + atom));
+      }
+    }
+    const VectorXd masses = objFunc.getMasses();
+    REQUIRE(3 * masses.size() == objFunc.degreesOfFreedom());
+    for (long i = 1; i <= neb->numImages; ++i) {
+      CHECK(masses((i - 1) * atoms) == static_cast<double>(100 * i));
+      CHECK(masses(i * atoms - 1) == static_cast<double>(100 * i + atoms - 1));
+    }
+  }
+
+  SECTION("one axis of one image fixed leaves no rigid motion") {
+    CHECK(objFunc.hasRigidMotions());
+    neb->path[2]->setFixedMask(3, {false, false, true});
+    CHECK_FALSE(objFunc.hasRigidMotions());
+  }
+
+  SECTION("getPeriodic is that of the images") {
+    CHECK(objFunc.getPeriodic() == neb->path.front()->getPeriodic());
+    for (auto &image : neb->path) {
+      image->setPeriodic(!image->getPeriodic());
+    }
+    CHECK(objFunc.getPeriodic() == neb->path.front()->getPeriodic());
+  }
 }
 
 // --- Edge case tests ---
@@ -1102,6 +1133,43 @@ TEST_CASE("Collective IDPP lastMaxForce ignores frozen atoms",
   using eonc::helpers::create::rgminMethodFor;
   CHECK_FALSE(rgminMethodFor(*idpp, OptType::LBFGS, params));
   CHECK_FALSE(rgminMethodFor(repulsive, OptType::LBFGS, params));
+}
+
+TEST_CASE("an IDPP objective has the masses and the frame of its images",
+          "[neb][idpp][idpp_collective][fixed_atoms]") {
+  const bool held = GENERATE(false, true);
+  CAPTURE(held);
+  Parameters params;
+  ParametersLoadAccess::potential_options(params).potential = PotType::LJ;
+  auto pot = eonc::helpers::sharePotential(
+      eonc::helpers::makePotential(PotType::LJ, params));
+  auto image = std::make_shared<Matter>(pot, params);
+  image->con2matter(std::string("reactant.con"));
+  const long atoms = image->numberOfAtoms();
+  for (long atom = 0; atom < atoms; ++atom) {
+    image->setMass(atom, 1.0 + static_cast<double>(atom));
+  }
+  image->setFixed(0, held ? 1 : 0);
+  image->setPeriodic(held);
+
+  const auto check = [&](ObjectiveFunction &objf, long images) {
+    const VectorXd own = image->getMassesFree();
+    const VectorXd masses = objf.getMasses();
+    REQUIRE(3 * masses.size() == objf.degreesOfFreedom());
+    REQUIRE(masses.size() == images * own.size());
+    CHECK((masses - own.replicate(images, 1)).norm() == 0.0);
+    CHECK(objf.getPeriodic() == held);
+    CHECK(objf.hasRigidMotions() == !held);
+  };
+  IDPPObjectiveFunction single(image, params, MatrixXd::Ones(atoms, atoms));
+  check(single, 1);
+  std::vector<Matter> path(5, *image);
+  auto collective =
+      std::make_shared<CollectiveIDPPObjectiveFunction>(path, params);
+  check(*collective, 3);
+  ZBLRepulsiveIDPPObjective repulsive(
+      collective, eonc::helpers::neb_paths::createZBLPotential(), path, params);
+  check(repulsive, 3);
 }
 
 TEST_CASE_METHOD(NEBLJFixture, "NEB with OCINEB hybrid dimer",

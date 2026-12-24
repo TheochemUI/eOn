@@ -260,6 +260,8 @@ public:
   long int
   numberOfFreeAtoms() const; // return the number of free (or movable) atoms
   long int numberOfFixedAtoms() const; // return the number of fixed atoms
+  /// True when no atom is fixed along any axis.
+  [[nodiscard]] bool everyAxisFree() const;
 
   long
   getForceCalls() const; // return how many force calls that have been performed
@@ -311,6 +313,8 @@ public:
   AtomMatrix getFree() const;
   VectorXd getFreeV() const;
   Eigen::Matrix<double, Eigen::Dynamic, 1> getMasses() const;
+  /// The masses of the atoms of getPositionsFree(), in its order.
+  [[nodiscard]] VectorXd getMassesFree() const;
 
   /// .con column-5 index (pre-grouping); public for I/O / bindings.
   /// Held 64-bit wide: readcon carries the column as a uint64_t, and a

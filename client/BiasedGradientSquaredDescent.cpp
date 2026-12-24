@@ -77,6 +77,9 @@ public:
   void setPositions(const VectorXd &x) { matter.setPositionsFreeV(x); }
   VectorXd getPositions() { return matter.getPositionsFreeV(); }
   int degreesOfFreedom() { return 3 * matter.numberOfFreeAtoms(); }
+  VectorXd getMasses() const override { return matter.getMassesFree(); }
+  bool getPeriodic() const override { return matter.getPeriodic(); }
+  bool hasRigidMotions() const override { return matter.everyAxisFree(); }
   bool isConverged() { return isConvergedH() && isConvergedV(); }
   bool isConvergedH() {
     return getConvergenceH() < params.bgsd_options().h_force_convergence;

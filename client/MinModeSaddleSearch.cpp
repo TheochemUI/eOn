@@ -299,6 +299,9 @@ public:
   }
   VectorXd getPositions() { return matter->getPositionsV(); }
   int degreesOfFreedom() { return 3 * matter->numberOfAtoms(); }
+  VectorXd getMasses() const override { return matter->getMasses(); }
+  bool getPeriodic() const override { return matter->getPeriodic(); }
+  bool hasRigidMotions() const override { return matter->everyAxisFree(); }
   bool isConverged() {
     return getConvergence() < params.saddle_search_options().converged_force;
   }

@@ -658,6 +658,10 @@ long int Matter::numberOfFreeAtoms() const {
   return nAtoms - numberOfFixedAtoms();
 }
 
+bool Matter::everyAxisFree() const {
+  return nAtoms == 0 || impl_->isFixed.maxCoeff() < 0.5;
+}
+
 long Matter::getForceCalls() const { return (forceCalls); }
 
 void Matter::resetForceCalls() {
@@ -863,6 +867,15 @@ AtomMatrix Matter::getAccelerations() {
 
 Matrix<double, Eigen::Dynamic, 1> Matter::getMasses() const {
   return impl_->masses;
+}
+
+VectorXd Matter::getMassesFree() const {
+  getFree(); // ensure freeIndices is up to date
+  VectorXd ret(static_cast<Eigen::Index>(freeIndices.size()));
+  for (size_t j = 0; j < freeIndices.size(); j++) {
+    ret[static_cast<Eigen::Index>(j)] = impl_->masses[freeIndices[j]];
+  }
+  return ret;
 }
 
 void Matter::setPotential(std::shared_ptr<Potential> pot) {

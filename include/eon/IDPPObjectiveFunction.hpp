@@ -66,6 +66,10 @@ public:
     return matter->pbcV(a - b);
   }
 
+  VectorXd getMasses() const override { return matter->getMassesFree(); }
+  bool getPeriodic() const override { return matter->getPeriodic(); }
+  bool hasRigidMotions() const override { return matter->everyAxisFree(); }
+
 private:
   MatrixXd d_target; // The interpolated "ideal" distances
 };
@@ -126,6 +130,19 @@ public:
     // inside
     return a - b;
   }
+
+  VectorXd getMasses() const override {
+    const int nfree = static_cast<int>(path[0].numberOfFreeAtoms());
+    VectorXd masses(nfree * (static_cast<int>(path.size()) - 2));
+    for (size_t i = 1; i < path.size() - 1; ++i) {
+      masses.segment(nfree * static_cast<int>(i - 1), nfree) =
+          path[i].getMassesFree();
+    }
+    return masses;
+  }
+  bool getPeriodic() const override { return path[0].getPeriodic(); }
+  // Every image has the constraints of the first one.
+  bool hasRigidMotions() const override { return path[0].everyAxisFree(); }
 
 private:
   std::vector<Matter> &path;
@@ -198,6 +215,9 @@ public:
   VectorXd difference(const VectorXd &a, const VectorXd &b) override {
     return idpp_obj->difference(a, b);
   }
+  VectorXd getMasses() const override { return idpp_obj->getMasses(); }
+  bool getPeriodic() const override { return idpp_obj->getPeriodic(); }
+  bool hasRigidMotions() const override { return idpp_obj->hasRigidMotions(); }
 };
 
 } // namespace eonc

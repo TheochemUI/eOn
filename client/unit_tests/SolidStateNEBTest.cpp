@@ -303,6 +303,19 @@ TEST_CASE("an unchanged cell leaves the solid-state atomic force unchanged",
   }
 }
 
+TEST_CASE("a solid-state band has cells beside its atoms",
+          "[neb][solid_state]") {
+  Band solid(true, 0.4);
+  // With every atom free only the cells take part in the answer.
+  solid.reactant->setFixed(1, 0);
+  solid.product->setFixed(1, 0);
+  auto neb = solid.neb();
+  auto objective =
+      std::make_shared<eonc::NEBObjectiveFunction>(neb.get(), solid.params);
+  CHECK(objective->getMasses().size() == 0);
+  CHECK_FALSE(objective->hasRigidMotions());
+}
+
 TEST_CASE("a native stress comes with the band's own force call",
           "[neb][solid_state]") {
   Band analytic(true, 0.4);

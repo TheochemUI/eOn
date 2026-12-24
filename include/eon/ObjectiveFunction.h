@@ -56,10 +56,16 @@ public:
   // Packwood/Kermode pair preconditioner: MIC of one Cartesian pair.
   // Default leaves dr unchanged (no cell).
   virtual void minimumImage(Eigen::Ref<Eigen::Vector3d> /*dr*/) const {}
-  // Per-atom masses of the free atoms (length N, not 3N). Empty if unknown.
+  // One mass for each atom of getPositions(), so that three times the length
+  // is degreesOfFreedom(). Empty if unknown.
   virtual VectorXd getMasses() const { return VectorXd(); }
   // True when the geometry uses periodic boundaries (Sella proj_rot off).
   virtual bool getPeriodic() const { return false; }
+  // True when a rigid motion of getPositions() costs no energy, as for a
+  // molecule whose atoms are all free. Taking rigid motions out of a step
+  // would move a fixed atom that is in the vector, and hold the centre of
+  // the free atoms where the fixed ones are not in it.
+  virtual bool hasRigidMotions() const { return true; }
 };
 
 } // namespace eonc

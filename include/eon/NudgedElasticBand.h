@@ -174,8 +174,11 @@ public:
   bool isUncertain();
   double getConvergence();
   VectorXd difference(const VectorXd &a, const VectorXd &b);
-  // One mass per free atom on each interior image, in band order.
+  // One mass for every atom of each interior image, in band order. Empty for
+  // a solid-state band, whose vector also holds the cells.
   VectorXd getMasses() const override;
+  bool getPeriodic() const override;
+  bool hasRigidMotions() const override;
   // The band residual rotates with its tangent and is not a PES gradient.
   bool supportsFiniteDifferenceCurvature() const override { return false; }
   // getEnergy() sums the image energies; the springs are not in it and the

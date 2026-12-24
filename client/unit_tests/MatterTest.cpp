@@ -376,6 +376,32 @@ TEST_CASE("getFree respects per-axis constraints", "[MatterTest][fixed]") {
   REQUIRE(m1->getFixed(0, 1) == 0);
 }
 
+TEST_CASE("getMassesFree has the atoms of getPositionsFree",
+          "[MatterTest][fixed]") {
+  auto [m1, params] = makeLJCluster();
+  const long atoms = m1->numberOfAtoms();
+  for (long atom = 0; atom < atoms; ++atom) {
+    m1->setMass(atom, 1.0 + static_cast<double>(atom));
+  }
+  CHECK(m1->everyAxisFree());
+  CHECK((m1->getMassesFree() - m1->getMasses()).norm() == 0.0);
+
+  // An atom that moves along two axes keeps its place in the vector.
+  m1->setFixedMask(0, {true, false, false});
+  CHECK_FALSE(m1->everyAxisFree());
+  REQUIRE(m1->getMassesFree().size() == atoms);
+  CHECK((m1->getMassesFree() - m1->getMasses()).norm() == 0.0);
+
+  m1->setFixed(0, 1);
+  CHECK_FALSE(m1->everyAxisFree());
+  REQUIRE(3 * m1->getMassesFree().size() == m1->getPositionsFreeV().size());
+  CHECK((m1->getMassesFree() - m1->getMasses().tail(atoms - 1)).norm() == 0.0);
+
+  m1->setFixed(0, 0);
+  CHECK(m1->everyAxisFree());
+  CHECK(m1->getMassesFree().size() == atoms);
+}
+
 TEST_CASE("setForces persist until positions change", "[MatterTest][hfa4]") {
   auto [m1, params] = makeLJCluster();
   static_cast<void>(m1->getPotentialEnergy());
