@@ -35,25 +35,60 @@ def job_result_capnp_path() -> Path:
     raise FileNotFoundError("eon_job_result.capnp not found (package or monorepo)")
 
 
+# Keys of text values. A commit hash of digits only, or of digits around one
+# "e", reads as a number, so the values under these keys are not converted.
+_RESULTS_DAT_TEXT = frozenset(
+    {
+        "termination_reason_text",
+        "job_type",
+        "potential_type",
+        "optimizer",
+        "opt_backend",
+        "xtsci_method",
+        "eindir_abi",
+        "optimizer_backend",
+        "optimizer_provenance_schema",
+        "compatibility_schema",
+        "compatibility_engine_protocol_family",
+        "compatibility_readcon_min_version",
+        "compatibility_eon_schema_min_version",
+        "compatibility_rgpycrumbs_min_version",
+        "compatibility_chemparseplot_min_version",
+        "engine_id",
+        "engine_version",
+        "engine_build_identity",
+        "rgpot_schema",
+        "rgpot_name",
+        "rgpot_backend",
+        "rgpot_version",
+        "rgpot_engine_version",
+    }
+)
+
+
+def _number_or_text(raw: str) -> Any:
+    for number in (int, float):
+        try:
+            return number(raw)
+        except ValueError:
+            pass
+    return raw
+
+
 def results_dat_to_dict(text: str) -> Dict[str, Any]:
-    """Parse classic ``results.dat`` lines into a dict (legacy adapter)."""
+    """Parse ``results.dat`` lines, ``<value> <key>``, into a dict.
+
+    The key is the last word of a line and the value is everything before it:
+    a status text such as ``Barrier too high`` has several words. A value that
+    reads as a number becomes ``int`` or ``float``, unless its key holds text.
+    """
     results: Dict[str, Any] = {}
     for line in text.splitlines():
-        parts = line.split()
+        parts = line.rsplit(None, 1)
         if len(parts) < 2:
             continue
-        key = parts[1]
-        raw = parts[0]
-        if "." in raw or "e" in raw.lower() or "E" in raw:
-            try:
-                results[key] = float(raw)
-                continue
-            except ValueError:
-                pass
-        try:
-            results[key] = int(raw)
-        except ValueError:
-            results[key] = raw
+        raw, key = parts[0].strip(), parts[1]
+        results[key] = raw if key in _RESULTS_DAT_TEXT else _number_or_text(raw)
     return results
 
 
@@ -66,6 +101,19 @@ def dict_to_results_dat(data: Mapping[str, Any]) -> str:
         else:
             lines.append(f"{val} {key}")
     return "\n".join(lines) + ("\n" if lines else "")
+
+
+# The parts of ``ForceCalls``. ``results.dat`` calls them ``force_calls_<part>``.
+_FORCE_CALL_PARTS = (
+    "minimization",
+    "saddle",
+    "prefactors",
+    "neb",
+    "dephase",
+    "dynamics",
+    "refine",
+    "sampling",
+)
 
 
 def job_result_legacy_dict(data: Mapping[str, Any]) -> Dict[str, Any]:
@@ -94,18 +142,9 @@ def job_result_legacy_dict(data: Mapping[str, Any]) -> Dict[str, Any]:
         out["total_force_calls"] = fc["total"]
     elif "force_calls" in data and not isinstance(data["force_calls"], Mapping):
         out["total_force_calls"] = data["force_calls"]
-    for src, dest in (
-        ("minimization", "force_calls_minimization"),
-        ("saddle", "force_calls_saddle"),
-        ("prefactors", "force_calls_prefactors"),
-        ("neb", "force_calls_neb"),
-        ("dephase", "force_calls_dephase"),
-        ("dynamics", "force_calls_dynamics"),
-        ("refine", "force_calls_refine"),
-        ("sampling", "force_calls_sampling"),
-    ):
-        if src in fc:
-            out[dest] = fc[src]
+    for part in _FORCE_CALL_PARTS:
+        if part in fc:
+            out[f"force_calls_{part}"] = fc[part]
     for src, dest in (
         ("potential_energy", "potential_energy"),
         ("potential_energy_saddle", "potential_energy_saddle"),
@@ -221,11 +260,10 @@ def _provenance_from_results(d: Mapping[str, Any]) -> Dict[str, Any]:
     }
     if eindir is not None:
         optimizer["eindir"] = eindir
-    rgpot_version = d.get("rgpot_version", "")
     rgpot = {
         "schema": d.get("rgpot_schema", ""),
         "name": d.get("rgpot_name", d.get("potential_type", "")),
-        "version": rgpot_version if isinstance(rgpot_version, str) else str(rgpot_version),
+        "version": d.get("rgpot_version", ""),
     }
     if d.get("rgpot_backend"):
         rgpot["backend"] = d["rgpot_backend"]
@@ -279,15 +317,15 @@ def job_result_scalars_from_results_dat(text: str) -> Dict[str, Any]:
         "displacement_saddle_distance": d.get("displacement_saddle_distance", 0.0),
         "force_calls": {
             "total": d.get("total_force_calls", d.get("force_calls", 0)),
-            "minimization": d.get("force_calls_minimization", 0),
-            "saddle": d.get("force_calls_saddle", 0),
-            "prefactors": d.get("force_calls_prefactors", 0),
-            "neb": d.get("force_calls_neb", 0),
+            **{part: d.get(f"force_calls_{part}", 0) for part in _FORCE_CALL_PARTS},
         },
         "wall_time_seconds": d.get("time_seconds", 0.0),
         "user_time_seconds": d.get("user_time", 0.0),
         "system_time_seconds": d.get("system_time", 0.0),
     }
+    # The replica dynamics jobs of the client write this key.
+    if "force_calls_minimize" in d:
+        out["force_calls"]["minimization"] = d["force_calls_minimize"]
     if "simulation_time" in d:
         out["simulation_time"] = d["simulation_time"]
         out["md_temperature"] = d.get("md_temperature", 0.0)
@@ -330,6 +368,13 @@ _ENGINE_SNAKE_TO_WIRE = {
     "abi_minor": "abiMinor",
     "layout_revision": "layoutRevision",
     "build_identity": "buildIdentity",
+    "readcon_spec_version": "readconSpecVersion",
+    "readcon_min_version": "readconMinVersion",
+    "eon_schema_min_version": "eonSchemaMinVersion",
+    "rgpycrumbs_min_version": "rgpycrumbsMinVersion",
+    "chemparseplot_min_version": "chemparseplotMinVersion",
+    "rgpot_name": "rgpotName",
+    "rgpot_version": "rgpotVersion",
 }
 _ENGINE_WIRE_TO_SNAKE = {v: k for k, v in _ENGINE_SNAKE_TO_WIRE.items()}
 _ARTIFACT_SNAKE_TO_WIRE = {
@@ -378,7 +423,7 @@ def _artifact_from_wire(data: Mapping[str, Any]) -> Dict[str, Any]:
 
 
 def _landfold_artifacts_to_wire(val: Any) -> list:
-    if not isinstance(val, list):
+    if not isinstance(val, (list, tuple)):
         return []
     return [_artifact_to_wire(item) if isinstance(item, Mapping) else item for item in val]
 
@@ -393,14 +438,14 @@ def job_result_to_wire(data: Mapping[str, Any]) -> Dict[str, Any]:
     """CamelCase dict matching JobResult field names."""
     wire: Dict[str, Any] = {}
     for key, val in data.items():
-        if key == "force_calls" and isinstance(val, Mapping):
+        if key == "force_calls":
+            calls = val if isinstance(val, Mapping) else {"total": val or 0}
             wire["forceCalls"] = {
-                "total": int(val.get("total", 0)),
-                "minimization": int(val.get("minimization", 0)),
-                "saddle": int(val.get("saddle", 0)),
-                "prefactors": int(val.get("prefactors", 0)),
-                "neb": int(val.get("neb", 0)),
+                part: int(calls.get(part, 0)) for part in ("total", *_FORCE_CALL_PARTS)
             }
+            continue
+        if key == "extras" and isinstance(val, Mapping):
+            wire["extras"] = [{"key": str(name), "value": num} for name, num in val.items()]
             continue
         if key in ("landfold_artifacts", "landfoldArtifacts"):
             wire["landfoldArtifacts"] = _landfold_artifacts_to_wire(val)
@@ -454,11 +499,7 @@ def job_result_from_wire(data: Mapping[str, Any]) -> Dict[str, Any]:
     for key, val in data.items():
         if key == "forceCalls" and isinstance(val, Mapping):
             out["force_calls"] = {
-                "total": int(val.get("total", 0)),
-                "minimization": int(val.get("minimization", 0)),
-                "saddle": int(val.get("saddle", 0)),
-                "prefactors": int(val.get("prefactors", 0)),
-                "neb": int(val.get("neb", 0)),
+                part: int(val.get(part, 0)) for part in ("total", *_FORCE_CALL_PARTS)
             }
             continue
         if key == "landfoldArtifacts":
@@ -508,75 +549,63 @@ def job_result_from_wire(data: Mapping[str, Any]) -> Dict[str, Any]:
     return out
 
 
-_ENGINE_TEXT = ("schema", "engineId", "protocolFamily", "buildIdentity")
-_ENGINE_INT = (
-    "protocolMajor",
-    "protocolMinor",
-    "abiMajor",
-    "abiMinor",
-    "layoutRevision",
-)
+def _json_default(val: Any) -> Any:
+    """Python numbers of a NumPy scalar or array."""
+    if hasattr(val, "tolist"):
+        return val.tolist()
+    raise ValueError(f"JobResult cannot hold {val!r:.80}")
 
 
-def _fill_engine_compatibility(node: Any, data: Mapping[str, Any]) -> None:
-    for name in _ENGINE_TEXT:
-        val = data.get(name)
-        if isinstance(val, str):
-            setattr(node, name, val)
-    for name in _ENGINE_INT:
-        if name in data and data[name] is not None:
-            setattr(node, name, int(data[name]))
+def _pack(node: Any, data: Mapping[str, Any], where: str = "JobResult") -> None:
+    """Fill a Cap'n Proto builder from a mapping with the names of its schema.
 
-
-def _fill_landfold_artifacts(msg: Any, artifacts: list) -> None:
-    nodes = msg.init("landfoldArtifacts", len(artifacts))
-    for index, art in enumerate(artifacts):
-        if not isinstance(art, Mapping):
+    A name the schema does not have is left out. A value its field cannot hold
+    raises ``ValueError`` with the path of the field.
+    """
+    fields = node.schema.fields
+    for name, val in data.items():
+        if name not in fields or val is None:
             continue
-        node = nodes[index]
-        for name in ("schema", "sourceRunId", "inputDigest"):
-            val = art.get(name)
-            if isinstance(val, str):
-                setattr(node, name, val)
-        compat = art.get("engineCompatibility")
-        if isinstance(compat, Mapping):
-            _fill_engine_compatibility(node.engineCompatibility, compat)
+        path = f"{where}.{name}"
+        if isinstance(val, Mapping):
+            _pack(node.init(name), val, path)
+        elif (
+            isinstance(val, (list, tuple))
+            and val
+            and all(isinstance(item, Mapping) for item in val)
+        ):
+            items = node.init(name, len(val))
+            for index, item in enumerate(val):
+                _pack(items[index], item, f"{path}[{index}]")
+        else:
+            try:
+                setattr(node, name, val.tolist() if hasattr(val, "tolist") else val)
+            except Exception as exc:
+                raise ValueError(f"{path} cannot hold {val!r:.80}") from exc
+
+
+def _job_result_struct(capnp: Any) -> Any:
+    """The ``JobResult`` struct as pycapnp loads it from the schema file."""
+    include = Path(capnp.__file__).resolve().parent.parent
+    return capnp.load(str(job_result_capnp_path()), imports=[str(include)]).JobResult
 
 
 def job_result_dumps(data: Mapping[str, Any]) -> bytes:
-    """Encode a JobResult dict. Uses pycapnp when installed, else JSON."""
+    """Encode a JobResult dict. Uses pycapnp when installed, else JSON.
+
+    The packed form holds the fields of the schema and leaves out every other
+    name. Both forms raise ``ValueError`` for a value they cannot hold.
+    """
     wire = job_result_to_wire(data)
     try:
         import capnp  # type: ignore
     except ImportError:
         import json
 
-        return json.dumps(wire, separators=(",", ":")).encode("utf-8")
-    schema = capnp.load(str(job_result_capnp_path()), imports=[str(Path(capnp.__file__).resolve().parent.parent)])
-    msg = schema.JobResult.new_message()
-    for key, val in wire.items():
-        if key == "forceCalls" and isinstance(val, Mapping):
-            fc = msg.forceCalls
-            for sub, sval in val.items():
-                if hasattr(fc, sub):
-                    setattr(fc, sub, sval)
-            continue
-        if key == "rgpot" and isinstance(val, Mapping):
-            node = msg.init("rgpot")
-            for field in ("schema", "name", "version", "backend", "engineVersion"):
-                if field in val:
-                    setattr(node, field, val[field])
-            continue
-        if key == "landfoldArtifacts" and isinstance(val, list):
-            _fill_landfold_artifacts(msg, val)
-            continue
-        if isinstance(val, Mapping):
-            continue
-        if hasattr(msg, key):
-            try:
-                setattr(msg, key, val)
-            except Exception:
-                pass
+        text = json.dumps(wire, separators=(",", ":"), default=_json_default)
+        return text.encode("utf-8")
+    msg = _job_result_struct(capnp).new_message()
+    _pack(msg, wire)
     return msg.to_bytes_packed()
 
 
@@ -590,10 +619,8 @@ def job_result_loads(blob: bytes) -> Dict[str, Any]:
         import capnp  # type: ignore
     except ImportError as exc:
         raise ValueError("packed JobResult needs pycapnp") from exc
-    schema = capnp.load(str(job_result_capnp_path()), imports=[str(Path(capnp.__file__).resolve().parent.parent)])
-    msg = schema.JobResult.from_bytes_packed(blob)
-    wire = msg.to_dict()
-    return job_result_from_wire(wire)
+    msg = _job_result_struct(capnp).from_bytes_packed(blob)
+    return job_result_from_wire(msg.to_dict())
 
 
 __all__ = [

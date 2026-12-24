@@ -111,10 +111,18 @@ def server(config: ConfigClass | None = None) -> None:
 
 
 def main() -> None:
-    """Console-script entry point for ``eon-server``."""
+    """Console-script entry point for ``eon-server``.
+
+    The exit status is 1 when the run started clients and none of them
+    finished its job.
+    """
+    from eon import communicator
+
     config = ConfigClass()
     config.init_from_cli(_cli_config_args())
     server(config)
+    if communicator.every_job_failed(config):
+        sys.exit("eon-server: no client finished its job, see their output in the log")
 
 
 if __name__ == "__main__":

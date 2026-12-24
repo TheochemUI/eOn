@@ -85,7 +85,13 @@ server:
   `displace_radius` / `displace_magnitude` kick. No server displacement
   file needed. `random`, `last_atom`, and `least_coordinated` use the
   same client helper.
-- `load` — read a displacement vector from a file written by the server
+- `load` — read the displaced structure from `displacement.con` and the start
+  direction from `direction.dat`, the two files the server writes. Without
+  `direction.dat`, or with one that moves no free atom, the search starts
+  along the displacement from `pos.con` to `displacement.con`.
+
+A min-mode search that gets no direction from either file draws a random one
+from `[Main] random_seed` and says so in the log.
 
 ## Basin hopping
 

@@ -108,6 +108,16 @@ def get_communicator(config: ConfigClass):
     return comm
 
 
+def every_job_failed(config: ConfigClass):
+    """Whether the run of *config* started jobs and finished none of them.
+
+    Only a communicator that runs the clients itself sees how they end. With
+    a queue or MPI ranks the answer is always False.
+    """
+    comm = _comm_by_config_id.get(id(config))
+    return comm is not None and comm.jobs_failed > 0 and comm.jobs_finished == 0
+
+
 class CommunicatorError(Exception):
     pass
 
@@ -177,6 +187,10 @@ def harvest_job_files(jobpath):
 
 
 class Communicator:
+    # Client runs that this process started and saw end, by their outcome.
+    jobs_finished = 0
+    jobs_failed = 0
+
     def __init__(self, scratchpath, bundle_size=1, config: ConfigClass = None):
         if config is None:
             raise TypeError("Communicator requires a ConfigClass instance")
@@ -584,9 +598,11 @@ class Local(Communicator):
             if handle and not handle.closed:
                 handle.close()
         if p.returncode == 0:
+            self.jobs_finished += 1
             logger.info('Job finished: %s' % jobpath)
             return True
         else:
+            self.jobs_failed += 1
             rc = p.returncode
             # stderr is a file (stderr.dat), not a pipe: never call
             # communicate() for it. Read both logs from disk for the failure
@@ -648,11 +664,12 @@ class Local(Communicator):
                         break
                 sleep(0.1)
 
-        # wait for everything to finish
-        for job in self.joblist:
-            p = job[0]
+        # Wait for everything to finish. A checked job leaves the list, so the
+        # next call does not check it a second time.
+        while self.joblist:
+            p = self.joblist[0][0]
             p.wait()
-            self.check_job(job)
+            self.check_job(self.joblist.pop(0))
 
     def cancel_state(self, state):
         return 0

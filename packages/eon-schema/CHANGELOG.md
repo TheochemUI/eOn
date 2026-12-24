@@ -20,6 +20,24 @@
 - ``SaddleSearchConfig.confine_positive_min_force`` is
   ``confine_positive_min_move``, the key the client reads.
 
+### Fixed
+
+- ``results_dat_to_dict`` takes the last word of a line as the key. A status
+  text of several words, ``Barrier too high termination_reason_text``, was
+  stored as ``{"too": "Barrier"}`` and ``status_text`` stayed empty.
+- A build identity that reads as a number, ``12345678`` or ``1234e567``, and
+  the other text records stay text. ``nan`` and ``inf`` become floats.
+- ``job_result_dumps`` writes every field of the schema when pycapnp is
+  installed. The packed form left out ``optimizer``, ``compatibility``, the
+  geometries and the versions in an engine stamp, and it dropped a value that
+  its field could not hold, a NumPy integer for example. NumPy values are now
+  converted, and a value that does not fit raises ``ValueError`` with the name
+  of its field. A name that the schema does not have is still left out.
+- ``force_calls`` keeps all nine counts. ``dephase``, ``dynamics``, ``refine``
+  and ``sampling`` were lost on the wire and not read from ``results.dat``.
+- ``extras`` may be a mapping, and ``landfold_artifacts`` takes the seven
+  version names of an engine stamp in snake case.
+
 ## [0.2.4] — 2026-10-04
 
 ### Added
