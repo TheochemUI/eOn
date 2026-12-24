@@ -13,6 +13,7 @@
 #include "TestUtils.hpp"
 #include "catch2/catch_amalgamated.hpp"
 #include "eon/Matter.h"
+#include "eon/NudgedElasticBand.h"
 #include "eon/ObjectiveFunction.h"
 #include "eon/Optimizer.h"
 #include "eon/Parameters.h"
@@ -29,6 +30,7 @@
 #include <optional>
 #include <stdexcept>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace tests {
@@ -73,7 +75,106 @@ Parameters ljParams(OptType a_method, const std::string &a_backend) {
   return params;
 }
 
+/// Three images between two LJ13 structures. Atom 0 is fixed, and lies at one
+/// place in all of them.
+class FixedAtomBand {
+public:
+  explicit FixedAtomBand(Parameters a_params)
+      : params{withThreeImages(std::move(a_params))},
+        pot{eonc::helpers::sharePotential(
+            eonc::helpers::makePotential(PotType::LJ, params))},
+        band{end("reactant.con"), end("product.con"), params, pot},
+        solver{eonc::helpers::create::mkOptim(
+            std::make_shared<NEBObjectiveFunction>(&band, params),
+            params.optimizer_options().method, params)} {}
+
+  /// The largest move of the fixed atom in an interior image.
+  [[nodiscard]] double fixedAtomMoved() const {
+    double moved = 0.0;
+    for (long i = 1; i <= band.numImages; ++i) {
+      moved = std::max(
+          moved, (band.path[static_cast<size_t>(i)]->getPositions().row(0) -
+                  band.path.front()->getPositions().row(0))
+                     .norm());
+    }
+    return moved;
+  }
+
+  Parameters params;
+  std::shared_ptr<Potential> pot;
+  NudgedElasticBand band;
+  std::unique_ptr<Optimizer> solver;
+
+private:
+  static Parameters withThreeImages(Parameters a_params) {
+    auto &options = ParametersLoadAccess::neb_options(a_params);
+    options.image_count = 3;
+    options.initialization.method = NEBInit::LINEAR;
+    options.endpoints.minimize = false;
+    options.match_endpoints = false;
+    return a_params;
+  }
+  [[nodiscard]] std::shared_ptr<Matter> end(const std::string &a_file) const {
+    auto matter = std::make_shared<Matter>(pot, params);
+    matter->con2matter(a_file);
+    AtomMatrix x = matter->getPositions();
+    const Eigen::RowVector3d shift =
+        Eigen::RowVector3d::Constant(50.0) - x.row(0);
+    x.rowwise() += shift;
+    matter->setPositions(x);
+    matter->setFixed(0, 1);
+    return matter;
+  }
+};
+
 } // namespace
+
+TEST_CASE("lbfgs_project_rigid leaves the fixed atom of a band in place",
+          "[optimizer][neb][fixed_atoms]") {
+#ifdef WITH_RGMIN
+  const OptType method = GENERATE(OptType::LBFGS, OptType::XTSCI);
+#else
+  const OptType method = OptType::LBFGS;
+#endif
+  CAPTURE(static_cast<int>(method));
+  Parameters params = ljParams(method, "eon");
+  ParametersLoadAccess::optimizer_options(params).xtsci.method = "lbfgs";
+  ParametersLoadAccess::optimizer_options(params).lbfgs.project_rigid = true;
+  FixedAtomBand band(params);
+  const AtomMatrix before = band.band.path[2]->getPositions();
+  for (int step = 0; step < 3; ++step) {
+    REQUIRE(band.solver->step(0.1) == 0);
+  }
+  CHECK(band.fixedAtomMoved() == 0.0);
+  CHECK((band.band.path[2]->getPositions() - before).norm() > 1.0e-3);
+}
+
+TEST_CASE("lbfgs_project_rigid relaxes a cluster around a fixed atom",
+          "[optimizer][minimization][fixed_atoms]") {
+#ifdef WITH_RGMIN
+  const auto backend = GENERATE(as<std::string>{}, "eon", "rgmin");
+#else
+  const std::string backend = "eon";
+#endif
+  CAPTURE(backend);
+  Parameters params = ljParams(OptType::LBFGS, backend);
+  ParametersLoadAccess::optimizer_options(params).lbfgs.project_rigid = true;
+  auto lj = eonc::helpers::sharePotential(
+      eonc::helpers::makePotential(PotType::LJ, params));
+  Matter matter(lj, params);
+  matter.con2matter(std::string("reactant.con"));
+  const double eMin = matter.getPotentialEnergy();
+  AtomMatrix pos = matter.getPositions();
+  pos(0, 0) += 0.3;
+  matter.setPositions(pos);
+  matter.setFixed(0, 1);
+  const AtomMatrix start = matter.getPositions();
+  // The free atoms have to follow the fixed one as a whole.
+  CHECK(matter.relax(/*quiet=*/true));
+  CHECK(matter.maxForce() < 0.01);
+  CHECK(matter.getPotentialEnergy() == Catch::Approx(eMin).margin(0.01));
+  CHECK((matter.getPositions().row(0) - start.row(0)).norm() == 0.0);
+}
 
 TEST_CASE("opt_backend picks the rgmin method for each eOn optimizer",
           "[optimizer][rgmin]") {

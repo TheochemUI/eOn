@@ -51,6 +51,9 @@ private:
   [[nodiscard]] Eigen::Vector3d micRij(const Eigen::VectorXd &pos, int i,
                                        int j) const;
   [[nodiscard]] bool usesPrecon() const;
+  // Whether lbfgs_project_rigid applies. A fixed atom of the vector would
+  // move with the frame that the projection takes out.
+  [[nodiscard]] bool projectsRigid() const;
   [[nodiscard]] Eigen::MatrixXd buildPrecon(const Eigen::VectorXd &pos) const;
   [[nodiscard]] Eigen::VectorXd applyH0(const Eigen::VectorXd &q, double H0,
                                         const Eigen::VectorXd &pos) const;

@@ -2266,7 +2266,7 @@ class LBFGSConfig(BaseModel):
     """
     lbfgs_project_rigid: bool = Field(
         default=False,
-        description="Project translation and rotation out of the L-BFGS force and step. Isolated clusters only.",
+        description="Project translation and rotation out of the L-BFGS force and step. Isolated clusters only. No effect with a fixed atom.",
     )
     lbfgs_secant: Literal["standard", "zhangxu"] = Field(
         default="standard",

@@ -83,7 +83,8 @@ Li–Fukushima (2001) rule: keep the pair only if
 `s·y ≥ ε ||s||² ||g||^α`. Isolated clusters can set
 `lbfgs_project_rigid = true` to remove the six rigid-body modes
 from the force and the step (those modes are Hessian-null; they
-should not enter the limited-memory pairs).
+should not enter the limited-memory pairs). The key has no effect on
+a structure or a band with a fixed atom.
 
 Further L-BFGS knobs, all optional and off by default:
 

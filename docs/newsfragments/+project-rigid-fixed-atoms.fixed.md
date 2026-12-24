@@ -1,0 +1,1 @@
+`[LBFGS] lbfgs_project_rigid = true` has no effect on a structure or a band with a fixed atom, with eOn's own L-BFGS and with rgmin. It moved the fixed atom of a band, and a cluster around a fixed atom did not relax.

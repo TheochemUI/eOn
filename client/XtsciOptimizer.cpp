@@ -429,7 +429,8 @@ void XtsciOptimizer::ensureSolver(double a_maxMove) {
   } else {
     rgmin_solver_set_accept(m_solver, RGMIN_ACCEPT_NONE);
   }
-  rgmin_solver_set_project_rigid(m_solver, lbfgs.project_rigid ? 1 : 0);
+  rgmin_solver_set_project_rigid(
+      m_solver, lbfgs.project_rigid && m_objf->hasRigidMotions() ? 1 : 0);
   rgmin_solver_set_extra_updates(
       m_solver, static_cast<size_t>(std::max<long>(0, lbfgs.extra_updates)));
   if (lbfgs.curvature == "cautious") {

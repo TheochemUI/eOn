@@ -92,6 +92,10 @@ bool LBFGS::usesPrecon() const {
          p == "schlegel" || p == "swart";
 }
 
+bool LBFGS::projectsRigid() const {
+  return m_optConfig.opts.lbfgs.project_rigid && m_objf->hasRigidMotions();
+}
+
 Eigen::MatrixXd LBFGS::buildPrecon(const Eigen::VectorXd &pos) const {
   const auto &cfg = m_optConfig.opts.lbfgs;
   return pairhess::build(pos, cfg.precon, m_optConfig.potential, cfg.precon_A,
@@ -123,7 +127,7 @@ Eigen::VectorXd LBFGS::hessianStep(double a_maxMove,
     return eonc::geometry::maxAtomMotionAppliedV(
         m_optConfig.opts.lbfgs.inverse_curvature * f, a_maxMove);
   }
-  maybeProjectRigid(f, r, m_optConfig.opts.lbfgs.project_rigid);
+  maybeProjectRigid(f, r, projectsRigid());
   const Eigen::VectorXd g = -f;
   Eigen::MatrixXd H = buildPrecon(r);
   Eigen::VectorXd d;
@@ -157,7 +161,7 @@ Eigen::VectorXd LBFGS::hessianStep(double a_maxMove,
     d = -es.eigenvectors() *
         (es.eigenvectors().transpose() * g).cwiseQuotient(ev);
   }
-  maybeProjectRigid(d, r, m_optConfig.opts.lbfgs.project_rigid);
+  maybeProjectRigid(d, r, projectsRigid());
   return eonc::geometry::maxAtomMotionAppliedV(d, a_maxMove);
 }
 
@@ -169,7 +173,7 @@ Eigen::VectorXd LBFGS::getStep(double a_maxMove, const Eigen::VectorXd &a_f) {
   double H0 = m_optConfig.opts.lbfgs.inverse_curvature;
   Eigen::VectorXd r = m_objf->getPositions();
   Eigen::VectorXd f = a_f;
-  maybeProjectRigid(f, r, m_optConfig.opts.lbfgs.project_rigid);
+  maybeProjectRigid(f, r, projectsRigid());
 
   if (m_iteration > 0) {
     Eigen::VectorXd dr = m_objf->difference(r, m_rPrev);
@@ -300,7 +304,7 @@ Eigen::VectorXd LBFGS::getStep(double a_maxMove, const Eigen::VectorXd &a_f) {
     return eonc::geometry::maxAtomMotionAppliedV(H0 * f, a_maxMove);
   }
 
-  maybeProjectRigid(d, r, m_optConfig.opts.lbfgs.project_rigid);
+  maybeProjectRigid(d, r, projectsRigid());
   return eonc::geometry::maxAtomMotionAppliedV(d, a_maxMove);
 }
 
