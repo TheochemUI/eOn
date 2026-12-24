@@ -23,7 +23,8 @@ lto = false
 # future default (chemfiles, cuda) must not appear only in this archive.
 # capi compiles the rkr_* symbols.
 readcon-core = { path = "../../../subprojects/readcon-core", default-features = false, features = ["capi"] }
-linkcell = { path = "../../../subprojects/linkcell", features = ["capi", "parallel"] }
+# The default of linkcell adds its Cap'n Proto request, which eOn does not call.
+linkcell = { path = "../../../subprojects/linkcell", default-features = false, features = ["capi", "parallel"] }
 minimage = { path = "../../../subprojects/minimage", features = ["capi"] }
 
 # linkcell depends on minimage from crates.io with the C ABI off. One path

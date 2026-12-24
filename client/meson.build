@@ -1140,8 +1140,8 @@ _deps += [vesin_dep]
 # so a partial install cannot mix one system archive with two wraps.
 # allow_fallback is false: the wheel sets wrap_mode=forcefallback, and
 # that mode would treat the headers-only overlays as a found dependency
-# and skip the umbrella. MinimumImage.cpp would then have no mi_* at
-# link time.
+# and skip the umbrella. MinimumImage.cpp would then have no minimage_*
+# at link time.
 readcon_order_srcs = []
 _readcon_runtime_dir = ''
 _have_readcon_dll_beside = false
@@ -1149,14 +1149,14 @@ _gnu_linkers = ['ld.bfd', 'ld.gold', 'ld.lld', 'ld.mold']
 
 _mi_pc = dependency(
     'minimage',
-    version: '>=0.1.4',
+    version: '>=0.3.5',
     method: 'pkg-config',
     required: false,
     allow_fallback: false,
 )
 _lc_pc = dependency(
     'linkcell',
-    version: '>=0.3.11',
+    version: '>=0.8.8',
     method: 'pkg-config',
     required: false,
     allow_fallback: false,
@@ -1176,7 +1176,7 @@ if _mi_pc.found() and _lc_pc.found() and _rkr_pc.found()
 else
     minimage_dep = subproject(
         'minimage',
-        version: '>=0.1.4',
+        version: '>=0.3.5',
         default_options: {
             'with_tests': false,
             'with_examples': false,
@@ -1184,7 +1184,7 @@ else
     ).get_variable('minimage_dep')
     linkcell_dep = subproject(
         'linkcell',
-        version: '>=0.3.11',
+        version: '>=0.8.8',
         default_options: {
             'with_tests': false,
             'with_examples': false,

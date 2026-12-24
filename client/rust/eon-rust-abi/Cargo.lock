@@ -215,8 +215,9 @@ dependencies = [
 
 [[package]]
 name = "linkcell"
-version = "0.3.11"
+version = "0.8.8"
 dependencies = [
+ "cc",
  "minimage",
  "rayon",
 ]
@@ -254,7 +255,7 @@ checksum = "7964688f2711cfbc228d8a5b50096323533bf6fc7a0e736020bc4ce64f639757"
 
 [[package]]
 name = "minimage"
-version = "0.1.4"
+version = "0.3.6"
 
 [[package]]
 name = "miniz_oxide"
