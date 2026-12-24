@@ -11,7 +11,9 @@ struct CutoffPair {
   std::array<int, 3> shift;
   double distanceSquared;
 };
-// Fully periodic atom-image rows; d = R_j - R_i + shift * cell.
+// Fully periodic atom-image rows; d = R_j - R_i + shift * cell. A diagonal
+// cell with a negative edge spans the same lattice as the cell with that edge
+// positive, and shift then counts the positive edge.
 std::vector<CutoffPair> periodicCutoffNeighbors(const double *positions,
                                                 size_t atoms,
                                                 const double *rowMajorCell,

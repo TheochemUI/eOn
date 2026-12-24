@@ -3,8 +3,7 @@
 
 The linker variable is set only when Meson passes one. MSVC must not: rustc
 drives link.exe, and pointing CARGO_TARGET_*_LINKER at cl fails the build
-script (LNK2001 memcpy, mainCRTStartup, __CxxFrameHandler3). That is the
-same override lode-org/minimage's meson.build sets unconditionally.
+script (LNK2001 memcpy, mainCRTStartup, __CxxFrameHandler3).
 """
 
 from __future__ import annotations
@@ -47,6 +46,10 @@ def main(argv: list[str]) -> int:
         rustc_args.extend(["-C", "relocation-model=pic"])
     cmd.extend(["--", *rustc_args])
     env = os.environ.copy()
+    # linkcell compiles its k-nearest loop with OpenMP by default, and the
+    # archive then needs libgomp or libomp at every final link. eOn does not
+    # call that loop, and the cutoff pairs run on rayon.
+    env["LINKCELL_OPENMP"] = "0"
     # Meson drops empty command arguments, so an unset linker is "-".
     if linker not in ("", "-") and linker_key not in ("", "-"):
         env[linker_key] = linker
