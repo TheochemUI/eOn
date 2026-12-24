@@ -40,9 +40,7 @@ import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.mi
 const theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'default';
 mermaid.initialize({ startOnLoad: true, theme: theme });
 </script>
-<!-- Antics analytics -->
-<script defer src="https://antics-api.turtletech.us/antics.js"></script>
-<script>window.antics=window.antics||{event:function(){}};document.addEventListener("click",function(e){var a=e.target.closest("a");if(a&&a.hostname!==location.hostname)antics.event("Outbound Link",{url:a.href});});</script>
+
 <!-- doxyYoda owns presentation; stock doxygen.css is not linked (theme SCSS covers Doxygen classes). -->
 <link href="doxyYoda.min.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript">
@@ -63,7 +61,26 @@ mermaid.initialize({ startOnLoad: true, theme: theme });
   } catch (e) { /* private mode */ }
 })();
 </script>
-</head>
+<!-- Antics analytics -->
+<script defer src="https://antics-api.turtletech.us/antics.js" data-token="9438f6ddcb728b6a45c626bf18d27dba" data-errors="true"></script>
+<script>window.antics=window.antics||{event:function(){}};document.addEventListener('click',function(e){var a=e.target.closest('a');if(a&&a.hostname&&a.hostname!==location.hostname)antics.event('Outbound Link',{url:a.href})});</script>
+<script defer src="https://snapper.turtletech.us/sembr.js" data-sembr-engine="wasm"></script>
+<style>
+.manual-services{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.5rem 1rem;padding:1rem 0;max-width:100%;box-sizing:border-box}
+.manual-services a{display:inline-flex;align-items:center;min-height:44px;max-width:100%}
+.manual-services img{max-width:100%;height:auto}
+html:not([data-sembr]) .manual-services .sembr-toggle{display:none}
+.manual-services button.sembr-toggle{min-height:44px;white-space:normal;color:inherit}
+.manual-services :focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.manual-services .service-provider{font-size:.9em;text-decoration:underline}
+@media(max-width:44rem){
+  article,main,.document,.navigation-next,.navigation-prev,.rgdesc-hero span,.rgdesc-btn{min-width:0;overflow-wrap:anywhere}
+  :is(article,main,.document) :is(code,.literal,.sig,.sig-param,.pre):not(pre *){white-space:normal;overflow-wrap:anywhere}
+  .navigation-next,.navigation-prev,.navigation-title,.navigation-prev span,.navigation-next span{min-width:0;white-space:normal;overflow-wrap:anywhere}
+  :is(article,main,.document) pre{max-width:100%;overflow-x:auto}
+  :is(article,main,.document) table{display:block;max-width:100%;overflow-x:auto}
+}
+</style></head>
 <body>
 <div class="grid-contents">
 <div id="top"><!-- do not remove this div, it is closed by doxygen! -->
@@ -240,31 +257,47 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('classeonc_1_1X
 
 <p>This is the complete list of members for <a class="el" href="classeonc_1_1XtsciBand.html">eonc::XtsciBand</a>, including all inherited members.</p>
 <table class="directory">
-  <tr class="even"><td class="entry"><a class="el" href="classeonc_1_1BandSession.html#af7c3954a439b64bffccc880d14eb9bf5">BandSession</a>()=default</td><td class="entry"><a class="el" href="classeonc_1_1BandSession.html">eonc::BandSession</a></td><td class="entry"></td></tr>
-  <tr class="odd"><td class="entry"><a class="el" href="classeonc_1_1BandSession.html#aafefadb2ce17d77273fb985ac0ccb5ac">BandSession</a>(const BandSession &amp;)=delete</td><td class="entry"><a class="el" href="classeonc_1_1BandSession.html">eonc::BandSession</a></td><td class="entry"></td></tr>
-  <tr class="even"><td class="entry"><a class="el" href="classeonc_1_1XtsciBand.html#a46a13717b682c4baad743d47847f52a0">carries</a>(const NudgedElasticBand &amp;neb, const neb_options_t &amp;options)</td><td class="entry"><a class="el" href="classeonc_1_1XtsciBand.html">eonc::XtsciBand</a></td><td class="entry"><span class="mlabel">static</span></td></tr>
-  <tr class="odd"><td class="entry"><a class="el" href="classeonc_1_1XtsciBand.html#a966ea52b513b113a5c908172ba1d51aa">forImages</a>(int64_t n, Work &amp;&amp;work)</td><td class="entry"><a class="el" href="classeonc_1_1XtsciBand.html">eonc::XtsciBand</a></td><td class="entry"><span class="mlabel">private</span></td></tr>
-  <tr class="even"><td class="entry"><a class="el" href="classeonc_1_1XtsciBand.html#a81b2c74c485f46df6c0351b87a00e119">m_band</a></td><td class="entry"><a class="el" href="classeonc_1_1XtsciBand.html">eonc::XtsciBand</a></td><td class="entry"><span class="mlabel">private</span></td></tr>
-  <tr class="odd"><td class="entry"><a class="el" href="classeonc_1_1XtsciBand.html#aac517071ca7242491e3853f459db0b0a">m_cell</a></td><td class="entry"><a class="el" href="classeonc_1_1XtsciBand.html">eonc::XtsciBand</a></td><td class="entry"><span class="mlabel">private</span></td></tr>
-  <tr class="even"><td class="entry"><a class="el" href="classeonc_1_1XtsciBand.html#ac074e61dba4a60ed4c896533bb5118bf">m_fixed</a></td><td class="entry"><a class="el" href="classeonc_1_1XtsciBand.html">eonc::XtsciBand</a></td><td class="entry"><span class="mlabel">private</span></td></tr>
-  <tr class="odd"><td class="entry"><a class="el" href="classeonc_1_1XtsciBand.html#ac8856358569d1d02eea8adde44078f79">m_maxMove</a></td><td class="entry"><a class="el" href="classeonc_1_1XtsciBand.html">eonc::XtsciBand</a></td><td class="entry"><span class="mlabel">private</span></td></tr>
-  <tr class="even"><td class="entry"><a class="el" href="classeonc_1_1XtsciBand.html#a0926f776e6dc24a017b26048d53c458d">m_neb</a></td><td class="entry"><a class="el" href="classeonc_1_1XtsciBand.html">eonc::XtsciBand</a></td><td class="entry"><span class="mlabel">private</span></td></tr>
-  <tr class="odd"><td class="entry"><a class="el" href="classeonc_1_1XtsciBand.html#ab5582ada971e2d0ff80a80dc74f12c00">m_solid</a></td><td class="entry"><a class="el" href="classeonc_1_1XtsciBand.html">eonc::XtsciBand</a></td><td class="entry"><span class="mlabel">private</span></td></tr>
+  <tr class="even"><td class="entry"><a class="el" href="classeonc_1_1XtsciBand.html#a966ea52b513b113a5c908172ba1d51aa">forImages</a>(int64_t n, Work &amp;&amp;work)</td><td class="entry"><a class="el" href="classeonc_1_1XtsciBand.html">eonc::XtsciBand</a></td><td class="entry"><span class="mlabel">private</span></td></tr>
+  <tr class="odd"><td class="entry"><a class="el" href="classeonc_1_1XtsciBand.html#a81b2c74c485f46df6c0351b87a00e119">m_band</a></td><td class="entry"><a class="el" href="classeonc_1_1XtsciBand.html">eonc::XtsciBand</a></td><td class="entry"><span class="mlabel">private</span></td></tr>
+  <tr class="even"><td class="entry"><a class="el" href="classeonc_1_1XtsciBand.html#aac517071ca7242491e3853f459db0b0a">m_cell</a></td><td class="entry"><a class="el" href="classeonc_1_1XtsciBand.html">eonc::XtsciBand</a></td><td class="entry"><span class="mlabel">private</span></td></tr>
+  <tr class="odd"><td class="entry"><a class="el" href="classeonc_1_1XtsciBand.html#ac074e61dba4a60ed4c896533bb5118bf">m_fixed</a></td><td class="entry"><a class="el" href="classeonc_1_1XtsciBand.html">eonc::XtsciBand</a></td><td class="entry"><span class="mlabel">private</span></td></tr>
+  <tr class="even"><td class="entry"><a class="el" href="classeonc_1_1XtsciBand.html#ac8856358569d1d02eea8adde44078f79">m_maxMove</a></td><td class="entry"><a class="el" href="classeonc_1_1XtsciBand.html">eonc::XtsciBand</a></td><td class="entry"><span class="mlabel">private</span></td></tr>
+  <tr class="odd"><td class="entry"><a class="el" href="classeonc_1_1XtsciBand.html#a0926f776e6dc24a017b26048d53c458d">m_neb</a></td><td class="entry"><a class="el" href="classeonc_1_1XtsciBand.html">eonc::XtsciBand</a></td><td class="entry"><span class="mlabel">private</span></td></tr>
+  <tr class="even"><td class="entry"><a class="el" href="classeonc_1_1XtsciBand.html#ab5582ada971e2d0ff80a80dc74f12c00">m_solid</a></td><td class="entry"><a class="el" href="classeonc_1_1XtsciBand.html">eonc::XtsciBand</a></td><td class="entry"><span class="mlabel">private</span></td></tr>
+  <tr class="odd"><td class="entry"><a class="el" href="classeonc_1_1XtsciBand.html#ae5a31d96b67529efdb7ec9aa46db27bc">m_springKs</a></td><td class="entry"><a class="el" href="classeonc_1_1XtsciBand.html">eonc::XtsciBand</a></td><td class="entry"><span class="mlabel">private</span></td></tr>
   <tr class="even"><td class="entry"><a class="el" href="classeonc_1_1XtsciBand.html#a3f0d3095c693ac4d24e7a4759a3d33b4">m_surfaceError</a></td><td class="entry"><a class="el" href="classeonc_1_1XtsciBand.html">eonc::XtsciBand</a></td><td class="entry"><span class="mlabel">private</span></td></tr>
   <tr class="odd"><td class="entry"><a class="el" href="classeonc_1_1XtsciBand.html#a579c608b422f303ff67051eca4a2adf2">m_threads</a></td><td class="entry"><a class="el" href="classeonc_1_1XtsciBand.html">eonc::XtsciBand</a></td><td class="entry"><span class="mlabel">private</span></td></tr>
-  <tr class="even"><td class="entry"><a class="el" href="classeonc_1_1BandSession.html#a1bb939731e551c4e040c783cea0be470">operator=</a>(const BandSession &amp;)=delete</td><td class="entry"><a class="el" href="classeonc_1_1BandSession.html">eonc::BandSession</a></td><td class="entry"></td></tr>
-  <tr class="odd"><td class="entry"><a class="el" href="classeonc_1_1XtsciBand.html#a20fe4831d724d1f1162721db109b7c2c">reset</a>() override</td><td class="entry"><a class="el" href="classeonc_1_1XtsciBand.html">eonc::XtsciBand</a></td><td class="entry"><span class="mlabel">virtual</span></td></tr>
+  <tr class="even"><td class="entry"><a class="el" href="classeonc_1_1XtsciBand.html#a033af3b1c0fd021498f0bbb7213c656b">operator=</a>(const XtsciBand &amp;)=delete</td><td class="entry"><a class="el" href="classeonc_1_1XtsciBand.html">eonc::XtsciBand</a></td><td class="entry"></td></tr>
+  <tr class="odd"><td class="entry"><a class="el" href="classeonc_1_1XtsciBand.html#a5d3b79c18a2bbd2ad75bbb2db0913260">reset</a>()</td><td class="entry"><a class="el" href="classeonc_1_1XtsciBand.html">eonc::XtsciBand</a></td><td class="entry"></td></tr>
   <tr class="even"><td class="entry"><a class="el" href="classeonc_1_1XtsciBand.html#a0129886a46261e78b12523cff96061d4">sessionMatchesPath</a>() const</td><td class="entry"><a class="el" href="classeonc_1_1XtsciBand.html">eonc::XtsciBand</a></td><td class="entry"><span class="mlabel">private</span></td></tr>
-  <tr class="odd"><td class="entry"><a class="el" href="classeonc_1_1XtsciBand.html#a2c5c1402d8581109bfdb641efe3d4cfc">step</a>(double maxMove) override</td><td class="entry"><a class="el" href="classeonc_1_1XtsciBand.html">eonc::XtsciBand</a></td><td class="entry"><span class="mlabel">virtual</span></td></tr>
+  <tr class="odd"><td class="entry"><a class="el" href="classeonc_1_1XtsciBand.html#ad408c3a923557280fb150318d2fbf057">step</a>(double maxMove)</td><td class="entry"><a class="el" href="classeonc_1_1XtsciBand.html">eonc::XtsciBand</a></td><td class="entry"></td></tr>
   <tr class="even"><td class="entry"><a class="el" href="classeonc_1_1XtsciBand.html#a3367658d5f0340df5f77e00cfd89f61a">stepSolid</a>()</td><td class="entry"><a class="el" href="classeonc_1_1XtsciBand.html">eonc::XtsciBand</a></td><td class="entry"><span class="mlabel">private</span></td></tr>
-  <tr class="odd"><td class="entry"><a class="el" href="classeonc_1_1XtsciBand.html#abe4b1cff196b5a6f82c841eaf29f96ae">syncFromPath</a>() override</td><td class="entry"><a class="el" href="classeonc_1_1XtsciBand.html">eonc::XtsciBand</a></td><td class="entry"><span class="mlabel">virtual</span></td></tr>
+  <tr class="odd"><td class="entry"><a class="el" href="classeonc_1_1XtsciBand.html#adb3d7ad08e840078dd00888d86a6f2a7">syncFromPath</a>()</td><td class="entry"><a class="el" href="classeonc_1_1XtsciBand.html">eonc::XtsciBand</a></td><td class="entry"></td></tr>
   <tr class="even"><td class="entry"><a class="el" href="classeonc_1_1XtsciBand.html#ab57f4bb2ffdb9aa74a6a048bb0dcff5e">XtsciBand</a>(NudgedElasticBand &amp;neb, const Parameters &amp;params)</td><td class="entry"><a class="el" href="classeonc_1_1XtsciBand.html">eonc::XtsciBand</a></td><td class="entry"></td></tr>
-  <tr class="odd"><td class="entry"><a class="el" href="classeonc_1_1XtsciBand.html#a58dd62d9064c58a1e4bf7343009cebc1">xtsciBandSurface</a>(void *user, void *request)</td><td class="entry"><a class="el" href="classeonc_1_1XtsciBand.html">eonc::XtsciBand</a></td><td class="entry"><span class="mlabel">friend</span></td></tr>
-  <tr class="even"><td class="entry"><a class="el" href="classeonc_1_1XtsciBand.html#a50de03d5bb93ee10d905e3c022557d59">xtsciSolidBandSurface</a>(void *user, void *request)</td><td class="entry"><a class="el" href="classeonc_1_1XtsciBand.html">eonc::XtsciBand</a></td><td class="entry"><span class="mlabel">friend</span></td></tr>
-  <tr class="odd"><td class="entry"><a class="el" href="classeonc_1_1BandSession.html#a2789e12cdce129094bd8a02d901c9097">~BandSession</a>()=default</td><td class="entry"><a class="el" href="classeonc_1_1BandSession.html">eonc::BandSession</a></td><td class="entry"><span class="mlabel">virtual</span></td></tr>
-  <tr class="even"><td class="entry"><a class="el" href="classeonc_1_1XtsciBand.html#ab5cf85a1cea82903fb0892d037b71135">~XtsciBand</a>() override</td><td class="entry"><a class="el" href="classeonc_1_1XtsciBand.html">eonc::XtsciBand</a></td><td class="entry"></td></tr>
+  <tr class="odd"><td class="entry"><a class="el" href="classeonc_1_1XtsciBand.html#acfc36c65ec32d2ecab3d57c430ee7e9f">XtsciBand</a>(const XtsciBand &amp;)=delete</td><td class="entry"><a class="el" href="classeonc_1_1XtsciBand.html">eonc::XtsciBand</a></td><td class="entry"></td></tr>
+  <tr class="even"><td class="entry"><a class="el" href="classeonc_1_1XtsciBand.html#a58dd62d9064c58a1e4bf7343009cebc1">xtsciBandSurface</a>(void *user, void *request)</td><td class="entry"><a class="el" href="classeonc_1_1XtsciBand.html">eonc::XtsciBand</a></td><td class="entry"><span class="mlabel">friend</span></td></tr>
+  <tr class="odd"><td class="entry"><a class="el" href="classeonc_1_1XtsciBand.html#a50de03d5bb93ee10d905e3c022557d59">xtsciSolidBandSurface</a>(void *user, void *request)</td><td class="entry"><a class="el" href="classeonc_1_1XtsciBand.html">eonc::XtsciBand</a></td><td class="entry"><span class="mlabel">friend</span></td></tr>
+  <tr class="even"><td class="entry"><a class="el" href="classeonc_1_1XtsciBand.html#a9ab802e841910b20874ad20d626ad111">~XtsciBand</a>()</td><td class="entry"><a class="el" href="classeonc_1_1XtsciBand.html">eonc::XtsciBand</a></td><td class="entry"></td></tr>
 </table></div><!-- contents -->
-</div><!-- doc-content -->
+<footer>    <div class="manual-services" role="group" aria-label="Reading, citations and statistics">
+      <a href="https://antics.turtletech.us/share/77d22360-dabe-4cf4-aeb5-287b1bd3b71f">
+        <img src="../_static/badges/antics-badge.svg" alt="Stats by Antics" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <a href="https://scimap.rgoswami.me/reports/eOn#adoption">
+        <img src="../_static/badges/meerkat-badge.svg" alt="Tracked with Meerkat" width="188" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <a href="https://scimap.rgoswami.me/reports/eOn#citation">
+        <img src="../_static/badges/ookcite-badge.svg" alt="Cite with OokCite" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <a href="https://snapper.turtletech.us/community/">
+        <img src="../_static/badges/snapper-badge.svg" alt="Read with Snapper" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <button type="button" class="sembr-toggle" aria-pressed="false">
+        One sentence per line <span class="sembr-state">off</span>
+      </button>
+      <a class="service-provider" href="https://turtletech.us/">TurtleTech ehf</a>
+      <a class="service-provider" href="https://www.netlify.com/">Hosted by Netlify</a>
+    </div></footer></div><!-- doc-content -->
 </div><!-- container -->
 <!-- Copyright 2020–2026 Rohit Goswami <rog32@hi.is>
      Licensed under the Apache License, Version 2.0 (the "License");

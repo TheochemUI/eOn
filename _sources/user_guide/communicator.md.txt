@@ -74,12 +74,6 @@ links MPI loads Unified Communication X on every run. A local client has
 no MPI peers, so it never uses those memory hooks. Conda OpenMPI spends
 about 0.4 s on them per process, against about 0.02 s for a one-call job.
 
-The server waits for its local clients. A client that ends with an error is
-logged with the last lines of its output, and the run goes on. The server
-ends with exit status 1 when it started clients and none of them finished its
-job. On a queue or over MPI the server does not see how a client ends, and its
-exit status does not say so.
-
 ### In-process (`type = local_lib` / inprocess)
 
 `LocalInProcess` runs jobs as `pyeonclient.Matter` in the server process.

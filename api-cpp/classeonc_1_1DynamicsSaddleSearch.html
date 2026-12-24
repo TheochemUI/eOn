@@ -40,9 +40,7 @@ import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.mi
 const theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'default';
 mermaid.initialize({ startOnLoad: true, theme: theme });
 </script>
-<!-- Antics analytics -->
-<script defer src="https://antics-api.turtletech.us/antics.js"></script>
-<script>window.antics=window.antics||{event:function(){}};document.addEventListener("click",function(e){var a=e.target.closest("a");if(a&&a.hostname!==location.hostname)antics.event("Outbound Link",{url:a.href});});</script>
+
 <!-- doxyYoda owns presentation; stock doxygen.css is not linked (theme SCSS covers Doxygen classes). -->
 <link href="doxyYoda.min.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript">
@@ -63,7 +61,26 @@ mermaid.initialize({ startOnLoad: true, theme: theme });
   } catch (e) { /* private mode */ }
 })();
 </script>
-</head>
+<!-- Antics analytics -->
+<script defer src="https://antics-api.turtletech.us/antics.js" data-token="9438f6ddcb728b6a45c626bf18d27dba" data-errors="true"></script>
+<script>window.antics=window.antics||{event:function(){}};document.addEventListener('click',function(e){var a=e.target.closest('a');if(a&&a.hostname&&a.hostname!==location.hostname)antics.event('Outbound Link',{url:a.href})});</script>
+<script defer src="https://snapper.turtletech.us/sembr.js" data-sembr-engine="wasm"></script>
+<style>
+.manual-services{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.5rem 1rem;padding:1rem 0;max-width:100%;box-sizing:border-box}
+.manual-services a{display:inline-flex;align-items:center;min-height:44px;max-width:100%}
+.manual-services img{max-width:100%;height:auto}
+html:not([data-sembr]) .manual-services .sembr-toggle{display:none}
+.manual-services button.sembr-toggle{min-height:44px;white-space:normal;color:inherit}
+.manual-services :focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.manual-services .service-provider{font-size:.9em;text-decoration:underline}
+@media(max-width:44rem){
+  article,main,.document,.navigation-next,.navigation-prev,.rgdesc-hero span,.rgdesc-btn{min-width:0;overflow-wrap:anywhere}
+  :is(article,main,.document) :is(code,.literal,.sig,.sig-param,.pre):not(pre *){white-space:normal;overflow-wrap:anywhere}
+  .navigation-next,.navigation-prev,.navigation-title,.navigation-prev span,.navigation-next span{min-width:0;white-space:normal;overflow-wrap:anywhere}
+  :is(article,main,.document) pre{max-width:100%;overflow-x:auto}
+  :is(article,main,.document) table{display:block;max-width:100%;overflow-x:auto}
+}
+</style></head>
 <body>
 <div class="grid-contents">
 <div id="top"><!-- do not remove this div, it is closed by doxygen! -->
@@ -937,9 +954,9 @@ Additional Inherited Members</h2></td></tr>
 <div class="ttc" id="aclassMatter_html_a04ffd790350c09dd4e1ac7fff100e293"><div class="ttname"><a href="classMatter.html#a04ffd790350c09dd4e1ac7fff100e293">Matter::setBiasPotential</a></div><div class="ttdeci">void setBiasPotential(BondBoost *bondBoost)</div><div class="ttdef"><b>Definition</b> <a href="Matter_8cpp_source.html#l00468">Matter.cpp:468</a></div></div>
 <div class="ttc" id="aclassMatter_html_a5b678e80aa584c41d54e221d04bb729e"><div class="ttname"><a href="classMatter.html#a5b678e80aa584c41d54e221d04bb729e">Matter::numberOfAtoms</a></div><div class="ttdeci">long int numberOfAtoms() const</div><div class="ttdef"><b>Definition</b> <a href="Matter_8cpp_source.html#l00343">Matter.cpp:343</a></div></div>
 <div class="ttc" id="aclassMatter_html_acc2df116c691d8c6ef24ec2bac6edc64"><div class="ttname"><a href="classMatter.html#acc2df116c691d8c6ef24ec2bac6edc64">Matter::setBiasForces</a></div><div class="ttdeci">void setBiasForces(const AtomMatrix &amp;bf)</div><div class="ttdef"><b>Definition</b> <a href="Matter_8cpp_source.html#l00480">Matter.cpp:480</a></div></div>
-<div class="ttc" id="aclassMinModeSaddleSearch_html_a2a691ec70bdc94f5f1869d521bc4fc2f"><div class="ttname"><a href="classMinModeSaddleSearch.html#a2a691ec70bdc94f5f1869d521bc4fc2f">MinModeSaddleSearch::getEigenvector</a></div><div class="ttdeci">AtomMatrix getEigenvector()</div><div class="ttdef"><b>Definition</b> <a href="MinModeSaddleSearch_8cpp_source.html#l00830">MinModeSaddleSearch.cpp:830</a></div></div>
-<div class="ttc" id="aclassMinModeSaddleSearch_html_a32c8ac4e154a33f738f5c816cad6aecd"><div class="ttname"><a href="classMinModeSaddleSearch.html#a32c8ac4e154a33f738f5c816cad6aecd">MinModeSaddleSearch::getEigenvalue</a></div><div class="ttdeci">double getEigenvalue()</div><div class="ttdef"><b>Definition</b> <a href="MinModeSaddleSearch_8cpp_source.html#l00826">MinModeSaddleSearch.cpp:826</a></div></div>
-<div class="ttc" id="aclassMinModeSaddleSearch_html_abf9467dfa3ccc5ef058bb18fa2bf3325"><div class="ttname"><a href="classMinModeSaddleSearch.html#abf9467dfa3ccc5ef058bb18fa2bf3325">MinModeSaddleSearch::run</a></div><div class="ttdeci">int run() override</div><div class="ttdef"><b>Definition</b> <a href="MinModeSaddleSearch_8cpp_source.html#l00378">MinModeSaddleSearch.cpp:378</a></div></div>
+<div class="ttc" id="aclassMinModeSaddleSearch_html_a2a691ec70bdc94f5f1869d521bc4fc2f"><div class="ttname"><a href="classMinModeSaddleSearch.html#a2a691ec70bdc94f5f1869d521bc4fc2f">MinModeSaddleSearch::getEigenvector</a></div><div class="ttdeci">AtomMatrix getEigenvector()</div><div class="ttdef"><b>Definition</b> <a href="MinModeSaddleSearch_8cpp_source.html#l00823">MinModeSaddleSearch.cpp:823</a></div></div>
+<div class="ttc" id="aclassMinModeSaddleSearch_html_a32c8ac4e154a33f738f5c816cad6aecd"><div class="ttname"><a href="classMinModeSaddleSearch.html#a32c8ac4e154a33f738f5c816cad6aecd">MinModeSaddleSearch::getEigenvalue</a></div><div class="ttdeci">double getEigenvalue()</div><div class="ttdef"><b>Definition</b> <a href="MinModeSaddleSearch_8cpp_source.html#l00819">MinModeSaddleSearch.cpp:819</a></div></div>
+<div class="ttc" id="aclassMinModeSaddleSearch_html_abf9467dfa3ccc5ef058bb18fa2bf3325"><div class="ttname"><a href="classMinModeSaddleSearch.html#abf9467dfa3ccc5ef058bb18fa2bf3325">MinModeSaddleSearch::run</a></div><div class="ttdeci">int run() override</div><div class="ttdef"><b>Definition</b> <a href="MinModeSaddleSearch_8cpp_source.html#l00371">MinModeSaddleSearch.cpp:371</a></div></div>
 <div class="ttc" id="aclasseonc_1_1DynamicsSaddleSearch_html_a38fa31142d51336392109b08d955c3c9"><div class="ttname"><a href="#a38fa31142d51336392109b08d955c3c9">eonc::DynamicsSaddleSearch::refineTransition</a></div><div class="ttdeci">int refineTransition(const std::vector&lt; std::shared_ptr&lt; Matter &gt; &gt; &amp;snapshots, std::shared_ptr&lt; Matter &gt; product)</div><div class="ttdoc">Binary search through MD snapshots to find the transition point.</div><div class="ttdef"><b>Definition</b> <a href="DynamicsSaddleSearch_8cpp_source.html#l00389">DynamicsSaddleSearch.cpp:389</a></div></div>
 <div class="ttc" id="aclasseonc_1_1DynamicsSaddleSearch_html_a44ef7ae48e1318516f24f0a802623aaa"><div class="ttname"><a href="#a44ef7ae48e1318516f24f0a802623aaa">eonc::DynamicsSaddleSearch::time</a></div><div class="ttdeci">double time</div><div class="ttdef"><b>Definition</b> <a href="DynamicsSaddleSearch_8h_source.html#l00050">DynamicsSaddleSearch.h:50</a></div></div>
 <div class="ttc" id="aclasseonc_1_1Hyperdynamics_html_a7c047d56f2b6eed95770617d534b9953"><div class="ttname"><a href="classeonc_1_1Hyperdynamics.html#a7c047d56f2b6eed95770617d534b9953">eonc::Hyperdynamics::BOND_BOOST</a></div><div class="ttdeci">static const char BOND_BOOST[]</div><div class="ttdef"><b>Definition</b> <a href="BondBoost_8h_source.html#l00075">BondBoost.h:75</a></div></div>
@@ -1100,7 +1117,25 @@ Additional Inherited Members</h2></td></tr>
 <li>/home/runner/work/eOn/eOn/client/<a class="el" href="DynamicsSaddleSearch_8cpp_source.html">DynamicsSaddleSearch.cpp</a></li>
 </ul>
 </div><!-- contents -->
-</div><!-- doc-content -->
+<footer>    <div class="manual-services" role="group" aria-label="Reading, citations and statistics">
+      <a href="https://antics.turtletech.us/share/77d22360-dabe-4cf4-aeb5-287b1bd3b71f">
+        <img src="../_static/badges/antics-badge.svg" alt="Stats by Antics" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <a href="https://scimap.rgoswami.me/reports/eOn#adoption">
+        <img src="../_static/badges/meerkat-badge.svg" alt="Tracked with Meerkat" width="188" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <a href="https://scimap.rgoswami.me/reports/eOn#citation">
+        <img src="../_static/badges/ookcite-badge.svg" alt="Cite with OokCite" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <a href="https://snapper.turtletech.us/community/">
+        <img src="../_static/badges/snapper-badge.svg" alt="Read with Snapper" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <button type="button" class="sembr-toggle" aria-pressed="false">
+        One sentence per line <span class="sembr-state">off</span>
+      </button>
+      <a class="service-provider" href="https://turtletech.us/">TurtleTech ehf</a>
+      <a class="service-provider" href="https://www.netlify.com/">Hosted by Netlify</a>
+    </div></footer></div><!-- doc-content -->
 <div id="page-nav" class="page-nav-panel">
 <div id="page-nav-resize-handle"></div>
 <div id="page-nav-tree">

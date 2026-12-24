@@ -31,9 +31,7 @@ import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.mi
 const theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'default';
 mermaid.initialize({ startOnLoad: true, theme: theme });
 </script>
-<!-- Antics analytics -->
-<script defer src="https://antics-api.turtletech.us/antics.js"></script>
-<script>window.antics=window.antics||{event:function(){}};document.addEventListener("click",function(e){var a=e.target.closest("a");if(a&&a.hostname!==location.hostname)antics.event("Outbound Link",{url:a.href});});</script>
+
 <!-- doxyYoda owns presentation; stock doxygen.css is not linked (theme SCSS covers Doxygen classes). -->
 <link href="doxyYoda.min.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript">
@@ -54,7 +52,26 @@ mermaid.initialize({ startOnLoad: true, theme: theme });
   } catch (e) { /* private mode */ }
 })();
 </script>
-</head>
+<!-- Antics analytics -->
+<script defer src="https://antics-api.turtletech.us/antics.js" data-token="9438f6ddcb728b6a45c626bf18d27dba" data-errors="true"></script>
+<script>window.antics=window.antics||{event:function(){}};document.addEventListener('click',function(e){var a=e.target.closest('a');if(a&&a.hostname&&a.hostname!==location.hostname)antics.event('Outbound Link',{url:a.href})});</script>
+<script defer src="https://snapper.turtletech.us/sembr.js" data-sembr-engine="wasm"></script>
+<style>
+.manual-services{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.5rem 1rem;padding:1rem 0;max-width:100%;box-sizing:border-box}
+.manual-services a{display:inline-flex;align-items:center;min-height:44px;max-width:100%}
+.manual-services img{max-width:100%;height:auto}
+html:not([data-sembr]) .manual-services .sembr-toggle{display:none}
+.manual-services button.sembr-toggle{min-height:44px;white-space:normal;color:inherit}
+.manual-services :focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.manual-services .service-provider{font-size:.9em;text-decoration:underline}
+@media(max-width:44rem){
+  article,main,.document,.navigation-next,.navigation-prev,.rgdesc-hero span,.rgdesc-btn{min-width:0;overflow-wrap:anywhere}
+  :is(article,main,.document) :is(code,.literal,.sig,.sig-param,.pre):not(pre *){white-space:normal;overflow-wrap:anywhere}
+  .navigation-next,.navigation-prev,.navigation-title,.navigation-prev span,.navigation-next span{min-width:0;white-space:normal;overflow-wrap:anywhere}
+  :is(article,main,.document) pre{max-width:100%;overflow-x:auto}
+  :is(article,main,.document) table{display:block;max-width:100%;overflow-x:auto}
+}
+</style></head>
 <body>
 <div class="grid-contents">
 <div id="top"><!-- do not remove this div, it is closed by doxygen! -->
@@ -307,7 +324,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('SolidStateNEB_
 <div class="ttc" id="aEigen_8h_html_aea209ab15a3a73f26fa44267131921dd"><div class="ttname"><a href="Eigen_8h.html#aea209ab15a3a73f26fa44267131921dd">AtomMatrix</a></div><div class="ttdeci">Eigen::Matrix&lt; double, Eigen::Dynamic, 3, eOnStorageOrder &gt; AtomMatrix</div><div class="ttdef"><b>Definition</b> <a href="Eigen_8h_source.html#l00037">Eigen.h:37</a></div></div>
 <div class="ttc" id="aMatter_8h_html"><div class="ttname"><a href="Matter_8h.html">Matter.h</a></div></div>
 <div class="ttc" id="aclasseonc_1_1Matter_html"><div class="ttname"><a href="classeonc_1_1Matter.html">eonc::Matter</a></div><div class="ttdef"><b>Definition</b> <a href="Matter_8h_source.html#l00094">Matter.h:94</a></div></div>
-<div class="ttc" id="anamespaceeonc_1_1neb_html"><div class="ttname"><a href="namespaceeonc_1_1neb.html">eonc::neb</a></div><div class="ttdef"><b>Definition</b> <a href="BandSurface_8cpp_source.html#l00021">BandSurface.cpp:21</a></div></div>
+<div class="ttc" id="anamespaceeonc_1_1neb_html"><div class="ttname"><a href="namespaceeonc_1_1neb.html">eonc::neb</a></div><div class="ttdef"><b>Definition</b> <a href="NEBForceProjection_8cpp_source.html#l00018">NEBForceProjection.cpp:18</a></div></div>
 <div class="ttc" id="anamespaceeonc_1_1neb_html_a079cbe0a04943b877c53b7566f6701cc"><div class="ttname"><a href="namespaceeonc_1_1neb.html#a079cbe0a04943b877c53b7566f6701cc">eonc::neb::orientCellLowerTriangular</a></div><div class="ttdeci">bool orientCellLowerTriangular(Matrix3d &amp;cell, AtomMatrix &amp;positions)</div><div class="ttdoc">Rotate the lab frame so the cell is lower triangular: the first lattice vector lies on x and the seco...</div><div class="ttdef"><b>Definition</b> <a href="SolidStateNEB_8cpp_source.html#l00052">SolidStateNEB.cpp:52</a></div></div>
 <div class="ttc" id="anamespaceeonc_1_1neb_html_a1cd6aa7232d2706d28750e8487bb1873"><div class="ttname"><a href="namespaceeonc_1_1neb.html#a1cd6aa7232d2706d28750e8487bb1873">eonc::neb::interpolateSolidStateLinear</a></div><div class="ttdeci">void interpolateSolidStateLinear(std::vector&lt; Matter &gt; &amp;images)</div><div class="ttdoc">Replace interior images by a fractional linear interpolation of the oriented endpoints.</div><div class="ttdef"><b>Definition</b> <a href="SolidStateNEB_8cpp_source.html#l00096">SolidStateNEB.cpp:96</a></div></div>
 <div class="ttc" id="anamespaceeonc_1_1neb_html_a3c6d7be8fb5777d625b17120e3e1c736"><div class="ttname"><a href="namespaceeonc_1_1neb.html#a3c6d7be8fb5777d625b17120e3e1c736">eonc::neb::solidStateCartesianStep</a></div><div class="ttdeci">CartesianStep solidStateCartesianStep(const Matter &amp;image, const AtomMatrix &amp;atomicForce, const Matrix3d &amp;cellForce, double jacobian)</div><div class="ttdef"><b>Definition</b> <a href="SolidStateNEB_8cpp_source.html#l00277">SolidStateNEB.cpp:277</a></div></div>
@@ -328,7 +345,25 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('SolidStateNEB_
 <div class="ttc" id="astructeonc_1_1neb_1_1JointBlock_html_acfa94964889e6bbd97c7a974d5aa14c8"><div class="ttname"><a href="structeonc_1_1neb_1_1JointBlock.html#acfa94964889e6bbd97c7a974d5aa14c8">eonc::neb::JointBlock::cell</a></div><div class="ttdeci">Matrix3d cell</div><div class="ttdef"><b>Definition</b> <a href="#l00057">SolidStateNEB.h:57</a></div></div>
 <div class="ttc" id="astructeonc_1_1neb_1_1JointBlock_html_aee1093c3cc7abdb4996368d756396e4a"><div class="ttname"><a href="structeonc_1_1neb_1_1JointBlock.html#aee1093c3cc7abdb4996368d756396e4a">eonc::neb::JointBlock::atomic</a></div><div class="ttdeci">AtomMatrix atomic</div><div class="ttdef"><b>Definition</b> <a href="#l00056">SolidStateNEB.h:56</a></div></div>
 </div><!-- fragment --></div><!-- contents -->
-</div><!-- doc-content -->
+<footer>    <div class="manual-services" role="group" aria-label="Reading, citations and statistics">
+      <a href="https://antics.turtletech.us/share/77d22360-dabe-4cf4-aeb5-287b1bd3b71f">
+        <img src="../_static/badges/antics-badge.svg" alt="Stats by Antics" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <a href="https://scimap.rgoswami.me/reports/eOn#adoption">
+        <img src="../_static/badges/meerkat-badge.svg" alt="Tracked with Meerkat" width="188" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <a href="https://scimap.rgoswami.me/reports/eOn#citation">
+        <img src="../_static/badges/ookcite-badge.svg" alt="Cite with OokCite" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <a href="https://snapper.turtletech.us/community/">
+        <img src="../_static/badges/snapper-badge.svg" alt="Read with Snapper" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <button type="button" class="sembr-toggle" aria-pressed="false">
+        One sentence per line <span class="sembr-state">off</span>
+      </button>
+      <a class="service-provider" href="https://turtletech.us/">TurtleTech ehf</a>
+      <a class="service-provider" href="https://www.netlify.com/">Hosted by Netlify</a>
+    </div></footer></div><!-- doc-content -->
 </div><!-- container -->
 <!-- Copyright 2020–2026 Rohit Goswami <rog32@hi.is>
      Licensed under the Apache License, Version 2.0 (the "License");

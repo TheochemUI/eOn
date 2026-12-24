@@ -45,8 +45,25 @@
 <meta name="twitter:image:alt" content="eOn: Long-timescale atomistic kinetics and saddle searches">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://research.rgoswami.me/#person","name":"Rohit Goswami","url":"https://research.rgoswami.me/","identifier":"https://orcid.org/0000-0002-2393-8056","sameAs":["https://rgoswami.me/","https://research.rgoswami.me/","https://orcid.org/0000-0002-2393-8056","https://github.com/HaoZeke","https://scholar.google.com/citations?user=36gIdJMAAAAJ","https://bsky.app/profile/rgoswami.me"]},{"@type":"SoftwareSourceCode","@id":"https://eondocs.org/#software","name":"eOn","description":"Long-timescale atomistic kinetics, adaptive kinetic Monte Carlo (aKMC), nudged elastic band (NEB), and saddle-point searches.","version":"3.9.0","url":"https://eondocs.org/","codeRepository":"https://github.com/TheochemUI/eOn","license":"https://spdx.org/licenses/BSD-3-Clause","identifier":"https://doi.org/10.5281/zenodo.18529495","programmingLanguage":["C++","Python","Fortran","C"],"author":[{"@id":"https://research.rgoswami.me/#person"},{"@type":"Person","name":"Sam Chill"},{"@type":"Person","name":"Graeme Henkelman"},{"@type":"Person","name":"Hannes Jonsson"}],"sameAs":["https://github.com/TheochemUI/eOn","https://pypi.org/project/eon-akmc/","https://pypi.org/project/pyeonclient/","https://doi.org/10.5281/zenodo.18529495"],"citation":[{"@id":"https://doi.org/10.1088/0965-0393/22/5/055002"},{"@id":"https://doi.org/10.1021/acs.jctc.5c00866"}]},{"@type":"ScholarlyArticle","@id":"https://doi.org/10.1088/0965-0393/22/5/055002","headline":"EON: software for long time simulations of atomic scale systems","datePublished":"2014","identifier":"https://doi.org/10.1088/0965-0393/22/5/055002","url":"https://doi.org/10.1088/0965-0393/22/5/055002","isPartOf":{"@type":"Periodical","name":"Modelling and Simulation in Materials Science and Engineering"}},{"@type":"ScholarlyArticle","@id":"https://doi.org/10.1021/acs.jctc.5c00866","headline":"Efficient Implementation of Gaussian Process Regression Accelerated Saddle Point Searches with Application to Molecular Reactions","datePublished":"2025","identifier":"https://doi.org/10.1021/acs.jctc.5c00866","url":"https://doi.org/10.1021/acs.jctc.5c00866","author":[{"@id":"https://research.rgoswami.me/#person"}],"isPartOf":{"@type":"Periodical","name":"Journal of Chemical Theory and Computation"}}]}</script>
 <!-- Antics analytics -->
-<script defer src="https://antics-api.turtletech.us/antics.js"></script>
-<script>window.antics=window.antics||{event:function(){}};document.addEventListener('click',function(e){var a=e.target.closest('a');if(a&&a.hostname&&a.hostname!==location.hostname)antics.event('Outbound Link',{url:a.href})});</script></head>
+<script defer src="https://antics-api.turtletech.us/antics.js" data-token="9438f6ddcb728b6a45c626bf18d27dba" data-errors="true"></script>
+<script>window.antics=window.antics||{event:function(){}};document.addEventListener('click',function(e){var a=e.target.closest('a');if(a&&a.hostname&&a.hostname!==location.hostname)antics.event('Outbound Link',{url:a.href})});</script>
+<script defer src="https://snapper.turtletech.us/sembr.js" data-sembr-engine="wasm"></script>
+<style>
+.manual-services{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.5rem 1rem;padding:1rem 0;max-width:100%;box-sizing:border-box}
+.manual-services a{display:inline-flex;align-items:center;min-height:44px;max-width:100%}
+.manual-services img{max-width:100%;height:auto}
+html:not([data-sembr]) .manual-services .sembr-toggle{display:none}
+.manual-services button.sembr-toggle{min-height:44px;white-space:normal;color:inherit}
+.manual-services :focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.manual-services .service-provider{font-size:.9em;text-decoration:underline}
+@media(max-width:44rem){
+  article,main,.document,.navigation-next,.navigation-prev,.rgdesc-hero span,.rgdesc-btn{min-width:0;overflow-wrap:anywhere}
+  :is(article,main,.document) :is(code,.literal,.sig,.sig-param,.pre):not(pre *){white-space:normal;overflow-wrap:anywhere}
+  .navigation-next,.navigation-prev,.navigation-title,.navigation-prev span,.navigation-next span{min-width:0;white-space:normal;overflow-wrap:anywhere}
+  :is(article,main,.document) pre{max-width:100%;overflow-x:auto}
+  :is(article,main,.document) table{display:block;max-width:100%;overflow-x:auto}
+}
+</style></head>
 <body><div class="sy-head">
   <div class="sy-head-blur"></div>
   <div class="sy-head-inner sy-container mx-auto">
@@ -523,32 +540,6 @@ data-aria-dark="Switch to auto color mode">
 </li>
 </ul>
 </li>
-<li><a class="reference internal" href="#gpr">GPR</a><ul>
-<li><a class="reference internal" href="#eon.schema.GPRPot"><code class="docutils literal notranslate"><span class="pre">GPRPot</span></code></a><ul>
-<li><a class="reference internal" href="#eon.schema.GPRPot.model_path"><code class="docutils literal notranslate">model_path</span></code></a></li>
-<li><a class="reference internal" href="#eon.schema.GPRPot.training_path"><code class="docutils literal notranslate">training_path</span></code></a></li>
-<li><a class="reference internal" href="#eon.schema.GPRPot.library_path"><code class="docutils literal notranslate">library_path</span></code></a></li>
-<li><a class="reference internal" href="#eon.schema.GPRPot.process"><code class="docutils literal notranslate">process</span></code></a></li>
-<li><a class="reference internal" href="#eon.schema.GPRPot.fit_objective"><code class="docutils literal notranslate">fit_objective</span></code></a></li>
-<li><a class="reference internal" href="#eon.schema.GPRPot.prior_mean"><code class="docutils literal notranslate">prior_mean</span></code></a></li>
-<li><a class="reference internal" href="#eon.schema.GPRPot.likelihood_noise_variance"><code class="docutils literal notranslate">likelihood_noise_variance</span></code></a></li>
-<li><a class="reference internal" href="#eon.schema.GPRPot.max_iterations"><code class="docutils literal notranslate">max_iterations</span></code></a></li>
-<li><a class="reference internal" href="#eon.schema.GPRPot.function_tolerance"><code class="docutils literal notranslate">function_tolerance</span></code></a></li>
-<li><a class="reference internal" href="#eon.schema.GPRPot.solution_tolerance"><code class="docutils literal notranslate">solution_tolerance</span></code></a></li>
-<li><a class="reference internal" href="#eon.schema.GPRPot.student_t_shape"><code class="docutils literal notranslate">student_t_shape</span></code></a></li>
-<li><a class="reference internal" href="#eon.schema.GPRPot.student_t_scale"><code class="docutils literal notranslate">student_t_scale</span></code></a></li>
-<li><a class="reference internal" href="#eon.schema.GPRPot.frozen_activation_radius"><code class="docutils literal notranslate">frozen_activation_radius</span></code></a></li>
-<li><a class="reference internal" href="#eon.schema.GPRPot.rff_features"><code class="docutils literal notranslate">rff_features</span></code></a></li>
-<li><a class="reference internal" href="#eon.schema.GPRPot.rff_force_tolerance_fraction"><code class="docutils literal notranslate">rff_force_tolerance_fraction</span></code></a></li>
-<li><a class="reference internal" href="#eon.schema.GPRPot.use_rigid_null_deflation"><code class="docutils literal notranslate">use_rigid_null_deflation</span></code></a></li>
-<li><a class="reference internal" href="#eon.schema.GPRPot.posterior_solver"><code class="docutils literal notranslate">posterior_solver</span></code></a></li>
-<li><a class="reference internal" href="#eon.schema.GPRPot.jitter_variance"><code class="docutils literal notranslate">jitter_variance</span></code></a></li>
-<li><a class="reference internal" href="#eon.schema.GPRPot.answer_outside_support"><code class="docutils literal notranslate">answer_outside_support</span></code></a></li>
-<li><a class="reference internal" href="#eon.schema.GPRPot.predict_variance"><code class="docutils literal notranslate">predict_variance</span></code></a></li>
-</ul>
-</li>
-</ul>
-</li>
 <li><a class="reference internal" href="#nwchem">NWChem</a><ul>
 <li><a class="reference internal" href="#eon.schema.SocketNWChemPot"><code class="docutils literal notranslate"><span class="pre">SocketNWChemPot</span></code></a><ul>
 <li><a class="reference internal" href="#eon.schema.SocketNWChemPot.host"><code class="docutils literal notranslate">host</span></code></a></li>
@@ -636,7 +627,7 @@ data-aria-dark="Switch to auto color mode">
     </span>
   </span>
 </a><div class="edit-this-page">
-  <a href="https://github.com/TheochemUI/eOn/blob/develop/docs/source/user_guide/potential.md">Edit this page</a>
+  <a href="https://github.com/TheochemUI/eOn/blob/main/docs/source/user_guide/potential.md">Edit this page</a>
 </div><div id="ethical-ad-placement" data-ea-publisher="readthedocs"></div></div>
   </aside>
   <div class="rside-overlay js-menu" role="button" aria-label="Close Table of Contents" aria-controls="rside" aria-expanded="false"></div>
@@ -720,9 +711,9 @@ the corresponding <code class="docutils literal notranslate"><span class="pre">-
 <dl class="simple myst">
 <dt>RGPOT</dt><dd><p>In-process rgpot calculators. Set <code class="docutils literal notranslate"><span class="pre">potential</span> <span class="pre">=</span> <span class="pre">rgpot</span></code> and configure <code class="docutils literal notranslate"><span class="pre">[RgpotPot]</span></code>. NWChem and CPMD are backends. See <a class="reference internal" href="rgpot_pot.html"><span class="doc">RgpotPot (direct in-process rgpot)</span></a>. <span class="sd-sphinx-override sd-badge sd-bg-success sd-bg-text-success">conda-forge</span></p>
 </dd>
-<dt>VASP <span id="id1">[<a class="reference internal" href="#id73" title="G. Kresse and J. Furthmüller. Efficient iterative schemes for ab initio total-energy calculations using a plane-wave basis set. Physical Review B, 54(16):11169–11186, October 1996. doi:10.1103/PhysRevB.54.11169.">POT_KFurthmuller96</a>]</span></dt><dd><p>Vienna Ab-Initio Simulation Program (VASP) I/O interface. <code class="docutils literal notranslate"><span class="pre">-Dwith_vasp</span></code> defaults false. <span class="sd-sphinx-override sd-badge sd-bg-warning sd-bg-text-warning">source build</span></p>
+<dt>VASP <span id="id1">[<a class="reference internal" href="#id69" title="G. Kresse and J. Furthmüller. Efficient iterative schemes for ab initio total-energy calculations using a plane-wave basis set. Physical Review B, 54(16):11169–11186, October 1996. doi:10.1103/PhysRevB.54.11169.">POT_KFurthmuller96</a>]</span></dt><dd><p>Vienna Ab-Initio Simulation Program (VASP) I/O interface. <code class="docutils literal notranslate"><span class="pre">-Dwith_vasp</span></code> defaults false. <span class="sd-sphinx-override sd-badge sd-bg-warning sd-bg-text-warning">source build</span></p>
 </dd>
-<dt>LAMMPS <span id="id2">[<a class="reference internal" href="#id98" title="Steve Plimpton. Fast Parallel Algorithms for Short-Range Molecular Dynamics. Journal of Computational Physics, 117(1):1–19, March 1995. doi:10.1006/jcph.1995.1039.">POT_Pli95</a>, <a class="reference internal" href="#id111" title="Aidan P. Thompson, H. Metin Aktulga, Richard Berger, Dan S. Bolintineanu, W. Michael Brown, Paul S. Crozier, Pieter J. In 'T Veld, Axel Kohlmeyer, Stan G. Moore, Trung Dac Nguyen, Ray Shan, Mark J. Stevens, Julien Tranchida, Christian Trott, and Steven J. Plimpton. LAMMPS - a flexible simulation tool for particle-based materials modeling at the atomic, meso, and continuum scales. Computer Physics Communications, 271:108171, February 2022. doi:10.1016/j.cpc.2021.108171.">POT_TAB+22</a>]</span></dt><dd><p>Library interface, detailed <a class="reference internal" href="lammps_pot.html"><span class="std std-doc">documentation here</span></a>. <code class="docutils literal notranslate"><span class="pre">in.lammps</span></code> must be in the working directory, or the potential raises an error. <span class="sd-sphinx-override sd-badge sd-bg-success sd-bg-text-success">conda-forge</span></p>
+<dt>LAMMPS <span id="id2">[<a class="reference internal" href="#id94" title="Steve Plimpton. Fast Parallel Algorithms for Short-Range Molecular Dynamics. Journal of Computational Physics, 117(1):1–19, March 1995. doi:10.1006/jcph.1995.1039.">POT_Pli95</a>, <a class="reference internal" href="#id107" title="Aidan P. Thompson, H. Metin Aktulga, Richard Berger, Dan S. Bolintineanu, W. Michael Brown, Paul S. Crozier, Pieter J. In 'T Veld, Axel Kohlmeyer, Stan G. Moore, Trung Dac Nguyen, Ray Shan, Mark J. Stevens, Julien Tranchida, Christian Trott, and Steven J. Plimpton. LAMMPS - a flexible simulation tool for particle-based materials modeling at the atomic, meso, and continuum scales. Computer Physics Communications, 271:108171, February 2022. doi:10.1016/j.cpc.2021.108171.">POT_TAB+22</a>]</span></dt><dd><p>Library interface, detailed <a class="reference internal" href="lammps_pot.html"><span class="std std-doc">documentation here</span></a>. <code class="docutils literal notranslate"><span class="pre">in.lammps</span></code> must be in the working directory, or the potential raises an error. <span class="sd-sphinx-override sd-badge sd-bg-success sd-bg-text-success">conda-forge</span></p>
 </dd>
 <dt>EXT_POT</dt><dd><p>File-based interface to any external calculator. Detailed <a class="reference internal" href="ext_pot.html"><span class="std std-doc">documentation here</span></a>. <span class="sd-sphinx-override sd-badge sd-bg-success sd-bg-text-success">conda-forge</span></p>
 </dd>
@@ -730,31 +721,25 @@ the corresponding <code class="docutils literal notranslate"><span class="pre">-
 <div class="versionadded">
 <p><span class="versionmodified added">Added in version 2.0: </span></p>
 <dl class="simple myst">
-<dt>AMS(-IO)</dt><dd><p>Amsterdam modeling suite <span id="id3">[<a class="reference internal" href="#id110" title="G. te Velde, F. M. Bickelhaupt, E. J. Baerends, C. Fonseca Guerra, S. J. A. van Gisbergen, J. G. Snijders, and T. Ziegler. Chemistry with ADF. Journal of Computational Chemistry, 22(9):931–967, 2001. doi:10.1002/jcc.1056.">POT_teVeldeBB+01</a>]</span>, both I/O and library. <span class="sd-sphinx-override sd-badge sd-bg-warning sd-bg-text-warning">source build</span>
+<dt>AMS(-IO)</dt><dd><p>Amsterdam modeling suite <span id="id3">[<a class="reference internal" href="#id106" title="G. te Velde, F. M. Bickelhaupt, E. J. Baerends, C. Fonseca Guerra, S. J. A. van Gisbergen, J. G. Snijders, and T. Ziegler. Chemistry with ADF. Journal of Computational Chemistry, 22(9):931–967, 2001. doi:10.1002/jcc.1056.">POT_teVeldeBB+01</a>]</span>, both I/O and library. <span class="sd-sphinx-override sd-badge sd-bg-warning sd-bg-text-warning">source build</span>
 ASE_ORCA</p>
 </dd>
-<dd><p>Atomic simulation environment <span id="id4">[<a class="reference internal" href="#id76" title="Ask Hjorth Larsen, Jens Jørgen Mortensen, Jakob Blomqvist, Ivano E. Castelli, Rune Christensen, Marcin Du\lak, Jesper Friis, Michael N. Groves, Bjørk Hammer, Cory Hargus, Eric D. Hermes, Paul C. Jennings, Peter Bjerre Jensen, James Kermode, John R. Kitchin, Esben Leonhard Kolsbjerg, Joseph Kubal, Kristen Kaasbjerg, Steen Lysgaard, Jón Bergmann Maronsson, Tristan Maxson, Thomas Olsen, Lars Pastewka, Andrew Peterson, Carsten Rostgaard, Jakob Schiøtz, Ole Schütt, Mikkel Strange, Kristian S. Thygesen, Tejs Vegge, Lasse Vilhelmsen, Michael Walter, Zhenhua Zeng, and Karsten W. Jacobsen. The atomic simulation environment—a Python library for working with atoms. Journal of Physics: Condensed Matter, 29(27):273002, June 2017. doi:10.1088/1361-648X/aa680e.">POT_LMB+17</a>]</span> interface to ORCA <span id="id5">[<a class="reference internal" href="#id89" title="Frank Neese, Frank Wennmohs, Ute Becker, and Christoph Riplinger. The ORCA quantum chemistry program package. The Journal of Chemical Physics, 152(22):224108, June 2020. doi:10.1063/5.0004608.">POT_NWBR20</a>]</span>. <span class="sd-sphinx-override sd-badge sd-bg-warning sd-bg-text-warning">source build</span>
+<dd><p>Atomic simulation environment <span id="id4">[<a class="reference internal" href="#id72" title="Ask Hjorth Larsen, Jens Jørgen Mortensen, Jakob Blomqvist, Ivano E. Castelli, Rune Christensen, Marcin Du\lak, Jesper Friis, Michael N. Groves, Bjørk Hammer, Cory Hargus, Eric D. Hermes, Paul C. Jennings, Peter Bjerre Jensen, James Kermode, John R. Kitchin, Esben Leonhard Kolsbjerg, Joseph Kubal, Kristen Kaasbjerg, Steen Lysgaard, Jón Bergmann Maronsson, Tristan Maxson, Thomas Olsen, Lars Pastewka, Andrew Peterson, Carsten Rostgaard, Jakob Schiøtz, Ole Schütt, Mikkel Strange, Kristian S. Thygesen, Tejs Vegge, Lasse Vilhelmsen, Michael Walter, Zhenhua Zeng, and Karsten W. Jacobsen. The atomic simulation environment—a Python library for working with atoms. Journal of Physics: Condensed Matter, 29(27):273002, June 2017. doi:10.1088/1361-648X/aa680e.">POT_LMB+17</a>]</span> interface to ORCA <span id="id5">[<a class="reference internal" href="#id85" title="Frank Neese, Frank Wennmohs, Ute Becker, and Christoph Riplinger. The ORCA quantum chemistry program package. The Journal of Chemical Physics, 152(22):224108, June 2020. doi:10.1063/5.0004608.">POT_NWBR20</a>]</span>. <span class="sd-sphinx-override sd-badge sd-bg-warning sd-bg-text-warning">source build</span>
 ASE_NWChem</p>
 </dd>
-<dd><p>Atomic simulation environment <span id="id6">[<a class="reference internal" href="#id76" title="Ask Hjorth Larsen, Jens Jørgen Mortensen, Jakob Blomqvist, Ivano E. Castelli, Rune Christensen, Marcin Du\lak, Jesper Friis, Michael N. Groves, Bjørk Hammer, Cory Hargus, Eric D. Hermes, Paul C. Jennings, Peter Bjerre Jensen, James Kermode, John R. Kitchin, Esben Leonhard Kolsbjerg, Joseph Kubal, Kristen Kaasbjerg, Steen Lysgaard, Jón Bergmann Maronsson, Tristan Maxson, Thomas Olsen, Lars Pastewka, Andrew Peterson, Carsten Rostgaard, Jakob Schiøtz, Ole Schütt, Mikkel Strange, Kristian S. Thygesen, Tejs Vegge, Lasse Vilhelmsen, Michael Walter, Zhenhua Zeng, and Karsten W. Jacobsen. The atomic simulation environment—a Python library for working with atoms. Journal of Physics: Condensed Matter, 29(27):273002, June 2017. doi:10.1088/1361-648X/aa680e.">POT_LMB+17</a>]</span> interface to NWChem <span id="id7">[<a class="reference internal" href="#id23" title="E. Aprà, E. J. Bylaska, W. A. De Jong, N. Govind, K. Kowalski, T. P. Straatsma, M. Valiev, H. J. J. Van Dam, Y. Alexeev, J. Anchell, V. Anisimov, F. W. Aquino, R. Atta-Fynn, J. Autschbach, N. P. Bauman, J. C. Becca, D. E. Bernholdt, K. Bhaskaran-Nair, S. Bogatko, P. Borowski, J. Boschen, J. Brabec, A. Bruner, E. Cauët, Y. Chen, G. N. Chuev, C. J. Cramer, J. Daily, M. J. O. Deegan, T. H. Dunning, M. Dupuis, K. G. Dyall, G. I. Fann, S. A. Fischer, A. Fonari, H. Früchtl, L. Gagliardi, J. Garza, N. Gawande, S. Ghosh, K. Glaesemann, A. W. Götz, J. Hammond, V. Helms, E. D. Hermes, K. Hirao, S. Hirata, M. Jacquelin, L. Jensen, B. G. Johnson, H. Jónsson, R. A. Kendall, M. Klemm, R. Kobayashi, V. Konkov, S. Krishnamoorthy, M. Krishnan, Z. Lin, R. D. Lins, R. J. Littlefield, A. J. Logsdail, K. Lopata, W. Ma, A. V. Marenich, J. Martin Del Campo, D. Mejia-Rodriguez, J. E. Moore, J. M. Mullin, T. Nakajima, D. R. Nascimento, J. A. Nichols, P. J. Nichols, J. Nieplocha, A. Otero-de-la-Roza, B. Palmer, A. Panyala, T. Pirojsirikul, B. Peng, R. Peverati, J. Pittner, L. Pollack, R. M. Richard, P. Sadayappan, G. C. Schatz, W. A. Shelton, D. W. Silverstein, D. M. A. Smith, T. A. Soares, D. Song, M. Swart, H. L. Taylor, G. S. Thomas, V. Tipparaju, D. G. Truhlar, K. Tsemekhman, T. Van Voorhis, Á. Vázquez-Mayagoitia, P. Verma, O. Villa, A. Vishnu, K. D. Vogiatzis, D. Wang, J. H. Weare, M. J. Williamson, T. L. Windus, K. Woliński, A. T. Wong, Q. Wu, C. Yang, Q. Yu, M. Zacharias, Z. Zhang, Y. Zhao, and R. J. Harrison. NWChem: past, present, and future. Journal of Chemical Physics, 152(18):184102, May 2020. doi:10.1063/5.0004997.">POT_ApraBDJ+20</a>]</span>. <span class="sd-sphinx-override sd-badge sd-bg-warning sd-bg-text-warning">source build</span>
+<dd><p>Atomic simulation environment <span id="id6">[<a class="reference internal" href="#id72" title="Ask Hjorth Larsen, Jens Jørgen Mortensen, Jakob Blomqvist, Ivano E. Castelli, Rune Christensen, Marcin Du\lak, Jesper Friis, Michael N. Groves, Bjørk Hammer, Cory Hargus, Eric D. Hermes, Paul C. Jennings, Peter Bjerre Jensen, James Kermode, John R. Kitchin, Esben Leonhard Kolsbjerg, Joseph Kubal, Kristen Kaasbjerg, Steen Lysgaard, Jón Bergmann Maronsson, Tristan Maxson, Thomas Olsen, Lars Pastewka, Andrew Peterson, Carsten Rostgaard, Jakob Schiøtz, Ole Schütt, Mikkel Strange, Kristian S. Thygesen, Tejs Vegge, Lasse Vilhelmsen, Michael Walter, Zhenhua Zeng, and Karsten W. Jacobsen. The atomic simulation environment—a Python library for working with atoms. Journal of Physics: Condensed Matter, 29(27):273002, June 2017. doi:10.1088/1361-648X/aa680e.">POT_LMB+17</a>]</span> interface to NWChem <span id="id7">[<a class="reference internal" href="#id21" title="E. Aprà, E. J. Bylaska, W. A. De Jong, N. Govind, K. Kowalski, T. P. Straatsma, M. Valiev, H. J. J. Van Dam, Y. Alexeev, J. Anchell, V. Anisimov, F. W. Aquino, R. Atta-Fynn, J. Autschbach, N. P. Bauman, J. C. Becca, D. E. Bernholdt, K. Bhaskaran-Nair, S. Bogatko, P. Borowski, J. Boschen, J. Brabec, A. Bruner, E. Cauët, Y. Chen, G. N. Chuev, C. J. Cramer, J. Daily, M. J. O. Deegan, T. H. Dunning, M. Dupuis, K. G. Dyall, G. I. Fann, S. A. Fischer, A. Fonari, H. Früchtl, L. Gagliardi, J. Garza, N. Gawande, S. Ghosh, K. Glaesemann, A. W. Götz, J. Hammond, V. Helms, E. D. Hermes, K. Hirao, S. Hirata, M. Jacquelin, L. Jensen, B. G. Johnson, H. Jónsson, R. A. Kendall, M. Klemm, R. Kobayashi, V. Konkov, S. Krishnamoorthy, M. Krishnan, Z. Lin, R. D. Lins, R. J. Littlefield, A. J. Logsdail, K. Lopata, W. Ma, A. V. Marenich, J. Martin Del Campo, D. Mejia-Rodriguez, J. E. Moore, J. M. Mullin, T. Nakajima, D. R. Nascimento, J. A. Nichols, P. J. Nichols, J. Nieplocha, A. Otero-de-la-Roza, B. Palmer, A. Panyala, T. Pirojsirikul, B. Peng, R. Peverati, J. Pittner, L. Pollack, R. M. Richard, P. Sadayappan, G. C. Schatz, W. A. Shelton, D. W. Silverstein, D. M. A. Smith, T. A. Soares, D. Song, M. Swart, H. L. Taylor, G. S. Thomas, V. Tipparaju, D. G. Truhlar, K. Tsemekhman, T. Van Voorhis, Á. Vázquez-Mayagoitia, P. Verma, O. Villa, A. Vishnu, K. D. Vogiatzis, D. Wang, J. H. Weare, M. J. Williamson, T. L. Windus, K. Woliński, A. T. Wong, Q. Wu, C. Yang, Q. Yu, M. Zacharias, Z. Zhang, Y. Zhao, and R. J. Harrison. NWChem: past, present, and future. Journal of Chemical Physics, 152(18):184102, May 2020. doi:10.1063/5.0004997.">POT_ApraBDJ+20</a>]</span>. <span class="sd-sphinx-override sd-badge sd-bg-warning sd-bg-text-warning">source build</span>
 XTB</p>
 </dd>
-<dd><p>Extended Tight binding models via native Fortran-C interfce <span id="id8">[<a class="reference internal" href="#id28" title="Christoph Bannwarth, Eike Caldeweyher, Sebastian Ehlert, Andreas Hansen, Philipp Pracht, Jakob Seibert, Sebastian Spicher, and Stefan Grimme. Extended tight-binding quantum chemistry methods. WIREs Computational Molecular Science, 11(2):e1493, 2021. doi:10.1002/wcms.1493.">POT_BCE+21</a>]</span>. <code class="docutils literal notranslate"><span class="pre">-Dwith_xtb</span></code> defaults false. Prefer <code class="docutils literal notranslate"><span class="pre">potential</span> <span class="pre">=</span> <span class="pre">rgpot</span></code> in <code class="docutils literal notranslate"><span class="pre">[Potential]</span></code> and <code class="docutils literal notranslate"><span class="pre">backend</span> <span class="pre">=</span> <span class="pre">xtb</span></code> in <code class="docutils literal notranslate"><span class="pre">[RgpotPot]</span></code>. <span class="sd-sphinx-override sd-badge sd-bg-success sd-bg-text-success">conda-forge</span>
+<dd><p>Extended Tight binding models via native Fortran-C interfce <span id="id8">[<a class="reference internal" href="#id26" title="Christoph Bannwarth, Eike Caldeweyher, Sebastian Ehlert, Andreas Hansen, Philipp Pracht, Jakob Seibert, Sebastian Spicher, and Stefan Grimme. Extended tight-binding quantum chemistry methods. WIREs Computational Molecular Science, 11(2):e1493, 2021. doi:10.1002/wcms.1493.">POT_BCE+21</a>]</span>. <code class="docutils literal notranslate"><span class="pre">-Dwith_xtb</span></code> defaults false. Prefer <code class="docutils literal notranslate"><span class="pre">potential</span> <span class="pre">=</span> <span class="pre">rgpot</span></code> in <code class="docutils literal notranslate"><span class="pre">[Potential]</span></code> and <code class="docutils literal notranslate"><span class="pre">backend</span> <span class="pre">=</span> <span class="pre">xtb</span></code> in <code class="docutils literal notranslate"><span class="pre">[RgpotPot]</span></code>. <span class="sd-sphinx-override sd-badge sd-bg-success sd-bg-text-success">conda-forge</span>
 Metatomic</p>
 </dd>
 <dd><p>Common interface to atomistic machine learning models. <code class="docutils literal notranslate"><span class="pre">-Dwith_metatomic</span></code> defaults false. <span class="sd-sphinx-override sd-badge sd-bg-success sd-bg-text-success">conda-forge</span>
 SocketNWChem</p>
 </dd>
-<dd><p>Socket oriented communicator for efficient integration with NWChem <span id="id9">[<a class="reference internal" href="#id23" title="E. Aprà, E. J. Bylaska, W. A. De Jong, N. Govind, K. Kowalski, T. P. Straatsma, M. Valiev, H. J. J. Van Dam, Y. Alexeev, J. Anchell, V. Anisimov, F. W. Aquino, R. Atta-Fynn, J. Autschbach, N. P. Bauman, J. C. Becca, D. E. Bernholdt, K. Bhaskaran-Nair, S. Bogatko, P. Borowski, J. Boschen, J. Brabec, A. Bruner, E. Cauët, Y. Chen, G. N. Chuev, C. J. Cramer, J. Daily, M. J. O. Deegan, T. H. Dunning, M. Dupuis, K. G. Dyall, G. I. Fann, S. A. Fischer, A. Fonari, H. Früchtl, L. Gagliardi, J. Garza, N. Gawande, S. Ghosh, K. Glaesemann, A. W. Götz, J. Hammond, V. Helms, E. D. Hermes, K. Hirao, S. Hirata, M. Jacquelin, L. Jensen, B. G. Johnson, H. Jónsson, R. A. Kendall, M. Klemm, R. Kobayashi, V. Konkov, S. Krishnamoorthy, M. Krishnan, Z. Lin, R. D. Lins, R. J. Littlefield, A. J. Logsdail, K. Lopata, W. Ma, A. V. Marenich, J. Martin Del Campo, D. Mejia-Rodriguez, J. E. Moore, J. M. Mullin, T. Nakajima, D. R. Nascimento, J. A. Nichols, P. J. Nichols, J. Nieplocha, A. Otero-de-la-Roza, B. Palmer, A. Panyala, T. Pirojsirikul, B. Peng, R. Peverati, J. Pittner, L. Pollack, R. M. Richard, P. Sadayappan, G. C. Schatz, W. A. Shelton, D. W. Silverstein, D. M. A. Smith, T. A. Soares, D. Song, M. Swart, H. L. Taylor, G. S. Thomas, V. Tipparaju, D. G. Truhlar, K. Tsemekhman, T. Van Voorhis, Á. Vázquez-Mayagoitia, P. Verma, O. Villa, A. Vishnu, K. D. Vogiatzis, D. Wang, J. H. Weare, M. J. Williamson, T. L. Windus, K. Woliński, A. T. Wong, Q. Wu, C. Yang, Q. Yu, M. Zacharias, Z. Zhang, Y. Zhao, and R. J. Harrison. NWChem: past, present, and future. Journal of Chemical Physics, 152(18):184102, May 2020. doi:10.1063/5.0004997.">POT_ApraBDJ+20</a>]</span>. <span class="sd-sphinx-override sd-badge sd-bg-success sd-bg-text-success">conda-forge</span></p>
+<dd><p>Socket oriented communicator for efficient integration with NWChem <span id="id9">[<a class="reference internal" href="#id21" title="E. Aprà, E. J. Bylaska, W. A. De Jong, N. Govind, K. Kowalski, T. P. Straatsma, M. Valiev, H. J. J. Van Dam, Y. Alexeev, J. Anchell, V. Anisimov, F. W. Aquino, R. Atta-Fynn, J. Autschbach, N. P. Bauman, J. C. Becca, D. E. Bernholdt, K. Bhaskaran-Nair, S. Bogatko, P. Borowski, J. Boschen, J. Brabec, A. Bruner, E. Cauët, Y. Chen, G. N. Chuev, C. J. Cramer, J. Daily, M. J. O. Deegan, T. H. Dunning, M. Dupuis, K. G. Dyall, G. I. Fann, S. A. Fischer, A. Fonari, H. Früchtl, L. Gagliardi, J. Garza, N. Gawande, S. Ghosh, K. Glaesemann, A. W. Götz, J. Hammond, V. Helms, E. D. Hermes, K. Hirao, S. Hirata, M. Jacquelin, L. Jensen, B. G. Johnson, H. Jónsson, R. A. Kendall, M. Klemm, R. Kobayashi, V. Konkov, S. Krishnamoorthy, M. Krishnan, Z. Lin, R. D. Lins, R. J. Littlefield, A. J. Logsdail, K. Lopata, W. Ma, A. V. Marenich, J. Martin Del Campo, D. Mejia-Rodriguez, J. E. Moore, J. M. Mullin, T. Nakajima, D. R. Nascimento, J. A. Nichols, P. J. Nichols, J. Nieplocha, A. Otero-de-la-Roza, B. Palmer, A. Panyala, T. Pirojsirikul, B. Peng, R. Peverati, J. Pittner, L. Pollack, R. M. Richard, P. Sadayappan, G. C. Schatz, W. A. Shelton, D. W. Silverstein, D. M. A. Smith, T. A. Soares, D. Song, M. Swart, H. L. Taylor, G. S. Thomas, V. Tipparaju, D. G. Truhlar, K. Tsemekhman, T. Van Voorhis, Á. Vázquez-Mayagoitia, P. Verma, O. Villa, A. Vishnu, K. D. Vogiatzis, D. Wang, J. H. Weare, M. J. Williamson, T. L. Windus, K. Woliński, A. T. Wong, Q. Wu, C. Yang, Q. Yu, M. Zacharias, Z. Zhang, Y. Zhao, and R. J. Harrison. NWChem: past, present, and future. Journal of Chemical Physics, 152(18):184102, May 2020. doi:10.1063/5.0004997.">POT_ApraBDJ+20</a>]</span>. <span class="sd-sphinx-override sd-badge sd-bg-success sd-bg-text-success">conda-forge</span></p>
 </dd>
 </dl>
 </div>
-<dl class="simple myst">
-<dt>GPR <span id="id10">[<a class="reference internal" href="#id72" title="Olli-Pekka Koistinen, Vilhjálmur Ásgeirsson, Aki Vehtari, and Hannes Jónsson. Nudged Elastic Band Calculations Accelerated with Gaussian Process Regression Based on Inverse Interatomic Distances. Journal of Chemical Theory and Computation, 15(12):6738–6751, December 2019. doi:10.1021/acs.jctc.9b00692.">POT_KAsgeirssonVJonsson19</a>]</span></dt><dd><p>Gaussian-process model of the energy surface of one set of atoms, evaluated
-by <code class="docutils literal notranslate"><span class="pre">rgpot</span></code> with the gpridge library. <code class="docutils literal notranslate"><span class="pre">potential</span> <span class="pre">=</span> <span class="pre">gpr</span></code> with <code class="docutils literal notranslate"><span class="pre">[GPRPot]</span></code>,
-see <a class="reference internal" href="#gpr-potential"><span class="std std-ref">GPR</span></a>.</p>
-</dd>
-</dl>
 </section>
 <section id="vendored">
 <h3>Vendored<a class="headerlink" href="#vendored" title="Link to this heading">¶</a></h3>
@@ -768,11 +753,11 @@ the EON r2549 parameter literals at single precision.</p>
 </dd>
 <dt>EMT</dt><dd><p>Effective medium theory, for metals.</p>
 </dd>
-<dt>LJ <span id="id11">[<a class="reference internal" href="#id62" title="Lennard Jones. On the determination of molecular fields. —II. From the equation of state of a gas. Proceedings of the Royal Society of London. Series A, Containing Papers of a Mathematical and Physical Character, 106(738):463–477, October 1924. doi:10.1098/rspa.1924.0082.">POT_Jon24</a>]</span></dt><dd><p>Lennard-Jones in reduced units, served by <code class="docutils literal notranslate"><span class="pre">rgpot</span></code>. Neighbor pairs via
+<dt>LJ <span id="id10">[<a class="reference internal" href="#id58" title="Lennard Jones. On the determination of molecular fields. —II. From the equation of state of a gas. Proceedings of the Royal Society of London. Series A, Containing Papers of a Mathematical and Physical Character, 106(738):463–477, October 1924. doi:10.1098/rspa.1924.0082.">POT_Jon24</a>]</span></dt><dd><p>Lennard-Jones in reduced units, served by <code class="docutils literal notranslate"><span class="pre">rgpot</span></code>. Neighbor pairs via
 <a class="reference internal" href="neighbor_lists.html"><span class="std std-doc">vesin</span></a>; timed by ASV
 <code class="docutils literal notranslate"><span class="pre">TimeMinimizationLJCluster</span></code> (ljcluster).</p>
 </dd>
-<dt>LJCluster <span id="id12">[<a class="reference internal" href="#id62" title="Lennard Jones. On the determination of molecular fields. —II. From the equation of state of a gas. Proceedings of the Royal Society of London. Series A, Containing Papers of a Mathematical and Physical Character, 106(738):463–477, October 1924. doi:10.1098/rspa.1924.0082.">POT_Jon24</a>]</span></dt><dd><p>Lennard-Jones cluster variant, served by <code class="docutils literal notranslate"><span class="pre">rgpot</span></code>.</p>
+<dt>LJCluster <span id="id11">[<a class="reference internal" href="#id58" title="Lennard Jones. On the determination of molecular fields. —II. From the equation of state of a gas. Proceedings of the Royal Society of London. Series A, Containing Papers of a Mathematical and Physical Character, 106(738):463–477, October 1924. doi:10.1098/rspa.1924.0082.">POT_Jon24</a>]</span></dt><dd><p>Lennard-Jones cluster variant, served by <code class="docutils literal notranslate"><span class="pre">rgpot</span></code>.</p>
 </dd>
 <dt>Morse_Pt</dt><dd><p>Hard sphere morse potential for Platinum, served by <code class="docutils literal notranslate"><span class="pre">rgpot</span></code>. Neighbor
 pairs via <a class="reference internal" href="neighbor_lists.html"><span class="std std-doc">vesin</span></a>; timed by ASV <code class="docutils literal notranslate"><span class="pre">TimePointMorsePt</span></code> /
@@ -798,17 +783,17 @@ comma-separated <code class="docutils literal notranslate"><span class="pre">ter
 </dl>
 </div>
 <dl class="simple myst">
-<dt>Lenosky_Si <span id="id13">[<a class="reference internal" href="#id77" title="Thomas J Lenosky, Babak Sadigh, Eduardo Alonso, Vasily V Bulatov, Tomas Diaz De La Rubia, Jeongnim Kim, Arthur F Voter, and Joel D Kress. Highly optimized empirical potential model of silicon. Modelling and Simulation in Materials Science and Engineering, 8(6):825–841, November 2000. doi:10.1088/0965-0393/8/6/305.">POT_LSA+00</a>]</span></dt><dd><p>Lenosky potential, for silicon.</p>
+<dt>Lenosky_Si <span id="id12">[<a class="reference internal" href="#id73" title="Thomas J Lenosky, Babak Sadigh, Eduardo Alonso, Vasily V Bulatov, Tomas Diaz De La Rubia, Jeongnim Kim, Arthur F Voter, and Joel D Kress. Highly optimized empirical potential model of silicon. Modelling and Simulation in Materials Science and Engineering, 8(6):825–841, November 2000. doi:10.1088/0965-0393/8/6/305.">POT_LSA+00</a>]</span></dt><dd><p>Lenosky potential, for silicon.</p>
 </dd>
-<dt>SW_SI <span id="id14">[<a class="reference internal" href="#id107" title="Frank H. Stillinger and Thomas A. Weber. Computer simulation of local order in condensed phases of silicon. Physical Review B, 31(8):5262–5271, April 1985. doi:10.1103/PhysRevB.31.5262.">POT_SW85</a>]</span></dt><dd><p>Stillinger-Weber potential, for silicon.</p>
+<dt>SW_SI <span id="id13">[<a class="reference internal" href="#id103" title="Frank H. Stillinger and Thomas A. Weber. Computer simulation of local order in condensed phases of silicon. Physical Review B, 31(8):5262–5271, April 1985. doi:10.1103/PhysRevB.31.5262.">POT_SW85</a>]</span></dt><dd><p>Stillinger-Weber potential, for silicon.</p>
 </dd>
-<dt>Tersoff_SI <span id="id15">[<a class="reference internal" href="#id109" title="J. Tersoff. Empirical interatomic potential for silicon with improved elastic properties. Physical Review B, 38(14):9902–9905, November 1988. doi:10.1103/PhysRevB.38.9902.">POT_Ter88</a>]</span></dt><dd><p>Tersoff pair potential with angular terms, for silicon.</p>
+<dt>Tersoff_SI <span id="id14">[<a class="reference internal" href="#id105" title="J. Tersoff. Empirical interatomic potential for silicon with improved elastic properties. Physical Review B, 38(14):9902–9905, November 1988. doi:10.1103/PhysRevB.38.9902.">POT_Ter88</a>]</span></dt><dd><p>Tersoff pair potential with angular terms, for silicon.</p>
 </dd>
-<dt>EDIP <span id="id16">[<a class="reference internal" href="#id65" title="João F. Justo, Martin Z. Bazant, Efthimios Kaxiras, V. V. Bulatov, and Sidney Yip. Interatomic potential for silicon defects and disordered phases. Physical Review B, 58(5):2539–2550, August 1998. doi:10.1103/PhysRevB.58.2539.">POT_JBK+98</a>]</span></dt><dd><p>Environment-Dependent Interatomic Potential, for carbon.</p>
+<dt>EDIP <span id="id15">[<a class="reference internal" href="#id61" title="João F. Justo, Martin Z. Bazant, Efthimios Kaxiras, V. V. Bulatov, and Sidney Yip. Interatomic potential for silicon defects and disordered phases. Physical Review B, 58(5):2539–2550, August 1998. doi:10.1103/PhysRevB.58.2539.">POT_JBK+98</a>]</span></dt><dd><p>Environment-Dependent Interatomic Potential, for carbon.</p>
 </dd>
-<dt>TIP4P <span id="id17">[<a class="reference internal" href="#id64" title="William L. Jorgensen, Jayaraman Chandrasekhar, Jeffry D. Madura, Roger W. Impey, and Michael L. Klein. Comparison of simple potential functions for simulating liquid water. The Journal of Chemical Physics, 79(2):926–935, July 1983. doi:10.1063/1.445869.">POT_JCM+83</a>]</span></dt><dd><p>Point charge model for water and for water on platinum. Source builds need <code class="docutils literal notranslate"><span class="pre">-Dwith_water=true</span></code> because <code class="docutils literal notranslate"><span class="pre">with_water</span></code> defaults false. Water with an extra hydrogen is the Fortran kernel and follows <code class="docutils literal notranslate"><span class="pre">with_fortran</span></code>.</p>
+<dt>TIP4P <span id="id16">[<a class="reference internal" href="#id60" title="William L. Jorgensen, Jayaraman Chandrasekhar, Jeffry D. Madura, Roger W. Impey, and Michael L. Klein. Comparison of simple potential functions for simulating liquid water. The Journal of Chemical Physics, 79(2):926–935, July 1983. doi:10.1063/1.445869.">POT_JCM+83</a>]</span></dt><dd><p>Point charge model for water and for water on platinum. Source builds need <code class="docutils literal notranslate"><span class="pre">-Dwith_water=true</span></code> because <code class="docutils literal notranslate"><span class="pre">with_water</span></code> defaults false. Water with an extra hydrogen is the Fortran kernel and follows <code class="docutils literal notranslate"><span class="pre">with_fortran</span></code>.</p>
 </dd>
-<dt>SPCE <span id="id18">[<a class="reference internal" href="#id31" title="H. J. C. Berendsen, J. R. Grigera, and T. P. Straatsma. The missing term in effective pair potentials. The Journal of Physical Chemistry, 91(24):6269–6271, November 1987. doi:10.1021/j100308a038.">POT_BGS87</a>]</span></dt><dd><p>Extended simple point charge model for water. Source builds need <code class="docutils literal notranslate"><span class="pre">-Dwith_water=true</span></code> because <code class="docutils literal notranslate"><span class="pre">with_water</span></code> defaults false.</p>
+<dt>SPCE <span id="id17">[<a class="reference internal" href="#id28" title="H. J. C. Berendsen, J. R. Grigera, and T. P. Straatsma. The missing term in effective pair potentials. The Journal of Physical Chemistry, 91(24):6269–6271, November 1987. doi:10.1021/j100308a038.">POT_BGS87</a>]</span></dt><dd><p>Extended simple point charge model for water. Source builds need <code class="docutils literal notranslate"><span class="pre">-Dwith_water=true</span></code> because <code class="docutils literal notranslate"><span class="pre">with_water</span></code> defaults false.</p>
 </dd>
 </dl>
 </section>
@@ -910,8 +895,7 @@ An exact listed spelling wins, so <code class="docutils literal notranslate"><sp
 expression and comma-separated terms: lj, morse, zbl, d3, d4).</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">ext_pot</span></code>: External potential with system call interface.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">fehe</span></code>: Potential for iron-hydrogen systems.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">gpr</span></code>: Gaussian-process model of one set of atoms, through rgpot and
-libgpridge (<code class="docutils literal notranslate"><span class="pre">[GPRPot]</span></code>).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">gpr</span></code>: Gaussian process regression potential.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">lammps</span></code>: The LAMMPS potentials.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">lenosky_si</span></code>: Lenosky potential, for silicon.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">lj</span></code>: Lennard-Jones potential in reduced units (served by rgpot).</p></li>
@@ -1564,297 +1548,14 @@ Angstrom with a 0.2 Angstrom switch:</p>
 </dd></dl>
 
 </section>
-<section id="gpr">
-<span id="gpr-potential"></span><h3>GPR<a class="headerlink" href="#gpr" title="Link to this heading">¶</a></h3>
-<p><code class="docutils literal notranslate"><span class="pre">potential</span> <span class="pre">=</span> <span class="pre">gpr</span></code> evaluates a Gaussian-process model of the energy surface of
-one set of atoms. The model is fitted to energies and forces together, and its
-covariance is the squared exponential of the differences between inverse
-interatomic distances <span id="id19">[<a class="reference internal" href="#id72" title="Olli-Pekka Koistinen, Vilhjálmur Ásgeirsson, Aki Vehtari, and Hannes Jónsson. Nudged Elastic Band Calculations Accelerated with Gaussian Process Regression Based on Inverse Interatomic Distances. Journal of Chemical Theory and Computation, 15(12):6738–6751, December 2019. doi:10.1021/acs.jctc.9b00692.">POT_KAsgeirssonVJonsson19</a>]</span>.</p>
-<div class="highlight-ini notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="k">[Potential]</span>
-</span><span data-line="2"><span class="na">potential</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">gpr</span>
-</span><span data-line="3">
-</span><span data-line="4"><span class="k">[GPRPot]</span>
-</span><span data-line="5"><span class="na">training_path</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">rows.npz</span>
-</span></pre></div>
-</div>
-<p>The model comes from one of two files:</p>
-<ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">training_path</span></code> names a NumPy archive of evaluated geometries. The client
-fits the hyperparameters when it starts.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">model_path</span></code> names a trained state that gpridge has written
-(<code class="docutils literal notranslate"><span class="pre">gp-state.npz</span></code>). Nothing is fitted, so every client that reads the file has
-the same model.</p></li>
-</ul>
-<p>An archive for <code class="docutils literal notranslate"><span class="pre">training_path</span></code> holds one row per geometry:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
-</span><span data-line="2">
-</span><span data-line="3"><span class="n">np</span><span class="o">.</span><span class="n">savez</span><span class="p">(</span>
-</span><span data-line="4">    <span class="s2">&quot;rows.npz&quot;</span><span class="p">,</span>
-</span><span data-line="5">    <span class="n">R</span><span class="o">=</span><span class="n">positions</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">n_rows</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">),</span>   <span class="c1"># Angstrom</span>
-</span><span data-line="6">    <span class="n">E</span><span class="o">=</span><span class="n">energies</span><span class="p">,</span>                        <span class="c1"># eV</span>
-</span><span data-line="7">    <span class="n">G</span><span class="o">=-</span><span class="n">forces</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">n_rows</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">),</span>     <span class="c1"># eV/Angstrom</span>
-</span><span data-line="8">    <span class="n">atomic_numbers</span><span class="o">=</span><span class="n">atomic_numbers</span><span class="p">,</span>     <span class="c1"># one set of atoms for every row</span>
-</span><span data-line="9"><span class="p">)</span>
-</span></pre></div>
-</div>
-<p>Keep some geometries out of the archive and compare the model with them before
-using it. If the rows scatter around one minimum,
-<code class="docutils literal notranslate"><span class="pre">fit_objective</span> <span class="pre">=</span> <span class="pre">marginal_likelihood</span></code> follows them more closely than the
-default. It leaves out the length-scale priors, and the fit takes longer.</p>
-<ul class="simple">
-<li><p>The atoms of a run are those of the training rows, in the same order. Frozen
-atoms of the archive stay where the training rows have them.</p></li>
-<li><p>The model sees interatomic distances only. The cell and periodic images do
-not enter.</p></li>
-<li><p>A geometry that no training row is close to stops the run with an error.
-<code class="docutils literal notranslate"><span class="pre">answer_outside_support</span> <span class="pre">=</span> <span class="pre">true</span></code> takes the prediction anyway.</p></li>
-<li><p>With <code class="docutils literal notranslate"><span class="pre">predict_variance</span></code>, each prediction carries the variance of its energy.
-<code class="docutils literal notranslate"><span class="pre">Matter.energy_variance</span></code> returns it in Python.</p></li>
-<li><p>The images of a band share one model, and one call evaluates them.</p></li>
-</ul>
-<p>The rgpot that the client is compiled against must have <code class="docutils literal notranslate"><span class="pre">GPRPot</span></code>. rgpot 3.8.0
-and older do not have it. eOn bundles 3.7.0, and the published wheels are built
-with that one, so <code class="docutils literal notranslate"><span class="pre">potential</span> <span class="pre">=</span> <span class="pre">gpr</span></code> stops there with a message that says so. To
-use this potential, install a newer rgpot where <code class="docutils literal notranslate"><span class="pre">pkg-config</span></code> finds it, and
-compile the client against it.</p>
-<p>The client opens the gpridge library at run time: <code class="docutils literal notranslate"><span class="pre">library_path</span></code>, then the
-environment variable <code class="docutils literal notranslate"><span class="pre">GPRIDGE_LIBRARY</span></code>, then the search path of the loader. The
-<code class="docutils literal notranslate"><span class="pre">gpridge</span></code> wheel carries the library as <code class="docutils literal notranslate"><span class="pre">gpridge/libgpr_engine.so</span></code>:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="nb">export</span><span class="w"> </span><span class="nv">GPRIDGE_LIBRARY</span><span class="o">=</span><span class="k">$(</span>python<span class="w"> </span>-c<span class="w"> </span><span class="s2">&quot;import gpridge, pathlib; print(pathlib.Path(gpridge.__file__).with_name(&#39;libgpr_engine.so&#39;))&quot;</span><span class="k">)</span>
-</span></pre></div>
-</div>
-<dl class="py class pydantic_model">
-<dt class="sig sig-object py" id="eon.schema.GPRPot">
-<span class="property"><span class="pre">pydantic</span> <span class="pre">model</span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">eon.schema.</span></span><span class="sig-name descname"><span class="pre">GPRPot</span></span><a class="reference internal" href="../_modules/eon_schema/config/models.html#GPRPot"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#eon.schema.GPRPot" title="Link to this definition">¶</a></dt>
-<dd><p>Gaussian-process model of a potential energy surface (<code class="docutils literal notranslate"><span class="pre">potential</span> <span class="pre">=</span> <span class="pre">gpr</span></code>).</p>
-<dl class="field-list simple">
-<dt class="field-odd">Fields<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">model_path</span> <span class="pre">(str)</span></code></p></li>
-<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">training_path</span> <span class="pre">(str)</span></code></p></li>
-<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">library_path</span> <span class="pre">(str)</span></code></p></li>
-<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">process</span> <span class="pre">(Literal['gaussian',</span> <span class="pre">'student_t'])</span></code></p></li>
-<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">fit_objective</span> <span class="pre">(Literal['maximum_a_posteriori',</span> <span class="pre">'marginal_likelihood'])</span></code></p></li>
-<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">prior_mean</span> <span class="pre">(Literal['constant',</span> <span class="pre">'zbl',</span> <span class="pre">'morse'])</span></code></p></li>
-<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">likelihood_noise_variance</span> <span class="pre">(float)</span></code></p></li>
-<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">max_iterations</span> <span class="pre">(int)</span></code></p></li>
-<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">function_tolerance</span> <span class="pre">(float)</span></code></p></li>
-<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">solution_tolerance</span> <span class="pre">(float)</span></code></p></li>
-<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">student_t_shape</span> <span class="pre">(float)</span></code></p></li>
-<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">student_t_scale</span> <span class="pre">(float)</span></code></p></li>
-<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">frozen_activation_radius</span> <span class="pre">(float)</span></code></p></li>
-<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">rff_features</span> <span class="pre">(int)</span></code></p></li>
-<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">rff_force_tolerance_fraction</span> <span class="pre">(float)</span></code></p></li>
-<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">use_rigid_null_deflation</span> <span class="pre">(bool)</span></code></p></li>
-<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">posterior_solver</span> <span class="pre">(Literal['library_default',</span> <span class="pre">'hs_svd',</span> <span class="pre">'cholesky'])</span></code></p></li>
-<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">jitter_variance</span> <span class="pre">(float)</span></code></p></li>
-<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">answer_outside_support</span> <span class="pre">(bool)</span></code></p></li>
-<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">predict_variance</span> <span class="pre">(bool)</span></code></p></li>
-</ul>
-</dd>
-</dl>
-<dl class="py attribute pydantic_field">
-<dt class="sig sig-object py" id="eon.schema.GPRPot.model_path">
-<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">model_path</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">''</span></span><a class="headerlink" href="#eon.schema.GPRPot.model_path" title="Link to this definition">¶</a></dt>
-<dd><p>Trained state written by gpridge (<code class="docutils literal notranslate"><span class="pre">gp-state.npz</span></code>). It fixes the fit, so the keys from <code class="docutils literal notranslate"><span class="pre">process</span></code> to <code class="docutils literal notranslate"><span class="pre">use_rigid_null_deflation</span></code> keep their defaults. Exactly one of <code class="docutils literal notranslate"><span class="pre">model_path</span></code> and <code class="docutils literal notranslate"><span class="pre">training_path</span></code> is set.</p>
-</dd></dl>
-
-<dl class="py attribute pydantic_field">
-<dt class="sig sig-object py" id="eon.schema.GPRPot.training_path">
-<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">training_path</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">''</span></span><a class="headerlink" href="#eon.schema.GPRPot.training_path" title="Link to this definition">¶</a></dt>
-<dd><p>NumPy <code class="docutils literal notranslate"><span class="pre">.npz</span></code> archive to fit a model to: <code class="docutils literal notranslate"><span class="pre">R</span></code> (n x 3N, Angstrom), <code class="docutils literal notranslate"><span class="pre">E</span></code> (n, eV), <code class="docutils literal notranslate"><span class="pre">G</span></code> = dE/dR (n x 3N, eV/Angstrom) and <code class="docutils literal notranslate"><span class="pre">atomic_numbers</span></code> (N); optional <code class="docutils literal notranslate"><span class="pre">is_frozen</span></code> and <code class="docutils literal notranslate"><span class="pre">atom_types</span></code>.</p>
-</dd></dl>
-
-<dl class="py attribute pydantic_field">
-<dt class="sig sig-object py" id="eon.schema.GPRPot.library_path">
-<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">library_path</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">''</span></span><a class="headerlink" href="#eon.schema.GPRPot.library_path" title="Link to this definition">¶</a></dt>
-<dd><p>The <code class="docutils literal notranslate"><span class="pre">libgpridge</span></code> to open. Empty takes the environment variable <code class="docutils literal notranslate"><span class="pre">GPRIDGE_LIBRARY</span></code>, then the search path of the loader.</p>
-</dd></dl>
-
-<dl class="py attribute pydantic_field">
-<dt class="sig sig-object py" id="eon.schema.GPRPot.process">
-<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">process</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Literal" title="(in Python v3.15)"><span class="pre">Literal</span></a><span class="p"><span class="pre">[</span></span><span class="s"><span class="pre">'gaussian'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'student_t'</span></span><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'gaussian'</span></span><a class="headerlink" href="#eon.schema.GPRPot.process" title="Link to this definition">¶</a></dt>
-<dd><p><code class="docutils literal notranslate"><span class="pre">student_t</span></code> marginalizes the signal variance over an inverse-gamma prior.</p>
-</dd></dl>
-
-<dl class="py attribute pydantic_field">
-<dt class="sig sig-object py" id="eon.schema.GPRPot.fit_objective">
-<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">fit_objective</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Literal" title="(in Python v3.15)"><span class="pre">Literal</span></a><span class="p"><span class="pre">[</span></span><span class="s"><span class="pre">'maximum_a_posteriori'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'marginal_likelihood'</span></span><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'maximum_a_posteriori'</span></span><a class="headerlink" href="#eon.schema.GPRPot.fit_objective" title="Link to this definition">¶</a></dt>
-<dd><p>Objective of the hyperparameter fit: the marginal likelihood with the length-scale priors, or alone. The second also fits the noise.</p>
-</dd></dl>
-
-<dl class="py attribute pydantic_field">
-<dt class="sig sig-object py" id="eon.schema.GPRPot.prior_mean">
-<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">prior_mean</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Literal" title="(in Python v3.15)"><span class="pre">Literal</span></a><span class="p"><span class="pre">[</span></span><span class="s"><span class="pre">'constant'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'zbl'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'morse'</span></span><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'constant'</span></span><a class="headerlink" href="#eon.schema.GPRPot.prior_mean" title="Link to this definition">¶</a></dt>
-<dd><p>Mean the process corrects: the mean of the training energies, the Ziegler-Biersack-Littmark repulsion, or Morse pair terms.</p>
-</dd></dl>
-
-<dl class="py attribute pydantic_field">
-<dt class="sig sig-object py" id="eon.schema.GPRPot.likelihood_noise_variance">
-<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">likelihood_noise_variance</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.0001</span></span><a class="headerlink" href="#eon.schema.GPRPot.likelihood_noise_variance" title="Link to this definition">¶</a></dt>
-<dd><p>Noise variance of an energy (eV^2) and of a gradient component ((eV/Angstrom)^2).</p>
-<dl class="field-list simple">
-<dt class="field-odd">Constraints<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>gt</strong> = 0.0</p></li>
-</ul>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py attribute pydantic_field">
-<dt class="sig sig-object py" id="eon.schema.GPRPot.max_iterations">
-<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">max_iterations</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">400</span></span><a class="headerlink" href="#eon.schema.GPRPot.max_iterations" title="Link to this definition">¶</a></dt>
-<dd><p>Iteration limit of the hyperparameter fit. A fit that reaches it is used.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Constraints<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>ge</strong> = 1</p></li>
-</ul>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py attribute pydantic_field">
-<dt class="sig sig-object py" id="eon.schema.GPRPot.function_tolerance">
-<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">function_tolerance</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.001</span></span><a class="headerlink" href="#eon.schema.GPRPot.function_tolerance" title="Link to this definition">¶</a></dt>
-<dd><p>Tolerance of the fit on the objective.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Constraints<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>gt</strong> = 0.0</p></li>
-</ul>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py attribute pydantic_field">
-<dt class="sig sig-object py" id="eon.schema.GPRPot.solution_tolerance">
-<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">solution_tolerance</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.001</span></span><a class="headerlink" href="#eon.schema.GPRPot.solution_tolerance" title="Link to this definition">¶</a></dt>
-<dd><p>Tolerance of the fit on the logarithms of the hyperparameters.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Constraints<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>gt</strong> = 0.0</p></li>
-</ul>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py attribute pydantic_field">
-<dt class="sig sig-object py" id="eon.schema.GPRPot.student_t_shape">
-<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">student_t_shape</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1e-20</span></span><a class="headerlink" href="#eon.schema.GPRPot.student_t_shape" title="Link to this definition">¶</a></dt>
-<dd><p>Shape of the inverse-gamma prior of the signal variance. Only with <code class="docutils literal notranslate"><span class="pre">process</span> <span class="pre">=</span> <span class="pre">student_t</span></code>.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Constraints<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>gt</strong> = 0.0</p></li>
-</ul>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py attribute pydantic_field">
-<dt class="sig sig-object py" id="eon.schema.GPRPot.student_t_scale">
-<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">student_t_scale</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1e-20</span></span><a class="headerlink" href="#eon.schema.GPRPot.student_t_scale" title="Link to this definition">¶</a></dt>
-<dd><p>Scale of that prior. Only with <code class="docutils literal notranslate"><span class="pre">process</span> <span class="pre">=</span> <span class="pre">student_t</span></code>.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Constraints<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>gt</strong> = 0.0</p></li>
-</ul>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py attribute pydantic_field">
-<dt class="sig sig-object py" id="eon.schema.GPRPot.frozen_activation_radius">
-<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">frozen_activation_radius</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.0</span></span><a class="headerlink" href="#eon.schema.GPRPot.frozen_activation_radius" title="Link to this definition">¶</a></dt>
-<dd><p>Frozen atoms closer than this (Angstrom) to a moving atom in any training row enter the model. 0 takes every frozen atom.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Constraints<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>ge</strong> = 0.0</p></li>
-</ul>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py attribute pydantic_field">
-<dt class="sig sig-object py" id="eon.schema.GPRPot.rff_features">
-<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">rff_features</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0</span></span><a class="headerlink" href="#eon.schema.GPRPot.rff_features" title="Link to this definition">¶</a></dt>
-<dd><p>Random Fourier features behind the posterior. 0 keeps the exact posterior, and -1 selects the count on held-out rows.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Constraints<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>ge</strong> = -1</p></li>
-</ul>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py attribute pydantic_field">
-<dt class="sig sig-object py" id="eon.schema.GPRPot.rff_force_tolerance_fraction">
-<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">rff_force_tolerance_fraction</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.0</span></span><a class="headerlink" href="#eon.schema.GPRPot.rff_force_tolerance_fraction" title="Link to this definition">¶</a></dt>
-<dd><p>Held-out force error that the selection accepts, as a fraction. 0 derives it from the noise. Only with <code class="docutils literal notranslate"><span class="pre">rff_features</span> <span class="pre">=</span> <span class="pre">-1</span></code>.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Constraints<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>ge</strong> = 0.0</p></li>
-<li><p><strong>lt</strong> = 1.0</p></li>
-</ul>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py attribute pydantic_field">
-<dt class="sig sig-object py" id="eon.schema.GPRPot.use_rigid_null_deflation">
-<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">use_rigid_null_deflation</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">False</span></span><a class="headerlink" href="#eon.schema.GPRPot.use_rigid_null_deflation" title="Link to this definition">¶</a></dt>
-<dd><p>Deflate rigid motions from the training factorization. Only for <code class="docutils literal notranslate"><span class="pre">process</span> <span class="pre">=</span> <span class="pre">gaussian</span></code> without frozen atoms.</p>
-</dd></dl>
-
-<dl class="py attribute pydantic_field">
-<dt class="sig sig-object py" id="eon.schema.GPRPot.posterior_solver">
-<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">posterior_solver</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Literal" title="(in Python v3.15)"><span class="pre">Literal</span></a><span class="p"><span class="pre">[</span></span><span class="s"><span class="pre">'library_default'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'hs_svd'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'cholesky'</span></span><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'library_default'</span></span><a class="headerlink" href="#eon.schema.GPRPot.posterior_solver" title="Link to this definition">¶</a></dt>
-<dd><p>Factorization behind the predictions.</p>
-</dd></dl>
-
-<dl class="py attribute pydantic_field">
-<dt class="sig sig-object py" id="eon.schema.GPRPot.jitter_variance">
-<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">jitter_variance</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.0001</span></span><a class="headerlink" href="#eon.schema.GPRPot.jitter_variance" title="Link to this definition">¶</a></dt>
-<dd><p>Added to the covariance diagonal, as a fraction of the variance of the training energies.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Constraints<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>ge</strong> = 0.0</p></li>
-</ul>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py attribute pydantic_field">
-<dt class="sig sig-object py" id="eon.schema.GPRPot.answer_outside_support">
-<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">answer_outside_support</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">False</span></span><a class="headerlink" href="#eon.schema.GPRPot.answer_outside_support" title="Link to this definition">¶</a></dt>
-<dd><p>Answer a geometry that no training row is close to. By default such a call stops with an error.</p>
-</dd></dl>
-
-<dl class="py attribute pydantic_field">
-<dt class="sig sig-object py" id="eon.schema.GPRPot.predict_variance">
-<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">predict_variance</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">True</span></span><a class="headerlink" href="#eon.schema.GPRPot.predict_variance" title="Link to this definition">¶</a></dt>
-<dd><p>Return the predictive variance of the energy with each call.</p>
-</dd></dl>
-
-</dd></dl>
-
-</section>
 <section id="nwchem">
 <h3>NWChem<a class="headerlink" href="#nwchem" title="Link to this heading">¶</a></h3>
 <p>Support for <code class="docutils literal notranslate"><span class="pre">nwchem</span></code> works best with the socket potential structure as noted in
 the <a class="reference external" href="https://github.com/theochemUI/otgpd_repro">reproduction details</a> of the
 Optimal transport Gaussian Process
-<span id="id20">[<a class="reference internal" href="#id46" title="Rohit Goswami and Hannes Jónsson. Adaptive Pruning for Increased Robustness and Reduced Computational Overhead in Gaussian Process Accelerated Saddle Point Searches. ChemPhysChem, 27(4):e202500730, February 2026. doi:10.1002/cphc.202500730.">POT_GJonsson26</a>]</span>, and can lead to manyfold
+<span id="id18">[<a class="reference internal" href="#id42" title="Rohit Goswami and Hannes Jónsson. Adaptive Pruning for Increased Robustness and Reduced Computational Overhead in Gaussian Process Accelerated Saddle Point Searches. ChemPhysChem, 27(4):e202500730, February 2026. doi:10.1002/cphc.202500730.">POT_GJonsson26</a>]</span>, and can lead to manyfold
 increases in speed compared to file or ASE interfaces
-<span id="id21">[<a class="reference internal" href="#id48" title="Rohit Goswami. Efficient exploration of chemical kinetics. October 2025. arXiv:2510.21368, doi:10.48550/arXiv.2510.21368.">POT_Gos25</a>]</span>.</p>
+<span id="id19">[<a class="reference internal" href="#id44" title="Rohit Goswami. Efficient exploration of chemical kinetics. October 2025. arXiv:2510.21368, doi:10.48550/arXiv.2510.21368.">POT_Gos25</a>]</span>.</p>
 <dl class="py class pydantic_model">
 <dt class="sig sig-object py" id="eon.schema.SocketNWChemPot">
 <span class="property"><span class="pre">pydantic</span> <span class="pre">model</span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">eon.schema.</span></span><span class="sig-name descname"><span class="pre">SocketNWChemPot</span></span><a class="reference internal" href="../_modules/eon_schema/config/models.html#SocketNWChemPot"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#eon.schema.SocketNWChemPot" title="Link to this definition">¶</a></dt>
@@ -2181,81 +1882,76 @@ and the connection fails with no clear error message.</p>
 </section>
 <section id="references">
 <h2>References<a class="headerlink" href="#references" title="Link to this heading">¶</a></h2>
-<div class="docutils container" id="id22">
+<div class="docutils container" id="id20">
 <div role="list" class="citation-list">
-<div class="citation" id="id23" role="doc-biblioentry">
+<div class="citation" id="id21" role="doc-biblioentry">
 <span class="label"><span class="fn-bracket">[</span>POT_ApraBDJ+20<span class="fn-bracket">]</span></span>
 <span class="backrefs">(<a role="doc-backlink" href="#id7">1</a>,<a role="doc-backlink" href="#id9">2</a>)</span>
 <p>E. Aprà, E. J. Bylaska, W. A. De Jong, N. Govind, K. Kowalski, T. P. Straatsma, M. Valiev, H. J. J. Van Dam, Y. Alexeev, J. Anchell, V. Anisimov, F. W. Aquino, R. Atta-Fynn, J. Autschbach, N. P. Bauman, J. C. Becca, D. E. Bernholdt, K. Bhaskaran-Nair, S. Bogatko, P. Borowski, J. Boschen, J. Brabec, A. Bruner, E. Cauët, Y. Chen, G. N. Chuev, C. J. Cramer, J. Daily, M. J. O. Deegan, T. H. Dunning, M. Dupuis, K. G. Dyall, G. I. Fann, S. A. Fischer, A. Fonari, H. Früchtl, L. Gagliardi, J. Garza, N. Gawande, S. Ghosh, K. Glaesemann, A. W. Götz, J. Hammond, V. Helms, E. D. Hermes, K. Hirao, S. Hirata, M. Jacquelin, L. Jensen, B. G. Johnson, H. Jónsson, R. A. Kendall, M. Klemm, R. Kobayashi, V. Konkov, S. Krishnamoorthy, M. Krishnan, Z. Lin, R. D. Lins, R. J. Littlefield, A. J. Logsdail, K. Lopata, W. Ma, A. V. Marenich, J. Martin Del Campo, D. Mejia-Rodriguez, J. E. Moore, J. M. Mullin, T. Nakajima, D. R. Nascimento, J. A. Nichols, P. J. Nichols, J. Nieplocha, A. Otero-de-la-Roza, B. Palmer, A. Panyala, T. Pirojsirikul, B. Peng, R. Peverati, J. Pittner, L. Pollack, R. M. Richard, P. Sadayappan, G. C. Schatz, W. A. Shelton, D. W. Silverstein, D. M. A. Smith, T. A. Soares, D. Song, M. Swart, H. L. Taylor, G. S. Thomas, V. Tipparaju, D. G. Truhlar, K. Tsemekhman, T. Van Voorhis, Á. Vázquez-Mayagoitia, P. Verma, O. Villa, A. Vishnu, K. D. Vogiatzis, D. Wang, J. H. Weare, M. J. Williamson, T. L. Windus, K. Woliński, A. T. Wong, Q. Wu, C. Yang, Q. Yu, M. Zacharias, Z. Zhang, Y. Zhao, and R. J. Harrison. NWChem: past, present, and future. <em>Journal of Chemical Physics</em>, 152(18):184102, May 2020. <a class="reference external" href="https://doi.org/10.1063/5.0004997">doi:10.1063/5.0004997</a>.</p>
 </div>
-<div class="citation" id="id28" role="doc-biblioentry">
+<div class="citation" id="id26" role="doc-biblioentry">
 <span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id8">POT_BCE+21</a><span class="fn-bracket">]</span></span>
 <p>Christoph Bannwarth, Eike Caldeweyher, Sebastian Ehlert, Andreas Hansen, Philipp Pracht, Jakob Seibert, Sebastian Spicher, and Stefan Grimme. Extended tight-binding quantum chemistry methods. <em>WIREs Computational Molecular Science</em>, 11(2):e1493, 2021. <a class="reference external" href="https://doi.org/10.1002/wcms.1493">doi:10.1002/wcms.1493</a>.</p>
 </div>
-<div class="citation" id="id31" role="doc-biblioentry">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id18">POT_BGS87</a><span class="fn-bracket">]</span></span>
+<div class="citation" id="id28" role="doc-biblioentry">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id17">POT_BGS87</a><span class="fn-bracket">]</span></span>
 <p>H. J. C. Berendsen, J. R. Grigera, and T. P. Straatsma. The missing term in effective pair potentials. <em>The Journal of Physical Chemistry</em>, 91(24):6269–6271, November 1987. <a class="reference external" href="https://doi.org/10.1021/j100308a038">doi:10.1021/j100308a038</a>.</p>
 </div>
-<div class="citation" id="id48" role="doc-biblioentry">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id21">POT_Gos25</a><span class="fn-bracket">]</span></span>
+<div class="citation" id="id44" role="doc-biblioentry">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id19">POT_Gos25</a><span class="fn-bracket">]</span></span>
 <p>Rohit Goswami. Efficient exploration of chemical kinetics. October 2025. <a class="reference external" href="https://arxiv.org/abs/2510.21368">arXiv:2510.21368</a>, <a class="reference external" href="https://doi.org/10.48550/arXiv.2510.21368">doi:10.48550/arXiv.2510.21368</a>.</p>
 </div>
-<div class="citation" id="id46" role="doc-biblioentry">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id20">POT_GJonsson26</a><span class="fn-bracket">]</span></span>
+<div class="citation" id="id42" role="doc-biblioentry">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id18">POT_GJonsson26</a><span class="fn-bracket">]</span></span>
 <p>Rohit Goswami and Hannes Jónsson. Adaptive Pruning for Increased Robustness and Reduced Computational Overhead in Gaussian Process Accelerated Saddle Point Searches. <em>ChemPhysChem</em>, 27(4):e202500730, February 2026. <a class="reference external" href="https://doi.org/10.1002/cphc.202500730">doi:10.1002/cphc.202500730</a>.</p>
 </div>
-<div class="citation" id="id62" role="doc-biblioentry">
+<div class="citation" id="id58" role="doc-biblioentry">
 <span class="label"><span class="fn-bracket">[</span>POT_Jon24<span class="fn-bracket">]</span></span>
-<span class="backrefs">(<a role="doc-backlink" href="#id11">1</a>,<a role="doc-backlink" href="#id12">2</a>)</span>
+<span class="backrefs">(<a role="doc-backlink" href="#id10">1</a>,<a role="doc-backlink" href="#id11">2</a>)</span>
 <p>Lennard Jones. On the determination of molecular fields. —II. From the equation of state of a gas. <em>Proceedings of the Royal Society of London. Series A, Containing Papers of a Mathematical and Physical Character</em>, 106(738):463–477, October 1924. <a class="reference external" href="https://doi.org/10.1098/rspa.1924.0082">doi:10.1098/rspa.1924.0082</a>.</p>
 </div>
-<div class="citation" id="id64" role="doc-biblioentry">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id17">POT_JCM+83</a><span class="fn-bracket">]</span></span>
+<div class="citation" id="id60" role="doc-biblioentry">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id16">POT_JCM+83</a><span class="fn-bracket">]</span></span>
 <p>William L. Jorgensen, Jayaraman Chandrasekhar, Jeffry D. Madura, Roger W. Impey, and Michael L. Klein. Comparison of simple potential functions for simulating liquid water. <em>The Journal of Chemical Physics</em>, 79(2):926–935, July 1983. <a class="reference external" href="https://doi.org/10.1063/1.445869">doi:10.1063/1.445869</a>.</p>
 </div>
-<div class="citation" id="id65" role="doc-biblioentry">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id16">POT_JBK+98</a><span class="fn-bracket">]</span></span>
+<div class="citation" id="id61" role="doc-biblioentry">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id15">POT_JBK+98</a><span class="fn-bracket">]</span></span>
 <p>João F. Justo, Martin Z. Bazant, Efthimios Kaxiras, V. V. Bulatov, and Sidney Yip. Interatomic potential for silicon defects and disordered phases. <em>Physical Review B</em>, 58(5):2539–2550, August 1998. <a class="reference external" href="https://doi.org/10.1103/PhysRevB.58.2539">doi:10.1103/PhysRevB.58.2539</a>.</p>
 </div>
-<div class="citation" id="id72" role="doc-biblioentry">
-<span class="label"><span class="fn-bracket">[</span>POT_KAsgeirssonVJonsson19<span class="fn-bracket">]</span></span>
-<span class="backrefs">(<a role="doc-backlink" href="#id10">1</a>,<a role="doc-backlink" href="#id19">2</a>)</span>
-<p>Olli-Pekka Koistinen, Vilhjálmur Ásgeirsson, Aki Vehtari, and Hannes Jónsson. Nudged Elastic Band Calculations Accelerated with Gaussian Process Regression Based on Inverse Interatomic Distances. <em>Journal of Chemical Theory and Computation</em>, 15(12):6738–6751, December 2019. <a class="reference external" href="https://doi.org/10.1021/acs.jctc.9b00692">doi:10.1021/acs.jctc.9b00692</a>.</p>
-</div>
-<div class="citation" id="id73" role="doc-biblioentry">
+<div class="citation" id="id69" role="doc-biblioentry">
 <span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id1">POT_KFurthmuller96</a><span class="fn-bracket">]</span></span>
 <p>G. Kresse and J. Furthmüller. Efficient iterative schemes for ab initio total-energy calculations using a plane-wave basis set. <em>Physical Review B</em>, 54(16):11169–11186, October 1996. <a class="reference external" href="https://doi.org/10.1103/PhysRevB.54.11169">doi:10.1103/PhysRevB.54.11169</a>.</p>
 </div>
-<div class="citation" id="id76" role="doc-biblioentry">
+<div class="citation" id="id72" role="doc-biblioentry">
 <span class="label"><span class="fn-bracket">[</span>POT_LMB+17<span class="fn-bracket">]</span></span>
 <span class="backrefs">(<a role="doc-backlink" href="#id4">1</a>,<a role="doc-backlink" href="#id6">2</a>)</span>
 <p>Ask Hjorth Larsen, Jens Jørgen Mortensen, Jakob Blomqvist, Ivano E. Castelli, Rune Christensen, Marcin Du\lak, Jesper Friis, Michael N. Groves, Bjørk Hammer, Cory Hargus, Eric D. Hermes, Paul C. Jennings, Peter Bjerre Jensen, James Kermode, John R. Kitchin, Esben Leonhard Kolsbjerg, Joseph Kubal, Kristen Kaasbjerg, Steen Lysgaard, Jón Bergmann Maronsson, Tristan Maxson, Thomas Olsen, Lars Pastewka, Andrew Peterson, Carsten Rostgaard, Jakob Schiøtz, Ole Schütt, Mikkel Strange, Kristian S. Thygesen, Tejs Vegge, Lasse Vilhelmsen, Michael Walter, Zhenhua Zeng, and Karsten W. Jacobsen. The atomic simulation environment—a Python library for working with atoms. <em>Journal of Physics: Condensed Matter</em>, 29(27):273002, June 2017. <a class="reference external" href="https://doi.org/10.1088/1361-648X/aa680e">doi:10.1088/1361-648X/aa680e</a>.</p>
 </div>
-<div class="citation" id="id77" role="doc-biblioentry">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id13">POT_LSA+00</a><span class="fn-bracket">]</span></span>
+<div class="citation" id="id73" role="doc-biblioentry">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id12">POT_LSA+00</a><span class="fn-bracket">]</span></span>
 <p>Thomas J Lenosky, Babak Sadigh, Eduardo Alonso, Vasily V Bulatov, Tomas Diaz De La Rubia, Jeongnim Kim, Arthur F Voter, and Joel D Kress. Highly optimized empirical potential model of silicon. <em>Modelling and Simulation in Materials Science and Engineering</em>, 8(6):825–841, November 2000. <a class="reference external" href="https://doi.org/10.1088/0965-0393/8/6/305">doi:10.1088/0965-0393/8/6/305</a>.</p>
 </div>
-<div class="citation" id="id89" role="doc-biblioentry">
+<div class="citation" id="id85" role="doc-biblioentry">
 <span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id5">POT_NWBR20</a><span class="fn-bracket">]</span></span>
 <p>Frank Neese, Frank Wennmohs, Ute Becker, and Christoph Riplinger. The ORCA quantum chemistry program package. <em>The Journal of Chemical Physics</em>, 152(22):224108, June 2020. <a class="reference external" href="https://doi.org/10.1063/5.0004608">doi:10.1063/5.0004608</a>.</p>
 </div>
-<div class="citation" id="id98" role="doc-biblioentry">
+<div class="citation" id="id94" role="doc-biblioentry">
 <span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id2">POT_Pli95</a><span class="fn-bracket">]</span></span>
 <p>Steve Plimpton. Fast Parallel Algorithms for Short-Range Molecular Dynamics. <em>Journal of Computational Physics</em>, 117(1):1–19, March 1995. <a class="reference external" href="https://doi.org/10.1006/jcph.1995.1039">doi:10.1006/jcph.1995.1039</a>.</p>
 </div>
-<div class="citation" id="id107" role="doc-biblioentry">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id14">POT_SW85</a><span class="fn-bracket">]</span></span>
+<div class="citation" id="id103" role="doc-biblioentry">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id13">POT_SW85</a><span class="fn-bracket">]</span></span>
 <p>Frank H. Stillinger and Thomas A. Weber. Computer simulation of local order in condensed phases of silicon. <em>Physical Review B</em>, 31(8):5262–5271, April 1985. <a class="reference external" href="https://doi.org/10.1103/PhysRevB.31.5262">doi:10.1103/PhysRevB.31.5262</a>.</p>
 </div>
-<div class="citation" id="id109" role="doc-biblioentry">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id15">POT_Ter88</a><span class="fn-bracket">]</span></span>
+<div class="citation" id="id105" role="doc-biblioentry">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id14">POT_Ter88</a><span class="fn-bracket">]</span></span>
 <p>J. Tersoff. Empirical interatomic potential for silicon with improved elastic properties. <em>Physical Review B</em>, 38(14):9902–9905, November 1988. <a class="reference external" href="https://doi.org/10.1103/PhysRevB.38.9902">doi:10.1103/PhysRevB.38.9902</a>.</p>
 </div>
-<div class="citation" id="id111" role="doc-biblioentry">
+<div class="citation" id="id107" role="doc-biblioentry">
 <span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id2">POT_TAB+22</a><span class="fn-bracket">]</span></span>
 <p>Aidan P. Thompson, H. Metin Aktulga, Richard Berger, Dan S. Bolintineanu, W. Michael Brown, Paul S. Crozier, Pieter J. In 'T Veld, Axel Kohlmeyer, Stan G. Moore, Trung Dac Nguyen, Ray Shan, Mark J. Stevens, Julien Tranchida, Christian Trott, and Steven J. Plimpton. LAMMPS - a flexible simulation tool for particle-based materials modeling at the atomic, meso, and continuum scales. <em>Computer Physics Communications</em>, 271:108171, February 2022. <a class="reference external" href="https://doi.org/10.1016/j.cpc.2021.108171">doi:10.1016/j.cpc.2021.108171</a>.</p>
 </div>
-<div class="citation" id="id110" role="doc-biblioentry">
+<div class="citation" id="id106" role="doc-biblioentry">
 <span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id3">POT_teVeldeBB+01</a><span class="fn-bracket">]</span></span>
 <p>G. te Velde, F. M. Bickelhaupt, E. J. Baerends, C. Fonseca Guerra, S. J. A. van Gisbergen, J. G. Snijders, and T. Ziegler. Chemistry with ADF. <em>Journal of Computational Chemistry</em>, 22(9):931–967, 2001. <a class="reference external" href="https://doi.org/10.1002/jcc.1056">doi:10.1002/jcc.1056</a>.</p>
 </div>
@@ -2289,81 +1985,25 @@ and the connection fails with no clear error message.</p>
 </div>
 <footer class="sy-foot">
   <div class="sy-foot-inner sy-container mx-auto">
-    <div
-      style="
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 0.5rem;
-        margin-bottom: 1.5rem;
-        color: var(--sy-c-text-weak);
-        font-size: 0.9em;
-      "
-    >
-      <div
-        style="
-          display: flex;
-          flex-wrap: wrap;
-          justify-content: center;
-          gap: 1rem;
-          align-items: center;
-        "
-      >
-        
-        <span style="display: inline-flex; align-items: center; gap: 0.3em">
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="1em"
-            height="1em"
-            viewBox="0 0 24 24"
-            fill="currentColor"
-            aria-hidden="true"
-          >
-            <path d="M7,20H4V4h3V20z M14,20h-3V12h3V20z M21,20h-3V8h3V20z" />
-          </svg>
-          <span
-            >Analytics by
-            <a
-              href="https://antics.turtletech.us/"
-              target="_blank"
-              rel="noopener noreferrer"
-              style="color: inherit; text-decoration: underline"
-              >antics</a
-            ></span
-          >
-        </span>
-
-        
-        <span style="display: inline-flex; align-items: center; gap: 0.3em">
-          <span>provided by</span>
-          <span style="display: inline-flex; align-items: center; gap: 0.3em">
-            <svg xmlns="http://www.w3.org/2000/svg" width="1.4em" height="1.4em" viewBox="0 0 64 64" aria-hidden="true"><g fill-rule="evenodd"><ellipse cx="32" cy="11" fill="#80D25B" rx="7" ry="9"/><path fill="#80D25B" d="M20.3,46c0,0-3.2,9.9.3,13.8c3.5,3.9 6.1,3.4 6.1-6C26.8,44.3 20.3,46 20.3,46Z"/><path fill="#80D25B" d="M38.3,46c0,0-3.2,9.9.4,13.8c3.5,3.9 6.1,3.4 6.1-6C44.8,44.3 38.3,46 38.3,46Z" transform="matrix(-1 0 0 1 81.8 0)"/><path fill="#80D25B" d="M20.6,21.2c0,0-6.7-5.8-10.5-5.2C6.2,16.7 6,22.2 6,24c0,1.8 1.8,13.3 3.8,12.5c2-0.8 4-8.5 4-8.5c1.9,2.3 4.8,2.5 4.8,2.5L20.6,21.2Z"/><path fill="#80D25B" d="M57.6,21.2c0,0-6.6-5.8-10.5-5.2C43.2,16.7 43,22.2 43,24c0,1.8 1.8,13.3 3.8,12.5c2-0.8 4-8.5 4-8.5c1.9,2.3 4.8,2.5 4.8,2.5L57.6,21.2Z" transform="matrix(-1 0 0 1 100.623 0)"/><path fill="#BD7575" stroke="#595959" stroke-linecap="round" stroke-width="2" d="M32,53C40.8,53 48,44.5 48,34C48,23.5 46.7,17 32,17C17.3,17 16,23.5 16,34C16,44.5 23.2,53 32,53Z"/><polygon fill="#BD7575" stroke="#595959" stroke-linecap="round" stroke-width="2" points="32 22 38.9 26 38.9 34 32 38 25.1 34 25.1 26"/><path stroke="#595959" stroke-linecap="round" stroke-width="2" d="M30,8C28.9,8 28,8.9 28,10"/><path stroke="#595959" stroke-linecap="round" stroke-width="2" d="M36,8C34.9,8 34,8.9 34,10" transform="matrix(-1 0 0 1 70 0)"/><path stroke="#595959" stroke-linecap="round" stroke-width="2" d="M32.1,38.2L32.1,52.4M32,21.7L32,17M25.2,26L17.7,23.1M25.1,34.2L16.8,38.9"/><path stroke="#595959" stroke-linecap="round" stroke-width="2" d="M46.2,26L38.7,23.1" transform="matrix(-1 0 0 1 84.951 0)"/><path stroke="#595959" stroke-linecap="round" stroke-width="2" d="M47.1,34.2L38.8,38.9" transform="matrix(-1 0 0 1 85.891 0)"/></g></svg>
-            <a
-              href="https://turtletech.us/"
-              target="_blank"
-              rel="noopener noreferrer"
-              style="color: inherit; text-decoration: underline"
-              >TurtleTech ehf</a
-            >
-          </span>
-        </span>
-
-        
-        <span style="display: inline-flex; align-items: center; gap: 0.3em">
-          <span>hosted by</span>
-          <a
-            href="https://www.netlify.com/"
-            target="_blank"
-            rel="noopener noreferrer"
-            style="color: inherit; text-decoration: underline"
-            >Netlify</a
-          >
-        </span>
-      </div>
+        <div class="manual-services" role="group" aria-label="Reading, citations and statistics">
+      <a href="https://antics.turtletech.us/share/77d22360-dabe-4cf4-aeb5-287b1bd3b71f">
+        <img src="../_static/badges/antics-badge.svg" alt="Stats by Antics" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <a href="https://scimap.rgoswami.me/reports/eOn#adoption">
+        <img src="../_static/badges/meerkat-badge.svg" alt="Tracked with Meerkat" width="188" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <a href="https://scimap.rgoswami.me/reports/eOn#citation">
+        <img src="../_static/badges/ookcite-badge.svg" alt="Cite with OokCite" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <a href="https://snapper.turtletech.us/community/">
+        <img src="../_static/badges/snapper-badge.svg" alt="Read with Snapper" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <button type="button" class="sembr-toggle" aria-pressed="false">
+        One sentence per line <span class="sembr-state">off</span>
+      </button>
+      <a class="service-provider" href="https://turtletech.us/">TurtleTech ehf</a>
+      <a class="service-provider" href="https://www.netlify.com/">Hosted by Netlify</a>
     </div>
-
-    
     <div class="sy-foot-reserved md:flex justify-between items-center">
       <div class="sy-foot-copyright"><p>2026, the eOn developers</p>
   

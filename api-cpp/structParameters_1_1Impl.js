@@ -17,7 +17,6 @@ var structParameters_1_1Impl =
     [ "global_optimization_options_", "structParameters_1_1Impl.html#a276ec52122be54c81f54d4cfd2141387", null ],
     [ "gp_surrogate_options_", "structParameters_1_1Impl.html#aaeb4b569b1e47a0a826b2978f3c024ca", null ],
     [ "gpr_dimer_options_", "structParameters_1_1Impl.html#acf0df5c154c8a3d8d638cb7ea2b40188", null ],
-    [ "gpr_pot_options_", "structParameters_1_1Impl.html#aaa92cf75ab43ca36fe9cdc8506d1fc78", null ],
     [ "hessian_options_", "structParameters_1_1Impl.html#ad74d4054e4684343f69bf89c09959d7c", null ],
     [ "hyperdynamics_options_", "structParameters_1_1Impl.html#a087a0c1af46dba1ee485d07f8257affa", null ],
     [ "instanton_options_", "structParameters_1_1Impl.html#ac356626c367e169bc4684966b59edd60", null ],

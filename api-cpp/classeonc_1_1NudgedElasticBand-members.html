@@ -40,9 +40,7 @@ import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.mi
 const theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'default';
 mermaid.initialize({ startOnLoad: true, theme: theme });
 </script>
-<!-- Antics analytics -->
-<script defer src="https://antics-api.turtletech.us/antics.js"></script>
-<script>window.antics=window.antics||{event:function(){}};document.addEventListener("click",function(e){var a=e.target.closest("a");if(a&&a.hostname!==location.hostname)antics.event("Outbound Link",{url:a.href});});</script>
+
 <!-- doxyYoda owns presentation; stock doxygen.css is not linked (theme SCSS covers Doxygen classes). -->
 <link href="doxyYoda.min.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript">
@@ -63,7 +61,26 @@ mermaid.initialize({ startOnLoad: true, theme: theme });
   } catch (e) { /* private mode */ }
 })();
 </script>
-</head>
+<!-- Antics analytics -->
+<script defer src="https://antics-api.turtletech.us/antics.js" data-token="9438f6ddcb728b6a45c626bf18d27dba" data-errors="true"></script>
+<script>window.antics=window.antics||{event:function(){}};document.addEventListener('click',function(e){var a=e.target.closest('a');if(a&&a.hostname&&a.hostname!==location.hostname)antics.event('Outbound Link',{url:a.href})});</script>
+<script defer src="https://snapper.turtletech.us/sembr.js" data-sembr-engine="wasm"></script>
+<style>
+.manual-services{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.5rem 1rem;padding:1rem 0;max-width:100%;box-sizing:border-box}
+.manual-services a{display:inline-flex;align-items:center;min-height:44px;max-width:100%}
+.manual-services img{max-width:100%;height:auto}
+html:not([data-sembr]) .manual-services .sembr-toggle{display:none}
+.manual-services button.sembr-toggle{min-height:44px;white-space:normal;color:inherit}
+.manual-services :focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.manual-services .service-provider{font-size:.9em;text-decoration:underline}
+@media(max-width:44rem){
+  article,main,.document,.navigation-next,.navigation-prev,.rgdesc-hero span,.rgdesc-btn{min-width:0;overflow-wrap:anywhere}
+  :is(article,main,.document) :is(code,.literal,.sig,.sig-param,.pre):not(pre *){white-space:normal;overflow-wrap:anywhere}
+  .navigation-next,.navigation-prev,.navigation-title,.navigation-prev span,.navigation-next span{min-width:0;white-space:normal;overflow-wrap:anywhere}
+  :is(article,main,.document) pre{max-width:100%;overflow-x:auto}
+  :is(article,main,.document) table{display:block;max-width:100%;overflow-x:auto}
+}
+</style></head>
 <body>
 <div class="grid-contents">
 <div id="top"><!-- do not remove this div, it is closed by doxygen! -->
@@ -240,11 +257,9 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('classeonc_1_1N
 
 <p>This is the complete list of members for <a class="el" href="classeonc_1_1NudgedElasticBand.html">eonc::NudgedElasticBand</a>, including all inherited members.</p>
 <table class="directory">
-  <tr class="even"><td class="entry"><a class="el" href="classeonc_1_1NudgedElasticBand.html#a3ef5bfcf38da9bfb5e49514b1a9b5e0e">adoptSessionForce</a>(double force, long ciIndex)</td><td class="entry"><a class="el" href="classeonc_1_1NudgedElasticBand.html">eonc::NudgedElasticBand</a></td><td class="entry"></td></tr>
-  <tr class="odd"><td class="entry"><a class="el" href="classeonc_1_1NudgedElasticBand.html#a98b6ef30b0f004a79d572d39c6f4ef63">adoptSessionProjection</a>(long ciIndex)</td><td class="entry"><a class="el" href="classeonc_1_1NudgedElasticBand.html">eonc::NudgedElasticBand</a></td><td class="entry"></td></tr>
-  <tr class="even"><td class="entry"><a class="el" href="classeonc_1_1NudgedElasticBand.html#a63b58bf79fe5352c34c9e9b76200b8e4">atoms</a></td><td class="entry"><a class="el" href="classeonc_1_1NudgedElasticBand.html">eonc::NudgedElasticBand</a></td><td class="entry"></td></tr>
-  <tr class="odd"><td class="entry"><a class="el" href="classeonc_1_1NudgedElasticBand.html#a79ca839aeb3a566c0bee8be57f745898">baseline_force</a></td><td class="entry"><a class="el" href="classeonc_1_1NudgedElasticBand.html">eonc::NudgedElasticBand</a></td><td class="entry"><span class="mlabel">private</span></td></tr>
-  <tr class="even"><td class="entry"><a class="el" href="classeonc_1_1NudgedElasticBand.html#ac7e7022bcc25781aca8d234c78a22230">baselineForce</a>() const noexcept</td><td class="entry"><a class="el" href="classeonc_1_1NudgedElasticBand.html">eonc::NudgedElasticBand</a></td><td class="entry"><span class="mlabel">inline</span></td></tr>
+  <tr class="even"><td class="entry"><a class="el" href="classeonc_1_1NudgedElasticBand.html#a98b6ef30b0f004a79d572d39c6f4ef63">adoptSessionProjection</a>(long ciIndex)</td><td class="entry"><a class="el" href="classeonc_1_1NudgedElasticBand.html">eonc::NudgedElasticBand</a></td><td class="entry"></td></tr>
+  <tr class="odd"><td class="entry"><a class="el" href="classeonc_1_1NudgedElasticBand.html#a63b58bf79fe5352c34c9e9b76200b8e4">atoms</a></td><td class="entry"><a class="el" href="classeonc_1_1NudgedElasticBand.html">eonc::NudgedElasticBand</a></td><td class="entry"></td></tr>
+  <tr class="even"><td class="entry"><a class="el" href="classeonc_1_1NudgedElasticBand.html#a79ca839aeb3a566c0bee8be57f745898">baseline_force</a></td><td class="entry"><a class="el" href="classeonc_1_1NudgedElasticBand.html">eonc::NudgedElasticBand</a></td><td class="entry"><span class="mlabel">private</span></td></tr>
   <tr class="odd"><td class="entry"><a class="el" href="classeonc_1_1NudgedElasticBand.html#a8273ae2943df71863b3d720222967906">cellForce</a>(long image) const</td><td class="entry"><a class="el" href="classeonc_1_1NudgedElasticBand.html">eonc::NudgedElasticBand</a></td><td class="entry"><span class="mlabel">inline</span></td></tr>
   <tr class="even"><td class="entry"><a class="el" href="classeonc_1_1NudgedElasticBand.html#ab11cb117d5a2e7d8c8a292b8e800c584">ci_enabled_</a></td><td class="entry"><a class="el" href="classeonc_1_1NudgedElasticBand.html">eonc::NudgedElasticBand</a></td><td class="entry"><span class="mlabel">private</span></td></tr>
   <tr class="odd"><td class="entry"><a class="el" href="classeonc_1_1NudgedElasticBand.html#af3aab21133a069b95ce79c1770342455">climbingImage</a></td><td class="entry"><a class="el" href="classeonc_1_1NudgedElasticBand.html">eonc::NudgedElasticBand</a></td><td class="entry"></td></tr>
@@ -287,20 +302,37 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('classeonc_1_1N
   <tr class="even"><td class="entry"><a class="el" href="classeonc_1_1NudgedElasticBand.html#ab32b99f131d250dc9c1c7a860680799f">projectionStrat_</a></td><td class="entry"><a class="el" href="classeonc_1_1NudgedElasticBand.html">eonc::NudgedElasticBand</a></td><td class="entry"><span class="mlabel">private</span></td></tr>
   <tr class="odd"><td class="entry"><a class="el" href="classeonc_1_1NudgedElasticBand.html#a71d1d7753961a8600ea3119d7831f033">projectSolidState</a>(bool ci_active)</td><td class="entry"><a class="el" href="classeonc_1_1NudgedElasticBand.html">eonc::NudgedElasticBand</a></td><td class="entry"><span class="mlabel">private</span></td></tr>
   <tr class="even"><td class="entry"><a class="el" href="classeonc_1_1NudgedElasticBand.html#a62e8e01ecd0aa36766be602dc8c4da25">reactantEnergy</a></td><td class="entry"><a class="el" href="classeonc_1_1NudgedElasticBand.html">eonc::NudgedElasticBand</a></td><td class="entry"></td></tr>
-  <tr class="odd"><td class="entry"><a class="el" href="classeonc_1_1NudgedElasticBand.html#a852687b3b5e046c55c313141104464b7">sessionForce_</a></td><td class="entry"><a class="el" href="classeonc_1_1NudgedElasticBand.html">eonc::NudgedElasticBand</a></td><td class="entry"><span class="mlabel">private</span></td></tr>
-  <tr class="even"><td class="entry"><a class="el" href="classeonc_1_1NudgedElasticBand.html#aa8f9de7f609aad5a35bf4fbde9b01f23">setCIEnabled</a>(bool enabled)</td><td class="entry"><a class="el" href="classeonc_1_1NudgedElasticBand.html">eonc::NudgedElasticBand</a></td><td class="entry"><span class="mlabel">inline</span></td></tr>
-  <tr class="odd"><td class="entry"><a class="el" href="classeonc_1_1NudgedElasticBand.html#a5ef2f1f4e7c421bdeeab65f07994a414">solidJacobian</a>() const noexcept</td><td class="entry"><a class="el" href="classeonc_1_1NudgedElasticBand.html">eonc::NudgedElasticBand</a></td><td class="entry"><span class="mlabel">inline</span></td></tr>
-  <tr class="even"><td class="entry"><a class="el" href="classeonc_1_1NudgedElasticBand.html#a1a80a00bc1b8c1c29f70c3f418978d1d">solidJacobian_</a></td><td class="entry"><a class="el" href="classeonc_1_1NudgedElasticBand.html">eonc::NudgedElasticBand</a></td><td class="entry"><span class="mlabel">private</span></td></tr>
-  <tr class="odd"><td class="entry"><a class="el" href="classeonc_1_1NudgedElasticBand.html#ac2eb7f0347cd3635da7883fa6c87f1e6">solidState</a>() const noexcept</td><td class="entry"><a class="el" href="classeonc_1_1NudgedElasticBand.html">eonc::NudgedElasticBand</a></td><td class="entry"><span class="mlabel">inline</span></td></tr>
-  <tr class="even"><td class="entry"><a class="el" href="classeonc_1_1NudgedElasticBand.html#a134993309360716c97435f22acd4d549">solidState_</a></td><td class="entry"><a class="el" href="classeonc_1_1NudgedElasticBand.html">eonc::NudgedElasticBand</a></td><td class="entry"><span class="mlabel">private</span></td></tr>
-  <tr class="odd"><td class="entry"><a class="el" href="classeonc_1_1NudgedElasticBand.html#aae351f3ccfad45107798a7cffe4c746c">status</a></td><td class="entry"><a class="el" href="classeonc_1_1NudgedElasticBand.html">eonc::NudgedElasticBand</a></td><td class="entry"><span class="mlabel">private</span></td></tr>
-  <tr class="even"><td class="entry"><a class="el" href="classeonc_1_1NudgedElasticBand.html#a189895e2c19c739127a2e83fcb049a07">tangent</a></td><td class="entry"><a class="el" href="classeonc_1_1NudgedElasticBand.html">eonc::NudgedElasticBand</a></td><td class="entry"></td></tr>
-  <tr class="odd"><td class="entry"><a class="el" href="classeonc_1_1NudgedElasticBand.html#a98b42129fbdfda6cd908a50a5752b865">tangentStrat_</a></td><td class="entry"><a class="el" href="classeonc_1_1NudgedElasticBand.html">eonc::NudgedElasticBand</a></td><td class="entry"><span class="mlabel">private</span></td></tr>
-  <tr class="even"><td class="entry"><a class="el" href="classeonc_1_1NudgedElasticBand.html#a37db8e50fc6475501ad40bcf36de28b8">updateForces</a>(bool ci_active)</td><td class="entry"><a class="el" href="classeonc_1_1NudgedElasticBand.html">eonc::NudgedElasticBand</a></td><td class="entry"></td></tr>
-  <tr class="odd"><td class="entry"><a class="el" href="classeonc_1_1NudgedElasticBand.html#adc0eee5d814008afea0fd55165292d6a">updateForces</a>(void)</td><td class="entry"><a class="el" href="classeonc_1_1NudgedElasticBand.html">eonc::NudgedElasticBand</a></td><td class="entry"><span class="mlabel">inline</span></td></tr>
-  <tr class="even"><td class="entry"><a class="el" href="classeonc_1_1NudgedElasticBand.html#aab1e075788b28e22812a5e9be79f46ad">~NudgedElasticBand</a>()=default</td><td class="entry"><a class="el" href="classeonc_1_1NudgedElasticBand.html">eonc::NudgedElasticBand</a></td><td class="entry"></td></tr>
+  <tr class="odd"><td class="entry"><a class="el" href="classeonc_1_1NudgedElasticBand.html#aa8f9de7f609aad5a35bf4fbde9b01f23">setCIEnabled</a>(bool enabled)</td><td class="entry"><a class="el" href="classeonc_1_1NudgedElasticBand.html">eonc::NudgedElasticBand</a></td><td class="entry"><span class="mlabel">inline</span></td></tr>
+  <tr class="even"><td class="entry"><a class="el" href="classeonc_1_1NudgedElasticBand.html#a5ef2f1f4e7c421bdeeab65f07994a414">solidJacobian</a>() const noexcept</td><td class="entry"><a class="el" href="classeonc_1_1NudgedElasticBand.html">eonc::NudgedElasticBand</a></td><td class="entry"><span class="mlabel">inline</span></td></tr>
+  <tr class="odd"><td class="entry"><a class="el" href="classeonc_1_1NudgedElasticBand.html#a1a80a00bc1b8c1c29f70c3f418978d1d">solidJacobian_</a></td><td class="entry"><a class="el" href="classeonc_1_1NudgedElasticBand.html">eonc::NudgedElasticBand</a></td><td class="entry"><span class="mlabel">private</span></td></tr>
+  <tr class="even"><td class="entry"><a class="el" href="classeonc_1_1NudgedElasticBand.html#ac2eb7f0347cd3635da7883fa6c87f1e6">solidState</a>() const noexcept</td><td class="entry"><a class="el" href="classeonc_1_1NudgedElasticBand.html">eonc::NudgedElasticBand</a></td><td class="entry"><span class="mlabel">inline</span></td></tr>
+  <tr class="odd"><td class="entry"><a class="el" href="classeonc_1_1NudgedElasticBand.html#a134993309360716c97435f22acd4d549">solidState_</a></td><td class="entry"><a class="el" href="classeonc_1_1NudgedElasticBand.html">eonc::NudgedElasticBand</a></td><td class="entry"><span class="mlabel">private</span></td></tr>
+  <tr class="even"><td class="entry"><a class="el" href="classeonc_1_1NudgedElasticBand.html#aae351f3ccfad45107798a7cffe4c746c">status</a></td><td class="entry"><a class="el" href="classeonc_1_1NudgedElasticBand.html">eonc::NudgedElasticBand</a></td><td class="entry"><span class="mlabel">private</span></td></tr>
+  <tr class="odd"><td class="entry"><a class="el" href="classeonc_1_1NudgedElasticBand.html#a189895e2c19c739127a2e83fcb049a07">tangent</a></td><td class="entry"><a class="el" href="classeonc_1_1NudgedElasticBand.html">eonc::NudgedElasticBand</a></td><td class="entry"></td></tr>
+  <tr class="even"><td class="entry"><a class="el" href="classeonc_1_1NudgedElasticBand.html#a98b42129fbdfda6cd908a50a5752b865">tangentStrat_</a></td><td class="entry"><a class="el" href="classeonc_1_1NudgedElasticBand.html">eonc::NudgedElasticBand</a></td><td class="entry"><span class="mlabel">private</span></td></tr>
+  <tr class="odd"><td class="entry"><a class="el" href="classeonc_1_1NudgedElasticBand.html#a37db8e50fc6475501ad40bcf36de28b8">updateForces</a>(bool ci_active)</td><td class="entry"><a class="el" href="classeonc_1_1NudgedElasticBand.html">eonc::NudgedElasticBand</a></td><td class="entry"></td></tr>
+  <tr class="even"><td class="entry"><a class="el" href="classeonc_1_1NudgedElasticBand.html#adc0eee5d814008afea0fd55165292d6a">updateForces</a>(void)</td><td class="entry"><a class="el" href="classeonc_1_1NudgedElasticBand.html">eonc::NudgedElasticBand</a></td><td class="entry"><span class="mlabel">inline</span></td></tr>
+  <tr class="odd"><td class="entry"><a class="el" href="classeonc_1_1NudgedElasticBand.html#aab1e075788b28e22812a5e9be79f46ad">~NudgedElasticBand</a>()=default</td><td class="entry"><a class="el" href="classeonc_1_1NudgedElasticBand.html">eonc::NudgedElasticBand</a></td><td class="entry"></td></tr>
 </table></div><!-- contents -->
-</div><!-- doc-content -->
+<footer>    <div class="manual-services" role="group" aria-label="Reading, citations and statistics">
+      <a href="https://antics.turtletech.us/share/77d22360-dabe-4cf4-aeb5-287b1bd3b71f">
+        <img src="../_static/badges/antics-badge.svg" alt="Stats by Antics" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <a href="https://scimap.rgoswami.me/reports/eOn#adoption">
+        <img src="../_static/badges/meerkat-badge.svg" alt="Tracked with Meerkat" width="188" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <a href="https://scimap.rgoswami.me/reports/eOn#citation">
+        <img src="../_static/badges/ookcite-badge.svg" alt="Cite with OokCite" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <a href="https://snapper.turtletech.us/community/">
+        <img src="../_static/badges/snapper-badge.svg" alt="Read with Snapper" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <button type="button" class="sembr-toggle" aria-pressed="false">
+        One sentence per line <span class="sembr-state">off</span>
+      </button>
+      <a class="service-provider" href="https://turtletech.us/">TurtleTech ehf</a>
+      <a class="service-provider" href="https://www.netlify.com/">Hosted by Netlify</a>
+    </div></footer></div><!-- doc-content -->
 </div><!-- container -->
 <!-- Copyright 2020–2026 Rohit Goswami <rog32@hi.is>
      Licensed under the Apache License, Version 2.0 (the "License");

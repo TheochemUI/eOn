@@ -6,6 +6,5 @@ var namespaces_dup =
     [ "eonc", "namespaceeonc.html", "namespaceeonc" ],
     [ "forcefields", "namespaceforcefields.html", "namespaceforcefields" ],
     [ "helpers", "namespacehelpers.html", "namespacehelpers" ],
-    [ "rgpot", "namespacergpot.html", null ],
     [ "tests", "namespacetests.html", null ]
 ];

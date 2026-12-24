@@ -40,9 +40,7 @@ import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.mi
 const theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'default';
 mermaid.initialize({ startOnLoad: true, theme: theme });
 </script>
-<!-- Antics analytics -->
-<script defer src="https://antics-api.turtletech.us/antics.js"></script>
-<script>window.antics=window.antics||{event:function(){}};document.addEventListener("click",function(e){var a=e.target.closest("a");if(a&&a.hostname!==location.hostname)antics.event("Outbound Link",{url:a.href});});</script>
+
 <!-- doxyYoda owns presentation; stock doxygen.css is not linked (theme SCSS covers Doxygen classes). -->
 <link href="doxyYoda.min.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript">
@@ -63,7 +61,26 @@ mermaid.initialize({ startOnLoad: true, theme: theme });
   } catch (e) { /* private mode */ }
 })();
 </script>
-</head>
+<!-- Antics analytics -->
+<script defer src="https://antics-api.turtletech.us/antics.js" data-token="9438f6ddcb728b6a45c626bf18d27dba" data-errors="true"></script>
+<script>window.antics=window.antics||{event:function(){}};document.addEventListener('click',function(e){var a=e.target.closest('a');if(a&&a.hostname&&a.hostname!==location.hostname)antics.event('Outbound Link',{url:a.href})});</script>
+<script defer src="https://snapper.turtletech.us/sembr.js" data-sembr-engine="wasm"></script>
+<style>
+.manual-services{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.5rem 1rem;padding:1rem 0;max-width:100%;box-sizing:border-box}
+.manual-services a{display:inline-flex;align-items:center;min-height:44px;max-width:100%}
+.manual-services img{max-width:100%;height:auto}
+html:not([data-sembr]) .manual-services .sembr-toggle{display:none}
+.manual-services button.sembr-toggle{min-height:44px;white-space:normal;color:inherit}
+.manual-services :focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.manual-services .service-provider{font-size:.9em;text-decoration:underline}
+@media(max-width:44rem){
+  article,main,.document,.navigation-next,.navigation-prev,.rgdesc-hero span,.rgdesc-btn{min-width:0;overflow-wrap:anywhere}
+  :is(article,main,.document) :is(code,.literal,.sig,.sig-param,.pre):not(pre *){white-space:normal;overflow-wrap:anywhere}
+  .navigation-next,.navigation-prev,.navigation-title,.navigation-prev span,.navigation-next span{min-width:0;white-space:normal;overflow-wrap:anywhere}
+  :is(article,main,.document) pre{max-width:100%;overflow-x:auto}
+  :is(article,main,.document) table{display:block;max-width:100%;overflow-x:auto}
+}
+</style></head>
 <body>
 <div class="grid-contents">
 <div id="top"><!-- do not remove this div, it is closed by doxygen! -->
@@ -292,16 +309,16 @@ Private Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="Tunneling_8cpp_source.html#l01320">1320</a> of file <a class="el" href="Tunneling_8cpp_source.html">Tunneling.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno"> 1321</span>    : <a class="code hl_variable" href="#ab863656111420c8df8957b345f318463">start_</a>(start),</div>
-<div class="line"><span class="lineno"> 1322</span>      <a class="code hl_variable" href="#a097a14795d3c8cab6dbc7648a3fb8e90">d_</a>(end - start),</div>
-<div class="line"><span class="lineno"> 1323</span>      <a class="code hl_variable" href="#aee85d0691100e8beda38ca1968d6aa1f">dd_</a>(<a class="code hl_variable" href="#a097a14795d3c8cab6dbc7648a3fb8e90">d_</a>.squaredNorm()),</div>
-<div class="line"><span class="lineno"> 1324</span>      <a class="code hl_variable" href="#adf395eb32202f7cfdda2f7d7d2d3caa5">delta_</a>(<a class="code hl_function" href="#a6a26038c05e2cc159a549ef86ea523a9">delta</a>) {</div>
-<div class="line"><span class="lineno"> 1325</span>  <span class="keywordflow">if</span> (start.size() != end.size() || !(<a class="code hl_variable" href="#aee85d0691100e8beda38ca1968d6aa1f">dd_</a> &gt; 0.0) || !std::isfinite(<a class="code hl_function" href="#a6a26038c05e2cc159a549ef86ea523a9">delta</a>)) {</div>
-<div class="line"><span class="lineno"> 1326</span>    <span class="keywordflow">throw</span> std::invalid_argument(</div>
-<div class="line"><span class="lineno"> 1327</span>        <span class="stringliteral">&quot;EnergyBias: two distinct minima of one dimension and a finite delta&quot;</span>);</div>
-<div class="line"><span class="lineno"> 1328</span>  }</div>
-<div class="line"><span class="lineno"> 1329</span>}</div>
+<p class="definition">Definition at line <a class="el" href="Tunneling_8cpp_source.html#l01326">1326</a> of file <a class="el" href="Tunneling_8cpp_source.html">Tunneling.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno"> 1327</span>    : <a class="code hl_variable" href="#ab863656111420c8df8957b345f318463">start_</a>(start),</div>
+<div class="line"><span class="lineno"> 1328</span>      <a class="code hl_variable" href="#a097a14795d3c8cab6dbc7648a3fb8e90">d_</a>(end - start),</div>
+<div class="line"><span class="lineno"> 1329</span>      <a class="code hl_variable" href="#aee85d0691100e8beda38ca1968d6aa1f">dd_</a>(<a class="code hl_variable" href="#a097a14795d3c8cab6dbc7648a3fb8e90">d_</a>.squaredNorm()),</div>
+<div class="line"><span class="lineno"> 1330</span>      <a class="code hl_variable" href="#adf395eb32202f7cfdda2f7d7d2d3caa5">delta_</a>(<a class="code hl_function" href="#a6a26038c05e2cc159a549ef86ea523a9">delta</a>) {</div>
+<div class="line"><span class="lineno"> 1331</span>  <span class="keywordflow">if</span> (start.size() != end.size() || !(<a class="code hl_variable" href="#aee85d0691100e8beda38ca1968d6aa1f">dd_</a> &gt; 0.0) || !std::isfinite(<a class="code hl_function" href="#a6a26038c05e2cc159a549ef86ea523a9">delta</a>)) {</div>
+<div class="line"><span class="lineno"> 1332</span>    <span class="keywordflow">throw</span> std::invalid_argument(</div>
+<div class="line"><span class="lineno"> 1333</span>        <span class="stringliteral">&quot;EnergyBias: two distinct minima of one dimension and a finite delta&quot;</span>);</div>
+<div class="line"><span class="lineno"> 1334</span>  }</div>
+<div class="line"><span class="lineno"> 1335</span>}</div>
 <div class="ttc" id="aclasseonc_1_1tunneling_1_1EnergyBias_html_a097a14795d3c8cab6dbc7648a3fb8e90"><div class="ttname"><a href="#a097a14795d3c8cab6dbc7648a3fb8e90">eonc::tunneling::EnergyBias::d_</a></div><div class="ttdeci">VectorXd d_</div><div class="ttdef"><b>Definition</b> <a href="Tunneling_8h_source.html#l00318">Tunneling.h:318</a></div></div>
 <div class="ttc" id="aclasseonc_1_1tunneling_1_1EnergyBias_html_a6a26038c05e2cc159a549ef86ea523a9"><div class="ttname"><a href="#a6a26038c05e2cc159a549ef86ea523a9">eonc::tunneling::EnergyBias::delta</a></div><div class="ttdeci">double delta() const</div><div class="ttdef"><b>Definition</b> <a href="Tunneling_8h_source.html#l00314">Tunneling.h:314</a></div></div>
 <div class="ttc" id="aclasseonc_1_1tunneling_1_1EnergyBias_html_ab863656111420c8df8957b345f318463"><div class="ttname"><a href="#ab863656111420c8df8957b345f318463">eonc::tunneling::EnergyBias::start_</a></div><div class="ttdeci">VectorXd start_</div><div class="ttdef"><b>Definition</b> <a href="Tunneling_8h_source.html#l00318">Tunneling.h:318</a></div></div>
@@ -354,12 +371,12 @@ Private Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="Tunneling_8cpp_source.html#l01340">1340</a> of file <a class="el" href="Tunneling_8cpp_source.html">Tunneling.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno"> 1340</span>                                                     {</div>
-<div class="line"><span class="lineno"> 1341</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> x = <a class="code hl_function" href="#adbc45567feeefa83d38c63b571768967">xi</a>(q);</div>
-<div class="line"><span class="lineno"> 1342</span>  <span class="keywordflow">return</span> (<a class="code hl_variable" href="#adf395eb32202f7cfdda2f7d7d2d3caa5">delta_</a> * 30.0 * x * x * (1.0 - x) * (1.0 - x) / <a class="code hl_variable" href="#aee85d0691100e8beda38ca1968d6aa1f">dd_</a>) * <a class="code hl_variable" href="#a097a14795d3c8cab6dbc7648a3fb8e90">d_</a>;</div>
-<div class="line"><span class="lineno"> 1343</span>}</div>
-<div class="ttc" id="aclasseonc_1_1tunneling_1_1EnergyBias_html_adbc45567feeefa83d38c63b571768967"><div class="ttname"><a href="#adbc45567feeefa83d38c63b571768967">eonc::tunneling::EnergyBias::xi</a></div><div class="ttdeci">double xi(const VectorXd &amp;q) const</div><div class="ttdef"><b>Definition</b> <a href="Tunneling_8cpp_source.html#l01331">Tunneling.cpp:1331</a></div></div>
+<p class="definition">Definition at line <a class="el" href="Tunneling_8cpp_source.html#l01346">1346</a> of file <a class="el" href="Tunneling_8cpp_source.html">Tunneling.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno"> 1346</span>                                                     {</div>
+<div class="line"><span class="lineno"> 1347</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> x = <a class="code hl_function" href="#adbc45567feeefa83d38c63b571768967">xi</a>(q);</div>
+<div class="line"><span class="lineno"> 1348</span>  <span class="keywordflow">return</span> (<a class="code hl_variable" href="#adf395eb32202f7cfdda2f7d7d2d3caa5">delta_</a> * 30.0 * x * x * (1.0 - x) * (1.0 - x) / <a class="code hl_variable" href="#aee85d0691100e8beda38ca1968d6aa1f">dd_</a>) * <a class="code hl_variable" href="#a097a14795d3c8cab6dbc7648a3fb8e90">d_</a>;</div>
+<div class="line"><span class="lineno"> 1349</span>}</div>
+<div class="ttc" id="aclasseonc_1_1tunneling_1_1EnergyBias_html_adbc45567feeefa83d38c63b571768967"><div class="ttname"><a href="#adbc45567feeefa83d38c63b571768967">eonc::tunneling::EnergyBias::xi</a></div><div class="ttdeci">double xi(const VectorXd &amp;q) const</div><div class="ttdef"><b>Definition</b> <a href="Tunneling_8cpp_source.html#l01337">Tunneling.cpp:1337</a></div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -378,12 +395,12 @@ Private Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="Tunneling_8cpp_source.html#l01345">1345</a> of file <a class="el" href="Tunneling_8cpp_source.html">Tunneling.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno"> 1345</span>                                                    {</div>
-<div class="line"><span class="lineno"> 1346</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> x = <a class="code hl_function" href="#adbc45567feeefa83d38c63b571768967">xi</a>(q);</div>
-<div class="line"><span class="lineno"> 1347</span>  <span class="keywordflow">return</span> (<a class="code hl_variable" href="#adf395eb32202f7cfdda2f7d7d2d3caa5">delta_</a> * 60.0 * x * (1.0 - x) * (1.0 - 2.0 * x) / (<a class="code hl_variable" href="#aee85d0691100e8beda38ca1968d6aa1f">dd_</a> * <a class="code hl_variable" href="#aee85d0691100e8beda38ca1968d6aa1f">dd_</a>)) *</div>
-<div class="line"><span class="lineno"> 1348</span>         (<a class="code hl_variable" href="#a097a14795d3c8cab6dbc7648a3fb8e90">d_</a> * <a class="code hl_variable" href="#a097a14795d3c8cab6dbc7648a3fb8e90">d_</a>.transpose());</div>
-<div class="line"><span class="lineno"> 1349</span>}</div>
+<p class="definition">Definition at line <a class="el" href="Tunneling_8cpp_source.html#l01351">1351</a> of file <a class="el" href="Tunneling_8cpp_source.html">Tunneling.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno"> 1351</span>                                                    {</div>
+<div class="line"><span class="lineno"> 1352</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> x = <a class="code hl_function" href="#adbc45567feeefa83d38c63b571768967">xi</a>(q);</div>
+<div class="line"><span class="lineno"> 1353</span>  <span class="keywordflow">return</span> (<a class="code hl_variable" href="#adf395eb32202f7cfdda2f7d7d2d3caa5">delta_</a> * 60.0 * x * (1.0 - x) * (1.0 - 2.0 * x) / (<a class="code hl_variable" href="#aee85d0691100e8beda38ca1968d6aa1f">dd_</a> * <a class="code hl_variable" href="#aee85d0691100e8beda38ca1968d6aa1f">dd_</a>)) *</div>
+<div class="line"><span class="lineno"> 1354</span>         (<a class="code hl_variable" href="#a097a14795d3c8cab6dbc7648a3fb8e90">d_</a> * <a class="code hl_variable" href="#a097a14795d3c8cab6dbc7648a3fb8e90">d_</a>.transpose());</div>
+<div class="line"><span class="lineno"> 1355</span>}</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -402,11 +419,11 @@ Private Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="Tunneling_8cpp_source.html#l01335">1335</a> of file <a class="el" href="Tunneling_8cpp_source.html">Tunneling.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno"> 1335</span>                                                {</div>
-<div class="line"><span class="lineno"> 1336</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> x = <a class="code hl_function" href="#adbc45567feeefa83d38c63b571768967">xi</a>(q);</div>
-<div class="line"><span class="lineno"> 1337</span>  <span class="keywordflow">return</span> <a class="code hl_variable" href="#adf395eb32202f7cfdda2f7d7d2d3caa5">delta_</a> * x * x * x * (10.0 + x * (-15.0 + 6.0 * x));</div>
-<div class="line"><span class="lineno"> 1338</span>}</div>
+<p class="definition">Definition at line <a class="el" href="Tunneling_8cpp_source.html#l01341">1341</a> of file <a class="el" href="Tunneling_8cpp_source.html">Tunneling.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno"> 1341</span>                                                {</div>
+<div class="line"><span class="lineno"> 1342</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> x = <a class="code hl_function" href="#adbc45567feeefa83d38c63b571768967">xi</a>(q);</div>
+<div class="line"><span class="lineno"> 1343</span>  <span class="keywordflow">return</span> <a class="code hl_variable" href="#adf395eb32202f7cfdda2f7d7d2d3caa5">delta_</a> * x * x * x * (10.0 + x * (-15.0 + 6.0 * x));</div>
+<div class="line"><span class="lineno"> 1344</span>}</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -433,10 +450,10 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="Tunneling_8cpp_source.html#l01331">1331</a> of file <a class="el" href="Tunneling_8cpp_source.html">Tunneling.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno"> 1331</span>                                             {</div>
-<div class="line"><span class="lineno"> 1332</span>  <span class="keywordflow">return</span> std::clamp((q - <a class="code hl_variable" href="#ab863656111420c8df8957b345f318463">start_</a>).<a class="code hl_function" href="namespaceeonc_1_1exact.html#a6b3d75c60fb3ef9c1f3572b0982cde13">dot</a>(<a class="code hl_variable" href="#a097a14795d3c8cab6dbc7648a3fb8e90">d_</a>) / <a class="code hl_variable" href="#aee85d0691100e8beda38ca1968d6aa1f">dd_</a>, 0.0, 1.0);</div>
-<div class="line"><span class="lineno"> 1333</span>}</div>
+<p class="definition">Definition at line <a class="el" href="Tunneling_8cpp_source.html#l01337">1337</a> of file <a class="el" href="Tunneling_8cpp_source.html">Tunneling.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno"> 1337</span>                                             {</div>
+<div class="line"><span class="lineno"> 1338</span>  <span class="keywordflow">return</span> std::clamp((q - <a class="code hl_variable" href="#ab863656111420c8df8957b345f318463">start_</a>).<a class="code hl_function" href="namespaceeonc_1_1exact.html#a6b3d75c60fb3ef9c1f3572b0982cde13">dot</a>(<a class="code hl_variable" href="#a097a14795d3c8cab6dbc7648a3fb8e90">d_</a>) / <a class="code hl_variable" href="#aee85d0691100e8beda38ca1968d6aa1f">dd_</a>, 0.0, 1.0);</div>
+<div class="line"><span class="lineno"> 1339</span>}</div>
 <div class="ttc" id="anamespaceeonc_1_1exact_html_a6b3d75c60fb3ef9c1f3572b0982cde13"><div class="ttname"><a href="namespaceeonc_1_1exact.html#a6b3d75c60fb3ef9c1f3572b0982cde13">eonc::exact::dot</a></div><div class="ttdeci">double dot(const double *x, const double *y, std::size_t n)</div><div class="ttdoc">Round-to-nearest-even value of the exact sum of x[i] * y[i].</div><div class="ttdef"><b>Definition</b> <a href="ExactReduction_8cpp_source.html#l00451">ExactReduction.cpp:451</a></div></div>
 </div><!-- fragment -->
 </div>
@@ -543,7 +560,25 @@ Private Attributes</h2></td></tr>
 <li>/home/runner/work/eOn/eOn/client/<a class="el" href="Tunneling_8cpp_source.html">Tunneling.cpp</a></li>
 </ul>
 </div><!-- contents -->
-</div><!-- doc-content -->
+<footer>    <div class="manual-services" role="group" aria-label="Reading, citations and statistics">
+      <a href="https://antics.turtletech.us/share/77d22360-dabe-4cf4-aeb5-287b1bd3b71f">
+        <img src="../_static/badges/antics-badge.svg" alt="Stats by Antics" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <a href="https://scimap.rgoswami.me/reports/eOn#adoption">
+        <img src="../_static/badges/meerkat-badge.svg" alt="Tracked with Meerkat" width="188" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <a href="https://scimap.rgoswami.me/reports/eOn#citation">
+        <img src="../_static/badges/ookcite-badge.svg" alt="Cite with OokCite" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <a href="https://snapper.turtletech.us/community/">
+        <img src="../_static/badges/snapper-badge.svg" alt="Read with Snapper" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <button type="button" class="sembr-toggle" aria-pressed="false">
+        One sentence per line <span class="sembr-state">off</span>
+      </button>
+      <a class="service-provider" href="https://turtletech.us/">TurtleTech ehf</a>
+      <a class="service-provider" href="https://www.netlify.com/">Hosted by Netlify</a>
+    </div></footer></div><!-- doc-content -->
 <div id="page-nav" class="page-nav-panel">
 <div id="page-nav-resize-handle"></div>
 <div id="page-nav-tree">

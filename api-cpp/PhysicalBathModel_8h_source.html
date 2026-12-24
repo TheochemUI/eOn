@@ -31,9 +31,7 @@ import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.mi
 const theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'default';
 mermaid.initialize({ startOnLoad: true, theme: theme });
 </script>
-<!-- Antics analytics -->
-<script defer src="https://antics-api.turtletech.us/antics.js"></script>
-<script>window.antics=window.antics||{event:function(){}};document.addEventListener("click",function(e){var a=e.target.closest("a");if(a&&a.hostname!==location.hostname)antics.event("Outbound Link",{url:a.href});});</script>
+
 <!-- doxyYoda owns presentation; stock doxygen.css is not linked (theme SCSS covers Doxygen classes). -->
 <link href="doxyYoda.min.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript">
@@ -54,7 +52,26 @@ mermaid.initialize({ startOnLoad: true, theme: theme });
   } catch (e) { /* private mode */ }
 })();
 </script>
-</head>
+<!-- Antics analytics -->
+<script defer src="https://antics-api.turtletech.us/antics.js" data-token="9438f6ddcb728b6a45c626bf18d27dba" data-errors="true"></script>
+<script>window.antics=window.antics||{event:function(){}};document.addEventListener('click',function(e){var a=e.target.closest('a');if(a&&a.hostname&&a.hostname!==location.hostname)antics.event('Outbound Link',{url:a.href})});</script>
+<script defer src="https://snapper.turtletech.us/sembr.js" data-sembr-engine="wasm"></script>
+<style>
+.manual-services{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.5rem 1rem;padding:1rem 0;max-width:100%;box-sizing:border-box}
+.manual-services a{display:inline-flex;align-items:center;min-height:44px;max-width:100%}
+.manual-services img{max-width:100%;height:auto}
+html:not([data-sembr]) .manual-services .sembr-toggle{display:none}
+.manual-services button.sembr-toggle{min-height:44px;white-space:normal;color:inherit}
+.manual-services :focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.manual-services .service-provider{font-size:.9em;text-decoration:underline}
+@media(max-width:44rem){
+  article,main,.document,.navigation-next,.navigation-prev,.rgdesc-hero span,.rgdesc-btn{min-width:0;overflow-wrap:anywhere}
+  :is(article,main,.document) :is(code,.literal,.sig,.sig-param,.pre):not(pre *){white-space:normal;overflow-wrap:anywhere}
+  .navigation-next,.navigation-prev,.navigation-title,.navigation-prev span,.navigation-next span{min-width:0;white-space:normal;overflow-wrap:anywhere}
+  :is(article,main,.document) pre{max-width:100%;overflow-x:auto}
+  :is(article,main,.document) table{display:block;max-width:100%;overflow-x:auto}
+}
+</style></head>
 <body>
 <div class="grid-contents">
 <div id="top"><!-- do not remove this div, it is closed by doxygen! -->
@@ -428,7 +445,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('PhysicalBathMo
 <div class="ttc" id="aPhysicalQuadraticBath_8h_html"><div class="ttname"><a href="PhysicalQuadraticBath_8h.html">PhysicalQuadraticBath.h</a></div></div>
 <div class="ttc" id="aRingLapack_8cpp_html_ad59f1ab4b8bb2dc08044bec43b5d2729"><div class="ttname"><a href="RingLapack_8cpp.html#ad59f1ab4b8bb2dc08044bec43b5d2729">matrix</a></div><div class="ttdeci">double * matrix</div><div class="ttdef"><b>Definition</b> <a href="RingLapack_8cpp_source.html#l00017">RingLapack.cpp:17</a></div></div>
 <div class="ttc" id="aclasseonc_1_1tunneling_1_1DerivativeRbfModel_html_a7a3f8333ce1fa6b50ef75a9d552f39fa"><div class="ttname"><a href="classeonc_1_1tunneling_1_1DerivativeRbfModel.html#a7a3f8333ce1fa6b50ef75a9d552f39fa">eonc::tunneling::DerivativeRbfModel::fromJson</a></div><div class="ttdeci">static DerivativeRbfModel fromJson(const nlohmann::json &amp;data)</div><div class="ttdef"><b>Definition</b> <a href="DerivativeRbfModel_8h_source.html#l00025">DerivativeRbfModel.h:25</a></div></div>
-<div class="ttc" id="anamespaceeonc_1_1tunneling_html"><div class="ttname"><a href="namespaceeonc_1_1tunneling.html">eonc::tunneling</a></div><div class="ttdef"><b>Definition</b> <a href="Tunneling_8cpp_source.html#l00048">Tunneling.cpp:48</a></div></div>
+<div class="ttc" id="anamespaceeonc_1_1tunneling_html"><div class="ttname"><a href="namespaceeonc_1_1tunneling.html">eonc::tunneling</a></div><div class="ttdef"><b>Definition</b> <a href="Tunneling_8cpp_source.html#l00047">Tunneling.cpp:47</a></div></div>
 <div class="ttc" id="astructeonc_1_1tunneling_1_1PhysicalBathModel_html"><div class="ttname"><a href="structeonc_1_1tunneling_1_1PhysicalBathModel.html">eonc::tunneling::PhysicalBathModel</a></div><div class="ttdef"><b>Definition</b> <a href="#l00017">PhysicalBathModel.h:17</a></div></div>
 <div class="ttc" id="astructeonc_1_1tunneling_1_1PhysicalBathModel_html_a2132415cf6ed6e20026c7fd1774ab1c7"><div class="ttname"><a href="structeonc_1_1tunneling_1_1PhysicalBathModel.html#a2132415cf6ed6e20026c7fd1774ab1c7">eonc::tunneling::PhysicalBathModel::frozen</a></div><div class="ttdeci">Eigen::VectorXd frozen(const Eigen::VectorXd &amp;q) const</div><div class="ttdef"><b>Definition</b> <a href="#l00170">PhysicalBathModel.h:170</a></div></div>
 <div class="ttc" id="astructeonc_1_1tunneling_1_1PhysicalBathModel_html_a679cf3d36d542e439c8a4ff6951cecdf"><div class="ttname"><a href="structeonc_1_1tunneling_1_1PhysicalBathModel.html#a679cf3d36d542e439c8a4ff6951cecdf">eonc::tunneling::PhysicalBathModel::matrix</a></div><div class="ttdeci">static Eigen::MatrixXd matrix(const nlohmann::json &amp;value, long columns=-1)</div><div class="ttdef"><b>Definition</b> <a href="#l00035">PhysicalBathModel.h:35</a></div></div>
@@ -448,7 +465,25 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('PhysicalBathMo
 <div class="ttc" id="astructeonc_1_1tunneling_1_1PhysicalQuadraticBath_1_1CurvatureDerivatives_html_a8c269418c4538372d654712bf0642db3"><div class="ttname"><a href="structeonc_1_1tunneling_1_1PhysicalQuadraticBath_1_1CurvatureDerivatives.html#a8c269418c4538372d654712bf0642db3">eonc::tunneling::PhysicalQuadraticBath::CurvatureDerivatives::second</a></div><div class="ttdeci">std::vector&lt; std::vector&lt; Eigen::MatrixXd &gt; &gt; second</div><div class="ttdef"><b>Definition</b> <a href="PhysicalQuadraticBath_8h_source.html#l00035">PhysicalQuadraticBath.h:35</a></div></div>
 <div class="ttc" id="astructeonc_1_1tunneling_1_1PhysicalQuadraticBath_1_1CurvatureDerivatives_html_ad380467dcf50f90d49da5803a4a8a865"><div class="ttname"><a href="structeonc_1_1tunneling_1_1PhysicalQuadraticBath_1_1CurvatureDerivatives.html#ad380467dcf50f90d49da5803a4a8a865">eonc::tunneling::PhysicalQuadraticBath::CurvatureDerivatives::first</a></div><div class="ttdeci">std::vector&lt; Eigen::MatrixXd &gt; first</div><div class="ttdef"><b>Definition</b> <a href="PhysicalQuadraticBath_8h_source.html#l00034">PhysicalQuadraticBath.h:34</a></div></div>
 </div><!-- fragment --></div><!-- contents -->
-</div><!-- doc-content -->
+<footer>    <div class="manual-services" role="group" aria-label="Reading, citations and statistics">
+      <a href="https://antics.turtletech.us/share/77d22360-dabe-4cf4-aeb5-287b1bd3b71f">
+        <img src="../_static/badges/antics-badge.svg" alt="Stats by Antics" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <a href="https://scimap.rgoswami.me/reports/eOn#adoption">
+        <img src="../_static/badges/meerkat-badge.svg" alt="Tracked with Meerkat" width="188" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <a href="https://scimap.rgoswami.me/reports/eOn#citation">
+        <img src="../_static/badges/ookcite-badge.svg" alt="Cite with OokCite" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <a href="https://snapper.turtletech.us/community/">
+        <img src="../_static/badges/snapper-badge.svg" alt="Read with Snapper" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <button type="button" class="sembr-toggle" aria-pressed="false">
+        One sentence per line <span class="sembr-state">off</span>
+      </button>
+      <a class="service-provider" href="https://turtletech.us/">TurtleTech ehf</a>
+      <a class="service-provider" href="https://www.netlify.com/">Hosted by Netlify</a>
+    </div></footer></div><!-- doc-content -->
 </div><!-- container -->
 <!-- Copyright 2020–2026 Rohit Goswami <rog32@hi.is>
      Licensed under the Apache License, Version 2.0 (the "License");

@@ -40,9 +40,7 @@ import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.mi
 const theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'default';
 mermaid.initialize({ startOnLoad: true, theme: theme });
 </script>
-<!-- Antics analytics -->
-<script defer src="https://antics-api.turtletech.us/antics.js"></script>
-<script>window.antics=window.antics||{event:function(){}};document.addEventListener("click",function(e){var a=e.target.closest("a");if(a&&a.hostname!==location.hostname)antics.event("Outbound Link",{url:a.href});});</script>
+
 <!-- doxyYoda owns presentation; stock doxygen.css is not linked (theme SCSS covers Doxygen classes). -->
 <link href="doxyYoda.min.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript">
@@ -63,7 +61,26 @@ mermaid.initialize({ startOnLoad: true, theme: theme });
   } catch (e) { /* private mode */ }
 })();
 </script>
-</head>
+<!-- Antics analytics -->
+<script defer src="https://antics-api.turtletech.us/antics.js" data-token="9438f6ddcb728b6a45c626bf18d27dba" data-errors="true"></script>
+<script>window.antics=window.antics||{event:function(){}};document.addEventListener('click',function(e){var a=e.target.closest('a');if(a&&a.hostname&&a.hostname!==location.hostname)antics.event('Outbound Link',{url:a.href})});</script>
+<script defer src="https://snapper.turtletech.us/sembr.js" data-sembr-engine="wasm"></script>
+<style>
+.manual-services{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.5rem 1rem;padding:1rem 0;max-width:100%;box-sizing:border-box}
+.manual-services a{display:inline-flex;align-items:center;min-height:44px;max-width:100%}
+.manual-services img{max-width:100%;height:auto}
+html:not([data-sembr]) .manual-services .sembr-toggle{display:none}
+.manual-services button.sembr-toggle{min-height:44px;white-space:normal;color:inherit}
+.manual-services :focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.manual-services .service-provider{font-size:.9em;text-decoration:underline}
+@media(max-width:44rem){
+  article,main,.document,.navigation-next,.navigation-prev,.rgdesc-hero span,.rgdesc-btn{min-width:0;overflow-wrap:anywhere}
+  :is(article,main,.document) :is(code,.literal,.sig,.sig-param,.pre):not(pre *){white-space:normal;overflow-wrap:anywhere}
+  .navigation-next,.navigation-prev,.navigation-title,.navigation-prev span,.navigation-next span{min-width:0;white-space:normal;overflow-wrap:anywhere}
+  :is(article,main,.document) pre{max-width:100%;overflow-x:auto}
+  :is(article,main,.document) table{display:block;max-width:100%;overflow-x:auto}
+}
+</style></head>
 <body>
 <div class="grid-contents">
 <div id="top"><!-- do not remove this div, it is closed by doxygen! -->
@@ -252,7 +269,6 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('functions_func
 <li>CancelToken()&#160;:&#160;<a class="el" href="classeonc_1_1CancelToken.html#a46b470e21b4cf21bb1786686e443651a">eonc::CancelToken</a></li>
 <li>cancelToken()&#160;:&#160;<a class="el" href="classeonc_1_1Matter.html#a5ac171f54787dd84c6beccee8892bca4">eonc::Matter</a>, <a class="el" href="classMatter.html#a5ac171f54787dd84c6beccee8892bca4">Matter</a></li>
 <li>captureStress()&#160;:&#160;<a class="el" href="classeonc_1_1Matter.html#af88e7c6c4da702c528da41a4c585604b">eonc::Matter</a>, <a class="el" href="classMatter.html#af88e7c6c4da702c528da41a4c585604b">Matter</a></li>
-<li>carries()&#160;:&#160;<a class="el" href="classeonc_1_1XtsciBand.html#a46a13717b682c4baad743d47847f52a0">eonc::XtsciBand</a></li>
 <li>catlearn_options()&#160;:&#160;<a class="el" href="classeonc_1_1Parameters.html#a3ae32cee62ec66efec743a58aa10e4c0">eonc::Parameters</a>, <a class="el" href="structeonc_1_1ParametersLoadAccess.html#af6df51a0ca165c45390a0e4844ff6a1c">eonc::ParametersLoadAccess</a>, <a class="el" href="classParameters.html#a3ae32cee62ec66efec743a58aa10e4c0">Parameters</a>, <a class="el" href="structParametersLoadAccess.html#af6df51a0ca165c45390a0e4844ff6a1c">ParametersLoadAccess</a></li>
 <li>CatLearnPot()&#160;:&#160;<a class="el" href="classCatLearnPot.html#aeb6299904d47e1f77bc5503ec9165a90">CatLearnPot</a></li>
 <li>cauchyStress()&#160;:&#160;<a class="el" href="classeonc_1_1Matter.html#a5d503321498352c73a7fc921921db1d2">eonc::Matter</a>, <a class="el" href="classeonc_1_1Potential.html#a98c3cc78cc840b21cb178a4d625437f2">eonc::Potential</a>, <a class="el" href="classLAMMPSPot.html#a2ecacbd6685d17b1f45f6e4542b85d68">LAMMPSPot</a>, <a class="el" href="classMatter.html#a5d503321498352c73a7fc921921db1d2">Matter</a>, <a class="el" href="classRgpotAdapter.html#aa3c136cf6b45701ae48bb91c879a4620">RgpotAdapter&lt; RPot &gt;</a>, <a class="el" href="classSocketNWChemPot.html#a8f5d875bdc7874566820f95b4d2ec761">SocketNWChemPot</a></li>
@@ -264,14 +280,13 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('functions_func
 <li>checkPotentials()&#160;:&#160;<a class="el" href="classeonc_1_1TestJob.html#a72d85cc65c91aee6e7a066191cc2c2cc">eonc::TestJob</a></li>
 <li>checkState()&#160;:&#160;<a class="el" href="classeonc_1_1ReplicaDynamicsJob.html#abe0432f594a29e908f38ab5ecad8d163">eonc::ReplicaDynamicsJob</a></li>
 <li>cite()&#160;:&#160;<a class="el" href="classeonc_1_1cite_1_1Registry.html#a8c84a5fb721e9166721e495048dac5d2">eonc::cite::Registry</a></li>
-<li>cleanMemory()&#160;:&#160;<a class="el" href="classAMS.html#a2ccc750efd099a39dcb929a6e1a0c3cf">AMS</a>, <a class="el" href="classAMS__IO.html#ad883a883fc2a06c21c5e11b750affdf2">AMS_IO</a>, <a class="el" href="classExtPot.html#a3968c3afab345f55071ea7eb3e349891">ExtPot</a>, <a class="el" href="classLAMMPSPot.html#a7d116d575dbddebcc0afa97bd627204f">LAMMPSPot</a>, <a class="el" href="classMPIPot.html#a12e97135550b622e0744e5414c16e961">MPIPot</a>, <a class="el" href="classVASP.html#a60ff1f643f81b3f9f32f49c7dfbb6fc1">VASP</a></li>
+<li>cleanMemory()&#160;:&#160;<a class="el" href="classAMS.html#a2ccc750efd099a39dcb929a6e1a0c3cf">AMS</a>, <a class="el" href="classAMS__IO.html#ad883a883fc2a06c21c5e11b750affdf2">AMS_IO</a>, <a class="el" href="classExtPot.html#a3968c3afab345f55071ea7eb3e349891">ExtPot</a>, <a class="el" href="classGPRPotential.html#a7fe5e4a46b6088518b764914dcdf9f4f">GPRPotential</a>, <a class="el" href="classLAMMPSPot.html#a7d116d575dbddebcc0afa97bd627204f">LAMMPSPot</a>, <a class="el" href="classMPIPot.html#a12e97135550b622e0744e5414c16e961">MPIPot</a>, <a class="el" href="classVASP.html#a60ff1f643f81b3f9f32f49c7dfbb6fc1">VASP</a></li>
 <li>clearClimbFrames()&#160;:&#160;<a class="el" href="classeonc_1_1MinModeSaddleSearch.html#a27c1679fbeddcc53598a3b7675296233">eonc::MinModeSaddleSearch</a>, <a class="el" href="classMinModeSaddleSearch.html#a27c1679fbeddcc53598a3b7675296233">MinModeSaddleSearch</a></li>
 <li>clearHandshakeFiles()&#160;:&#160;<a class="el" href="classVASP.html#a2cd6df791bd6368a14b5cdb1e1b685df">VASP</a></li>
 <li>clearMovieFrames()&#160;:&#160;<a class="el" href="classeonc_1_1Matter.html#aa5ffaaf248437da2e5f87994b392cb2d">eonc::Matter</a>, <a class="el" href="classMatter.html#aa5ffaaf248437da2e5f87994b392cb2d">Matter</a></li>
 <li>clearReferenceMode()&#160;:&#160;<a class="el" href="classeonc_1_1ImprovedDimer.html#a21011bc9f331c37cdcd0cac1a5a825bf">eonc::ImprovedDimer</a></li>
 <li>climbFrames()&#160;:&#160;<a class="el" href="classeonc_1_1MinModeSaddleSearch.html#aaf5cbfc45f1db72338a8c69af2a4d846">eonc::MinModeSaddleSearch</a>, <a class="el" href="classMinModeSaddleSearch.html#aaf5cbfc45f1db72338a8c69af2a4d846">MinModeSaddleSearch</a></li>
 <li>clonePotential()&#160;:&#160;<a class="el" href="classeonc_1_1Potential.html#a59bc4af33d113751d3804054b79a4872">eonc::Potential</a>, <a class="el" href="classMetatomicPotential.html#ac35d7288268507729edb8d784f4fcc7b">MetatomicPotential</a></li>
-<li>close()&#160;:&#160;<a class="el" href="classeonc_1_1DescriptorBand.html#a8797be3a11bf4b81034891a260143152">eonc::DescriptorBand</a></li>
 <li>closeLammpsInstance()&#160;:&#160;<a class="el" href="classLAMMPSPot.html#adb324514f9e3584b29f5b0c42b1d8592">LAMMPSPot</a></li>
 <li>CollectiveIDPPObjectiveFunction()&#160;:&#160;<a class="el" href="classeonc_1_1CollectiveIDPPObjectiveFunction.html#aa59008f2d48bbce0debd9ca90af5c8ab">eonc::CollectiveIDPPObjectiveFunction</a></li>
 <li>communicationEfficiency()&#160;:&#160;<a class="el" href="structeonc_1_1CalculatorGroupUse.html#a59c61c0b941bfe21acd71f89ce649a4c">eonc::CalculatorGroupUse</a></li>
@@ -295,7 +310,25 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('functions_func
 <li>CyclicBlockBath()&#160;:&#160;<a class="el" href="classeonc_1_1tunneling_1_1CyclicBlockBath.html#afd9c893a4bc926b77dfa6ca131bb1d1c">eonc::tunneling::CyclicBlockBath</a></li>
 </ul>
 </div><!-- contents -->
-</div><!-- doc-content -->
+<footer>    <div class="manual-services" role="group" aria-label="Reading, citations and statistics">
+      <a href="https://antics.turtletech.us/share/77d22360-dabe-4cf4-aeb5-287b1bd3b71f">
+        <img src="../_static/badges/antics-badge.svg" alt="Stats by Antics" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <a href="https://scimap.rgoswami.me/reports/eOn#adoption">
+        <img src="../_static/badges/meerkat-badge.svg" alt="Tracked with Meerkat" width="188" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <a href="https://scimap.rgoswami.me/reports/eOn#citation">
+        <img src="../_static/badges/ookcite-badge.svg" alt="Cite with OokCite" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <a href="https://snapper.turtletech.us/community/">
+        <img src="../_static/badges/snapper-badge.svg" alt="Read with Snapper" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <button type="button" class="sembr-toggle" aria-pressed="false">
+        One sentence per line <span class="sembr-state">off</span>
+      </button>
+      <a class="service-provider" href="https://turtletech.us/">TurtleTech ehf</a>
+      <a class="service-provider" href="https://www.netlify.com/">Hosted by Netlify</a>
+    </div></footer></div><!-- doc-content -->
 </div><!-- container -->
 <!-- Copyright 2020–2026 Rohit Goswami <rog32@hi.is>
      Licensed under the Apache License, Version 2.0 (the "License");

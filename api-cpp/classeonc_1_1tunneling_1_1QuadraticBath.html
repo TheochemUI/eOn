@@ -40,9 +40,7 @@ import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.mi
 const theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'default';
 mermaid.initialize({ startOnLoad: true, theme: theme });
 </script>
-<!-- Antics analytics -->
-<script defer src="https://antics-api.turtletech.us/antics.js"></script>
-<script>window.antics=window.antics||{event:function(){}};document.addEventListener("click",function(e){var a=e.target.closest("a");if(a&&a.hostname!==location.hostname)antics.event("Outbound Link",{url:a.href});});</script>
+
 <!-- doxyYoda owns presentation; stock doxygen.css is not linked (theme SCSS covers Doxygen classes). -->
 <link href="doxyYoda.min.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript">
@@ -63,7 +61,26 @@ mermaid.initialize({ startOnLoad: true, theme: theme });
   } catch (e) { /* private mode */ }
 })();
 </script>
-</head>
+<!-- Antics analytics -->
+<script defer src="https://antics-api.turtletech.us/antics.js" data-token="9438f6ddcb728b6a45c626bf18d27dba" data-errors="true"></script>
+<script>window.antics=window.antics||{event:function(){}};document.addEventListener('click',function(e){var a=e.target.closest('a');if(a&&a.hostname&&a.hostname!==location.hostname)antics.event('Outbound Link',{url:a.href})});</script>
+<script defer src="https://snapper.turtletech.us/sembr.js" data-sembr-engine="wasm"></script>
+<style>
+.manual-services{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.5rem 1rem;padding:1rem 0;max-width:100%;box-sizing:border-box}
+.manual-services a{display:inline-flex;align-items:center;min-height:44px;max-width:100%}
+.manual-services img{max-width:100%;height:auto}
+html:not([data-sembr]) .manual-services .sembr-toggle{display:none}
+.manual-services button.sembr-toggle{min-height:44px;white-space:normal;color:inherit}
+.manual-services :focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.manual-services .service-provider{font-size:.9em;text-decoration:underline}
+@media(max-width:44rem){
+  article,main,.document,.navigation-next,.navigation-prev,.rgdesc-hero span,.rgdesc-btn{min-width:0;overflow-wrap:anywhere}
+  :is(article,main,.document) :is(code,.literal,.sig,.sig-param,.pre):not(pre *){white-space:normal;overflow-wrap:anywhere}
+  .navigation-next,.navigation-prev,.navigation-title,.navigation-prev span,.navigation-next span{min-width:0;white-space:normal;overflow-wrap:anywhere}
+  :is(article,main,.document) pre{max-width:100%;overflow-x:auto}
+  :is(article,main,.document) table{display:block;max-width:100%;overflow-x:auto}
+}
+</style></head>
 <body>
 <div class="grid-contents">
 <div id="top"><!-- do not remove this div, it is closed by doxygen! -->
@@ -275,7 +292,7 @@ Private Attributes</h2></td></tr>
 <div class="textblock"><p>Exact Gaussian elimination of a stable physical mass-weighted harmonic bath. </p>
 <p>All nonpositive complementary curvatures are promoted to reaction coordinates. The measured <a class="el" href="classeonc_1_1Hessian.html">Hessian</a> defines a local quadratic model; this class does not assert that an anharmonic potential has a globally quadratic bath. </p>
 
-<p class="definition">Definition at line <a class="el" href="QuadraticBath_8h_source.html#l00024">24</a> of file <a class="el" href="QuadraticBath_8h_source.html">QuadraticBath.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="QuadraticBath_8h_source.html#l00022">22</a> of file <a class="el" href="QuadraticBath_8h_source.html">QuadraticBath.h</a>.</p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a8e33614a0ff05c08a1178876a656bb89" name="a8e33614a0ff05c08a1178876a656bb89"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a8e33614a0ff05c08a1178876a656bb89">&#9670;&#160;</a></span>QuadraticBath()</h2>
@@ -304,61 +321,61 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="QuadraticBath_8h_source.html#l00026">26</a> of file <a class="el" href="QuadraticBath_8h_source.html">QuadraticBath.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">   27</span>                                                    {</div>
-<div class="line"><span class="lineno">   28</span>    <span class="keyword">const</span> Eigen::Index n = hessian.rows();</div>
-<div class="line"><span class="lineno">   29</span>    <span class="keywordflow">if</span> (n &lt; 1 || hessian.cols() != n || !hessian.allFinite() ||</div>
-<div class="line"><span class="lineno">   30</span>        !hessian.isApprox(hessian.transpose(),</div>
-<div class="line"><span class="lineno">   31</span>                          32 * std::numeric_limits&lt;double&gt;::epsilon()) ||</div>
-<div class="line"><span class="lineno">   32</span>        <a class="code hl_function" href="#a9d6acba2ba79a5ed386c87bcc88b35ba">reactionBasis</a>.rows() != n || <a class="code hl_function" href="#a9d6acba2ba79a5ed386c87bcc88b35ba">reactionBasis</a>.cols() &lt; 1 ||</div>
-<div class="line"><span class="lineno">   33</span>        <a class="code hl_function" href="#a9d6acba2ba79a5ed386c87bcc88b35ba">reactionBasis</a>.cols() &gt; n || !<a class="code hl_function" href="#a9d6acba2ba79a5ed386c87bcc88b35ba">reactionBasis</a>.allFinite() ||</div>
-<div class="line"><span class="lineno">   34</span>        !(<a class="code hl_function" href="#a9d6acba2ba79a5ed386c87bcc88b35ba">reactionBasis</a>.transpose() * <a class="code hl_function" href="#a9d6acba2ba79a5ed386c87bcc88b35ba">reactionBasis</a>)</div>
-<div class="line"><span class="lineno">   35</span>             .isApprox(Eigen::MatrixXd::Identity(<a class="code hl_function" href="#a9d6acba2ba79a5ed386c87bcc88b35ba">reactionBasis</a>.cols(),</div>
-<div class="line"><span class="lineno">   36</span>                                                 <a class="code hl_function" href="#a9d6acba2ba79a5ed386c87bcc88b35ba">reactionBasis</a>.cols()),</div>
-<div class="line"><span class="lineno">   37</span>                       1e-12)) {</div>
-<div class="line"><span class="lineno">   38</span>      <span class="keywordflow">throw</span> std::invalid_argument(<span class="stringliteral">&quot;quadratic bath requires symmetric finite H &quot;</span></div>
-<div class="line"><span class="lineno">   39</span>                                  <span class="stringliteral">&quot;and orthonormal reaction basis&quot;</span>);</div>
-<div class="line"><span class="lineno">   40</span>    }</div>
-<div class="line"><span class="lineno">   41</span>    <span class="keyword">const</span> Eigen::MatrixXd h = 0.5 * hessian + 0.5 * hessian.transpose();</div>
-<div class="line"><span class="lineno">   42</span>    Eigen::MatrixXd retained = <a class="code hl_function" href="#a9d6acba2ba79a5ed386c87bcc88b35ba">reactionBasis</a>;</div>
-<div class="line"><span class="lineno">   43</span>    <span class="keywordflow">for</span> (;;) {</div>
-<div class="line"><span class="lineno">   44</span>      Eigen::HouseholderQR&lt;Eigen::MatrixXd&gt; qr(retained);</div>
-<div class="line"><span class="lineno">   45</span>      <span class="keyword">const</span> Eigen::MatrixXd orthogonal =</div>
-<div class="line"><span class="lineno">   46</span>          qr.householderQ() * Eigen::MatrixXd::Identity(n, n);</div>
-<div class="line"><span class="lineno">   47</span>      <a class="code hl_variable" href="#afaa31ed65b16a1747261fd3d54d4807a">reaction_</a> = orthogonal.leftCols(retained.cols());</div>
-<div class="line"><span class="lineno">   48</span>      <a class="code hl_variable" href="#a76ad3e4695656abd308865ab3aca846c">bath_</a> = orthogonal.rightCols(n - retained.cols());</div>
-<div class="line"><span class="lineno">   49</span>      <span class="keywordflow">if</span> (<a class="code hl_variable" href="#a76ad3e4695656abd308865ab3aca846c">bath_</a>.cols() == 0) {</div>
-<div class="line"><span class="lineno">   50</span>        <a class="code hl_variable" href="#aac9b82adc61269727160ebeba9611ddc">frequenciesSquared_</a>.resize(0);</div>
-<div class="line"><span class="lineno">   51</span>        <span class="keywordflow">break</span>;</div>
-<div class="line"><span class="lineno">   52</span>      }</div>
-<div class="line"><span class="lineno">   53</span>      <span class="keyword">const</span> Eigen::MatrixXd e = <a class="code hl_variable" href="#a76ad3e4695656abd308865ab3aca846c">bath_</a>.transpose() * h * <a class="code hl_variable" href="#a76ad3e4695656abd308865ab3aca846c">bath_</a>;</div>
-<div class="line"><span class="lineno">   54</span>      Eigen::SelfAdjointEigenSolver&lt;Eigen::MatrixXd&gt; eig(e);</div>
-<div class="line"><span class="lineno">   55</span>      <span class="keywordflow">if</span> (eig.info() != Eigen::Success || !eig.eigenvalues().allFinite()) {</div>
-<div class="line"><span class="lineno">   56</span>        <span class="keywordflow">throw</span> std::runtime_error(<span class="stringliteral">&quot;quadratic bath eigensolver failed&quot;</span>);</div>
-<div class="line"><span class="lineno">   57</span>      }</div>
-<div class="line"><span class="lineno">   58</span>      Eigen::Index promote = 0;</div>
-<div class="line"><span class="lineno">   59</span>      <span class="keywordflow">while</span> (promote &lt; eig.eigenvalues().size() &amp;&amp;</div>
-<div class="line"><span class="lineno">   60</span>             eig.eigenvalues()[promote] &lt;= 0.0)</div>
-<div class="line"><span class="lineno">   61</span>        ++promote;</div>
-<div class="line"><span class="lineno">   62</span>      <span class="keywordflow">if</span> (promote == 0) {</div>
-<div class="line"><span class="lineno">   63</span>        <a class="code hl_variable" href="#a76ad3e4695656abd308865ab3aca846c">bath_</a> = <a class="code hl_variable" href="#a76ad3e4695656abd308865ab3aca846c">bath_</a> * eig.eigenvectors();</div>
-<div class="line"><span class="lineno">   64</span>        <a class="code hl_variable" href="#aac9b82adc61269727160ebeba9611ddc">frequenciesSquared_</a> = eig.eigenvalues();</div>
-<div class="line"><span class="lineno">   65</span>        <span class="keywordflow">break</span>;</div>
-<div class="line"><span class="lineno">   66</span>      }</div>
-<div class="line"><span class="lineno">   67</span>      retained.resize(n, <a class="code hl_variable" href="#afaa31ed65b16a1747261fd3d54d4807a">reaction_</a>.cols() + promote);</div>
-<div class="line"><span class="lineno">   68</span>      retained.leftCols(<a class="code hl_variable" href="#afaa31ed65b16a1747261fd3d54d4807a">reaction_</a>.cols()) = <a class="code hl_variable" href="#afaa31ed65b16a1747261fd3d54d4807a">reaction_</a>;</div>
-<div class="line"><span class="lineno">   69</span>      retained.rightCols(promote) =</div>
-<div class="line"><span class="lineno">   70</span>          <a class="code hl_variable" href="#a76ad3e4695656abd308865ab3aca846c">bath_</a> * eig.eigenvectors().leftCols(promote);</div>
-<div class="line"><span class="lineno">   71</span>    }</div>
-<div class="line"><span class="lineno">   72</span>    <a class="code hl_variable" href="#af5918332c7b4b5f1620467dff4d4ea3e">a_</a> = <a class="code hl_variable" href="#afaa31ed65b16a1747261fd3d54d4807a">reaction_</a>.transpose() * h * <a class="code hl_variable" href="#afaa31ed65b16a1747261fd3d54d4807a">reaction_</a>;</div>
-<div class="line"><span class="lineno">   73</span>    <a class="code hl_variable" href="#a698c66fba3806f0fbb98b6cce6768089">c_</a> = <a class="code hl_variable" href="#afaa31ed65b16a1747261fd3d54d4807a">reaction_</a>.transpose() * h * <a class="code hl_variable" href="#a76ad3e4695656abd308865ab3aca846c">bath_</a>;</div>
-<div class="line"><span class="lineno">   74</span>  }</div>
-<div class="ttc" id="aclasseonc_1_1tunneling_1_1QuadraticBath_html_a698c66fba3806f0fbb98b6cce6768089"><div class="ttname"><a href="#a698c66fba3806f0fbb98b6cce6768089">eonc::tunneling::QuadraticBath::c_</a></div><div class="ttdeci">Eigen::MatrixXd c_</div><div class="ttdef"><b>Definition</b> <a href="QuadraticBath_8h_source.html#l00134">QuadraticBath.h:134</a></div></div>
-<div class="ttc" id="aclasseonc_1_1tunneling_1_1QuadraticBath_html_a76ad3e4695656abd308865ab3aca846c"><div class="ttname"><a href="#a76ad3e4695656abd308865ab3aca846c">eonc::tunneling::QuadraticBath::bath_</a></div><div class="ttdeci">Eigen::MatrixXd bath_</div><div class="ttdef"><b>Definition</b> <a href="QuadraticBath_8h_source.html#l00134">QuadraticBath.h:134</a></div></div>
-<div class="ttc" id="aclasseonc_1_1tunneling_1_1QuadraticBath_html_a9d6acba2ba79a5ed386c87bcc88b35ba"><div class="ttname"><a href="#a9d6acba2ba79a5ed386c87bcc88b35ba">eonc::tunneling::QuadraticBath::reactionBasis</a></div><div class="ttdeci">const Eigen::MatrixXd &amp; reactionBasis() const</div><div class="ttdef"><b>Definition</b> <a href="QuadraticBath_8h_source.html#l00076">QuadraticBath.h:76</a></div></div>
-<div class="ttc" id="aclasseonc_1_1tunneling_1_1QuadraticBath_html_aac9b82adc61269727160ebeba9611ddc"><div class="ttname"><a href="#aac9b82adc61269727160ebeba9611ddc">eonc::tunneling::QuadraticBath::frequenciesSquared_</a></div><div class="ttdeci">Eigen::VectorXd frequenciesSquared_</div><div class="ttdef"><b>Definition</b> <a href="QuadraticBath_8h_source.html#l00135">QuadraticBath.h:135</a></div></div>
-<div class="ttc" id="aclasseonc_1_1tunneling_1_1QuadraticBath_html_af5918332c7b4b5f1620467dff4d4ea3e"><div class="ttname"><a href="#af5918332c7b4b5f1620467dff4d4ea3e">eonc::tunneling::QuadraticBath::a_</a></div><div class="ttdeci">Eigen::MatrixXd a_</div><div class="ttdef"><b>Definition</b> <a href="QuadraticBath_8h_source.html#l00134">QuadraticBath.h:134</a></div></div>
-<div class="ttc" id="aclasseonc_1_1tunneling_1_1QuadraticBath_html_afaa31ed65b16a1747261fd3d54d4807a"><div class="ttname"><a href="#afaa31ed65b16a1747261fd3d54d4807a">eonc::tunneling::QuadraticBath::reaction_</a></div><div class="ttdeci">Eigen::MatrixXd reaction_</div><div class="ttdef"><b>Definition</b> <a href="QuadraticBath_8h_source.html#l00134">QuadraticBath.h:134</a></div></div>
+<p class="definition">Definition at line <a class="el" href="QuadraticBath_8h_source.html#l00024">24</a> of file <a class="el" href="QuadraticBath_8h_source.html">QuadraticBath.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">   25</span>                                                    {</div>
+<div class="line"><span class="lineno">   26</span>    <span class="keyword">const</span> Eigen::Index n = hessian.rows();</div>
+<div class="line"><span class="lineno">   27</span>    <span class="keywordflow">if</span> (n &lt; 1 || hessian.cols() != n || !hessian.allFinite() ||</div>
+<div class="line"><span class="lineno">   28</span>        !hessian.isApprox(hessian.transpose(),</div>
+<div class="line"><span class="lineno">   29</span>                          32 * std::numeric_limits&lt;double&gt;::epsilon()) ||</div>
+<div class="line"><span class="lineno">   30</span>        <a class="code hl_function" href="#a9d6acba2ba79a5ed386c87bcc88b35ba">reactionBasis</a>.rows() != n || <a class="code hl_function" href="#a9d6acba2ba79a5ed386c87bcc88b35ba">reactionBasis</a>.cols() &lt; 1 ||</div>
+<div class="line"><span class="lineno">   31</span>        <a class="code hl_function" href="#a9d6acba2ba79a5ed386c87bcc88b35ba">reactionBasis</a>.cols() &gt; n || !<a class="code hl_function" href="#a9d6acba2ba79a5ed386c87bcc88b35ba">reactionBasis</a>.allFinite() ||</div>
+<div class="line"><span class="lineno">   32</span>        !(<a class="code hl_function" href="#a9d6acba2ba79a5ed386c87bcc88b35ba">reactionBasis</a>.transpose() * <a class="code hl_function" href="#a9d6acba2ba79a5ed386c87bcc88b35ba">reactionBasis</a>)</div>
+<div class="line"><span class="lineno">   33</span>             .isApprox(Eigen::MatrixXd::Identity(<a class="code hl_function" href="#a9d6acba2ba79a5ed386c87bcc88b35ba">reactionBasis</a>.cols(),</div>
+<div class="line"><span class="lineno">   34</span>                                                 <a class="code hl_function" href="#a9d6acba2ba79a5ed386c87bcc88b35ba">reactionBasis</a>.cols()),</div>
+<div class="line"><span class="lineno">   35</span>                       1e-12)) {</div>
+<div class="line"><span class="lineno">   36</span>      <span class="keywordflow">throw</span> std::invalid_argument(<span class="stringliteral">&quot;quadratic bath requires symmetric finite H &quot;</span></div>
+<div class="line"><span class="lineno">   37</span>                                  <span class="stringliteral">&quot;and orthonormal reaction basis&quot;</span>);</div>
+<div class="line"><span class="lineno">   38</span>    }</div>
+<div class="line"><span class="lineno">   39</span>    <span class="keyword">const</span> Eigen::MatrixXd h = 0.5 * hessian + 0.5 * hessian.transpose();</div>
+<div class="line"><span class="lineno">   40</span>    Eigen::MatrixXd retained = <a class="code hl_function" href="#a9d6acba2ba79a5ed386c87bcc88b35ba">reactionBasis</a>;</div>
+<div class="line"><span class="lineno">   41</span>    <span class="keywordflow">for</span> (;;) {</div>
+<div class="line"><span class="lineno">   42</span>      Eigen::HouseholderQR&lt;Eigen::MatrixXd&gt; qr(retained);</div>
+<div class="line"><span class="lineno">   43</span>      <span class="keyword">const</span> Eigen::MatrixXd orthogonal =</div>
+<div class="line"><span class="lineno">   44</span>          qr.householderQ() * Eigen::MatrixXd::Identity(n, n);</div>
+<div class="line"><span class="lineno">   45</span>      <a class="code hl_variable" href="#afaa31ed65b16a1747261fd3d54d4807a">reaction_</a> = orthogonal.leftCols(retained.cols());</div>
+<div class="line"><span class="lineno">   46</span>      <a class="code hl_variable" href="#a76ad3e4695656abd308865ab3aca846c">bath_</a> = orthogonal.rightCols(n - retained.cols());</div>
+<div class="line"><span class="lineno">   47</span>      <span class="keywordflow">if</span> (<a class="code hl_variable" href="#a76ad3e4695656abd308865ab3aca846c">bath_</a>.cols() == 0) {</div>
+<div class="line"><span class="lineno">   48</span>        <a class="code hl_variable" href="#aac9b82adc61269727160ebeba9611ddc">frequenciesSquared_</a>.resize(0);</div>
+<div class="line"><span class="lineno">   49</span>        <span class="keywordflow">break</span>;</div>
+<div class="line"><span class="lineno">   50</span>      }</div>
+<div class="line"><span class="lineno">   51</span>      <span class="keyword">const</span> Eigen::MatrixXd e = <a class="code hl_variable" href="#a76ad3e4695656abd308865ab3aca846c">bath_</a>.transpose() * h * <a class="code hl_variable" href="#a76ad3e4695656abd308865ab3aca846c">bath_</a>;</div>
+<div class="line"><span class="lineno">   52</span>      Eigen::SelfAdjointEigenSolver&lt;Eigen::MatrixXd&gt; eig(e);</div>
+<div class="line"><span class="lineno">   53</span>      <span class="keywordflow">if</span> (eig.info() != Eigen::Success || !eig.eigenvalues().allFinite()) {</div>
+<div class="line"><span class="lineno">   54</span>        <span class="keywordflow">throw</span> std::runtime_error(<span class="stringliteral">&quot;quadratic bath eigensolver failed&quot;</span>);</div>
+<div class="line"><span class="lineno">   55</span>      }</div>
+<div class="line"><span class="lineno">   56</span>      Eigen::Index promote = 0;</div>
+<div class="line"><span class="lineno">   57</span>      <span class="keywordflow">while</span> (promote &lt; eig.eigenvalues().size() &amp;&amp;</div>
+<div class="line"><span class="lineno">   58</span>             eig.eigenvalues()[promote] &lt;= 0.0)</div>
+<div class="line"><span class="lineno">   59</span>        ++promote;</div>
+<div class="line"><span class="lineno">   60</span>      <span class="keywordflow">if</span> (promote == 0) {</div>
+<div class="line"><span class="lineno">   61</span>        <a class="code hl_variable" href="#a76ad3e4695656abd308865ab3aca846c">bath_</a> = <a class="code hl_variable" href="#a76ad3e4695656abd308865ab3aca846c">bath_</a> * eig.eigenvectors();</div>
+<div class="line"><span class="lineno">   62</span>        <a class="code hl_variable" href="#aac9b82adc61269727160ebeba9611ddc">frequenciesSquared_</a> = eig.eigenvalues();</div>
+<div class="line"><span class="lineno">   63</span>        <span class="keywordflow">break</span>;</div>
+<div class="line"><span class="lineno">   64</span>      }</div>
+<div class="line"><span class="lineno">   65</span>      retained.resize(n, <a class="code hl_variable" href="#afaa31ed65b16a1747261fd3d54d4807a">reaction_</a>.cols() + promote);</div>
+<div class="line"><span class="lineno">   66</span>      retained.leftCols(<a class="code hl_variable" href="#afaa31ed65b16a1747261fd3d54d4807a">reaction_</a>.cols()) = <a class="code hl_variable" href="#afaa31ed65b16a1747261fd3d54d4807a">reaction_</a>;</div>
+<div class="line"><span class="lineno">   67</span>      retained.rightCols(promote) =</div>
+<div class="line"><span class="lineno">   68</span>          <a class="code hl_variable" href="#a76ad3e4695656abd308865ab3aca846c">bath_</a> * eig.eigenvectors().leftCols(promote);</div>
+<div class="line"><span class="lineno">   69</span>    }</div>
+<div class="line"><span class="lineno">   70</span>    <a class="code hl_variable" href="#af5918332c7b4b5f1620467dff4d4ea3e">a_</a> = <a class="code hl_variable" href="#afaa31ed65b16a1747261fd3d54d4807a">reaction_</a>.transpose() * h * <a class="code hl_variable" href="#afaa31ed65b16a1747261fd3d54d4807a">reaction_</a>;</div>
+<div class="line"><span class="lineno">   71</span>    <a class="code hl_variable" href="#a698c66fba3806f0fbb98b6cce6768089">c_</a> = <a class="code hl_variable" href="#afaa31ed65b16a1747261fd3d54d4807a">reaction_</a>.transpose() * h * <a class="code hl_variable" href="#a76ad3e4695656abd308865ab3aca846c">bath_</a>;</div>
+<div class="line"><span class="lineno">   72</span>  }</div>
+<div class="ttc" id="aclasseonc_1_1tunneling_1_1QuadraticBath_html_a698c66fba3806f0fbb98b6cce6768089"><div class="ttname"><a href="#a698c66fba3806f0fbb98b6cce6768089">eonc::tunneling::QuadraticBath::c_</a></div><div class="ttdeci">Eigen::MatrixXd c_</div><div class="ttdef"><b>Definition</b> <a href="QuadraticBath_8h_source.html#l00132">QuadraticBath.h:132</a></div></div>
+<div class="ttc" id="aclasseonc_1_1tunneling_1_1QuadraticBath_html_a76ad3e4695656abd308865ab3aca846c"><div class="ttname"><a href="#a76ad3e4695656abd308865ab3aca846c">eonc::tunneling::QuadraticBath::bath_</a></div><div class="ttdeci">Eigen::MatrixXd bath_</div><div class="ttdef"><b>Definition</b> <a href="QuadraticBath_8h_source.html#l00132">QuadraticBath.h:132</a></div></div>
+<div class="ttc" id="aclasseonc_1_1tunneling_1_1QuadraticBath_html_a9d6acba2ba79a5ed386c87bcc88b35ba"><div class="ttname"><a href="#a9d6acba2ba79a5ed386c87bcc88b35ba">eonc::tunneling::QuadraticBath::reactionBasis</a></div><div class="ttdeci">const Eigen::MatrixXd &amp; reactionBasis() const</div><div class="ttdef"><b>Definition</b> <a href="QuadraticBath_8h_source.html#l00074">QuadraticBath.h:74</a></div></div>
+<div class="ttc" id="aclasseonc_1_1tunneling_1_1QuadraticBath_html_aac9b82adc61269727160ebeba9611ddc"><div class="ttname"><a href="#aac9b82adc61269727160ebeba9611ddc">eonc::tunneling::QuadraticBath::frequenciesSquared_</a></div><div class="ttdeci">Eigen::VectorXd frequenciesSquared_</div><div class="ttdef"><b>Definition</b> <a href="QuadraticBath_8h_source.html#l00133">QuadraticBath.h:133</a></div></div>
+<div class="ttc" id="aclasseonc_1_1tunneling_1_1QuadraticBath_html_af5918332c7b4b5f1620467dff4d4ea3e"><div class="ttname"><a href="#af5918332c7b4b5f1620467dff4d4ea3e">eonc::tunneling::QuadraticBath::a_</a></div><div class="ttdeci">Eigen::MatrixXd a_</div><div class="ttdef"><b>Definition</b> <a href="QuadraticBath_8h_source.html#l00132">QuadraticBath.h:132</a></div></div>
+<div class="ttc" id="aclasseonc_1_1tunneling_1_1QuadraticBath_html_afaa31ed65b16a1747261fd3d54d4807a"><div class="ttname"><a href="#afaa31ed65b16a1747261fd3d54d4807a">eonc::tunneling::QuadraticBath::reaction_</a></div><div class="ttdeci">Eigen::MatrixXd reaction_</div><div class="ttdef"><b>Definition</b> <a href="QuadraticBath_8h_source.html#l00132">QuadraticBath.h:132</a></div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -386,8 +403,8 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="QuadraticBath_8h_source.html#l00077">77</a> of file <a class="el" href="QuadraticBath_8h_source.html">QuadraticBath.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">   77</span>{ <span class="keywordflow">return</span> <a class="code hl_variable" href="#a76ad3e4695656abd308865ab3aca846c">bath_</a>; }</div>
+<p class="definition">Definition at line <a class="el" href="QuadraticBath_8h_source.html#l00075">75</a> of file <a class="el" href="QuadraticBath_8h_source.html">QuadraticBath.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">   75</span>{ <span class="keywordflow">return</span> <a class="code hl_variable" href="#a76ad3e4695656abd308865ab3aca846c">bath_</a>; }</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -414,8 +431,8 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="QuadraticBath_8h_source.html#l00080">80</a> of file <a class="el" href="QuadraticBath_8h_source.html">QuadraticBath.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">   80</span>{ <span class="keywordflow">return</span> <a class="code hl_variable" href="#aac9b82adc61269727160ebeba9611ddc">frequenciesSquared_</a>; }</div>
+<p class="definition">Definition at line <a class="el" href="QuadraticBath_8h_source.html#l00078">78</a> of file <a class="el" href="QuadraticBath_8h_source.html">QuadraticBath.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">   78</span>{ <span class="keywordflow">return</span> <a class="code hl_variable" href="#aac9b82adc61269727160ebeba9611ddc">frequenciesSquared_</a>; }</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -442,8 +459,8 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="QuadraticBath_8h_source.html#l00079">79</a> of file <a class="el" href="QuadraticBath_8h_source.html">QuadraticBath.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">   79</span>{ <span class="keywordflow">return</span> <a class="code hl_variable" href="#a698c66fba3806f0fbb98b6cce6768089">c_</a>; }</div>
+<p class="definition">Definition at line <a class="el" href="QuadraticBath_8h_source.html#l00077">77</a> of file <a class="el" href="QuadraticBath_8h_source.html">QuadraticBath.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">   77</span>{ <span class="keywordflow">return</span> <a class="code hl_variable" href="#a698c66fba3806f0fbb98b6cce6768089">c_</a>; }</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -472,17 +489,17 @@ Private Attributes</h2></td></tr>
 
 <p>Schur complement of H+nu^2 I, including reaction kinetic curvature. </p>
 
-<p class="definition">Definition at line <a class="el" href="QuadraticBath_8h_source.html#l00083">83</a> of file <a class="el" href="QuadraticBath_8h_source.html">QuadraticBath.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">   83</span>                                        {</div>
-<div class="line"><span class="lineno">   84</span>    <span class="keyword">const</span> <span class="keywordtype">double</span> nu2 = <a class="code hl_function" href="#a0638e8f382f4a0dfb3d27c0a672394ef">squaredFrequency</a>(nu);</div>
-<div class="line"><span class="lineno">   85</span>    Eigen::MatrixXd result = <a class="code hl_variable" href="#af5918332c7b4b5f1620467dff4d4ea3e">a_</a>;</div>
-<div class="line"><span class="lineno">   86</span>    result.diagonal().array() += nu2;</div>
-<div class="line"><span class="lineno">   87</span>    <span class="keywordflow">for</span> (Eigen::Index k = 0; k &lt; <a class="code hl_variable" href="#aac9b82adc61269727160ebeba9611ddc">frequenciesSquared_</a>.size(); ++k)</div>
-<div class="line"><span class="lineno">   88</span>      result.noalias() -=</div>
-<div class="line"><span class="lineno">   89</span>          <a class="code hl_variable" href="#a698c66fba3806f0fbb98b6cce6768089">c_</a>.col(k) * <a class="code hl_variable" href="#a698c66fba3806f0fbb98b6cce6768089">c_</a>.col(k).transpose() / (<a class="code hl_variable" href="#aac9b82adc61269727160ebeba9611ddc">frequenciesSquared_</a>[k] + nu2);</div>
-<div class="line"><span class="lineno">   90</span>    <span class="keywordflow">return</span> result;</div>
-<div class="line"><span class="lineno">   91</span>  }</div>
-<div class="ttc" id="aclasseonc_1_1tunneling_1_1QuadraticBath_html_a0638e8f382f4a0dfb3d27c0a672394ef"><div class="ttname"><a href="#a0638e8f382f4a0dfb3d27c0a672394ef">eonc::tunneling::QuadraticBath::squaredFrequency</a></div><div class="ttdeci">static double squaredFrequency(double nu)</div><div class="ttdef"><b>Definition</b> <a href="QuadraticBath_8h_source.html#l00129">QuadraticBath.h:129</a></div></div>
+<p class="definition">Definition at line <a class="el" href="QuadraticBath_8h_source.html#l00081">81</a> of file <a class="el" href="QuadraticBath_8h_source.html">QuadraticBath.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">   81</span>                                        {</div>
+<div class="line"><span class="lineno">   82</span>    <span class="keyword">const</span> <span class="keywordtype">double</span> nu2 = <a class="code hl_function" href="#a0638e8f382f4a0dfb3d27c0a672394ef">squaredFrequency</a>(nu);</div>
+<div class="line"><span class="lineno">   83</span>    Eigen::MatrixXd result = <a class="code hl_variable" href="#af5918332c7b4b5f1620467dff4d4ea3e">a_</a>;</div>
+<div class="line"><span class="lineno">   84</span>    result.diagonal().array() += nu2;</div>
+<div class="line"><span class="lineno">   85</span>    <span class="keywordflow">for</span> (Eigen::Index k = 0; k &lt; <a class="code hl_variable" href="#aac9b82adc61269727160ebeba9611ddc">frequenciesSquared_</a>.size(); ++k)</div>
+<div class="line"><span class="lineno">   86</span>      result.noalias() -=</div>
+<div class="line"><span class="lineno">   87</span>          <a class="code hl_variable" href="#a698c66fba3806f0fbb98b6cce6768089">c_</a>.col(k) * <a class="code hl_variable" href="#a698c66fba3806f0fbb98b6cce6768089">c_</a>.col(k).transpose() / (<a class="code hl_variable" href="#aac9b82adc61269727160ebeba9611ddc">frequenciesSquared_</a>[k] + nu2);</div>
+<div class="line"><span class="lineno">   88</span>    <span class="keywordflow">return</span> result;</div>
+<div class="line"><span class="lineno">   89</span>  }</div>
+<div class="ttc" id="aclasseonc_1_1tunneling_1_1QuadraticBath_html_a0638e8f382f4a0dfb3d27c0a672394ef"><div class="ttname"><a href="#a0638e8f382f4a0dfb3d27c0a672394ef">eonc::tunneling::QuadraticBath::squaredFrequency</a></div><div class="ttdeci">static double squaredFrequency(double nu)</div><div class="ttdef"><b>Definition</b> <a href="QuadraticBath_8h_source.html#l00127">QuadraticBath.h:127</a></div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -509,11 +526,11 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="QuadraticBath_8h_source.html#l00107">107</a> of file <a class="el" href="QuadraticBath_8h_source.html">QuadraticBath.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  107</span>                                             {</div>
-<div class="line"><span class="lineno">  108</span>    <span class="keyword">const</span> <span class="keywordtype">double</span> nu2 = <a class="code hl_function" href="#a0638e8f382f4a0dfb3d27c0a672394ef">squaredFrequency</a>(nu);</div>
-<div class="line"><span class="lineno">  109</span>    <span class="keywordflow">return</span> (<a class="code hl_variable" href="#aac9b82adc61269727160ebeba9611ddc">frequenciesSquared_</a>.array() + nu2).log().sum();</div>
-<div class="line"><span class="lineno">  110</span>  }</div>
+<p class="definition">Definition at line <a class="el" href="QuadraticBath_8h_source.html#l00105">105</a> of file <a class="el" href="QuadraticBath_8h_source.html">QuadraticBath.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  105</span>                                             {</div>
+<div class="line"><span class="lineno">  106</span>    <span class="keyword">const</span> <span class="keywordtype">double</span> nu2 = <a class="code hl_function" href="#a0638e8f382f4a0dfb3d27c0a672394ef">squaredFrequency</a>(nu);</div>
+<div class="line"><span class="lineno">  107</span>    <span class="keywordflow">return</span> (<a class="code hl_variable" href="#aac9b82adc61269727160ebeba9611ddc">frequenciesSquared_</a>.array() + nu2).log().sum();</div>
+<div class="line"><span class="lineno">  108</span>  }</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -543,21 +560,20 @@ Private Attributes</h2></td></tr>
 <p>Normalized quantum partition of the uncoupled conditional harmonic bath. </p>
 <p>Ratios cancel only for identical conditional baths and normalization. </p>
 
-<p class="definition">Definition at line <a class="el" href="QuadraticBath_8h_source.html#l00114">114</a> of file <a class="el" href="QuadraticBath_8h_source.html">QuadraticBath.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  114</span>                                                 {</div>
-<div class="line"><span class="lineno">  115</span>    <span class="keywordflow">if</span> (!(betaHbar &gt; 0) || !std::isfinite(betaHbar))</div>
-<div class="line"><span class="lineno">  116</span>      <span class="keywordflow">throw</span> std::invalid_argument(<span class="stringliteral">&quot;beta*hbar must be positive and finite&quot;</span>);</div>
-<div class="line"><span class="lineno">  117</span>    <span class="keywordtype">double</span> value = 0;</div>
-<div class="line"><span class="lineno">  118</span>    <span class="keywordflow">for</span> (Eigen::Index k = 0; k &lt; <a class="code hl_variable" href="#aac9b82adc61269727160ebeba9611ddc">frequenciesSquared_</a>.size(); ++k) {</div>
-<div class="line"><span class="lineno">  119</span>      <span class="keyword">const</span> <span class="keywordtype">double</span> z = betaHbar * std::sqrt(<a class="code hl_variable" href="#aac9b82adc61269727160ebeba9611ddc">frequenciesSquared_</a>[k]);</div>
-<div class="line"><span class="lineno">  120</span>      <span class="keywordflow">if</span> (!(z &gt; 0) || !std::isfinite(z))</div>
-<div class="line"><span class="lineno">  121</span>        <span class="keywordflow">throw</span> std::invalid_argument(</div>
-<div class="line"><span class="lineno">  122</span>            <span class="stringliteral">&quot;thermal bath frequency overflows or underflows&quot;</span>);</div>
-<div class="line"><span class="lineno">  123</span>      value -= <a class="code hl_function" href="namespaceeonc_1_1safemath.html#aebc35576e08ea1aeafcc644a819a2a9e">safemath::log_two_sinh</a>(z / 2);</div>
-<div class="line"><span class="lineno">  124</span>    }</div>
-<div class="line"><span class="lineno">  125</span>    <span class="keywordflow">return</span> value;</div>
-<div class="line"><span class="lineno">  126</span>  }</div>
-<div class="ttc" id="anamespaceeonc_1_1safemath_html_aebc35576e08ea1aeafcc644a819a2a9e"><div class="ttname"><a href="namespaceeonc_1_1safemath.html#aebc35576e08ea1aeafcc644a819a2a9e">eonc::safemath::log_two_sinh</a></div><div class="ttdeci">double log_two_sinh(double x)</div><div class="ttdoc">ln(2 sinh x) for x &gt; 0, finite for every finite x.</div><div class="ttdef"><b>Definition</b> <a href="SafeMath_8h_source.html#l00058">SafeMath.h:58</a></div></div>
+<p class="definition">Definition at line <a class="el" href="QuadraticBath_8h_source.html#l00112">112</a> of file <a class="el" href="QuadraticBath_8h_source.html">QuadraticBath.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  112</span>                                                 {</div>
+<div class="line"><span class="lineno">  113</span>    <span class="keywordflow">if</span> (!(betaHbar &gt; 0) || !std::isfinite(betaHbar))</div>
+<div class="line"><span class="lineno">  114</span>      <span class="keywordflow">throw</span> std::invalid_argument(<span class="stringliteral">&quot;beta*hbar must be positive and finite&quot;</span>);</div>
+<div class="line"><span class="lineno">  115</span>    <span class="keywordtype">double</span> value = 0;</div>
+<div class="line"><span class="lineno">  116</span>    <span class="keywordflow">for</span> (Eigen::Index k = 0; k &lt; <a class="code hl_variable" href="#aac9b82adc61269727160ebeba9611ddc">frequenciesSquared_</a>.size(); ++k) {</div>
+<div class="line"><span class="lineno">  117</span>      <span class="keyword">const</span> <span class="keywordtype">double</span> z = betaHbar * std::sqrt(<a class="code hl_variable" href="#aac9b82adc61269727160ebeba9611ddc">frequenciesSquared_</a>[k]);</div>
+<div class="line"><span class="lineno">  118</span>      <span class="keywordflow">if</span> (!(z &gt; 0) || !std::isfinite(z))</div>
+<div class="line"><span class="lineno">  119</span>        <span class="keywordflow">throw</span> std::invalid_argument(</div>
+<div class="line"><span class="lineno">  120</span>            <span class="stringliteral">&quot;thermal bath frequency overflows or underflows&quot;</span>);</div>
+<div class="line"><span class="lineno">  121</span>      value -= z / 2 + std::log(-std::expm1(-z));</div>
+<div class="line"><span class="lineno">  122</span>    }</div>
+<div class="line"><span class="lineno">  123</span>    <span class="keywordflow">return</span> value;</div>
+<div class="line"><span class="lineno">  124</span>  }</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -586,19 +602,19 @@ Private Attributes</h2></td></tr>
 
 <p>Laplace transform of the physical harmonic memory kernel for s &gt;= 0. </p>
 
-<p class="definition">Definition at line <a class="el" href="QuadraticBath_8h_source.html#l00094">94</a> of file <a class="el" href="QuadraticBath_8h_source.html">QuadraticBath.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">   94</span>                                       {</div>
-<div class="line"><span class="lineno">   95</span>    <span class="keyword">const</span> <span class="keywordtype">double</span> s2 = <a class="code hl_function" href="#a0638e8f382f4a0dfb3d27c0a672394ef">squaredFrequency</a>(s);</div>
-<div class="line"><span class="lineno">   96</span>    <span class="keywordflow">if</span> (s &lt; 0)</div>
-<div class="line"><span class="lineno">   97</span>      <span class="keywordflow">throw</span> std::invalid_argument(<span class="stringliteral">&quot;Laplace frequency must be nonnegative&quot;</span>);</div>
-<div class="line"><span class="lineno">   98</span>    Eigen::MatrixXd result = Eigen::MatrixXd::Zero(<a class="code hl_variable" href="#af5918332c7b4b5f1620467dff4d4ea3e">a_</a>.rows(), <a class="code hl_variable" href="#af5918332c7b4b5f1620467dff4d4ea3e">a_</a>.cols());</div>
-<div class="line"><span class="lineno">   99</span>    <span class="keywordflow">for</span> (Eigen::Index k = 0; k &lt; <a class="code hl_variable" href="#aac9b82adc61269727160ebeba9611ddc">frequenciesSquared_</a>.size(); ++k) {</div>
-<div class="line"><span class="lineno">  100</span>      <span class="keyword">const</span> <span class="keywordtype">double</span> e = <a class="code hl_variable" href="#aac9b82adc61269727160ebeba9611ddc">frequenciesSquared_</a>[k];</div>
-<div class="line"><span class="lineno">  101</span>      result.noalias() +=</div>
-<div class="line"><span class="lineno">  102</span>          (s / e / (e + s2)) * <a class="code hl_variable" href="#a698c66fba3806f0fbb98b6cce6768089">c_</a>.col(k) * <a class="code hl_variable" href="#a698c66fba3806f0fbb98b6cce6768089">c_</a>.col(k).transpose();</div>
-<div class="line"><span class="lineno">  103</span>    }</div>
-<div class="line"><span class="lineno">  104</span>    <span class="keywordflow">return</span> result;</div>
-<div class="line"><span class="lineno">  105</span>  }</div>
+<p class="definition">Definition at line <a class="el" href="QuadraticBath_8h_source.html#l00092">92</a> of file <a class="el" href="QuadraticBath_8h_source.html">QuadraticBath.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">   92</span>                                       {</div>
+<div class="line"><span class="lineno">   93</span>    <span class="keyword">const</span> <span class="keywordtype">double</span> s2 = <a class="code hl_function" href="#a0638e8f382f4a0dfb3d27c0a672394ef">squaredFrequency</a>(s);</div>
+<div class="line"><span class="lineno">   94</span>    <span class="keywordflow">if</span> (s &lt; 0)</div>
+<div class="line"><span class="lineno">   95</span>      <span class="keywordflow">throw</span> std::invalid_argument(<span class="stringliteral">&quot;Laplace frequency must be nonnegative&quot;</span>);</div>
+<div class="line"><span class="lineno">   96</span>    Eigen::MatrixXd result = Eigen::MatrixXd::Zero(<a class="code hl_variable" href="#af5918332c7b4b5f1620467dff4d4ea3e">a_</a>.rows(), <a class="code hl_variable" href="#af5918332c7b4b5f1620467dff4d4ea3e">a_</a>.cols());</div>
+<div class="line"><span class="lineno">   97</span>    <span class="keywordflow">for</span> (Eigen::Index k = 0; k &lt; <a class="code hl_variable" href="#aac9b82adc61269727160ebeba9611ddc">frequenciesSquared_</a>.size(); ++k) {</div>
+<div class="line"><span class="lineno">   98</span>      <span class="keyword">const</span> <span class="keywordtype">double</span> e = <a class="code hl_variable" href="#aac9b82adc61269727160ebeba9611ddc">frequenciesSquared_</a>[k];</div>
+<div class="line"><span class="lineno">   99</span>      result.noalias() +=</div>
+<div class="line"><span class="lineno">  100</span>          (s / e / (e + s2)) * <a class="code hl_variable" href="#a698c66fba3806f0fbb98b6cce6768089">c_</a>.col(k) * <a class="code hl_variable" href="#a698c66fba3806f0fbb98b6cce6768089">c_</a>.col(k).transpose();</div>
+<div class="line"><span class="lineno">  101</span>    }</div>
+<div class="line"><span class="lineno">  102</span>    <span class="keywordflow">return</span> result;</div>
+<div class="line"><span class="lineno">  103</span>  }</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -625,8 +641,8 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="QuadraticBath_8h_source.html#l00076">76</a> of file <a class="el" href="QuadraticBath_8h_source.html">QuadraticBath.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">   76</span>{ <span class="keywordflow">return</span> <a class="code hl_variable" href="#afaa31ed65b16a1747261fd3d54d4807a">reaction_</a>; }</div>
+<p class="definition">Definition at line <a class="el" href="QuadraticBath_8h_source.html#l00074">74</a> of file <a class="el" href="QuadraticBath_8h_source.html">QuadraticBath.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">   74</span>{ <span class="keywordflow">return</span> <a class="code hl_variable" href="#afaa31ed65b16a1747261fd3d54d4807a">reaction_</a>; }</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -653,8 +669,8 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="QuadraticBath_8h_source.html#l00078">78</a> of file <a class="el" href="QuadraticBath_8h_source.html">QuadraticBath.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">   78</span>{ <span class="keywordflow">return</span> <a class="code hl_variable" href="#af5918332c7b4b5f1620467dff4d4ea3e">a_</a>; }</div>
+<p class="definition">Definition at line <a class="el" href="QuadraticBath_8h_source.html#l00076">76</a> of file <a class="el" href="QuadraticBath_8h_source.html">QuadraticBath.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">   76</span>{ <span class="keywordflow">return</span> <a class="code hl_variable" href="#af5918332c7b4b5f1620467dff4d4ea3e">a_</a>; }</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -681,12 +697,12 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="QuadraticBath_8h_source.html#l00129">129</a> of file <a class="el" href="QuadraticBath_8h_source.html">QuadraticBath.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  129</span>                                            {</div>
-<div class="line"><span class="lineno">  130</span>    <span class="keywordflow">if</span> (!std::isfinite(nu) || !std::isfinite(nu * nu))</div>
-<div class="line"><span class="lineno">  131</span>      <span class="keywordflow">throw</span> std::invalid_argument(<span class="stringliteral">&quot;frequency must have a finite square&quot;</span>);</div>
-<div class="line"><span class="lineno">  132</span>    <span class="keywordflow">return</span> nu * nu;</div>
-<div class="line"><span class="lineno">  133</span>  }</div>
+<p class="definition">Definition at line <a class="el" href="QuadraticBath_8h_source.html#l00127">127</a> of file <a class="el" href="QuadraticBath_8h_source.html">QuadraticBath.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  127</span>                                            {</div>
+<div class="line"><span class="lineno">  128</span>    <span class="keywordflow">if</span> (!std::isfinite(nu) || !std::isfinite(nu * nu))</div>
+<div class="line"><span class="lineno">  129</span>      <span class="keywordflow">throw</span> std::invalid_argument(<span class="stringliteral">&quot;frequency must have a finite square&quot;</span>);</div>
+<div class="line"><span class="lineno">  130</span>    <span class="keywordflow">return</span> nu * nu;</div>
+<div class="line"><span class="lineno">  131</span>  }</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -711,7 +727,7 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="QuadraticBath_8h_source.html#l00134">134</a> of file <a class="el" href="QuadraticBath_8h_source.html">QuadraticBath.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="QuadraticBath_8h_source.html#l00132">132</a> of file <a class="el" href="QuadraticBath_8h_source.html">QuadraticBath.h</a>.</p>
 
 </div>
 </div>
@@ -735,7 +751,7 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="QuadraticBath_8h_source.html#l00134">134</a> of file <a class="el" href="QuadraticBath_8h_source.html">QuadraticBath.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="QuadraticBath_8h_source.html#l00132">132</a> of file <a class="el" href="QuadraticBath_8h_source.html">QuadraticBath.h</a>.</p>
 
 </div>
 </div>
@@ -759,7 +775,7 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="QuadraticBath_8h_source.html#l00134">134</a> of file <a class="el" href="QuadraticBath_8h_source.html">QuadraticBath.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="QuadraticBath_8h_source.html#l00132">132</a> of file <a class="el" href="QuadraticBath_8h_source.html">QuadraticBath.h</a>.</p>
 
 </div>
 </div>
@@ -783,7 +799,7 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="QuadraticBath_8h_source.html#l00135">135</a> of file <a class="el" href="QuadraticBath_8h_source.html">QuadraticBath.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="QuadraticBath_8h_source.html#l00133">133</a> of file <a class="el" href="QuadraticBath_8h_source.html">QuadraticBath.h</a>.</p>
 
 </div>
 </div>
@@ -807,7 +823,7 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="QuadraticBath_8h_source.html#l00134">134</a> of file <a class="el" href="QuadraticBath_8h_source.html">QuadraticBath.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="QuadraticBath_8h_source.html#l00132">132</a> of file <a class="el" href="QuadraticBath_8h_source.html">QuadraticBath.h</a>.</p>
 
 </div>
 </div>
@@ -815,7 +831,25 @@ Private Attributes</h2></td></tr>
 <li>/home/runner/work/eOn/eOn/include/eon/<a class="el" href="QuadraticBath_8h_source.html">QuadraticBath.h</a></li>
 </ul>
 </div><!-- contents -->
-</div><!-- doc-content -->
+<footer>    <div class="manual-services" role="group" aria-label="Reading, citations and statistics">
+      <a href="https://antics.turtletech.us/share/77d22360-dabe-4cf4-aeb5-287b1bd3b71f">
+        <img src="../_static/badges/antics-badge.svg" alt="Stats by Antics" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <a href="https://scimap.rgoswami.me/reports/eOn#adoption">
+        <img src="../_static/badges/meerkat-badge.svg" alt="Tracked with Meerkat" width="188" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <a href="https://scimap.rgoswami.me/reports/eOn#citation">
+        <img src="../_static/badges/ookcite-badge.svg" alt="Cite with OokCite" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <a href="https://snapper.turtletech.us/community/">
+        <img src="../_static/badges/snapper-badge.svg" alt="Read with Snapper" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <button type="button" class="sembr-toggle" aria-pressed="false">
+        One sentence per line <span class="sembr-state">off</span>
+      </button>
+      <a class="service-provider" href="https://turtletech.us/">TurtleTech ehf</a>
+      <a class="service-provider" href="https://www.netlify.com/">Hosted by Netlify</a>
+    </div></footer></div><!-- doc-content -->
 <div id="page-nav" class="page-nav-panel">
 <div id="page-nav-resize-handle"></div>
 <div id="page-nav-tree">

@@ -31,9 +31,7 @@ import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.mi
 const theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'default';
 mermaid.initialize({ startOnLoad: true, theme: theme });
 </script>
-<!-- Antics analytics -->
-<script defer src="https://antics-api.turtletech.us/antics.js"></script>
-<script>window.antics=window.antics||{event:function(){}};document.addEventListener("click",function(e){var a=e.target.closest("a");if(a&&a.hostname!==location.hostname)antics.event("Outbound Link",{url:a.href});});</script>
+
 <!-- doxyYoda owns presentation; stock doxygen.css is not linked (theme SCSS covers Doxygen classes). -->
 <link href="doxyYoda.min.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript">
@@ -54,7 +52,26 @@ mermaid.initialize({ startOnLoad: true, theme: theme });
   } catch (e) { /* private mode */ }
 })();
 </script>
-</head>
+<!-- Antics analytics -->
+<script defer src="https://antics-api.turtletech.us/antics.js" data-token="9438f6ddcb728b6a45c626bf18d27dba" data-errors="true"></script>
+<script>window.antics=window.antics||{event:function(){}};document.addEventListener('click',function(e){var a=e.target.closest('a');if(a&&a.hostname&&a.hostname!==location.hostname)antics.event('Outbound Link',{url:a.href})});</script>
+<script defer src="https://snapper.turtletech.us/sembr.js" data-sembr-engine="wasm"></script>
+<style>
+.manual-services{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.5rem 1rem;padding:1rem 0;max-width:100%;box-sizing:border-box}
+.manual-services a{display:inline-flex;align-items:center;min-height:44px;max-width:100%}
+.manual-services img{max-width:100%;height:auto}
+html:not([data-sembr]) .manual-services .sembr-toggle{display:none}
+.manual-services button.sembr-toggle{min-height:44px;white-space:normal;color:inherit}
+.manual-services :focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.manual-services .service-provider{font-size:.9em;text-decoration:underline}
+@media(max-width:44rem){
+  article,main,.document,.navigation-next,.navigation-prev,.rgdesc-hero span,.rgdesc-btn{min-width:0;overflow-wrap:anywhere}
+  :is(article,main,.document) :is(code,.literal,.sig,.sig-param,.pre):not(pre *){white-space:normal;overflow-wrap:anywhere}
+  .navigation-next,.navigation-prev,.navigation-title,.navigation-prev span,.navigation-next span{min-width:0;white-space:normal;overflow-wrap:anywhere}
+  :is(article,main,.document) pre{max-width:100%;overflow-x:auto}
+  :is(article,main,.document) table{display:block;max-width:100%;overflow-x:auto}
+}
+</style></head>
 <body>
 <div class="grid-contents">
 <div id="top"><!-- do not remove this div, it is closed by doxygen! -->
@@ -356,9 +373,9 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('Optimizer_8h_s
 <div class="ttc" id="aclasseonc_1_1Parameters_html"><div class="ttname"><a href="classeonc_1_1Parameters.html">eonc::Parameters</a></div><div class="ttdef"><b>Definition</b> <a href="Parameters_8h_source.html#l00035">Parameters.h:35</a></div></div>
 <div class="ttc" id="aclasseonc_1_1Parameters_html_a55e84b61b311cb38897a55eb0d2b39ae"><div class="ttname"><a href="classeonc_1_1Parameters.html#a55e84b61b311cb38897a55eb0d2b39ae">eonc::Parameters::potential_options</a></div><div class="ttdeci">const potential_options_t &amp; potential_options() const</div><div class="ttdef"><b>Definition</b> <a href="ParametersAccess_8cpp_source.html#l00079">ParametersAccess.cpp:79</a></div></div>
 <div class="ttc" id="aclasseonc_1_1Parameters_html_a59bac76bd6b84cbdc50887d30346e129"><div class="ttname"><a href="classeonc_1_1Parameters.html#a59bac76bd6b84cbdc50887d30346e129">eonc::Parameters::main_options</a></div><div class="ttdeci">const main_options_t &amp; main_options() const</div><div class="ttdef"><b>Definition</b> <a href="ParametersAccess_8cpp_source.html#l00075">ParametersAccess.cpp:75</a></div></div>
-<div class="ttc" id="aclasseonc_1_1Parameters_html_a6c24e085597f8e0d137e0a850af3a4db"><div class="ttname"><a href="classeonc_1_1Parameters.html#a6c24e085597f8e0d137e0a850af3a4db">eonc::Parameters::saddle_search_options</a></div><div class="ttdeci">const saddle_search_options_t &amp; saddle_search_options() const</div><div class="ttdef"><b>Definition</b> <a href="ParametersAccess_8cpp_source.html#l00131">ParametersAccess.cpp:131</a></div></div>
-<div class="ttc" id="aclasseonc_1_1Parameters_html_a8fa3b6eaa62feac2a614a71cce101751"><div class="ttname"><a href="classeonc_1_1Parameters.html#a8fa3b6eaa62feac2a614a71cce101751">eonc::Parameters::optimizer_options_t</a></div><div class="ttdeci">eonc::optimizer_options_t optimizer_options_t</div><div class="ttdef"><b>Definition</b> <a href="Parameters_8h_source.html#l00076">Parameters.h:76</a></div></div>
-<div class="ttc" id="aclasseonc_1_1Parameters_html_ae491b6ef463ab273a332843a66f9bdb8"><div class="ttname"><a href="classeonc_1_1Parameters.html#ae491b6ef463ab273a332843a66f9bdb8">eonc::Parameters::optimizer_options</a></div><div class="ttdeci">const optimizer_options_t &amp; optimizer_options() const</div><div class="ttdef"><b>Definition</b> <a href="ParametersAccess_8cpp_source.html#l00135">ParametersAccess.cpp:135</a></div></div>
+<div class="ttc" id="aclasseonc_1_1Parameters_html_a6c24e085597f8e0d137e0a850af3a4db"><div class="ttname"><a href="classeonc_1_1Parameters.html#a6c24e085597f8e0d137e0a850af3a4db">eonc::Parameters::saddle_search_options</a></div><div class="ttdeci">const saddle_search_options_t &amp; saddle_search_options() const</div><div class="ttdef"><b>Definition</b> <a href="ParametersAccess_8cpp_source.html#l00127">ParametersAccess.cpp:127</a></div></div>
+<div class="ttc" id="aclasseonc_1_1Parameters_html_a8fa3b6eaa62feac2a614a71cce101751"><div class="ttname"><a href="classeonc_1_1Parameters.html#a8fa3b6eaa62feac2a614a71cce101751">eonc::Parameters::optimizer_options_t</a></div><div class="ttdeci">eonc::optimizer_options_t optimizer_options_t</div><div class="ttdef"><b>Definition</b> <a href="Parameters_8h_source.html#l00075">Parameters.h:75</a></div></div>
+<div class="ttc" id="aclasseonc_1_1Parameters_html_ae491b6ef463ab273a332843a66f9bdb8"><div class="ttname"><a href="classeonc_1_1Parameters.html#ae491b6ef463ab273a332843a66f9bdb8">eonc::Parameters::optimizer_options</a></div><div class="ttdeci">const optimizer_options_t &amp; optimizer_options() const</div><div class="ttdef"><b>Definition</b> <a href="ParametersAccess_8cpp_source.html#l00131">ParametersAccess.cpp:131</a></div></div>
 <div class="ttc" id="anamespaceeonc_1_1helpers_1_1create_html_a24b176612de70bd79607315c85f8f8de"><div class="ttname"><a href="namespaceeonc_1_1helpers_1_1create.html#a24b176612de70bd79607315c85f8f8de">eonc::helpers::create::rgminBackendMethod</a></div><div class="ttdeci">std::optional&lt; std::string &gt; rgminBackendMethod(OptType a_otype, const Parameters &amp;a_params)</div><div class="ttdoc">rgminMethodFor without the objective test: what a minimization of a potential energy runs under opt_b...</div><div class="ttdef"><b>Definition</b> <a href="Optimizer_8cpp_source.html#l00034">Optimizer.cpp:34</a></div></div>
 <div class="ttc" id="anamespaceeonc_1_1helpers_1_1create_html_a5b0011df69b04b52916bd7150ab60fc4"><div class="ttname"><a href="namespaceeonc_1_1helpers_1_1create.html#a5b0011df69b04b52916bd7150ab60fc4">eonc::helpers::create::mkOptim</a></div><div class="ttdeci">std::unique_ptr&lt; Optimizer &gt; mkOptim(std::shared_ptr&lt; ObjectiveFunction &gt; a_objf, OptType a_otype, const Parameters &amp;a_params)</div><div class="ttdef"><b>Definition</b> <a href="Optimizer_8cpp_source.html#l00055">Optimizer.cpp:55</a></div></div>
 <div class="ttc" id="anamespaceeonc_1_1helpers_1_1create_html_a87a76c344015a2f92c9860ab10a1705f"><div class="ttname"><a href="namespaceeonc_1_1helpers_1_1create.html#a87a76c344015a2f92c9860ab10a1705f">eonc::helpers::create::rgminMethodFor</a></div><div class="ttdeci">std::optional&lt; std::string &gt; rgminMethodFor(const ObjectiveFunction &amp;a_objf, OptType a_otype, const Parameters &amp;a_params)</div><div class="ttdoc">The rgmin method token mkOptim runs for a_otype when [Optimizer] opt_backend = rgmin.</div><div class="ttdef"><b>Definition</b> <a href="Optimizer_8cpp_source.html#l00025">Optimizer.cpp:25</a></div></div>
@@ -375,10 +392,28 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('Optimizer_8h_s
 <div class="ttc" id="astructeonc_1_1OptimizerConfig_html_adaab551a1a5994af6bab9847367658c4"><div class="ttname"><a href="structeonc_1_1OptimizerConfig.html#adaab551a1a5994af6bab9847367658c4">eonc::OptimizerConfig::finiteDifference</a></div><div class="ttdeci">double finiteDifference</div><div class="ttdef"><b>Definition</b> <a href="#l00056">Optimizer.h:56</a></div></div>
 <div class="ttc" id="astructeonc_1_1main__options__t_html_a07c825e9e74d45cf5e50518e2195c720"><div class="ttname"><a href="structeonc_1_1main__options__t.html#a07c825e9e74d45cf5e50518e2195c720">eonc::main_options_t::finiteDifference</a></div><div class="ttdeci">double finiteDifference</div><div class="ttdef"><b>Definition</b> <a href="ParametersOptions_8h_source.html#l00090">ParametersOptions.h:90</a></div></div>
 <div class="ttc" id="astructeonc_1_1potential__options__t_html_a9cdc33bdbae47475f3a71c8e39c0ee78"><div class="ttname"><a href="structeonc_1_1potential__options__t.html#a9cdc33bdbae47475f3a71c8e39c0ee78">eonc::potential_options_t::potential</a></div><div class="ttdeci">PotType potential</div><div class="ttdef"><b>Definition</b> <a href="ParametersOptions_8h_source.html#l00117">ParametersOptions.h:117</a></div></div>
-<div class="ttc" id="astructeonc_1_1saddle__search__options__t_1_1confine__positive__t_html_a9cf78bf499378bf735f7826ba30cd025"><div class="ttname"><a href="structeonc_1_1saddle__search__options__t_1_1confine__positive__t.html#a9cf78bf499378bf735f7826ba30cd025">eonc::saddle_search_options_t::confine_positive_t::bowl_breakout</a></div><div class="ttdeci">bool bowl_breakout</div><div class="ttdef"><b>Definition</b> <a href="ParametersOptions_8h_source.html#l00340">ParametersOptions.h:340</a></div></div>
+<div class="ttc" id="astructeonc_1_1saddle__search__options__t_1_1confine__positive__t_html_a9cf78bf499378bf735f7826ba30cd025"><div class="ttname"><a href="structeonc_1_1saddle__search__options__t_1_1confine__positive__t.html#a9cf78bf499378bf735f7826ba30cd025">eonc::saddle_search_options_t::confine_positive_t::bowl_breakout</a></div><div class="ttdeci">bool bowl_breakout</div><div class="ttdef"><b>Definition</b> <a href="ParametersOptions_8h_source.html#l00312">ParametersOptions.h:312</a></div></div>
 <div class="ttc" id="astructeonc_1_1saddle__search__options__t_html_aae25252b0af32e79cb6528f6d108af18"><div class="ttname"><a href="structeonc_1_1saddle__search__options__t.html#aae25252b0af32e79cb6528f6d108af18">eonc::saddle_search_options_t::confine_positive</a></div><div class="ttdeci">struct eonc::saddle_search_options_t::confine_positive_t confine_positive</div></div>
 </div><!-- fragment --></div><!-- contents -->
-</div><!-- doc-content -->
+<footer>    <div class="manual-services" role="group" aria-label="Reading, citations and statistics">
+      <a href="https://antics.turtletech.us/share/77d22360-dabe-4cf4-aeb5-287b1bd3b71f">
+        <img src="../_static/badges/antics-badge.svg" alt="Stats by Antics" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <a href="https://scimap.rgoswami.me/reports/eOn#adoption">
+        <img src="../_static/badges/meerkat-badge.svg" alt="Tracked with Meerkat" width="188" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <a href="https://scimap.rgoswami.me/reports/eOn#citation">
+        <img src="../_static/badges/ookcite-badge.svg" alt="Cite with OokCite" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <a href="https://snapper.turtletech.us/community/">
+        <img src="../_static/badges/snapper-badge.svg" alt="Read with Snapper" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <button type="button" class="sembr-toggle" aria-pressed="false">
+        One sentence per line <span class="sembr-state">off</span>
+      </button>
+      <a class="service-provider" href="https://turtletech.us/">TurtleTech ehf</a>
+      <a class="service-provider" href="https://www.netlify.com/">Hosted by Netlify</a>
+    </div></footer></div><!-- doc-content -->
 </div><!-- container -->
 <!-- Copyright 2020–2026 Rohit Goswami <rog32@hi.is>
      Licensed under the Apache License, Version 2.0 (the "License");

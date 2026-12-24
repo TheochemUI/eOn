@@ -40,9 +40,7 @@ import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.mi
 const theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'default';
 mermaid.initialize({ startOnLoad: true, theme: theme });
 </script>
-<!-- Antics analytics -->
-<script defer src="https://antics-api.turtletech.us/antics.js"></script>
-<script>window.antics=window.antics||{event:function(){}};document.addEventListener("click",function(e){var a=e.target.closest("a");if(a&&a.hostname!==location.hostname)antics.event("Outbound Link",{url:a.href});});</script>
+
 <!-- doxyYoda owns presentation; stock doxygen.css is not linked (theme SCSS covers Doxygen classes). -->
 <link href="doxyYoda.min.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript">
@@ -63,7 +61,26 @@ mermaid.initialize({ startOnLoad: true, theme: theme });
   } catch (e) { /* private mode */ }
 })();
 </script>
-</head>
+<!-- Antics analytics -->
+<script defer src="https://antics-api.turtletech.us/antics.js" data-token="9438f6ddcb728b6a45c626bf18d27dba" data-errors="true"></script>
+<script>window.antics=window.antics||{event:function(){}};document.addEventListener('click',function(e){var a=e.target.closest('a');if(a&&a.hostname&&a.hostname!==location.hostname)antics.event('Outbound Link',{url:a.href})});</script>
+<script defer src="https://snapper.turtletech.us/sembr.js" data-sembr-engine="wasm"></script>
+<style>
+.manual-services{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.5rem 1rem;padding:1rem 0;max-width:100%;box-sizing:border-box}
+.manual-services a{display:inline-flex;align-items:center;min-height:44px;max-width:100%}
+.manual-services img{max-width:100%;height:auto}
+html:not([data-sembr]) .manual-services .sembr-toggle{display:none}
+.manual-services button.sembr-toggle{min-height:44px;white-space:normal;color:inherit}
+.manual-services :focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.manual-services .service-provider{font-size:.9em;text-decoration:underline}
+@media(max-width:44rem){
+  article,main,.document,.navigation-next,.navigation-prev,.rgdesc-hero span,.rgdesc-btn{min-width:0;overflow-wrap:anywhere}
+  :is(article,main,.document) :is(code,.literal,.sig,.sig-param,.pre):not(pre *){white-space:normal;overflow-wrap:anywhere}
+  .navigation-next,.navigation-prev,.navigation-title,.navigation-prev span,.navigation-next span{min-width:0;white-space:normal;overflow-wrap:anywhere}
+  :is(article,main,.document) pre{max-width:100%;overflow-x:auto}
+  :is(article,main,.document) table{display:block;max-width:100%;overflow-x:auto}
+}
+</style></head>
 <body>
 <div class="grid-contents">
 <div id="top"><!-- do not remove this div, it is closed by doxygen! -->
@@ -254,7 +271,7 @@ Public Attributes</h2></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock">
-<p class="definition">Definition at line <a class="el" href="ParametersOptions_8h_source.html#l00937">937</a> of file <a class="el" href="ParametersOptions_8h_source.html">ParametersOptions.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="ParametersOptions_8h_source.html#l00884">884</a> of file <a class="el" href="ParametersOptions_8h_source.html">ParametersOptions.h</a>.</p>
 </div><a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
 <a id="abc00b901d18a24bf201716fbd433d792" name="abc00b901d18a24bf201716fbd433d792"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#abc00b901d18a24bf201716fbd433d792">&#9670;&#160;</a></span>filin</h2>
@@ -268,8 +285,8 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="ParametersOptions_8h_source.html#l00956">956</a> of file <a class="el" href="ParametersOptions_8h_source.html">ParametersOptions.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  956</span>{<span class="stringliteral">&quot;&quot;</span>}; <span class="comment">// maps to pARTn &quot;filin&quot;: path to an artn.in input</span></div>
+<p class="definition">Definition at line <a class="el" href="ParametersOptions_8h_source.html#l00903">903</a> of file <a class="el" href="ParametersOptions_8h_source.html">ParametersOptions.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  903</span>{<span class="stringliteral">&quot;&quot;</span>}; <span class="comment">// maps to pARTn &quot;filin&quot;: path to an artn.in input</span></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -285,8 +302,8 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="ParametersOptions_8h_source.html#l00939">939</a> of file <a class="el" href="ParametersOptions_8h_source.html">ParametersOptions.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  939</span>{0.05}; <span class="comment">// maps to pARTn &quot;forc_thr&quot;</span></div>
+<p class="definition">Definition at line <a class="el" href="ParametersOptions_8h_source.html#l00886">886</a> of file <a class="el" href="ParametersOptions_8h_source.html">ParametersOptions.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  886</span>{0.05}; <span class="comment">// maps to pARTn &quot;forc_thr&quot;</span></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -304,9 +321,9 @@ Public Attributes</h2></td></tr>
 <b>Initial value:</b><div class="fragment"><div class="line">{</div>
 <div class="line">      -1}</div>
 </div><!-- fragment -->
-<p class="definition">Definition at line <a class="el" href="ParametersOptions_8h_source.html#l00947">947</a> of file <a class="el" href="ParametersOptions_8h_source.html">ParametersOptions.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  947</span>                      {</div>
-<div class="line"><span class="lineno">  948</span>      -1};         <span class="comment">// maps to pARTn &quot;lanczos_min_size&quot; (-1 = use default)</span></div>
+<p class="definition">Definition at line <a class="el" href="ParametersOptions_8h_source.html#l00894">894</a> of file <a class="el" href="ParametersOptions_8h_source.html">ParametersOptions.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  894</span>                      {</div>
+<div class="line"><span class="lineno">  895</span>      -1};         <span class="comment">// maps to pARTn &quot;lanczos_min_size&quot; (-1 = use default)</span></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -322,8 +339,8 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="ParametersOptions_8h_source.html#l00940">940</a> of file <a class="el" href="ParametersOptions_8h_source.html">ParametersOptions.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  940</span>{500};</div>
+<p class="definition">Definition at line <a class="el" href="ParametersOptions_8h_source.html#l00887">887</a> of file <a class="el" href="ParametersOptions_8h_source.html">ParametersOptions.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  887</span>{500};</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -339,8 +356,8 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="ParametersOptions_8h_source.html#l00941">941</a> of file <a class="el" href="ParametersOptions_8h_source.html">ParametersOptions.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  941</span>{-1}; <span class="comment">// maps to pARTn &quot;ninit&quot; (-1 = use pARTn default): number</span></div>
+<p class="definition">Definition at line <a class="el" href="ParametersOptions_8h_source.html#l00888">888</a> of file <a class="el" href="ParametersOptions_8h_source.html">ParametersOptions.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  888</span>{-1}; <span class="comment">// maps to pARTn &quot;ninit&quot; (-1 = use pARTn default): number</span></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -358,9 +375,9 @@ Public Attributes</h2></td></tr>
 <b>Initial value:</b><div class="fragment"><div class="line">{</div>
 <div class="line">      3}</div>
 </div><!-- fragment -->
-<p class="definition">Definition at line <a class="el" href="ParametersOptions_8h_source.html#l00950">950</a> of file <a class="el" href="ParametersOptions_8h_source.html">ParametersOptions.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  950</span>                {</div>
-<div class="line"><span class="lineno">  951</span>      3}; <span class="comment">// maps to pARTn &quot;nnewchance&quot;: retries when lowest eigval &gt; 0</span></div>
+<p class="definition">Definition at line <a class="el" href="ParametersOptions_8h_source.html#l00897">897</a> of file <a class="el" href="ParametersOptions_8h_source.html">ParametersOptions.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  897</span>                {</div>
+<div class="line"><span class="lineno">  898</span>      3}; <span class="comment">// maps to pARTn &quot;nnewchance&quot;: retries when lowest eigval &gt; 0</span></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -376,8 +393,8 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="ParametersOptions_8h_source.html#l00946">946</a> of file <a class="el" href="ParametersOptions_8h_source.html">ParametersOptions.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  946</span>{<span class="stringliteral">&quot;default&quot;</span>}; <span class="comment">// maps to pARTn &quot;nperp_limitation&quot;</span></div>
+<p class="definition">Definition at line <a class="el" href="ParametersOptions_8h_source.html#l00893">893</a> of file <a class="el" href="ParametersOptions_8h_source.html">ParametersOptions.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  893</span>{<span class="stringliteral">&quot;default&quot;</span>}; <span class="comment">// maps to pARTn &quot;nperp_limitation&quot;</span></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -393,8 +410,8 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="ParametersOptions_8h_source.html#l00949">949</a> of file <a class="el" href="ParametersOptions_8h_source.html">ParametersOptions.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  949</span>{-1}; <span class="comment">// maps to pARTn &quot;nsmooth&quot; (-1 = use default)</span></div>
+<p class="definition">Definition at line <a class="el" href="ParametersOptions_8h_source.html#l00896">896</a> of file <a class="el" href="ParametersOptions_8h_source.html">ParametersOptions.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  896</span>{-1}; <span class="comment">// maps to pARTn &quot;nsmooth&quot; (-1 = use default)</span></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -410,8 +427,8 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="ParametersOptions_8h_source.html#l00938">938</a> of file <a class="el" href="ParametersOptions_8h_source.html">ParametersOptions.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  938</span>{0.3};   <span class="comment">// maps to pARTn &quot;push_step_size&quot;</span></div>
+<p class="definition">Definition at line <a class="el" href="ParametersOptions_8h_source.html#l00885">885</a> of file <a class="el" href="ParametersOptions_8h_source.html">ParametersOptions.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  885</span>{0.3};   <span class="comment">// maps to pARTn &quot;push_step_size&quot;</span></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -419,7 +436,25 @@ Public Attributes</h2></td></tr>
 <li>/home/runner/work/eOn/eOn/include/eon/<a class="el" href="ParametersOptions_8h_source.html">ParametersOptions.h</a></li>
 </ul>
 </div><!-- contents -->
-</div><!-- doc-content -->
+<footer>    <div class="manual-services" role="group" aria-label="Reading, citations and statistics">
+      <a href="https://antics.turtletech.us/share/77d22360-dabe-4cf4-aeb5-287b1bd3b71f">
+        <img src="../_static/badges/antics-badge.svg" alt="Stats by Antics" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <a href="https://scimap.rgoswami.me/reports/eOn#adoption">
+        <img src="../_static/badges/meerkat-badge.svg" alt="Tracked with Meerkat" width="188" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <a href="https://scimap.rgoswami.me/reports/eOn#citation">
+        <img src="../_static/badges/ookcite-badge.svg" alt="Cite with OokCite" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <a href="https://snapper.turtletech.us/community/">
+        <img src="../_static/badges/snapper-badge.svg" alt="Read with Snapper" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <button type="button" class="sembr-toggle" aria-pressed="false">
+        One sentence per line <span class="sembr-state">off</span>
+      </button>
+      <a class="service-provider" href="https://turtletech.us/">TurtleTech ehf</a>
+      <a class="service-provider" href="https://www.netlify.com/">Hosted by Netlify</a>
+    </div></footer></div><!-- doc-content -->
 <div id="page-nav" class="page-nav-panel">
 <div id="page-nav-resize-handle"></div>
 <div id="page-nav-tree">

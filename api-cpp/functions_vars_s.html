@@ -40,9 +40,7 @@ import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.mi
 const theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'default';
 mermaid.initialize({ startOnLoad: true, theme: theme });
 </script>
-<!-- Antics analytics -->
-<script defer src="https://antics-api.turtletech.us/antics.js"></script>
-<script>window.antics=window.antics||{event:function(){}};document.addEventListener("click",function(e){var a=e.target.closest("a");if(a&&a.hostname!==location.hostname)antics.event("Outbound Link",{url:a.href});});</script>
+
 <!-- doxyYoda owns presentation; stock doxygen.css is not linked (theme SCSS covers Doxygen classes). -->
 <link href="doxyYoda.min.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript">
@@ -63,7 +61,26 @@ mermaid.initialize({ startOnLoad: true, theme: theme });
   } catch (e) { /* private mode */ }
 })();
 </script>
-</head>
+<!-- Antics analytics -->
+<script defer src="https://antics-api.turtletech.us/antics.js" data-token="9438f6ddcb728b6a45c626bf18d27dba" data-errors="true"></script>
+<script>window.antics=window.antics||{event:function(){}};document.addEventListener('click',function(e){var a=e.target.closest('a');if(a&&a.hostname&&a.hostname!==location.hostname)antics.event('Outbound Link',{url:a.href})});</script>
+<script defer src="https://snapper.turtletech.us/sembr.js" data-sembr-engine="wasm"></script>
+<style>
+.manual-services{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.5rem 1rem;padding:1rem 0;max-width:100%;box-sizing:border-box}
+.manual-services a{display:inline-flex;align-items:center;min-height:44px;max-width:100%}
+.manual-services img{max-width:100%;height:auto}
+html:not([data-sembr]) .manual-services .sembr-toggle{display:none}
+.manual-services button.sembr-toggle{min-height:44px;white-space:normal;color:inherit}
+.manual-services :focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.manual-services .service-provider{font-size:.9em;text-decoration:underline}
+@media(max-width:44rem){
+  article,main,.document,.navigation-next,.navigation-prev,.rgdesc-hero span,.rgdesc-btn{min-width:0;overflow-wrap:anywhere}
+  :is(article,main,.document) :is(code,.literal,.sig,.sig-param,.pre):not(pre *){white-space:normal;overflow-wrap:anywhere}
+  .navigation-next,.navigation-prev,.navigation-title,.navigation-prev span,.navigation-next span{min-width:0;white-space:normal;overflow-wrap:anywhere}
+  :is(article,main,.document) pre{max-width:100%;overflow-x:auto}
+  :is(article,main,.document) table{display:block;max-width:100%;overflow-x:auto}
+}
+</style></head>
 <body>
 <div class="grid-contents">
 <div id="top"><!-- do not remove this div, it is closed by doxygen! -->
@@ -275,12 +292,10 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('functions_vars
 <li>secant&#160;:&#160;<a class="el" href="structeonc_1_1optimizer__options__t_1_1lbfgs__t.html#a09b46243b2202cdfeb95f6b3efdf393f">eonc::optimizer_options_t::lbfgs_t</a></li>
 <li>second&#160;:&#160;<a class="el" href="structeonc_1_1CutoffPair.html#ad0cee74e01ffd299a06418838890b972">eonc::CutoffPair</a>, <a class="el" href="structeonc_1_1tunneling_1_1PhysicalQuadraticBath_1_1CurvatureDerivatives.html#a8c269418c4538372d654712bf0642db3">eonc::tunneling::PhysicalQuadraticBath::CurvatureDerivatives</a></li>
 <li>seed&#160;:&#160;<a class="el" href="structeonc_1_1pathintegral_1_1Options.html#a700dab2116cd740f25511468409d688a">eonc::pathintegral::Options</a>, <a class="el" href="structeonc_1_1piqtst_1_1RecrossingOptions.html#a63ac70c2748d6f90c9a71b45ed2612c3">eonc::piqtst::RecrossingOptions</a>, <a class="el" href="structeonc_1_1piqtst_1_1ScanOptions.html#a39ecc487e77318f931027c6cb5a55440">eonc::piqtst::ScanOptions</a></li>
-<li>sent&#160;:&#160;<a class="el" href="structeonc_1_1DescriptorBand_1_1Row.html#afb6a97b8f797eb96c1aada976b11596c">eonc::DescriptorBand::Row</a></li>
 <li>serve_options_&#160;:&#160;<a class="el" href="structeonc_1_1Parameters_1_1Impl.html#a00dbf9c7cdb5eb12242046ecaf87b3bd">eonc::Parameters::Impl</a>, <a class="el" href="structParameters_1_1Impl.html#a00dbf9c7cdb5eb12242046ecaf87b3bd">Parameters::Impl</a></li>
 <li>server_address&#160;:&#160;<a class="el" href="classSocketNWChemPot.html#a618578cfee4b63a3aa54d5d341224c6f">SocketNWChemPot</a></li>
 <li>servesEnergy&#160;:&#160;<a class="el" href="structeonc_1_1RpcCapabilitiesView.html#a7671d6e1f832120647defd1dda45154a">eonc::RpcCapabilitiesView</a></li>
 <li>servesForces&#160;:&#160;<a class="el" href="structeonc_1_1RpcCapabilitiesView.html#a46fcfead01d2691331d3d5becfaf1931">eonc::RpcCapabilitiesView</a></li>
-<li>sessionForce_&#160;:&#160;<a class="el" href="classeonc_1_1NudgedElasticBand.html#a852687b3b5e046c55c313141104464b7">eonc::NudgedElasticBand</a>, <a class="el" href="classNudgedElasticBand.html#a852687b3b5e046c55c313141104464b7">NudgedElasticBand</a></li>
 <li>set_param_&#160;:&#160;<a class="el" href="classeonc_1_1ARTnResource.html#a83ff8a3abb983233d7a8344c0897123e">eonc::ARTnResource</a></li>
 <li>setup_artn_&#160;:&#160;<a class="el" href="classeonc_1_1ARTnResource.html#aecef326ca518fcc4c35038205c8e4af7">eonc::ARTnResource</a></li>
 <li>shift&#160;:&#160;<a class="el" href="structeonc_1_1CutoffPair.html#a14fa16e5e7647d224fea5d44668edcad">eonc::CutoffPair</a></li>
@@ -305,15 +320,12 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('functions_vars
 <li>skin&#160;:&#160;<a class="el" href="structeonc_1_1VesinNeighbors_1_1Options.html#a3bace65e0b66cd07f4e7750e8f9899ff">eonc::VesinNeighbors::Options</a></li>
 <li>sMax&#160;:&#160;<a class="el" href="structeonc_1_1tunneling_1_1RingChannel.html#ac1a3ef3d1199ab518d104839e2263603">eonc::tunneling::RingChannel</a></li>
 <li>sMin&#160;:&#160;<a class="el" href="structeonc_1_1tunneling_1_1RingChannel.html#a09dc659c0fd2b1de7dc7dd8f8578b602">eonc::tunneling::RingChannel</a></li>
-<li>smoothing_width&#160;:&#160;<a class="el" href="structeonc_1_1neb__options__t_1_1soap__options__t.html#a40e4c6b4d2e32e798345e5c0c3cd4fa6">eonc::neb_options_t::soap_options_t</a></li>
 <li>so3_probe_scatter&#160;:&#160;<a class="el" href="structRgpotMtaConfig.html#a902780ac5d83310702c25e93029bbe17">RgpotMtaConfig</a></li>
-<li>soap&#160;:&#160;<a class="el" href="structeonc_1_1neb__options__t.html#a79d8665d53d3d520197460d8f40a5612">eonc::neb_options_t</a></li>
 <li>socket_nwchem_options_&#160;:&#160;<a class="el" href="structeonc_1_1Parameters_1_1Impl.html#af9069c4e0dbc8a3ffbb9c055dcd3e6ce">eonc::Parameters::Impl</a>, <a class="el" href="structParameters_1_1Impl.html#af9069c4e0dbc8a3ffbb9c055dcd3e6ce">Parameters::Impl</a></li>
 <li>softestVibration&#160;:&#160;<a class="el" href="structeonc_1_1tunneling_1_1RotationZeroModes.html#a62947950f5408ed8908d0fe299d4a098">eonc::tunneling::RotationZeroModes</a></li>
 <li>solid_state&#160;:&#160;<a class="el" href="structeonc_1_1neb__options__t.html#a943bfb1885f304d7faec4288ef79a322">eonc::neb_options_t</a></li>
 <li>solidJacobian_&#160;:&#160;<a class="el" href="classeonc_1_1NudgedElasticBand.html#a1a80a00bc1b8c1c29f70c3f418978d1d">eonc::NudgedElasticBand</a>, <a class="el" href="classNudgedElasticBand.html#a1a80a00bc1b8c1c29f70c3f418978d1d">NudgedElasticBand</a></li>
 <li>solidState_&#160;:&#160;<a class="el" href="classeonc_1_1NudgedElasticBand.html#a134993309360716c97435f22acd4d549">eonc::NudgedElasticBand</a>, <a class="el" href="classNudgedElasticBand.html#a134993309360716c97435f22acd4d549">NudgedElasticBand</a></li>
-<li>solution_tolerance&#160;:&#160;<a class="el" href="structeonc_1_1gpr__pot__options__t.html#acfbb3a3adaff13e5b123efb41b1f2b6a">eonc::gpr_pot_options_t</a></li>
 <li>sorted&#160;:&#160;<a class="el" href="structeonc_1_1VesinNeighbors_1_1Options.html#ae3f1de59d2ae6615b467930a7a427fed">eonc::VesinNeighbors::Options</a></li>
 <li>source&#160;:&#160;<a class="el" href="structeonc_1_1tunneling_1_1PhysicalQuadraticBath.html#a9c5bb1a8430e8623c95bb11fd18c1519">eonc::tunneling::PhysicalQuadraticBath</a></li>
 <li>sourceJacobians&#160;:&#160;<a class="el" href="structeonc_1_1tunneling_1_1PhysicalQuadraticBath_1_1Evaluation.html#a99884d253a6bc017ff6e0e52f2189c2c">eonc::tunneling::PhysicalQuadraticBath::Evaluation</a></li>
@@ -375,8 +387,6 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('functions_vars
 <li>structure_comparison_options_&#160;:&#160;<a class="el" href="structeonc_1_1Parameters_1_1Impl.html#ac4af225b46efaa246928a7c44f0e5c4a">eonc::Parameters::Impl</a>, <a class="el" href="structParameters_1_1Impl.html#ac4af225b46efaa246928a7c44f0e5c4a">Parameters::Impl</a></li>
 <li>STRUCTURE_COMPARISON_REMOVE_TRANSLATION&#160;:&#160;<a class="el" href="structeonc_1_1params__ssot_1_1GeneratedDefaults.html#a3765b341f70ae42ab40501f0a9f4beba">eonc::params_ssot::GeneratedDefaults</a></li>
 <li>STRUCTURE_COMPARISON_USE_COVALENT&#160;:&#160;<a class="el" href="structeonc_1_1params__ssot_1_1GeneratedDefaults.html#a5eb7bb1d2a64bda41b681c9e06fad40b">eonc::params_ssot::GeneratedDefaults</a></li>
-<li>student_t_scale&#160;:&#160;<a class="el" href="structeonc_1_1gpr__pot__options__t.html#a436d83fa8f4121b86f25ab82cc950751">eonc::gpr_pot_options_t</a></li>
-<li>student_t_shape&#160;:&#160;<a class="el" href="structeonc_1_1gpr__pot__options__t.html#a64ac6dfcc4ac3a9b06fc23f97f513f5b">eonc::gpr_pot_options_t</a></li>
 <li>sub_job&#160;:&#160;<a class="el" href="structeonc_1_1gp__surrogate__options__t.html#af24e88cbd13cb73231fb1591b6d473a4">eonc::gp_surrogate_options_t</a></li>
 <li>surface_epoch&#160;:&#160;<a class="el" href="structeon__relax__outcome__t.html#a4dcf9f241d5e850797212bcda6547b9a">eon_relax_outcome_t</a></li>
 <li>surfaceEpoch_&#160;:&#160;<a class="el" href="classeonc_1_1Matter.html#a97e69f1e835002ed8cb8f0b293aecaee">eonc::Matter</a>, <a class="el" href="classMatter.html#a97e69f1e835002ed8cb8f0b293aecaee">Matter</a></li>
@@ -390,7 +400,25 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('functions_vars
 <li>systemsDone_&#160;:&#160;<a class="el" href="classRgpotPot.html#a9dddb38e484330164f23d57b2d83d861">RgpotPot</a></li>
 </ul>
 </div><!-- contents -->
-</div><!-- doc-content -->
+<footer>    <div class="manual-services" role="group" aria-label="Reading, citations and statistics">
+      <a href="https://antics.turtletech.us/share/77d22360-dabe-4cf4-aeb5-287b1bd3b71f">
+        <img src="../_static/badges/antics-badge.svg" alt="Stats by Antics" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <a href="https://scimap.rgoswami.me/reports/eOn#adoption">
+        <img src="../_static/badges/meerkat-badge.svg" alt="Tracked with Meerkat" width="188" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <a href="https://scimap.rgoswami.me/reports/eOn#citation">
+        <img src="../_static/badges/ookcite-badge.svg" alt="Cite with OokCite" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <a href="https://snapper.turtletech.us/community/">
+        <img src="../_static/badges/snapper-badge.svg" alt="Read with Snapper" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <button type="button" class="sembr-toggle" aria-pressed="false">
+        One sentence per line <span class="sembr-state">off</span>
+      </button>
+      <a class="service-provider" href="https://turtletech.us/">TurtleTech ehf</a>
+      <a class="service-provider" href="https://www.netlify.com/">Hosted by Netlify</a>
+    </div></footer></div><!-- doc-content -->
 </div><!-- container -->
 <!-- Copyright 2020–2026 Rohit Goswami <rog32@hi.is>
      Licensed under the Apache License, Version 2.0 (the "License");

@@ -40,9 +40,7 @@ import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.mi
 const theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'default';
 mermaid.initialize({ startOnLoad: true, theme: theme });
 </script>
-<!-- Antics analytics -->
-<script defer src="https://antics-api.turtletech.us/antics.js"></script>
-<script>window.antics=window.antics||{event:function(){}};document.addEventListener("click",function(e){var a=e.target.closest("a");if(a&&a.hostname!==location.hostname)antics.event("Outbound Link",{url:a.href});});</script>
+
 <!-- doxyYoda owns presentation; stock doxygen.css is not linked (theme SCSS covers Doxygen classes). -->
 <link href="doxyYoda.min.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript">
@@ -63,7 +61,26 @@ mermaid.initialize({ startOnLoad: true, theme: theme });
   } catch (e) { /* private mode */ }
 })();
 </script>
-</head>
+<!-- Antics analytics -->
+<script defer src="https://antics-api.turtletech.us/antics.js" data-token="9438f6ddcb728b6a45c626bf18d27dba" data-errors="true"></script>
+<script>window.antics=window.antics||{event:function(){}};document.addEventListener('click',function(e){var a=e.target.closest('a');if(a&&a.hostname&&a.hostname!==location.hostname)antics.event('Outbound Link',{url:a.href})});</script>
+<script defer src="https://snapper.turtletech.us/sembr.js" data-sembr-engine="wasm"></script>
+<style>
+.manual-services{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.5rem 1rem;padding:1rem 0;max-width:100%;box-sizing:border-box}
+.manual-services a{display:inline-flex;align-items:center;min-height:44px;max-width:100%}
+.manual-services img{max-width:100%;height:auto}
+html:not([data-sembr]) .manual-services .sembr-toggle{display:none}
+.manual-services button.sembr-toggle{min-height:44px;white-space:normal;color:inherit}
+.manual-services :focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.manual-services .service-provider{font-size:.9em;text-decoration:underline}
+@media(max-width:44rem){
+  article,main,.document,.navigation-next,.navigation-prev,.rgdesc-hero span,.rgdesc-btn{min-width:0;overflow-wrap:anywhere}
+  :is(article,main,.document) :is(code,.literal,.sig,.sig-param,.pre):not(pre *){white-space:normal;overflow-wrap:anywhere}
+  .navigation-next,.navigation-prev,.navigation-title,.navigation-prev span,.navigation-next span{min-width:0;white-space:normal;overflow-wrap:anywhere}
+  :is(article,main,.document) pre{max-width:100%;overflow-x:auto}
+  :is(article,main,.document) table{display:block;max-width:100%;overflow-x:auto}
+}
+</style></head>
 <body>
 <div class="grid-contents">
 <div id="top"><!-- do not remove this div, it is closed by doxygen! -->
@@ -502,7 +519,7 @@ Friends</h2></td></tr>
 <div class="line"><span class="lineno">   92</span>      <a class="code hl_variable" href="#a84d334de18c4f9ea51b2142bf4966410">cachedHostEpoch_</a>{0},</div>
 <div class="line"><span class="lineno">   93</span>      <a class="code hl_variable" href="#a91941bafc1d7d8f52cfdbbd60590cc12">cachedPotEpoch_</a>{0} {}</div>
 <div class="ttc" id="aclassParameters_html_a59bac76bd6b84cbdc50887d30346e129"><div class="ttname"><a href="classParameters.html#a59bac76bd6b84cbdc50887d30346e129">Parameters::main_options</a></div><div class="ttdeci">const main_options_t &amp; main_options() const</div><div class="ttdef"><b>Definition</b> <a href="ParametersAccess_8cpp_source.html#l00075">ParametersAccess.cpp:75</a></div></div>
-<div class="ttc" id="aclassParameters_html_a797bf38fd0362a6fab9da643585d6de9"><div class="ttname"><a href="classParameters.html#a797bf38fd0362a6fab9da643585d6de9">Parameters::structure_comparison_options</a></div><div class="ttdeci">const structure_comparison_options_t &amp; structure_comparison_options() const</div><div class="ttdef"><b>Definition</b> <a href="ParametersAccess_8cpp_source.html#l00121">ParametersAccess.cpp:121</a></div></div>
+<div class="ttc" id="aclassParameters_html_a797bf38fd0362a6fab9da643585d6de9"><div class="ttname"><a href="classParameters.html#a797bf38fd0362a6fab9da643585d6de9">Parameters::structure_comparison_options</a></div><div class="ttdeci">const structure_comparison_options_t &amp; structure_comparison_options() const</div><div class="ttdef"><b>Definition</b> <a href="ParametersAccess_8cpp_source.html#l00117">ParametersAccess.cpp:117</a></div></div>
 <div class="ttc" id="aclasseonc_1_1Matter_html_a006dfbc2f8e6976a0a3fe529b7fe6c05"><div class="ttname"><a href="#a006dfbc2f8e6976a0a3fe529b7fe6c05">eonc::Matter::potentialEnergy</a></div><div class="ttdeci">double potentialEnergy</div><div class="ttdef"><b>Definition</b> <a href="Matter_8h_source.html#l00420">Matter.h:420</a></div></div>
 <div class="ttc" id="aclasseonc_1_1Matter_html_a2365242b8fa8d2e3eef8b4047d531938"><div class="ttname"><a href="#a2365242b8fa8d2e3eef8b4047d531938">eonc::Matter::pbcConvention</a></div><div class="ttdeci">PbcConvention pbcConvention</div><div class="ttdef"><b>Definition</b> <a href="Matter_8h_source.html#l00380">Matter.h:380</a></div></div>
 <div class="ttc" id="aclasseonc_1_1Matter_html_a5821bbfdfc09d67cf89f039a84a2f8e6"><div class="ttname"><a href="#a5821bbfdfc09d67cf89f039a84a2f8e6">eonc::Matter::parameters</a></div><div class="ttdeci">const Parameters * parameters</div><div class="ttdef"><b>Definition</b> <a href="Matter_8h_source.html#l00404">Matter.h:404</a></div></div>
@@ -887,7 +904,7 @@ Friends</h2></td></tr>
 <div class="line"><span class="lineno">  934</span>    <a class="code hl_variable" href="#a8f91140fe9d5304ccc8725b66e0e7661">impl_</a>-&gt;haveStress = <span class="keyword">false</span>;</div>
 <div class="line"><span class="lineno">  935</span>  }</div>
 <div class="line"><span class="lineno">  936</span>}</div>
-<div class="ttc" id="aclasseonc_1_1Potential_html_a98c3cc78cc840b21cb178a4d625437f2"><div class="ttname"><a href="classeonc_1_1Potential.html#a98c3cc78cc840b21cb178a4d625437f2">eonc::Potential::cauchyStress</a></div><div class="ttdeci">virtual Matrix3d cauchyStress() const</div><div class="ttdoc">Cauchy stress in eV/Angstrom^3.</div><div class="ttdef"><b>Definition</b> <a href="Potential_8h_source.html#l00221">Potential.h:221</a></div></div>
+<div class="ttc" id="aclasseonc_1_1Potential_html_a98c3cc78cc840b21cb178a4d625437f2"><div class="ttname"><a href="classeonc_1_1Potential.html#a98c3cc78cc840b21cb178a4d625437f2">eonc::Potential::cauchyStress</a></div><div class="ttdeci">virtual Matrix3d cauchyStress() const</div><div class="ttdoc">Cauchy stress in eV/Angstrom^3.</div><div class="ttdef"><b>Definition</b> <a href="Potential_8h_source.html#l00222">Potential.h:222</a></div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -1124,7 +1141,7 @@ Friends</h2></td></tr>
 <div class="ttc" id="aclasseonc_1_1Matter_html_aeccfa311325cb6f4fb520cf071fef679"><div class="ttname"><a href="#aeccfa311325cb6f4fb520cf071fef679">eonc::Matter::getFixed</a></div><div class="ttdeci">int getFixed(long int atom) const</div><div class="ttdoc">1 if every Cartesian axis of the atom is fixed, else 0.</div><div class="ttdef"><b>Definition</b> <a href="Matter_8cpp_source.html#l00579">Matter.cpp:579</a></div></div>
 <div class="ttc" id="aclasseonc_1_1Matter_html_af88e7c6c4da702c528da41a4c585604b"><div class="ttname"><a href="#af88e7c6c4da702c528da41a4c585604b">eonc::Matter::captureStress</a></div><div class="ttdeci">void captureStress() const</div><div class="ttdef"><b>Definition</b> <a href="Matter_8cpp_source.html#l00917">Matter.cpp:917</a></div></div>
 <div class="ttc" id="aclasseonc_1_1Potential_html_a51a8f3110935f320fe1bfca4efa3bbb3"><div class="ttname"><a href="classeonc_1_1Potential.html#a51a8f3110935f320fe1bfca4efa3bbb3">eonc::Potential::force</a></div><div class="ttdeci">virtual void force(long nAtoms, const double *positions, const int *atomicNrs, double *forces, double *energy, double *variance, const double *box)=0</div></div>
-<div class="ttc" id="aclasseonc_1_1Potential_html_a5e2fb0c0cbe7cf3c1074bb35d8d7cb8f"><div class="ttname"><a href="classeonc_1_1Potential.html#a5e2fb0c0cbe7cf3c1074bb35d8d7cb8f">eonc::Potential::forwardsStoredCell</a></div><div class="ttdeci">virtual bool forwardsStoredCell() const noexcept</div><div class="ttdoc">A host that owns the cell reads the stored matrix.</div><div class="ttdef"><b>Definition</b> <a href="Potential_8h_source.html#l00211">Potential.h:211</a></div></div>
+<div class="ttc" id="aclasseonc_1_1Potential_html_a5e2fb0c0cbe7cf3c1074bb35d8d7cb8f"><div class="ttname"><a href="classeonc_1_1Potential.html#a5e2fb0c0cbe7cf3c1074bb35d8d7cb8f">eonc::Potential::forwardsStoredCell</a></div><div class="ttdeci">virtual bool forwardsStoredCell() const noexcept</div><div class="ttdoc">A host that owns the cell reads the stored matrix.</div><div class="ttdef"><b>Definition</b> <a href="Potential_8h_source.html#l00212">Potential.h:212</a></div></div>
 <div class="ttc" id="aclasseonc_1_1Potential_html_ad78bc42ff8490f74c5208c32f471fd18"><div class="ttname"><a href="classeonc_1_1Potential.html#ad78bc42ff8490f74c5208c32f471fd18">eonc::Potential::recordForceCall</a></div><div class="ttdeci">void recordForceCall() noexcept</div><div class="ttdoc">Charge one evaluated geometry to this potential and its owning registry.</div><div class="ttdef"><b>Definition</b> <a href="PotentialParams_8cpp_source.html#l00041">PotentialParams.cpp:41</a></div></div>
 <div class="ttc" id="aclasseonc_1_1Potential_html_af63f26dc7fdff78a6613961ea860f3a1"><div class="ttname"><a href="classeonc_1_1Potential.html#af63f26dc7fdff78a6613961ea860f3a1">eonc::Potential::setFixedMask</a></div><div class="ttdeci">virtual void setFixedMask(long nAtoms, const double *isFixed)</div><div class="ttdoc">Optional frozen-atom mask (nAtoms*3, 1.0 = fixed).</div><div class="ttdef"><b>Definition</b> <a href="Potential_8h_source.html#l00120">Potential.h:120</a></div></div>
 <div class="ttc" id="anamespaceeonc_1_1log_html_aa9e389d09af0a7606c7721bde315e93f"><div class="ttname"><a href="namespaceeonc_1_1log.html#aa9e389d09af0a7606c7721bde315e93f">eonc::log::poll_if_due</a></div><div class="ttdeci">void poll_if_due() noexcept</div><div class="ttdoc">Drain the queue now and then, from the polling thread.</div><div class="ttdef"><b>Definition</b> <a href="EonLogger_8h_source.html#l00108">EonLogger.h:108</a></div></div>
@@ -1162,7 +1179,7 @@ Friends</h2></td></tr>
 <div class="fragment"><div class="line"><span class="lineno">  292</span>                                                       {</div>
 <div class="line"><span class="lineno">  293</span>    <span class="keywordflow">return</span> <a class="code hl_function" href="namespaceeonc_1_1io.html#a6f13ca53e923b1a8dbb98436987c984c">io::con2matter</a>(*<span class="keyword">this</span>, frame, out_metadata);</div>
 <div class="line"><span class="lineno">  294</span>  }</div>
-<div class="ttc" id="anamespaceeonc_1_1io_html_a6f13ca53e923b1a8dbb98436987c984c"><div class="ttname"><a href="namespaceeonc_1_1io.html#a6f13ca53e923b1a8dbb98436987c984c">eonc::io::con2matter</a></div><div class="ttdeci">IoStatus con2matter(Matter &amp;m, std::string filename)</div><div class="ttdef"><b>Definition</b> <a href="ConFileIO_8cpp_source.html#l00722">ConFileIO.cpp:722</a></div></div>
+<div class="ttc" id="anamespaceeonc_1_1io_html_a6f13ca53e923b1a8dbb98436987c984c"><div class="ttname"><a href="namespaceeonc_1_1io.html#a6f13ca53e923b1a8dbb98436987c984c">eonc::io::con2matter</a></div><div class="ttdeci">IoStatus con2matter(Matter &amp;m, std::string filename)</div><div class="ttdef"><b>Definition</b> <a href="ConFileIO_8cpp_source.html#l00680">ConFileIO.cpp:680</a></div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -1223,7 +1240,7 @@ Friends</h2></td></tr>
 <div class="fragment"><div class="line"><span class="lineno">  295</span>                                                             {</div>
 <div class="line"><span class="lineno">  296</span>    <span class="keywordflow">return</span> <a class="code hl_function" href="namespaceeonc_1_1io.html#a2b29146d14c962659dbda7d6db479c38">io::convel2matter</a>(*<span class="keyword">this</span>, filename);</div>
 <div class="line"><span class="lineno">  297</span>  }</div>
-<div class="ttc" id="anamespaceeonc_1_1io_html_a2b29146d14c962659dbda7d6db479c38"><div class="ttname"><a href="namespaceeonc_1_1io.html#a2b29146d14c962659dbda7d6db479c38">eonc::io::convel2matter</a></div><div class="ttdeci">IoStatus convel2matter(Matter &amp;m, std::string filename)</div><div class="ttdef"><b>Definition</b> <a href="ConFileIO_8cpp_source.html#l00938">ConFileIO.cpp:938</a></div></div>
+<div class="ttc" id="anamespaceeonc_1_1io_html_a2b29146d14c962659dbda7d6db479c38"><div class="ttname"><a href="namespaceeonc_1_1io.html#a2b29146d14c962659dbda7d6db479c38">eonc::io::convel2matter</a></div><div class="ttdeci">IoStatus convel2matter(Matter &amp;m, std::string filename)</div><div class="ttdef"><b>Definition</b> <a href="ConFileIO_8cpp_source.html#l00893">ConFileIO.cpp:893</a></div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -2574,7 +2591,7 @@ Friends</h2></td></tr>
 <div class="fragment"><div class="line"><span class="lineno">  300</span>                                                         {</div>
 <div class="line"><span class="lineno">  301</span>    <span class="keywordflow">return</span> <a class="code hl_function" href="namespaceeonc_1_1io.html#a5dc824257c3cab0e8a74eec0f3d814df">io::matter2con</a>(*<span class="keyword">this</span>, filename, append, metadata);</div>
 <div class="line"><span class="lineno">  302</span>  }</div>
-<div class="ttc" id="anamespaceeonc_1_1io_html_a5dc824257c3cab0e8a74eec0f3d814df"><div class="ttname"><a href="namespaceeonc_1_1io.html#a5dc824257c3cab0e8a74eec0f3d814df">eonc::io::matter2con</a></div><div class="ttdeci">IoStatus matter2con(Matter &amp;m, std::string filename, bool append, const ConFrameMetadata *metadata)</div><div class="ttdoc">Append a frame to a .con, or truncate and write one frame.</div><div class="ttdef"><b>Definition</b> <a href="ConFileIO_8cpp_source.html#l00641">ConFileIO.cpp:641</a></div></div>
+<div class="ttc" id="anamespaceeonc_1_1io_html_a5dc824257c3cab0e8a74eec0f3d814df"><div class="ttname"><a href="namespaceeonc_1_1io.html#a5dc824257c3cab0e8a74eec0f3d814df">eonc::io::matter2con</a></div><div class="ttdeci">IoStatus matter2con(Matter &amp;m, std::string filename, bool append, const ConFrameMetadata *metadata)</div><div class="ttdoc">Append a frame to a .con, or truncate and write one frame.</div><div class="ttdef"><b>Definition</b> <a href="ConFileIO_8cpp_source.html#l00599">ConFileIO.cpp:599</a></div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -2605,7 +2622,7 @@ Friends</h2></td></tr>
 <div class="fragment"><div class="line"><span class="lineno">  303</span>                                                             {</div>
 <div class="line"><span class="lineno">  304</span>    <span class="keywordflow">return</span> <a class="code hl_function" href="namespaceeonc_1_1io.html#a34a1ebd1a28026f91910ae3eea60c1c1">io::matter2convel</a>(*<span class="keyword">this</span>, filename);</div>
 <div class="line"><span class="lineno">  305</span>  }</div>
-<div class="ttc" id="anamespaceeonc_1_1io_html_a34a1ebd1a28026f91910ae3eea60c1c1"><div class="ttname"><a href="namespaceeonc_1_1io.html#a34a1ebd1a28026f91910ae3eea60c1c1">eonc::io::matter2convel</a></div><div class="ttdeci">IoStatus matter2convel(Matter &amp;m, std::string filename)</div><div class="ttdef"><b>Definition</b> <a href="ConFileIO_8cpp_source.html#l00916">ConFileIO.cpp:916</a></div></div>
+<div class="ttc" id="anamespaceeonc_1_1io_html_a34a1ebd1a28026f91910ae3eea60c1c1"><div class="ttname"><a href="namespaceeonc_1_1io.html#a34a1ebd1a28026f91910ae3eea60c1c1">eonc::io::matter2convel</a></div><div class="ttdeci">IoStatus matter2convel(Matter &amp;m, std::string filename)</div><div class="ttdef"><b>Definition</b> <a href="ConFileIO_8cpp_source.html#l00871">ConFileIO.cpp:871</a></div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -2640,7 +2657,7 @@ Friends</h2></td></tr>
 <div class="fragment"><div class="line"><span class="lineno">  307</span>                                                           {</div>
 <div class="line"><span class="lineno">  308</span>    <span class="keywordflow">return</span> <a class="code hl_function" href="namespaceeonc_1_1io.html#a92edb1d2a6c8cbe12752056317c5b889">io::matter2xyz</a>(*<span class="keyword">this</span>, filename, append);</div>
 <div class="line"><span class="lineno">  309</span>  }</div>
-<div class="ttc" id="anamespaceeonc_1_1io_html_a92edb1d2a6c8cbe12752056317c5b889"><div class="ttname"><a href="namespaceeonc_1_1io.html#a92edb1d2a6c8cbe12752056317c5b889">eonc::io::matter2xyz</a></div><div class="ttdeci">IoStatus matter2xyz(Matter &amp;m, std::string filename, bool append)</div><div class="ttdoc">Write one extended-XYZ frame: Lattice= cell and 17-digit coordinates.</div><div class="ttdef"><b>Definition</b> <a href="ConFileIO_8cpp_source.html#l00956">ConFileIO.cpp:956</a></div></div>
+<div class="ttc" id="anamespaceeonc_1_1io_html_a92edb1d2a6c8cbe12752056317c5b889"><div class="ttname"><a href="namespaceeonc_1_1io.html#a92edb1d2a6c8cbe12752056317c5b889">eonc::io::matter2xyz</a></div><div class="ttdeci">IoStatus matter2xyz(Matter &amp;m, std::string filename, bool append)</div><div class="ttdoc">Write one extended-XYZ frame: Lattice= cell and 17-digit coordinates.</div><div class="ttdef"><b>Definition</b> <a href="ConFileIO_8cpp_source.html#l00911">ConFileIO.cpp:911</a></div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -3219,7 +3236,7 @@ Friends</h2></td></tr>
 <div class="line"><span class="lineno">  415</span>      *<span class="keyword">this</span>, *<a class="code hl_variable" href="#a5821bbfdfc09d67cf89f039a84a2f8e6">parameters</a>, quiet, writeMovie, checkpoint, prefixMovie,</div>
 <div class="line"><span class="lineno">  416</span>      prefixCheckpoint, retainMovieFrames ? &amp;<a class="code hl_variable" href="#a34a601b54aac55bdde187ad3d97c5e41">movie_frames_</a> : <span class="keyword">nullptr</span>);</div>
 <div class="line"><span class="lineno">  417</span>}</div>
-<div class="ttc" id="anamespaceeonc_1_1helpers_html_a38213bf26f2c23fc607d83982238545c"><div class="ttname"><a href="namespaceeonc_1_1helpers.html#a38213bf26f2c23fc607d83982238545c">eonc::helpers::relaxMatter</a></div><div class="ttdeci">bool relaxMatter(Matter &amp;matter, const Parameters &amp;params, bool quiet=false, bool writeMovie=false, bool checkpoint=false, std::string prefixMovie=std::string(), std::string prefixCheckpoint=std::string(), std::vector&lt; readcon::ConFrame &gt; *outFrames=nullptr)</div><div class="ttdef"><b>Definition</b> <a href="HelperFunctions_8cpp_source.html#l00499">HelperFunctions.cpp:499</a></div></div>
+<div class="ttc" id="anamespaceeonc_1_1helpers_html_a38213bf26f2c23fc607d83982238545c"><div class="ttname"><a href="namespaceeonc_1_1helpers.html#a38213bf26f2c23fc607d83982238545c">eonc::helpers::relaxMatter</a></div><div class="ttdeci">bool relaxMatter(Matter &amp;matter, const Parameters &amp;params, bool quiet=false, bool writeMovie=false, bool checkpoint=false, std::string prefixMovie=std::string(), std::string prefixCheckpoint=std::string(), std::vector&lt; readcon::ConFrame &gt; *outFrames=nullptr)</div><div class="ttdef"><b>Definition</b> <a href="HelperFunctions_8cpp_source.html#l00450">HelperFunctions.cpp:450</a></div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -4369,7 +4386,7 @@ Friends</h2></td></tr>
 <div class="fragment"><div class="line"><span class="lineno">  280</span>                                                           {</div>
 <div class="line"><span class="lineno">  281</span>    <span class="keywordflow">return</span> <a class="code hl_function" href="namespaceeonc_1_1io.html#af6b4831ef3e56d5233f89c5a9689e7ec">io::writeTibble</a>(*<span class="keyword">this</span>, filename);</div>
 <div class="line"><span class="lineno">  282</span>  }</div>
-<div class="ttc" id="anamespaceeonc_1_1io_html_af6b4831ef3e56d5233f89c5a9689e7ec"><div class="ttname"><a href="namespaceeonc_1_1io.html#af6b4831ef3e56d5233f89c5a9689e7ec">eonc::io::writeTibble</a></div><div class="ttdeci">IoStatus writeTibble(Matter &amp;m, std::string fname)</div><div class="ttdoc">Debug table (positions, optional cached forces). Not a structure format.</div><div class="ttdef"><b>Definition</b> <a href="ConFileIO_8cpp_source.html#l01018">ConFileIO.cpp:1018</a></div></div>
+<div class="ttc" id="anamespaceeonc_1_1io_html_af6b4831ef3e56d5233f89c5a9689e7ec"><div class="ttname"><a href="namespaceeonc_1_1io.html#af6b4831ef3e56d5233f89c5a9689e7ec">eonc::io::writeTibble</a></div><div class="ttdeci">IoStatus writeTibble(Matter &amp;m, std::string fname)</div><div class="ttdoc">Debug table (positions, optional cached forces). Not a structure format.</div><div class="ttdef"><b>Definition</b> <a href="ConFileIO_8cpp_source.html#l00973">ConFileIO.cpp:973</a></div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -5046,7 +5063,25 @@ Friends</h2></td></tr>
 <li>/home/runner/work/eOn/eOn/client/<a class="el" href="Matter_8cpp_source.html">Matter.cpp</a></li>
 </ul>
 </div><!-- contents -->
-</div><!-- doc-content -->
+<footer>    <div class="manual-services" role="group" aria-label="Reading, citations and statistics">
+      <a href="https://antics.turtletech.us/share/77d22360-dabe-4cf4-aeb5-287b1bd3b71f">
+        <img src="../_static/badges/antics-badge.svg" alt="Stats by Antics" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <a href="https://scimap.rgoswami.me/reports/eOn#adoption">
+        <img src="../_static/badges/meerkat-badge.svg" alt="Tracked with Meerkat" width="188" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <a href="https://scimap.rgoswami.me/reports/eOn#citation">
+        <img src="../_static/badges/ookcite-badge.svg" alt="Cite with OokCite" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <a href="https://snapper.turtletech.us/community/">
+        <img src="../_static/badges/snapper-badge.svg" alt="Read with Snapper" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <button type="button" class="sembr-toggle" aria-pressed="false">
+        One sentence per line <span class="sembr-state">off</span>
+      </button>
+      <a class="service-provider" href="https://turtletech.us/">TurtleTech ehf</a>
+      <a class="service-provider" href="https://www.netlify.com/">Hosted by Netlify</a>
+    </div></footer></div><!-- doc-content -->
 <div id="page-nav" class="page-nav-panel">
 <div id="page-nav-resize-handle"></div>
 <div id="page-nav-tree">

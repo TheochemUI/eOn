@@ -40,9 +40,7 @@ import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.mi
 const theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'default';
 mermaid.initialize({ startOnLoad: true, theme: theme });
 </script>
-<!-- Antics analytics -->
-<script defer src="https://antics-api.turtletech.us/antics.js"></script>
-<script>window.antics=window.antics||{event:function(){}};document.addEventListener("click",function(e){var a=e.target.closest("a");if(a&&a.hostname!==location.hostname)antics.event("Outbound Link",{url:a.href});});</script>
+
 <!-- doxyYoda owns presentation; stock doxygen.css is not linked (theme SCSS covers Doxygen classes). -->
 <link href="doxyYoda.min.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript">
@@ -63,7 +61,26 @@ mermaid.initialize({ startOnLoad: true, theme: theme });
   } catch (e) { /* private mode */ }
 })();
 </script>
-</head>
+<!-- Antics analytics -->
+<script defer src="https://antics-api.turtletech.us/antics.js" data-token="9438f6ddcb728b6a45c626bf18d27dba" data-errors="true"></script>
+<script>window.antics=window.antics||{event:function(){}};document.addEventListener('click',function(e){var a=e.target.closest('a');if(a&&a.hostname&&a.hostname!==location.hostname)antics.event('Outbound Link',{url:a.href})});</script>
+<script defer src="https://snapper.turtletech.us/sembr.js" data-sembr-engine="wasm"></script>
+<style>
+.manual-services{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.5rem 1rem;padding:1rem 0;max-width:100%;box-sizing:border-box}
+.manual-services a{display:inline-flex;align-items:center;min-height:44px;max-width:100%}
+.manual-services img{max-width:100%;height:auto}
+html:not([data-sembr]) .manual-services .sembr-toggle{display:none}
+.manual-services button.sembr-toggle{min-height:44px;white-space:normal;color:inherit}
+.manual-services :focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.manual-services .service-provider{font-size:.9em;text-decoration:underline}
+@media(max-width:44rem){
+  article,main,.document,.navigation-next,.navigation-prev,.rgdesc-hero span,.rgdesc-btn{min-width:0;overflow-wrap:anywhere}
+  :is(article,main,.document) :is(code,.literal,.sig,.sig-param,.pre):not(pre *){white-space:normal;overflow-wrap:anywhere}
+  .navigation-next,.navigation-prev,.navigation-title,.navigation-prev span,.navigation-next span{min-width:0;white-space:normal;overflow-wrap:anywhere}
+  :is(article,main,.document) pre{max-width:100%;overflow-x:auto}
+  :is(article,main,.document) table{display:block;max-width:100%;overflow-x:auto}
+}
+</style></head>
 <body>
 <div class="grid-contents">
 <div id="top"><!-- do not remove this div, it is closed by doxygen! -->
@@ -746,8 +763,8 @@ Functions</h2></td></tr>
 <div class="ttc" id="aRelaxEngineAbi_8cpp_html_a52d7407be4e569e377cb4db8c198ca43"><div class="ttname"><a href="#a52d7407be4e569e377cb4db8c198ca43">fail_out</a></div><div class="ttdeci">static int fail_out(EonRelaxEngine *eng, eon_relax_outcome_t *out, int rc, eon_relax_kind_t kind, uint64_t epoch)</div><div class="ttdef"><b>Definition</b> <a href="RelaxEngineAbi_8cpp_source.html#l00234">RelaxEngineAbi.cpp:234</a></div></div>
 <div class="ttc" id="aclasseonc_1_1Matter_html"><div class="ttname"><a href="classeonc_1_1Matter.html">eonc::Matter</a></div><div class="ttdef"><b>Definition</b> <a href="Matter_8h_source.html#l00094">Matter.h:94</a></div></div>
 <div class="ttc" id="aclasseonc_1_1MinModeSaddleSearch_html"><div class="ttname"><a href="classeonc_1_1MinModeSaddleSearch.html">eonc::MinModeSaddleSearch</a></div><div class="ttdef"><b>Definition</b> <a href="MinModeSaddleSearch_8h_source.html#l00026">MinModeSaddleSearch.h:26</a></div></div>
-<div class="ttc" id="aclasseonc_1_1NEBObjectiveFunction_html"><div class="ttname"><a href="classeonc_1_1NEBObjectiveFunction.html">eonc::NEBObjectiveFunction</a></div><div class="ttdef"><b>Definition</b> <a href="NudgedElasticBand_8h_source.html#l00159">NudgedElasticBand.h:159</a></div></div>
-<div class="ttc" id="aclasseonc_1_1Parameters_html_a2bbe0a1457405761938b27193a002c47"><div class="ttname"><a href="classeonc_1_1Parameters.html#a2bbe0a1457405761938b27193a002c47">eonc::Parameters::neb_options</a></div><div class="ttdeci">const neb_options_t &amp; neb_options() const</div><div class="ttdef"><b>Definition</b> <a href="ParametersAccess_8cpp_source.html#l00184">ParametersAccess.cpp:184</a></div></div>
+<div class="ttc" id="aclasseonc_1_1NEBObjectiveFunction_html"><div class="ttname"><a href="classeonc_1_1NEBObjectiveFunction.html">eonc::NEBObjectiveFunction</a></div><div class="ttdef"><b>Definition</b> <a href="NudgedElasticBand_8h_source.html#l00149">NudgedElasticBand.h:149</a></div></div>
+<div class="ttc" id="aclasseonc_1_1Parameters_html_a2bbe0a1457405761938b27193a002c47"><div class="ttname"><a href="classeonc_1_1Parameters.html#a2bbe0a1457405761938b27193a002c47">eonc::Parameters::neb_options</a></div><div class="ttdeci">const neb_options_t &amp; neb_options() const</div><div class="ttdef"><b>Definition</b> <a href="ParametersAccess_8cpp_source.html#l00180">ParametersAccess.cpp:180</a></div></div>
 <div class="ttc" id="aeon__relax__engine_8h_html_a3dac274eaf5032ffb7b58e549274f2d4a6567d03eb5ee30a7c676b31927179183"><div class="ttname"><a href="eon__relax__engine_8h.html#a3dac274eaf5032ffb7b58e549274f2d4a6567d03eb5ee30a7c676b31927179183">EON_RELAX_NEB_MAX_UNCERTAINTY</a></div><div class="ttdeci">@ EON_RELAX_NEB_MAX_UNCERTAINTY</div><div class="ttdef"><b>Definition</b> <a href="eon__relax__engine_8h_source.html#l00125">eon_relax_engine.h:125</a></div></div>
 <div class="ttc" id="aeon__relax__engine_8h_html_acc8df503008d9e3c1aa417ceeec97586a01482e749e68825d78b440f1ce3479e4"><div class="ttname"><a href="eon__relax__engine_8h.html#acc8df503008d9e3c1aa417ceeec97586a01482e749e68825d78b440f1ce3479e4">EON_RELAX_NULL_BAND</a></div><div class="ttdeci">@ EON_RELAX_NULL_BAND</div><div class="ttdef"><b>Definition</b> <a href="eon__relax__engine_8h_source.html#l00098">eon_relax_engine.h:98</a></div></div>
 <div class="ttc" id="aeon__relax__engine_8h_html_acc8df503008d9e3c1aa417ceeec97586a2ff5b05ab352251cff16a57f419152d4"><div class="ttname"><a href="eon__relax__engine_8h.html#acc8df503008d9e3c1aa417ceeec97586a2ff5b05ab352251cff16a57f419152d4">EON_RELAX_BAND_SIZE</a></div><div class="ttdeci">@ EON_RELAX_BAND_SIZE</div><div class="ttdef"><b>Definition</b> <a href="eon__relax__engine_8h_source.html#l00112">eon_relax_engine.h:112</a></div></div>
@@ -1081,19 +1098,19 @@ Functions</h2></td></tr>
 <div class="ttc" id="aclasseonc_1_1HostSurfacePotential_html_a2ad2a493db47fd1d281973a63a063c1e"><div class="ttname"><a href="classeonc_1_1HostSurfacePotential.html#a2ad2a493db47fd1d281973a63a063c1e">eonc::HostSurfacePotential::bindPath</a></div><div class="ttdeci">void bindPath(const std::vector&lt; std::shared_ptr&lt; Matter &gt; &gt; &amp;path)</div><div class="ttdef"><b>Definition</b> <a href="HostSurfacePotential_8h_source.html#l00051">HostSurfacePotential.h:51</a></div></div>
 <div class="ttc" id="aclasseonc_1_1HostSurfacePotential_html_aa91340687b534ac1b7788f1fcf78ec7c"><div class="ttname"><a href="classeonc_1_1HostSurfacePotential.html#aa91340687b534ac1b7788f1fcf78ec7c">eonc::HostSurfacePotential::surfaceEpoch</a></div><div class="ttdeci">unsigned long long surfaceEpoch() const noexcept override</div><div class="ttdoc">Host-visible surface generation.</div><div class="ttdef"><b>Definition</b> <a href="HostSurfacePotential_8h_source.html#l00046">HostSurfacePotential.h:46</a></div></div>
 <div class="ttc" id="aclasseonc_1_1NudgedElasticBand_html"><div class="ttname"><a href="classeonc_1_1NudgedElasticBand.html">eonc::NudgedElasticBand</a></div><div class="ttdef"><b>Definition</b> <a href="NudgedElasticBand_8h_source.html#l00038">NudgedElasticBand.h:38</a></div></div>
-<div class="ttc" id="aclasseonc_1_1NudgedElasticBand_html_a37db8e50fc6475501ad40bcf36de28b8"><div class="ttname"><a href="classeonc_1_1NudgedElasticBand.html#a37db8e50fc6475501ad40bcf36de28b8">eonc::NudgedElasticBand::updateForces</a></div><div class="ttdeci">void updateForces(bool ci_active)</div><div class="ttdef"><b>Definition</b> <a href="NudgedElasticBand_8cpp_source.html#l00868">NudgedElasticBand.cpp:868</a></div></div>
-<div class="ttc" id="aclasseonc_1_1NudgedElasticBand_html_a439335bce7cd4472ee77291be8e0dafa"><div class="ttname"><a href="classeonc_1_1NudgedElasticBand.html#a439335bce7cd4472ee77291be8e0dafa">eonc::NudgedElasticBand::path</a></div><div class="ttdeci">std::vector&lt; std::shared_ptr&lt; Matter &gt; &gt; path</div><div class="ttdef"><b>Definition</b> <a href="NudgedElasticBand_8h_source.html#l00119">NudgedElasticBand.h:119</a></div></div>
-<div class="ttc" id="aclasseonc_1_1NudgedElasticBand_html_a94e7cc30906941efede3d91d9143fd94"><div class="ttname"><a href="classeonc_1_1NudgedElasticBand.html#a94e7cc30906941efede3d91d9143fd94">eonc::NudgedElasticBand::convergenceForce</a></div><div class="ttdeci">double convergenceForce(void)</div><div class="ttdef"><b>Definition</b> <a href="NudgedElasticBand_8cpp_source.html#l00812">NudgedElasticBand.cpp:812</a></div></div>
+<div class="ttc" id="aclasseonc_1_1NudgedElasticBand_html_a37db8e50fc6475501ad40bcf36de28b8"><div class="ttname"><a href="classeonc_1_1NudgedElasticBand.html#a37db8e50fc6475501ad40bcf36de28b8">eonc::NudgedElasticBand::updateForces</a></div><div class="ttdeci">void updateForces(bool ci_active)</div><div class="ttdef"><b>Definition</b> <a href="NudgedElasticBand_8cpp_source.html#l00761">NudgedElasticBand.cpp:761</a></div></div>
+<div class="ttc" id="aclasseonc_1_1NudgedElasticBand_html_a439335bce7cd4472ee77291be8e0dafa"><div class="ttname"><a href="classeonc_1_1NudgedElasticBand.html#a439335bce7cd4472ee77291be8e0dafa">eonc::NudgedElasticBand::path</a></div><div class="ttdeci">std::vector&lt; std::shared_ptr&lt; Matter &gt; &gt; path</div><div class="ttdef"><b>Definition</b> <a href="NudgedElasticBand_8h_source.html#l00111">NudgedElasticBand.h:111</a></div></div>
+<div class="ttc" id="aclasseonc_1_1NudgedElasticBand_html_a94e7cc30906941efede3d91d9143fd94"><div class="ttname"><a href="classeonc_1_1NudgedElasticBand.html#a94e7cc30906941efede3d91d9143fd94">eonc::NudgedElasticBand::convergenceForce</a></div><div class="ttdeci">double convergenceForce(void)</div><div class="ttdef"><b>Definition</b> <a href="NudgedElasticBand_8cpp_source.html#l00708">NudgedElasticBand.cpp:708</a></div></div>
 <div class="ttc" id="aclasseonc_1_1NudgedElasticBand_html_aa8f9de7f609aad5a35bf4fbde9b01f23"><div class="ttname"><a href="classeonc_1_1NudgedElasticBand.html#aa8f9de7f609aad5a35bf4fbde9b01f23">eonc::NudgedElasticBand::setCIEnabled</a></div><div class="ttdeci">void setCIEnabled(bool enabled)</div><div class="ttdef"><b>Definition</b> <a href="NudgedElasticBand_8h_source.html#l00070">NudgedElasticBand.h:70</a></div></div>
-<div class="ttc" id="aclasseonc_1_1NudgedElasticBand_html_af3aab21133a069b95ce79c1770342455"><div class="ttname"><a href="classeonc_1_1NudgedElasticBand.html#af3aab21133a069b95ce79c1770342455">eonc::NudgedElasticBand::climbingImage</a></div><div class="ttdeci">long climbingImage</div><div class="ttdef"><b>Definition</b> <a href="NudgedElasticBand_8h_source.html#l00115">NudgedElasticBand.h:115</a></div></div>
-<div class="ttc" id="aclasseonc_1_1Parameters_html_ae491b6ef463ab273a332843a66f9bdb8"><div class="ttname"><a href="classeonc_1_1Parameters.html#ae491b6ef463ab273a332843a66f9bdb8">eonc::Parameters::optimizer_options</a></div><div class="ttdeci">const optimizer_options_t &amp; optimizer_options() const</div><div class="ttdef"><b>Definition</b> <a href="ParametersAccess_8cpp_source.html#l00135">ParametersAccess.cpp:135</a></div></div>
+<div class="ttc" id="aclasseonc_1_1NudgedElasticBand_html_af3aab21133a069b95ce79c1770342455"><div class="ttname"><a href="classeonc_1_1NudgedElasticBand.html#af3aab21133a069b95ce79c1770342455">eonc::NudgedElasticBand::climbingImage</a></div><div class="ttdeci">long climbingImage</div><div class="ttdef"><b>Definition</b> <a href="NudgedElasticBand_8h_source.html#l00107">NudgedElasticBand.h:107</a></div></div>
+<div class="ttc" id="aclasseonc_1_1Parameters_html_ae491b6ef463ab273a332843a66f9bdb8"><div class="ttname"><a href="classeonc_1_1Parameters.html#ae491b6ef463ab273a332843a66f9bdb8">eonc::Parameters::optimizer_options</a></div><div class="ttdeci">const optimizer_options_t &amp; optimizer_options() const</div><div class="ttdef"><b>Definition</b> <a href="ParametersAccess_8cpp_source.html#l00131">ParametersAccess.cpp:131</a></div></div>
 <div class="ttc" id="anamespaceeonc_1_1helpers_1_1create_html_a5b0011df69b04b52916bd7150ab60fc4"><div class="ttname"><a href="namespaceeonc_1_1helpers_1_1create.html#a5b0011df69b04b52916bd7150ab60fc4">eonc::helpers::create::mkOptim</a></div><div class="ttdeci">std::unique_ptr&lt; Optimizer &gt; mkOptim(std::shared_ptr&lt; ObjectiveFunction &gt; a_objf, OptType a_otype, const Parameters &amp;a_params)</div><div class="ttdef"><b>Definition</b> <a href="Optimizer_8cpp_source.html#l00055">Optimizer.cpp:55</a></div></div>
-<div class="ttc" id="astructeonc_1_1neb__options__t_1_1climbing__image__options__t_html_a1f33ccc36cb707f1359720e9a30bbfbd"><div class="ttname"><a href="structeonc_1_1neb__options__t_1_1climbing__image__options__t.html#a1f33ccc36cb707f1359720e9a30bbfbd">eonc::neb_options_t::climbing_image_options_t::enabled</a></div><div class="ttdeci">bool enabled</div><div class="ttdef"><b>Definition</b> <a href="ParametersOptions_8h_source.html#l00686">ParametersOptions.h:686</a></div></div>
+<div class="ttc" id="astructeonc_1_1neb__options__t_1_1climbing__image__options__t_html_a1f33ccc36cb707f1359720e9a30bbfbd"><div class="ttname"><a href="structeonc_1_1neb__options__t_1_1climbing__image__options__t.html#a1f33ccc36cb707f1359720e9a30bbfbd">eonc::neb_options_t::climbing_image_options_t::enabled</a></div><div class="ttdeci">bool enabled</div><div class="ttdef"><b>Definition</b> <a href="ParametersOptions_8h_source.html#l00658">ParametersOptions.h:658</a></div></div>
 <div class="ttc" id="astructeonc_1_1neb__options__t_html_a20679cefe27a467bc74193b3f856886f"><div class="ttname"><a href="structeonc_1_1neb__options__t.html#a20679cefe27a467bc74193b3f856886f">eonc::neb_options_t::climbing_image</a></div><div class="ttdeci">struct eonc::neb_options_t::climbing_image_options_t climbing_image</div></div>
-<div class="ttc" id="astructeonc_1_1neb__options__t_html_a340ef010876a5a4868fac0235defc98e"><div class="ttname"><a href="structeonc_1_1neb__options__t.html#a340ef010876a5a4868fac0235defc98e">eonc::neb_options_t::force_tolerance</a></div><div class="ttdeci">double force_tolerance</div><div class="ttdef"><b>Definition</b> <a href="ParametersOptions_8h_source.html#l00651">ParametersOptions.h:651</a></div></div>
-<div class="ttc" id="astructeonc_1_1neb__options__t_html_ab4ca42e1373ab66e18b01f70000af6fd"><div class="ttname"><a href="structeonc_1_1neb__options__t.html#ab4ca42e1373ab66e18b01f70000af6fd">eonc::neb_options_t::opt_method</a></div><div class="ttdeci">OptType opt_method</div><div class="ttdef"><b>Definition</b> <a href="ParametersOptions_8h_source.html#l00650">ParametersOptions.h:650</a></div></div>
-<div class="ttc" id="astructeonc_1_1neb__options__t_html_af42c8e53fdb87e29a64f87d7ca05e6cc"><div class="ttname"><a href="structeonc_1_1neb__options__t.html#af42c8e53fdb87e29a64f87d7ca05e6cc">eonc::neb_options_t::max_iterations</a></div><div class="ttdeci">long max_iterations</div><div class="ttdef"><b>Definition</b> <a href="ParametersOptions_8h_source.html#l00649">ParametersOptions.h:649</a></div></div>
-<div class="ttc" id="astructeonc_1_1optimizer__options__t_html_ac66493c6be3d64dc0b86430b71abcade"><div class="ttname"><a href="structeonc_1_1optimizer__options__t.html#ac66493c6be3d64dc0b86430b71abcade">eonc::optimizer_options_t::max_move</a></div><div class="ttdeci">double max_move</div><div class="ttdef"><b>Definition</b> <a href="ParametersOptions_8h_source.html#l00377">ParametersOptions.h:377</a></div></div>
+<div class="ttc" id="astructeonc_1_1neb__options__t_html_a340ef010876a5a4868fac0235defc98e"><div class="ttname"><a href="structeonc_1_1neb__options__t.html#a340ef010876a5a4868fac0235defc98e">eonc::neb_options_t::force_tolerance</a></div><div class="ttdeci">double force_tolerance</div><div class="ttdef"><b>Definition</b> <a href="ParametersOptions_8h_source.html#l00623">ParametersOptions.h:623</a></div></div>
+<div class="ttc" id="astructeonc_1_1neb__options__t_html_ab4ca42e1373ab66e18b01f70000af6fd"><div class="ttname"><a href="structeonc_1_1neb__options__t.html#ab4ca42e1373ab66e18b01f70000af6fd">eonc::neb_options_t::opt_method</a></div><div class="ttdeci">OptType opt_method</div><div class="ttdef"><b>Definition</b> <a href="ParametersOptions_8h_source.html#l00622">ParametersOptions.h:622</a></div></div>
+<div class="ttc" id="astructeonc_1_1neb__options__t_html_af42c8e53fdb87e29a64f87d7ca05e6cc"><div class="ttname"><a href="structeonc_1_1neb__options__t.html#af42c8e53fdb87e29a64f87d7ca05e6cc">eonc::neb_options_t::max_iterations</a></div><div class="ttdeci">long max_iterations</div><div class="ttdef"><b>Definition</b> <a href="ParametersOptions_8h_source.html#l00621">ParametersOptions.h:621</a></div></div>
+<div class="ttc" id="astructeonc_1_1optimizer__options__t_html_ac66493c6be3d64dc0b86430b71abcade"><div class="ttname"><a href="structeonc_1_1optimizer__options__t.html#ac66493c6be3d64dc0b86430b71abcade">eonc::optimizer_options_t::max_move</a></div><div class="ttdeci">double max_move</div><div class="ttdef"><b>Definition</b> <a href="ParametersOptions_8h_source.html#l00349">ParametersOptions.h:349</a></div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -1242,7 +1259,25 @@ Functions</h2></td></tr>
 </div>
 </div>
 </div><!-- contents -->
-</div><!-- doc-content -->
+<footer>    <div class="manual-services" role="group" aria-label="Reading, citations and statistics">
+      <a href="https://antics.turtletech.us/share/77d22360-dabe-4cf4-aeb5-287b1bd3b71f">
+        <img src="../_static/badges/antics-badge.svg" alt="Stats by Antics" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <a href="https://scimap.rgoswami.me/reports/eOn#adoption">
+        <img src="../_static/badges/meerkat-badge.svg" alt="Tracked with Meerkat" width="188" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <a href="https://scimap.rgoswami.me/reports/eOn#citation">
+        <img src="../_static/badges/ookcite-badge.svg" alt="Cite with OokCite" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <a href="https://snapper.turtletech.us/community/">
+        <img src="../_static/badges/snapper-badge.svg" alt="Read with Snapper" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <button type="button" class="sembr-toggle" aria-pressed="false">
+        One sentence per line <span class="sembr-state">off</span>
+      </button>
+      <a class="service-provider" href="https://turtletech.us/">TurtleTech ehf</a>
+      <a class="service-provider" href="https://www.netlify.com/">Hosted by Netlify</a>
+    </div></footer></div><!-- doc-content -->
 <div id="page-nav" class="page-nav-panel">
 <div id="page-nav-resize-handle"></div>
 <div id="page-nav-tree">

@@ -31,9 +31,7 @@ import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.mi
 const theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'default';
 mermaid.initialize({ startOnLoad: true, theme: theme });
 </script>
-<!-- Antics analytics -->
-<script defer src="https://antics-api.turtletech.us/antics.js"></script>
-<script>window.antics=window.antics||{event:function(){}};document.addEventListener("click",function(e){var a=e.target.closest("a");if(a&&a.hostname!==location.hostname)antics.event("Outbound Link",{url:a.href});});</script>
+
 <!-- doxyYoda owns presentation; stock doxygen.css is not linked (theme SCSS covers Doxygen classes). -->
 <link href="doxyYoda.min.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript">
@@ -54,7 +52,26 @@ mermaid.initialize({ startOnLoad: true, theme: theme });
   } catch (e) { /* private mode */ }
 })();
 </script>
-</head>
+<!-- Antics analytics -->
+<script defer src="https://antics-api.turtletech.us/antics.js" data-token="9438f6ddcb728b6a45c626bf18d27dba" data-errors="true"></script>
+<script>window.antics=window.antics||{event:function(){}};document.addEventListener('click',function(e){var a=e.target.closest('a');if(a&&a.hostname&&a.hostname!==location.hostname)antics.event('Outbound Link',{url:a.href})});</script>
+<script defer src="https://snapper.turtletech.us/sembr.js" data-sembr-engine="wasm"></script>
+<style>
+.manual-services{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.5rem 1rem;padding:1rem 0;max-width:100%;box-sizing:border-box}
+.manual-services a{display:inline-flex;align-items:center;min-height:44px;max-width:100%}
+.manual-services img{max-width:100%;height:auto}
+html:not([data-sembr]) .manual-services .sembr-toggle{display:none}
+.manual-services button.sembr-toggle{min-height:44px;white-space:normal;color:inherit}
+.manual-services :focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.manual-services .service-provider{font-size:.9em;text-decoration:underline}
+@media(max-width:44rem){
+  article,main,.document,.navigation-next,.navigation-prev,.rgdesc-hero span,.rgdesc-btn{min-width:0;overflow-wrap:anywhere}
+  :is(article,main,.document) :is(code,.literal,.sig,.sig-param,.pre):not(pre *){white-space:normal;overflow-wrap:anywhere}
+  .navigation-next,.navigation-prev,.navigation-title,.navigation-prev span,.navigation-next span{min-width:0;white-space:normal;overflow-wrap:anywhere}
+  :is(article,main,.document) pre{max-width:100%;overflow-x:auto}
+  :is(article,main,.document) table{display:block;max-width:100%;overflow-x:auto}
+}
+</style></head>
 <body>
 <div class="grid-contents">
 <div id="top"><!-- do not remove this div, it is closed by doxygen! -->
@@ -822,14 +839,14 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('Matter_8h_sour
 <div class="ttc" id="aclasseonc_1_1Parameters_html"><div class="ttname"><a href="classeonc_1_1Parameters.html">eonc::Parameters</a></div><div class="ttdef"><b>Definition</b> <a href="Parameters_8h_source.html#l00035">Parameters.h:35</a></div></div>
 <div class="ttc" id="aclasseonc_1_1Potential_html"><div class="ttname"><a href="classeonc_1_1Potential.html">eonc::Potential</a></div><div class="ttdef"><b>Definition</b> <a href="Potential_8h_source.html#l00055">Potential.h:55</a></div></div>
 <div class="ttc" id="anamespaceeonc_1_1io_html"><div class="ttname"><a href="namespaceeonc_1_1io.html">eonc::io</a></div><div class="ttdef"><b>Definition</b> <a href="ChemfilesIO_8cpp_source.html#l00031">ChemfilesIO.cpp:31</a></div></div>
-<div class="ttc" id="anamespaceeonc_1_1io_html_a2b29146d14c962659dbda7d6db479c38"><div class="ttname"><a href="namespaceeonc_1_1io.html#a2b29146d14c962659dbda7d6db479c38">eonc::io::convel2matter</a></div><div class="ttdeci">IoStatus convel2matter(Matter &amp;m, std::string filename)</div><div class="ttdef"><b>Definition</b> <a href="ConFileIO_8cpp_source.html#l00938">ConFileIO.cpp:938</a></div></div>
-<div class="ttc" id="anamespaceeonc_1_1io_html_a34a1ebd1a28026f91910ae3eea60c1c1"><div class="ttname"><a href="namespaceeonc_1_1io.html#a34a1ebd1a28026f91910ae3eea60c1c1">eonc::io::matter2convel</a></div><div class="ttdeci">IoStatus matter2convel(Matter &amp;m, std::string filename)</div><div class="ttdef"><b>Definition</b> <a href="ConFileIO_8cpp_source.html#l00916">ConFileIO.cpp:916</a></div></div>
-<div class="ttc" id="anamespaceeonc_1_1io_html_a5dc824257c3cab0e8a74eec0f3d814df"><div class="ttname"><a href="namespaceeonc_1_1io.html#a5dc824257c3cab0e8a74eec0f3d814df">eonc::io::matter2con</a></div><div class="ttdeci">IoStatus matter2con(Matter &amp;m, std::string filename, bool append, const ConFrameMetadata *metadata)</div><div class="ttdoc">Append a frame to a .con, or truncate and write one frame.</div><div class="ttdef"><b>Definition</b> <a href="ConFileIO_8cpp_source.html#l00641">ConFileIO.cpp:641</a></div></div>
-<div class="ttc" id="anamespaceeonc_1_1io_html_a6f13ca53e923b1a8dbb98436987c984c"><div class="ttname"><a href="namespaceeonc_1_1io.html#a6f13ca53e923b1a8dbb98436987c984c">eonc::io::con2matter</a></div><div class="ttdeci">IoStatus con2matter(Matter &amp;m, std::string filename)</div><div class="ttdef"><b>Definition</b> <a href="ConFileIO_8cpp_source.html#l00722">ConFileIO.cpp:722</a></div></div>
+<div class="ttc" id="anamespaceeonc_1_1io_html_a2b29146d14c962659dbda7d6db479c38"><div class="ttname"><a href="namespaceeonc_1_1io.html#a2b29146d14c962659dbda7d6db479c38">eonc::io::convel2matter</a></div><div class="ttdeci">IoStatus convel2matter(Matter &amp;m, std::string filename)</div><div class="ttdef"><b>Definition</b> <a href="ConFileIO_8cpp_source.html#l00893">ConFileIO.cpp:893</a></div></div>
+<div class="ttc" id="anamespaceeonc_1_1io_html_a34a1ebd1a28026f91910ae3eea60c1c1"><div class="ttname"><a href="namespaceeonc_1_1io.html#a34a1ebd1a28026f91910ae3eea60c1c1">eonc::io::matter2convel</a></div><div class="ttdeci">IoStatus matter2convel(Matter &amp;m, std::string filename)</div><div class="ttdef"><b>Definition</b> <a href="ConFileIO_8cpp_source.html#l00871">ConFileIO.cpp:871</a></div></div>
+<div class="ttc" id="anamespaceeonc_1_1io_html_a5dc824257c3cab0e8a74eec0f3d814df"><div class="ttname"><a href="namespaceeonc_1_1io.html#a5dc824257c3cab0e8a74eec0f3d814df">eonc::io::matter2con</a></div><div class="ttdeci">IoStatus matter2con(Matter &amp;m, std::string filename, bool append, const ConFrameMetadata *metadata)</div><div class="ttdoc">Append a frame to a .con, or truncate and write one frame.</div><div class="ttdef"><b>Definition</b> <a href="ConFileIO_8cpp_source.html#l00599">ConFileIO.cpp:599</a></div></div>
+<div class="ttc" id="anamespaceeonc_1_1io_html_a6f13ca53e923b1a8dbb98436987c984c"><div class="ttname"><a href="namespaceeonc_1_1io.html#a6f13ca53e923b1a8dbb98436987c984c">eonc::io::con2matter</a></div><div class="ttdeci">IoStatus con2matter(Matter &amp;m, std::string filename)</div><div class="ttdef"><b>Definition</b> <a href="ConFileIO_8cpp_source.html#l00680">ConFileIO.cpp:680</a></div></div>
 <div class="ttc" id="anamespaceeonc_1_1io_html_a80aaf6fe7ba1eb27a75f8fe8a39718e4"><div class="ttname"><a href="namespaceeonc_1_1io.html#a80aaf6fe7ba1eb27a75f8fe8a39718e4">eonc::io::inp2matter</a></div><div class="ttdeci">IoStatus inp2matter(Matter &amp;m, const std::string &amp;filename)</div><div class="ttdoc">Input entry point: .con/.convel (and .gz/.zst) go to readcon, everything else goes to chemfiles.</div><div class="ttdef"><b>Definition</b> <a href="ChemfilesIO_8cpp_source.html#l00265">ChemfilesIO.cpp:265</a></div></div>
-<div class="ttc" id="anamespaceeonc_1_1io_html_a92edb1d2a6c8cbe12752056317c5b889"><div class="ttname"><a href="namespaceeonc_1_1io.html#a92edb1d2a6c8cbe12752056317c5b889">eonc::io::matter2xyz</a></div><div class="ttdeci">IoStatus matter2xyz(Matter &amp;m, std::string filename, bool append)</div><div class="ttdoc">Write one extended-XYZ frame: Lattice= cell and 17-digit coordinates.</div><div class="ttdef"><b>Definition</b> <a href="ConFileIO_8cpp_source.html#l00956">ConFileIO.cpp:956</a></div></div>
+<div class="ttc" id="anamespaceeonc_1_1io_html_a92edb1d2a6c8cbe12752056317c5b889"><div class="ttname"><a href="namespaceeonc_1_1io.html#a92edb1d2a6c8cbe12752056317c5b889">eonc::io::matter2xyz</a></div><div class="ttdeci">IoStatus matter2xyz(Matter &amp;m, std::string filename, bool append)</div><div class="ttdoc">Write one extended-XYZ frame: Lattice= cell and 17-digit coordinates.</div><div class="ttdef"><b>Definition</b> <a href="ConFileIO_8cpp_source.html#l00911">ConFileIO.cpp:911</a></div></div>
 <div class="ttc" id="anamespaceeonc_1_1io_html_aa96f30005b3cd2485a5da4371602a1c9"><div class="ttname"><a href="namespaceeonc_1_1io.html#aa96f30005b3cd2485a5da4371602a1c9">eonc::io::IoStatus</a></div><div class="ttdeci">IoStatus</div><div class="ttdoc">Structured I/O result for the client surface (nanobind-friendly).</div><div class="ttdef"><b>Definition</b> <a href="ConFileIO_8h_source.html#l00029">ConFileIO.h:29</a></div></div>
-<div class="ttc" id="anamespaceeonc_1_1io_html_af6b4831ef3e56d5233f89c5a9689e7ec"><div class="ttname"><a href="namespaceeonc_1_1io.html#af6b4831ef3e56d5233f89c5a9689e7ec">eonc::io::writeTibble</a></div><div class="ttdeci">IoStatus writeTibble(Matter &amp;m, std::string fname)</div><div class="ttdoc">Debug table (positions, optional cached forces). Not a structure format.</div><div class="ttdef"><b>Definition</b> <a href="ConFileIO_8cpp_source.html#l01018">ConFileIO.cpp:1018</a></div></div>
+<div class="ttc" id="anamespaceeonc_1_1io_html_af6b4831ef3e56d5233f89c5a9689e7ec"><div class="ttname"><a href="namespaceeonc_1_1io.html#af6b4831ef3e56d5233f89c5a9689e7ec">eonc::io::writeTibble</a></div><div class="ttdeci">IoStatus writeTibble(Matter &amp;m, std::string fname)</div><div class="ttdoc">Debug table (positions, optional cached forces). Not a structure format.</div><div class="ttdef"><b>Definition</b> <a href="ConFileIO_8cpp_source.html#l00973">ConFileIO.cpp:973</a></div></div>
 <div class="ttc" id="anamespaceeonc_1_1pbc_html"><div class="ttname"><a href="namespaceeonc_1_1pbc.html">eonc::pbc</a></div><div class="ttdef"><b>Definition</b> <a href="MinimumImage_8cpp_source.html#l00006">MinimumImage.cpp:6</a></div></div>
 <div class="ttc" id="anamespaceeonc_1_1pbc_html_a01ada2c6654878b1682476390b7c21bb"><div class="ttname"><a href="namespaceeonc_1_1pbc.html#a01ada2c6654878b1682476390b7c21bb">eonc::pbc::closestDisplacements</a></div><div class="ttdeci">void closestDisplacements(double *data, size_t coordinates, const double *rowMajorCell)</div><div class="ttdef"><b>Definition</b> <a href="MinimumImage_8cpp_source.html#l00007">MinimumImage.cpp:7</a></div></div>
 <div class="ttc" id="anamespaceeonc_1_1pbc_html_a4b4602b79d548ced226ea35337b5c119"><div class="ttname"><a href="namespaceeonc_1_1pbc.html#a4b4602b79d548ced226ea35337b5c119">eonc::pbc::wrapMinimumImage</a></div><div class="ttdeci">void wrapMinimumImage(double *data, size_t n)</div><div class="ttdef"><b>Definition</b> <a href="PbcSimd_8cpp_source.html#l00110">PbcSimd.cpp:110</a></div></div>
@@ -850,7 +867,25 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('Matter_8h_sour
 <div class="ttc" id="astructeonc_1_1io_1_1ConFrameMetadata_html"><div class="ttname"><a href="structeonc_1_1io_1_1ConFrameMetadata.html">eonc::io::ConFrameMetadata</a></div><div class="ttdef"><b>Definition</b> <a href="ConFileIO_8h_source.html#l00071">ConFileIO.h:71</a></div></div>
 <div class="ttc" id="astructeonc_1_1log_1_1Scoped_html"><div class="ttname"><a href="structeonc_1_1log_1_1Scoped.html">eonc::log::Scoped</a></div><div class="ttdoc">RAII helper for class-scoped logging.</div><div class="ttdef"><b>Definition</b> <a href="EonLogger_8h_source.html#l00382">EonLogger.h:382</a></div></div>
 </div><!-- fragment --></div><!-- contents -->
-</div><!-- doc-content -->
+<footer>    <div class="manual-services" role="group" aria-label="Reading, citations and statistics">
+      <a href="https://antics.turtletech.us/share/77d22360-dabe-4cf4-aeb5-287b1bd3b71f">
+        <img src="../_static/badges/antics-badge.svg" alt="Stats by Antics" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <a href="https://scimap.rgoswami.me/reports/eOn#adoption">
+        <img src="../_static/badges/meerkat-badge.svg" alt="Tracked with Meerkat" width="188" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <a href="https://scimap.rgoswami.me/reports/eOn#citation">
+        <img src="../_static/badges/ookcite-badge.svg" alt="Cite with OokCite" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <a href="https://snapper.turtletech.us/community/">
+        <img src="../_static/badges/snapper-badge.svg" alt="Read with Snapper" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <button type="button" class="sembr-toggle" aria-pressed="false">
+        One sentence per line <span class="sembr-state">off</span>
+      </button>
+      <a class="service-provider" href="https://turtletech.us/">TurtleTech ehf</a>
+      <a class="service-provider" href="https://www.netlify.com/">Hosted by Netlify</a>
+    </div></footer></div><!-- doc-content -->
 </div><!-- container -->
 <!-- Copyright 2020–2026 Rohit Goswami <rog32@hi.is>
      Licensed under the Apache License, Version 2.0 (the "License");

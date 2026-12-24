@@ -11,7 +11,7 @@ var searchData=
   ['gp_5fsurrogate_5foptions_5ft_8',['gp_surrogate_options_t',['../structeonc_1_1gp__surrogate__options__t.html',1,'eonc']]],
   ['gpr_5fdimer_5foptions_5ft_9',['gpr_dimer_options_t',['../structeonc_1_1gpr__dimer__options__t.html',1,'eonc']]],
   ['gpr_5fparams_5ft_10',['gpr_params_t',['../structeonc_1_1gpr__dimer__options__t_1_1gpr__params__t.html',1,'eonc::gpr_dimer_options_t']]],
-  ['gpr_5fpot_5foptions_5ft_11',['gpr_pot_options_t',['../structeonc_1_1gpr__pot__options__t.html',1,'eonc']]],
+  ['gprpotential_11',['GPRPotential',['../classGPRPotential.html',1,'']]],
   ['gpsurrogatejob_12',['GPSurrogateJob',['../classeonc_1_1GPSurrogateJob.html',1,'eonc']]],
   ['groupschedule_13',['GroupSchedule',['../classeonc_1_1GroupSchedule.html',1,'eonc']]]
 ];

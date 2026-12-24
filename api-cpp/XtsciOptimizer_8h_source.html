@@ -31,9 +31,7 @@ import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.mi
 const theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'default';
 mermaid.initialize({ startOnLoad: true, theme: theme });
 </script>
-<!-- Antics analytics -->
-<script defer src="https://antics-api.turtletech.us/antics.js"></script>
-<script>window.antics=window.antics||{event:function(){}};document.addEventListener("click",function(e){var a=e.target.closest("a");if(a&&a.hostname!==location.hostname)antics.event("Outbound Link",{url:a.href});});</script>
+
 <!-- doxyYoda owns presentation; stock doxygen.css is not linked (theme SCSS covers Doxygen classes). -->
 <link href="doxyYoda.min.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript">
@@ -54,7 +52,26 @@ mermaid.initialize({ startOnLoad: true, theme: theme });
   } catch (e) { /* private mode */ }
 })();
 </script>
-</head>
+<!-- Antics analytics -->
+<script defer src="https://antics-api.turtletech.us/antics.js" data-token="9438f6ddcb728b6a45c626bf18d27dba" data-errors="true"></script>
+<script>window.antics=window.antics||{event:function(){}};document.addEventListener('click',function(e){var a=e.target.closest('a');if(a&&a.hostname&&a.hostname!==location.hostname)antics.event('Outbound Link',{url:a.href})});</script>
+<script defer src="https://snapper.turtletech.us/sembr.js" data-sembr-engine="wasm"></script>
+<style>
+.manual-services{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.5rem 1rem;padding:1rem 0;max-width:100%;box-sizing:border-box}
+.manual-services a{display:inline-flex;align-items:center;min-height:44px;max-width:100%}
+.manual-services img{max-width:100%;height:auto}
+html:not([data-sembr]) .manual-services .sembr-toggle{display:none}
+.manual-services button.sembr-toggle{min-height:44px;white-space:normal;color:inherit}
+.manual-services :focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.manual-services .service-provider{font-size:.9em;text-decoration:underline}
+@media(max-width:44rem){
+  article,main,.document,.navigation-next,.navigation-prev,.rgdesc-hero span,.rgdesc-btn{min-width:0;overflow-wrap:anywhere}
+  :is(article,main,.document) :is(code,.literal,.sig,.sig-param,.pre):not(pre *){white-space:normal;overflow-wrap:anywhere}
+  .navigation-next,.navigation-prev,.navigation-title,.navigation-prev span,.navigation-next span{min-width:0;white-space:normal;overflow-wrap:anywhere}
+  :is(article,main,.document) pre{max-width:100%;overflow-x:auto}
+  :is(article,main,.document) table{display:block;max-width:100%;overflow-x:auto}
+}
+</style></head>
 <body>
 <div class="grid-contents">
 <div id="top"><!-- do not remove this div, it is closed by doxygen! -->
@@ -304,17 +321,17 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('XtsciOptimizer
 <div class="ttc" id="aclasseonc_1_1Parameters_html"><div class="ttname"><a href="classeonc_1_1Parameters.html">eonc::Parameters</a></div><div class="ttdef"><b>Definition</b> <a href="Parameters_8h_source.html#l00035">Parameters.h:35</a></div></div>
 <div class="ttc" id="aclasseonc_1_1XtsciOptimizer_html"><div class="ttname"><a href="classeonc_1_1XtsciOptimizer.html">eonc::XtsciOptimizer</a></div><div class="ttdoc">rgmin backend (opt_method = xtsci, or opt_backend = rgmin).</div><div class="ttdef"><b>Definition</b> <a href="#l00026">XtsciOptimizer.h:26</a></div></div>
 <div class="ttc" id="aclasseonc_1_1XtsciOptimizer_html_a1c7cd6d3f1891fa78993f1c27223654a"><div class="ttname"><a href="classeonc_1_1XtsciOptimizer.html#a1c7cd6d3f1891fa78993f1c27223654a">eonc::XtsciOptimizer::m_preconAt</a></div><div class="ttdeci">Eigen::VectorXd m_preconAt</div><div class="ttdef"><b>Definition</b> <a href="#l00058">XtsciOptimizer.h:58</a></div></div>
-<div class="ttc" id="aclasseonc_1_1XtsciOptimizer_html_a4928929091c0d1f588e04ac29a8a86b4"><div class="ttname"><a href="classeonc_1_1XtsciOptimizer.html#a4928929091c0d1f588e04ac29a8a86b4">eonc::XtsciOptimizer::run</a></div><div class="ttdeci">int run(size_t a_maxIterations, double a_maxMove) override</div><div class="ttdef"><b>Definition</b> <a href="XtsciOptimizer_8cpp_source.html#l00593">XtsciOptimizer.cpp:593</a></div></div>
+<div class="ttc" id="aclasseonc_1_1XtsciOptimizer_html_a4928929091c0d1f588e04ac29a8a86b4"><div class="ttname"><a href="classeonc_1_1XtsciOptimizer.html#a4928929091c0d1f588e04ac29a8a86b4">eonc::XtsciOptimizer::run</a></div><div class="ttdeci">int run(size_t a_maxIterations, double a_maxMove) override</div><div class="ttdef"><b>Definition</b> <a href="XtsciOptimizer_8cpp_source.html#l00583">XtsciOptimizer.cpp:583</a></div></div>
 <div class="ttc" id="aclasseonc_1_1XtsciOptimizer_html_a4c35607672825155d0cda735ae84e118"><div class="ttname"><a href="classeonc_1_1XtsciOptimizer.html#a4c35607672825155d0cda735ae84e118">eonc::XtsciOptimizer::ensureSolver</a></div><div class="ttdeci">void ensureSolver(double a_maxMove)</div><div class="ttdef"><b>Definition</b> <a href="XtsciOptimizer_8cpp_source.html#l00353">XtsciOptimizer.cpp:353</a></div></div>
 <div class="ttc" id="aclasseonc_1_1XtsciOptimizer_html_a4c5185aaff94e1b79547580288d95e0d"><div class="ttname"><a href="classeonc_1_1XtsciOptimizer.html#a4c5185aaff94e1b79547580288d95e0d">eonc::XtsciOptimizer::~XtsciOptimizer</a></div><div class="ttdeci">~XtsciOptimizer() override</div><div class="ttdef"><b>Definition</b> <a href="XtsciOptimizer_8cpp_source.html#l00334">XtsciOptimizer.cpp:334</a></div></div>
 <div class="ttc" id="aclasseonc_1_1XtsciOptimizer_html_a4c71e33562837319e9d56f592003d7e9"><div class="ttname"><a href="classeonc_1_1XtsciOptimizer.html#a4c71e33562837319e9d56f592003d7e9">eonc::XtsciOptimizer::m_method</a></div><div class="ttdeci">std::string m_method</div><div class="ttdef"><b>Definition</b> <a href="#l00046">XtsciOptimizer.h:46</a></div></div>
 <div class="ttc" id="aclasseonc_1_1XtsciOptimizer_html_a5854cdd11934a6f03d601c140b38563f"><div class="ttname"><a href="classeonc_1_1XtsciOptimizer.html#a5854cdd11934a6f03d601c140b38563f">eonc::XtsciOptimizer::m_cached_x</a></div><div class="ttdeci">Eigen::VectorXd m_cached_x</div><div class="ttdef"><b>Definition</b> <a href="#l00053">XtsciOptimizer.h:53</a></div></div>
 <div class="ttc" id="aclasseonc_1_1XtsciOptimizer_html_a60d0585e92e6f5a78cf817d8400f2111"><div class="ttname"><a href="classeonc_1_1XtsciOptimizer.html#a60d0585e92e6f5a78cf817d8400f2111">eonc::XtsciOptimizer::method</a></div><div class="ttdeci">const std::string &amp; method() const</div><div class="ttdef"><b>Definition</b> <a href="#l00043">XtsciOptimizer.h:43</a></div></div>
-<div class="ttc" id="aclasseonc_1_1XtsciOptimizer_html_a6f2f86862f7162cbaf9b9db9a239084a"><div class="ttname"><a href="classeonc_1_1XtsciOptimizer.html#a6f2f86862f7162cbaf9b9db9a239084a">eonc::XtsciOptimizer::refreshExpPrecon</a></div><div class="ttdeci">void refreshExpPrecon()</div><div class="ttdef"><b>Definition</b> <a href="XtsciOptimizer_8cpp_source.html#l00503">XtsciOptimizer.cpp:503</a></div></div>
+<div class="ttc" id="aclasseonc_1_1XtsciOptimizer_html_a6f2f86862f7162cbaf9b9db9a239084a"><div class="ttname"><a href="classeonc_1_1XtsciOptimizer.html#a6f2f86862f7162cbaf9b9db9a239084a">eonc::XtsciOptimizer::refreshExpPrecon</a></div><div class="ttdeci">void refreshExpPrecon()</div><div class="ttdef"><b>Definition</b> <a href="XtsciOptimizer_8cpp_source.html#l00493">XtsciOptimizer.cpp:493</a></div></div>
 <div class="ttc" id="aclasseonc_1_1XtsciOptimizer_html_a87d98e09bd1a2d61a62892b4b08b0602"><div class="ttname"><a href="classeonc_1_1XtsciOptimizer.html#a87d98e09bd1a2d61a62892b4b08b0602">eonc::XtsciOptimizer::operator=</a></div><div class="ttdeci">XtsciOptimizer &amp; operator=(const XtsciOptimizer &amp;)=delete</div></div>
 <div class="ttc" id="aclasseonc_1_1XtsciOptimizer_html_a9121e4b8075aaf0f60912967a7ef633c"><div class="ttname"><a href="classeonc_1_1XtsciOptimizer.html#a9121e4b8075aaf0f60912967a7ef633c">eonc::XtsciOptimizer::m_solver</a></div><div class="ttdeci">rgmin_solver_t * m_solver</div><div class="ttdef"><b>Definition</b> <a href="#l00048">XtsciOptimizer.h:48</a></div></div>
 <div class="ttc" id="aclasseonc_1_1XtsciOptimizer_html_a92eeff22e2007615935c6de6fb9983b7"><div class="ttname"><a href="classeonc_1_1XtsciOptimizer.html#a92eeff22e2007615935c6de6fb9983b7">eonc::XtsciOptimizer::m_x</a></div><div class="ttdeci">Eigen::VectorXd m_x</div><div class="ttdef"><b>Definition</b> <a href="#l00056">XtsciOptimizer.h:56</a></div></div>
-<div class="ttc" id="aclasseonc_1_1XtsciOptimizer_html_ac8fa0e20cc86e1240da7e50af7ccd249"><div class="ttname"><a href="classeonc_1_1XtsciOptimizer.html#ac8fa0e20cc86e1240da7e50af7ccd249">eonc::XtsciOptimizer::step</a></div><div class="ttdeci">int step(double a_maxMove) override</div><div class="ttdef"><b>Definition</b> <a href="XtsciOptimizer_8cpp_source.html#l00539">XtsciOptimizer.cpp:539</a></div></div>
+<div class="ttc" id="aclasseonc_1_1XtsciOptimizer_html_ac8fa0e20cc86e1240da7e50af7ccd249"><div class="ttname"><a href="classeonc_1_1XtsciOptimizer.html#ac8fa0e20cc86e1240da7e50af7ccd249">eonc::XtsciOptimizer::step</a></div><div class="ttdeci">int step(double a_maxMove) override</div><div class="ttdef"><b>Definition</b> <a href="XtsciOptimizer_8cpp_source.html#l00529">XtsciOptimizer.cpp:529</a></div></div>
 <div class="ttc" id="aclasseonc_1_1XtsciOptimizer_html_acdda76a8b37dc55665c2d316ecba18b8"><div class="ttname"><a href="classeonc_1_1XtsciOptimizer.html#acdda76a8b37dc55665c2d316ecba18b8">eonc::XtsciOptimizer::m_preconRnn</a></div><div class="ttdeci">double m_preconRnn</div><div class="ttdef"><b>Definition</b> <a href="#l00059">XtsciOptimizer.h:59</a></div></div>
 <div class="ttc" id="aclasseonc_1_1XtsciOptimizer_html_ace475c05a05056ee374e9f93762f1ba3"><div class="ttname"><a href="classeonc_1_1XtsciOptimizer.html#ace475c05a05056ee374e9f93762f1ba3">eonc::XtsciOptimizer::XtsciOptimizer</a></div><div class="ttdeci">XtsciOptimizer(const XtsciOptimizer &amp;)=delete</div></div>
 <div class="ttc" id="aclasseonc_1_1XtsciOptimizer_html_ad94bf9c63f6f403b0f1456124a4eef2c"><div class="ttname"><a href="classeonc_1_1XtsciOptimizer.html#ad94bf9c63f6f403b0f1456124a4eef2c">eonc::XtsciOptimizer::m_eindir</a></div><div class="ttdeci">xtsci_eindir::State * m_eindir</div><div class="ttdef"><b>Definition</b> <a href="#l00050">XtsciOptimizer.h:50</a></div></div>
@@ -325,7 +342,25 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('XtsciOptimizer
 <div class="ttc" id="anamespaceeonc_html_a0776629ae76e653dba046116f845ac56a786f60c57ac658b1e2507b082736371d"><div class="ttname"><a href="namespaceeonc.html#a0776629ae76e653dba046116f845ac56a786f60c57ac658b1e2507b082736371d">eonc::OptType::XTSCI</a></div><div class="ttdeci">@ XTSCI</div><div class="ttdef"><b>Definition</b> <a href="BaseStructures_8h_source.html#l00113">BaseStructures.h:113</a></div></div>
 <div class="ttc" id="astructeonc_1_1OptimizerConfig_html"><div class="ttname"><a href="structeonc_1_1OptimizerConfig.html">eonc::OptimizerConfig</a></div><div class="ttdoc">Declaration of the optimizer class.</div><div class="ttdef"><b>Definition</b> <a href="Optimizer_8h_source.html#l00054">Optimizer.h:54</a></div></div>
 </div><!-- fragment --></div><!-- contents -->
-</div><!-- doc-content -->
+<footer>    <div class="manual-services" role="group" aria-label="Reading, citations and statistics">
+      <a href="https://antics.turtletech.us/share/77d22360-dabe-4cf4-aeb5-287b1bd3b71f">
+        <img src="../_static/badges/antics-badge.svg" alt="Stats by Antics" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <a href="https://scimap.rgoswami.me/reports/eOn#adoption">
+        <img src="../_static/badges/meerkat-badge.svg" alt="Tracked with Meerkat" width="188" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <a href="https://scimap.rgoswami.me/reports/eOn#citation">
+        <img src="../_static/badges/ookcite-badge.svg" alt="Cite with OokCite" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <a href="https://snapper.turtletech.us/community/">
+        <img src="../_static/badges/snapper-badge.svg" alt="Read with Snapper" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <button type="button" class="sembr-toggle" aria-pressed="false">
+        One sentence per line <span class="sembr-state">off</span>
+      </button>
+      <a class="service-provider" href="https://turtletech.us/">TurtleTech ehf</a>
+      <a class="service-provider" href="https://www.netlify.com/">Hosted by Netlify</a>
+    </div></footer></div><!-- doc-content -->
 </div><!-- container -->
 <!-- Copyright 2020–2026 Rohit Goswami <rog32@hi.is>
      Licensed under the Apache License, Version 2.0 (the "License");

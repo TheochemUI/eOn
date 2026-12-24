@@ -31,9 +31,7 @@ import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.mi
 const theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'default';
 mermaid.initialize({ startOnLoad: true, theme: theme });
 </script>
-<!-- Antics analytics -->
-<script defer src="https://antics-api.turtletech.us/antics.js"></script>
-<script>window.antics=window.antics||{event:function(){}};document.addEventListener("click",function(e){var a=e.target.closest("a");if(a&&a.hostname!==location.hostname)antics.event("Outbound Link",{url:a.href});});</script>
+
 <!-- doxyYoda owns presentation; stock doxygen.css is not linked (theme SCSS covers Doxygen classes). -->
 <link href="doxyYoda.min.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript">
@@ -54,7 +52,26 @@ mermaid.initialize({ startOnLoad: true, theme: theme });
   } catch (e) { /* private mode */ }
 })();
 </script>
-</head>
+<!-- Antics analytics -->
+<script defer src="https://antics-api.turtletech.us/antics.js" data-token="9438f6ddcb728b6a45c626bf18d27dba" data-errors="true"></script>
+<script>window.antics=window.antics||{event:function(){}};document.addEventListener('click',function(e){var a=e.target.closest('a');if(a&&a.hostname&&a.hostname!==location.hostname)antics.event('Outbound Link',{url:a.href})});</script>
+<script defer src="https://snapper.turtletech.us/sembr.js" data-sembr-engine="wasm"></script>
+<style>
+.manual-services{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.5rem 1rem;padding:1rem 0;max-width:100%;box-sizing:border-box}
+.manual-services a{display:inline-flex;align-items:center;min-height:44px;max-width:100%}
+.manual-services img{max-width:100%;height:auto}
+html:not([data-sembr]) .manual-services .sembr-toggle{display:none}
+.manual-services button.sembr-toggle{min-height:44px;white-space:normal;color:inherit}
+.manual-services :focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.manual-services .service-provider{font-size:.9em;text-decoration:underline}
+@media(max-width:44rem){
+  article,main,.document,.navigation-next,.navigation-prev,.rgdesc-hero span,.rgdesc-btn{min-width:0;overflow-wrap:anywhere}
+  :is(article,main,.document) :is(code,.literal,.sig,.sig-param,.pre):not(pre *){white-space:normal;overflow-wrap:anywhere}
+  .navigation-next,.navigation-prev,.navigation-title,.navigation-prev span,.navigation-next span{min-width:0;white-space:normal;overflow-wrap:anywhere}
+  :is(article,main,.document) pre{max-width:100%;overflow-x:auto}
+  :is(article,main,.document) table{display:block;max-width:100%;overflow-x:auto}
+}
+</style></head>
 <body>
 <div class="grid-contents">
 <div id="top"><!-- do not remove this div, it is closed by doxygen! -->
@@ -271,8 +288,8 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('PrfoRefine_8h_
 <div class="ttc" id="aclassMatter_html"><div class="ttname"><a href="classMatter.html">Matter</a></div><div class="ttdef"><b>Definition</b> <a href="Matter_8h_source.html#l00094">Matter.h:94</a></div></div>
 <div class="ttc" id="aclassParameters_html"><div class="ttname"><a href="classParameters.html">Parameters</a></div><div class="ttdef"><b>Definition</b> <a href="Parameters_8h_source.html#l00035">Parameters.h:35</a></div></div>
 <div class="ttc" id="anamespaceeonc_html"><div class="ttname"><a href="namespaceeonc.html">eonc</a></div><div class="ttdoc">RAII resource manager for the ARTn C library with global synchronization.</div><div class="ttdef"><b>Definition</b> <a href="ARTnSaddleSearch_8cpp_source.html#l00023">ARTnSaddleSearch.cpp:23</a></div></div>
-<div class="ttc" id="anamespaceeonc_html_a445089b0ba9136b4754a51a7938d5b06"><div class="ttname"><a href="namespaceeonc.html#a445089b0ba9136b4754a51a7938d5b06">eonc::prfoRefineSaddle</a></div><div class="ttdeci">PrfoRefineResult prfoRefineSaddle(Matter &amp;, const AtomMatrix &amp;, double, const Parameters &amp;)</div><div class="ttdoc">Partitioned rational function optimization (P-RFO) of a first-order saddle in the rgsaddle Sella orde...</div><div class="ttdef"><b>Definition</b> <a href="PrfoRefine_8cpp_source.html#l00234">PrfoRefine.cpp:234</a></div></div>
-<div class="ttc" id="anamespaceeonc_html_af67078bb2eaad1ea16ddac096eb049a6"><div class="ttname"><a href="namespaceeonc.html#af67078bb2eaad1ea16ddac096eb049a6">eonc::requirePrfoRefine</a></div><div class="ttdeci">void requirePrfoRefine(const Parameters &amp;params)</div><div class="ttdoc">Does nothing unless [Saddle Search] prfo_refine is on.</div><div class="ttdef"><b>Definition</b> <a href="PrfoRefine_8cpp_source.html#l00228">PrfoRefine.cpp:228</a></div></div>
+<div class="ttc" id="anamespaceeonc_html_a445089b0ba9136b4754a51a7938d5b06"><div class="ttname"><a href="namespaceeonc.html#a445089b0ba9136b4754a51a7938d5b06">eonc::prfoRefineSaddle</a></div><div class="ttdeci">PrfoRefineResult prfoRefineSaddle(Matter &amp;, const AtomMatrix &amp;, double, const Parameters &amp;)</div><div class="ttdoc">Partitioned rational function optimization (P-RFO) of a first-order saddle in the rgsaddle Sella orde...</div><div class="ttdef"><b>Definition</b> <a href="PrfoRefine_8cpp_source.html#l00240">PrfoRefine.cpp:240</a></div></div>
+<div class="ttc" id="anamespaceeonc_html_af67078bb2eaad1ea16ddac096eb049a6"><div class="ttname"><a href="namespaceeonc.html#af67078bb2eaad1ea16ddac096eb049a6">eonc::requirePrfoRefine</a></div><div class="ttdeci">void requirePrfoRefine(const Parameters &amp;params)</div><div class="ttdoc">Does nothing unless [Saddle Search] prfo_refine is on.</div><div class="ttdef"><b>Definition</b> <a href="PrfoRefine_8cpp_source.html#l00234">PrfoRefine.cpp:234</a></div></div>
 <div class="ttc" id="anamespaceeonc_html_af8e9dea889a11e878af5636eac4485c4"><div class="ttname"><a href="namespaceeonc.html#af8e9dea889a11e878af5636eac4485c4">eonc::modeCurvature</a></div><div class="ttdeci">double modeCurvature(const Matter &amp;matter, const AtomMatrix &amp;mode, double dr)</div><div class="ttdoc">Curvature along mode from one forward difference of the forces over dr Angstrom.</div><div class="ttdef"><b>Definition</b> <a href="PrfoRefine_8cpp_source.html#l00026">PrfoRefine.cpp:26</a></div></div>
 <div class="ttc" id="astructeonc_1_1PrfoRefineResult_html"><div class="ttname"><a href="structeonc_1_1PrfoRefineResult.html">eonc::PrfoRefineResult</a></div><div class="ttdef"><b>Definition</b> <a href="#l00019">PrfoRefine.h:19</a></div></div>
 <div class="ttc" id="astructeonc_1_1PrfoRefineResult_html_a2e0c119261de0296ad55ac1d7db48bd4"><div class="ttname"><a href="structeonc_1_1PrfoRefineResult.html#a2e0c119261de0296ad55ac1d7db48bd4">eonc::PrfoRefineResult::maxForce</a></div><div class="ttdeci">double maxForce</div><div class="ttdef"><b>Definition</b> <a href="#l00025">PrfoRefine.h:25</a></div></div>
@@ -282,7 +299,25 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('PrfoRefine_8h_
 <div class="ttc" id="astructeonc_1_1PrfoRefineResult_html_ac088cd1177b2b6d12ebc21c8a22794ee"><div class="ttname"><a href="structeonc_1_1PrfoRefineResult.html#ac088cd1177b2b6d12ebc21c8a22794ee">eonc::PrfoRefineResult::energy</a></div><div class="ttdeci">double energy</div><div class="ttdef"><b>Definition</b> <a href="#l00026">PrfoRefine.h:26</a></div></div>
 <div class="ttc" id="astructeonc_1_1PrfoRefineResult_html_ad778bb56b316748897a745218f9f0418"><div class="ttname"><a href="structeonc_1_1PrfoRefineResult.html#ad778bb56b316748897a745218f9f0418">eonc::PrfoRefineResult::steps</a></div><div class="ttdeci">long steps</div><div class="ttdef"><b>Definition</b> <a href="#l00023">PrfoRefine.h:23</a></div></div>
 </div><!-- fragment --></div><!-- contents -->
-</div><!-- doc-content -->
+<footer>    <div class="manual-services" role="group" aria-label="Reading, citations and statistics">
+      <a href="https://antics.turtletech.us/share/77d22360-dabe-4cf4-aeb5-287b1bd3b71f">
+        <img src="../_static/badges/antics-badge.svg" alt="Stats by Antics" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <a href="https://scimap.rgoswami.me/reports/eOn#adoption">
+        <img src="../_static/badges/meerkat-badge.svg" alt="Tracked with Meerkat" width="188" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <a href="https://scimap.rgoswami.me/reports/eOn#citation">
+        <img src="../_static/badges/ookcite-badge.svg" alt="Cite with OokCite" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <a href="https://snapper.turtletech.us/community/">
+        <img src="../_static/badges/snapper-badge.svg" alt="Read with Snapper" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <button type="button" class="sembr-toggle" aria-pressed="false">
+        One sentence per line <span class="sembr-state">off</span>
+      </button>
+      <a class="service-provider" href="https://turtletech.us/">TurtleTech ehf</a>
+      <a class="service-provider" href="https://www.netlify.com/">Hosted by Netlify</a>
+    </div></footer></div><!-- doc-content -->
 </div><!-- container -->
 <!-- Copyright 2020–2026 Rohit Goswami <rog32@hi.is>
      Licensed under the Apache License, Version 2.0 (the "License");

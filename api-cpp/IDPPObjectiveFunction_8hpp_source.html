@@ -31,9 +31,7 @@ import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.mi
 const theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'default';
 mermaid.initialize({ startOnLoad: true, theme: theme });
 </script>
-<!-- Antics analytics -->
-<script defer src="https://antics-api.turtletech.us/antics.js"></script>
-<script>window.antics=window.antics||{event:function(){}};document.addEventListener("click",function(e){var a=e.target.closest("a");if(a&&a.hostname!==location.hostname)antics.event("Outbound Link",{url:a.href});});</script>
+
 <!-- doxyYoda owns presentation; stock doxygen.css is not linked (theme SCSS covers Doxygen classes). -->
 <link href="doxyYoda.min.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript">
@@ -54,7 +52,26 @@ mermaid.initialize({ startOnLoad: true, theme: theme });
   } catch (e) { /* private mode */ }
 })();
 </script>
-</head>
+<!-- Antics analytics -->
+<script defer src="https://antics-api.turtletech.us/antics.js" data-token="9438f6ddcb728b6a45c626bf18d27dba" data-errors="true"></script>
+<script>window.antics=window.antics||{event:function(){}};document.addEventListener('click',function(e){var a=e.target.closest('a');if(a&&a.hostname&&a.hostname!==location.hostname)antics.event('Outbound Link',{url:a.href})});</script>
+<script defer src="https://snapper.turtletech.us/sembr.js" data-sembr-engine="wasm"></script>
+<style>
+.manual-services{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.5rem 1rem;padding:1rem 0;max-width:100%;box-sizing:border-box}
+.manual-services a{display:inline-flex;align-items:center;min-height:44px;max-width:100%}
+.manual-services img{max-width:100%;height:auto}
+html:not([data-sembr]) .manual-services .sembr-toggle{display:none}
+.manual-services button.sembr-toggle{min-height:44px;white-space:normal;color:inherit}
+.manual-services :focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.manual-services .service-provider{font-size:.9em;text-decoration:underline}
+@media(max-width:44rem){
+  article,main,.document,.navigation-next,.navigation-prev,.rgdesc-hero span,.rgdesc-btn{min-width:0;overflow-wrap:anywhere}
+  :is(article,main,.document) :is(code,.literal,.sig,.sig-param,.pre):not(pre *){white-space:normal;overflow-wrap:anywhere}
+  .navigation-next,.navigation-prev,.navigation-title,.navigation-prev span,.navigation-next span{min-width:0;white-space:normal;overflow-wrap:anywhere}
+  :is(article,main,.document) pre{max-width:100%;overflow-x:auto}
+  :is(article,main,.document) table{display:block;max-width:100%;overflow-x:auto}
+}
+</style></head>
 <body>
 <div class="grid-contents">
 <div id="top"><!-- do not remove this div, it is closed by doxygen! -->
@@ -411,10 +428,12 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('IDPPObjectiveF
 <div class="line"><a id="l00151" name="l00151"></a><span class="lineno">  151</span>        <a class="code hl_variable" href="classeonc_1_1ZBLRepulsiveIDPPObjective.html#aec7c934278d51458b09f51415adb911d">zbl_weight</a>(weight) {}</div>
 </div>
 <div class="line"><a id="l00152" name="l00152"></a><span class="lineno">  152</span> </div>
-<div class="line"><a id="l00153" name="l00153"></a><span class="lineno">  153</span>  <span class="comment">// The IDPP residual alone. The repulsion enters the gradient only, so no</span></div>
-<div class="line"><a id="l00154" name="l00154"></a><span class="lineno">  154</span>  <span class="comment">// energy test may judge a step of this objective.</span></div>
-<div class="line"><a id="l00155" name="l00155"></a><span class="lineno"><a class="line" href="classeonc_1_1ZBLRepulsiveIDPPObjective.html#a260d15f235d06ae312d14edebedad6c7">  155</a></span>  <span class="keywordtype">double</span> <a class="code hl_function" href="classeonc_1_1ZBLRepulsiveIDPPObjective.html#a260d15f235d06ae312d14edebedad6c7">getEnergy</a>()<span class="keyword"> override </span>{ <span class="keywordflow">return</span> <a class="code hl_variable" href="classeonc_1_1ZBLRepulsiveIDPPObjective.html#a731ba6e0e25013e977ae9c21594cbd69">idpp_obj</a>-&gt;getEnergy(); }</div>
-<div class="line"><a id="l00156" name="l00156"></a><span class="lineno"><a class="line" href="classeonc_1_1ZBLRepulsiveIDPPObjective.html#a04c8ad56f2fa01a646594a8c6c4d2ed4">  156</a></span>  <span class="keywordtype">bool</span> <a class="code hl_function" href="classeonc_1_1ZBLRepulsiveIDPPObjective.html#a04c8ad56f2fa01a646594a8c6c4d2ed4">gradientMatchesEnergy</a>()<span class="keyword"> const override </span>{ <span class="keywordflow">return</span> <span class="keyword">false</span>; }</div>
+<div class="foldopen" id="foldopen00153" data-start="{" data-end="}">
+<div class="line"><a id="l00153" name="l00153"></a><span class="lineno"><a class="line" href="classeonc_1_1ZBLRepulsiveIDPPObjective.html#a260d15f235d06ae312d14edebedad6c7">  153</a></span>  <span class="keywordtype">double</span> <a class="code hl_function" href="classeonc_1_1ZBLRepulsiveIDPPObjective.html#a260d15f235d06ae312d14edebedad6c7">getEnergy</a>()<span class="keyword"> override </span>{</div>
+<div class="line"><a id="l00154" name="l00154"></a><span class="lineno">  154</span>    <span class="comment">// IDPP &quot;Energy&quot; (Residual) + ZBL Energy</span></div>
+<div class="line"><a id="l00155" name="l00155"></a><span class="lineno">  155</span>    <span class="keywordflow">return</span> <a class="code hl_variable" href="classeonc_1_1ZBLRepulsiveIDPPObjective.html#a731ba6e0e25013e977ae9c21594cbd69">idpp_obj</a>-&gt;getEnergy();</div>
+<div class="line"><a id="l00156" name="l00156"></a><span class="lineno">  156</span>  }</div>
+</div>
 <div class="line"><a id="l00157" name="l00157"></a><span class="lineno">  157</span> </div>
 <div class="foldopen" id="foldopen00158" data-start="{" data-end="}">
 <div class="line"><a id="l00158" name="l00158"></a><span class="lineno"><a class="line" href="classeonc_1_1ZBLRepulsiveIDPPObjective.html#ad74a5737ea8d57236b8b5e0ac4221ebd">  158</a></span>  VectorXd <a class="code hl_function" href="classeonc_1_1ZBLRepulsiveIDPPObjective.html#ad74a5737ea8d57236b8b5e0ac4221ebd">getGradient</a>(<span class="keywordtype">bool</span> fdstep = <span class="keyword">false</span>)<span class="keyword"> override </span>{</div>
@@ -503,8 +522,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('IDPPObjectiveF
 <div class="ttc" id="aclasseonc_1_1ObjectiveFunction_html_a7539f6688c5b9e68654bf0a8762e8c34"><div class="ttname"><a href="classeonc_1_1ObjectiveFunction.html#a7539f6688c5b9e68654bf0a8762e8c34">eonc::ObjectiveFunction::ObjectiveFunction</a></div><div class="ttdeci">ObjectiveFunction(const Parameters &amp;paramsPassed)</div><div class="ttdef"><b>Definition</b> <a href="ObjectiveFunction_8h_source.html#l00025">ObjectiveFunction.h:25</a></div></div>
 <div class="ttc" id="aclasseonc_1_1ObjectiveFunction_html_a9d74eea28a1c17f36202adff592ca871"><div class="ttname"><a href="classeonc_1_1ObjectiveFunction.html#a9d74eea28a1c17f36202adff592ca871">eonc::ObjectiveFunction::params</a></div><div class="ttdeci">const Parameters &amp; params</div><div class="ttdef"><b>Definition</b> <a href="ObjectiveFunction_8h_source.html#l00022">ObjectiveFunction.h:22</a></div></div>
 <div class="ttc" id="aclasseonc_1_1Parameters_html"><div class="ttname"><a href="classeonc_1_1Parameters.html">eonc::Parameters</a></div><div class="ttdef"><b>Definition</b> <a href="Parameters_8h_source.html#l00035">Parameters.h:35</a></div></div>
-<div class="ttc" id="aclasseonc_1_1ZBLRepulsiveIDPPObjective_html_a04c8ad56f2fa01a646594a8c6c4d2ed4"><div class="ttname"><a href="classeonc_1_1ZBLRepulsiveIDPPObjective.html#a04c8ad56f2fa01a646594a8c6c4d2ed4">eonc::ZBLRepulsiveIDPPObjective::gradientMatchesEnergy</a></div><div class="ttdeci">bool gradientMatchesEnergy() const override</div><div class="ttdef"><b>Definition</b> <a href="#l00156">IDPPObjectiveFunction.hpp:156</a></div></div>
-<div class="ttc" id="aclasseonc_1_1ZBLRepulsiveIDPPObjective_html_a260d15f235d06ae312d14edebedad6c7"><div class="ttname"><a href="classeonc_1_1ZBLRepulsiveIDPPObjective.html#a260d15f235d06ae312d14edebedad6c7">eonc::ZBLRepulsiveIDPPObjective::getEnergy</a></div><div class="ttdeci">double getEnergy() override</div><div class="ttdef"><b>Definition</b> <a href="#l00155">IDPPObjectiveFunction.hpp:155</a></div></div>
+<div class="ttc" id="aclasseonc_1_1ZBLRepulsiveIDPPObjective_html_a260d15f235d06ae312d14edebedad6c7"><div class="ttname"><a href="classeonc_1_1ZBLRepulsiveIDPPObjective.html#a260d15f235d06ae312d14edebedad6c7">eonc::ZBLRepulsiveIDPPObjective::getEnergy</a></div><div class="ttdeci">double getEnergy() override</div><div class="ttdef"><b>Definition</b> <a href="#l00153">IDPPObjectiveFunction.hpp:153</a></div></div>
 <div class="ttc" id="aclasseonc_1_1ZBLRepulsiveIDPPObjective_html_a2a41964041904028d9406104f16625b7"><div class="ttname"><a href="classeonc_1_1ZBLRepulsiveIDPPObjective.html#a2a41964041904028d9406104f16625b7">eonc::ZBLRepulsiveIDPPObjective::zbl_pot</a></div><div class="ttdeci">std::shared_ptr&lt; Potential &gt; zbl_pot</div><div class="ttdef"><b>Definition</b> <a href="#l00142">IDPPObjectiveFunction.hpp:142</a></div></div>
 <div class="ttc" id="aclasseonc_1_1ZBLRepulsiveIDPPObjective_html_a2db7b0646c93dd8f037aacce32bc2bac"><div class="ttname"><a href="classeonc_1_1ZBLRepulsiveIDPPObjective.html#a2db7b0646c93dd8f037aacce32bc2bac">eonc::ZBLRepulsiveIDPPObjective::degreesOfFreedom</a></div><div class="ttdeci">int degreesOfFreedom() override</div><div class="ttdef"><b>Definition</b> <a href="#l00194">IDPPObjectiveFunction.hpp:194</a></div></div>
 <div class="ttc" id="aclasseonc_1_1ZBLRepulsiveIDPPObjective_html_a40a01577f1935accb593eca541e0653a"><div class="ttname"><a href="classeonc_1_1ZBLRepulsiveIDPPObjective.html#a40a01577f1935accb593eca541e0653a">eonc::ZBLRepulsiveIDPPObjective::setPositions</a></div><div class="ttdeci">void setPositions(const VectorXd &amp;x) override</div><div class="ttdef"><b>Definition</b> <a href="#l00192">IDPPObjectiveFunction.hpp:192</a></div></div>
@@ -519,7 +537,25 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('IDPPObjectiveF
 <div class="ttc" id="aclasseonc_1_1ZBLRepulsiveIDPPObjective_html_aec7c934278d51458b09f51415adb911d"><div class="ttname"><a href="classeonc_1_1ZBLRepulsiveIDPPObjective.html#aec7c934278d51458b09f51415adb911d">eonc::ZBLRepulsiveIDPPObjective::zbl_weight</a></div><div class="ttdeci">double zbl_weight</div><div class="ttdef"><b>Definition</b> <a href="#l00144">IDPPObjectiveFunction.hpp:144</a></div></div>
 <div class="ttc" id="anamespaceeonc_html"><div class="ttname"><a href="namespaceeonc.html">eonc</a></div><div class="ttdoc">RAII resource manager for the ARTn C library with global synchronization.</div><div class="ttdef"><b>Definition</b> <a href="ARTnSaddleSearch_8cpp_source.html#l00023">ARTnSaddleSearch.cpp:23</a></div></div>
 </div><!-- fragment --></div><!-- contents -->
-</div><!-- doc-content -->
+<footer>    <div class="manual-services" role="group" aria-label="Reading, citations and statistics">
+      <a href="https://antics.turtletech.us/share/77d22360-dabe-4cf4-aeb5-287b1bd3b71f">
+        <img src="../_static/badges/antics-badge.svg" alt="Stats by Antics" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <a href="https://scimap.rgoswami.me/reports/eOn#adoption">
+        <img src="../_static/badges/meerkat-badge.svg" alt="Tracked with Meerkat" width="188" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <a href="https://scimap.rgoswami.me/reports/eOn#citation">
+        <img src="../_static/badges/ookcite-badge.svg" alt="Cite with OokCite" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <a href="https://snapper.turtletech.us/community/">
+        <img src="../_static/badges/snapper-badge.svg" alt="Read with Snapper" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <button type="button" class="sembr-toggle" aria-pressed="false">
+        One sentence per line <span class="sembr-state">off</span>
+      </button>
+      <a class="service-provider" href="https://turtletech.us/">TurtleTech ehf</a>
+      <a class="service-provider" href="https://www.netlify.com/">Hosted by Netlify</a>
+    </div></footer></div><!-- doc-content -->
 </div><!-- container -->
 <!-- Copyright 2020–2026 Rohit Goswami <rog32@hi.is>
      Licensed under the Apache License, Version 2.0 (the "License");

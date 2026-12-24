@@ -31,9 +31,7 @@ import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.mi
 const theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'default';
 mermaid.initialize({ startOnLoad: true, theme: theme });
 </script>
-<!-- Antics analytics -->
-<script defer src="https://antics-api.turtletech.us/antics.js"></script>
-<script>window.antics=window.antics||{event:function(){}};document.addEventListener("click",function(e){var a=e.target.closest("a");if(a&&a.hostname!==location.hostname)antics.event("Outbound Link",{url:a.href});});</script>
+
 <!-- doxyYoda owns presentation; stock doxygen.css is not linked (theme SCSS covers Doxygen classes). -->
 <link href="doxyYoda.min.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript">
@@ -54,7 +52,26 @@ mermaid.initialize({ startOnLoad: true, theme: theme });
   } catch (e) { /* private mode */ }
 })();
 </script>
-</head>
+<!-- Antics analytics -->
+<script defer src="https://antics-api.turtletech.us/antics.js" data-token="9438f6ddcb728b6a45c626bf18d27dba" data-errors="true"></script>
+<script>window.antics=window.antics||{event:function(){}};document.addEventListener('click',function(e){var a=e.target.closest('a');if(a&&a.hostname&&a.hostname!==location.hostname)antics.event('Outbound Link',{url:a.href})});</script>
+<script defer src="https://snapper.turtletech.us/sembr.js" data-sembr-engine="wasm"></script>
+<style>
+.manual-services{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.5rem 1rem;padding:1rem 0;max-width:100%;box-sizing:border-box}
+.manual-services a{display:inline-flex;align-items:center;min-height:44px;max-width:100%}
+.manual-services img{max-width:100%;height:auto}
+html:not([data-sembr]) .manual-services .sembr-toggle{display:none}
+.manual-services button.sembr-toggle{min-height:44px;white-space:normal;color:inherit}
+.manual-services :focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.manual-services .service-provider{font-size:.9em;text-decoration:underline}
+@media(max-width:44rem){
+  article,main,.document,.navigation-next,.navigation-prev,.rgdesc-hero span,.rgdesc-btn{min-width:0;overflow-wrap:anywhere}
+  :is(article,main,.document) :is(code,.literal,.sig,.sig-param,.pre):not(pre *){white-space:normal;overflow-wrap:anywhere}
+  .navigation-next,.navigation-prev,.navigation-title,.navigation-prev span,.navigation-next span{min-width:0;white-space:normal;overflow-wrap:anywhere}
+  :is(article,main,.document) pre{max-width:100%;overflow-x:auto}
+  :is(article,main,.document) table{display:block;max-width:100%;overflow-x:auto}
+}
+</style></head>
 <body>
 <div class="grid-contents">
 <div id="top"><!-- do not remove this div, it is closed by doxygen! -->
@@ -405,10 +422,10 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('MinModeSaddleS
 <div class="ttc" id="aclasseonc_1_1MinModeSaddleSearch_html_a101948e1a967a9b5c5a6aea1ab8f8f9c"><div class="ttname"><a href="classeonc_1_1MinModeSaddleSearch.html#a101948e1a967a9b5c5a6aea1ab8f8f9c">eonc::MinModeSaddleSearch::statusMessage</a></div><div class="ttdeci">static constexpr std::string_view statusMessage(int status)</div><div class="ttdoc">Human-readable message for a status code.</div><div class="ttdef"><b>Definition</b> <a href="#l00058">MinModeSaddleSearch.h:58</a></div></div>
 <div class="ttc" id="aclasseonc_1_1MinModeSaddleSearch_html_a27c1679fbeddcc53598a3b7675296233"><div class="ttname"><a href="classeonc_1_1MinModeSaddleSearch.html#a27c1679fbeddcc53598a3b7675296233">eonc::MinModeSaddleSearch::clearClimbFrames</a></div><div class="ttdeci">void clearClimbFrames()</div><div class="ttdef"><b>Definition</b> <a href="#l00135">MinModeSaddleSearch.h:135</a></div></div>
 <div class="ttc" id="aclasseonc_1_1MinModeSaddleSearch_html_a29872cd5edb3cd9bb0133ffb9fe6c7cc"><div class="ttname"><a href="classeonc_1_1MinModeSaddleSearch.html#a29872cd5edb3cd9bb0133ffb9fe6c7cc">eonc::MinModeSaddleSearch::status</a></div><div class="ttdeci">int status</div><div class="ttdef"><b>Definition</b> <a href="#l00130">MinModeSaddleSearch.h:130</a></div></div>
-<div class="ttc" id="aclasseonc_1_1MinModeSaddleSearch_html_a29d6c618c0552dbe805904bc5c8b404f"><div class="ttname"><a href="classeonc_1_1MinModeSaddleSearch.html#a29d6c618c0552dbe805904bc5c8b404f">eonc::MinModeSaddleSearch::runRetainFrames</a></div><div class="ttdeci">int runRetainFrames(long max_iterations_override=-1)</div><div class="ttdoc">Like run(), but also retain climb ConFrames in memory (same stamps as write_movies climb CON).</div><div class="ttdef"><b>Definition</b> <a href="MinModeSaddleSearch_8cpp_source.html#l00382">MinModeSaddleSearch.cpp:382</a></div></div>
-<div class="ttc" id="aclasseonc_1_1MinModeSaddleSearch_html_a2a691ec70bdc94f5f1869d521bc4fc2f"><div class="ttname"><a href="classeonc_1_1MinModeSaddleSearch.html#a2a691ec70bdc94f5f1869d521bc4fc2f">eonc::MinModeSaddleSearch::getEigenvector</a></div><div class="ttdeci">AtomMatrix getEigenvector()</div><div class="ttdef"><b>Definition</b> <a href="MinModeSaddleSearch_8cpp_source.html#l00830">MinModeSaddleSearch.cpp:830</a></div></div>
-<div class="ttc" id="aclasseonc_1_1MinModeSaddleSearch_html_a2f71d6fe7b5a49eb80ac0c4a8fb04d9e"><div class="ttname"><a href="classeonc_1_1MinModeSaddleSearch.html#a2f71d6fe7b5a49eb80ac0c4a8fb04d9e">eonc::MinModeSaddleSearch::atKnownSaddle</a></div><div class="ttdeci">bool atKnownSaddle() const</div><div class="ttdef"><b>Definition</b> <a href="MinModeSaddleSearch_8cpp_source.html#l00806">MinModeSaddleSearch.cpp:806</a></div></div>
-<div class="ttc" id="aclasseonc_1_1MinModeSaddleSearch_html_a32c8ac4e154a33f738f5c816cad6aecd"><div class="ttname"><a href="classeonc_1_1MinModeSaddleSearch.html#a32c8ac4e154a33f738f5c816cad6aecd">eonc::MinModeSaddleSearch::getEigenvalue</a></div><div class="ttdeci">double getEigenvalue()</div><div class="ttdef"><b>Definition</b> <a href="MinModeSaddleSearch_8cpp_source.html#l00826">MinModeSaddleSearch.cpp:826</a></div></div>
+<div class="ttc" id="aclasseonc_1_1MinModeSaddleSearch_html_a29d6c618c0552dbe805904bc5c8b404f"><div class="ttname"><a href="classeonc_1_1MinModeSaddleSearch.html#a29d6c618c0552dbe805904bc5c8b404f">eonc::MinModeSaddleSearch::runRetainFrames</a></div><div class="ttdeci">int runRetainFrames(long max_iterations_override=-1)</div><div class="ttdoc">Like run(), but also retain climb ConFrames in memory (same stamps as write_movies climb CON).</div><div class="ttdef"><b>Definition</b> <a href="MinModeSaddleSearch_8cpp_source.html#l00375">MinModeSaddleSearch.cpp:375</a></div></div>
+<div class="ttc" id="aclasseonc_1_1MinModeSaddleSearch_html_a2a691ec70bdc94f5f1869d521bc4fc2f"><div class="ttname"><a href="classeonc_1_1MinModeSaddleSearch.html#a2a691ec70bdc94f5f1869d521bc4fc2f">eonc::MinModeSaddleSearch::getEigenvector</a></div><div class="ttdeci">AtomMatrix getEigenvector()</div><div class="ttdef"><b>Definition</b> <a href="MinModeSaddleSearch_8cpp_source.html#l00823">MinModeSaddleSearch.cpp:823</a></div></div>
+<div class="ttc" id="aclasseonc_1_1MinModeSaddleSearch_html_a2f71d6fe7b5a49eb80ac0c4a8fb04d9e"><div class="ttname"><a href="classeonc_1_1MinModeSaddleSearch.html#a2f71d6fe7b5a49eb80ac0c4a8fb04d9e">eonc::MinModeSaddleSearch::atKnownSaddle</a></div><div class="ttdeci">bool atKnownSaddle() const</div><div class="ttdef"><b>Definition</b> <a href="MinModeSaddleSearch_8cpp_source.html#l00799">MinModeSaddleSearch.cpp:799</a></div></div>
+<div class="ttc" id="aclasseonc_1_1MinModeSaddleSearch_html_a32c8ac4e154a33f738f5c816cad6aecd"><div class="ttname"><a href="classeonc_1_1MinModeSaddleSearch.html#a32c8ac4e154a33f738f5c816cad6aecd">eonc::MinModeSaddleSearch::getEigenvalue</a></div><div class="ttdeci">double getEigenvalue()</div><div class="ttdef"><b>Definition</b> <a href="MinModeSaddleSearch_8cpp_source.html#l00819">MinModeSaddleSearch.cpp:819</a></div></div>
 <div class="ttc" id="aclasseonc_1_1MinModeSaddleSearch_html_a369b25b3a99839d54d68fc4b080503a4"><div class="ttname"><a href="classeonc_1_1MinModeSaddleSearch.html#a369b25b3a99839d54d68fc4b080503a4">eonc::MinModeSaddleSearch::knownSaddleEnergies_</a></div><div class="ttdeci">std::vector&lt; double &gt; knownSaddleEnergies_</div><div class="ttdef"><b>Definition</b> <a href="#l00156">MinModeSaddleSearch.h:156</a></div></div>
 <div class="ttc" id="aclasseonc_1_1MinModeSaddleSearch_html_a413c19144a8a0b06d331d3982336dc43"><div class="ttname"><a href="classeonc_1_1MinModeSaddleSearch.html#a413c19144a8a0b06d331d3982336dc43">eonc::MinModeSaddleSearch::forcecalls</a></div><div class="ttdeci">int forcecalls</div><div class="ttdef"><b>Definition</b> <a href="#l00128">MinModeSaddleSearch.h:128</a></div></div>
 <div class="ttc" id="aclasseonc_1_1MinModeSaddleSearch_html_a4a5c4ebad104382ef600037faafd5960"><div class="ttname"><a href="classeonc_1_1MinModeSaddleSearch.html#a4a5c4ebad104382ef600037faafd5960">eonc::MinModeSaddleSearch::Status</a></div><div class="ttdeci">Status</div><div class="ttdef"><b>Definition</b> <a href="#l00029">MinModeSaddleSearch.h:29</a></div></div>
@@ -449,11 +466,11 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('MinModeSaddleS
 <div class="ttc" id="aclasseonc_1_1MinModeSaddleSearch_html_ab862754afc29aa9a86b1b7e3db061db0"><div class="ttname"><a href="classeonc_1_1MinModeSaddleSearch.html#ab862754afc29aa9a86b1b7e3db061db0">eonc::MinModeSaddleSearch::reactantEnergy</a></div><div class="ttdeci">double reactantEnergy</div><div class="ttdef"><b>Definition</b> <a href="#l00154">MinModeSaddleSearch.h:154</a></div></div>
 <div class="ttc" id="aclasseonc_1_1MinModeSaddleSearch_html_abbfcbc25d5bf9e566f6e1195454133d0"><div class="ttname"><a href="classeonc_1_1MinModeSaddleSearch.html#abbfcbc25d5bf9e566f6e1195454133d0">eonc::MinModeSaddleSearch::matter</a></div><div class="ttdeci">std::shared_ptr&lt; Matter &gt; matter</div><div class="ttdef"><b>Definition</b> <a href="#l00151">MinModeSaddleSearch.h:151</a></div></div>
 <div class="ttc" id="aclasseonc_1_1MinModeSaddleSearch_html_abec306e58d3fd1d4d1bb710ab5d6cf9f"><div class="ttname"><a href="classeonc_1_1MinModeSaddleSearch.html#abec306e58d3fd1d4d1bb710ab5d6cf9f">eonc::MinModeSaddleSearch::getIterationCount</a></div><div class="ttdeci">int getIterationCount() const override</div><div class="ttdef"><b>Definition</b> <a href="#l00118">MinModeSaddleSearch.h:118</a></div></div>
-<div class="ttc" id="aclasseonc_1_1MinModeSaddleSearch_html_abf9467dfa3ccc5ef058bb18fa2bf3325"><div class="ttname"><a href="classeonc_1_1MinModeSaddleSearch.html#abf9467dfa3ccc5ef058bb18fa2bf3325">eonc::MinModeSaddleSearch::run</a></div><div class="ttdeci">int run() override</div><div class="ttdef"><b>Definition</b> <a href="MinModeSaddleSearch_8cpp_source.html#l00378">MinModeSaddleSearch.cpp:378</a></div></div>
+<div class="ttc" id="aclasseonc_1_1MinModeSaddleSearch_html_abf9467dfa3ccc5ef058bb18fa2bf3325"><div class="ttname"><a href="classeonc_1_1MinModeSaddleSearch.html#abf9467dfa3ccc5ef058bb18fa2bf3325">eonc::MinModeSaddleSearch::run</a></div><div class="ttdeci">int run() override</div><div class="ttdef"><b>Definition</b> <a href="MinModeSaddleSearch_8cpp_source.html#l00371">MinModeSaddleSearch.cpp:371</a></div></div>
 <div class="ttc" id="aclasseonc_1_1MinModeSaddleSearch_html_ac15142a8a3551209dae7c5aab21aeb5d"><div class="ttname"><a href="classeonc_1_1MinModeSaddleSearch.html#ac15142a8a3551209dae7c5aab21aeb5d">eonc::MinModeSaddleSearch::finalizeClimbStatus</a></div><div class="ttdeci">static constexpr int finalizeClimbStatus(int climbStatus, bool objectiveConverged) noexcept</div><div class="ttdoc">Issue #20 policy: never leave climb as STATUS_GOOD when the climb objective is still unconverged (unf...</div><div class="ttdef"><b>Definition</b> <a href="#l00095">MinModeSaddleSearch.h:95</a></div></div>
 <div class="ttc" id="aclasseonc_1_1MinModeSaddleSearch_html_ac54b06d284e6f75eaa23cc5438e9a7ff"><div class="ttname"><a href="classeonc_1_1MinModeSaddleSearch.html#ac54b06d284e6f75eaa23cc5438e9a7ff">eonc::MinModeSaddleSearch::minModeMethod</a></div><div class="ttdeci">std::shared_ptr&lt; EigenmodeStrategy &gt; minModeMethod</div><div class="ttdef"><b>Definition</b> <a href="#l00153">MinModeSaddleSearch.h:153</a></div></div>
 <div class="ttc" id="aclasseonc_1_1MinModeSaddleSearch_html_acc9507795cf60078c8b0cd8618ad7078"><div class="ttname"><a href="classeonc_1_1MinModeSaddleSearch.html#acc9507795cf60078c8b0cd8618ad7078">eonc::MinModeSaddleSearch::getMatter</a></div><div class="ttdeci">std::shared_ptr&lt; Matter &gt; getMatter() const</div><div class="ttdef"><b>Definition</b> <a href="#l00120">MinModeSaddleSearch.h:120</a></div></div>
-<div class="ttc" id="aclasseonc_1_1MinModeSaddleSearch_html_ad0b1c69ebb9f3773f1119da3553bac1b"><div class="ttname"><a href="classeonc_1_1MinModeSaddleSearch.html#ad0b1c69ebb9f3773f1119da3553bac1b">eonc::MinModeSaddleSearch::setKnownSaddles</a></div><div class="ttdeci">void setKnownSaddles(std::vector&lt; AtomMatrix &gt; positions, std::vector&lt; double &gt; energies)</div><div class="ttdoc">Saddles the server already holds for this state (positions, energies).</div><div class="ttdef"><b>Definition</b> <a href="MinModeSaddleSearch_8cpp_source.html#l00796">MinModeSaddleSearch.cpp:796</a></div></div>
+<div class="ttc" id="aclasseonc_1_1MinModeSaddleSearch_html_ad0b1c69ebb9f3773f1119da3553bac1b"><div class="ttname"><a href="classeonc_1_1MinModeSaddleSearch.html#ad0b1c69ebb9f3773f1119da3553bac1b">eonc::MinModeSaddleSearch::setKnownSaddles</a></div><div class="ttdeci">void setKnownSaddles(std::vector&lt; AtomMatrix &gt; positions, std::vector&lt; double &gt; energies)</div><div class="ttdoc">Saddles the server already holds for this state (positions, energies).</div><div class="ttdef"><b>Definition</b> <a href="MinModeSaddleSearch_8cpp_source.html#l00789">MinModeSaddleSearch.cpp:789</a></div></div>
 <div class="ttc" id="aclasseonc_1_1MinModeSaddleSearch_html_ad528e4d21455905c160627f78eddf89e"><div class="ttname"><a href="classeonc_1_1MinModeSaddleSearch.html#ad528e4d21455905c160627f78eddf89e">eonc::MinModeSaddleSearch::~MinModeSaddleSearch</a></div><div class="ttdeci">~MinModeSaddleSearch()=default</div></div>
 <div class="ttc" id="aclasseonc_1_1MinModeSaddleSearch_html_ad967ec550489e4d27f064cb290c156b5"><div class="ttname"><a href="classeonc_1_1MinModeSaddleSearch.html#ad967ec550489e4d27f064cb290c156b5">eonc::MinModeSaddleSearch::knownSaddlePositions_</a></div><div class="ttdeci">std::vector&lt; AtomMatrix &gt; knownSaddlePositions_</div><div class="ttdef"><b>Definition</b> <a href="#l00155">MinModeSaddleSearch.h:155</a></div></div>
 <div class="ttc" id="aclasseonc_1_1MinModeSaddleSearch_html_af9abcc57d62832fe9ec0097339a23681"><div class="ttname"><a href="classeonc_1_1MinModeSaddleSearch.html#af9abcc57d62832fe9ec0097339a23681">eonc::MinModeSaddleSearch::getForceCalls</a></div><div class="ttdeci">int getForceCalls() const override</div><div class="ttdef"><b>Definition</b> <a href="#l00119">MinModeSaddleSearch.h:119</a></div></div>
@@ -463,7 +480,25 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('MinModeSaddleS
 <div class="ttc" id="anamespaceeonc_html"><div class="ttname"><a href="namespaceeonc.html">eonc</a></div><div class="ttdoc">RAII resource manager for the ARTn C library with global synchronization.</div><div class="ttdef"><b>Definition</b> <a href="ARTnSaddleSearch_8cpp_source.html#l00023">ARTnSaddleSearch.cpp:23</a></div></div>
 <div class="ttc" id="astructeonc_1_1log_1_1Scoped_html"><div class="ttname"><a href="structeonc_1_1log_1_1Scoped.html">eonc::log::Scoped</a></div><div class="ttdoc">RAII helper for class-scoped logging.</div><div class="ttdef"><b>Definition</b> <a href="EonLogger_8h_source.html#l00382">EonLogger.h:382</a></div></div>
 </div><!-- fragment --></div><!-- contents -->
-</div><!-- doc-content -->
+<footer>    <div class="manual-services" role="group" aria-label="Reading, citations and statistics">
+      <a href="https://antics.turtletech.us/share/77d22360-dabe-4cf4-aeb5-287b1bd3b71f">
+        <img src="../_static/badges/antics-badge.svg" alt="Stats by Antics" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <a href="https://scimap.rgoswami.me/reports/eOn#adoption">
+        <img src="../_static/badges/meerkat-badge.svg" alt="Tracked with Meerkat" width="188" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <a href="https://scimap.rgoswami.me/reports/eOn#citation">
+        <img src="../_static/badges/ookcite-badge.svg" alt="Cite with OokCite" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <a href="https://snapper.turtletech.us/community/">
+        <img src="../_static/badges/snapper-badge.svg" alt="Read with Snapper" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <button type="button" class="sembr-toggle" aria-pressed="false">
+        One sentence per line <span class="sembr-state">off</span>
+      </button>
+      <a class="service-provider" href="https://turtletech.us/">TurtleTech ehf</a>
+      <a class="service-provider" href="https://www.netlify.com/">Hosted by Netlify</a>
+    </div></footer></div><!-- doc-content -->
 </div><!-- container -->
 <!-- Copyright 2020–2026 Rohit Goswami <rog32@hi.is>
      Licensed under the Apache License, Version 2.0 (the "License");

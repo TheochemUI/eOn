@@ -40,9 +40,7 @@ import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.mi
 const theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'default';
 mermaid.initialize({ startOnLoad: true, theme: theme });
 </script>
-<!-- Antics analytics -->
-<script defer src="https://antics-api.turtletech.us/antics.js"></script>
-<script>window.antics=window.antics||{event:function(){}};document.addEventListener("click",function(e){var a=e.target.closest("a");if(a&&a.hostname!==location.hostname)antics.event("Outbound Link",{url:a.href});});</script>
+
 <!-- doxyYoda owns presentation; stock doxygen.css is not linked (theme SCSS covers Doxygen classes). -->
 <link href="doxyYoda.min.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript">
@@ -63,7 +61,26 @@ mermaid.initialize({ startOnLoad: true, theme: theme });
   } catch (e) { /* private mode */ }
 })();
 </script>
-</head>
+<!-- Antics analytics -->
+<script defer src="https://antics-api.turtletech.us/antics.js" data-token="9438f6ddcb728b6a45c626bf18d27dba" data-errors="true"></script>
+<script>window.antics=window.antics||{event:function(){}};document.addEventListener('click',function(e){var a=e.target.closest('a');if(a&&a.hostname&&a.hostname!==location.hostname)antics.event('Outbound Link',{url:a.href})});</script>
+<script defer src="https://snapper.turtletech.us/sembr.js" data-sembr-engine="wasm"></script>
+<style>
+.manual-services{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.5rem 1rem;padding:1rem 0;max-width:100%;box-sizing:border-box}
+.manual-services a{display:inline-flex;align-items:center;min-height:44px;max-width:100%}
+.manual-services img{max-width:100%;height:auto}
+html:not([data-sembr]) .manual-services .sembr-toggle{display:none}
+.manual-services button.sembr-toggle{min-height:44px;white-space:normal;color:inherit}
+.manual-services :focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.manual-services .service-provider{font-size:.9em;text-decoration:underline}
+@media(max-width:44rem){
+  article,main,.document,.navigation-next,.navigation-prev,.rgdesc-hero span,.rgdesc-btn{min-width:0;overflow-wrap:anywhere}
+  :is(article,main,.document) :is(code,.literal,.sig,.sig-param,.pre):not(pre *){white-space:normal;overflow-wrap:anywhere}
+  .navigation-next,.navigation-prev,.navigation-title,.navigation-prev span,.navigation-next span{min-width:0;white-space:normal;overflow-wrap:anywhere}
+  :is(article,main,.document) pre{max-width:100%;overflow-x:auto}
+  :is(article,main,.document) table{display:block;max-width:100%;overflow-x:auto}
+}
+</style></head>
 <body>
 <div class="grid-contents">
 <div id="top"><!-- do not remove this div, it is closed by doxygen! -->
@@ -254,7 +271,6 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('classeonc_1_1Z
 Public Member Functions</h2></td></tr>
 <tr class="memitem:a7ce4c2d84bf45cc62eecb56cdb13e83a" id="r_a7ce4c2d84bf45cc62eecb56cdb13e83a"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a7ce4c2d84bf45cc62eecb56cdb13e83a">ZBLRepulsiveIDPPObjective</a> (std::shared_ptr&lt; <a class="el" href="classeonc_1_1ObjectiveFunction.html#a7539f6688c5b9e68654bf0a8762e8c34">ObjectiveFunction</a> &gt; idpp, std::shared_ptr&lt; <a class="el" href="classeonc_1_1Potential.html">Potential</a> &gt; zbl, std::vector&lt; <a class="el" href="classMatter.html">Matter</a> &gt; &amp;p, const <a class="el" href="classParameters.html">Parameters</a> &amp;params, double weight=1.0)</td></tr>
 <tr class="memitem:a260d15f235d06ae312d14edebedad6c7" id="r_a260d15f235d06ae312d14edebedad6c7"><td class="memItemLeft">double&#160;</td><td class="memItemRight"><a class="el" href="#a260d15f235d06ae312d14edebedad6c7">getEnergy</a> () override</td></tr>
-<tr class="memitem:a04c8ad56f2fa01a646594a8c6c4d2ed4" id="r_a04c8ad56f2fa01a646594a8c6c4d2ed4"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a04c8ad56f2fa01a646594a8c6c4d2ed4">gradientMatchesEnergy</a> () const override</td></tr>
 <tr class="memitem:ad74a5737ea8d57236b8b5e0ac4221ebd" id="r_ad74a5737ea8d57236b8b5e0ac4221ebd"><td class="memItemLeft">VectorXd&#160;</td><td class="memItemRight"><a class="el" href="#ad74a5737ea8d57236b8b5e0ac4221ebd">getGradient</a> (bool fdstep=false) override</td></tr>
 <tr class="memitem:a40a01577f1935accb593eca541e0653a" id="r_a40a01577f1935accb593eca541e0653a"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a40a01577f1935accb593eca541e0653a">setPositions</a> (const VectorXd &amp;x) override</td></tr>
 <tr class="memitem:ade4690f7ad170f9285ccee04fe5b9924" id="r_ade4690f7ad170f9285ccee04fe5b9924"><td class="memItemLeft">VectorXd&#160;</td><td class="memItemRight"><a class="el" href="#ade4690f7ad170f9285ccee04fe5b9924">getPositions</a> () override</td></tr>
@@ -266,6 +282,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a7539f6688c5b9e68654bf0a8762e8c34 inherit pub_methods_classeonc_1_1ObjectiveFunction" id="r_a7539f6688c5b9e68654bf0a8762e8c34"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="classeonc_1_1ObjectiveFunction.html#a7539f6688c5b9e68654bf0a8762e8c34">ObjectiveFunction</a> (const <a class="el" href="classParameters.html">Parameters</a> &amp;paramsPassed)</td></tr>
 <tr class="memitem:a2757b1b7f7d80d47c033ee32adb8d667 inherit pub_methods_classeonc_1_1ObjectiveFunction" id="r_a2757b1b7f7d80d47c033ee32adb8d667"><td class="memItemLeft">virtual&#160;</td><td class="memItemRight"><a class="el" href="classeonc_1_1ObjectiveFunction.html#a2757b1b7f7d80d47c033ee32adb8d667">~ObjectiveFunction</a> ()</td></tr>
 <tr class="memitem:a1b411c5e39f354a9ec1058e84c172e54 inherit pub_methods_classeonc_1_1ObjectiveFunction" id="r_a1b411c5e39f354a9ec1058e84c172e54"><td class="memItemLeft">virtual bool&#160;</td><td class="memItemRight"><a class="el" href="classeonc_1_1ObjectiveFunction.html#a1b411c5e39f354a9ec1058e84c172e54">supportsFiniteDifferenceCurvature</a> () const</td></tr>
+<tr class="memitem:aa9f96f1fb32c3cdf731ce3ee44050f4c inherit pub_methods_classeonc_1_1ObjectiveFunction" id="r_aa9f96f1fb32c3cdf731ce3ee44050f4c"><td class="memItemLeft">virtual bool&#160;</td><td class="memItemRight"><a class="el" href="classeonc_1_1ObjectiveFunction.html#aa9f96f1fb32c3cdf731ce3ee44050f4c">gradientMatchesEnergy</a> () const</td></tr>
 <tr class="memitem:aed670e2d912830cd74f380930905a874 inherit pub_methods_classeonc_1_1ObjectiveFunction" id="r_aed670e2d912830cd74f380930905a874"><td class="memItemLeft">virtual bool&#160;</td><td class="memItemRight"><a class="el" href="classeonc_1_1ObjectiveFunction.html#aed670e2d912830cd74f380930905a874">pastClimbCeiling</a> ()</td></tr>
 <tr class="memitem:aeeaefd073a29b4e005f8a958684f296f inherit pub_methods_classeonc_1_1ObjectiveFunction" id="r_aeeaefd073a29b4e005f8a958684f296f"><td class="memItemLeft">virtual bool&#160;</td><td class="memItemRight"><a class="el" href="classeonc_1_1ObjectiveFunction.html#aeeaefd073a29b4e005f8a958684f296f">reuseDisplacementCurvature</a> () const</td></tr>
 <tr class="memitem:aa52b364b8d8eb6fcb6cddc409aaa6691 inherit pub_methods_classeonc_1_1ObjectiveFunction" id="r_aa52b364b8d8eb6fcb6cddc409aaa6691"><td class="memItemLeft">virtual std::optional&lt; double &gt;&#160;</td><td class="memItemRight"><a class="el" href="classeonc_1_1ObjectiveFunction.html#aa52b364b8d8eb6fcb6cddc409aaa6691">knownCurvature</a> () const</td></tr>
@@ -465,8 +482,11 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Implements <a class="el" href="classeonc_1_1ObjectiveFunction.html#ac33d8c01a468c94e97e46add563a21c2">eonc::ObjectiveFunction</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="IDPPObjectiveFunction_8hpp_source.html#l00155">155</a> of file <a class="el" href="IDPPObjectiveFunction_8hpp_source.html">IDPPObjectiveFunction.hpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  155</span>{ <span class="keywordflow">return</span> <a class="code hl_variable" href="#a731ba6e0e25013e977ae9c21594cbd69">idpp_obj</a>-&gt;getEnergy(); }</div>
+<p class="definition">Definition at line <a class="el" href="IDPPObjectiveFunction_8hpp_source.html#l00153">153</a> of file <a class="el" href="IDPPObjectiveFunction_8hpp_source.html">IDPPObjectiveFunction.hpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  153</span>                              {</div>
+<div class="line"><span class="lineno">  154</span>    <span class="comment">// IDPP &quot;Energy&quot; (Residual) + ZBL Energy</span></div>
+<div class="line"><span class="lineno">  155</span>    <span class="keywordflow">return</span> <a class="code hl_variable" href="#a731ba6e0e25013e977ae9c21594cbd69">idpp_obj</a>-&gt;getEnergy();</div>
+<div class="line"><span class="lineno">  156</span>  }</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -560,36 +580,6 @@ Additional Inherited Members</h2></td></tr>
 
 <p class="definition">Definition at line <a class="el" href="IDPPObjectiveFunction_8hpp_source.html#l00193">193</a> of file <a class="el" href="IDPPObjectiveFunction_8hpp_source.html">IDPPObjectiveFunction.hpp</a>.</p>
 <div class="fragment"><div class="line"><span class="lineno">  193</span>{ <span class="keywordflow">return</span> <a class="code hl_variable" href="#a731ba6e0e25013e977ae9c21594cbd69">idpp_obj</a>-&gt;getPositions(); }</div>
-</div><!-- fragment -->
-</div>
-</div>
-<a id="a04c8ad56f2fa01a646594a8c6c4d2ed4" name="a04c8ad56f2fa01a646594a8c6c4d2ed4"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a04c8ad56f2fa01a646594a8c6c4d2ed4">&#9670;&#160;</a></span>gradientMatchesEnergy()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">bool eonc::ZBLRepulsiveIDPPObjective::gradientMatchesEnergy </td>
-          <td>(</td>
-          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
-          <td> const</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Reimplemented from <a class="el" href="classeonc_1_1ObjectiveFunction.html#aa9f96f1fb32c3cdf731ce3ee44050f4c">eonc::ObjectiveFunction</a>.</p>
-
-<p class="definition">Definition at line <a class="el" href="IDPPObjectiveFunction_8hpp_source.html#l00156">156</a> of file <a class="el" href="IDPPObjectiveFunction_8hpp_source.html">IDPPObjectiveFunction.hpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  156</span>{ <span class="keywordflow">return</span> <span class="keyword">false</span>; }</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -722,7 +712,25 @@ Additional Inherited Members</h2></td></tr>
 <li>/home/runner/work/eOn/eOn/include/eon/<a class="el" href="IDPPObjectiveFunction_8hpp_source.html">IDPPObjectiveFunction.hpp</a></li>
 </ul>
 </div><!-- contents -->
-</div><!-- doc-content -->
+<footer>    <div class="manual-services" role="group" aria-label="Reading, citations and statistics">
+      <a href="https://antics.turtletech.us/share/77d22360-dabe-4cf4-aeb5-287b1bd3b71f">
+        <img src="../_static/badges/antics-badge.svg" alt="Stats by Antics" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <a href="https://scimap.rgoswami.me/reports/eOn#adoption">
+        <img src="../_static/badges/meerkat-badge.svg" alt="Tracked with Meerkat" width="188" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <a href="https://scimap.rgoswami.me/reports/eOn#citation">
+        <img src="../_static/badges/ookcite-badge.svg" alt="Cite with OokCite" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <a href="https://snapper.turtletech.us/community/">
+        <img src="../_static/badges/snapper-badge.svg" alt="Read with Snapper" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <button type="button" class="sembr-toggle" aria-pressed="false">
+        One sentence per line <span class="sembr-state">off</span>
+      </button>
+      <a class="service-provider" href="https://turtletech.us/">TurtleTech ehf</a>
+      <a class="service-provider" href="https://www.netlify.com/">Hosted by Netlify</a>
+    </div></footer></div><!-- doc-content -->
 <div id="page-nav" class="page-nav-panel">
 <div id="page-nav-resize-handle"></div>
 <div id="page-nav-tree">

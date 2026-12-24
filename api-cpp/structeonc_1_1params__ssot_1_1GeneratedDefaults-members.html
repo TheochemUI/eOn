@@ -40,9 +40,7 @@ import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.mi
 const theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'default';
 mermaid.initialize({ startOnLoad: true, theme: theme });
 </script>
-<!-- Antics analytics -->
-<script defer src="https://antics-api.turtletech.us/antics.js"></script>
-<script>window.antics=window.antics||{event:function(){}};document.addEventListener("click",function(e){var a=e.target.closest("a");if(a&&a.hostname!==location.hostname)antics.event("Outbound Link",{url:a.href});});</script>
+
 <!-- doxyYoda owns presentation; stock doxygen.css is not linked (theme SCSS covers Doxygen classes). -->
 <link href="doxyYoda.min.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript">
@@ -63,7 +61,26 @@ mermaid.initialize({ startOnLoad: true, theme: theme });
   } catch (e) { /* private mode */ }
 })();
 </script>
-</head>
+<!-- Antics analytics -->
+<script defer src="https://antics-api.turtletech.us/antics.js" data-token="9438f6ddcb728b6a45c626bf18d27dba" data-errors="true"></script>
+<script>window.antics=window.antics||{event:function(){}};document.addEventListener('click',function(e){var a=e.target.closest('a');if(a&&a.hostname&&a.hostname!==location.hostname)antics.event('Outbound Link',{url:a.href})});</script>
+<script defer src="https://snapper.turtletech.us/sembr.js" data-sembr-engine="wasm"></script>
+<style>
+.manual-services{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.5rem 1rem;padding:1rem 0;max-width:100%;box-sizing:border-box}
+.manual-services a{display:inline-flex;align-items:center;min-height:44px;max-width:100%}
+.manual-services img{max-width:100%;height:auto}
+html:not([data-sembr]) .manual-services .sembr-toggle{display:none}
+.manual-services button.sembr-toggle{min-height:44px;white-space:normal;color:inherit}
+.manual-services :focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.manual-services .service-provider{font-size:.9em;text-decoration:underline}
+@media(max-width:44rem){
+  article,main,.document,.navigation-next,.navigation-prev,.rgdesc-hero span,.rgdesc-btn{min-width:0;overflow-wrap:anywhere}
+  :is(article,main,.document) :is(code,.literal,.sig,.sig-param,.pre):not(pre *){white-space:normal;overflow-wrap:anywhere}
+  .navigation-next,.navigation-prev,.navigation-title,.navigation-prev span,.navigation-next span{min-width:0;white-space:normal;overflow-wrap:anywhere}
+  :is(article,main,.document) pre{max-width:100%;overflow-x:auto}
+  :is(article,main,.document) table{display:block;max-width:100%;overflow-x:auto}
+}
+</style></head>
 <body>
 <div class="grid-contents">
 <div id="top"><!-- do not remove this div, it is closed by doxygen! -->
@@ -244,26 +261,6 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('structeonc_1_1
   <tr class="odd"><td class="entry"><a class="el" href="structeonc_1_1params__ssot_1_1GeneratedDefaults.html#a18e2bb15dd95a6b89ebcc5be931e0110">DYNAMICS_PATH_PILE_TAU</a></td><td class="entry"><a class="el" href="structeonc_1_1params__ssot_1_1GeneratedDefaults.html">eonc::params_ssot::GeneratedDefaults</a></td><td class="entry"><span class="mlabel">static</span></td></tr>
   <tr class="even"><td class="entry"><a class="el" href="structeonc_1_1params__ssot_1_1GeneratedDefaults.html#a579e0f279831999777931ccdd5b2cbd5">DYNAMICS_PATH_SEED</a></td><td class="entry"><a class="el" href="structeonc_1_1params__ssot_1_1GeneratedDefaults.html">eonc::params_ssot::GeneratedDefaults</a></td><td class="entry"><span class="mlabel">static</span></td></tr>
   <tr class="odd"><td class="entry"><a class="el" href="structeonc_1_1params__ssot_1_1GeneratedDefaults.html#ad24df837272fc4052fb4c6e340f9aa3b">DYNAMICS_PATH_SPRINGS</a></td><td class="entry"><a class="el" href="structeonc_1_1params__ssot_1_1GeneratedDefaults.html">eonc::params_ssot::GeneratedDefaults</a></td><td class="entry"><span class="mlabel">static</span></td></tr>
-  <tr class="even"><td class="entry"><a class="el" href="structeonc_1_1params__ssot_1_1GeneratedDefaults.html#a1de212ba789862be6eda85912d306839">GPRPOT_ANSWER_OUTSIDE_SUPPORT</a></td><td class="entry"><a class="el" href="structeonc_1_1params__ssot_1_1GeneratedDefaults.html">eonc::params_ssot::GeneratedDefaults</a></td><td class="entry"><span class="mlabel">static</span></td></tr>
-  <tr class="odd"><td class="entry"><a class="el" href="structeonc_1_1params__ssot_1_1GeneratedDefaults.html#a8a00dea86e0020729aea0f71b70df555">GPRPOT_FIT_OBJECTIVE</a></td><td class="entry"><a class="el" href="structeonc_1_1params__ssot_1_1GeneratedDefaults.html">eonc::params_ssot::GeneratedDefaults</a></td><td class="entry"><span class="mlabel">static</span></td></tr>
-  <tr class="even"><td class="entry"><a class="el" href="structeonc_1_1params__ssot_1_1GeneratedDefaults.html#ad9a6630559981f780ec676270228052e">GPRPOT_FROZEN_ACTIVATION_RADIUS</a></td><td class="entry"><a class="el" href="structeonc_1_1params__ssot_1_1GeneratedDefaults.html">eonc::params_ssot::GeneratedDefaults</a></td><td class="entry"><span class="mlabel">static</span></td></tr>
-  <tr class="odd"><td class="entry"><a class="el" href="structeonc_1_1params__ssot_1_1GeneratedDefaults.html#a9526b77f24addbd73e5e4c0337ec7b70">GPRPOT_FUNCTION_TOLERANCE</a></td><td class="entry"><a class="el" href="structeonc_1_1params__ssot_1_1GeneratedDefaults.html">eonc::params_ssot::GeneratedDefaults</a></td><td class="entry"><span class="mlabel">static</span></td></tr>
-  <tr class="even"><td class="entry"><a class="el" href="structeonc_1_1params__ssot_1_1GeneratedDefaults.html#a06b700b3264326328ec6dd11e159d15f">GPRPOT_JITTER_VARIANCE</a></td><td class="entry"><a class="el" href="structeonc_1_1params__ssot_1_1GeneratedDefaults.html">eonc::params_ssot::GeneratedDefaults</a></td><td class="entry"><span class="mlabel">static</span></td></tr>
-  <tr class="odd"><td class="entry"><a class="el" href="structeonc_1_1params__ssot_1_1GeneratedDefaults.html#a3eee86a285d8b0e06ab22c5266bf6020">GPRPOT_LIBRARY_PATH</a></td><td class="entry"><a class="el" href="structeonc_1_1params__ssot_1_1GeneratedDefaults.html">eonc::params_ssot::GeneratedDefaults</a></td><td class="entry"><span class="mlabel">static</span></td></tr>
-  <tr class="even"><td class="entry"><a class="el" href="structeonc_1_1params__ssot_1_1GeneratedDefaults.html#acf2c45872a060f68bcd4fbe458852a31">GPRPOT_LIKELIHOOD_NOISE_VARIANCE</a></td><td class="entry"><a class="el" href="structeonc_1_1params__ssot_1_1GeneratedDefaults.html">eonc::params_ssot::GeneratedDefaults</a></td><td class="entry"><span class="mlabel">static</span></td></tr>
-  <tr class="odd"><td class="entry"><a class="el" href="structeonc_1_1params__ssot_1_1GeneratedDefaults.html#a34f62a2ea76f3915dd2d4c699dfadbf3">GPRPOT_MAX_ITERATIONS</a></td><td class="entry"><a class="el" href="structeonc_1_1params__ssot_1_1GeneratedDefaults.html">eonc::params_ssot::GeneratedDefaults</a></td><td class="entry"><span class="mlabel">static</span></td></tr>
-  <tr class="even"><td class="entry"><a class="el" href="structeonc_1_1params__ssot_1_1GeneratedDefaults.html#a78f46830756d77bd96d6c82ef5ea2152">GPRPOT_MODEL_PATH</a></td><td class="entry"><a class="el" href="structeonc_1_1params__ssot_1_1GeneratedDefaults.html">eonc::params_ssot::GeneratedDefaults</a></td><td class="entry"><span class="mlabel">static</span></td></tr>
-  <tr class="odd"><td class="entry"><a class="el" href="structeonc_1_1params__ssot_1_1GeneratedDefaults.html#a573645285946f6ee81c205bfc01c1800">GPRPOT_POSTERIOR_SOLVER</a></td><td class="entry"><a class="el" href="structeonc_1_1params__ssot_1_1GeneratedDefaults.html">eonc::params_ssot::GeneratedDefaults</a></td><td class="entry"><span class="mlabel">static</span></td></tr>
-  <tr class="even"><td class="entry"><a class="el" href="structeonc_1_1params__ssot_1_1GeneratedDefaults.html#ad84ee34b9ec046e40414fbd732da31bb">GPRPOT_PREDICT_VARIANCE</a></td><td class="entry"><a class="el" href="structeonc_1_1params__ssot_1_1GeneratedDefaults.html">eonc::params_ssot::GeneratedDefaults</a></td><td class="entry"><span class="mlabel">static</span></td></tr>
-  <tr class="odd"><td class="entry"><a class="el" href="structeonc_1_1params__ssot_1_1GeneratedDefaults.html#a7c5badfc4e0f3243c550f66a4fa31805">GPRPOT_PRIOR_MEAN</a></td><td class="entry"><a class="el" href="structeonc_1_1params__ssot_1_1GeneratedDefaults.html">eonc::params_ssot::GeneratedDefaults</a></td><td class="entry"><span class="mlabel">static</span></td></tr>
-  <tr class="even"><td class="entry"><a class="el" href="structeonc_1_1params__ssot_1_1GeneratedDefaults.html#a442c28f56187b075d5451b42514ad21e">GPRPOT_PROCESS</a></td><td class="entry"><a class="el" href="structeonc_1_1params__ssot_1_1GeneratedDefaults.html">eonc::params_ssot::GeneratedDefaults</a></td><td class="entry"><span class="mlabel">static</span></td></tr>
-  <tr class="odd"><td class="entry"><a class="el" href="structeonc_1_1params__ssot_1_1GeneratedDefaults.html#af7205225673196e81a0d67952187f1a6">GPRPOT_RFF_FEATURES</a></td><td class="entry"><a class="el" href="structeonc_1_1params__ssot_1_1GeneratedDefaults.html">eonc::params_ssot::GeneratedDefaults</a></td><td class="entry"><span class="mlabel">static</span></td></tr>
-  <tr class="even"><td class="entry"><a class="el" href="structeonc_1_1params__ssot_1_1GeneratedDefaults.html#aa1710f15788c21253d96b8bcdebd3695">GPRPOT_RFF_FORCE_TOLERANCE_FRACTION</a></td><td class="entry"><a class="el" href="structeonc_1_1params__ssot_1_1GeneratedDefaults.html">eonc::params_ssot::GeneratedDefaults</a></td><td class="entry"><span class="mlabel">static</span></td></tr>
-  <tr class="odd"><td class="entry"><a class="el" href="structeonc_1_1params__ssot_1_1GeneratedDefaults.html#a4ba4925f3418d048b7c7551b3f783ac0">GPRPOT_SOLUTION_TOLERANCE</a></td><td class="entry"><a class="el" href="structeonc_1_1params__ssot_1_1GeneratedDefaults.html">eonc::params_ssot::GeneratedDefaults</a></td><td class="entry"><span class="mlabel">static</span></td></tr>
-  <tr class="even"><td class="entry"><a class="el" href="structeonc_1_1params__ssot_1_1GeneratedDefaults.html#a954284f2781ee9fa0025c4c3aeab1f98">GPRPOT_STUDENT_T_SCALE</a></td><td class="entry"><a class="el" href="structeonc_1_1params__ssot_1_1GeneratedDefaults.html">eonc::params_ssot::GeneratedDefaults</a></td><td class="entry"><span class="mlabel">static</span></td></tr>
-  <tr class="odd"><td class="entry"><a class="el" href="structeonc_1_1params__ssot_1_1GeneratedDefaults.html#ac4aeed47ce70329e9ce9f757de38b440">GPRPOT_STUDENT_T_SHAPE</a></td><td class="entry"><a class="el" href="structeonc_1_1params__ssot_1_1GeneratedDefaults.html">eonc::params_ssot::GeneratedDefaults</a></td><td class="entry"><span class="mlabel">static</span></td></tr>
-  <tr class="even"><td class="entry"><a class="el" href="structeonc_1_1params__ssot_1_1GeneratedDefaults.html#ae5eefc3055e7b3db5248813e475aa954">GPRPOT_TRAINING_PATH</a></td><td class="entry"><a class="el" href="structeonc_1_1params__ssot_1_1GeneratedDefaults.html">eonc::params_ssot::GeneratedDefaults</a></td><td class="entry"><span class="mlabel">static</span></td></tr>
-  <tr class="odd"><td class="entry"><a class="el" href="structeonc_1_1params__ssot_1_1GeneratedDefaults.html#ad849dddaf60ed68ac93a20266a113802">GPRPOT_USE_RIGID_NULL_DEFLATION</a></td><td class="entry"><a class="el" href="structeonc_1_1params__ssot_1_1GeneratedDefaults.html">eonc::params_ssot::GeneratedDefaults</a></td><td class="entry"><span class="mlabel">static</span></td></tr>
   <tr class="even"><td class="entry"><a class="el" href="structeonc_1_1params__ssot_1_1GeneratedDefaults.html#afb28299ffdcfdd95b2320022addd067c">INSTANTON_SPRINGS</a></td><td class="entry"><a class="el" href="structeonc_1_1params__ssot_1_1GeneratedDefaults.html">eonc::params_ssot::GeneratedDefaults</a></td><td class="entry"><span class="mlabel">static</span></td></tr>
   <tr class="odd"><td class="entry"><a class="el" href="structeonc_1_1params__ssot_1_1GeneratedDefaults.html#ac71a44a961a8ff9773f0e51ca542747c">LINEB_ADJACENT_ALIGNMENT</a></td><td class="entry"><a class="el" href="structeonc_1_1params__ssot_1_1GeneratedDefaults.html">eonc::params_ssot::GeneratedDefaults</a></td><td class="entry"><span class="mlabel">static</span></td></tr>
   <tr class="even"><td class="entry"><a class="el" href="structeonc_1_1params__ssot_1_1GeneratedDefaults.html#ad0bc8d28c0d4449849224793e0cd6748">LINEB_BEADS</a></td><td class="entry"><a class="el" href="structeonc_1_1params__ssot_1_1GeneratedDefaults.html">eonc::params_ssot::GeneratedDefaults</a></td><td class="entry"><span class="mlabel">static</span></td></tr>
@@ -408,7 +405,25 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('structeonc_1_1
   <tr class="odd"><td class="entry"><a class="el" href="structeonc_1_1params__ssot_1_1GeneratedDefaults.html#a3765b341f70ae42ab40501f0a9f4beba">STRUCTURE_COMPARISON_REMOVE_TRANSLATION</a></td><td class="entry"><a class="el" href="structeonc_1_1params__ssot_1_1GeneratedDefaults.html">eonc::params_ssot::GeneratedDefaults</a></td><td class="entry"><span class="mlabel">static</span></td></tr>
   <tr class="even"><td class="entry"><a class="el" href="structeonc_1_1params__ssot_1_1GeneratedDefaults.html#a5eb7bb1d2a64bda41b681c9e06fad40b">STRUCTURE_COMPARISON_USE_COVALENT</a></td><td class="entry"><a class="el" href="structeonc_1_1params__ssot_1_1GeneratedDefaults.html">eonc::params_ssot::GeneratedDefaults</a></td><td class="entry"><span class="mlabel">static</span></td></tr>
 </table></div><!-- contents -->
-</div><!-- doc-content -->
+<footer>    <div class="manual-services" role="group" aria-label="Reading, citations and statistics">
+      <a href="https://antics.turtletech.us/share/77d22360-dabe-4cf4-aeb5-287b1bd3b71f">
+        <img src="../_static/badges/antics-badge.svg" alt="Stats by Antics" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <a href="https://scimap.rgoswami.me/reports/eOn#adoption">
+        <img src="../_static/badges/meerkat-badge.svg" alt="Tracked with Meerkat" width="188" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <a href="https://scimap.rgoswami.me/reports/eOn#citation">
+        <img src="../_static/badges/ookcite-badge.svg" alt="Cite with OokCite" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <a href="https://snapper.turtletech.us/community/">
+        <img src="../_static/badges/snapper-badge.svg" alt="Read with Snapper" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <button type="button" class="sembr-toggle" aria-pressed="false">
+        One sentence per line <span class="sembr-state">off</span>
+      </button>
+      <a class="service-provider" href="https://turtletech.us/">TurtleTech ehf</a>
+      <a class="service-provider" href="https://www.netlify.com/">Hosted by Netlify</a>
+    </div></footer></div><!-- doc-content -->
 </div><!-- container -->
 <!-- Copyright 2020–2026 Rohit Goswami <rog32@hi.is>
      Licensed under the Apache License, Version 2.0 (the "License");

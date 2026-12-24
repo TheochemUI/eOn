@@ -7,6 +7,7 @@ var dir_858247b18a1611539d1f444885056636 =
     [ "ASE_ORCA", "dir_d00140a42178143a651ef87538b142fc.html", "dir_d00140a42178143a651ef87538b142fc" ],
     [ "CatLearnPot", "dir_44117122371cf42fdd12fc87de3816b7.html", "dir_44117122371cf42fdd12fc87de3816b7" ],
     [ "ExtPot", "dir_94faf20ea751bc2a36e731d89f69e13d.html", "dir_94faf20ea751bc2a36e731d89f69e13d" ],
+    [ "GPRPotential", "dir_f11044c6ee627ee0996d6ef8151fa2f6.html", "dir_f11044c6ee627ee0996d6ef8151fa2f6" ],
     [ "LAMMPS", "dir_3ee8f5330fdd41d595e8e0f9e32d594b.html", "dir_3ee8f5330fdd41d595e8e0f9e32d594b" ],
     [ "Metatomic", "dir_adaecad10465af0eee5d7d122d38a661.html", "dir_adaecad10465af0eee5d7d122d38a661" ],
     [ "MPIPot", "dir_6d2edaa52d578921b95c7072f33a5742.html", "dir_6d2edaa52d578921b95c7072f33a5742" ],

@@ -45,8 +45,25 @@
 <meta name="twitter:image:alt" content="eOn: Long-timescale atomistic kinetics and saddle searches">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://research.rgoswami.me/#person","name":"Rohit Goswami","url":"https://research.rgoswami.me/","identifier":"https://orcid.org/0000-0002-2393-8056","sameAs":["https://rgoswami.me/","https://research.rgoswami.me/","https://orcid.org/0000-0002-2393-8056","https://github.com/HaoZeke","https://scholar.google.com/citations?user=36gIdJMAAAAJ","https://bsky.app/profile/rgoswami.me"]},{"@type":"SoftwareSourceCode","@id":"https://eondocs.org/#software","name":"eOn","description":"Long-timescale atomistic kinetics, adaptive kinetic Monte Carlo (aKMC), nudged elastic band (NEB), and saddle-point searches.","version":"3.9.0","url":"https://eondocs.org/","codeRepository":"https://github.com/TheochemUI/eOn","license":"https://spdx.org/licenses/BSD-3-Clause","identifier":"https://doi.org/10.5281/zenodo.18529495","programmingLanguage":["C++","Python","Fortran","C"],"author":[{"@id":"https://research.rgoswami.me/#person"},{"@type":"Person","name":"Sam Chill"},{"@type":"Person","name":"Graeme Henkelman"},{"@type":"Person","name":"Hannes Jonsson"}],"sameAs":["https://github.com/TheochemUI/eOn","https://pypi.org/project/eon-akmc/","https://pypi.org/project/pyeonclient/","https://doi.org/10.5281/zenodo.18529495"],"citation":[{"@id":"https://doi.org/10.1088/0965-0393/22/5/055002"},{"@id":"https://doi.org/10.1021/acs.jctc.5c00866"}]},{"@type":"ScholarlyArticle","@id":"https://doi.org/10.1088/0965-0393/22/5/055002","headline":"EON: software for long time simulations of atomic scale systems","datePublished":"2014","identifier":"https://doi.org/10.1088/0965-0393/22/5/055002","url":"https://doi.org/10.1088/0965-0393/22/5/055002","isPartOf":{"@type":"Periodical","name":"Modelling and Simulation in Materials Science and Engineering"}},{"@type":"ScholarlyArticle","@id":"https://doi.org/10.1021/acs.jctc.5c00866","headline":"Efficient Implementation of Gaussian Process Regression Accelerated Saddle Point Searches with Application to Molecular Reactions","datePublished":"2025","identifier":"https://doi.org/10.1021/acs.jctc.5c00866","url":"https://doi.org/10.1021/acs.jctc.5c00866","author":[{"@id":"https://research.rgoswami.me/#person"}],"isPartOf":{"@type":"Periodical","name":"Journal of Chemical Theory and Computation"}}]}</script>
 <!-- Antics analytics -->
-<script defer src="https://antics-api.turtletech.us/antics.js"></script>
-<script>window.antics=window.antics||{event:function(){}};document.addEventListener('click',function(e){var a=e.target.closest('a');if(a&&a.hostname&&a.hostname!==location.hostname)antics.event('Outbound Link',{url:a.href})});</script></head>
+<script defer src="https://antics-api.turtletech.us/antics.js" data-token="9438f6ddcb728b6a45c626bf18d27dba" data-errors="true"></script>
+<script>window.antics=window.antics||{event:function(){}};document.addEventListener('click',function(e){var a=e.target.closest('a');if(a&&a.hostname&&a.hostname!==location.hostname)antics.event('Outbound Link',{url:a.href})});</script>
+<script defer src="https://snapper.turtletech.us/sembr.js" data-sembr-engine="wasm"></script>
+<style>
+.manual-services{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.5rem 1rem;padding:1rem 0;max-width:100%;box-sizing:border-box}
+.manual-services a{display:inline-flex;align-items:center;min-height:44px;max-width:100%}
+.manual-services img{max-width:100%;height:auto}
+html:not([data-sembr]) .manual-services .sembr-toggle{display:none}
+.manual-services button.sembr-toggle{min-height:44px;white-space:normal;color:inherit}
+.manual-services :focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.manual-services .service-provider{font-size:.9em;text-decoration:underline}
+@media(max-width:44rem){
+  article,main,.document,.navigation-next,.navigation-prev,.rgdesc-hero span,.rgdesc-btn{min-width:0;overflow-wrap:anywhere}
+  :is(article,main,.document) :is(code,.literal,.sig,.sig-param,.pre):not(pre *){white-space:normal;overflow-wrap:anywhere}
+  .navigation-next,.navigation-prev,.navigation-title,.navigation-prev span,.navigation-next span{min-width:0;white-space:normal;overflow-wrap:anywhere}
+  :is(article,main,.document) pre{max-width:100%;overflow-x:auto}
+  :is(article,main,.document) table{display:block;max-width:100%;overflow-x:auto}
+}
+</style></head>
 <body><div class="sy-head">
   <div class="sy-head-blur"></div>
   <div class="sy-head-inner sy-container mx-auto">
@@ -406,7 +423,6 @@ data-aria-dark="Switch to auto color mode">
 <li><a class="reference internal" href="#threading-model">Threading model</a><ul>
 <li><a class="reference internal" href="#isthreadsafe"><code class="docutils literal notranslate"><span class="pre">isThreadSafe()</span></code></a></li>
 <li><a class="reference internal" href="#needsperimageinstance"><code class="docutils literal notranslate"><span class="pre">needsPerImageInstance()</span></code></a></li>
-<li><a class="reference internal" href="#supportsbatchevaluation"><code class="docutils literal notranslate"><span class="pre">supportsBatchEvaluation()</span></code></a></li>
 </ul>
 </li>
 <li><a class="reference internal" href="#decision-table">Decision table</a><ul>
@@ -439,7 +455,7 @@ data-aria-dark="Switch to auto color mode">
     </span>
   </span>
 </a><div class="edit-this-page">
-  <a href="https://github.com/TheochemUI/eOn/blob/develop/docs/source/devdocs/parallel-potentials.md">Edit this page</a>
+  <a href="https://github.com/TheochemUI/eOn/blob/main/docs/source/devdocs/parallel-potentials.md">Edit this page</a>
 </div><div id="ethical-ad-placement" data-ea-publisher="readthedocs"></div></div>
   </aside>
   <div class="rside-overlay js-menu" role="button" aria-label="Close Table of Contents" aria-controls="rside" aria-expanded="false"></div>
@@ -529,15 +545,13 @@ virtuals at every NEB/dimer site. The virtuals stay the override point
 on each backend; the free functions are a C++20 concept-constrained
 adapter so a later trait cut does not touch those TUs. The header is
 header-only (no extra object file).</p>
-<p>Three virtual methods on <code class="docutils literal notranslate"><span class="pre">Potential</span></code> control the behavior:</p>
+<p>Two virtual methods on <code class="docutils literal notranslate"><span class="pre">Potential</span></code> control the behavior:</p>
 <section id="isthreadsafe">
 <h3><code class="docutils literal notranslate"><span class="pre">isThreadSafe()</span></code><a class="headerlink" href="#isthreadsafe" title="Link to this heading">¶</a></h3>
 <p>Returns whether the <em>same</em> potential instance can be called from multiple
-threads concurrently. The base class returns <code class="docutils literal notranslate"><span class="pre">true</span></code>. The rgpot kernels
-(LJ, Morse, EMT, EAM, SW and the others) return <code class="docutils literal notranslate"><span class="pre">false</span></code>: each one holds a
-pair list or a workspace. Python-based potentials (ASE, CatLearn) return
-<code class="docutils literal notranslate"><span class="pre">false</span></code> because CPython has the GIL, and potentials that drive one
-external program (VASP, AMS, the NWChem socket) return <code class="docutils literal notranslate"><span class="pre">false</span></code> too.</p>
+threads concurrently. Most empirical potentials (LJ, Morse, SW, etc.)
+return <code class="docutils literal notranslate"><span class="pre">true</span></code> (default). Python-based potentials (ASE, CatLearn) return
+<code class="docutils literal notranslate"><span class="pre">false</span></code> because CPython has the GIL.</p>
 <p>When <code class="docutils literal notranslate"><span class="pre">true</span></code>, NEB spawns one thread per image and all threads call
 <code class="docutils literal notranslate"><span class="pre">force()</span></code> on the shared potential instance.</p>
 </section>
@@ -551,13 +565,12 @@ image via <code class="docutils literal notranslate"><span class="pre">makePoten
 </ul>
 <p>Examples:</p>
 <ul class="simple">
-<li><p><strong>LJ, Morse, EAM-Al</strong>: <code class="docutils literal notranslate"><span class="pre">RgpotAdapter</span></code> over the rgpot kernel. Each image
-owns the kernel’s pair list.</p></li>
+<li><p><strong>MetatomicPotential</strong>: PyTorch model has internal caches. Same instance
+needs a mutex; separate instances run independently. Returns
+<code class="docutils literal notranslate"><span class="pre">needsPerImageInstance()</span> <span class="pre">=</span> <span class="pre">true</span></code>.</p></li>
 <li><p><strong>XTB</strong>: <code class="docutils literal notranslate"><span class="pre">RgpotAdapter</span></code> over <code class="docutils literal notranslate"><span class="pre">rgpot::XTBPot</span></code>. The kernel’s caps are
 per-instance, so <code class="docutils literal notranslate"><span class="pre">isThreadSafe()</span></code> is false and <code class="docutils literal notranslate"><span class="pre">needsPerImageInstance()</span></code>
 is true. Each image owns its own xtb handles.</p></li>
-<li><p><strong>ASE</strong>: calculators are independent objects, and most of them start a
-program of their own.</p></li>
 </ul>
 <p>When <code class="docutils literal notranslate"><span class="pre">needsPerImageInstance()</span></code> is <code class="docutils literal notranslate"><span class="pre">true</span></code>, NEB gives each interior image
 its own instance at construction time, whether or not <code class="docutils literal notranslate"><span class="pre">[Main]</span> <span class="pre">parallel</span></code>
@@ -572,19 +585,9 @@ which clones the job’s potential or builds a new one from the parameters
 inside a <code class="docutils literal notranslate"><span class="pre">PotentialConstructionScope</span></code> on the job’s registry. The force
 calls of every image are then part of <code class="docutils literal notranslate"><span class="pre">total_force_calls</span></code>.</p>
 </section>
-<section id="supportsbatchevaluation">
-<h3><code class="docutils literal notranslate"><span class="pre">supportsBatchEvaluation()</span></code><a class="headerlink" href="#supportsbatchevaluation" title="Link to this heading">¶</a></h3>
-<p>Returns whether <code class="docutils literal notranslate"><span class="pre">forceBatch()</span></code> takes several structures in one call. When
-<code class="docutils literal notranslate"><span class="pre">true</span></code>, NEB hands every image that moved to the job’s instance in one
-call and starts no threads, whatever the other two methods return.
-MetatomicPotential and <code class="docutils literal notranslate"><span class="pre">potential</span> <span class="pre">=</span> <span class="pre">gpr</span></code> work this way: one model evaluates
-the whole band. An ASE calculator with a batch call and <code class="docutils literal notranslate"><span class="pre">[RgpotPot]</span></code> with
-calculator groups do the same.</p>
-</section>
 </section>
 <section id="decision-table">
 <h2>Decision table<a class="headerlink" href="#decision-table" title="Link to this heading">¶</a></h2>
-<p>For a potential without a batch call:</p>
 <div class="table-wrapper colwidths-auto docutils container">
 <table class="docutils align-default">
 <thead>
@@ -595,46 +598,43 @@ calculator groups do the same.</p>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">false</span></code></p></td>
-<td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">true</span></code></p></td>
-<td class="text-left"><p>Per-image instances, parallel threads</p></td>
-<td class="text-left"><p>LJ, LJCluster, Morse, EMT, EAM-Al, FeHe, CuH2, SW, EDIP, Lenosky, Tersoff, TIP4P, SPC/E, ZBL, XTB, D3, D4, ASE, EXT_POT</p></td>
-</tr>
-<tr class="row-odd"><td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">true</span></code></p></td>
-<td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">true</span></code></p></td>
-<td class="text-left"><p>Per-image instances, parallel threads</p></td>
-<td class="text-left"><p>LAMMPS</p></td>
-</tr>
 <tr class="row-even"><td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">true</span></code></p></td>
 <td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">false</span></code></p></td>
 <td class="text-left"><p>Shared instance, parallel threads</p></td>
-<td class="text-left"><p>a potential that keeps the base-class answers</p></td>
+<td class="text-left"><p>LJ, Morse, LJCluster, EMT</p></td>
+</tr>
+<tr class="row-odd"><td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">false</span></code></p></td>
+<td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">true</span></code></p></td>
+<td class="text-left"><p>Per-image instances, parallel threads</p></td>
+<td class="text-left"><p>ASE, CatLearn</p></td>
+</tr>
+<tr class="row-even"><td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">true</span></code></p></td>
+<td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">true</span></code></p></td>
+<td class="text-left"><p>Per-image instances, parallel threads</p></td>
+<td class="text-left"><p>MetatomicPotential (mutex fallback)</p></td>
 </tr>
 <tr class="row-odd"><td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">false</span></code></p></td>
 <td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">false</span></code></p></td>
 <td class="text-left"><p>Sequential evaluation</p></td>
-<td class="text-left"><p>MOPAC, VASP, AMS, CatLearn, the NWChem socket</p></td>
+<td class="text-left"><p>XTB (<code class="docutils literal notranslate"><span class="pre">restart.f90</span></code> units), SW, EDIP, Lenosky, Tersoff, EAM-Al, FeHe, CuH2, TIP4P-H</p></td>
 </tr>
 </tbody>
 </table>
 </div>
 <section id="where-the-answers-come-from">
 <h3>Where the answers come from<a class="headerlink" href="#where-the-answers-come-from" title="Link to this heading">¶</a></h3>
-<p>Potentials that reach eOn through <code class="docutils literal notranslate"><span class="pre">RgpotAdapter</span></code> take all three answers
-from <code class="docutils literal notranslate"><span class="pre">caps()</span></code> on the rgpot kernel, so the answer lives next to the physics.
-A <code class="docutils literal notranslate"><span class="pre">reentrancy</span></code> of <code class="docutils literal notranslate"><span class="pre">SharedInstance</span></code> maps to <code class="docutils literal notranslate"><span class="pre">isThreadSafe()</span></code>, <code class="docutils literal notranslate"><span class="pre">PerInstance</span></code>
-to <code class="docutils literal notranslate"><span class="pre">needsPerImageInstance()</span></code>, and <code class="docutils literal notranslate"><span class="pre">ProcessSerial</span></code> to neither, which is the
-last row above. <code class="docutils literal notranslate"><span class="pre">perImageInstances</span></code> also asks for an instance per image,
-and <code class="docutils literal notranslate"><span class="pre">batched</span></code> maps to <code class="docutils literal notranslate"><span class="pre">supportsBatchEvaluation()</span></code>.</p>
-<p><code class="docutils literal notranslate"><span class="pre">rgpot::GPRPot</span></code> is <code class="docutils literal notranslate"><span class="pre">PerInstance</span></code> and <code class="docutils literal notranslate"><span class="pre">batched</span></code>, and its images share one
-instance all the same. <code class="docutils literal notranslate"><span class="pre">ImagesShareKernel</span></code> in <code class="docutils literal notranslate"><span class="pre">RgpotAdapter.h</span></code> names the
-kernels whose only state is a model that every image reads, so
-<code class="docutils literal notranslate"><span class="pre">needsPerImageInstance()</span></code> is <code class="docutils literal notranslate"><span class="pre">false</span></code> for them and a band loads and trains
-the model once.</p>
-<p>The Fortran kernels declare <code class="docutils literal notranslate"><span class="pre">PerInstance</span></code> and <code class="docutils literal notranslate"><span class="pre">perImageInstances</span></code>: they
-carry no mutable module state, and each instance owns its neighbour
-workspace. Of the kernels that <code class="docutils literal notranslate"><span class="pre">makePotential</span></code> builds, only MOPAC is
-<code class="docutils literal notranslate"><span class="pre">ProcessSerial</span></code>.</p>
+<p>Potentials that reach eOn through <code class="docutils literal notranslate"><span class="pre">RgpotAdapter</span></code> take both flags from
+<code class="docutils literal notranslate"><span class="pre">caps().reentrancy</span></code> on the rgpot kernel, so the answer lives next to the
+physics.
+<code class="docutils literal notranslate"><span class="pre">SharedInstance</span></code> maps to <code class="docutils literal notranslate"><span class="pre">isThreadSafe()</span></code>, <code class="docutils literal notranslate"><span class="pre">PerInstance</span></code> to
+<code class="docutils literal notranslate"><span class="pre">needsPerImageInstance()</span></code>, and <code class="docutils literal notranslate"><span class="pre">ProcessSerial</span></code> to neither, which is the
+last row above.</p>
+<p>The Fortran kernels all declare <code class="docutils literal notranslate"><span class="pre">ProcessSerial</span></code> today. That matches how
+they were treated before the port – they were on the old hard-coded
+thread-safety blacklist – and it is deliberately the conservative
+starting point. The kernels
+carry no mutable module state any more, so promoting one is a per-kernel
+exercise in checking the kernel and adding a test.</p>
 <p>The parallel check in NEB is:</p>
 <div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kt">bool</span><span class="w"> </span><span class="n">canParallel</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">pot</span><span class="o">-&gt;</span><span class="n">isThreadSafe</span><span class="p">()</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">perImagePotentials_</span><span class="p">;</span>
 </span><span data-line="2"><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">numImages</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">params</span><span class="p">.</span><span class="n">main_options</span><span class="p">.</span><span class="n">parallel</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">canParallel</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">...</span><span class="w"> </span><span class="p">}</span>
@@ -685,9 +685,7 @@ and iteration counts do not depend on the number of threads.</p>
 <h2>Performance<a class="headerlink" href="#performance" title="Link to this heading">¶</a></h2>
 <p>With the Morse empirical potential (337-atom Pt, 5 NEB images), parallel
 force evaluation gives a <strong>2.3x speedup</strong> over SVN sequential.</p>
-<p>With PET-MAD-S ML potential (14-atom Claisen, 10 NEB images), measured
-when MetatomicPotential created one model per image, before it took a band
-in one batch:</p>
+<p>With PET-MAD-S ML potential (14-atom Claisen, 10 NEB images):</p>
 <ul class="simple">
 <li><p>Mutex-serialized (shared instance): 192 seconds</p></li>
 <li><p>Per-image instances (lock-free): 69 seconds (<strong>2.8x speedup</strong>)</p></li>
@@ -704,8 +702,6 @@ fallback) or <code class="docutils literal notranslate"><span class="pre">false<
 <li><p>The constructor (called by <code class="docutils literal notranslate"><span class="pre">makePotential()</span></code>) must create an
 independent instance (no shared static state)</p></li>
 </ol>
-<p>A kernel that lives in rgpot states the same in its <code class="docutils literal notranslate"><span class="pre">caps()</span></code>, and
-<code class="docutils literal notranslate"><span class="pre">makePotential()</span></code> builds it through <code class="docutils literal notranslate"><span class="pre">makeRgpot</span></code>.</p>
 <p>The <code class="docutils literal notranslate"><span class="pre">[Main]</span> <span class="pre">parallel</span> <span class="pre">=</span> <span class="pre">true</span></code> config option (default) enables threading.
 Set <code class="docutils literal notranslate"><span class="pre">parallel</span> <span class="pre">=</span> <span class="pre">false</span></code> to force sequential evaluation.</p>
 </section>
@@ -736,81 +732,25 @@ Set <code class="docutils literal notranslate"><span class="pre">parallel</span>
 </div>
 <footer class="sy-foot">
   <div class="sy-foot-inner sy-container mx-auto">
-    <div
-      style="
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 0.5rem;
-        margin-bottom: 1.5rem;
-        color: var(--sy-c-text-weak);
-        font-size: 0.9em;
-      "
-    >
-      <div
-        style="
-          display: flex;
-          flex-wrap: wrap;
-          justify-content: center;
-          gap: 1rem;
-          align-items: center;
-        "
-      >
-        
-        <span style="display: inline-flex; align-items: center; gap: 0.3em">
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="1em"
-            height="1em"
-            viewBox="0 0 24 24"
-            fill="currentColor"
-            aria-hidden="true"
-          >
-            <path d="M7,20H4V4h3V20z M14,20h-3V12h3V20z M21,20h-3V8h3V20z" />
-          </svg>
-          <span
-            >Analytics by
-            <a
-              href="https://antics.turtletech.us/"
-              target="_blank"
-              rel="noopener noreferrer"
-              style="color: inherit; text-decoration: underline"
-              >antics</a
-            ></span
-          >
-        </span>
-
-        
-        <span style="display: inline-flex; align-items: center; gap: 0.3em">
-          <span>provided by</span>
-          <span style="display: inline-flex; align-items: center; gap: 0.3em">
-            <svg xmlns="http://www.w3.org/2000/svg" width="1.4em" height="1.4em" viewBox="0 0 64 64" aria-hidden="true"><g fill-rule="evenodd"><ellipse cx="32" cy="11" fill="#80D25B" rx="7" ry="9"/><path fill="#80D25B" d="M20.3,46c0,0-3.2,9.9.3,13.8c3.5,3.9 6.1,3.4 6.1-6C26.8,44.3 20.3,46 20.3,46Z"/><path fill="#80D25B" d="M38.3,46c0,0-3.2,9.9.4,13.8c3.5,3.9 6.1,3.4 6.1-6C44.8,44.3 38.3,46 38.3,46Z" transform="matrix(-1 0 0 1 81.8 0)"/><path fill="#80D25B" d="M20.6,21.2c0,0-6.7-5.8-10.5-5.2C6.2,16.7 6,22.2 6,24c0,1.8 1.8,13.3 3.8,12.5c2-0.8 4-8.5 4-8.5c1.9,2.3 4.8,2.5 4.8,2.5L20.6,21.2Z"/><path fill="#80D25B" d="M57.6,21.2c0,0-6.6-5.8-10.5-5.2C43.2,16.7 43,22.2 43,24c0,1.8 1.8,13.3 3.8,12.5c2-0.8 4-8.5 4-8.5c1.9,2.3 4.8,2.5 4.8,2.5L57.6,21.2Z" transform="matrix(-1 0 0 1 100.623 0)"/><path fill="#BD7575" stroke="#595959" stroke-linecap="round" stroke-width="2" d="M32,53C40.8,53 48,44.5 48,34C48,23.5 46.7,17 32,17C17.3,17 16,23.5 16,34C16,44.5 23.2,53 32,53Z"/><polygon fill="#BD7575" stroke="#595959" stroke-linecap="round" stroke-width="2" points="32 22 38.9 26 38.9 34 32 38 25.1 34 25.1 26"/><path stroke="#595959" stroke-linecap="round" stroke-width="2" d="M30,8C28.9,8 28,8.9 28,10"/><path stroke="#595959" stroke-linecap="round" stroke-width="2" d="M36,8C34.9,8 34,8.9 34,10" transform="matrix(-1 0 0 1 70 0)"/><path stroke="#595959" stroke-linecap="round" stroke-width="2" d="M32.1,38.2L32.1,52.4M32,21.7L32,17M25.2,26L17.7,23.1M25.1,34.2L16.8,38.9"/><path stroke="#595959" stroke-linecap="round" stroke-width="2" d="M46.2,26L38.7,23.1" transform="matrix(-1 0 0 1 84.951 0)"/><path stroke="#595959" stroke-linecap="round" stroke-width="2" d="M47.1,34.2L38.8,38.9" transform="matrix(-1 0 0 1 85.891 0)"/></g></svg>
-            <a
-              href="https://turtletech.us/"
-              target="_blank"
-              rel="noopener noreferrer"
-              style="color: inherit; text-decoration: underline"
-              >TurtleTech ehf</a
-            >
-          </span>
-        </span>
-
-        
-        <span style="display: inline-flex; align-items: center; gap: 0.3em">
-          <span>hosted by</span>
-          <a
-            href="https://www.netlify.com/"
-            target="_blank"
-            rel="noopener noreferrer"
-            style="color: inherit; text-decoration: underline"
-            >Netlify</a
-          >
-        </span>
-      </div>
+        <div class="manual-services" role="group" aria-label="Reading, citations and statistics">
+      <a href="https://antics.turtletech.us/share/77d22360-dabe-4cf4-aeb5-287b1bd3b71f">
+        <img src="../_static/badges/antics-badge.svg" alt="Stats by Antics" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <a href="https://scimap.rgoswami.me/reports/eOn#adoption">
+        <img src="../_static/badges/meerkat-badge.svg" alt="Tracked with Meerkat" width="188" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <a href="https://scimap.rgoswami.me/reports/eOn#citation">
+        <img src="../_static/badges/ookcite-badge.svg" alt="Cite with OokCite" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <a href="https://snapper.turtletech.us/community/">
+        <img src="../_static/badges/snapper-badge.svg" alt="Read with Snapper" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <button type="button" class="sembr-toggle" aria-pressed="false">
+        One sentence per line <span class="sembr-state">off</span>
+      </button>
+      <a class="service-provider" href="https://turtletech.us/">TurtleTech ehf</a>
+      <a class="service-provider" href="https://www.netlify.com/">Hosted by Netlify</a>
     </div>
-
-    
     <div class="sy-foot-reserved md:flex justify-between items-center">
       <div class="sy-foot-copyright"><p>2026, the eOn developers</p>
   

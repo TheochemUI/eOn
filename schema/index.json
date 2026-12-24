@@ -225,23 +225,6 @@
         "zoom_max_iterations"
       ]
     },
-    "SOAP NEB": {
-      "model": "SoapNebConfig",
-      "file": "soap-neb.json",
-      "id": "https://eondocs.org/schema/soap-neb.json",
-      "keys": [
-        "soap_neb_mode",
-        "tikhonov_lambda",
-        "max_move",
-        "cutoff_radius",
-        "density_width",
-        "max_radial",
-        "max_angular",
-        "smoothing_width",
-        "project_tangent_to_manifold",
-        "geodesic_descriptor_init"
-      ]
-    },
     "Lanczos": {
       "model": "LanczosConfig",
       "file": "lanczos.json",
@@ -690,33 +673,6 @@
       "keys": [
         "cut_inner",
         "cut_global"
-      ]
-    },
-    "GPRPot": {
-      "model": "GPRPot",
-      "file": "gprpot.json",
-      "id": "https://eondocs.org/schema/gprpot.json",
-      "keys": [
-        "model_path",
-        "training_path",
-        "library_path",
-        "process",
-        "fit_objective",
-        "prior_mean",
-        "likelihood_noise_variance",
-        "max_iterations",
-        "function_tolerance",
-        "solution_tolerance",
-        "student_t_shape",
-        "student_t_scale",
-        "frozen_activation_radius",
-        "rff_features",
-        "rff_force_tolerance_fraction",
-        "use_rigid_null_deflation",
-        "posterior_solver",
-        "jitter_variance",
-        "answer_outside_support",
-        "predict_variance"
       ]
     },
     "SocketNWChemPot": {

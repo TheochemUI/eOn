@@ -40,9 +40,7 @@ import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.mi
 const theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'default';
 mermaid.initialize({ startOnLoad: true, theme: theme });
 </script>
-<!-- Antics analytics -->
-<script defer src="https://antics-api.turtletech.us/antics.js"></script>
-<script>window.antics=window.antics||{event:function(){}};document.addEventListener("click",function(e){var a=e.target.closest("a");if(a&&a.hostname!==location.hostname)antics.event("Outbound Link",{url:a.href});});</script>
+
 <!-- doxyYoda owns presentation; stock doxygen.css is not linked (theme SCSS covers Doxygen classes). -->
 <link href="doxyYoda.min.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript">
@@ -63,7 +61,26 @@ mermaid.initialize({ startOnLoad: true, theme: theme });
   } catch (e) { /* private mode */ }
 })();
 </script>
-</head>
+<!-- Antics analytics -->
+<script defer src="https://antics-api.turtletech.us/antics.js" data-token="9438f6ddcb728b6a45c626bf18d27dba" data-errors="true"></script>
+<script>window.antics=window.antics||{event:function(){}};document.addEventListener('click',function(e){var a=e.target.closest('a');if(a&&a.hostname&&a.hostname!==location.hostname)antics.event('Outbound Link',{url:a.href})});</script>
+<script defer src="https://snapper.turtletech.us/sembr.js" data-sembr-engine="wasm"></script>
+<style>
+.manual-services{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.5rem 1rem;padding:1rem 0;max-width:100%;box-sizing:border-box}
+.manual-services a{display:inline-flex;align-items:center;min-height:44px;max-width:100%}
+.manual-services img{max-width:100%;height:auto}
+html:not([data-sembr]) .manual-services .sembr-toggle{display:none}
+.manual-services button.sembr-toggle{min-height:44px;white-space:normal;color:inherit}
+.manual-services :focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.manual-services .service-provider{font-size:.9em;text-decoration:underline}
+@media(max-width:44rem){
+  article,main,.document,.navigation-next,.navigation-prev,.rgdesc-hero span,.rgdesc-btn{min-width:0;overflow-wrap:anywhere}
+  :is(article,main,.document) :is(code,.literal,.sig,.sig-param,.pre):not(pre *){white-space:normal;overflow-wrap:anywhere}
+  .navigation-next,.navigation-prev,.navigation-title,.navigation-prev span,.navigation-next span{min-width:0;white-space:normal;overflow-wrap:anywhere}
+  :is(article,main,.document) pre{max-width:100%;overflow-x:auto}
+  :is(article,main,.document) table{display:block;max-width:100%;overflow-x:auto}
+}
+</style></head>
 <body>
 <div class="grid-contents">
 <div id="top"><!-- do not remove this div, it is closed by doxygen! -->
@@ -319,7 +336,7 @@ Additional Inherited Members</h2></td></tr>
 <div class="line"><span class="lineno">   31</span>        <a class="code hl_variable" href="#a32194b31d7c716310b473a12dcbe5ed4">m_vel</a>{Eigen::VectorXd::Zero(a_objf-&gt;degreesOfFreedom())},</div>
 <div class="line"><span class="lineno">   32</span>        <a class="code hl_variable" href="#aa26f05207cf4d21b5fb13c9915f61311">m_iteration</a>{0},</div>
 <div class="line"><span class="lineno">   33</span>        <a class="code hl_variable" href="#a468889abddcfe80e844b210b221183e0">m_max_iter</a>{a_params.<a class="code hl_function" href="classParameters.html#ae491b6ef463ab273a332843a66f9bdb8">optimizer_options</a>().<a class="code hl_variable" href="structeonc_1_1optimizer__options__t.html#aa0b375b2a34c5c67d6b2402217debfb3">max_iterations</a>} {}</div>
-<div class="ttc" id="aclassParameters_html_ae491b6ef463ab273a332843a66f9bdb8"><div class="ttname"><a href="classParameters.html#ae491b6ef463ab273a332843a66f9bdb8">Parameters::optimizer_options</a></div><div class="ttdeci">const optimizer_options_t &amp; optimizer_options() const</div><div class="ttdef"><b>Definition</b> <a href="ParametersAccess_8cpp_source.html#l00135">ParametersAccess.cpp:135</a></div></div>
+<div class="ttc" id="aclassParameters_html_ae491b6ef463ab273a332843a66f9bdb8"><div class="ttname"><a href="classParameters.html#ae491b6ef463ab273a332843a66f9bdb8">Parameters::optimizer_options</a></div><div class="ttdeci">const optimizer_options_t &amp; optimizer_options() const</div><div class="ttdef"><b>Definition</b> <a href="ParametersAccess_8cpp_source.html#l00131">ParametersAccess.cpp:131</a></div></div>
 <div class="ttc" id="aclasseonc_1_1Optimizer_html_a51ef8ef5f774fa7125131d8a5dd72710"><div class="ttname"><a href="classeonc_1_1Optimizer.html#a51ef8ef5f774fa7125131d8a5dd72710">eonc::Optimizer::Optimizer</a></div><div class="ttdeci">Optimizer(std::shared_ptr&lt; ObjectiveFunction &gt; a_objf, const OptimizerConfig &amp;a_config)</div><div class="ttdef"><b>Definition</b> <a href="Optimizer_8h_source.html#l00077">Optimizer.h:77</a></div></div>
 <div class="ttc" id="aclasseonc_1_1Quickmin_html_a20c9239afea0d5ef032e370f875573fc"><div class="ttname"><a href="#a20c9239afea0d5ef032e370f875573fc">eonc::Quickmin::m_dt</a></div><div class="ttdeci">double m_dt</div><div class="ttdef"><b>Definition</b> <a href="Quickmin_8h_source.html#l00040">Quickmin.h:40</a></div></div>
 <div class="ttc" id="aclasseonc_1_1Quickmin_html_a32194b31d7c716310b473a12dcbe5ed4"><div class="ttname"><a href="#a32194b31d7c716310b473a12dcbe5ed4">eonc::Quickmin::m_vel</a></div><div class="ttdeci">Eigen::VectorXd m_vel</div><div class="ttdef"><b>Definition</b> <a href="Quickmin_8h_source.html#l00041">Quickmin.h:41</a></div></div>
@@ -329,10 +346,10 @@ Additional Inherited Members</h2></td></tr>
 <div class="ttc" id="aclasseonc_1_1Quickmin_html_aff3f16760cbb51834c7cdfbbe3fd5c98"><div class="ttname"><a href="#aff3f16760cbb51834c7cdfbbe3fd5c98">eonc::Quickmin::m_max_move</a></div><div class="ttdeci">double m_max_move</div><div class="ttdef"><b>Definition</b> <a href="Quickmin_8h_source.html#l00040">Quickmin.h:40</a></div></div>
 <div class="ttc" id="anamespaceeonc_html_a0776629ae76e653dba046116f845ac56ad86cb697d0458a9fbfbadb6cd1e9e936"><div class="ttname"><a href="namespaceeonc.html#a0776629ae76e653dba046116f845ac56ad86cb697d0458a9fbfbadb6cd1e9e936">eonc::OptType::QM</a></div><div class="ttdeci">@ QM</div><div class="ttdef"><b>Definition</b> <a href="BaseStructures_8h_source.html#l00108">BaseStructures.h:108</a></div></div>
 <div class="ttc" id="astructeonc_1_1OptimizerConfig_html_abcfc681e415bb093ecdc44ed452e7e0d"><div class="ttname"><a href="structeonc_1_1OptimizerConfig.html#abcfc681e415bb093ecdc44ed452e7e0d">eonc::OptimizerConfig::fromParams</a></div><div class="ttdeci">static OptimizerConfig fromParams(const Parameters &amp;p)</div><div class="ttdef"><b>Definition</b> <a href="Optimizer_8h_source.html#l00060">Optimizer.h:60</a></div></div>
-<div class="ttc" id="astructeonc_1_1optimizer__options__t_html_aa0b375b2a34c5c67d6b2402217debfb3"><div class="ttname"><a href="structeonc_1_1optimizer__options__t.html#aa0b375b2a34c5c67d6b2402217debfb3">eonc::optimizer_options_t::max_iterations</a></div><div class="ttdeci">size_t max_iterations</div><div class="ttdef"><b>Definition</b> <a href="ParametersOptions_8h_source.html#l00376">ParametersOptions.h:376</a></div></div>
-<div class="ttc" id="astructeonc_1_1optimizer__options__t_html_aa26d8a612871a6f19ddc8188c12279ce"><div class="ttname"><a href="structeonc_1_1optimizer__options__t.html#aa26d8a612871a6f19ddc8188c12279ce">eonc::optimizer_options_t::time_step</a></div><div class="ttdeci">double time_step</div><div class="ttdef"><b>Definition</b> <a href="ParametersOptions_8h_source.html#l00380">ParametersOptions.h:380</a></div></div>
-<div class="ttc" id="astructeonc_1_1optimizer__options__t_html_ac66493c6be3d64dc0b86430b71abcade"><div class="ttname"><a href="structeonc_1_1optimizer__options__t.html#ac66493c6be3d64dc0b86430b71abcade">eonc::optimizer_options_t::max_move</a></div><div class="ttdeci">double max_move</div><div class="ttdef"><b>Definition</b> <a href="ParametersOptions_8h_source.html#l00377">ParametersOptions.h:377</a></div></div>
-<div class="ttc" id="astructeonc_1_1optimizer__options__t_html_aef05c716fc2dac310fd73b71e9b0b0e2"><div class="ttname"><a href="structeonc_1_1optimizer__options__t.html#aef05c716fc2dac310fd73b71e9b0b0e2">eonc::optimizer_options_t::max_time_step</a></div><div class="ttdeci">double max_time_step</div><div class="ttdef"><b>Definition</b> <a href="ParametersOptions_8h_source.html#l00382">ParametersOptions.h:382</a></div></div>
+<div class="ttc" id="astructeonc_1_1optimizer__options__t_html_aa0b375b2a34c5c67d6b2402217debfb3"><div class="ttname"><a href="structeonc_1_1optimizer__options__t.html#aa0b375b2a34c5c67d6b2402217debfb3">eonc::optimizer_options_t::max_iterations</a></div><div class="ttdeci">size_t max_iterations</div><div class="ttdef"><b>Definition</b> <a href="ParametersOptions_8h_source.html#l00348">ParametersOptions.h:348</a></div></div>
+<div class="ttc" id="astructeonc_1_1optimizer__options__t_html_aa26d8a612871a6f19ddc8188c12279ce"><div class="ttname"><a href="structeonc_1_1optimizer__options__t.html#aa26d8a612871a6f19ddc8188c12279ce">eonc::optimizer_options_t::time_step</a></div><div class="ttdeci">double time_step</div><div class="ttdef"><b>Definition</b> <a href="ParametersOptions_8h_source.html#l00352">ParametersOptions.h:352</a></div></div>
+<div class="ttc" id="astructeonc_1_1optimizer__options__t_html_ac66493c6be3d64dc0b86430b71abcade"><div class="ttname"><a href="structeonc_1_1optimizer__options__t.html#ac66493c6be3d64dc0b86430b71abcade">eonc::optimizer_options_t::max_move</a></div><div class="ttdeci">double max_move</div><div class="ttdef"><b>Definition</b> <a href="ParametersOptions_8h_source.html#l00349">ParametersOptions.h:349</a></div></div>
+<div class="ttc" id="astructeonc_1_1optimizer__options__t_html_aef05c716fc2dac310fd73b71e9b0b0e2"><div class="ttname"><a href="structeonc_1_1optimizer__options__t.html#aef05c716fc2dac310fd73b71e9b0b0e2">eonc::optimizer_options_t::max_time_step</a></div><div class="ttdeci">double max_time_step</div><div class="ttdef"><b>Definition</b> <a href="ParametersOptions_8h_source.html#l00354">ParametersOptions.h:354</a></div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -639,7 +656,25 @@ Additional Inherited Members</h2></td></tr>
 <li>/home/runner/work/eOn/eOn/client/<a class="el" href="Quickmin_8cpp_source.html">Quickmin.cpp</a></li>
 </ul>
 </div><!-- contents -->
-</div><!-- doc-content -->
+<footer>    <div class="manual-services" role="group" aria-label="Reading, citations and statistics">
+      <a href="https://antics.turtletech.us/share/77d22360-dabe-4cf4-aeb5-287b1bd3b71f">
+        <img src="../_static/badges/antics-badge.svg" alt="Stats by Antics" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <a href="https://scimap.rgoswami.me/reports/eOn#adoption">
+        <img src="../_static/badges/meerkat-badge.svg" alt="Tracked with Meerkat" width="188" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <a href="https://scimap.rgoswami.me/reports/eOn#citation">
+        <img src="../_static/badges/ookcite-badge.svg" alt="Cite with OokCite" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <a href="https://snapper.turtletech.us/community/">
+        <img src="../_static/badges/snapper-badge.svg" alt="Read with Snapper" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <button type="button" class="sembr-toggle" aria-pressed="false">
+        One sentence per line <span class="sembr-state">off</span>
+      </button>
+      <a class="service-provider" href="https://turtletech.us/">TurtleTech ehf</a>
+      <a class="service-provider" href="https://www.netlify.com/">Hosted by Netlify</a>
+    </div></footer></div><!-- doc-content -->
 <div id="page-nav" class="page-nav-panel">
 <div id="page-nav-resize-handle"></div>
 <div id="page-nav-tree">

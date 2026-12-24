@@ -40,9 +40,7 @@ import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.mi
 const theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'default';
 mermaid.initialize({ startOnLoad: true, theme: theme });
 </script>
-<!-- Antics analytics -->
-<script defer src="https://antics-api.turtletech.us/antics.js"></script>
-<script>window.antics=window.antics||{event:function(){}};document.addEventListener("click",function(e){var a=e.target.closest("a");if(a&&a.hostname!==location.hostname)antics.event("Outbound Link",{url:a.href});});</script>
+
 <!-- doxyYoda owns presentation; stock doxygen.css is not linked (theme SCSS covers Doxygen classes). -->
 <link href="doxyYoda.min.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript">
@@ -63,7 +61,26 @@ mermaid.initialize({ startOnLoad: true, theme: theme });
   } catch (e) { /* private mode */ }
 })();
 </script>
-</head>
+<!-- Antics analytics -->
+<script defer src="https://antics-api.turtletech.us/antics.js" data-token="9438f6ddcb728b6a45c626bf18d27dba" data-errors="true"></script>
+<script>window.antics=window.antics||{event:function(){}};document.addEventListener('click',function(e){var a=e.target.closest('a');if(a&&a.hostname&&a.hostname!==location.hostname)antics.event('Outbound Link',{url:a.href})});</script>
+<script defer src="https://snapper.turtletech.us/sembr.js" data-sembr-engine="wasm"></script>
+<style>
+.manual-services{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.5rem 1rem;padding:1rem 0;max-width:100%;box-sizing:border-box}
+.manual-services a{display:inline-flex;align-items:center;min-height:44px;max-width:100%}
+.manual-services img{max-width:100%;height:auto}
+html:not([data-sembr]) .manual-services .sembr-toggle{display:none}
+.manual-services button.sembr-toggle{min-height:44px;white-space:normal;color:inherit}
+.manual-services :focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.manual-services .service-provider{font-size:.9em;text-decoration:underline}
+@media(max-width:44rem){
+  article,main,.document,.navigation-next,.navigation-prev,.rgdesc-hero span,.rgdesc-btn{min-width:0;overflow-wrap:anywhere}
+  :is(article,main,.document) :is(code,.literal,.sig,.sig-param,.pre):not(pre *){white-space:normal;overflow-wrap:anywhere}
+  .navigation-next,.navigation-prev,.navigation-title,.navigation-prev span,.navigation-next span{min-width:0;white-space:normal;overflow-wrap:anywhere}
+  :is(article,main,.document) pre{max-width:100%;overflow-x:auto}
+  :is(article,main,.document) table{display:block;max-width:100%;overflow-x:auto}
+}
+</style></head>
 <body>
 <div class="grid-contents">
 <div id="top"><!-- do not remove this div, it is closed by doxygen! -->
@@ -389,26 +406,6 @@ Static Public Attributes</h2></td></tr>
 <tr class="memitem:a37cb0470b679025d9fd3e8dbcd9dea42" id="r_a37cb0470b679025d9fd3e8dbcd9dea42"><td class="memItemLeft">static constexpr auto&#160;</td><td class="memItemRight"><a class="el" href="#a37cb0470b679025d9fd3e8dbcd9dea42">LINEB_IMAGE_HESSIAN_STEP</a> = 0.0</td></tr>
 <tr class="memitem:ac71a44a961a8ff9773f0e51ca542747c" id="r_ac71a44a961a8ff9773f0e51ca542747c"><td class="memItemLeft">static constexpr auto&#160;</td><td class="memItemRight"><a class="el" href="#ac71a44a961a8ff9773f0e51ca542747c">LINEB_ADJACENT_ALIGNMENT</a> = false</td></tr>
 <tr class="memitem:aa115fd6e51be89ec0bbf43d421ad1841" id="r_aa115fd6e51be89ec0bbf43d421ad1841"><td class="memItemLeft">static constexpr auto&#160;</td><td class="memItemRight"><a class="el" href="#aa115fd6e51be89ec0bbf43d421ad1841">LINEB_SEARCH_MODEL</a> = std::string_view{&quot;direct&quot;}</td></tr>
-<tr class="memitem:a78f46830756d77bd96d6c82ef5ea2152" id="r_a78f46830756d77bd96d6c82ef5ea2152"><td class="memItemLeft">static constexpr auto&#160;</td><td class="memItemRight"><a class="el" href="#a78f46830756d77bd96d6c82ef5ea2152">GPRPOT_MODEL_PATH</a> = std::string_view{&quot;&quot;}</td></tr>
-<tr class="memitem:ae5eefc3055e7b3db5248813e475aa954" id="r_ae5eefc3055e7b3db5248813e475aa954"><td class="memItemLeft">static constexpr auto&#160;</td><td class="memItemRight"><a class="el" href="#ae5eefc3055e7b3db5248813e475aa954">GPRPOT_TRAINING_PATH</a> = std::string_view{&quot;&quot;}</td></tr>
-<tr class="memitem:a3eee86a285d8b0e06ab22c5266bf6020" id="r_a3eee86a285d8b0e06ab22c5266bf6020"><td class="memItemLeft">static constexpr auto&#160;</td><td class="memItemRight"><a class="el" href="#a3eee86a285d8b0e06ab22c5266bf6020">GPRPOT_LIBRARY_PATH</a> = std::string_view{&quot;&quot;}</td></tr>
-<tr class="memitem:a442c28f56187b075d5451b42514ad21e" id="r_a442c28f56187b075d5451b42514ad21e"><td class="memItemLeft">static constexpr auto&#160;</td><td class="memItemRight"><a class="el" href="#a442c28f56187b075d5451b42514ad21e">GPRPOT_PROCESS</a> = std::string_view{&quot;gaussian&quot;}</td></tr>
-<tr class="memitem:a8a00dea86e0020729aea0f71b70df555" id="r_a8a00dea86e0020729aea0f71b70df555"><td class="memItemLeft">static constexpr auto&#160;</td><td class="memItemRight"><a class="el" href="#a8a00dea86e0020729aea0f71b70df555">GPRPOT_FIT_OBJECTIVE</a> = std::string_view{&quot;maximum_a_posteriori&quot;}</td></tr>
-<tr class="memitem:a7c5badfc4e0f3243c550f66a4fa31805" id="r_a7c5badfc4e0f3243c550f66a4fa31805"><td class="memItemLeft">static constexpr auto&#160;</td><td class="memItemRight"><a class="el" href="#a7c5badfc4e0f3243c550f66a4fa31805">GPRPOT_PRIOR_MEAN</a> = std::string_view{&quot;constant&quot;}</td></tr>
-<tr class="memitem:acf2c45872a060f68bcd4fbe458852a31" id="r_acf2c45872a060f68bcd4fbe458852a31"><td class="memItemLeft">static constexpr auto&#160;</td><td class="memItemRight"><a class="el" href="#acf2c45872a060f68bcd4fbe458852a31">GPRPOT_LIKELIHOOD_NOISE_VARIANCE</a> = 0.0001</td></tr>
-<tr class="memitem:a34f62a2ea76f3915dd2d4c699dfadbf3" id="r_a34f62a2ea76f3915dd2d4c699dfadbf3"><td class="memItemLeft">static constexpr auto&#160;</td><td class="memItemRight"><a class="el" href="#a34f62a2ea76f3915dd2d4c699dfadbf3">GPRPOT_MAX_ITERATIONS</a> = 400</td></tr>
-<tr class="memitem:a9526b77f24addbd73e5e4c0337ec7b70" id="r_a9526b77f24addbd73e5e4c0337ec7b70"><td class="memItemLeft">static constexpr auto&#160;</td><td class="memItemRight"><a class="el" href="#a9526b77f24addbd73e5e4c0337ec7b70">GPRPOT_FUNCTION_TOLERANCE</a> = 0.001</td></tr>
-<tr class="memitem:a4ba4925f3418d048b7c7551b3f783ac0" id="r_a4ba4925f3418d048b7c7551b3f783ac0"><td class="memItemLeft">static constexpr auto&#160;</td><td class="memItemRight"><a class="el" href="#a4ba4925f3418d048b7c7551b3f783ac0">GPRPOT_SOLUTION_TOLERANCE</a> = 0.001</td></tr>
-<tr class="memitem:ac4aeed47ce70329e9ce9f757de38b440" id="r_ac4aeed47ce70329e9ce9f757de38b440"><td class="memItemLeft">static constexpr auto&#160;</td><td class="memItemRight"><a class="el" href="#ac4aeed47ce70329e9ce9f757de38b440">GPRPOT_STUDENT_T_SHAPE</a> = 1e-20</td></tr>
-<tr class="memitem:a954284f2781ee9fa0025c4c3aeab1f98" id="r_a954284f2781ee9fa0025c4c3aeab1f98"><td class="memItemLeft">static constexpr auto&#160;</td><td class="memItemRight"><a class="el" href="#a954284f2781ee9fa0025c4c3aeab1f98">GPRPOT_STUDENT_T_SCALE</a> = 1e-20</td></tr>
-<tr class="memitem:ad9a6630559981f780ec676270228052e" id="r_ad9a6630559981f780ec676270228052e"><td class="memItemLeft">static constexpr auto&#160;</td><td class="memItemRight"><a class="el" href="#ad9a6630559981f780ec676270228052e">GPRPOT_FROZEN_ACTIVATION_RADIUS</a> = 0.0</td></tr>
-<tr class="memitem:af7205225673196e81a0d67952187f1a6" id="r_af7205225673196e81a0d67952187f1a6"><td class="memItemLeft">static constexpr auto&#160;</td><td class="memItemRight"><a class="el" href="#af7205225673196e81a0d67952187f1a6">GPRPOT_RFF_FEATURES</a> = 0</td></tr>
-<tr class="memitem:aa1710f15788c21253d96b8bcdebd3695" id="r_aa1710f15788c21253d96b8bcdebd3695"><td class="memItemLeft">static constexpr auto&#160;</td><td class="memItemRight"><a class="el" href="#aa1710f15788c21253d96b8bcdebd3695">GPRPOT_RFF_FORCE_TOLERANCE_FRACTION</a> = 0.0</td></tr>
-<tr class="memitem:ad849dddaf60ed68ac93a20266a113802" id="r_ad849dddaf60ed68ac93a20266a113802"><td class="memItemLeft">static constexpr auto&#160;</td><td class="memItemRight"><a class="el" href="#ad849dddaf60ed68ac93a20266a113802">GPRPOT_USE_RIGID_NULL_DEFLATION</a> = false</td></tr>
-<tr class="memitem:a573645285946f6ee81c205bfc01c1800" id="r_a573645285946f6ee81c205bfc01c1800"><td class="memItemLeft">static constexpr auto&#160;</td><td class="memItemRight"><a class="el" href="#a573645285946f6ee81c205bfc01c1800">GPRPOT_POSTERIOR_SOLVER</a> = std::string_view{&quot;library_default&quot;}</td></tr>
-<tr class="memitem:a06b700b3264326328ec6dd11e159d15f" id="r_a06b700b3264326328ec6dd11e159d15f"><td class="memItemLeft">static constexpr auto&#160;</td><td class="memItemRight"><a class="el" href="#a06b700b3264326328ec6dd11e159d15f">GPRPOT_JITTER_VARIANCE</a> = 0.0001</td></tr>
-<tr class="memitem:a1de212ba789862be6eda85912d306839" id="r_a1de212ba789862be6eda85912d306839"><td class="memItemLeft">static constexpr auto&#160;</td><td class="memItemRight"><a class="el" href="#a1de212ba789862be6eda85912d306839">GPRPOT_ANSWER_OUTSIDE_SUPPORT</a> = false</td></tr>
-<tr class="memitem:ad84ee34b9ec046e40414fbd732da31bb" id="r_ad84ee34b9ec046e40414fbd732da31bb"><td class="memItemLeft">static constexpr auto&#160;</td><td class="memItemRight"><a class="el" href="#ad84ee34b9ec046e40414fbd732da31bb">GPRPOT_PREDICT_VARIANCE</a> = true</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock">
@@ -509,493 +506,6 @@ Static Public Attributes</h2></td></tr>
 <p class="definition">Definition at line <a class="el" href="ParametersSSOTDefaults_8h_source.html#l00126">126</a> of file <a class="el" href="ParametersSSOTDefaults_8h_source.html">ParametersSSOTDefaults.h</a>.</p>
 <div class="fragment"><div class="line"><span class="lineno">  126</span>{<span class="stringliteral">&quot;trotter&quot;</span>};</div>
 </div><!-- fragment -->
-</div>
-</div>
-<a id="a1de212ba789862be6eda85912d306839" name="a1de212ba789862be6eda85912d306839"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a1de212ba789862be6eda85912d306839">&#9670;&#160;</a></span>GPRPOT_ANSWER_OUTSIDE_SUPPORT</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">auto eonc::params_ssot::GeneratedDefaults::GPRPOT_ANSWER_OUTSIDE_SUPPORT = false</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel static">static</span><span class="mlabel constexpr">constexpr</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p class="definition">Definition at line <a class="el" href="ParametersSSOTDefaults_8h_source.html#l00173">173</a> of file <a class="el" href="ParametersSSOTDefaults_8h_source.html">ParametersSSOTDefaults.h</a>.</p>
-
-</div>
-</div>
-<a id="a8a00dea86e0020729aea0f71b70df555" name="a8a00dea86e0020729aea0f71b70df555"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a8a00dea86e0020729aea0f71b70df555">&#9670;&#160;</a></span>GPRPOT_FIT_OBJECTIVE</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">auto eonc::params_ssot::GeneratedDefaults::GPRPOT_FIT_OBJECTIVE = std::string_view{&quot;maximum_a_posteriori&quot;}</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel static">static</span><span class="mlabel constexpr">constexpr</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p class="definition">Definition at line <a class="el" href="ParametersSSOTDefaults_8h_source.html#l00159">159</a> of file <a class="el" href="ParametersSSOTDefaults_8h_source.html">ParametersSSOTDefaults.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  159</span>{<span class="stringliteral">&quot;maximum_a_posteriori&quot;</span>};</div>
-</div><!-- fragment -->
-</div>
-</div>
-<a id="ad9a6630559981f780ec676270228052e" name="ad9a6630559981f780ec676270228052e"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ad9a6630559981f780ec676270228052e">&#9670;&#160;</a></span>GPRPOT_FROZEN_ACTIVATION_RADIUS</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">auto eonc::params_ssot::GeneratedDefaults::GPRPOT_FROZEN_ACTIVATION_RADIUS = 0.0</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel static">static</span><span class="mlabel constexpr">constexpr</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p class="definition">Definition at line <a class="el" href="ParametersSSOTDefaults_8h_source.html#l00167">167</a> of file <a class="el" href="ParametersSSOTDefaults_8h_source.html">ParametersSSOTDefaults.h</a>.</p>
-
-</div>
-</div>
-<a id="a9526b77f24addbd73e5e4c0337ec7b70" name="a9526b77f24addbd73e5e4c0337ec7b70"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a9526b77f24addbd73e5e4c0337ec7b70">&#9670;&#160;</a></span>GPRPOT_FUNCTION_TOLERANCE</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">auto eonc::params_ssot::GeneratedDefaults::GPRPOT_FUNCTION_TOLERANCE = 0.001</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel static">static</span><span class="mlabel constexpr">constexpr</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p class="definition">Definition at line <a class="el" href="ParametersSSOTDefaults_8h_source.html#l00163">163</a> of file <a class="el" href="ParametersSSOTDefaults_8h_source.html">ParametersSSOTDefaults.h</a>.</p>
-
-</div>
-</div>
-<a id="a06b700b3264326328ec6dd11e159d15f" name="a06b700b3264326328ec6dd11e159d15f"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a06b700b3264326328ec6dd11e159d15f">&#9670;&#160;</a></span>GPRPOT_JITTER_VARIANCE</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">auto eonc::params_ssot::GeneratedDefaults::GPRPOT_JITTER_VARIANCE = 0.0001</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel static">static</span><span class="mlabel constexpr">constexpr</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p class="definition">Definition at line <a class="el" href="ParametersSSOTDefaults_8h_source.html#l00172">172</a> of file <a class="el" href="ParametersSSOTDefaults_8h_source.html">ParametersSSOTDefaults.h</a>.</p>
-
-</div>
-</div>
-<a id="a3eee86a285d8b0e06ab22c5266bf6020" name="a3eee86a285d8b0e06ab22c5266bf6020"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a3eee86a285d8b0e06ab22c5266bf6020">&#9670;&#160;</a></span>GPRPOT_LIBRARY_PATH</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">auto eonc::params_ssot::GeneratedDefaults::GPRPOT_LIBRARY_PATH = std::string_view{&quot;&quot;}</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel static">static</span><span class="mlabel constexpr">constexpr</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p class="definition">Definition at line <a class="el" href="ParametersSSOTDefaults_8h_source.html#l00157">157</a> of file <a class="el" href="ParametersSSOTDefaults_8h_source.html">ParametersSSOTDefaults.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  157</span>{<span class="stringliteral">&quot;&quot;</span>};</div>
-</div><!-- fragment -->
-</div>
-</div>
-<a id="acf2c45872a060f68bcd4fbe458852a31" name="acf2c45872a060f68bcd4fbe458852a31"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#acf2c45872a060f68bcd4fbe458852a31">&#9670;&#160;</a></span>GPRPOT_LIKELIHOOD_NOISE_VARIANCE</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">auto eonc::params_ssot::GeneratedDefaults::GPRPOT_LIKELIHOOD_NOISE_VARIANCE = 0.0001</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel static">static</span><span class="mlabel constexpr">constexpr</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p class="definition">Definition at line <a class="el" href="ParametersSSOTDefaults_8h_source.html#l00161">161</a> of file <a class="el" href="ParametersSSOTDefaults_8h_source.html">ParametersSSOTDefaults.h</a>.</p>
-
-</div>
-</div>
-<a id="a34f62a2ea76f3915dd2d4c699dfadbf3" name="a34f62a2ea76f3915dd2d4c699dfadbf3"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a34f62a2ea76f3915dd2d4c699dfadbf3">&#9670;&#160;</a></span>GPRPOT_MAX_ITERATIONS</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">auto eonc::params_ssot::GeneratedDefaults::GPRPOT_MAX_ITERATIONS = 400</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel static">static</span><span class="mlabel constexpr">constexpr</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p class="definition">Definition at line <a class="el" href="ParametersSSOTDefaults_8h_source.html#l00162">162</a> of file <a class="el" href="ParametersSSOTDefaults_8h_source.html">ParametersSSOTDefaults.h</a>.</p>
-
-</div>
-</div>
-<a id="a78f46830756d77bd96d6c82ef5ea2152" name="a78f46830756d77bd96d6c82ef5ea2152"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a78f46830756d77bd96d6c82ef5ea2152">&#9670;&#160;</a></span>GPRPOT_MODEL_PATH</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">auto eonc::params_ssot::GeneratedDefaults::GPRPOT_MODEL_PATH = std::string_view{&quot;&quot;}</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel static">static</span><span class="mlabel constexpr">constexpr</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p class="definition">Definition at line <a class="el" href="ParametersSSOTDefaults_8h_source.html#l00155">155</a> of file <a class="el" href="ParametersSSOTDefaults_8h_source.html">ParametersSSOTDefaults.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  155</span>{<span class="stringliteral">&quot;&quot;</span>};</div>
-</div><!-- fragment -->
-</div>
-</div>
-<a id="a573645285946f6ee81c205bfc01c1800" name="a573645285946f6ee81c205bfc01c1800"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a573645285946f6ee81c205bfc01c1800">&#9670;&#160;</a></span>GPRPOT_POSTERIOR_SOLVER</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">auto eonc::params_ssot::GeneratedDefaults::GPRPOT_POSTERIOR_SOLVER = std::string_view{&quot;library_default&quot;}</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel static">static</span><span class="mlabel constexpr">constexpr</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p class="definition">Definition at line <a class="el" href="ParametersSSOTDefaults_8h_source.html#l00171">171</a> of file <a class="el" href="ParametersSSOTDefaults_8h_source.html">ParametersSSOTDefaults.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  171</span>{<span class="stringliteral">&quot;library_default&quot;</span>};</div>
-</div><!-- fragment -->
-</div>
-</div>
-<a id="ad84ee34b9ec046e40414fbd732da31bb" name="ad84ee34b9ec046e40414fbd732da31bb"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ad84ee34b9ec046e40414fbd732da31bb">&#9670;&#160;</a></span>GPRPOT_PREDICT_VARIANCE</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">auto eonc::params_ssot::GeneratedDefaults::GPRPOT_PREDICT_VARIANCE = true</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel static">static</span><span class="mlabel constexpr">constexpr</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p class="definition">Definition at line <a class="el" href="ParametersSSOTDefaults_8h_source.html#l00174">174</a> of file <a class="el" href="ParametersSSOTDefaults_8h_source.html">ParametersSSOTDefaults.h</a>.</p>
-
-</div>
-</div>
-<a id="a7c5badfc4e0f3243c550f66a4fa31805" name="a7c5badfc4e0f3243c550f66a4fa31805"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a7c5badfc4e0f3243c550f66a4fa31805">&#9670;&#160;</a></span>GPRPOT_PRIOR_MEAN</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">auto eonc::params_ssot::GeneratedDefaults::GPRPOT_PRIOR_MEAN = std::string_view{&quot;constant&quot;}</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel static">static</span><span class="mlabel constexpr">constexpr</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p class="definition">Definition at line <a class="el" href="ParametersSSOTDefaults_8h_source.html#l00160">160</a> of file <a class="el" href="ParametersSSOTDefaults_8h_source.html">ParametersSSOTDefaults.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  160</span>{<span class="stringliteral">&quot;constant&quot;</span>};</div>
-</div><!-- fragment -->
-</div>
-</div>
-<a id="a442c28f56187b075d5451b42514ad21e" name="a442c28f56187b075d5451b42514ad21e"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a442c28f56187b075d5451b42514ad21e">&#9670;&#160;</a></span>GPRPOT_PROCESS</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">auto eonc::params_ssot::GeneratedDefaults::GPRPOT_PROCESS = std::string_view{&quot;gaussian&quot;}</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel static">static</span><span class="mlabel constexpr">constexpr</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p class="definition">Definition at line <a class="el" href="ParametersSSOTDefaults_8h_source.html#l00158">158</a> of file <a class="el" href="ParametersSSOTDefaults_8h_source.html">ParametersSSOTDefaults.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  158</span>{<span class="stringliteral">&quot;gaussian&quot;</span>};</div>
-</div><!-- fragment -->
-</div>
-</div>
-<a id="af7205225673196e81a0d67952187f1a6" name="af7205225673196e81a0d67952187f1a6"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#af7205225673196e81a0d67952187f1a6">&#9670;&#160;</a></span>GPRPOT_RFF_FEATURES</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">auto eonc::params_ssot::GeneratedDefaults::GPRPOT_RFF_FEATURES = 0</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel static">static</span><span class="mlabel constexpr">constexpr</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p class="definition">Definition at line <a class="el" href="ParametersSSOTDefaults_8h_source.html#l00168">168</a> of file <a class="el" href="ParametersSSOTDefaults_8h_source.html">ParametersSSOTDefaults.h</a>.</p>
-
-</div>
-</div>
-<a id="aa1710f15788c21253d96b8bcdebd3695" name="aa1710f15788c21253d96b8bcdebd3695"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aa1710f15788c21253d96b8bcdebd3695">&#9670;&#160;</a></span>GPRPOT_RFF_FORCE_TOLERANCE_FRACTION</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">auto eonc::params_ssot::GeneratedDefaults::GPRPOT_RFF_FORCE_TOLERANCE_FRACTION = 0.0</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel static">static</span><span class="mlabel constexpr">constexpr</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p class="definition">Definition at line <a class="el" href="ParametersSSOTDefaults_8h_source.html#l00169">169</a> of file <a class="el" href="ParametersSSOTDefaults_8h_source.html">ParametersSSOTDefaults.h</a>.</p>
-
-</div>
-</div>
-<a id="a4ba4925f3418d048b7c7551b3f783ac0" name="a4ba4925f3418d048b7c7551b3f783ac0"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a4ba4925f3418d048b7c7551b3f783ac0">&#9670;&#160;</a></span>GPRPOT_SOLUTION_TOLERANCE</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">auto eonc::params_ssot::GeneratedDefaults::GPRPOT_SOLUTION_TOLERANCE = 0.001</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel static">static</span><span class="mlabel constexpr">constexpr</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p class="definition">Definition at line <a class="el" href="ParametersSSOTDefaults_8h_source.html#l00164">164</a> of file <a class="el" href="ParametersSSOTDefaults_8h_source.html">ParametersSSOTDefaults.h</a>.</p>
-
-</div>
-</div>
-<a id="a954284f2781ee9fa0025c4c3aeab1f98" name="a954284f2781ee9fa0025c4c3aeab1f98"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a954284f2781ee9fa0025c4c3aeab1f98">&#9670;&#160;</a></span>GPRPOT_STUDENT_T_SCALE</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">auto eonc::params_ssot::GeneratedDefaults::GPRPOT_STUDENT_T_SCALE = 1e-20</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel static">static</span><span class="mlabel constexpr">constexpr</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p class="definition">Definition at line <a class="el" href="ParametersSSOTDefaults_8h_source.html#l00166">166</a> of file <a class="el" href="ParametersSSOTDefaults_8h_source.html">ParametersSSOTDefaults.h</a>.</p>
-
-</div>
-</div>
-<a id="ac4aeed47ce70329e9ce9f757de38b440" name="ac4aeed47ce70329e9ce9f757de38b440"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ac4aeed47ce70329e9ce9f757de38b440">&#9670;&#160;</a></span>GPRPOT_STUDENT_T_SHAPE</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">auto eonc::params_ssot::GeneratedDefaults::GPRPOT_STUDENT_T_SHAPE = 1e-20</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel static">static</span><span class="mlabel constexpr">constexpr</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p class="definition">Definition at line <a class="el" href="ParametersSSOTDefaults_8h_source.html#l00165">165</a> of file <a class="el" href="ParametersSSOTDefaults_8h_source.html">ParametersSSOTDefaults.h</a>.</p>
-
-</div>
-</div>
-<a id="ae5eefc3055e7b3db5248813e475aa954" name="ae5eefc3055e7b3db5248813e475aa954"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ae5eefc3055e7b3db5248813e475aa954">&#9670;&#160;</a></span>GPRPOT_TRAINING_PATH</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">auto eonc::params_ssot::GeneratedDefaults::GPRPOT_TRAINING_PATH = std::string_view{&quot;&quot;}</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel static">static</span><span class="mlabel constexpr">constexpr</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p class="definition">Definition at line <a class="el" href="ParametersSSOTDefaults_8h_source.html#l00156">156</a> of file <a class="el" href="ParametersSSOTDefaults_8h_source.html">ParametersSSOTDefaults.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  156</span>{<span class="stringliteral">&quot;&quot;</span>};</div>
-</div><!-- fragment -->
-</div>
-</div>
-<a id="ad849dddaf60ed68ac93a20266a113802" name="ad849dddaf60ed68ac93a20266a113802"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ad849dddaf60ed68ac93a20266a113802">&#9670;&#160;</a></span>GPRPOT_USE_RIGID_NULL_DEFLATION</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">auto eonc::params_ssot::GeneratedDefaults::GPRPOT_USE_RIGID_NULL_DEFLATION = false</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel static">static</span><span class="mlabel constexpr">constexpr</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p class="definition">Definition at line <a class="el" href="ParametersSSOTDefaults_8h_source.html#l00170">170</a> of file <a class="el" href="ParametersSSOTDefaults_8h_source.html">ParametersSSOTDefaults.h</a>.</p>
-
 </div>
 </div>
 <a id="afb28299ffdcfdd95b2320022addd067c" name="afb28299ffdcfdd95b2320022addd067c"></a>
@@ -4481,7 +3991,25 @@ Static Public Attributes</h2></td></tr>
 <li>/home/runner/work/eOn/eOn/include/eon/generated/<a class="el" href="ParametersSSOTDefaults_8h_source.html">ParametersSSOTDefaults.h</a></li>
 </ul>
 </div><!-- contents -->
-</div><!-- doc-content -->
+<footer>    <div class="manual-services" role="group" aria-label="Reading, citations and statistics">
+      <a href="https://antics.turtletech.us/share/77d22360-dabe-4cf4-aeb5-287b1bd3b71f">
+        <img src="../_static/badges/antics-badge.svg" alt="Stats by Antics" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <a href="https://scimap.rgoswami.me/reports/eOn#adoption">
+        <img src="../_static/badges/meerkat-badge.svg" alt="Tracked with Meerkat" width="188" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <a href="https://scimap.rgoswami.me/reports/eOn#citation">
+        <img src="../_static/badges/ookcite-badge.svg" alt="Cite with OokCite" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <a href="https://snapper.turtletech.us/community/">
+        <img src="../_static/badges/snapper-badge.svg" alt="Read with Snapper" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <button type="button" class="sembr-toggle" aria-pressed="false">
+        One sentence per line <span class="sembr-state">off</span>
+      </button>
+      <a class="service-provider" href="https://turtletech.us/">TurtleTech ehf</a>
+      <a class="service-provider" href="https://www.netlify.com/">Hosted by Netlify</a>
+    </div></footer></div><!-- doc-content -->
 <div id="page-nav" class="page-nav-panel">
 <div id="page-nav-resize-handle"></div>
 <div id="page-nav-tree">

@@ -31,9 +31,7 @@ import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.mi
 const theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'default';
 mermaid.initialize({ startOnLoad: true, theme: theme });
 </script>
-<!-- Antics analytics -->
-<script defer src="https://antics-api.turtletech.us/antics.js"></script>
-<script>window.antics=window.antics||{event:function(){}};document.addEventListener("click",function(e){var a=e.target.closest("a");if(a&&a.hostname!==location.hostname)antics.event("Outbound Link",{url:a.href});});</script>
+
 <!-- doxyYoda owns presentation; stock doxygen.css is not linked (theme SCSS covers Doxygen classes). -->
 <link href="doxyYoda.min.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript">
@@ -54,7 +52,26 @@ mermaid.initialize({ startOnLoad: true, theme: theme });
   } catch (e) { /* private mode */ }
 })();
 </script>
-</head>
+<!-- Antics analytics -->
+<script defer src="https://antics-api.turtletech.us/antics.js" data-token="9438f6ddcb728b6a45c626bf18d27dba" data-errors="true"></script>
+<script>window.antics=window.antics||{event:function(){}};document.addEventListener('click',function(e){var a=e.target.closest('a');if(a&&a.hostname&&a.hostname!==location.hostname)antics.event('Outbound Link',{url:a.href})});</script>
+<script defer src="https://snapper.turtletech.us/sembr.js" data-sembr-engine="wasm"></script>
+<style>
+.manual-services{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.5rem 1rem;padding:1rem 0;max-width:100%;box-sizing:border-box}
+.manual-services a{display:inline-flex;align-items:center;min-height:44px;max-width:100%}
+.manual-services img{max-width:100%;height:auto}
+html:not([data-sembr]) .manual-services .sembr-toggle{display:none}
+.manual-services button.sembr-toggle{min-height:44px;white-space:normal;color:inherit}
+.manual-services :focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.manual-services .service-provider{font-size:.9em;text-decoration:underline}
+@media(max-width:44rem){
+  article,main,.document,.navigation-next,.navigation-prev,.rgdesc-hero span,.rgdesc-btn{min-width:0;overflow-wrap:anywhere}
+  :is(article,main,.document) :is(code,.literal,.sig,.sig-param,.pre):not(pre *){white-space:normal;overflow-wrap:anywhere}
+  .navigation-next,.navigation-prev,.navigation-title,.navigation-prev span,.navigation-next span{min-width:0;white-space:normal;overflow-wrap:anywhere}
+  :is(article,main,.document) pre{max-width:100%;overflow-x:auto}
+  :is(article,main,.document) table{display:block;max-width:100%;overflow-x:auto}
+}
+</style></head>
 <body>
 <div class="grid-contents">
 <div id="top"><!-- do not remove this div, it is closed by doxygen! -->
@@ -300,17 +317,16 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('EigenmodeStrat
 <div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span>    <span class="keywordflow">return</span> std::make_shared&lt;AtomicGPDimer&gt;(matter, params, <a class="code hl_namespace" href="namespaceeonc_1_1pot.html">pot</a>);</div>
 <div class="line"><a id="l00070" name="l00070"></a><span class="lineno">   70</span><span class="preprocessor">#else</span></div>
 <div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span>    <span class="keywordflow">throw</span> std::runtime_error(</div>
-<div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span>        <span class="stringliteral">&quot;min_mode_method=gprdimer needs a build with the GP dimer: check out &quot;</span></div>
-<div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span>        <span class="stringliteral">&quot;https://github.com/TheochemUI/gpridge in subprojects/gpr_optim at &quot;</span></div>
-<div class="line"><a id="l00074" name="l00074"></a><span class="lineno">   74</span>        <span class="stringliteral">&quot;the revision the install page names, then configure with &quot;</span></div>
-<div class="line"><a id="l00075" name="l00075"></a><span class="lineno">   75</span>        <span class="stringliteral">&quot;-Dwith_gprd=enabled&quot;</span>);</div>
-<div class="line"><a id="l00076" name="l00076"></a><span class="lineno">   76</span><span class="preprocessor">#endif</span></div>
-<div class="line"><a id="l00077" name="l00077"></a><span class="lineno">   77</span>  }</div>
-<div class="line"><a id="l00078" name="l00078"></a><span class="lineno">   78</span>  <span class="keywordflow">return</span> std::make_shared&lt;ImprovedDimer&gt;(matter, params, <a class="code hl_namespace" href="namespaceeonc_1_1pot.html">pot</a>);</div>
-<div class="line"><a id="l00079" name="l00079"></a><span class="lineno">   79</span>}</div>
+<div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span>        <span class="stringliteral">&quot;min_mode_method=gprdimer needs a -Dwith_gprd build with the private &quot;</span></div>
+<div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span>        <span class="stringliteral">&quot;gpr_optim repository checked out in subprojects/gpr_optim &quot;</span></div>
+<div class="line"><a id="l00074" name="l00074"></a><span class="lineno">   74</span>        <span class="stringliteral">&quot;(rsync -a ../gpr_optim/ subprojects/gpr_optim/, then reconfigure)&quot;</span>);</div>
+<div class="line"><a id="l00075" name="l00075"></a><span class="lineno">   75</span><span class="preprocessor">#endif</span></div>
+<div class="line"><a id="l00076" name="l00076"></a><span class="lineno">   76</span>  }</div>
+<div class="line"><a id="l00077" name="l00077"></a><span class="lineno">   77</span>  <span class="keywordflow">return</span> std::make_shared&lt;ImprovedDimer&gt;(matter, params, <a class="code hl_namespace" href="namespaceeonc_1_1pot.html">pot</a>);</div>
+<div class="line"><a id="l00078" name="l00078"></a><span class="lineno">   78</span>}</div>
 </div>
-<div class="line"><a id="l00080" name="l00080"></a><span class="lineno">   80</span> </div>
-<div class="line"><a id="l00081" name="l00081"></a><span class="lineno">   81</span>} <span class="comment">// namespace eonc</span></div>
+<div class="line"><a id="l00079" name="l00079"></a><span class="lineno">   79</span> </div>
+<div class="line"><a id="l00080" name="l00080"></a><span class="lineno">   80</span>} <span class="comment">// namespace eonc</span></div>
 <div class="ttc" id="aAtomicGPDimer_8h_html"><div class="ttname"><a href="AtomicGPDimer_8h.html">AtomicGPDimer.h</a></div></div>
 <div class="ttc" id="aDavidson_8h_html"><div class="ttname"><a href="Davidson_8h.html">Davidson.h</a></div></div>
 <div class="ttc" id="aDimer_8h_html"><div class="ttname"><a href="Dimer_8h.html">Dimer.h</a></div></div>
@@ -325,15 +341,33 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('EigenmodeStrat
 <div class="ttc" id="aclasseonc_1_1LowestEigenmode_html_a827baff84ad96c6917f2029ed0e2b86b"><div class="ttname"><a href="classeonc_1_1LowestEigenmode.html#a827baff84ad96c6917f2029ed0e2b86b">eonc::LowestEigenmode::MINMODE_DAVIDSON</a></div><div class="ttdeci">static const char MINMODE_DAVIDSON[]</div><div class="ttdef"><b>Definition</b> <a href="LowestEigenmode_8h_source.html#l00038">LowestEigenmode.h:38</a></div></div>
 <div class="ttc" id="aclasseonc_1_1LowestEigenmode_html_af060f39a6915b5993b383a61af65ff89"><div class="ttname"><a href="classeonc_1_1LowestEigenmode.html#af060f39a6915b5993b383a61af65ff89">eonc::LowestEigenmode::MINMODE_XTSCI</a></div><div class="ttdeci">static const char MINMODE_XTSCI[]</div><div class="ttdef"><b>Definition</b> <a href="LowestEigenmode_8h_source.html#l00039">LowestEigenmode.h:39</a></div></div>
 <div class="ttc" id="aclasseonc_1_1Parameters_html"><div class="ttname"><a href="classeonc_1_1Parameters.html">eonc::Parameters</a></div><div class="ttdef"><b>Definition</b> <a href="Parameters_8h_source.html#l00035">Parameters.h:35</a></div></div>
-<div class="ttc" id="aclasseonc_1_1Parameters_html_a3011ad675a1fe4503d905337050b1e2b"><div class="ttname"><a href="classeonc_1_1Parameters.html#a3011ad675a1fe4503d905337050b1e2b">eonc::Parameters::dimer_options</a></div><div class="ttdeci">const dimer_options_t &amp; dimer_options() const</div><div class="ttdef"><b>Definition</b> <a href="ParametersAccess_8cpp_source.html#l00139">ParametersAccess.cpp:139</a></div></div>
-<div class="ttc" id="aclasseonc_1_1Parameters_html_a6c24e085597f8e0d137e0a850af3a4db"><div class="ttname"><a href="classeonc_1_1Parameters.html#a6c24e085597f8e0d137e0a850af3a4db">eonc::Parameters::saddle_search_options</a></div><div class="ttdeci">const saddle_search_options_t &amp; saddle_search_options() const</div><div class="ttdef"><b>Definition</b> <a href="ParametersAccess_8cpp_source.html#l00131">ParametersAccess.cpp:131</a></div></div>
+<div class="ttc" id="aclasseonc_1_1Parameters_html_a3011ad675a1fe4503d905337050b1e2b"><div class="ttname"><a href="classeonc_1_1Parameters.html#a3011ad675a1fe4503d905337050b1e2b">eonc::Parameters::dimer_options</a></div><div class="ttdeci">const dimer_options_t &amp; dimer_options() const</div><div class="ttdef"><b>Definition</b> <a href="ParametersAccess_8cpp_source.html#l00135">ParametersAccess.cpp:135</a></div></div>
+<div class="ttc" id="aclasseonc_1_1Parameters_html_a6c24e085597f8e0d137e0a850af3a4db"><div class="ttname"><a href="classeonc_1_1Parameters.html#a6c24e085597f8e0d137e0a850af3a4db">eonc::Parameters::saddle_search_options</a></div><div class="ttdeci">const saddle_search_options_t &amp; saddle_search_options() const</div><div class="ttdef"><b>Definition</b> <a href="ParametersAccess_8cpp_source.html#l00127">ParametersAccess.cpp:127</a></div></div>
 <div class="ttc" id="anamespaceeonc_1_1pot_html"><div class="ttname"><a href="namespaceeonc_1_1pot.html">eonc::pot</a></div><div class="ttdef"><b>Definition</b> <a href="ExternalCommand_8h_source.html#l00022">ExternalCommand.h:22</a></div></div>
 <div class="ttc" id="anamespaceeonc_html"><div class="ttname"><a href="namespaceeonc.html">eonc</a></div><div class="ttdoc">RAII resource manager for the ARTn C library with global synchronization.</div><div class="ttdef"><b>Definition</b> <a href="ARTnSaddleSearch_8cpp_source.html#l00023">ARTnSaddleSearch.cpp:23</a></div></div>
 <div class="ttc" id="anamespaceeonc_html_a53a942db7f595f4023b790db6ca2758a"><div class="ttname"><a href="namespaceeonc.html#a53a942db7f595f4023b790db6ca2758a">eonc::buildEigenmodeStrategy</a></div><div class="ttdeci">std::shared_ptr&lt; LowestEigenmode &gt; buildEigenmodeStrategy(std::shared_ptr&lt; Matter &gt; matter, const Parameters &amp;params, std::shared_ptr&lt; Potential &gt; pot)</div><div class="ttdef"><b>Definition</b> <a href="#l00032">EigenmodeStrategy.cpp:32</a></div></div>
-<div class="ttc" id="astructeonc_1_1dimer__options__t_html_ac7d1f257a7247d0a5f06c3a84732989d"><div class="ttname"><a href="structeonc_1_1dimer__options__t.html#ac7d1f257a7247d0a5f06c3a84732989d">eonc::dimer_options_t::improved</a></div><div class="ttdeci">bool improved</div><div class="ttdef"><b>Definition</b> <a href="ParametersOptions_8h_source.html#l00432">ParametersOptions.h:432</a></div></div>
-<div class="ttc" id="astructeonc_1_1saddle__search__options__t_html_a974675e2852265ebc10cea51346fff47"><div class="ttname"><a href="structeonc_1_1saddle__search__options__t.html#a974675e2852265ebc10cea51346fff47">eonc::saddle_search_options_t::minmode_method</a></div><div class="ttdeci">std::string minmode_method</div><div class="ttdef"><b>Definition</b> <a href="ParametersOptions_8h_source.html#l00304">ParametersOptions.h:304</a></div></div>
+<div class="ttc" id="astructeonc_1_1dimer__options__t_html_ac7d1f257a7247d0a5f06c3a84732989d"><div class="ttname"><a href="structeonc_1_1dimer__options__t.html#ac7d1f257a7247d0a5f06c3a84732989d">eonc::dimer_options_t::improved</a></div><div class="ttdeci">bool improved</div><div class="ttdef"><b>Definition</b> <a href="ParametersOptions_8h_source.html#l00404">ParametersOptions.h:404</a></div></div>
+<div class="ttc" id="astructeonc_1_1saddle__search__options__t_html_a974675e2852265ebc10cea51346fff47"><div class="ttname"><a href="structeonc_1_1saddle__search__options__t.html#a974675e2852265ebc10cea51346fff47">eonc::saddle_search_options_t::minmode_method</a></div><div class="ttdeci">std::string minmode_method</div><div class="ttdef"><b>Definition</b> <a href="ParametersOptions_8h_source.html#l00276">ParametersOptions.h:276</a></div></div>
 </div><!-- fragment --></div><!-- contents -->
-</div><!-- doc-content -->
+<footer>    <div class="manual-services" role="group" aria-label="Reading, citations and statistics">
+      <a href="https://antics.turtletech.us/share/77d22360-dabe-4cf4-aeb5-287b1bd3b71f">
+        <img src="../_static/badges/antics-badge.svg" alt="Stats by Antics" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <a href="https://scimap.rgoswami.me/reports/eOn#adoption">
+        <img src="../_static/badges/meerkat-badge.svg" alt="Tracked with Meerkat" width="188" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <a href="https://scimap.rgoswami.me/reports/eOn#citation">
+        <img src="../_static/badges/ookcite-badge.svg" alt="Cite with OokCite" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <a href="https://snapper.turtletech.us/community/">
+        <img src="../_static/badges/snapper-badge.svg" alt="Read with Snapper" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <button type="button" class="sembr-toggle" aria-pressed="false">
+        One sentence per line <span class="sembr-state">off</span>
+      </button>
+      <a class="service-provider" href="https://turtletech.us/">TurtleTech ehf</a>
+      <a class="service-provider" href="https://www.netlify.com/">Hosted by Netlify</a>
+    </div></footer></div><!-- doc-content -->
 </div><!-- container -->
 <!-- Copyright 2020–2026 Rohit Goswami <rog32@hi.is>
      Licensed under the Apache License, Version 2.0 (the "License");

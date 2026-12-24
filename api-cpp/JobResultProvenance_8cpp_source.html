@@ -31,9 +31,7 @@ import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.mi
 const theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'default';
 mermaid.initialize({ startOnLoad: true, theme: theme });
 </script>
-<!-- Antics analytics -->
-<script defer src="https://antics-api.turtletech.us/antics.js"></script>
-<script>window.antics=window.antics||{event:function(){}};document.addEventListener("click",function(e){var a=e.target.closest("a");if(a&&a.hostname!==location.hostname)antics.event("Outbound Link",{url:a.href});});</script>
+
 <!-- doxyYoda owns presentation; stock doxygen.css is not linked (theme SCSS covers Doxygen classes). -->
 <link href="doxyYoda.min.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript">
@@ -54,7 +52,26 @@ mermaid.initialize({ startOnLoad: true, theme: theme });
   } catch (e) { /* private mode */ }
 })();
 </script>
-</head>
+<!-- Antics analytics -->
+<script defer src="https://antics-api.turtletech.us/antics.js" data-token="9438f6ddcb728b6a45c626bf18d27dba" data-errors="true"></script>
+<script>window.antics=window.antics||{event:function(){}};document.addEventListener('click',function(e){var a=e.target.closest('a');if(a&&a.hostname&&a.hostname!==location.hostname)antics.event('Outbound Link',{url:a.href})});</script>
+<script defer src="https://snapper.turtletech.us/sembr.js" data-sembr-engine="wasm"></script>
+<style>
+.manual-services{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.5rem 1rem;padding:1rem 0;max-width:100%;box-sizing:border-box}
+.manual-services a{display:inline-flex;align-items:center;min-height:44px;max-width:100%}
+.manual-services img{max-width:100%;height:auto}
+html:not([data-sembr]) .manual-services .sembr-toggle{display:none}
+.manual-services button.sembr-toggle{min-height:44px;white-space:normal;color:inherit}
+.manual-services :focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.manual-services .service-provider{font-size:.9em;text-decoration:underline}
+@media(max-width:44rem){
+  article,main,.document,.navigation-next,.navigation-prev,.rgdesc-hero span,.rgdesc-btn{min-width:0;overflow-wrap:anywhere}
+  :is(article,main,.document) :is(code,.literal,.sig,.sig-param,.pre):not(pre *){white-space:normal;overflow-wrap:anywhere}
+  .navigation-next,.navigation-prev,.navigation-title,.navigation-prev span,.navigation-next span{min-width:0;white-space:normal;overflow-wrap:anywhere}
+  :is(article,main,.document) pre{max-width:100%;overflow-x:auto}
+  :is(article,main,.document) table{display:block;max-width:100%;overflow-x:auto}
+}
+</style></head>
 <body>
 <div class="grid-contents">
 <div id="top"><!-- do not remove this div, it is closed by doxygen! -->
@@ -256,69 +273,53 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('JobResultProve
 <div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span><span class="preprocessor">#include &quot;<a class="code" href="Optimizer_8h.html">eon/Optimizer.h</a>&quot;</span></div>
 <div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span><span class="preprocessor">#include &lt;rgmin.h&gt;</span></div>
 <div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span><span class="preprocessor">#endif</span></div>
-<div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span><span class="preprocessor">#ifdef WITH_EINDIR</span></div>
-<div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span><span class="preprocessor">#include &lt;eindir-core.h&gt;</span></div>
-<div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span><span class="preprocessor">#endif</span></div>
+<div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span> </div>
+<div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span><span class="keyword">namespace </span><a class="code hl_namespace" href="namespaceeonc.html">eonc</a> {</div>
+<div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span><span class="keyword">namespace </span>{</div>
 <div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span> </div>
-<div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span><span class="keyword">namespace </span><a class="code hl_namespace" href="namespaceeonc.html">eonc</a> {</div>
-<div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span><span class="keyword">namespace </span>{</div>
-<div class="line"><a id="l00035" name="l00035"></a><span class="lineno">   35</span> </div>
-<div class="line"><a id="l00036" name="l00036"></a><span class="lineno">   36</span>std::string lower_name(std::string name) {</div>
-<div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span>  std::ranges::transform(name, name.begin(), [](<span class="keywordtype">unsigned</span> <span class="keywordtype">char</span> c) {</div>
-<div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span>    return static_cast&lt;char&gt;(std::tolower(c));</div>
-<div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span>  });</div>
-<div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span>  <span class="keywordflow">return</span> name;</div>
-<div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span>}</div>
-<div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span> </div>
-<div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span>} <span class="comment">// namespace</span></div>
-<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span> </div>
-<div class="foldopen" id="foldopen00045" data-start="{" data-end="}">
-<div class="line"><a id="l00045" name="l00045"></a><span class="lineno"><a class="line" href="namespaceeonc.html#a322a9699c5acfa6ff263a68e76c3011c">   45</a></span><a class="code hl_struct" href="structeonc_1_1JobResultProvenance.html">JobResultProvenance</a> <a class="code hl_function" href="namespaceeonc.html#a322a9699c5acfa6ff263a68e76c3011c">provenanceForJob</a>(<span class="keyword">const</span> <a class="code hl_class" href="classeonc_1_1Parameters.html">Parameters</a> &amp;params,</div>
-<div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span>                                     <span class="keyword">const</span> <a class="code hl_class" href="classeonc_1_1Potential.html">Potential</a> *potential) {</div>
-<div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span>  <a class="code hl_struct" href="structeonc_1_1JobResultProvenance.html">JobResultProvenance</a> provenance;</div>
-<div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span>  provenance.backend = lower_name(</div>
-<div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span>      std::string(magic_enum::enum_name(params.<a class="code hl_function" href="classeonc_1_1Parameters.html#ae491b6ef463ab273a332843a66f9bdb8">optimizer_options</a>().<a class="code hl_variable" href="structeonc_1_1optimizer__options__t.html#acab93a4b6bb247ebe449e4d509e82378">method</a>)));</div>
-<div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span>  provenance.engine_version = VERSION;</div>
-<div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span>  provenance.engine_build_identity = GIT_HASH;</div>
-<div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span>  provenance.rgpot_name = lower_name(</div>
-<div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span>      std::string(magic_enum::enum_name(params.<a class="code hl_function" href="classeonc_1_1Parameters.html#a55e84b61b311cb38897a55eb0d2b39ae">potential_options</a>().<a class="code hl_variable" href="structeonc_1_1potential__options__t.html#a9cdc33bdbae47475f3a71c8e39c0ee78">potential</a>)));</div>
-<div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span>  <span class="keywordflow">if</span> (params.<a class="code hl_function" href="classeonc_1_1Parameters.html#a55e84b61b311cb38897a55eb0d2b39ae">potential_options</a>().<a class="code hl_variable" href="structeonc_1_1potential__options__t.html#a9cdc33bdbae47475f3a71c8e39c0ee78">potential</a> == <a class="code hl_enumvalue" href="namespaceeonc.html#a175de7946a44a0ade4cdbc0c762661d2a483ab577e2e85e858725c5ee67d8b470">PotType::RGPOT</a>)</div>
-<div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span>    provenance.rgpot_backend =</div>
-<div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span>        <a class="code hl_function" href="namespaceeonc.html#a40785ff3a7fac44fb2d1857279ff79d0">configuredRgpotBackend</a>(params.<a class="code hl_function" href="classeonc_1_1Parameters.html#ad6988eb7a376b0aa777353ebbc0e253a">rgpot_options</a>().<a class="code hl_variable" href="structeonc_1_1rgpot__options__t.html#accd40f76ba85e397dc94cfc6dece5275">backend</a>);</div>
-<div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span>  provenance.rgpot_version = LINKED_RGPOT_VERSION;</div>
-<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span><span class="preprocessor">#ifdef WITH_RGPOT</span></div>
-<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span>  <span class="keywordflow">if</span> (<span class="keyword">const</span> <span class="keyword">auto</span> *engine = <span class="keyword">dynamic_cast&lt;</span><span class="keyword">const </span><a class="code hl_class" href="classRgpotPot.html">RgpotPot</a> *<span class="keyword">&gt;</span>(potential))</div>
-<div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span>    provenance.rgpot_engine_version = engine-&gt;pluginVersion();</div>
-<div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span><span class="preprocessor">#endif</span></div>
-<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span><span class="preprocessor">#ifdef WITH_RGMIN</span></div>
-<div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span>  <span class="keywordflow">if</span> (params.<a class="code hl_function" href="classeonc_1_1Parameters.html#ae491b6ef463ab273a332843a66f9bdb8">optimizer_options</a>().<a class="code hl_variable" href="structeonc_1_1optimizer__options__t.html#acab93a4b6bb247ebe449e4d509e82378">method</a> == <a class="code hl_enumvalue" href="namespaceeonc.html#a0776629ae76e653dba046116f845ac56a786f60c57ac658b1e2507b082736371d">OptType::XTSCI</a> ||</div>
-<div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span>      <a class="code hl_function" href="namespaceeonc_1_1helpers_1_1create.html#a24b176612de70bd79607315c85f8f8de">helpers::create::rgminBackendMethod</a>(params.<a class="code hl_function" href="classeonc_1_1Parameters.html#ae491b6ef463ab273a332843a66f9bdb8">optimizer_options</a>().<a class="code hl_variable" href="structeonc_1_1optimizer__options__t.html#acab93a4b6bb247ebe449e4d509e82378">method</a>,</div>
-<div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span>                                          params)) {</div>
-<div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span>    provenance.xtsci = <span class="keyword">true</span>;</div>
-<div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span>    <span class="keyword">const</span> <span class="keyword">auto</span> stamp = rgmin_abi_stamp();</div>
-<div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span>    provenance.xts_abi_major = stamp.abi_major;</div>
-<div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span>    provenance.xts_abi_minor = stamp.abi_minor;</div>
-<div class="line"><a id="l00070" name="l00070"></a><span class="lineno">   70</span>    provenance.xts_abi_layout = stamp.layout_revision;</div>
-<div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span><span class="preprocessor">#ifdef WITH_EINDIR</span></div>
-<div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span>    <span class="comment">// Such an optimizer reads the objective through an eindir handle.</span></div>
-<div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span>    <span class="keyword">const</span> <span class="keyword">auto</span> eindir = eindir_core_abi_stamp();</div>
-<div class="line"><a id="l00074" name="l00074"></a><span class="lineno">   74</span>    provenance.has_eindir = <span class="keyword">true</span>;</div>
-<div class="line"><a id="l00075" name="l00075"></a><span class="lineno">   75</span>    provenance.eindir_abi_major = eindir.abi_major;</div>
-<div class="line"><a id="l00076" name="l00076"></a><span class="lineno">   76</span>    provenance.eindir_abi_minor = eindir.abi_minor;</div>
-<div class="line"><a id="l00077" name="l00077"></a><span class="lineno">   77</span>    provenance.eindir_objective_layout = eindir.objective_layout;</div>
-<div class="line"><a id="l00078" name="l00078"></a><span class="lineno">   78</span>    provenance.eindir_objective_size = eindir.objective_size;</div>
-<div class="line"><a id="l00079" name="l00079"></a><span class="lineno">   79</span>    provenance.eindir_objective_align = eindir.objective_align;</div>
-<div class="line"><a id="l00080" name="l00080"></a><span class="lineno">   80</span>    provenance.eindir_dlpack_major = eindir.dlpack_major;</div>
-<div class="line"><a id="l00081" name="l00081"></a><span class="lineno">   81</span>    provenance.eindir_dlpack_minor = eindir.dlpack_minor;</div>
-<div class="line"><a id="l00082" name="l00082"></a><span class="lineno">   82</span>    provenance.eindir_features = eindir.features;</div>
-<div class="line"><a id="l00083" name="l00083"></a><span class="lineno">   83</span><span class="preprocessor">#endif</span></div>
-<div class="line"><a id="l00084" name="l00084"></a><span class="lineno">   84</span>  }</div>
-<div class="line"><a id="l00085" name="l00085"></a><span class="lineno">   85</span><span class="preprocessor">#endif</span></div>
-<div class="line"><a id="l00086" name="l00086"></a><span class="lineno">   86</span>  <span class="keywordflow">return</span> provenance;</div>
-<div class="line"><a id="l00087" name="l00087"></a><span class="lineno">   87</span>}</div>
+<div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span>std::string lower_name(std::string name) {</div>
+<div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span>  std::ranges::transform(name, name.begin(), [](<span class="keywordtype">unsigned</span> <span class="keywordtype">char</span> c) {</div>
+<div class="line"><a id="l00035" name="l00035"></a><span class="lineno">   35</span>    return static_cast&lt;char&gt;(std::tolower(c));</div>
+<div class="line"><a id="l00036" name="l00036"></a><span class="lineno">   36</span>  });</div>
+<div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span>  <span class="keywordflow">return</span> name;</div>
+<div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span>}</div>
+<div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span> </div>
+<div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span>} <span class="comment">// namespace</span></div>
+<div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span> </div>
+<div class="foldopen" id="foldopen00042" data-start="{" data-end="}">
+<div class="line"><a id="l00042" name="l00042"></a><span class="lineno"><a class="line" href="namespaceeonc.html#a322a9699c5acfa6ff263a68e76c3011c">   42</a></span><a class="code hl_struct" href="structeonc_1_1JobResultProvenance.html">JobResultProvenance</a> <a class="code hl_function" href="namespaceeonc.html#a322a9699c5acfa6ff263a68e76c3011c">provenanceForJob</a>(<span class="keyword">const</span> <a class="code hl_class" href="classeonc_1_1Parameters.html">Parameters</a> &amp;params,</div>
+<div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span>                                     <span class="keyword">const</span> <a class="code hl_class" href="classeonc_1_1Potential.html">Potential</a> *potential) {</div>
+<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span>  <a class="code hl_struct" href="structeonc_1_1JobResultProvenance.html">JobResultProvenance</a> provenance;</div>
+<div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span>  provenance.backend = lower_name(</div>
+<div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span>      std::string(magic_enum::enum_name(params.<a class="code hl_function" href="classeonc_1_1Parameters.html#ae491b6ef463ab273a332843a66f9bdb8">optimizer_options</a>().<a class="code hl_variable" href="structeonc_1_1optimizer__options__t.html#acab93a4b6bb247ebe449e4d509e82378">method</a>)));</div>
+<div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span>  provenance.engine_version = VERSION;</div>
+<div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span>  provenance.engine_build_identity = GIT_HASH;</div>
+<div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span>  provenance.rgpot_name = lower_name(</div>
+<div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span>      std::string(magic_enum::enum_name(params.<a class="code hl_function" href="classeonc_1_1Parameters.html#a55e84b61b311cb38897a55eb0d2b39ae">potential_options</a>().<a class="code hl_variable" href="structeonc_1_1potential__options__t.html#a9cdc33bdbae47475f3a71c8e39c0ee78">potential</a>)));</div>
+<div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span>  <span class="keywordflow">if</span> (params.<a class="code hl_function" href="classeonc_1_1Parameters.html#a55e84b61b311cb38897a55eb0d2b39ae">potential_options</a>().<a class="code hl_variable" href="structeonc_1_1potential__options__t.html#a9cdc33bdbae47475f3a71c8e39c0ee78">potential</a> == <a class="code hl_enumvalue" href="namespaceeonc.html#a175de7946a44a0ade4cdbc0c762661d2a483ab577e2e85e858725c5ee67d8b470">PotType::RGPOT</a>)</div>
+<div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span>    provenance.rgpot_backend =</div>
+<div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span>        <a class="code hl_function" href="namespaceeonc.html#a40785ff3a7fac44fb2d1857279ff79d0">configuredRgpotBackend</a>(params.<a class="code hl_function" href="classeonc_1_1Parameters.html#ad6988eb7a376b0aa777353ebbc0e253a">rgpot_options</a>().<a class="code hl_variable" href="structeonc_1_1rgpot__options__t.html#accd40f76ba85e397dc94cfc6dece5275">backend</a>);</div>
+<div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span>  provenance.rgpot_version = LINKED_RGPOT_VERSION;</div>
+<div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span><span class="preprocessor">#ifdef WITH_RGPOT</span></div>
+<div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span>  <span class="keywordflow">if</span> (<span class="keyword">const</span> <span class="keyword">auto</span> *engine = <span class="keyword">dynamic_cast&lt;</span><span class="keyword">const </span><a class="code hl_class" href="classRgpotPot.html">RgpotPot</a> *<span class="keyword">&gt;</span>(potential))</div>
+<div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span>    provenance.rgpot_engine_version = engine-&gt;pluginVersion();</div>
+<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span><span class="preprocessor">#endif</span></div>
+<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span><span class="preprocessor">#ifdef WITH_RGMIN</span></div>
+<div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span>  <span class="keywordflow">if</span> (params.<a class="code hl_function" href="classeonc_1_1Parameters.html#ae491b6ef463ab273a332843a66f9bdb8">optimizer_options</a>().<a class="code hl_variable" href="structeonc_1_1optimizer__options__t.html#acab93a4b6bb247ebe449e4d509e82378">method</a> == <a class="code hl_enumvalue" href="namespaceeonc.html#a0776629ae76e653dba046116f845ac56a786f60c57ac658b1e2507b082736371d">OptType::XTSCI</a> ||</div>
+<div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span>      <a class="code hl_function" href="namespaceeonc_1_1helpers_1_1create.html#a24b176612de70bd79607315c85f8f8de">helpers::create::rgminBackendMethod</a>(params.<a class="code hl_function" href="classeonc_1_1Parameters.html#ae491b6ef463ab273a332843a66f9bdb8">optimizer_options</a>().<a class="code hl_variable" href="structeonc_1_1optimizer__options__t.html#acab93a4b6bb247ebe449e4d509e82378">method</a>,</div>
+<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span>                                          params)) {</div>
+<div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span>    provenance.xtsci = <span class="keyword">true</span>;</div>
+<div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span>    <span class="keyword">const</span> <span class="keyword">auto</span> stamp = rgmin_abi_stamp();</div>
+<div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span>    provenance.xts_abi_major = stamp.abi_major;</div>
+<div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span>    provenance.xts_abi_minor = stamp.abi_minor;</div>
+<div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span>    provenance.xts_abi_layout = stamp.layout_revision;</div>
+<div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span>  }</div>
+<div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span><span class="preprocessor">#endif</span></div>
+<div class="line"><a id="l00070" name="l00070"></a><span class="lineno">   70</span>  <span class="keywordflow">return</span> provenance;</div>
+<div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span>}</div>
 </div>
-<div class="line"><a id="l00088" name="l00088"></a><span class="lineno">   88</span> </div>
-<div class="line"><a id="l00089" name="l00089"></a><span class="lineno">   89</span>} <span class="comment">// namespace eonc</span></div>
+<div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span> </div>
+<div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span>} <span class="comment">// namespace eonc</span></div>
 <div class="ttc" id="aBackend_8h_html"><div class="ttname"><a href="Backend_8h.html">Backend.h</a></div></div>
 <div class="ttc" id="aJobResult_8h_html"><div class="ttname"><a href="JobResult_8h.html">JobResult.h</a></div></div>
 <div class="ttc" id="aOptimizer_8h_html"><div class="ttname"><a href="Optimizer_8h.html">Optimizer.h</a></div><div class="ttdoc">The optimizer class is used to serve as an abstract class for all optimizers, as well as to call an o...</div></div>
@@ -327,21 +328,39 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('JobResultProve
 <div class="ttc" id="aclassRgpotPot_html"><div class="ttname"><a href="classRgpotPot.html">RgpotPot</a></div><div class="ttdoc">In-process rgpot engine selected by [RgpotPot].</div><div class="ttdef"><b>Definition</b> <a href="RgpotPot_8h_source.html#l00028">RgpotPot.h:33</a></div></div>
 <div class="ttc" id="aclasseonc_1_1Parameters_html"><div class="ttname"><a href="classeonc_1_1Parameters.html">eonc::Parameters</a></div><div class="ttdef"><b>Definition</b> <a href="Parameters_8h_source.html#l00035">Parameters.h:35</a></div></div>
 <div class="ttc" id="aclasseonc_1_1Parameters_html_a55e84b61b311cb38897a55eb0d2b39ae"><div class="ttname"><a href="classeonc_1_1Parameters.html#a55e84b61b311cb38897a55eb0d2b39ae">eonc::Parameters::potential_options</a></div><div class="ttdeci">const potential_options_t &amp; potential_options() const</div><div class="ttdef"><b>Definition</b> <a href="ParametersAccess_8cpp_source.html#l00079">ParametersAccess.cpp:79</a></div></div>
-<div class="ttc" id="aclasseonc_1_1Parameters_html_ad6988eb7a376b0aa777353ebbc0e253a"><div class="ttname"><a href="classeonc_1_1Parameters.html#ad6988eb7a376b0aa777353ebbc0e253a">eonc::Parameters::rgpot_options</a></div><div class="ttdeci">const rgpot_options_t &amp; rgpot_options() const</div><div class="ttdef"><b>Definition</b> <a href="ParametersAccess_8cpp_source.html#l00116">ParametersAccess.cpp:116</a></div></div>
-<div class="ttc" id="aclasseonc_1_1Parameters_html_ae491b6ef463ab273a332843a66f9bdb8"><div class="ttname"><a href="classeonc_1_1Parameters.html#ae491b6ef463ab273a332843a66f9bdb8">eonc::Parameters::optimizer_options</a></div><div class="ttdeci">const optimizer_options_t &amp; optimizer_options() const</div><div class="ttdef"><b>Definition</b> <a href="ParametersAccess_8cpp_source.html#l00135">ParametersAccess.cpp:135</a></div></div>
+<div class="ttc" id="aclasseonc_1_1Parameters_html_ad6988eb7a376b0aa777353ebbc0e253a"><div class="ttname"><a href="classeonc_1_1Parameters.html#ad6988eb7a376b0aa777353ebbc0e253a">eonc::Parameters::rgpot_options</a></div><div class="ttdeci">const rgpot_options_t &amp; rgpot_options() const</div><div class="ttdef"><b>Definition</b> <a href="ParametersAccess_8cpp_source.html#l00112">ParametersAccess.cpp:112</a></div></div>
+<div class="ttc" id="aclasseonc_1_1Parameters_html_ae491b6ef463ab273a332843a66f9bdb8"><div class="ttname"><a href="classeonc_1_1Parameters.html#ae491b6ef463ab273a332843a66f9bdb8">eonc::Parameters::optimizer_options</a></div><div class="ttdeci">const optimizer_options_t &amp; optimizer_options() const</div><div class="ttdef"><b>Definition</b> <a href="ParametersAccess_8cpp_source.html#l00131">ParametersAccess.cpp:131</a></div></div>
 <div class="ttc" id="aclasseonc_1_1Potential_html"><div class="ttname"><a href="classeonc_1_1Potential.html">eonc::Potential</a></div><div class="ttdef"><b>Definition</b> <a href="Potential_8h_source.html#l00055">Potential.h:55</a></div></div>
 <div class="ttc" id="anamespaceeonc_1_1helpers_1_1create_html_a24b176612de70bd79607315c85f8f8de"><div class="ttname"><a href="namespaceeonc_1_1helpers_1_1create.html#a24b176612de70bd79607315c85f8f8de">eonc::helpers::create::rgminBackendMethod</a></div><div class="ttdeci">std::optional&lt; std::string &gt; rgminBackendMethod(OptType a_otype, const Parameters &amp;a_params)</div><div class="ttdoc">rgminMethodFor without the objective test: what a minimization of a potential energy runs under opt_b...</div><div class="ttdef"><b>Definition</b> <a href="Optimizer_8cpp_source.html#l00034">Optimizer.cpp:34</a></div></div>
 <div class="ttc" id="anamespaceeonc_html"><div class="ttname"><a href="namespaceeonc.html">eonc</a></div><div class="ttdoc">RAII resource manager for the ARTn C library with global synchronization.</div><div class="ttdef"><b>Definition</b> <a href="ARTnSaddleSearch_8cpp_source.html#l00023">ARTnSaddleSearch.cpp:23</a></div></div>
 <div class="ttc" id="anamespaceeonc_html_a0776629ae76e653dba046116f845ac56a786f60c57ac658b1e2507b082736371d"><div class="ttname"><a href="namespaceeonc.html#a0776629ae76e653dba046116f845ac56a786f60c57ac658b1e2507b082736371d">eonc::OptType::XTSCI</a></div><div class="ttdeci">@ XTSCI</div><div class="ttdef"><b>Definition</b> <a href="BaseStructures_8h_source.html#l00113">BaseStructures.h:113</a></div></div>
 <div class="ttc" id="anamespaceeonc_html_a175de7946a44a0ade4cdbc0c762661d2a483ab577e2e85e858725c5ee67d8b470"><div class="ttname"><a href="namespaceeonc.html#a175de7946a44a0ade4cdbc0c762661d2a483ab577e2e85e858725c5ee67d8b470">eonc::PotType::RGPOT</a></div><div class="ttdeci">@ RGPOT</div><div class="ttdef"><b>Definition</b> <a href="BaseStructures_8h_source.html#l00070">BaseStructures.h:70</a></div></div>
-<div class="ttc" id="anamespaceeonc_html_a322a9699c5acfa6ff263a68e76c3011c"><div class="ttname"><a href="namespaceeonc.html#a322a9699c5acfa6ff263a68e76c3011c">eonc::provenanceForJob</a></div><div class="ttdeci">JobResultProvenance provenanceForJob(const Parameters &amp;params, const Potential *potential)</div><div class="ttdoc">Optimizer backend, engine identity, rgpot pin, and xts ABI from a job.</div><div class="ttdef"><b>Definition</b> <a href="#l00045">JobResultProvenance.cpp:45</a></div></div>
+<div class="ttc" id="anamespaceeonc_html_a322a9699c5acfa6ff263a68e76c3011c"><div class="ttname"><a href="namespaceeonc.html#a322a9699c5acfa6ff263a68e76c3011c">eonc::provenanceForJob</a></div><div class="ttdeci">JobResultProvenance provenanceForJob(const Parameters &amp;params, const Potential *potential)</div><div class="ttdoc">Optimizer backend, engine identity, rgpot pin, and xts ABI from a job.</div><div class="ttdef"><b>Definition</b> <a href="#l00042">JobResultProvenance.cpp:42</a></div></div>
 <div class="ttc" id="anamespaceeonc_html_a40785ff3a7fac44fb2d1857279ff79d0"><div class="ttname"><a href="namespaceeonc.html#a40785ff3a7fac44fb2d1857279ff79d0">eonc::configuredRgpotBackend</a></div><div class="ttdeci">std::string configuredRgpotBackend(const std::string &amp;backend)</div><div class="ttdef"><b>Definition</b> <a href="Backend_8h_source.html#l00025">Backend.h:25</a></div></div>
 <div class="ttc" id="astructeonc_1_1JobResultProvenance_html"><div class="ttname"><a href="structeonc_1_1JobResultProvenance.html">eonc::JobResultProvenance</a></div><div class="ttdoc">Optimizer, xtsci, eindir, and rgpot identity carried on a JobResult.</div><div class="ttdef"><b>Definition</b> <a href="JobResult_8h_source.html#l00035">JobResult.h:35</a></div></div>
-<div class="ttc" id="astructeonc_1_1optimizer__options__t_html_acab93a4b6bb247ebe449e4d509e82378"><div class="ttname"><a href="structeonc_1_1optimizer__options__t.html#acab93a4b6bb247ebe449e4d509e82378">eonc::optimizer_options_t::method</a></div><div class="ttdeci">OptType method</div><div class="ttdef"><b>Definition</b> <a href="ParametersOptions_8h_source.html#l00360">ParametersOptions.h:360</a></div></div>
+<div class="ttc" id="astructeonc_1_1optimizer__options__t_html_acab93a4b6bb247ebe449e4d509e82378"><div class="ttname"><a href="structeonc_1_1optimizer__options__t.html#acab93a4b6bb247ebe449e4d509e82378">eonc::optimizer_options_t::method</a></div><div class="ttdeci">OptType method</div><div class="ttdef"><b>Definition</b> <a href="ParametersOptions_8h_source.html#l00332">ParametersOptions.h:332</a></div></div>
 <div class="ttc" id="astructeonc_1_1potential__options__t_html_a9cdc33bdbae47475f3a71c8e39c0ee78"><div class="ttname"><a href="structeonc_1_1potential__options__t.html#a9cdc33bdbae47475f3a71c8e39c0ee78">eonc::potential_options_t::potential</a></div><div class="ttdeci">PotType potential</div><div class="ttdef"><b>Definition</b> <a href="ParametersOptions_8h_source.html#l00117">ParametersOptions.h:117</a></div></div>
-<div class="ttc" id="astructeonc_1_1rgpot__options__t_html_accd40f76ba85e397dc94cfc6dece5275"><div class="ttname"><a href="structeonc_1_1rgpot__options__t.html#accd40f76ba85e397dc94cfc6dece5275">eonc::rgpot_options_t::backend</a></div><div class="ttdeci">std::string backend</div><div class="ttdoc">nwchemc, cpmdc, metatomic, orca, uma, or xtb.</div><div class="ttdef"><b>Definition</b> <a href="ParametersOptions_8h_source.html#l00240">ParametersOptions.h:240</a></div></div>
+<div class="ttc" id="astructeonc_1_1rgpot__options__t_html_accd40f76ba85e397dc94cfc6dece5275"><div class="ttname"><a href="structeonc_1_1rgpot__options__t.html#accd40f76ba85e397dc94cfc6dece5275">eonc::rgpot_options_t::backend</a></div><div class="ttdeci">std::string backend</div><div class="ttdoc">nwchemc, cpmdc, metatomic, orca, uma, or xtb.</div><div class="ttdef"><b>Definition</b> <a href="ParametersOptions_8h_source.html#l00212">ParametersOptions.h:212</a></div></div>
 </div><!-- fragment --></div><!-- contents -->
-</div><!-- doc-content -->
+<footer>    <div class="manual-services" role="group" aria-label="Reading, citations and statistics">
+      <a href="https://antics.turtletech.us/share/77d22360-dabe-4cf4-aeb5-287b1bd3b71f">
+        <img src="../_static/badges/antics-badge.svg" alt="Stats by Antics" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <a href="https://scimap.rgoswami.me/reports/eOn#adoption">
+        <img src="../_static/badges/meerkat-badge.svg" alt="Tracked with Meerkat" width="188" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <a href="https://scimap.rgoswami.me/reports/eOn#citation">
+        <img src="../_static/badges/ookcite-badge.svg" alt="Cite with OokCite" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <a href="https://snapper.turtletech.us/community/">
+        <img src="../_static/badges/snapper-badge.svg" alt="Read with Snapper" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <button type="button" class="sembr-toggle" aria-pressed="false">
+        One sentence per line <span class="sembr-state">off</span>
+      </button>
+      <a class="service-provider" href="https://turtletech.us/">TurtleTech ehf</a>
+      <a class="service-provider" href="https://www.netlify.com/">Hosted by Netlify</a>
+    </div></footer></div><!-- doc-content -->
 </div><!-- container -->
 <!-- Copyright 2020–2026 Rohit Goswami <rog32@hi.is>
      Licensed under the Apache License, Version 2.0 (the "License");

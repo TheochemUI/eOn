@@ -100,25 +100,23 @@ meson install -C bbdir
 `-Drgpot:with_mpi=enabled` turns on calculator groups. eOn's own `-Dwith_mpi` is the AKMC client, not those groups. In-process CPMD also needs `libcpmdc` on the loader path. The client tests skip that engine when the library is absent.
 
 `min_mode_method = gprdimer` links the GP dimer from a checkout of
-[gpridge](https://github.com/TheochemUI/gpridge), named `gpr_optim`
-before, in `subprojects/gpr_optim`. Put it there before `meson setup`:
-
-```{code-block} bash
-git clone https://github.com/TheochemUI/gpridge.git subprojects/gpr_optim
-git -C subprojects/gpr_optim checkout 8202d2f973560b7732e67ddb15d65df9f2cbc879
-```
-
-eOn compiles against the C++ headers of this revision, version 0.3.0.
-gpridge 1.5.4 does not configure inside eOn. `-Dwith_gprd=auto` is the
-default: on Linux it links a checkout that configures, and leaves the GP
-dimer off otherwise. `-Dwith_gprd=enabled` stops configuration instead.
+[gpr_optim](https://github.com/TheochemUI/gpr_optim) in
+`subprojects/gpr_optim`. `-Dwith_gprd=auto` is the default. On Linux
+that checkout is linked when it is present. `-Dwith_gprd=enabled`
+stops configuration when the checkout is absent.
 A build directory that stored `with_gprd` as `true` or `false` rejects
 `meson setup --reconfigure` (`Option "with_gprd" value auto is not boolean`).
 Run `python scripts/migrate_with_gprd_option.py <builddir>` once: `true`
 becomes `enabled` and `false` becomes `disabled`.
+Copy a sibling checkout into place with:
 
-In a build without the GP dimer, asking for `gprdimer` stops the job, and
-the message names `-Dwith_gprd=enabled` and this checkout.
+```{code-block} bash
+rsync -a ../gpr_optim/ subprojects/gpr_optim/
+```
+
+A build configured with `-Dwith_gprd=disabled` has no GP dimer. Asking
+for `gprdimer` then stops, and the message names `-Dwith_gprd=enabled`
+and that `rsync`.
 
 The setup line already passes `--force-fallback-for=nlohmann_json,hwy`. The rolling distro section below says why a host `nlohmann_json` breaks the conda compiler, and why the Highway name is `hwy` rather than `libhwy`. The test line should finish with a fail count of 0.
 
@@ -198,8 +196,7 @@ For a native build of the fixed-energy job, install the rginstanton C library an
 configure eOn with `-Dwith_rginstanton=true`. The
 {doc}`LI-NEB tutorial <../tutorials/lineb>` gives the dependency build
 commands and a Morse example. The PyPI `eon-akmc` build already passes that
-option. It compiles the pinned `subprojects/rginstanton.wrap` source, which
-needs Rust 1.89 or newer, and
+option. It compiles the pinned `subprojects/rginstanton.wrap` source and
 installs `librginstanton` next to `libeonclib`, which is the library the
 installed `eonclient` loads for `job = lineb`. A `pip install` of that
 build finds the library in `site-packages/.eon_akmc.mesonpy.libs`. A build that finds

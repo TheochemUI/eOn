@@ -40,9 +40,7 @@ import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.mi
 const theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'default';
 mermaid.initialize({ startOnLoad: true, theme: theme });
 </script>
-<!-- Antics analytics -->
-<script defer src="https://antics-api.turtletech.us/antics.js"></script>
-<script>window.antics=window.antics||{event:function(){}};document.addEventListener("click",function(e){var a=e.target.closest("a");if(a&&a.hostname!==location.hostname)antics.event("Outbound Link",{url:a.href});});</script>
+
 <!-- doxyYoda owns presentation; stock doxygen.css is not linked (theme SCSS covers Doxygen classes). -->
 <link href="doxyYoda.min.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript">
@@ -63,7 +61,26 @@ mermaid.initialize({ startOnLoad: true, theme: theme });
   } catch (e) { /* private mode */ }
 })();
 </script>
-</head>
+<!-- Antics analytics -->
+<script defer src="https://antics-api.turtletech.us/antics.js" data-token="9438f6ddcb728b6a45c626bf18d27dba" data-errors="true"></script>
+<script>window.antics=window.antics||{event:function(){}};document.addEventListener('click',function(e){var a=e.target.closest('a');if(a&&a.hostname&&a.hostname!==location.hostname)antics.event('Outbound Link',{url:a.href})});</script>
+<script defer src="https://snapper.turtletech.us/sembr.js" data-sembr-engine="wasm"></script>
+<style>
+.manual-services{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.5rem 1rem;padding:1rem 0;max-width:100%;box-sizing:border-box}
+.manual-services a{display:inline-flex;align-items:center;min-height:44px;max-width:100%}
+.manual-services img{max-width:100%;height:auto}
+html:not([data-sembr]) .manual-services .sembr-toggle{display:none}
+.manual-services button.sembr-toggle{min-height:44px;white-space:normal;color:inherit}
+.manual-services :focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.manual-services .service-provider{font-size:.9em;text-decoration:underline}
+@media(max-width:44rem){
+  article,main,.document,.navigation-next,.navigation-prev,.rgdesc-hero span,.rgdesc-btn{min-width:0;overflow-wrap:anywhere}
+  :is(article,main,.document) :is(code,.literal,.sig,.sig-param,.pre):not(pre *){white-space:normal;overflow-wrap:anywhere}
+  .navigation-next,.navigation-prev,.navigation-title,.navigation-prev span,.navigation-next span{min-width:0;white-space:normal;overflow-wrap:anywhere}
+  :is(article,main,.document) pre{max-width:100%;overflow-x:auto}
+  :is(article,main,.document) table{display:block;max-width:100%;overflow-x:auto}
+}
+</style></head>
 <body>
 <div class="grid-contents">
 <div id="top"><!-- do not remove this div, it is closed by doxygen! -->
@@ -519,7 +536,7 @@ Friends</h2></td></tr>
 <div class="ttc" id="aclassMatter_html_aaf6a7b6df1641c0e351abefb3bf5f6bd"><div class="ttname"><a href="#aaf6a7b6df1641c0e351abefb3bf5f6bd">Matter::usePeriodicBoundaries</a></div><div class="ttdeci">bool usePeriodicBoundaries</div><div class="ttdef"><b>Definition</b> <a href="Matter_8h_source.html#l00376">Matter.h:376</a></div></div>
 <div class="ttc" id="aclassMatter_html_ae176c4b4d49e5281dc4e53f60ed1ad47"><div class="ttname"><a href="#ae176c4b4d49e5281dc4e53f60ed1ad47">Matter::energyVariance</a></div><div class="ttdeci">double energyVariance</div><div class="ttdef"><b>Definition</b> <a href="Matter_8h_source.html#l00418">Matter.h:418</a></div></div>
 <div class="ttc" id="aclassParameters_html_a59bac76bd6b84cbdc50887d30346e129"><div class="ttname"><a href="classParameters.html#a59bac76bd6b84cbdc50887d30346e129">Parameters::main_options</a></div><div class="ttdeci">const main_options_t &amp; main_options() const</div><div class="ttdef"><b>Definition</b> <a href="ParametersAccess_8cpp_source.html#l00075">ParametersAccess.cpp:75</a></div></div>
-<div class="ttc" id="aclassParameters_html_a797bf38fd0362a6fab9da643585d6de9"><div class="ttname"><a href="classParameters.html#a797bf38fd0362a6fab9da643585d6de9">Parameters::structure_comparison_options</a></div><div class="ttdeci">const structure_comparison_options_t &amp; structure_comparison_options() const</div><div class="ttdef"><b>Definition</b> <a href="ParametersAccess_8cpp_source.html#l00121">ParametersAccess.cpp:121</a></div></div>
+<div class="ttc" id="aclassParameters_html_a797bf38fd0362a6fab9da643585d6de9"><div class="ttname"><a href="classParameters.html#a797bf38fd0362a6fab9da643585d6de9">Parameters::structure_comparison_options</a></div><div class="ttdeci">const structure_comparison_options_t &amp; structure_comparison_options() const</div><div class="ttdef"><b>Definition</b> <a href="ParametersAccess_8cpp_source.html#l00117">ParametersAccess.cpp:117</a></div></div>
 <div class="ttc" id="astructeonc_1_1main__options__t_html_a9a6bc04595f0dad16fd63a3cc153db4a"><div class="ttname"><a href="structeonc_1_1main__options__t.html#a9a6bc04595f0dad16fd63a3cc153db4a">eonc::main_options_t::removeNetForce</a></div><div class="ttdeci">bool removeNetForce</div><div class="ttdef"><b>Definition</b> <a href="ParametersOptions_8h_source.html#l00092">ParametersOptions.h:92</a></div></div>
 <div class="ttc" id="astructeonc_1_1main__options__t_html_aa57c1460be9c49412ff27c1e267c743c"><div class="ttname"><a href="structeonc_1_1main__options__t.html#aa57c1460be9c49412ff27c1e267c743c">eonc::main_options_t::writeConForces</a></div><div class="ttdeci">shared_flag writeConForces</div><div class="ttdoc">Opt-in &quot;Forces of Component&quot; sections in written .con frames (enables force+energy co-load on restart...</div><div class="ttdef"><b>Definition</b> <a href="ParametersOptions_8h_source.html#l00097">ParametersOptions.h:97</a></div></div>
 <div class="ttc" id="astructeonc_1_1shared__flag_html_ac426678e1f0589132f2a48f6077e8a99"><div class="ttname"><a href="structeonc_1_1shared__flag.html#ac426678e1f0589132f2a48f6077e8a99">eonc::shared_flag::share</a></div><div class="ttdeci">std::shared_ptr&lt; bool &gt; share() const</div><div class="ttdef"><b>Definition</b> <a href="ParametersOptions_8h_source.html#l00063">ParametersOptions.h:63</a></div></div>
@@ -3179,7 +3196,7 @@ Friends</h2></td></tr>
 <div class="line"><span class="lineno">  415</span>      *<span class="keyword">this</span>, *<a class="code hl_variable" href="#a5821bbfdfc09d67cf89f039a84a2f8e6">parameters</a>, quiet, writeMovie, checkpoint, prefixMovie,</div>
 <div class="line"><span class="lineno">  416</span>      prefixCheckpoint, retainMovieFrames ? &amp;<a class="code hl_variable" href="#a34a601b54aac55bdde187ad3d97c5e41">movie_frames_</a> : <span class="keyword">nullptr</span>);</div>
 <div class="line"><span class="lineno">  417</span>}</div>
-<div class="ttc" id="anamespaceeonc_1_1helpers_html_a38213bf26f2c23fc607d83982238545c"><div class="ttname"><a href="namespaceeonc_1_1helpers.html#a38213bf26f2c23fc607d83982238545c">eonc::helpers::relaxMatter</a></div><div class="ttdeci">bool relaxMatter(Matter &amp;matter, const Parameters &amp;params, bool quiet=false, bool writeMovie=false, bool checkpoint=false, std::string prefixMovie=std::string(), std::string prefixCheckpoint=std::string(), std::vector&lt; readcon::ConFrame &gt; *outFrames=nullptr)</div><div class="ttdef"><b>Definition</b> <a href="HelperFunctions_8cpp_source.html#l00499">HelperFunctions.cpp:499</a></div></div>
+<div class="ttc" id="anamespaceeonc_1_1helpers_html_a38213bf26f2c23fc607d83982238545c"><div class="ttname"><a href="namespaceeonc_1_1helpers.html#a38213bf26f2c23fc607d83982238545c">eonc::helpers::relaxMatter</a></div><div class="ttdeci">bool relaxMatter(Matter &amp;matter, const Parameters &amp;params, bool quiet=false, bool writeMovie=false, bool checkpoint=false, std::string prefixMovie=std::string(), std::string prefixCheckpoint=std::string(), std::vector&lt; readcon::ConFrame &gt; *outFrames=nullptr)</div><div class="ttdef"><b>Definition</b> <a href="HelperFunctions_8cpp_source.html#l00450">HelperFunctions.cpp:450</a></div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -5005,7 +5022,25 @@ Friends</h2></td></tr>
 <li>/home/runner/work/eOn/eOn/client/<a class="el" href="Matter_8cpp_source.html">Matter.cpp</a></li>
 </ul>
 </div><!-- contents -->
-</div><!-- doc-content -->
+<footer>    <div class="manual-services" role="group" aria-label="Reading, citations and statistics">
+      <a href="https://antics.turtletech.us/share/77d22360-dabe-4cf4-aeb5-287b1bd3b71f">
+        <img src="../_static/badges/antics-badge.svg" alt="Stats by Antics" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <a href="https://scimap.rgoswami.me/reports/eOn#adoption">
+        <img src="../_static/badges/meerkat-badge.svg" alt="Tracked with Meerkat" width="188" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <a href="https://scimap.rgoswami.me/reports/eOn#citation">
+        <img src="../_static/badges/ookcite-badge.svg" alt="Cite with OokCite" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <a href="https://snapper.turtletech.us/community/">
+        <img src="../_static/badges/snapper-badge.svg" alt="Read with Snapper" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <button type="button" class="sembr-toggle" aria-pressed="false">
+        One sentence per line <span class="sembr-state">off</span>
+      </button>
+      <a class="service-provider" href="https://turtletech.us/">TurtleTech ehf</a>
+      <a class="service-provider" href="https://www.netlify.com/">Hosted by Netlify</a>
+    </div></footer></div><!-- doc-content -->
 <div id="page-nav" class="page-nav-panel">
 <div id="page-nav-resize-handle"></div>
 <div id="page-nav-tree">

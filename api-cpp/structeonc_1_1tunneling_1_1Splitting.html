@@ -40,9 +40,7 @@ import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.mi
 const theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'default';
 mermaid.initialize({ startOnLoad: true, theme: theme });
 </script>
-<!-- Antics analytics -->
-<script defer src="https://antics-api.turtletech.us/antics.js"></script>
-<script>window.antics=window.antics||{event:function(){}};document.addEventListener("click",function(e){var a=e.target.closest("a");if(a&&a.hostname!==location.hostname)antics.event("Outbound Link",{url:a.href});});</script>
+
 <!-- doxyYoda owns presentation; stock doxygen.css is not linked (theme SCSS covers Doxygen classes). -->
 <link href="doxyYoda.min.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript">
@@ -63,7 +61,26 @@ mermaid.initialize({ startOnLoad: true, theme: theme });
   } catch (e) { /* private mode */ }
 })();
 </script>
-</head>
+<!-- Antics analytics -->
+<script defer src="https://antics-api.turtletech.us/antics.js" data-token="9438f6ddcb728b6a45c626bf18d27dba" data-errors="true"></script>
+<script>window.antics=window.antics||{event:function(){}};document.addEventListener('click',function(e){var a=e.target.closest('a');if(a&&a.hostname&&a.hostname!==location.hostname)antics.event('Outbound Link',{url:a.href})});</script>
+<script defer src="https://snapper.turtletech.us/sembr.js" data-sembr-engine="wasm"></script>
+<style>
+.manual-services{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.5rem 1rem;padding:1rem 0;max-width:100%;box-sizing:border-box}
+.manual-services a{display:inline-flex;align-items:center;min-height:44px;max-width:100%}
+.manual-services img{max-width:100%;height:auto}
+html:not([data-sembr]) .manual-services .sembr-toggle{display:none}
+.manual-services button.sembr-toggle{min-height:44px;white-space:normal;color:inherit}
+.manual-services :focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.manual-services .service-provider{font-size:.9em;text-decoration:underline}
+@media(max-width:44rem){
+  article,main,.document,.navigation-next,.navigation-prev,.rgdesc-hero span,.rgdesc-btn{min-width:0;overflow-wrap:anywhere}
+  :is(article,main,.document) :is(code,.literal,.sig,.sig-param,.pre):not(pre *){white-space:normal;overflow-wrap:anywhere}
+  .navigation-next,.navigation-prev,.navigation-title,.navigation-prev span,.navigation-next span{min-width:0;white-space:normal;overflow-wrap:anywhere}
+  :is(article,main,.document) pre{max-width:100%;overflow-x:auto}
+  :is(article,main,.document) table{display:block;max-width:100%;overflow-x:auto}
+}
+</style></head>
 <body>
 <div class="grid-contents">
 <div id="top"><!-- do not remove this div, it is closed by doxygen! -->
@@ -288,10 +305,10 @@ Public Attributes</h2></td></tr>
 <p>The diagonal term of the two-level Hamiltonian, the difference of the two local ground states: delta + (hwProduct - hwReactant) / 2 (Anderson, Halperin and Varma 1972; Khomenko et al. </p>
 <p>2020, SI eq. S9). </p>
 
-<p class="definition">Definition at line <a class="el" href="Tunneling_8cpp_source.html#l00201">201</a> of file <a class="el" href="Tunneling_8cpp_source.html">Tunneling.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  201</span>                                  {</div>
-<div class="line"><span class="lineno">  202</span>  <span class="keywordflow">return</span> <a class="code hl_variable" href="#aa0f2d22f3c123f7426756417fbc7c1f5">delta</a> + 0.5 * (<a class="code hl_variable" href="#a86fa07debfc789dbaacc0653acfd8cae">hwProduct</a> - <a class="code hl_variable" href="#a2d14237519ef9a43dc62118ee7c40774">hwReactant</a>);</div>
-<div class="line"><span class="lineno">  203</span>}</div>
+<p class="definition">Definition at line <a class="el" href="Tunneling_8cpp_source.html#l00200">200</a> of file <a class="el" href="Tunneling_8cpp_source.html">Tunneling.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  200</span>                                  {</div>
+<div class="line"><span class="lineno">  201</span>  <span class="keywordflow">return</span> <a class="code hl_variable" href="#aa0f2d22f3c123f7426756417fbc7c1f5">delta</a> + 0.5 * (<a class="code hl_variable" href="#a86fa07debfc789dbaacc0653acfd8cae">hwProduct</a> - <a class="code hl_variable" href="#a2d14237519ef9a43dc62118ee7c40774">hwReactant</a>);</div>
+<div class="line"><span class="lineno">  202</span>}</div>
 <div class="ttc" id="astructeonc_1_1tunneling_1_1Splitting_html_a2d14237519ef9a43dc62118ee7c40774"><div class="ttname"><a href="#a2d14237519ef9a43dc62118ee7c40774">eonc::tunneling::Splitting::hwReactant</a></div><div class="ttdeci">double hwReactant</div><div class="ttdoc">hbar omega of the reactant well, eV</div><div class="ttdef"><b>Definition</b> <a href="Tunneling_8h_source.html#l00085">Tunneling.h:85</a></div></div>
 <div class="ttc" id="astructeonc_1_1tunneling_1_1Splitting_html_a86fa07debfc789dbaacc0653acfd8cae"><div class="ttname"><a href="#a86fa07debfc789dbaacc0653acfd8cae">eonc::tunneling::Splitting::hwProduct</a></div><div class="ttdeci">double hwProduct</div><div class="ttdoc">hbar omega of the product well, eV</div><div class="ttdef"><b>Definition</b> <a href="Tunneling_8h_source.html#l00086">Tunneling.h:86</a></div></div>
 <div class="ttc" id="astructeonc_1_1tunneling_1_1Splitting_html_aa0f2d22f3c123f7426756417fbc7c1f5"><div class="ttname"><a href="#aa0f2d22f3c123f7426756417fbc7c1f5">eonc::tunneling::Splitting::delta</a></div><div class="ttdeci">double delta</div><div class="ttdoc">product minus reactant, eV</div><div class="ttdef"><b>Definition</b> <a href="Tunneling_8h_source.html#l00083">Tunneling.h:83</a></div></div>
@@ -315,10 +332,10 @@ Public Attributes</h2></td></tr>
 
 <p>sqrt(<a class="el" href="#a4aa5aa67c62dfa033702fab58583d647" title="The diagonal term of the two-level Hamiltonian, the difference of the two local ground states: delta ...">asymmetry()</a>^2 + delta0^2), eV </p>
 
-<p class="definition">Definition at line <a class="el" href="Tunneling_8cpp_source.html#l00205">205</a> of file <a class="el" href="Tunneling_8cpp_source.html">Tunneling.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  205</span>{ <span class="keywordflow">return</span> std::hypot(<a class="code hl_function" href="#a4aa5aa67c62dfa033702fab58583d647">asymmetry</a>(), <a class="code hl_variable" href="#a3977ae772827c9642cb8e746a2773e68">delta0</a>); }</div>
+<p class="definition">Definition at line <a class="el" href="Tunneling_8cpp_source.html#l00204">204</a> of file <a class="el" href="Tunneling_8cpp_source.html">Tunneling.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  204</span>{ <span class="keywordflow">return</span> std::hypot(<a class="code hl_function" href="#a4aa5aa67c62dfa033702fab58583d647">asymmetry</a>(), <a class="code hl_variable" href="#a3977ae772827c9642cb8e746a2773e68">delta0</a>); }</div>
 <div class="ttc" id="astructeonc_1_1tunneling_1_1Splitting_html_a3977ae772827c9642cb8e746a2773e68"><div class="ttname"><a href="#a3977ae772827c9642cb8e746a2773e68">eonc::tunneling::Splitting::delta0</a></div><div class="ttdeci">double delta0</div><div class="ttdoc">tunnelling splitting, eV</div><div class="ttdef"><b>Definition</b> <a href="Tunneling_8h_source.html#l00089">Tunneling.h:89</a></div></div>
-<div class="ttc" id="astructeonc_1_1tunneling_1_1Splitting_html_a4aa5aa67c62dfa033702fab58583d647"><div class="ttname"><a href="#a4aa5aa67c62dfa033702fab58583d647">eonc::tunneling::Splitting::asymmetry</a></div><div class="ttdeci">double asymmetry() const</div><div class="ttdoc">The diagonal term of the two-level Hamiltonian, the difference of the two local ground states: delta ...</div><div class="ttdef"><b>Definition</b> <a href="Tunneling_8cpp_source.html#l00201">Tunneling.cpp:201</a></div></div>
+<div class="ttc" id="astructeonc_1_1tunneling_1_1Splitting_html_a4aa5aa67c62dfa033702fab58583d647"><div class="ttname"><a href="#a4aa5aa67c62dfa033702fab58583d647">eonc::tunneling::Splitting::asymmetry</a></div><div class="ttdeci">double asymmetry() const</div><div class="ttdoc">The diagonal term of the two-level Hamiltonian, the difference of the two local ground states: delta ...</div><div class="ttdef"><b>Definition</b> <a href="Tunneling_8cpp_source.html#l00200">Tunneling.cpp:200</a></div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -472,7 +489,25 @@ Public Attributes</h2></td></tr>
 <li>/home/runner/work/eOn/eOn/client/<a class="el" href="Tunneling_8cpp_source.html">Tunneling.cpp</a></li>
 </ul>
 </div><!-- contents -->
-</div><!-- doc-content -->
+<footer>    <div class="manual-services" role="group" aria-label="Reading, citations and statistics">
+      <a href="https://antics.turtletech.us/share/77d22360-dabe-4cf4-aeb5-287b1bd3b71f">
+        <img src="../_static/badges/antics-badge.svg" alt="Stats by Antics" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <a href="https://scimap.rgoswami.me/reports/eOn#adoption">
+        <img src="../_static/badges/meerkat-badge.svg" alt="Tracked with Meerkat" width="188" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <a href="https://scimap.rgoswami.me/reports/eOn#citation">
+        <img src="../_static/badges/ookcite-badge.svg" alt="Cite with OokCite" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <a href="https://snapper.turtletech.us/community/">
+        <img src="../_static/badges/snapper-badge.svg" alt="Read with Snapper" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <button type="button" class="sembr-toggle" aria-pressed="false">
+        One sentence per line <span class="sembr-state">off</span>
+      </button>
+      <a class="service-provider" href="https://turtletech.us/">TurtleTech ehf</a>
+      <a class="service-provider" href="https://www.netlify.com/">Hosted by Netlify</a>
+    </div></footer></div><!-- doc-content -->
 <div id="page-nav" class="page-nav-panel">
 <div id="page-nav-resize-handle"></div>
 <div id="page-nav-tree">

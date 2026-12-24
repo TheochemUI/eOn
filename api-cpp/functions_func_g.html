@@ -40,9 +40,7 @@ import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.mi
 const theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'default';
 mermaid.initialize({ startOnLoad: true, theme: theme });
 </script>
-<!-- Antics analytics -->
-<script defer src="https://antics-api.turtletech.us/antics.js"></script>
-<script>window.antics=window.antics||{event:function(){}};document.addEventListener("click",function(e){var a=e.target.closest("a");if(a&&a.hostname!==location.hostname)antics.event("Outbound Link",{url:a.href});});</script>
+
 <!-- doxyYoda owns presentation; stock doxygen.css is not linked (theme SCSS covers Doxygen classes). -->
 <link href="doxyYoda.min.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript">
@@ -63,7 +61,26 @@ mermaid.initialize({ startOnLoad: true, theme: theme });
   } catch (e) { /* private mode */ }
 })();
 </script>
-</head>
+<!-- Antics analytics -->
+<script defer src="https://antics-api.turtletech.us/antics.js" data-token="9438f6ddcb728b6a45c626bf18d27dba" data-errors="true"></script>
+<script>window.antics=window.antics||{event:function(){}};document.addEventListener('click',function(e){var a=e.target.closest('a');if(a&&a.hostname&&a.hostname!==location.hostname)antics.event('Outbound Link',{url:a.href})});</script>
+<script defer src="https://snapper.turtletech.us/sembr.js" data-sembr-engine="wasm"></script>
+<style>
+.manual-services{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.5rem 1rem;padding:1rem 0;max-width:100%;box-sizing:border-box}
+.manual-services a{display:inline-flex;align-items:center;min-height:44px;max-width:100%}
+.manual-services img{max-width:100%;height:auto}
+html:not([data-sembr]) .manual-services .sembr-toggle{display:none}
+.manual-services button.sembr-toggle{min-height:44px;white-space:normal;color:inherit}
+.manual-services :focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.manual-services .service-provider{font-size:.9em;text-decoration:underline}
+@media(max-width:44rem){
+  article,main,.document,.navigation-next,.navigation-prev,.rgdesc-hero span,.rgdesc-btn{min-width:0;overflow-wrap:anywhere}
+  :is(article,main,.document) :is(code,.literal,.sig,.sig-param,.pre):not(pre *){white-space:normal;overflow-wrap:anywhere}
+  .navigation-next,.navigation-prev,.navigation-title,.navigation-prev span,.navigation-next span{min-width:0;white-space:normal;overflow-wrap:anywhere}
+  :is(article,main,.document) pre{max-width:100%;overflow-x:auto}
+  :is(article,main,.document) table{display:block;max-width:100%;overflow-x:auto}
+}
+</style></head>
 <body>
 <div class="grid-contents">
 <div id="top"><!-- do not remove this div, it is closed by doxygen! -->
@@ -331,17 +348,35 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('functions_func
 <li>GlobalOptimizationJob()&#160;:&#160;<a class="el" href="classeonc_1_1GlobalOptimizationJob.html#ac45b9c03ce83fe5f8b3dacf04c54aec0">eonc::GlobalOptimizationJob</a></li>
 <li>gp_surrogate_options()&#160;:&#160;<a class="el" href="classeonc_1_1Parameters.html#a13c065b0dc891a6ae653bb9b61033c20">eonc::Parameters</a>, <a class="el" href="structeonc_1_1ParametersLoadAccess.html#a00ab9f4ca793e1b243147c368338244a">eonc::ParametersLoadAccess</a>, <a class="el" href="classParameters.html#a13c065b0dc891a6ae653bb9b61033c20">Parameters</a>, <a class="el" href="structParametersLoadAccess.html#a00ab9f4ca793e1b243147c368338244a">ParametersLoadAccess</a></li>
 <li>gpr_dimer_options()&#160;:&#160;<a class="el" href="classeonc_1_1Parameters.html#a99fba259b35c916b3ed1fa7317e13605">eonc::Parameters</a>, <a class="el" href="structeonc_1_1ParametersLoadAccess.html#aaf7ac7d434ffe242830db440a94e3403">eonc::ParametersLoadAccess</a>, <a class="el" href="classParameters.html#a99fba259b35c916b3ed1fa7317e13605">Parameters</a>, <a class="el" href="structParametersLoadAccess.html#aaf7ac7d434ffe242830db440a94e3403">ParametersLoadAccess</a></li>
-<li>gpr_pot_options()&#160;:&#160;<a class="el" href="classeonc_1_1Parameters.html#aa1efb02aa7993e9522928aebbad8c00d">eonc::Parameters</a>, <a class="el" href="structeonc_1_1ParametersLoadAccess.html#afee95edc47141ab1c8b841654d474d90">eonc::ParametersLoadAccess</a>, <a class="el" href="classParameters.html#aa1efb02aa7993e9522928aebbad8c00d">Parameters</a>, <a class="el" href="structParametersLoadAccess.html#afee95edc47141ab1c8b841654d474d90">ParametersLoadAccess</a></li>
+<li>GPRPotential()&#160;:&#160;<a class="el" href="classGPRPotential.html#a23cc051c67581a06dab2a2013c77b843">GPRPotential</a></li>
 <li>GPSurrogateJob()&#160;:&#160;<a class="el" href="classeonc_1_1GPSurrogateJob.html#a373bf8110d79b4c75cd67e2cd05e1b2b">eonc::GPSurrogateJob</a></li>
 <li>gradient()&#160;:&#160;<a class="el" href="classeonc_1_1tunneling_1_1EnergyBias.html#a1205e27788e706a738995a55282534c4">eonc::tunneling::EnergyBias</a></li>
 <li>gradientCorrection()&#160;:&#160;<a class="el" href="classeonc_1_1tunneling_1_1HarmonicReferenceAction.html#a891ad32f1d56b12dc5fac0e33a9ee803">eonc::tunneling::HarmonicReferenceAction</a></li>
-<li>gradientMatchesEnergy()&#160;:&#160;<a class="el" href="classeonc_1_1CollectiveIDPPObjectiveFunction.html#a01444cc9eeee2b94cfcad6cf86d8d87f">eonc::CollectiveIDPPObjectiveFunction</a>, <a class="el" href="classeonc_1_1MinModeObjectiveFunction.html#ad775d84fb0a3be0eba00b75a1fcb05ac">eonc::MinModeObjectiveFunction</a>, <a class="el" href="classeonc_1_1NEBObjectiveFunction.html#a89d1e5655bca0863be93d9aabcc85e41">eonc::NEBObjectiveFunction</a>, <a class="el" href="classeonc_1_1ObjectiveFunction.html#aa9f96f1fb32c3cdf731ce3ee44050f4c">eonc::ObjectiveFunction</a>, <a class="el" href="classeonc_1_1ZBLRepulsiveIDPPObjective.html#a04c8ad56f2fa01a646594a8c6c4d2ed4">eonc::ZBLRepulsiveIDPPObjective</a>, <a class="el" href="classNEBObjectiveFunction.html#a89d1e5655bca0863be93d9aabcc85e41">NEBObjectiveFunction</a></li>
+<li>gradientMatchesEnergy()&#160;:&#160;<a class="el" href="classeonc_1_1CollectiveIDPPObjectiveFunction.html#a01444cc9eeee2b94cfcad6cf86d8d87f">eonc::CollectiveIDPPObjectiveFunction</a>, <a class="el" href="classeonc_1_1MinModeObjectiveFunction.html#ad775d84fb0a3be0eba00b75a1fcb05ac">eonc::MinModeObjectiveFunction</a>, <a class="el" href="classeonc_1_1NEBObjectiveFunction.html#a89d1e5655bca0863be93d9aabcc85e41">eonc::NEBObjectiveFunction</a>, <a class="el" href="classeonc_1_1ObjectiveFunction.html#aa9f96f1fb32c3cdf731ce3ee44050f4c">eonc::ObjectiveFunction</a>, <a class="el" href="classNEBObjectiveFunction.html#a89d1e5655bca0863be93d9aabcc85e41">NEBObjectiveFunction</a></li>
 <li>groups()&#160;:&#160;<a class="el" href="structeonc_1_1CalculatorGroupUse.html#a858e9136dca2b66f7c863fa5994423aa">eonc::CalculatorGroupUse</a>, <a class="el" href="classeonc_1_1GroupSchedule.html#a0509ffefb16de034c1d0184f565858bb">eonc::GroupSchedule</a></li>
 <li>GroupSchedule()&#160;:&#160;<a class="el" href="classeonc_1_1GroupSchedule.html#aed4e263f083e47e58198c14f52e62100">eonc::GroupSchedule</a></li>
 <li>groupUse()&#160;:&#160;<a class="el" href="classRgpotPot.html#a2270e463ddc286b5b79f16cda8460f97">RgpotPot</a></li>
 </ul>
 </div><!-- contents -->
-</div><!-- doc-content -->
+<footer>    <div class="manual-services" role="group" aria-label="Reading, citations and statistics">
+      <a href="https://antics.turtletech.us/share/77d22360-dabe-4cf4-aeb5-287b1bd3b71f">
+        <img src="../_static/badges/antics-badge.svg" alt="Stats by Antics" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <a href="https://scimap.rgoswami.me/reports/eOn#adoption">
+        <img src="../_static/badges/meerkat-badge.svg" alt="Tracked with Meerkat" width="188" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <a href="https://scimap.rgoswami.me/reports/eOn#citation">
+        <img src="../_static/badges/ookcite-badge.svg" alt="Cite with OokCite" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <a href="https://snapper.turtletech.us/community/">
+        <img src="../_static/badges/snapper-badge.svg" alt="Read with Snapper" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <button type="button" class="sembr-toggle" aria-pressed="false">
+        One sentence per line <span class="sembr-state">off</span>
+      </button>
+      <a class="service-provider" href="https://turtletech.us/">TurtleTech ehf</a>
+      <a class="service-provider" href="https://www.netlify.com/">Hosted by Netlify</a>
+    </div></footer></div><!-- doc-content -->
 </div><!-- container -->
 <!-- Copyright 2020–2026 Rohit Goswami <rog32@hi.is>
      Licensed under the Apache License, Version 2.0 (the "License");

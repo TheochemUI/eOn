@@ -31,9 +31,7 @@ import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.mi
 const theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'default';
 mermaid.initialize({ startOnLoad: true, theme: theme });
 </script>
-<!-- Antics analytics -->
-<script defer src="https://antics-api.turtletech.us/antics.js"></script>
-<script>window.antics=window.antics||{event:function(){}};document.addEventListener("click",function(e){var a=e.target.closest("a");if(a&&a.hostname!==location.hostname)antics.event("Outbound Link",{url:a.href});});</script>
+
 <!-- doxyYoda owns presentation; stock doxygen.css is not linked (theme SCSS covers Doxygen classes). -->
 <link href="doxyYoda.min.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript">
@@ -54,7 +52,26 @@ mermaid.initialize({ startOnLoad: true, theme: theme });
   } catch (e) { /* private mode */ }
 })();
 </script>
-</head>
+<!-- Antics analytics -->
+<script defer src="https://antics-api.turtletech.us/antics.js" data-token="9438f6ddcb728b6a45c626bf18d27dba" data-errors="true"></script>
+<script>window.antics=window.antics||{event:function(){}};document.addEventListener('click',function(e){var a=e.target.closest('a');if(a&&a.hostname&&a.hostname!==location.hostname)antics.event('Outbound Link',{url:a.href})});</script>
+<script defer src="https://snapper.turtletech.us/sembr.js" data-sembr-engine="wasm"></script>
+<style>
+.manual-services{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.5rem 1rem;padding:1rem 0;max-width:100%;box-sizing:border-box}
+.manual-services a{display:inline-flex;align-items:center;min-height:44px;max-width:100%}
+.manual-services img{max-width:100%;height:auto}
+html:not([data-sembr]) .manual-services .sembr-toggle{display:none}
+.manual-services button.sembr-toggle{min-height:44px;white-space:normal;color:inherit}
+.manual-services :focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.manual-services .service-provider{font-size:.9em;text-decoration:underline}
+@media(max-width:44rem){
+  article,main,.document,.navigation-next,.navigation-prev,.rgdesc-hero span,.rgdesc-btn{min-width:0;overflow-wrap:anywhere}
+  :is(article,main,.document) :is(code,.literal,.sig,.sig-param,.pre):not(pre *){white-space:normal;overflow-wrap:anywhere}
+  .navigation-next,.navigation-prev,.navigation-title,.navigation-prev span,.navigation-next span{min-width:0;white-space:normal;overflow-wrap:anywhere}
+  :is(article,main,.document) pre{max-width:100%;overflow-x:auto}
+  :is(article,main,.document) table{display:block;max-width:100%;overflow-x:auto}
+}
+</style></head>
 <body>
 <div class="grid-contents">
 <div id="top"><!-- do not remove this div, it is closed by doxygen! -->
@@ -411,21 +428,39 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('PrefactorJob_8
 <div class="ttc" id="aclasseonc_1_1PrefactorJob_html_a0f595dc01576c08b1e2c32b3354029b1"><div class="ttname"><a href="classeonc_1_1PrefactorJob.html#a0f595dc01576c08b1e2c32b3354029b1">eonc::PrefactorJob::PREFACTOR_PRODUCT</a></div><div class="ttdeci">static constexpr std::string_view PREFACTOR_PRODUCT</div><div class="ttdef"><b>Definition</b> <a href="PrefactorJob_8h_source.html#l00029">PrefactorJob.h:29</a></div></div>
 <div class="ttc" id="aclasseonc_1_1PrefactorJob_html_aa554eb05232e2fb765a51f031d873a7f"><div class="ttname"><a href="classeonc_1_1PrefactorJob.html#aa554eb05232e2fb765a51f031d873a7f">eonc::PrefactorJob::PREFACTOR_SADDLE</a></div><div class="ttdeci">static constexpr std::string_view PREFACTOR_SADDLE</div><div class="ttdef"><b>Definition</b> <a href="PrefactorJob_8h_source.html#l00028">PrefactorJob.h:28</a></div></div>
 <div class="ttc" id="aclasseonc_1_1PrefactorJob_html_adf968bb806571f0c9355b31498000146"><div class="ttname"><a href="classeonc_1_1PrefactorJob.html#adf968bb806571f0c9355b31498000146">eonc::PrefactorJob::PREFACTOR_REACTANT</a></div><div class="ttdeci">static constexpr std::string_view PREFACTOR_REACTANT</div><div class="ttdef"><b>Definition</b> <a href="PrefactorJob_8h_source.html#l00027">PrefactorJob.h:27</a></div></div>
-<div class="ttc" id="anamespaceeonc_1_1Prefactor_html_a244998c5e6d2d9839c84346fea3f0174"><div class="ttname"><a href="namespaceeonc_1_1Prefactor.html#a244998c5e6d2d9839c84346fea3f0174">eonc::Prefactor::allFreeAtoms</a></div><div class="ttdeci">VectorXi allFreeAtoms(Matter *matter)</div><div class="ttdef"><b>Definition</b> <a href="Prefactor_8cpp_source.html#l00343">Prefactor.cpp:343</a></div></div>
-<div class="ttc" id="anamespaceeonc_1_1Prefactor_html_a24cfd71c283f6249b7237fc650407878"><div class="ttname"><a href="namespaceeonc_1_1Prefactor.html#a24cfd71c283f6249b7237fc650407878">eonc::Prefactor::movedAtomsPct</a></div><div class="ttdeci">VectorXi movedAtomsPct(const Parameters &amp;parameters, Matter *min1, Matter *saddle, Matter *min2)</div><div class="ttdef"><b>Definition</b> <a href="Prefactor_8cpp_source.html#l00247">Prefactor.cpp:247</a></div></div>
-<div class="ttc" id="anamespaceeonc_1_1Prefactor_html_a2ff4dd44b7f73e862323275553ebfd7e"><div class="ttname"><a href="namespaceeonc_1_1Prefactor.html#a2ff4dd44b7f73e862323275553ebfd7e">eonc::Prefactor::movedAtoms</a></div><div class="ttdeci">VectorXi movedAtoms(const Parameters &amp;parameters, Matter *min1, Matter *saddle, Matter *min2)</div><div class="ttdef"><b>Definition</b> <a href="Prefactor_8cpp_source.html#l00199">Prefactor.cpp:199</a></div></div>
-<div class="ttc" id="anamespaceeonc_1_1Prefactor_html_a9139ed08e86e1089d6bf90d5d9d75d71"><div class="ttname"><a href="namespaceeonc_1_1Prefactor.html#a9139ed08e86e1089d6bf90d5d9d75d71">eonc::Prefactor::getPrefactors</a></div><div class="ttdeci">int getPrefactors(const Parameters &amp;parameters, Matter *min1, Matter *saddle, Matter *min2, double &amp;pref1, double &amp;pref2)</div><div class="ttdef"><b>Definition</b> <a href="Prefactor_8cpp_source.html#l00025">Prefactor.cpp:25</a></div></div>
+<div class="ttc" id="anamespaceeonc_1_1Prefactor_html_a244998c5e6d2d9839c84346fea3f0174"><div class="ttname"><a href="namespaceeonc_1_1Prefactor.html#a244998c5e6d2d9839c84346fea3f0174">eonc::Prefactor::allFreeAtoms</a></div><div class="ttdeci">VectorXi allFreeAtoms(Matter *matter)</div><div class="ttdef"><b>Definition</b> <a href="Prefactor_8cpp_source.html#l00335">Prefactor.cpp:335</a></div></div>
+<div class="ttc" id="anamespaceeonc_1_1Prefactor_html_a24cfd71c283f6249b7237fc650407878"><div class="ttname"><a href="namespaceeonc_1_1Prefactor.html#a24cfd71c283f6249b7237fc650407878">eonc::Prefactor::movedAtomsPct</a></div><div class="ttdeci">VectorXi movedAtomsPct(const Parameters &amp;parameters, Matter *min1, Matter *saddle, Matter *min2)</div><div class="ttdef"><b>Definition</b> <a href="Prefactor_8cpp_source.html#l00239">Prefactor.cpp:239</a></div></div>
+<div class="ttc" id="anamespaceeonc_1_1Prefactor_html_a2ff4dd44b7f73e862323275553ebfd7e"><div class="ttname"><a href="namespaceeonc_1_1Prefactor.html#a2ff4dd44b7f73e862323275553ebfd7e">eonc::Prefactor::movedAtoms</a></div><div class="ttdeci">VectorXi movedAtoms(const Parameters &amp;parameters, Matter *min1, Matter *saddle, Matter *min2)</div><div class="ttdef"><b>Definition</b> <a href="Prefactor_8cpp_source.html#l00191">Prefactor.cpp:191</a></div></div>
+<div class="ttc" id="anamespaceeonc_1_1Prefactor_html_a9139ed08e86e1089d6bf90d5d9d75d71"><div class="ttname"><a href="namespaceeonc_1_1Prefactor.html#a9139ed08e86e1089d6bf90d5d9d75d71">eonc::Prefactor::getPrefactors</a></div><div class="ttdeci">int getPrefactors(const Parameters &amp;parameters, Matter *min1, Matter *saddle, Matter *min2, double &amp;pref1, double &amp;pref2)</div><div class="ttdef"><b>Definition</b> <a href="Prefactor_8cpp_source.html#l00024">Prefactor.cpp:24</a></div></div>
 <div class="ttc" id="anamespaceeonc_1_1Prefactor_html_afc5f3819b915d3f80a1293c9d816e5bd"><div class="ttname"><a href="namespaceeonc_1_1Prefactor.html#afc5f3819b915d3f80a1293c9d816e5bd">eonc::Prefactor::FILTER_FRACTION</a></div><div class="ttdeci">constexpr std::string_view FILTER_FRACTION</div><div class="ttdef"><b>Definition</b> <a href="Prefactor_8h_source.html#l00027">Prefactor.h:27</a></div></div>
 <div class="ttc" id="anamespaceeonc_1_1helpers_html_a561b68f975ecb734266063b428d6f2f2"><div class="ttname"><a href="namespaceeonc_1_1helpers.html#a561b68f975ecb734266063b428d6f2f2">eonc::helpers::getRelevantFile</a></div><div class="ttdeci">std::string getRelevantFile(std::string filename)</div><div class="ttdef"><b>Definition</b> <a href="HelperFunctions_8cpp_source.html#l00123">HelperFunctions.cpp:123</a></div></div>
 <div class="ttc" id="anamespaceeonc_1_1helpers_html_a96a0233e9530dc3963dbcd001e1015c0"><div class="ttname"><a href="namespaceeonc_1_1helpers.html#a96a0233e9530dc3963dbcd001e1015c0">eonc::helpers::pi</a></div><div class="ttdeci">constexpr double pi</div><div class="ttdef"><b>Definition</b> <a href="HelperFunctions_8h_source.html#l00029">HelperFunctions.h:29</a></div></div>
 <div class="ttc" id="anamespaceeonc_1_1io_html_af66b2723d892a4095754f9b0354b4f78"><div class="ttname"><a href="namespaceeonc_1_1io.html#af66b2723d892a4095754f9b0354b4f78">eonc::io::io_ok</a></div><div class="ttdeci">constexpr bool io_ok(IoStatus s) noexcept</div><div class="ttdef"><b>Definition</b> <a href="ConFileIO_8h_source.html#l00038">ConFileIO.h:38</a></div></div>
 <div class="ttc" id="anamespaceeonc_html"><div class="ttname"><a href="namespaceeonc.html">eonc</a></div><div class="ttdoc">RAII resource manager for the ARTn C library with global synchronization.</div><div class="ttdef"><b>Definition</b> <a href="ARTnSaddleSearch_8cpp_source.html#l00023">ARTnSaddleSearch.cpp:23</a></div></div>
-<div class="ttc" id="anamespaceeonc_html_a322a9699c5acfa6ff263a68e76c3011c"><div class="ttname"><a href="namespaceeonc.html#a322a9699c5acfa6ff263a68e76c3011c">eonc::provenanceForJob</a></div><div class="ttdeci">JobResultProvenance provenanceForJob(const Parameters &amp;params, const Potential *potential)</div><div class="ttdoc">Optimizer backend, engine identity, rgpot pin, and xts ABI from a job.</div><div class="ttdef"><b>Definition</b> <a href="JobResultProvenance_8cpp_source.html#l00045">JobResultProvenance.cpp:45</a></div></div>
+<div class="ttc" id="anamespaceeonc_html_a322a9699c5acfa6ff263a68e76c3011c"><div class="ttname"><a href="namespaceeonc.html#a322a9699c5acfa6ff263a68e76c3011c">eonc::provenanceForJob</a></div><div class="ttdeci">JobResultProvenance provenanceForJob(const Parameters &amp;params, const Potential *potential)</div><div class="ttdoc">Optimizer backend, engine identity, rgpot pin, and xts ABI from a job.</div><div class="ttdef"><b>Definition</b> <a href="JobResultProvenance_8cpp_source.html#l00042">JobResultProvenance.cpp:42</a></div></div>
 <div class="ttc" id="anamespaceeonc_html_a848a1af56249f0cafd872ca8b59fc459a45802158e78dd9584161629098018fe8"><div class="ttname"><a href="namespaceeonc.html#a848a1af56249f0cafd872ca8b59fc459a45802158e78dd9584161629098018fe8">eonc::RunStatus::GOOD</a></div><div class="ttdeci">@ GOOD</div><div class="ttdef"><b>Definition</b> <a href="BaseStructures_8h_source.html#l00118">BaseStructures.h:118</a></div></div>
 <div class="ttc" id="anamespaceeonc_html_a848a1af56249f0cafd872ca8b59fc459ad0a9f0540a833cc97bd3921d0de2d9b5"><div class="ttname"><a href="namespaceeonc.html#a848a1af56249f0cafd872ca8b59fc459ad0a9f0540a833cc97bd3921d0de2d9b5">eonc::RunStatus::FAIL_POTENTIAL_FAILED</a></div><div class="ttdeci">@ FAIL_POTENTIAL_FAILED</div><div class="ttdef"><b>Definition</b> <a href="BaseStructures_8h_source.html#l00118">BaseStructures.h:118</a></div></div>
-<div class="ttc" id="astructeonc_1_1JobResultEnvelope_html_adcc250879257d0fb4823bb0c799a3510"><div class="ttname"><a href="structeonc_1_1JobResultEnvelope.html#adcc250879257d0fb4823bb0c799a3510">eonc::JobResultEnvelope::fromMinimization</a></div><div class="ttdeci">static JobResultEnvelope fromMinimization(RunStatus status, PotType pot, std::uint64_t fcalls, bool hasE, double energy)</div><div class="ttdef"><b>Definition</b> <a href="JobResult_8h_source.html#l00262">JobResult.h:262</a></div></div>
+<div class="ttc" id="astructeonc_1_1JobResultEnvelope_html_adcc250879257d0fb4823bb0c799a3510"><div class="ttname"><a href="structeonc_1_1JobResultEnvelope.html#adcc250879257d0fb4823bb0c799a3510">eonc::JobResultEnvelope::fromMinimization</a></div><div class="ttdeci">static JobResultEnvelope fromMinimization(RunStatus status, PotType pot, std::uint64_t fcalls, bool hasE, double energy)</div><div class="ttdef"><b>Definition</b> <a href="JobResult_8h_source.html#l00260">JobResult.h:260</a></div></div>
 </div><!-- fragment --></div><!-- contents -->
-</div><!-- doc-content -->
+<footer>    <div class="manual-services" role="group" aria-label="Reading, citations and statistics">
+      <a href="https://antics.turtletech.us/share/77d22360-dabe-4cf4-aeb5-287b1bd3b71f">
+        <img src="../_static/badges/antics-badge.svg" alt="Stats by Antics" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <a href="https://scimap.rgoswami.me/reports/eOn#adoption">
+        <img src="../_static/badges/meerkat-badge.svg" alt="Tracked with Meerkat" width="188" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <a href="https://scimap.rgoswami.me/reports/eOn#citation">
+        <img src="../_static/badges/ookcite-badge.svg" alt="Cite with OokCite" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <a href="https://snapper.turtletech.us/community/">
+        <img src="../_static/badges/snapper-badge.svg" alt="Read with Snapper" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <button type="button" class="sembr-toggle" aria-pressed="false">
+        One sentence per line <span class="sembr-state">off</span>
+      </button>
+      <a class="service-provider" href="https://turtletech.us/">TurtleTech ehf</a>
+      <a class="service-provider" href="https://www.netlify.com/">Hosted by Netlify</a>
+    </div></footer></div><!-- doc-content -->
 </div><!-- container -->
 <!-- Copyright 2020–2026 Rohit Goswami <rog32@hi.is>
      Licensed under the Apache License, Version 2.0 (the "License");
