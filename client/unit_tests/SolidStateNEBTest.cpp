@@ -13,6 +13,7 @@
 #include "TestUtils.hpp"
 #include "catch2/catch_amalgamated.hpp"
 #include "eon/NudgedElasticBand.h"
+#include "eon/Optimizer.h"
 #ifdef WITH_RGSADDLE
 #include "eon/XtsciBand.h"
 #include <rgsaddle.h>
@@ -20,6 +21,7 @@
 
 #include <cmath>
 #include <memory>
+#include <string>
 
 namespace tests {
 namespace {
@@ -314,6 +316,19 @@ TEST_CASE("a solid-state band has cells beside its atoms",
       std::make_shared<eonc::NEBObjectiveFunction>(neb.get(), solid.params);
   CHECK(objective->getMasses().size() == 0);
   CHECK_FALSE(objective->hasRigidMotions());
+
+#ifdef WITH_RGMIN
+  const auto manifold = GENERATE(as<std::string>{}, "rigid_quotient", "sella",
+                                 "mw_rigid", "eckart", "irc");
+  CAPTURE(manifold);
+  auto &xtsci = ParametersLoadAccess::optimizer_options(solid.params).xtsci;
+  xtsci.method = "lbfgs";
+  xtsci.manifold = manifold;
+  auto solver = eonc::helpers::create::mkOptim(objective, eonc::OptType::XTSCI,
+                                               solid.params);
+  CHECK_THROWS_WITH(static_cast<void>(solver->step(0.1)),
+                    Catch::Matchers::ContainsSubstring("variable cell"));
+#endif
 }
 
 TEST_CASE("a native stress comes with the band's own force call",

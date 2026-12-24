@@ -2463,10 +2463,14 @@ class XtsciConfig(BaseModel):
         default="euclidean",
         description="Embedded manifold (rgmin_manifold_t).",
     )
-    """
+    r"""
     Euclidean is the default. Isolated molecules use
     ``rigid_quotient`` (Sella Cartesian \(R^{3N}/SE(3)\)) or
-    ``mw_rigid`` (Page-McIver / Sella IRC Eckart). ``sphere`` is
+    ``mw_rigid``, which steps in the mass-weighted coordinates
+    \(\sqrt{m}\,x\) of Page and McIver and holds the centre of mass and
+    the Eckart frame. In a periodic cell both take out the translation
+    only. They are an error with a fixed atom and for a solid-state
+    band. ``sphere`` is
     \(S^{n-1}\), ``so3`` a row-major 9-vector, ``stiefel`` is
     \(\mathrm{St}(n,1)\), ``se3`` is rotation then translation
     (length 12).

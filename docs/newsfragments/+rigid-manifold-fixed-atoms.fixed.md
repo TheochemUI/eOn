@@ -1,0 +1,1 @@
+`[Xtsci] manifold = rigid_quotient` and `mw_rigid` stop with an error for a structure or a band with a fixed atom and for a solid-state band. They moved the fixed atom of a band along with the frame, and held the centre of the free atoms where the fixed ones should have pulled them. Set `manifold = euclidean` for such a system.

@@ -442,6 +442,45 @@ TEST_CASE("Xtsci.precon = rgmin_exp refuses a host Hessian step",
 
 namespace {
 
+/// Four atoms, each on a spring of its own to a point in space. The force has
+/// a net push and a net torque, so only the manifold can hold the frame.
+class Tethered final : public ObjectiveFunction {
+public:
+  Tethered(const Parameters &a_params, VectorXd a_masses)
+      : ObjectiveFunction(a_params),
+        m_masses{std::move(a_masses)},
+        m_x(12),
+        m_anchor(12),
+        m_k(12) {
+    m_x << 0.0, 0.0, 0.0, 1.1, 0.1, -0.2, 0.2, 1.3, 0.1, -0.1, 0.3, 1.2;
+    m_anchor << 0.2, -0.1, 0.3, 1.5, 0.4, 0.1, 0.1, 1.9, -0.3, 0.5, 0.2, 1.6;
+    m_k << 4.0, 4.0, 4.0, 1.0, 1.0, 1.0, 2.0, 2.0, 2.0, 3.0, 3.0, 3.0;
+  }
+  double getEnergy() override {
+    return 0.5 * m_k.dot((m_x - m_anchor).cwiseAbs2());
+  }
+  VectorXd getGradient(bool) override {
+    return m_k.cwiseProduct(m_x - m_anchor);
+  }
+  void setPositions(const VectorXd &a_x) override { m_x = a_x; }
+  VectorXd getPositions() override { return m_x; }
+  int degreesOfFreedom() override { return static_cast<int>(m_x.size()); }
+  bool isConverged() override { return false; }
+  double getConvergence() override {
+    return getGradient(false).cwiseAbs().maxCoeff();
+  }
+  VectorXd difference(const VectorXd &a_a, const VectorXd &a_b) override {
+    return a_a - a_b;
+  }
+  VectorXd getMasses() const override { return m_masses; }
+
+private:
+  VectorXd m_masses;
+  VectorXd m_x;
+  VectorXd m_anchor;
+  VectorXd m_k;
+};
+
 Parameters manifoldParams(const std::string &a_method,
                           const std::string &a_manifold) {
   Parameters params = ljParams(OptType::XTSCI, "eon");
@@ -450,6 +489,207 @@ Parameters manifoldParams(const std::string &a_method,
   xtsci.manifold = a_manifold;
   return params;
 }
+
+VectorXd unequalMasses() {
+  VectorXd masses(4);
+  masses << 16.0, 1.0, 2.0, 12.0;
+  return masses;
+}
+
+} // namespace
+
+TEST_CASE("a rigid manifold refuses a structure with a fixed atom",
+          "[optimizer][rgmin][manifold]") {
+  const auto manifold = GENERATE(as<std::string>{}, "rigid_quotient", "sella",
+                                 "mw_rigid", "eckart", "irc");
+  const bool oneAxis = GENERATE(false, true);
+  CAPTURE(manifold, oneAxis);
+  Parameters params = ljParams(OptType::LBFGS, "rgmin");
+  ParametersLoadAccess::optimizer_options(params).xtsci.manifold = manifold;
+  auto lj = eonc::helpers::sharePotential(
+      eonc::helpers::makePotential(PotType::LJ, params));
+  Matter matter(lj, params);
+  matter.con2matter(std::string("reactant.con"));
+  auto pos = matter.getPositions();
+  pos(0, 0) += 0.3;
+  matter.setPositions(pos);
+  matter.setFixedMask(0, {!oneAxis, !oneAxis, true});
+  const AtomMatrix before = matter.getPositions();
+  CHECK_THROWS_WITH(static_cast<void>(matter.relax(/*quiet=*/true)),
+                    Catch::Matchers::ContainsSubstring("fixed atom"));
+  CHECK((matter.getPositions() - before).norm() == 0.0);
+
+  // With every atom free the same manifold relaxes the cluster.
+  matter.setFixed(0, 0);
+  CHECK(matter.relax(/*quiet=*/true));
+}
+
+TEST_CASE("a rigid manifold refuses a band with a fixed atom",
+          "[optimizer][rgmin][manifold][neb]") {
+  const auto manifold = GENERATE(as<std::string>{}, "rigid_quotient", "sella",
+                                 "mw_rigid", "eckart", "irc");
+  FixedAtomBand band(manifoldParams("lbfgs", manifold));
+  CHECK_THROWS_WITH(static_cast<void>(band.solver->step(0.1)),
+                    Catch::Matchers::ContainsSubstring("fixed atom"));
+  // The refused session is not kept half configured for the next step.
+  CHECK_THROWS_WITH(static_cast<void>(band.solver->step(0.1)),
+                    Catch::Matchers::ContainsSubstring("fixed atom"));
+  CAPTURE(manifold);
+  CHECK(band.fixedAtomMoved() == 0.0);
+}
+
+TEST_CASE("a mass-weighted manifold wants the mass of every atom",
+          "[optimizer][rgmin][manifold]") {
+  const auto manifold =
+      GENERATE(as<std::string>{}, "mw_rigid", "eckart", "irc");
+  CAPTURE(manifold);
+  const Parameters params = manifoldParams("lbfgs", manifold);
+  auto fewer = std::make_shared<Tethered>(params, unequalMasses().head(3));
+  auto solver = eonc::helpers::create::mkOptim(fewer, OptType::XTSCI, params);
+  const VectorXd before = fewer->getPositions();
+  for (int attempt = 0; attempt < 2; ++attempt) {
+    CAPTURE(attempt);
+    CHECK_THROWS_WITH(
+        static_cast<void>(solver->step(0.1)),
+        Catch::Matchers::ContainsSubstring("3 masses for 12 coordinates"));
+  }
+  CHECK((fewer->getPositions() - before).norm() == 0.0);
+
+  VectorXd none = unequalMasses();
+  none(2) = 0.0;
+  auto massless = std::make_shared<Tethered>(params, none);
+  auto refused =
+      eonc::helpers::create::mkOptim(massless, OptType::XTSCI, params);
+  CHECK_THROWS_WITH(static_cast<void>(refused->step(0.1)),
+                    Catch::Matchers::ContainsSubstring("positive mass"));
+}
+
+TEST_CASE("a mass-weighted step holds the centre of mass and the frame",
+          "[optimizer][rgmin][manifold]") {
+  const auto manifold =
+      GENERATE(as<std::string>{}, "mw_rigid", "eckart", "irc");
+  const auto method =
+      GENERATE(as<std::string>{}, "steepest", "lbfgs", "polak_ribiere", "fire");
+  constexpr double maxMove = 0.1;
+  const Parameters params = manifoldParams(method, manifold);
+  const VectorXd masses = unequalMasses();
+  auto objf = std::make_shared<Tethered>(params, masses);
+  auto solver = eonc::helpers::create::mkOptim(objf, OptType::XTSCI, params);
+  const AtomMatrix start = AtomMatrix::Map(objf->getPositions().data(), 4, 3);
+  static_cast<void>(solver->step(maxMove));
+  const AtomMatrix move =
+      AtomMatrix::Map(objf->getPositions().data(), 4, 3) - start;
+
+  // Eckart, Phys. Rev. 47, 552 (1935): a step without a net translation and
+  // rotation has sum m dx = 0 and sum m x cross dx = 0.
+  const Eigen::RowVector3d centre = (masses.transpose() * start) / masses.sum();
+  Eigen::RowVector3d momentum = Eigen::RowVector3d::Zero();
+  Eigen::RowVector3d angular = Eigen::RowVector3d::Zero();
+  double reach = 0.0;
+  for (int atom = 0; atom < 4; ++atom) {
+    const Eigen::RowVector3d arm = start.row(atom) - centre;
+    reach = std::max(reach, arm.norm());
+    momentum += masses(atom) * move.row(atom);
+    angular += masses(atom) * arm.cross(Eigen::RowVector3d(move.row(atom)));
+  }
+  // Scaling to q, adding the step and scaling back round a coordinate of atom
+  // i by at most 2 eps |x|, which the sum weighs with m_i on three axes.
+  const double rounding =
+      4.0 * std::numeric_limits<double>::epsilon() * masses.sum() *
+      AtomMatrix::Map(objf->getPositions().data(), 4, 3).cwiseAbs().maxCoeff();
+  CAPTURE(manifold, method, move.norm(), momentum.norm(), angular.norm(),
+          rounding);
+  REQUIRE(move.norm() > 1.0e-3);
+  CHECK(move.rowwise().norm().maxCoeff() <= maxMove + rounding);
+  CHECK(momentum.norm() < rounding);
+  CHECK(angular.norm() < rounding * reach);
+}
+
+TEST_CASE("equal masses step a mass-weighted manifold as rigid_quotient",
+          "[optimizer][rgmin][manifold]") {
+  const auto method =
+      GENERATE(as<std::string>{}, "steepest", "lbfgs", "polak_ribiere", "fire");
+  constexpr double maxMove = 0.1;
+  const VectorXd twelve = VectorXd::Constant(4, 12.0);
+  Parameters weightedParams = manifoldParams(method, "mw_rigid");
+  Parameters plainParams = manifoldParams(method, "rigid_quotient");
+  // Only the Cartesian session stops at its force gate.
+  for (Parameters *params : {&weightedParams, &plainParams}) {
+    ParametersLoadAccess::optimizer_options(*params).converged_force = 1.0e-14;
+  }
+  auto weighted = std::make_shared<Tethered>(weightedParams, twelve);
+  auto plain = std::make_shared<Tethered>(plainParams, twelve);
+  auto weightedSolver =
+      eonc::helpers::create::mkOptim(weighted, OptType::XTSCI, weightedParams);
+  auto plainSolver =
+      eonc::helpers::create::mkOptim(plain, OptType::XTSCI, plainParams);
+  constexpr int steps = 10;
+  double apart = 0.0;
+  for (int step = 0; step < steps; ++step) {
+    static_cast<void>(weightedSolver->step(maxMove));
+    static_cast<void>(plainSolver->step(maxMove));
+    apart = std::max(apart, (weighted->getPositions() - plain->getPositions())
+                                .cwiseAbs()
+                                .maxCoeff());
+  }
+  // The two sessions may differ by their rounding, at most 2 eps |x| in each
+  // step. The stiffest spring is four times the softest, and so much can the
+  // later steps enlarge it.
+  const double rounding = steps * 4.0 * 2.0 *
+                          std::numeric_limits<double>::epsilon() *
+                          plain->getPositions().cwiseAbs().maxCoeff();
+  CAPTURE(method, apart, rounding);
+  CHECK(apart <= rounding);
+}
+
+TEST_CASE("a mass-weighted manifold relaxes a cluster of unequal masses",
+          "[optimizer][rgmin][minimization][manifold]") {
+  const auto manifold =
+      GENERATE(as<std::string>{}, "mw_rigid", "eckart", "irc");
+  const OptType method = GENERATE(OptType::LBFGS, OptType::FIRE, OptType::CG);
+  Parameters params = ljParams(method, "rgmin");
+  ParametersLoadAccess::optimizer_options(params).xtsci.manifold = manifold;
+  auto lj = eonc::helpers::sharePotential(
+      eonc::helpers::makePotential(PotType::LJ, params));
+  auto pot = std::make_shared<eonc::helpers::test::CountingPotential>(lj);
+  Matter matter(pot, params);
+  matter.con2matter(std::string("reactant.con"));
+  matter.setPeriodic(false);
+  for (long atom = 0; atom < matter.numberOfAtoms(); ++atom) {
+    matter.setMass(atom, atom % 3 == 0 ? 16.0 : 1.0);
+  }
+  const double eMin = matter.getPotentialEnergy();
+  auto pos = matter.getPositions();
+  pos(0, 0) += 0.3;
+  pos(3, 1) -= 0.2;
+  matter.setPositions(pos);
+  const VectorXd masses = matter.getMasses();
+  const auto centre = [&] {
+    return Eigen::RowVector3d((masses.transpose() * matter.getPositions()) /
+                              masses.sum());
+  };
+  const Eigen::RowVector3d before = centre();
+
+  const size_t counterBefore = pot->forceCallCounter;
+  const size_t kernelBefore = pot->kernelCalls;
+  const bool relaxed = matter.relax(/*quiet=*/true);
+  const size_t counted = pot->forceCallCounter - counterBefore;
+  const size_t kernel = pot->kernelCalls - kernelBefore;
+  const double drift = (centre() - before).norm();
+  // A step takes a force call and rounds each coordinate by at most
+  // 2 eps |x|, on three axes.
+  const double rounding = 4.0 * static_cast<double>(counted) *
+                          std::numeric_limits<double>::epsilon() *
+                          matter.getPositions().cwiseAbs().maxCoeff();
+  CAPTURE(manifold, static_cast<int>(method), counted, kernel, drift, rounding);
+  REQUIRE(relaxed);
+  CHECK(counted == kernel);
+  CHECK(matter.maxForce() < 0.01);
+  CHECK(matter.getPotentialEnergy() == Catch::Approx(eMin).margin(0.01));
+  CHECK(drift < rounding);
+}
+
+namespace {
 
 /// x.A x / 2. On the unit sphere its minimum is half the lowest eigenvalue.
 class Rayleigh final : public ObjectiveFunction {

@@ -54,6 +54,11 @@ private:
   // Solver state. write_report updates this in place. Do not refresh
   // from Matter::getPositions: PBC wrap would break last-x reuse.
   Eigen::VectorXd m_x;
+  // A session in mass-weighted coordinates steps q = s x in place of x. The
+  // factors s = sqrt(m / m_min) are at least one, so a limit on the move of
+  // an atom in q also limits its Cartesian move. Both empty otherwise.
+  Eigen::VectorXd m_scale;
+  Eigen::VectorXd m_q;
   // Geometry of the last rgmin_exp pair list, and its r_nn.
   Eigen::VectorXd m_preconAt;
   double m_preconRnn{0.0};

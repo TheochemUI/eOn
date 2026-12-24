@@ -81,7 +81,7 @@
     },
     "manifold": {
       "default": "euclidean",
-      "description": "Embedded manifold (rgmin_manifold_t).\n\nEuclidean is the default. Isolated molecules use\n``rigid_quotient`` (Sella Cartesian \\(R^{3N}/SE(3)\\)) or\n``mw_rigid`` (Page-McIver / Sella IRC Eckart). ``sphere`` is\n\\(S^{n-1}\\), ``so3`` a row-major 9-vector, ``stiefel`` is\n\\(\\mathrm{St}(n,1)\\), ``se3`` is rotation then translation\n(length 12).",
+      "description": "Embedded manifold (rgmin_manifold_t).\n\nEuclidean is the default. Isolated molecules use\n``rigid_quotient`` (Sella Cartesian \\(R^{3N}/SE(3)\\)) or\n``mw_rigid``, which steps in the mass-weighted coordinates\n\\(\\sqrt{m}\\,x\\) of Page and McIver and holds the centre of mass and\nthe Eckart frame. In a periodic cell both take out the translation\nonly. They are an error with a fixed atom and for a solid-state\nband. ``sphere`` is\n\\(S^{n-1}\\), ``so3`` a row-major 9-vector, ``stiefel`` is\n\\(\\mathrm{St}(n,1)\\), ``se3`` is rotation then translation\n(length 12).",
       "enum": [
         "euclidean",
         "rigid_quotient",

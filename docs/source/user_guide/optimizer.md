@@ -214,6 +214,21 @@ as well. The other methods search along a line for a lower energy. They
 are for minimizations. The search ends at the tolerance of the band or of
 the saddle search, also when ``[Optimizer] converged_force`` is larger.
 
+``manifold`` takes the rigid motions of a molecule or cluster out of every
+step. ``rigid_quotient`` takes out the translation and the rotation of the
+positions. ``mw_rigid`` steps in the mass-weighted coordinates
+\(q = \sqrt{m}\,x\) of {cite:t}`opt-pageEvaluatingReactionPath1988`, with
+the masses of the structure. A step then keeps the centre of mass and has no
+angular momentum, as in the frame of
+{cite:t}`opt-eckartStudiesConcerningRotating1935`. ``max_move`` stays a limit
+on the move of an atom in angstrom. In a periodic cell only the translation
+is taken out. Both are an error for a structure or a band with a fixed atom
+and for a solid-state band, where a rigid motion costs energy; use
+``manifold = euclidean`` there. ``precon = rgmin_exp`` does not combine with
+``mw_rigid``. The remaining manifolds (``sphere``, ``so3``, ``stiefel``,
+``se3``) are for objectives that are not a list of atoms. A minimization on
+any manifold runs on the session.
+
 The native ``[LBFGS]`` optimizer is unchanged. ``lbfgs_step``,
 ``lbfgs_precon``, and ``lbfgs_accept`` still drive it, and the
 rgmin adapter falls back to them when the ``[Xtsci]`` fields are

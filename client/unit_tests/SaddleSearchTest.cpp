@@ -13,15 +13,20 @@
 #include "TestUtils.hpp"
 #include "catch2/catch_amalgamated.hpp"
 #include "eon/BasinHoppingSaddleSearch.h"
+#include "eon/BiasedGradientSquaredDescent.h"
 #include "eon/ConFileIO.h"
 #include "eon/Matter.h"
 #include "eon/MinModeSaddleSearch.h"
 #include "eon/Parameters.h"
 #include "eon/RandomNumbers.h"
+#include "eon/SaddleSearchMethod.h"
 #include "eon/fpe_handler.h"
 #include <cfenv>
 #include <cmath>
 #include <filesystem>
+#include <limits>
+#include <memory>
+#include <string>
 #include <system_error>
 
 namespace tests {
@@ -328,6 +333,84 @@ TEST_CASE_METHOD(SaddleSearchFixture,
   }
   REQUIRE(eigvec.row(0).norm() > 0.0);
 }
+
+#ifdef WITH_RGMIN
+TEST_CASE_METHOD(SaddleSearchFixture,
+                 "a saddle search refuses a rigid manifold with a fixed atom",
+                 "[saddle_search][rgmin][manifold][fixed_atoms]") {
+  const auto manifold =
+      GENERATE(as<std::string>{}, "rigid_quotient", "mw_rigid");
+  const bool minMode = GENERATE(false, true);
+  CAPTURE(manifold, minMode);
+  auto &options = ParametersLoadAccess::optimizer_options(params);
+  options.method = OptType::XTSCI;
+  options.xtsci.method = "lbfgs";
+  options.xtsci.manifold = manifold;
+  matter->setFixed(1, 1);
+  const AtomMatrix before = matter->getPositions();
+  const double energy = matter->getPotentialEnergy();
+  AtomMatrix mode = AtomMatrix::Zero(matter->numberOfAtoms(), 3);
+  mode(0, 0) = 1.0;
+  std::unique_ptr<SaddleSearchMethod> search;
+  if (minMode) {
+    search = std::make_unique<MinModeSaddleSearch>(matter, mode, energy, params,
+                                                   pot);
+  } else {
+    search =
+        std::make_unique<BiasedGradientSquaredDescent>(matter, energy, params);
+  }
+  CHECK_THROWS_WITH(static_cast<void>(search->run()),
+                    Catch::Matchers::ContainsSubstring("fixed atom"));
+  CHECK((matter->getPositions() - before).norm() == 0.0);
+}
+
+TEST_CASE_METHOD(SaddleSearchFixture,
+                 "a saddle search on mw_rigid holds the centre of mass",
+                 "[saddle_search][rgmin][manifold]") {
+  const bool minMode = GENERATE(false, true);
+  CAPTURE(minMode);
+  constexpr long maxSteps = 5;
+  auto &options = ParametersLoadAccess::optimizer_options(params);
+  options.method = OptType::XTSCI;
+  options.max_iterations = maxSteps;
+  options.xtsci.method = "lbfgs";
+  options.xtsci.manifold = "mw_rigid";
+  ParametersLoadAccess::saddle_search_options(params).max_iterations = maxSteps;
+  matter->setPeriodic(false);
+  for (long atom = 0; atom < matter->numberOfAtoms(); ++atom) {
+    matter->setMass(atom, atom % 3 == 0 ? 16.0 : 1.0);
+  }
+  const VectorXd masses = matter->getMasses();
+  const auto centre = [&] {
+    return Eigen::RowVector3d((masses.transpose() * matter->getPositions()) /
+                              masses.sum());
+  };
+  const AtomMatrix before = matter->getPositions();
+  const Eigen::RowVector3d start = centre();
+  const double energy = matter->getPotentialEnergy();
+  AtomMatrix mode = AtomMatrix::Zero(matter->numberOfAtoms(), 3);
+  mode(0, 0) = 1.0;
+  mode(0, 1) = -0.5;
+  mode.normalize();
+  if (minMode) {
+    MinModeSaddleSearch search(matter, mode, energy, params, pot);
+    static_cast<void>(search.run());
+  } else {
+    BiasedGradientSquaredDescent search(matter, energy, params);
+    static_cast<void>(search.run());
+  }
+  const double moved = (matter->getPositions() - before).norm();
+  const double drift = (centre() - start).norm();
+  // A step rounds each coordinate by at most 2 eps |x|, on three axes. The
+  // squared-gradient descent has two stages of maxSteps.
+  const double rounding = 2.0 * maxSteps * 4.0 *
+                          std::numeric_limits<double>::epsilon() *
+                          matter->getPositions().cwiseAbs().maxCoeff();
+  CAPTURE(moved, drift, rounding);
+  CHECK(moved > 1.0e-2);
+  CHECK(drift < rounding);
+}
+#endif
 
 TEST_CASE_METHOD(SaddleSearchFixture,
                  "MinModeSaddleSearch with Lanczos eigenmode",
