@@ -1,0 +1,65 @@
+--- a/engines/ipi/test_ipi_driver.py
++++ b/engines/ipi/test_ipi_driver.py
+@@ -20,9 +20,17 @@ from pathlib import Path
+ import numpy as np
+ import pytest
+ 
+-ase = pytest.importorskip("ase")
+-from ase.build import bulk  # noqa: E402
+-from ase.calculators.socketio import SocketIOCalculator  # noqa: E402
++# A module-level importorskip collects no test, so pytest reports that
++# nothing was collected and meson counts the run as a failure. A collected
++# skip succeeds when ASE is absent and still runs the cases when it is present.
++try:
++    import ase
++    from ase.build import bulk
++    from ase.calculators.socketio import SocketIOCalculator
++except ImportError:
++    ase = None
++    bulk = None
++    SocketIOCalculator = None
+ 
+ DRIVER = os.environ.get("RGPOT_IPI_DRIVER", "")
+ SOURCE_PACKAGE = Path(__file__).resolve().parents[2] / "python" / "rgpot"
+@@ -31,10 +39,16 @@ AR = {"u0": 0.0104, "psi": 3.40, "cutoff": 8.5}
+ LJ_SPEC = "LJ u0 0.0104 psi 3.40 cutoff 8.5"
+ EAM_AL_CUTOFF = 7.1
+ 
+-pytestmark = pytest.mark.skipif(
+-    not DRIVER or not Path(DRIVER).is_file(),
+-    reason="RGPOT_IPI_DRIVER does not name the built rgpot-ipi-driver",
+-)
++pytestmark = [
++    pytest.mark.skipif(
++        ase is None,
++        reason="could not import 'ase': No module named 'ase'",
++    ),
++    pytest.mark.skipif(
++        not DRIVER or not Path(DRIVER).is_file(),
++        reason="RGPOT_IPI_DRIVER does not name the built rgpot-ipi-driver",
++    ),
++]
+ 
+ 
+ @pytest.fixture(scope="session")
+--- a/engines/meson.build
++++ b/engines/meson.build
+@@ -105,6 +105,9 @@ test(
+         cpp_args: _args,
+     ),
+     args: [lj_engine.full_path()],
++    # The test loads the library by path. A path argument does not
++    # build the library, so the test depends on it.
++    depends: [lj_engine],
+     timeout: 60,
+ )
+ 
+@@ -620,6 +623,8 @@ test(
+     'external_potentials',
+     external_pot_test,
+     args: [lj_engine.full_path(), native_lj_engine.full_path()],
++    # Same as lj_engine: the libraries are arguments, not link inputs.
++    depends: [lj_engine, native_lj_engine],
+     env: external_env,
+     timeout: 120,
+ )
