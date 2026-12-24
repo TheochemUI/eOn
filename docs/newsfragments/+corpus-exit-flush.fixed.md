@@ -1,0 +1,1 @@
+A client that uses readcon-db 0.3 or newer stores its last appended frames in `readcon.db` when it ends. That library parses with buffers of the calling thread, which `exit()` destroys before it runs the exit handlers. The client aborted there after its work was done, and the frames since the last group of 64 were missing from the corpus.

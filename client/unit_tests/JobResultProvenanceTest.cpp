@@ -72,7 +72,9 @@ TEST_CASE("xtsci optimizer provenance records xts and eindir ABI",
   REQUIRE(text.find("3 optimizer_eindir_features\n") != std::string::npos);
   REQUIRE(text.find("eon.rgpot.v1 rgpot_schema\n") != std::string::npos);
   REQUIRE(text.find("3.2.0 rgpot_version\n") != std::string::npos);
-  REQUIRE(text.find("0.14.9 compatibility_readcon_min_version\n") !=
+  REQUIRE(text.find("4 compatibility_readcon_spec_version\n") !=
+          std::string::npos);
+  REQUIRE(text.find("0.25.0 compatibility_readcon_min_version\n") !=
           std::string::npos);
 }
 
