@@ -12,7 +12,7 @@ dependencies = [
     "numpy>=1.26.4",
     # The bindings hand frames of the client to this package. Same bound as
     # pyproject.toml, which gives the reason.
-    "readcon>=0.26,<0.28",
+    "readcon>=0.27.3,<0.28",
 ]
 classifiers = [
     "Development Status :: 4 - Beta",

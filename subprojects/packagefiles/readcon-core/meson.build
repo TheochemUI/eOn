@@ -1,7 +1,7 @@
 project(
     'readcon-core',
     'c',
-    version: '0.27.2',
+    version: '0.27.3',
     meson_version: '>=1.3.0',
     license: 'MIT',
 )

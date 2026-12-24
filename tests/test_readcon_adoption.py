@@ -21,9 +21,9 @@ ROOT = Path(__file__).resolve().parents[1]
 #: The last releases that write CON version 3.
 OLDER_CON_VERSION = {"readcon": "0.23.2", "readcon-db": "0.2.5"}
 #: Releases that write CON version 4, as the client does.
-SAME_CON_VERSION = {"readcon": ("0.26.1", "0.27.2"), "readcon-db": ("0.3.2",)}
+SAME_CON_VERSION = {"readcon": ("0.27.3",), "readcon-db": ("0.4.0",)}
 #: The next release series. What it writes is not known here.
-NEXT_SERIES = {"readcon": "0.28.0", "readcon-db": "0.4.0"}
+NEXT_SERIES = {"readcon": "0.28.0", "readcon-db": "0.5.0"}
 
 
 def _client_con_version() -> int:
@@ -57,11 +57,11 @@ def _python_bounds() -> list[tuple[str, str, SpecifierSet]]:
 
 def test_readcon_pin_is_0_27_and_frames_use_the_corpus():
     wrap = (ROOT / "subprojects" / "readcon-core.wrap").read_text(encoding="utf-8")
-    assert "revision = v0.27.2" in wrap
+    assert "revision = v0.27.3" in wrap
     overlay = ROOT / "subprojects" / "packagefiles" / "readcon-core" / "meson.build"
-    assert "version: '0.27.2'" in overlay.read_text(encoding="utf-8")
+    assert "version: '0.27.3'" in overlay.read_text(encoding="utf-8")
     meson = (ROOT / "client" / "meson.build").read_text(encoding="utf-8")
-    assert "version: '>=0.27.2'" in meson
+    assert "version: '>=0.27.3'" in meson
     db = (ROOT / "subprojects" / "readcon-db.wrap").read_text(encoding="utf-8")
     assert "lode-org/readcon-db" in db
     movie = (ROOT / "eon" / "movie.py").read_text(encoding="utf-8")

@@ -2459,14 +2459,14 @@ package:
   category: main
   optional: false
 - name: readcon
-  version: 0.26.1
+  version: 0.27.3
   manager: pip
   platform: osx-64
   dependencies:
-    readcon-chemfiles: ==0.26.1 ; extra == 'chemfiles'
-  url: https://files.pythonhosted.org/packages/d1/c6/2d5a13e32b7213571100c737ce900d49f0fd1c198b4c9057157ec7d18f2c/readcon-0.26.1-cp312-cp312-macosx_10_12_x86_64.whl
+    readcon-chemfiles: ==0.27.3 ; extra == 'chemfiles'
+  url: https://files.pythonhosted.org/packages/4d/b0/48c1f1105a9c956f53f7eb389e6ed0b7f39dc7e304dc64b88bfb747a3d08/readcon-0.27.3-cp312-cp312-macosx_10_12_x86_64.whl
   hash:
-    sha256: 99ef84c9f26906d87b9ba380593507f458c7e7f701f4015b14476f89f9f8704b
+    sha256: 908596b88619e1742ee0a0710ea7186c9bb9a4fd13103c42caf6bab55d8ee408
   category: main
   optional: false
 - name: annotated-types
@@ -2589,14 +2589,14 @@ package:
   category: main
   optional: false
 - name: readcon-db
-  version: 0.3.2
+  version: 0.4.0
   manager: pip
   platform: osx-64
   dependencies:
-    readcon: '>=0.26,<0.27'
-  url: https://files.pythonhosted.org/packages/67/a1/cb952e1be2debc4fa5b6f4bf8d44d0657acfb926b2b62a74050ce9255945/readcon_db-0.3.2-cp312-cp312-macosx_10_12_x86_64.whl
+    readcon: '>=0.27.3,<0.28'
+  url: https://files.pythonhosted.org/packages/dd/af/f4109eedb8a1e0bdbbf3c3345519ca3777723b0598b4f49e0bf9fe285038/readcon_db-0.4.0-cp312-cp312-macosx_10_12_x86_64.whl
   hash:
-    sha256: 2d27803a9b728bc87665400995e9a9764a036076f98febfede33b061888981bf
+    sha256: f3ca10bea408c2936a89a01fe1e5cc43899716054294da0052028dc5ff06ae70
   category: main
   optional: false
 - name: vesin
@@ -5087,14 +5087,14 @@ package:
   category: main
   optional: false
 - name: readcon-db
-  version: 0.3.2
+  version: 0.4.0
   manager: pip
   platform: osx-arm64
   dependencies:
-    readcon: '>=0.26,<0.27'
-  url: https://files.pythonhosted.org/packages/85/31/9f942a515e850d3827174a82d52be62357a2eff1bd900134a726e0580a17/readcon_db-0.3.2-cp312-cp312-macosx_11_0_arm64.whl
+    readcon: '>=0.27.3,<0.28'
+  url: https://files.pythonhosted.org/packages/b0/fc/122a4b23581083515d9962c458864ed992251f851f57bebc68cafe9be6ee/readcon_db-0.4.0-cp312-cp312-macosx_11_0_arm64.whl
   hash:
-    sha256: c73c1c0a8824c34ab407f19d4861da269f1be1bce22a5c8c7cf390a9611071d0
+    sha256: ca55d0824bfbfe03228efa306bf29743bf34975c6033d787e2085fa7721dadac
   category: main
   optional: false
 - name: towncrier
@@ -5118,14 +5118,14 @@ package:
   category: main
   optional: false
 - name: readcon
-  version: 0.26.1
+  version: 0.27.3
   manager: pip
   platform: osx-arm64
   dependencies:
-    readcon-chemfiles: ==0.26.1 ; extra == 'chemfiles'
-  url: https://files.pythonhosted.org/packages/03/44/3379bb2178c45bfd834f329e5d97d69434efde2971fb28b9f9f58e2d81ee/readcon-0.26.1-cp312-cp312-macosx_11_0_arm64.whl
+    readcon-chemfiles: ==0.27.3 ; extra == 'chemfiles'
+  url: https://files.pythonhosted.org/packages/ad/47/e670f4de7beb5651b3e3ebfc5d5f27ca78fc6fe80696b2e5c169d62ab886/readcon-0.27.3-cp312-cp312-macosx_11_0_arm64.whl
   hash:
-    sha256: 9dc33a06aaa53708f4623a0089a567e48ae070cd01c4221e8d906af7c823036c
+    sha256: 6751bcc4564241b48c4a7d4dd2305d71ae7ffca1135b10eeb5bab89a38f1e812
   category: main
   optional: false
 - name: fonttools
@@ -8029,14 +8029,14 @@ package:
   category: main
   optional: false
 - name: readcon
-  version: 0.26.1
+  version: 0.27.3
   manager: pip
   platform: linux-64
   dependencies:
-    readcon-chemfiles: ==0.26.1 ; extra == 'chemfiles'
-  url: https://files.pythonhosted.org/packages/9d/fc/c87089880857e43b47d124efdaa48b7c9307fdf7bc668dba7e901b983703/readcon-0.26.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
+    readcon-chemfiles: ==0.27.3 ; extra == 'chemfiles'
+  url: https://files.pythonhosted.org/packages/a4/31/0b0ac513228889da004b9b33eab47a2c7f096a3366a78e6c214b18096564/readcon-0.27.3-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
   hash:
-    sha256: f126602888104dee4f3b58d080af50e983202e43ee37518730126ad0dc045b47
+    sha256: a80b5872a2c279eb323861d2029ed4d96ca0c5ad878cdd8d63c4c257a969d472
   category: main
   optional: false
 - name: pyparsing
@@ -8189,14 +8189,14 @@ package:
   category: main
   optional: false
 - name: readcon-db
-  version: 0.3.2
+  version: 0.4.0
   manager: pip
   platform: linux-64
   dependencies:
-    readcon: '>=0.26,<0.27'
-  url: https://files.pythonhosted.org/packages/2f/d8/f6e1a8e1235fa8db7c80db9874c3459671c38026ffc747ab44a62197b215/readcon_db-0.3.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
+    readcon: '>=0.27.3,<0.28'
+  url: https://files.pythonhosted.org/packages/4c/43/cc26294a05eb9a78476342735ac30f30fb5a79493512d5e450ae2d25f766/readcon_db-0.4.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
   hash:
-    sha256: 4782d8e0a657ff9f6442d587a6ccac3544fbe1ed681d6563b66c141c2b600255
+    sha256: bfb0a789073f76a2b564824b7f1ef91af9190a6c8a7d2ad100b4685389ace1c5
   category: main
   optional: false
 - name: annotated-types

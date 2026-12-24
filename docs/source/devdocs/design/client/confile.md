@@ -187,13 +187,13 @@ eOn's unit.
   zlib-ng with it
 
 The `readcon-core` library is fetched as a Meson subproject via
-`subprojects/readcon-core.wrap` and linked statically. The wrap pins v0.27.2,
-and `client/meson.build` asks for `>=0.27.2` on both resolution paths.
-`eon/fileio.py` needs the companion `readcon` package at `>=0.26,<0.28`.
+`subprojects/readcon-core.wrap` and linked statically. The wrap pins v0.27.3,
+and `client/meson.build` asks for `>=0.27.3` on both resolution paths.
+`eon/fileio.py` needs the companion `readcon` package at `>=0.27.3,<0.28`.
 
 The bounds keep the two sides on one CON version, because a CON file goes both
 ways: the client reads the `pos.con` of the server, and the server reads the
-results of the client. The wrap and readcon 0.26 to 0.27 write version 4. A
+results of the client. The wrap and readcon 0.27 write version 4. A
 newer readcon can write a version that the wrap refuses. Move the bound in
 `pyproject.toml`, `pyproject-pyeonclient.toml`, `pixi.toml` and
 `environment.yml` together with the wrap. `tests/test_readcon_adoption.py`
@@ -201,7 +201,8 @@ checks all of them, and compares what the installed readcon writes with
 `readcon_spec_version` in `include/eon/JobResult.h`.
 
 `readcon-db` follows the same rule: `subprojects/readcon-db.wrap` and the
-Python package open one corpus, so both are 0.3.
+Python package open one corpus, so both are 0.4. The package itself asks for
+`readcon>=0.27.3,<0.28`.
 
 ## Updating the subproject
 
