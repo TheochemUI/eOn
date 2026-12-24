@@ -423,6 +423,7 @@ data-aria-dark="Switch to auto color mode">
 <li><a class="reference internal" href="#threading-model">Threading model</a><ul>
 <li><a class="reference internal" href="#isthreadsafe"><code class="docutils literal notranslate"><span class="pre">isThreadSafe()</span></code></a></li>
 <li><a class="reference internal" href="#needsperimageinstance"><code class="docutils literal notranslate"><span class="pre">needsPerImageInstance()</span></code></a></li>
+<li><a class="reference internal" href="#supportsbatchevaluation"><code class="docutils literal notranslate"><span class="pre">supportsBatchEvaluation()</span></code></a></li>
 </ul>
 </li>
 <li><a class="reference internal" href="#decision-table">Decision table</a><ul>
@@ -455,7 +456,7 @@ data-aria-dark="Switch to auto color mode">
     </span>
   </span>
 </a><div class="edit-this-page">
-  <a href="https://github.com/TheochemUI/eOn/blob/main/docs/source/devdocs/parallel-potentials.md">Edit this page</a>
+  <a href="https://github.com/TheochemUI/eOn/blob/develop/docs/source/devdocs/parallel-potentials.md">Edit this page</a>
 </div><div id="ethical-ad-placement" data-ea-publisher="readthedocs"></div></div>
   </aside>
   <div class="rside-overlay js-menu" role="button" aria-label="Close Table of Contents" aria-controls="rside" aria-expanded="false"></div>
@@ -545,13 +546,15 @@ virtuals at every NEB/dimer site. The virtuals stay the override point
 on each backend; the free functions are a C++20 concept-constrained
 adapter so a later trait cut does not touch those TUs. The header is
 header-only (no extra object file).</p>
-<p>Two virtual methods on <code class="docutils literal notranslate"><span class="pre">Potential</span></code> control the behavior:</p>
+<p>Three virtual methods on <code class="docutils literal notranslate"><span class="pre">Potential</span></code> control the behavior:</p>
 <section id="isthreadsafe">
 <h3><code class="docutils literal notranslate"><span class="pre">isThreadSafe()</span></code><a class="headerlink" href="#isthreadsafe" title="Link to this heading">¶</a></h3>
 <p>Returns whether the <em>same</em> potential instance can be called from multiple
-threads concurrently. Most empirical potentials (LJ, Morse, SW, etc.)
-return <code class="docutils literal notranslate"><span class="pre">true</span></code> (default). Python-based potentials (ASE, CatLearn) return
-<code class="docutils literal notranslate"><span class="pre">false</span></code> because CPython has the GIL.</p>
+threads concurrently. The base class returns <code class="docutils literal notranslate"><span class="pre">true</span></code>. The rgpot kernels
+(LJ, Morse, EMT, EAM, SW and the others) return <code class="docutils literal notranslate"><span class="pre">false</span></code>: each one holds a
+pair list or a workspace. Python-based potentials (ASE, CatLearn) return
+<code class="docutils literal notranslate"><span class="pre">false</span></code> because CPython has the GIL, and potentials that drive one
+external program (VASP, AMS, the NWChem socket) return <code class="docutils literal notranslate"><span class="pre">false</span></code> too.</p>
 <p>When <code class="docutils literal notranslate"><span class="pre">true</span></code>, NEB spawns one thread per image and all threads call
 <code class="docutils literal notranslate"><span class="pre">force()</span></code> on the shared potential instance.</p>
 </section>
@@ -565,12 +568,13 @@ image via <code class="docutils literal notranslate"><span class="pre">makePoten
 </ul>
 <p>Examples:</p>
 <ul class="simple">
-<li><p><strong>MetatomicPotential</strong>: PyTorch model has internal caches. Same instance
-needs a mutex; separate instances run independently. Returns
-<code class="docutils literal notranslate"><span class="pre">needsPerImageInstance()</span> <span class="pre">=</span> <span class="pre">true</span></code>.</p></li>
+<li><p><strong>LJ, Morse, EAM-Al</strong>: <code class="docutils literal notranslate"><span class="pre">RgpotAdapter</span></code> over the rgpot kernel. Each image
+owns the kernel’s pair list.</p></li>
 <li><p><strong>XTB</strong>: <code class="docutils literal notranslate"><span class="pre">RgpotAdapter</span></code> over <code class="docutils literal notranslate"><span class="pre">rgpot::XTBPot</span></code>. The kernel’s caps are
 per-instance, so <code class="docutils literal notranslate"><span class="pre">isThreadSafe()</span></code> is false and <code class="docutils literal notranslate"><span class="pre">needsPerImageInstance()</span></code>
 is true. Each image owns its own xtb handles.</p></li>
+<li><p><strong>ASE</strong>: calculators are independent objects, and most of them start a
+program of their own.</p></li>
 </ul>
 <p>When <code class="docutils literal notranslate"><span class="pre">needsPerImageInstance()</span></code> is <code class="docutils literal notranslate"><span class="pre">true</span></code>, NEB gives each interior image
 its own instance at construction time, whether or not <code class="docutils literal notranslate"><span class="pre">[Main]</span> <span class="pre">parallel</span></code>
@@ -585,9 +589,19 @@ which clones the job’s potential or builds a new one from the parameters
 inside a <code class="docutils literal notranslate"><span class="pre">PotentialConstructionScope</span></code> on the job’s registry. The force
 calls of every image are then part of <code class="docutils literal notranslate"><span class="pre">total_force_calls</span></code>.</p>
 </section>
+<section id="supportsbatchevaluation">
+<h3><code class="docutils literal notranslate"><span class="pre">supportsBatchEvaluation()</span></code><a class="headerlink" href="#supportsbatchevaluation" title="Link to this heading">¶</a></h3>
+<p>Returns whether <code class="docutils literal notranslate"><span class="pre">forceBatch()</span></code> takes several structures in one call. When
+<code class="docutils literal notranslate"><span class="pre">true</span></code>, NEB hands every image that moved to the job’s instance in one
+call and starts no threads, whatever the other two methods return.
+MetatomicPotential and <code class="docutils literal notranslate"><span class="pre">potential</span> <span class="pre">=</span> <span class="pre">gpr</span></code> work this way: one model evaluates
+the whole band. An ASE calculator with a batch call and <code class="docutils literal notranslate"><span class="pre">[RgpotPot]</span></code> with
+calculator groups do the same.</p>
+</section>
 </section>
 <section id="decision-table">
 <h2>Decision table<a class="headerlink" href="#decision-table" title="Link to this heading">¶</a></h2>
+<p>For a potential without a batch call:</p>
 <div class="table-wrapper colwidths-auto docutils container">
 <table class="docutils align-default">
 <thead>
@@ -598,43 +612,46 @@ calls of every image are then part of <code class="docutils literal notranslate"
 </tr>
 </thead>
 <tbody>
+<tr class="row-even"><td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">false</span></code></p></td>
+<td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">true</span></code></p></td>
+<td class="text-left"><p>Per-image instances, parallel threads</p></td>
+<td class="text-left"><p>LJ, LJCluster, Morse, EMT, EAM-Al, FeHe, CuH2, SW, EDIP, Lenosky, Tersoff, TIP4P, SPC/E, ZBL, XTB, D3, D4, ASE, EXT_POT</p></td>
+</tr>
+<tr class="row-odd"><td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">true</span></code></p></td>
+<td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">true</span></code></p></td>
+<td class="text-left"><p>Per-image instances, parallel threads</p></td>
+<td class="text-left"><p>LAMMPS</p></td>
+</tr>
 <tr class="row-even"><td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">true</span></code></p></td>
 <td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">false</span></code></p></td>
 <td class="text-left"><p>Shared instance, parallel threads</p></td>
-<td class="text-left"><p>LJ, Morse, LJCluster, EMT</p></td>
-</tr>
-<tr class="row-odd"><td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">false</span></code></p></td>
-<td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">true</span></code></p></td>
-<td class="text-left"><p>Per-image instances, parallel threads</p></td>
-<td class="text-left"><p>ASE, CatLearn</p></td>
-</tr>
-<tr class="row-even"><td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">true</span></code></p></td>
-<td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">true</span></code></p></td>
-<td class="text-left"><p>Per-image instances, parallel threads</p></td>
-<td class="text-left"><p>MetatomicPotential (mutex fallback)</p></td>
+<td class="text-left"><p>a potential that keeps the base-class answers</p></td>
 </tr>
 <tr class="row-odd"><td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">false</span></code></p></td>
 <td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">false</span></code></p></td>
 <td class="text-left"><p>Sequential evaluation</p></td>
-<td class="text-left"><p>XTB (<code class="docutils literal notranslate"><span class="pre">restart.f90</span></code> units), SW, EDIP, Lenosky, Tersoff, EAM-Al, FeHe, CuH2, TIP4P-H</p></td>
+<td class="text-left"><p>MOPAC, VASP, AMS, CatLearn, the NWChem socket</p></td>
 </tr>
 </tbody>
 </table>
 </div>
 <section id="where-the-answers-come-from">
 <h3>Where the answers come from<a class="headerlink" href="#where-the-answers-come-from" title="Link to this heading">¶</a></h3>
-<p>Potentials that reach eOn through <code class="docutils literal notranslate"><span class="pre">RgpotAdapter</span></code> take both flags from
-<code class="docutils literal notranslate"><span class="pre">caps().reentrancy</span></code> on the rgpot kernel, so the answer lives next to the
-physics.
-<code class="docutils literal notranslate"><span class="pre">SharedInstance</span></code> maps to <code class="docutils literal notranslate"><span class="pre">isThreadSafe()</span></code>, <code class="docutils literal notranslate"><span class="pre">PerInstance</span></code> to
-<code class="docutils literal notranslate"><span class="pre">needsPerImageInstance()</span></code>, and <code class="docutils literal notranslate"><span class="pre">ProcessSerial</span></code> to neither, which is the
-last row above.</p>
-<p>The Fortran kernels all declare <code class="docutils literal notranslate"><span class="pre">ProcessSerial</span></code> today. That matches how
-they were treated before the port – they were on the old hard-coded
-thread-safety blacklist – and it is deliberately the conservative
-starting point. The kernels
-carry no mutable module state any more, so promoting one is a per-kernel
-exercise in checking the kernel and adding a test.</p>
+<p>Potentials that reach eOn through <code class="docutils literal notranslate"><span class="pre">RgpotAdapter</span></code> take all three answers
+from <code class="docutils literal notranslate"><span class="pre">caps()</span></code> on the rgpot kernel, so the answer lives next to the physics.
+A <code class="docutils literal notranslate"><span class="pre">reentrancy</span></code> of <code class="docutils literal notranslate"><span class="pre">SharedInstance</span></code> maps to <code class="docutils literal notranslate"><span class="pre">isThreadSafe()</span></code>, <code class="docutils literal notranslate"><span class="pre">PerInstance</span></code>
+to <code class="docutils literal notranslate"><span class="pre">needsPerImageInstance()</span></code>, and <code class="docutils literal notranslate"><span class="pre">ProcessSerial</span></code> to neither, which is the
+last row above. <code class="docutils literal notranslate"><span class="pre">perImageInstances</span></code> also asks for an instance per image,
+and <code class="docutils literal notranslate"><span class="pre">batched</span></code> maps to <code class="docutils literal notranslate"><span class="pre">supportsBatchEvaluation()</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">rgpot::GPRPot</span></code> is <code class="docutils literal notranslate"><span class="pre">PerInstance</span></code> and <code class="docutils literal notranslate"><span class="pre">batched</span></code>, and its images share one
+instance all the same. <code class="docutils literal notranslate"><span class="pre">ImagesShareKernel</span></code> in <code class="docutils literal notranslate"><span class="pre">RgpotAdapter.h</span></code> names the
+kernels whose only state is a model that every image reads, so
+<code class="docutils literal notranslate"><span class="pre">needsPerImageInstance()</span></code> is <code class="docutils literal notranslate"><span class="pre">false</span></code> for them and a band loads and trains
+the model once.</p>
+<p>The Fortran kernels declare <code class="docutils literal notranslate"><span class="pre">PerInstance</span></code> and <code class="docutils literal notranslate"><span class="pre">perImageInstances</span></code>: they
+carry no mutable module state, and each instance owns its neighbour
+workspace. Of the kernels that <code class="docutils literal notranslate"><span class="pre">makePotential</span></code> builds, only MOPAC is
+<code class="docutils literal notranslate"><span class="pre">ProcessSerial</span></code>.</p>
 <p>The parallel check in NEB is:</p>
 <div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kt">bool</span><span class="w"> </span><span class="n">canParallel</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">pot</span><span class="o">-&gt;</span><span class="n">isThreadSafe</span><span class="p">()</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">perImagePotentials_</span><span class="p">;</span>
 </span><span data-line="2"><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">numImages</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">params</span><span class="p">.</span><span class="n">main_options</span><span class="p">.</span><span class="n">parallel</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">canParallel</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">...</span><span class="w"> </span><span class="p">}</span>
@@ -685,7 +702,9 @@ and iteration counts do not depend on the number of threads.</p>
 <h2>Performance<a class="headerlink" href="#performance" title="Link to this heading">¶</a></h2>
 <p>With the Morse empirical potential (337-atom Pt, 5 NEB images), parallel
 force evaluation gives a <strong>2.3x speedup</strong> over SVN sequential.</p>
-<p>With PET-MAD-S ML potential (14-atom Claisen, 10 NEB images):</p>
+<p>With PET-MAD-S ML potential (14-atom Claisen, 10 NEB images), measured
+when MetatomicPotential created one model per image, before it took a band
+in one batch:</p>
 <ul class="simple">
 <li><p>Mutex-serialized (shared instance): 192 seconds</p></li>
 <li><p>Per-image instances (lock-free): 69 seconds (<strong>2.8x speedup</strong>)</p></li>
@@ -702,6 +721,8 @@ fallback) or <code class="docutils literal notranslate"><span class="pre">false<
 <li><p>The constructor (called by <code class="docutils literal notranslate"><span class="pre">makePotential()</span></code>) must create an
 independent instance (no shared static state)</p></li>
 </ol>
+<p>A kernel that lives in rgpot states the same in its <code class="docutils literal notranslate"><span class="pre">caps()</span></code>, and
+<code class="docutils literal notranslate"><span class="pre">makePotential()</span></code> builds it through <code class="docutils literal notranslate"><span class="pre">makeRgpot</span></code>.</p>
 <p>The <code class="docutils literal notranslate"><span class="pre">[Main]</span> <span class="pre">parallel</span> <span class="pre">=</span> <span class="pre">true</span></code> config option (default) enables threading.
 Set <code class="docutils literal notranslate"><span class="pre">parallel</span> <span class="pre">=</span> <span class="pre">false</span></code> to force sequential evaluation.</p>
 </section>

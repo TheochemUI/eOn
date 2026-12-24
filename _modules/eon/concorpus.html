@@ -782,9 +782,9 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="295"><span class="k">def</span><span class="w"> </span><span class="nf">_same_frame</span><span class="p">(</span><span class="n">stored</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">disk</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
 </span><span data-line="296"><span class="w">    </span><span class="sd">&quot;&quot;&quot;True when a stored frame and a reread disk frame hold the same values.</span>
 </span><span data-line="297">
-</span><span data-line="298"><span class="sd">    readcon-db 0.1.6 writes extended frames with six decimals, while a</span>
-</span><span data-line="299"><span class="sd">    reread writes round-trip text. Both sides go through that six-decimal</span>
-</span><span data-line="300"><span class="sd">    writer, so a difference below it does not count.</span>
+</span><span data-line="298"><span class="sd">    A corpus that readcon-db 0.1.6 wrote holds extended frames with six</span>
+</span><span data-line="299"><span class="sd">    decimals, while a reread writes round-trip text. Both sides go through a</span>
+</span><span data-line="300"><span class="sd">    six-decimal writer, so a difference below that does not count.</span>
 </span><span data-line="301"><span class="sd">    &quot;&quot;&quot;</span>
 </span><span data-line="302">    <span class="k">if</span> <span class="n">stored</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
 </span><span data-line="303">        <span class="k">return</span> <span class="kc">False</span>

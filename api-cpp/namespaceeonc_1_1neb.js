@@ -26,10 +26,12 @@ var namespaceeonc_1_1neb =
     [ "climbingImageForce", "namespaceeonc_1_1neb.html#a85caea11c3043e36eddcca59f776e317", null ],
     [ "computeDNEB", "namespaceeonc_1_1neb.html#a181d5ae7297a2c055b2af52b4c41fb61", null ],
     [ "computeDNEBComponent", "namespaceeonc_1_1neb.html#a219ac765ff3a73d04605b5711a5926a6", null ],
-    [ "computeTangent", "namespaceeonc_1_1neb.html#ab9e323dba881c69b1672e9922072d749", null ],
+    [ "constrainForce", "namespaceeonc_1_1neb.html#a0d45c9e0ac8cb8d7e00929741ec76f6e", null ],
+    [ "evaluateBandRows", "namespaceeonc_1_1neb.html#a9e91bbc02b8ffdec7b56ba3a20ac633a", null ],
     [ "findSplineExtrema", "namespaceeonc_1_1neb.html#ae2bcb7440c5a7c56b5f545f1b3a18dd2", null ],
     [ "finiteDifferenceCauchyStress", "namespaceeonc_1_1neb.html#ae5b588a41a2cca2ae99609d6fe8e6e11", null ],
     [ "finiteDifferenceCauchyStresses", "namespaceeonc_1_1neb.html#a5c7063d07b10a060f0f5bc13565dd7e4", null ],
+    [ "fixedAtomMask", "namespaceeonc_1_1neb.html#afa28a6e4ed0dc12ce2cf4065c99b68aa", null ],
     [ "forcePerp", "namespaceeonc_1_1neb.html#ad4e735e3316d7c7c1adee860f3092b45", null ],
     [ "interpolatedPeakMode", "namespaceeonc_1_1neb.html#a7ce2fa2921058fefa4c8580e5d23a6e1", null ],
     [ "interpolateSolidStateLinear", "namespaceeonc_1_1neb.html#a1cd6aa7232d2706d28750e8487bb1873", null ],
@@ -44,6 +46,5 @@ var namespaceeonc_1_1neb =
     [ "solidStateCartesianStep", "namespaceeonc_1_1neb.html#a3c6d7be8fb5777d625b17120e3e1c736", null ],
     [ "solidStateEnthalpy", "namespaceeonc_1_1neb.html#a960b1702e269ca42e88a9240b352f749", null ],
     [ "solidStateJacobian", "namespaceeonc_1_1neb.html#aa3ea29e0e6174ad77125e59e76747c32", null ],
-    [ "writePathCon", "namespaceeonc_1_1neb.html#a89b1f9f8437fc241385cc924270ab8b8", null ],
-    [ "zeroTranslation", "namespaceeonc_1_1neb.html#a321f9a64a7765a9c96e31a75f6fac665", null ]
+    [ "writePathCon", "namespaceeonc_1_1neb.html#a89b1f9f8437fc241385cc924270ab8b8", null ]
 ];

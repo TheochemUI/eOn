@@ -460,7 +460,7 @@ data-aria-dark="Switch to auto color mode">
     </span>
   </span>
 </a><div class="edit-this-page">
-  <a href="https://github.com/TheochemUI/eOn/blob/main/docs/source/install/index.md">Edit this page</a>
+  <a href="https://github.com/TheochemUI/eOn/blob/develop/docs/source/install/index.md">Edit this page</a>
 </div><div id="ethical-ad-placement" data-ea-publisher="readthedocs"></div></div>
   </aside>
   <div class="rside-overlay js-menu" role="button" aria-label="Close Table of Contents" aria-controls="rside" aria-expanded="false"></div>
@@ -596,21 +596,22 @@ binary is automatically made available in the activated environment.</p>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">-Drgpot:with_mpi=enabled</span></code> turns on calculator groups. eOn’s own <code class="docutils literal notranslate"><span class="pre">-Dwith_mpi</span></code> is the AKMC client, not those groups. In-process CPMD also needs <code class="docutils literal notranslate"><span class="pre">libcpmdc</span></code> on the loader path. The client tests skip that engine when the library is absent.</p>
 <p><code class="docutils literal notranslate"><span class="pre">min_mode_method</span> <span class="pre">=</span> <span class="pre">gprdimer</span></code> links the GP dimer from a checkout of
-<a class="reference external" href="https://github.com/TheochemUI/gpr_optim">gpr_optim</a> in
-<code class="docutils literal notranslate"><span class="pre">subprojects/gpr_optim</span></code>. <code class="docutils literal notranslate"><span class="pre">-Dwith_gprd=auto</span></code> is the default. On Linux
-that checkout is linked when it is present. <code class="docutils literal notranslate"><span class="pre">-Dwith_gprd=enabled</span></code>
-stops configuration when the checkout is absent.
+<a class="reference external" href="https://github.com/TheochemUI/gpridge">gpridge</a>, named <code class="docutils literal notranslate"><span class="pre">gpr_optim</span></code>
+before, in <code class="docutils literal notranslate"><span class="pre">subprojects/gpr_optim</span></code>. Put it there before <code class="docutils literal notranslate"><span class="pre">meson</span> <span class="pre">setup</span></code>:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">git<span class="w"> </span>clone<span class="w"> </span>https://github.com/TheochemUI/gpridge.git<span class="w"> </span>subprojects/gpr_optim
+</span><span data-line="2">git<span class="w"> </span>-C<span class="w"> </span>subprojects/gpr_optim<span class="w"> </span>checkout<span class="w"> </span>8202d2f973560b7732e67ddb15d65df9f2cbc879
+</span></pre></div>
+</div>
+<p>eOn compiles against the C++ headers of this revision, version 0.3.0.
+gpridge 1.5.4 does not configure inside eOn. <code class="docutils literal notranslate"><span class="pre">-Dwith_gprd=auto</span></code> is the
+default: on Linux it links a checkout that configures, and leaves the GP
+dimer off otherwise. <code class="docutils literal notranslate"><span class="pre">-Dwith_gprd=enabled</span></code> stops configuration instead.
 A build directory that stored <code class="docutils literal notranslate"><span class="pre">with_gprd</span></code> as <code class="docutils literal notranslate"><span class="pre">true</span></code> or <code class="docutils literal notranslate"><span class="pre">false</span></code> rejects
 <code class="docutils literal notranslate"><span class="pre">meson</span> <span class="pre">setup</span> <span class="pre">--reconfigure</span></code> (<code class="docutils literal notranslate"><span class="pre">Option</span> <span class="pre">&quot;with_gprd&quot;</span> <span class="pre">value</span> <span class="pre">auto</span> <span class="pre">is</span> <span class="pre">not</span> <span class="pre">boolean</span></code>).
 Run <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">scripts/migrate_with_gprd_option.py</span> <span class="pre">&lt;builddir&gt;</span></code> once: <code class="docutils literal notranslate"><span class="pre">true</span></code>
-becomes <code class="docutils literal notranslate"><span class="pre">enabled</span></code> and <code class="docutils literal notranslate"><span class="pre">false</span></code> becomes <code class="docutils literal notranslate"><span class="pre">disabled</span></code>.
-Copy a sibling checkout into place with:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">rsync<span class="w"> </span>-a<span class="w"> </span>../gpr_optim/<span class="w"> </span>subprojects/gpr_optim/
-</span></pre></div>
-</div>
-<p>A build configured with <code class="docutils literal notranslate"><span class="pre">-Dwith_gprd=disabled</span></code> has no GP dimer. Asking
-for <code class="docutils literal notranslate"><span class="pre">gprdimer</span></code> then stops, and the message names <code class="docutils literal notranslate"><span class="pre">-Dwith_gprd=enabled</span></code>
-and that <code class="docutils literal notranslate"><span class="pre">rsync</span></code>.</p>
+becomes <code class="docutils literal notranslate"><span class="pre">enabled</span></code> and <code class="docutils literal notranslate"><span class="pre">false</span></code> becomes <code class="docutils literal notranslate"><span class="pre">disabled</span></code>.</p>
+<p>In a build without the GP dimer, asking for <code class="docutils literal notranslate"><span class="pre">gprdimer</span></code> stops the job, and
+the message names <code class="docutils literal notranslate"><span class="pre">-Dwith_gprd=enabled</span></code> and this checkout.</p>
 <p>The setup line already passes <code class="docutils literal notranslate"><span class="pre">--force-fallback-for=nlohmann_json,hwy</span></code>. The rolling distro section below says why a host <code class="docutils literal notranslate"><span class="pre">nlohmann_json</span></code> breaks the conda compiler, and why the Highway name is <code class="docutils literal notranslate"><span class="pre">hwy</span></code> rather than <code class="docutils literal notranslate"><span class="pre">libhwy</span></code>. The test line should finish with a fail count of 0.</p>
 <p>Update the subprojects after each <code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">pull</span></code>, then configure again:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">meson<span class="w"> </span>subprojects<span class="w"> </span>update<span class="w"> </span>--reset
@@ -676,7 +677,8 @@ Morse example.</p>
 configure eOn with <code class="docutils literal notranslate"><span class="pre">-Dwith_rginstanton=true</span></code>. The
 <a class="reference internal" href="../tutorials/lineb.html"><span class="doc">LI-NEB tutorial</span></a> gives the dependency build
 commands and a Morse example. The PyPI <code class="docutils literal notranslate"><span class="pre">eon-akmc</span></code> build already passes that
-option. It compiles the pinned <code class="docutils literal notranslate"><span class="pre">subprojects/rginstanton.wrap</span></code> source and
+option. It compiles the pinned <code class="docutils literal notranslate"><span class="pre">subprojects/rginstanton.wrap</span></code> source, which
+needs Rust 1.89 or newer, and
 installs <code class="docutils literal notranslate"><span class="pre">librginstanton</span></code> next to <code class="docutils literal notranslate"><span class="pre">libeonclib</span></code>, which is the library the
 installed <code class="docutils literal notranslate"><span class="pre">eonclient</span></code> loads for <code class="docutils literal notranslate"><span class="pre">job</span> <span class="pre">=</span> <span class="pre">lineb</span></code>. A <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span></code> of that
 build finds the library in <code class="docutils literal notranslate"><span class="pre">site-packages/.eon_akmc.mesonpy.libs</span></code>. A build that finds

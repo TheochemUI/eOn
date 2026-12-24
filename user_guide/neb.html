@@ -430,6 +430,7 @@ data-aria-dark="Switch to auto color mode">
 <li><a class="reference internal" href="#a-reference-case-and-why-its-cell-has-two-atoms">A reference case, and why its cell has two atoms</a></li>
 </ul>
 </li>
+<li><a class="reference internal" href="#band-in-soap-space">Band in SOAP space</a></li>
 <li><a class="reference internal" href="#parallel-evaluation">Parallel evaluation</a></li>
 </ul>
 </li>
@@ -491,6 +492,19 @@ data-aria-dark="Switch to auto color mode">
 <li><a class="reference internal" href="#eon.schema.NudgedElasticBandConfig.zoom_max_iterations"><code class="docutils literal notranslate">zoom_max_iterations</span></code></a></li>
 </ul>
 </li>
+<li><a class="reference internal" href="#eon.schema.SoapNebConfig"><code class="docutils literal notranslate"><span class="pre">SoapNebConfig</span></code></a><ul>
+<li><a class="reference internal" href="#eon.schema.SoapNebConfig.soap_neb_mode"><code class="docutils literal notranslate">soap_neb_mode</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.SoapNebConfig.tikhonov_lambda"><code class="docutils literal notranslate">tikhonov_lambda</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.SoapNebConfig.max_move"><code class="docutils literal notranslate">max_move</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.SoapNebConfig.cutoff_radius"><code class="docutils literal notranslate">cutoff_radius</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.SoapNebConfig.density_width"><code class="docutils literal notranslate">density_width</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.SoapNebConfig.max_radial"><code class="docutils literal notranslate">max_radial</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.SoapNebConfig.max_angular"><code class="docutils literal notranslate">max_angular</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.SoapNebConfig.smoothing_width"><code class="docutils literal notranslate">smoothing_width</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.SoapNebConfig.project_tangent_to_manifold"><code class="docutils literal notranslate">project_tangent_to_manifold</span></code></a></li>
+<li><a class="reference internal" href="#eon.schema.SoapNebConfig.geodesic_descriptor_init"><code class="docutils literal notranslate">geodesic_descriptor_init</span></code></a></li>
+</ul>
+</li>
 </ul>
 </li>
 <li><a class="reference internal" href="#outputs">Outputs</a></li>
@@ -519,7 +533,7 @@ data-aria-dark="Switch to auto color mode">
     </span>
   </span>
 </a><div class="edit-this-page">
-  <a href="https://github.com/TheochemUI/eOn/blob/main/docs/source/user_guide/neb.md">Edit this page</a>
+  <a href="https://github.com/TheochemUI/eOn/blob/develop/docs/source/user_guide/neb.md">Edit this page</a>
 </div><div id="ethical-ad-placement" data-ea-publisher="readthedocs"></div></div>
   </aside>
   <div class="rside-overlay js-menu" role="button" aria-label="Close Table of Contents" aria-controls="rside" aria-expanded="false"></div>
@@ -591,14 +605,14 @@ finds the lowest energy possible while maintaining equal spacing to neighboring
 images. This constrained optimization is done by adding spring forces along the
 band between images and by projecting out the component of the force due to the
 potential perpendicular to the band.</p>
-<p>Details may be found in <span id="id1">Jonsson <em>et al.</em> [<a class="reference internal" href="#id61" title="Hannes Jonsson, Greg Mills, and Karsten W. Jacobsen. Nudged elastic band method for finding minimum energy paths of transitions. In Classical and Quantum Dynamics in Condensed Phase Simulations, pages 385–404. World Scientific, June 1998. doi:10.1142/9789812839664_0016.">NEB_JMJ98</a>]</span>,
-<span id="id2">Sheppard and Henkelman [<a class="reference internal" href="#id101" title="Daniel Sheppard and Graeme Henkelman. Paths to which the nudged elastic band converges. Journal of Computational Chemistry, 32(8):1769–1771, 2011. doi:10.1002/jcc.21748.">NEB_SH11</a>]</span>, and
-<span id="id3">Ásgeirsson and Jónsson [<a class="reference internal" href="#id25" title="Vilhjálmur Ásgeirsson and Hannes Jónsson. Exploring Potential Energy Surfaces with Saddle Point Searches. In Wanda Andreoni and Sidney Yip, editors, Handbook of Materials Modeling, pages 1–26. Springer International Publishing, Cham, 2018. doi:10.1007/978-3-319-42913-7_28-1.">NEB_AsgeirssonJonsson18</a>]</span>.</p>
+<p>Details may be found in <span id="id1">Jonsson <em>et al.</em> [<a class="reference internal" href="#id66" title="Hannes Jonsson, Greg Mills, and Karsten W. Jacobsen. Nudged elastic band method for finding minimum energy paths of transitions. In Classical and Quantum Dynamics in Condensed Phase Simulations, pages 385–404. World Scientific, June 1998. doi:10.1142/9789812839664_0016.">NEB_JMJ98</a>]</span>,
+<span id="id2">Sheppard and Henkelman [<a class="reference internal" href="#id106" title="Daniel Sheppard and Graeme Henkelman. Paths to which the nudged elastic band converges. Journal of Computational Chemistry, 32(8):1769–1771, 2011. doi:10.1002/jcc.21748.">NEB_SH11</a>]</span>, and
+<span id="id3">Ásgeirsson and Jónsson [<a class="reference internal" href="#id28" title="Vilhjálmur Ásgeirsson and Hannes Jónsson. Exploring Potential Energy Surfaces with Saddle Point Searches. In Wanda Andreoni and Sidney Yip, editors, Handbook of Materials Modeling, pages 1–26. Springer International Publishing, Cham, 2018. doi:10.1007/978-3-319-42913-7_28-1.">NEB_AsgeirssonJonsson18</a>]</span>.</p>
 <p>To run a nudged elastic band calculation, set <strong>job</strong> to
 <em>nudged_elastic_band</em> in the <strong>[Main]</strong> section. Details of the optimizer can be
 set as per the <a class="reference internal" href="optimizer.html"><span class="std std-doc">Optimizer</span></a> document.</p>
-<p>Please cite the eOn Zenodo record <span id="id4">[<a class="reference internal" href="#id126" title="Rohit Goswami, Sam Chill, Rye Terrell, Graeme Henkelman, Matthew Welborn, Liang Zhang, Andreas Pedersen, t-brink, Erik Edelmann, Jean Claude, Alejandro, Sung Hoon Jung, Seyed Alireza Ghasemi, chemist29, satishskamath, Maxim, Tobias Dijkhuis, and via9a. TheochemUI/eOn. Zenodo, 2026. Concept DOI, resolves to the latest release. URL: https://doi.org/10.5281/zenodo.18529495, doi:10.5281/zenodo.18529495.">NEB_GCT+26</a>]</span> and
-<span id="id5">Goswami <em>et al.</em> [<a class="reference internal" href="#id49" title="Rohit Goswami, Miha Gunde, and Hannes Jónsson. Enhanced climbing image nudged elastic band method with hessian eigenmode alignment. Frontiers in Chemistry, 14:1807063, 2026. arXiv:2601.12630, doi:10.3389/fchem.2026.1807063.">NEB_GGJonsson26</a>]</span>.</p>
+<p>Please cite the eOn Zenodo record <span id="id4">[<a class="reference internal" href="#id131" title="Rohit Goswami, Sam Chill, Rye Terrell, Graeme Henkelman, Matthew Welborn, Liang Zhang, Andreas Pedersen, t-brink, Erik Edelmann, Jean Claude, Alejandro, Sung Hoon Jung, Seyed Alireza Ghasemi, chemist29, satishskamath, Maxim, Tobias Dijkhuis, and via9a. TheochemUI/eOn. Zenodo, 2026. Concept DOI, resolves to the latest release. URL: https://doi.org/10.5281/zenodo.18529495, doi:10.5281/zenodo.18529495.">NEB_GCT+26</a>]</span> and
+<span id="id5">Goswami <em>et al.</em> [<a class="reference internal" href="#id54" title="Rohit Goswami, Miha Gunde, and Hannes Jónsson. Enhanced climbing image nudged elastic band method with hessian eigenmode alignment. Frontiers in Chemistry, 14:1807063, 2026. arXiv:2601.12630, doi:10.3389/fchem.2026.1807063.">NEB_GGJonsson26</a>]</span>.</p>
 <div class="admonition tip">
 <p class="admonition-title">Tip</p>
 <p><strong>Python API.</strong> Prefer <a class="reference internal" href="pyeonclient.html"><span class="doc">pyeonclient</span></a> for in-process NEB: build a
@@ -613,20 +627,22 @@ figures (full history, 1:1 reaction-valley panel, structure strip), see
 <section id="variants">
 <h2>Variants<a class="headerlink" href="#variants" title="Link to this heading">¶</a></h2>
 <ul class="simple">
-<li><p>Classic nudged elastic band of <span id="id6">Mills and Jónsson [<a class="reference internal" href="#id84" title="Greg Mills and Hannes Jónsson. Quantum and thermal effects in H 2 dissociative adsorption: Evaluation of free energy barriers in multidimensional quantum systems. Physical Review Letters, 72(7):1124–1127, February 1994. doi:10.1103/PhysRevLett.72.1124.">NEB_MJonsson94</a>]</span> and <span id="id7">Schenter <em>et al.</em> [<a class="reference internal" href="#id97" title="Gregory K. Schenter, Gregory Mills, and Hannes Jónsson. Reversible work based quantum transition state theory. The Journal of Chemical Physics, 101(10):8964–8971, November 1994. doi:10.1063/1.468447.">NEB_SMJonsson94</a>]</span>.</p></li>
-<li><p>Improved tangent method of <span id="id8">Henkelman and Jónsson [<a class="reference internal" href="#id54" title="Graeme Henkelman and Hannes Jónsson. Improved tangent estimate in the nudged elastic band method for finding minimum energy paths and saddle points. The Journal of Chemical Physics, 113(22):9978–9985, December 2000. doi:10.1063/1.1323224.">NEB_HJonsson00</a>]</span>.</p></li>
-<li><p>Climbing image NEB of <span id="id9">Henkelman <em>et al.</em> [<a class="reference internal" href="#id52" title="Graeme Henkelman, Blas P. Uberuaga, and Hannes Jónsson. A climbing image nudged elastic band method for finding saddle points and minimum energy paths. The Journal of Chemical Physics, 113(22):9901–9904, November 2000. doi:10.1063/1.1329672.">NEB_HUJonsson00</a>]</span>.</p></li>
-<li><p>Doubly nudged method of <span id="id10">Trygubenko and Wales [<a class="reference internal" href="#id111" title="Semen A. Trygubenko and David J. Wales. A doubly nudged elastic band method for finding transition states. The Journal of Chemical Physics, 120(5):2082–2094, February 2004. doi:10.1063/1.1636455.">NEB_TW04</a>]</span>.</p></li>
-<li><p>Solid-state band of <span id="id11">Sheppard <em>et al.</em> [<a class="reference internal" href="#id99" title="Daniel Sheppard, Penghao Xiao, William Chemelewski, Duane D. Johnson, and Graeme Henkelman. A generalized solid-state nudged elastic band method. Journal of Chemical Physics, 136(7):74103, February 2012. doi:10.1063/1.3684549.">NEB_SXC+12</a>]</span>,
+<li><p>Classic nudged elastic band of <span id="id6">Mills and Jónsson [<a class="reference internal" href="#id89" title="Greg Mills and Hannes Jónsson. Quantum and thermal effects in H 2 dissociative adsorption: Evaluation of free energy barriers in multidimensional quantum systems. Physical Review Letters, 72(7):1124–1127, February 1994. doi:10.1103/PhysRevLett.72.1124.">NEB_MJonsson94</a>]</span> and <span id="id7">Schenter <em>et al.</em> [<a class="reference internal" href="#id102" title="Gregory K. Schenter, Gregory Mills, and Hannes Jónsson. Reversible work based quantum transition state theory. The Journal of Chemical Physics, 101(10):8964–8971, November 1994. doi:10.1063/1.468447.">NEB_SMJonsson94</a>]</span>.</p></li>
+<li><p>Improved tangent method of <span id="id8">Henkelman and Jónsson [<a class="reference internal" href="#id59" title="Graeme Henkelman and Hannes Jónsson. Improved tangent estimate in the nudged elastic band method for finding minimum energy paths and saddle points. The Journal of Chemical Physics, 113(22):9978–9985, December 2000. doi:10.1063/1.1323224.">NEB_HJonsson00</a>]</span>.</p></li>
+<li><p>Climbing image NEB of <span id="id9">Henkelman <em>et al.</em> [<a class="reference internal" href="#id57" title="Graeme Henkelman, Blas P. Uberuaga, and Hannes Jónsson. A climbing image nudged elastic band method for finding saddle points and minimum energy paths. The Journal of Chemical Physics, 113(22):9901–9904, November 2000. doi:10.1063/1.1329672.">NEB_HUJonsson00</a>]</span>.</p></li>
+<li><p>Doubly nudged method of <span id="id10">Trygubenko and Wales [<a class="reference internal" href="#id116" title="Semen A. Trygubenko and David J. Wales. A doubly nudged elastic band method for finding transition states. The Journal of Chemical Physics, 120(5):2082–2094, February 2004. doi:10.1063/1.1636455.">NEB_TW04</a>]</span>.</p></li>
+<li><p>Solid-state band of <span id="id11">Sheppard <em>et al.</em> [<a class="reference internal" href="#id104" title="Daniel Sheppard, Penghao Xiao, William Chemelewski, Duane D. Johnson, and Graeme Henkelman. A generalized solid-state nudged elastic band method. Journal of Chemical Physics, 136(7):74103, February 2012. doi:10.1063/1.3684549.">NEB_SXC+12</a>]</span>,
 enabled with <code class="docutils literal notranslate"><span class="pre">solid_state</span> <span class="pre">=</span> <span class="pre">true</span></code>. Interior images relax the cell with
 the atoms. The cell stays lower triangular, and the tangent uses one
 Jacobian for atomic displacements and cell strain
 (<a class="reference external" href="https://doi.org/10.1063/1.3684549">doi:10.1063/1.3684549</a>).</p></li>
+<li><p>Band whose tangents and springs live in SOAP space, enabled with
+<code class="docutils literal notranslate"><span class="pre">[SOAP</span> <span class="pre">NEB]</span> <span class="pre">soap_neb_mode</span> <span class="pre">=</span> <span class="pre">descriptor_riemannian</span></code>.</p></li>
 </ul>
 <div class="versionadded">
 <p><span class="versionmodified added">Added in version 2.0: </span></p>
 <ul class="simple">
-<li><p>The energy weighted varying springs method of <span id="id12">Ásgeirsson <em>et al.</em> [<a class="reference internal" href="#id27" title="Vilhjálmur Ásgeirsson, Benedikt Orri Birgisson, Ragnar Bjornsson, Ute Becker, Frank Neese, Christoph Riplinger, and Hannes Jónsson. Nudged Elastic Band Method for Molecular Reactions Using Energy-Weighted Springs Combined with Eigenvector Following. Journal of Chemical Theory and Computation, 17(8):4929–4945, August 2021. doi:10.1021/acs.jctc.1c00462.">NEB_AsgeirssonBB+21</a>]</span>.</p></li>
+<li><p>The energy weighted varying springs method of <span id="id12">Ásgeirsson <em>et al.</em> [<a class="reference internal" href="#id30" title="Vilhjálmur Ásgeirsson, Benedikt Orri Birgisson, Ragnar Bjornsson, Ute Becker, Frank Neese, Christoph Riplinger, and Hannes Jónsson. Nudged Elastic Band Method for Molecular Reactions Using Energy-Weighted Springs Combined with Eigenvector Following. Journal of Chemical Theory and Computation, 17(8):4929–4945, August 2021. doi:10.1021/acs.jctc.1c00462.">NEB_AsgeirssonBB+21</a>]</span>.</p></li>
 </ul>
 </div>
 <p>A conjugate-gradient band takes its first step length from one
@@ -660,16 +676,16 @@ IRACompare. Hungarian assignment is not in-tree; <code class="docutils literal n
 Neither key is in <code class="docutils literal notranslate"><span class="pre">eon/config.yaml</span></code>, and the server exits on the unknown option.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p><code class="docutils literal notranslate"><span class="pre">eOn</span></code>, like many other codes after <span id="id13">Sheppard <em>et al.</em> [<a class="reference internal" href="#id100" title="Daniel Sheppard, Rye Terrell, and Graeme Henkelman. Optimization methods for finding minimum energy paths. The Journal of Chemical Physics, 128(13):134106, April 2008. doi:10.1063/1.2841941.">NEB_STH08</a>]</span> uses one optimizer instance for moving the whole band of images.</p>
+<p><code class="docutils literal notranslate"><span class="pre">eOn</span></code>, like many other codes after <span id="id13">Sheppard <em>et al.</em> [<a class="reference internal" href="#id105" title="Daniel Sheppard, Rye Terrell, and Graeme Henkelman. Optimization methods for finding minimum energy paths. The Journal of Chemical Physics, 128(13):134106, April 2008. doi:10.1063/1.2841941.">NEB_STH08</a>]</span> uses one optimizer instance for moving the whole band of images.</p>
 </div>
 <div class="versionadded">
-<p><span class="versionmodified added">Added in version 2.8: </span>Via the surrogate potential interface, a native C++ implementation of the Gaussian Process accelerated NEB first described in <span id="id14">Koistinen <em>et al.</em> [<a class="reference internal" href="#id69" title="Olli-Pekka Koistinen, Freyja B. Dagbjartsdóttir, Vilhjálmur Ásgeirsson, Aki Vehtari, and Hannes Jónsson. Nudged elastic band calculations accelerated with Gaussian process regression. The Journal of Chemical Physics, 147(15):152720, September 2017. doi:10.1063/1.4986787.">NEB_KDagbjartsdottirAsgeirsson+17</a>]</span> and <span id="id15">Koistinen <em>et al.</em> [<a class="reference internal" href="#id70" title="Olli-Pekka Koistinen, Vilhjálmur Ásgeirsson, Aki Vehtari, and Hannes Jónsson. Nudged Elastic Band Calculations Accelerated with Gaussian Process Regression Based on Inverse Interatomic Distances. Journal of Chemical Theory and Computation, 15(12):6738–6751, December 2019. doi:10.1021/acs.jctc.9b00692.">NEB_KAsgeirssonVJonsson19</a>]</span>.</p>
+<p><span class="versionmodified added">Added in version 2.8: </span>Via the surrogate potential interface, a native C++ implementation of the Gaussian Process accelerated NEB first described in <span id="id14">Koistinen <em>et al.</em> [<a class="reference internal" href="#id74" title="Olli-Pekka Koistinen, Freyja B. Dagbjartsdóttir, Vilhjálmur Ásgeirsson, Aki Vehtari, and Hannes Jónsson. Nudged elastic band calculations accelerated with Gaussian process regression. The Journal of Chemical Physics, 147(15):152720, September 2017. doi:10.1063/1.4986787.">NEB_KDagbjartsdottirAsgeirsson+17</a>]</span> and <span id="id15">Koistinen <em>et al.</em> [<a class="reference internal" href="#id75" title="Olli-Pekka Koistinen, Vilhjálmur Ásgeirsson, Aki Vehtari, and Hannes Jónsson. Nudged Elastic Band Calculations Accelerated with Gaussian Process Regression Based on Inverse Interatomic Distances. Journal of Chemical Theory and Computation, 15(12):6738–6751, December 2019. doi:10.1021/acs.jctc.9b00692.">NEB_KAsgeirssonVJonsson19</a>]</span>.</p>
 </div>
 <div class="versionadded">
 <p><span class="versionmodified added">Added in version 2.12: </span></p>
 <ul class="simple">
 <li><p>Onsager-Machlup action-based NEB for minimum action paths.</p></li>
-<li><p>OCINEB (Off-Path Climbing Image NEB) <span id="id16">Goswami <em>et al.</em> [<a class="reference internal" href="#id49" title="Rohit Goswami, Miha Gunde, and Hannes Jónsson. Enhanced climbing image nudged elastic band method with hessian eigenmode alignment. Frontiers in Chemistry, 14:1807063, 2026. arXiv:2601.12630, doi:10.3389/fchem.2026.1807063.">NEB_GGJonsson26</a>]</span>: hybrid CI-NEB + Min-Mode Following with hessian eigenmode alignment for automated saddle point refinement.</p></li>
+<li><p>OCINEB (Off-Path Climbing Image NEB) <span id="id16">Goswami <em>et al.</em> [<a class="reference internal" href="#id54" title="Rohit Goswami, Miha Gunde, and Hannes Jónsson. Enhanced climbing image nudged elastic band method with hessian eigenmode alignment. Frontiers in Chemistry, 14:1807063, 2026. arXiv:2601.12630, doi:10.3389/fchem.2026.1807063.">NEB_GGJonsson26</a>]</span>: hybrid CI-NEB + Min-Mode Following with hessian eigenmode alignment for automated saddle point refinement.</p></li>
 <li><p>Parallel image force evaluation (<code class="docutils literal notranslate"><span class="pre">[Main]</span> <span class="pre">parallel</span></code> on the client). In 2.12 it required TBB and <code class="docutils literal notranslate"><span class="pre">-Dwith_parallel_neb=true</span></code>; see the note under Parallel evaluation.</p></li>
 <li><p>IDPP (Image Dependent Pair Potential) path initialization.</p></li>
 <li><p>Modular strategy pattern for tangent, projection, and spring force components.</p></li>
@@ -681,9 +697,9 @@ Neither key is in <code class="docutils literal notranslate"><span class="pre">e
 <p>$$
 F_i^{s\parallel} = k\left(|R_{i+1} - R_i| - |R_i - R_{i-1}|\right)\hat\tau_i ,
 $$</p>
-<p>as <span id="id17">Henkelman and Jónsson [<a class="reference internal" href="#id54" title="Graeme Henkelman and Hannes Jónsson. Improved tangent estimate in the nudged elastic band method for finding minimum energy paths and saddle points. The Journal of Chemical Physics, 113(22):9978–9985, December 2000. doi:10.1063/1.1323224.">NEB_HJonsson00</a>]</span> write it with the
-improved tangent and <span id="id18">Henkelman <em>et al.</em> [<a class="reference internal" href="#id52" title="Graeme Henkelman, Blas P. Uberuaga, and Hannes Jónsson. A climbing image nudged elastic band method for finding saddle points and minimum energy paths. The Journal of Chemical Physics, 113(22):9901–9904, November 2000. doi:10.1063/1.1329672.">NEB_HUJonsson00</a>]</span> use it
-for the climbing image. <span id="id19">Jonsson <em>et al.</em> [<a class="reference internal" href="#id61" title="Hannes Jonsson, Greg Mills, and Karsten W. Jacobsen. Nudged elastic band method for finding minimum energy paths of transitions. In Classical and Quantum Dynamics in Condensed Phase Simulations, pages 385–404. World Scientific, June 1998. doi:10.1142/9789812839664_0016.">NEB_JMJ98</a>]</span> project
+<p>as <span id="id17">Henkelman and Jónsson [<a class="reference internal" href="#id59" title="Graeme Henkelman and Hannes Jónsson. Improved tangent estimate in the nudged elastic band method for finding minimum energy paths and saddle points. The Journal of Chemical Physics, 113(22):9978–9985, December 2000. doi:10.1063/1.1323224.">NEB_HJonsson00</a>]</span> write it with the
+improved tangent and <span id="id18">Henkelman <em>et al.</em> [<a class="reference internal" href="#id57" title="Graeme Henkelman, Blas P. Uberuaga, and Hannes Jónsson. A climbing image nudged elastic band method for finding saddle points and minimum energy paths. The Journal of Chemical Physics, 113(22):9901–9904, November 2000. doi:10.1063/1.1329672.">NEB_HUJonsson00</a>]</span> use it
+for the climbing image. <span id="id19">Jonsson <em>et al.</em> [<a class="reference internal" href="#id66" title="Hannes Jonsson, Greg Mills, and Karsten W. Jacobsen. Nudged elastic band method for finding minimum energy paths of transitions. In Classical and Quantum Dynamics in Condensed Phase Simulations, pages 385–404. World Scientific, June 1998. doi:10.1142/9789812839664_0016.">NEB_JMJ98</a>]</span> project
 the spring difference $(R_{i+1} - R_i) - (R_i - R_{i-1})$ onto the tangent,
 which is linear in the distances as well.
 It vanishes when the two neighbour distances are equal, and its stiffness
@@ -727,11 +743,12 @@ spacing closer to even: the longest over the shortest chord is 1.12,
 <h3>Onsager-Machlup NEB<a class="headerlink" href="#onsager-machlup-neb" title="Link to this heading">¶</a></h3>
 <p>The Onsager-Machlup variant replaces the standard spring force with an
 action-based spring that adapts per-image based on the local force magnitude.
-Enable with <code class="docutils literal notranslate"><span class="pre">onsager_machlup</span> <span class="pre">=</span> <span class="pre">true</span></code> in the NEB section.</p>
+Enable with <code class="docutils literal notranslate"><span class="pre">onsager_machlup</span> <span class="pre">=</span> <span class="pre">true</span></code> in the NEB section. eOn’s projection
+assembles this spring in every build; an rgsaddle session does not take it.</p>
 </section>
 <section id="ocineb-hybrid-dimer-refinement">
 <h3>OCINEB (hybrid dimer refinement)<a class="headerlink" href="#ocineb-hybrid-dimer-refinement" title="Link to this heading">¶</a></h3>
-<p>OCINEB <span id="id20">Goswami <em>et al.</em> [<a class="reference internal" href="#id49" title="Rohit Goswami, Miha Gunde, and Hannes Jónsson. Enhanced climbing image nudged elastic band method with hessian eigenmode alignment. Frontiers in Chemistry, 14:1807063, 2026. arXiv:2601.12630, doi:10.3389/fchem.2026.1807063.">NEB_GGJonsson26</a>]</span> activates a Min-Mode
+<p>OCINEB <span id="id20">Goswami <em>et al.</em> [<a class="reference internal" href="#id54" title="Rohit Goswami, Miha Gunde, and Hannes Jónsson. Enhanced climbing image nudged elastic band method with hessian eigenmode alignment. Frontiers in Chemistry, 14:1807063, 2026. arXiv:2601.12630, doi:10.3389/fchem.2026.1807063.">NEB_GGJonsson26</a>]</span> activates a Min-Mode
 Following (dimer) search on the climbing image after it stabilizes, using
 hessian eigenmode alignment to refine the saddle point to higher accuracy
 without additional NEB iterations. Enable with <code class="docutils literal notranslate"><span class="pre">ci_mmf</span> <span class="pre">=</span> <span class="pre">true</span></code>.</p>
@@ -762,15 +779,28 @@ A file the server loads that sets the key exits on the unknown option.</p>
 </span><span data-line="3"><span class="na">climbing_image_converged_only</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">true</span>
 </span></pre></div>
 </div>
-<p>The client sets the climb flag only when climbing is active and the highest
-interior image is strictly above the higher endpoint.
+<p>Which image climbs depends on what steps the band; the table in
+<a class="reference internal" href="optimizer.html"><span class="std std-doc">Optimizer</span></a> says which that is.</p>
+<p>eOn’s own projection sets the climb flag only when climbing is active and the
+highest interior image is strictly above the higher endpoint.
 A fixed-cell band compares potential energy.
 A solid-state band compares enthalpy.
 A monotonic band keeps the spring on every interior image.
-While climbing is on, that image stays put while its energy is above both neighbours, and it moves to the highest interior image when the local-maximum test fails.
-With <code class="docutils literal notranslate"><span class="pre">climbing_image_method</span></code> on, either force test activates climbing.
+While climbing is on, that image stays put while its energy is above both neighbours, and it moves to the highest interior image when the local-maximum test fails.</p>
+<p>An rgsaddle session climbs with the highest interior image and picks it again
+at every evaluation. On a fixed-cell band that image climbs below a higher
+endpoint as well, because a saddle lies between it and an endpoint that is a
+minimum. The session keeps the spring on it when an endpoint at or above it is
+not a minimum: when the force on that endpoint, along the vector to its
+neighbour image, is larger than <code class="docutils literal notranslate"><span class="pre">converged_force</span></code>. A solid-state session wants
+the enthalpy above both endpoints, as eOn’s projection does.</p>
+<p>With <code class="docutils literal notranslate"><span class="pre">climbing_image_method</span></code> on, either force test activates climbing.
 One test requires the band force to be under the initial force times <code class="docutils literal notranslate"><span class="pre">ci_after_rel</span></code>.
 The other requires it to be under <code class="docutils literal notranslate"><span class="pre">ci_after</span></code>.
+Both forces are in the units of <code class="docutils literal notranslate"><span class="pre">[Optimizer]</span> <span class="pre">convergence_metric</span></code>. For <code class="docutils literal notranslate"><span class="pre">norm</span></code>
+an rgsaddle session compares the root mean square of the image norms, where
+eOn’s projection compares the largest one. A session of rgsaddle older than
+0.3.0 compares the largest force component under every metric.
 <code class="docutils literal notranslate"><span class="pre">ci_after</span></code> is a server option.
 <code class="docutils literal notranslate"><span class="pre">ci_after_rel</span></code> is not in <code class="docutils literal notranslate"><span class="pre">eon/config.yaml</span></code>, so the server rejects a file that sets it.</p>
 </section>
@@ -858,7 +888,7 @@ the cell. The initial path for <code class="docutils literal notranslate"><span 
 interpolation of those oriented endpoints. <code class="docutils literal notranslate"><span class="pre">initializer</span> <span class="pre">=</span> <span class="pre">file</span></code> keeps the
 supplied frames after the same rotation.</p>
 <p>The spring and the perpendicular force are evaluated in the joint metric of
-<span id="id21">Sheppard <em>et al.</em> [<a class="reference internal" href="#id99" title="Daniel Sheppard, Penghao Xiao, William Chemelewski, Duane D. Johnson, and Graeme Henkelman. A generalized solid-state nudged elastic band method. Journal of Chemical Physics, 136(7):74103, February 2012. doi:10.1063/1.3684549.">NEB_SXC+12</a>]</span>. <code class="docutils literal notranslate"><span class="pre">solid_state_weight</span></code>
+<span id="id21">Sheppard <em>et al.</em> [<a class="reference internal" href="#id104" title="Daniel Sheppard, Penghao Xiao, William Chemelewski, Duane D. Johnson, and Graeme Henkelman. A generalized solid-state nudged elastic band method. Journal of Chemical Physics, 136(7):74103, February 2012. doi:10.1063/1.3684549.">NEB_SXC+12</a>]</span>. <code class="docutils literal notranslate"><span class="pre">solid_state_weight</span></code>
 multiplies the cell block of the Jacobian. The default, 1, gives a cell
 strain the same weight as an atomic displacement.
 <code class="docutils literal notranslate"><span class="pre">solid_state_pressure</span></code> is a hydrostatic pressure in eV/Angstrom^3 added to
@@ -928,6 +958,144 @@ reflection of the force. Peak files still carry the atomic block of the tangent.
 </div>
 </section>
 </section>
+<section id="band-in-soap-space">
+<h3>Band in SOAP space<a class="headerlink" href="#band-in-soap-space" title="Link to this heading">¶</a></h3>
+<p>A Cartesian band measures the distance between two images by the
+difference of their coordinates.
+<code class="docutils literal notranslate"><span class="pre">[SOAP</span> <span class="pre">NEB]</span> <span class="pre">soap_neb_mode</span> <span class="pre">=</span> <span class="pre">descriptor_riemannian</span></code> measures it by the
+difference of their SOAP vectors
+(<span id="id22">Bartók <em>et al.</em> [<a class="reference internal" href="#id33" title="Albert P. Bartók, Risi Kondor, and Gábor Csányi. On representing chemical environments. Physical Review B, 87(18):184115, May 2013. doi:10.1103/PhysRevB.87.184115.">NEB_BartokKCsanyi13</a>]</span>), taken for all
+atoms one after another. That distance weighs how the surroundings of each
+atom change, and turning an image as a whole adds nothing to it. The images
+still move in Cartesian coordinates. The saddle point belongs to the
+potential and does not depend on this choice. The spacing of the images
+does, and so does the route the band takes to its final path.</p>
+<div class="highlight-ini notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="k">[Nudged Elastic Band]</span>
+</span><span data-line="2"><span class="na">images</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">10</span>
+</span><span data-line="3"><span class="na">climbing_image_method</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">true</span>
+</span><span data-line="4"><span class="na">opt_method</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">lbfgs</span>
+</span><span data-line="5">
+</span><span data-line="6"><span class="k">[SOAP NEB]</span>
+</span><span data-line="7"><span class="na">soap_neb_mode</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">descriptor_riemannian</span>
+</span><span data-line="8"><span class="na">cutoff_radius</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">6.0</span>
+</span></pre></div>
+</div>
+<p>The band runs in an rgsaddle session, so it needs a client built with
+<code class="docutils literal notranslate"><span class="pre">-Dwith_rgsaddle=true</span></code> against rgsaddle 2.0.0 or newer, compiled with its
+cargo feature <code class="docutils literal notranslate"><span class="pre">descriptor-core</span></code>. <code class="docutils literal notranslate"><span class="pre">eonclient</span> <span class="pre">--features</span></code> then lists
+<code class="docutils literal notranslate"><span class="pre">rgsaddle</span> <span class="pre">descriptor-space</span> <span class="pre">(SOAP)</span> <span class="pre">band</span></code>. Every other build refuses the key.</p>
+<p>With $p_i$ the SOAP vector of image $i$, $J_i$ its derivative by the
+coordinates and $G_i = J_i^T J_i + \lambda_i I$, the tangent is</p>
+<p>$$
+\hat t_i \propto G_i^{-1} J_i^T, \tau_i ,
+$$</p>
+<p>where $\tau_i$ is the improved tangent of
+<span id="id23">Henkelman and Jónsson [<a class="reference internal" href="#id59" title="Graeme Henkelman and Hannes Jónsson. Improved tangent estimate in the nudged elastic band method for finding minimum energy paths and saddle points. The Journal of Chemical Physics, 113(22):9978–9985, December 2000. doi:10.1063/1.1323224.">NEB_HJonsson00</a>]</span> between $p_{i-1}$, $p_i$
+and $p_{i+1}$. An image that does not climb feels</p>
+<p>$$
+F_i = F_i^\perp +
+\frac{|J_i \hat t_i|}{|J_i \hat t_i|^2 + \lambda_i}
+\left(k_{i+1} |p_{i+1} - p_i| - k_i |p_i - p_{i-1}|\right)\hat t_i ,
+$$</p>
+<p>with $F_i^\perp$ the part of the potential force perpendicular to
+$\hat t_i$ and $k_i$ the spring constant between images $i-1$ and $i$. The
+climbing image has the parallel part of the potential force reversed and no
+spring. <code class="docutils literal notranslate"><span class="pre">spring</span></code>, <code class="docutils literal notranslate"><span class="pre">ew_ksp_min</span></code> and <code class="docutils literal notranslate"><span class="pre">ew_ksp_max</span></code> therefore act on SOAP
+distances. <code class="docutils literal notranslate"><span class="pre">tikhonov_lambda</span></code> gives $\lambda_i$ as a fraction of the mean
+eigenvalue of $J_i^T J_i$; 0 takes the shrinkage estimate of
+<span id="id24">Chen <em>et al.</em> [<a class="reference internal" href="#id38" title="Yilun Chen, Ami Wiesel, Yonina C. Eldar, and Alfred O. Hero. Shrinkage Algorithms for MMSE Covariance Estimation. IEEE Transactions on Signal Processing, 58(10):5016–5029, October 2010. doi:10.1109/TSP.2010.2053029.">NEB_CWEH10</a>]</span>. Where the SOAP path turns
+back on itself, or $\lambda_i$ outweighs $J_i$ along the tangent, rgsaddle
+blends $\hat t_i$ with the improved tangent of the coordinates.</p>
+<p><strong>Cutoff.</strong> The springs do not see a pair that is further apart than
+<code class="docutils literal notranslate"><span class="pre">cutoff_radius</span></code>. Take a cutoff longer than every pair distance that changes
+along the path. In the cycloaddition below the fragments of the reactant are
+up to 4.6 Å apart. With the default of 4.0 Å its first image drifted away
+until the band stopped at the iteration limit, and with 5.0 and 6.0 Å it
+converged.</p>
+<p><strong>Convergence.</strong> The session reports its largest force component. eOn
+multiplies it by the largest value that <code class="docutils literal notranslate"><span class="pre">[Optimizer]</span> <span class="pre">convergence_metric</span></code> can
+then have: $\sqrt{3N}$ for <code class="docutils literal notranslate"><span class="pre">norm</span></code> with $N$ free atoms, $\sqrt 3$ for
+<code class="docutils literal notranslate"><span class="pre">max_atom</span></code>, and 1 for <code class="docutils literal notranslate"><span class="pre">max_component</span></code>. The band has converged when that bound
+is below <code class="docutils literal notranslate"><span class="pre">converged_force</span></code>. <code class="docutils literal notranslate"><span class="pre">ci_after</span></code> and <code class="docutils literal notranslate"><span class="pre">ci_after_rel</span></code> are compared with
+the same bound. The bound is never below the metric itself, so a band stops
+later here than a Cartesian one with the same <code class="docutils literal notranslate"><span class="pre">converged_force</span></code>.</p>
+<p><strong>Other keys.</strong> Every image has to converge:
+<code class="docutils literal notranslate"><span class="pre">climbing_image_converged_only</span></code> does not apply. Energy-weighted springs act
+from the first step, without <code class="docutils literal notranslate"><span class="pre">ew_trigger</span></code>. <code class="docutils literal notranslate"><span class="pre">[SOAP</span> <span class="pre">NEB]</span> <span class="pre">max_move</span></code> caps the
+step in place of <code class="docutils literal notranslate"><span class="pre">[Optimizer]</span> <span class="pre">max_move</span></code>. <code class="docutils literal notranslate"><span class="pre">opt_method</span></code> is <code class="docutils literal notranslate"><span class="pre">lbfgs</span></code>, <code class="docutils literal notranslate"><span class="pre">fire</span></code> or
+<code class="docutils literal notranslate"><span class="pre">xtsci</span></code>. The job refuses <code class="docutils literal notranslate"><span class="pre">elastic_band</span></code>, <code class="docutils literal notranslate"><span class="pre">doubly_nudged</span></code>, <code class="docutils literal notranslate"><span class="pre">onsager_machlup</span></code>,
+<code class="docutils literal notranslate"><span class="pre">geometric_spring</span></code>, <code class="docutils literal notranslate"><span class="pre">old_tangent</span></code>, <code class="docutils literal notranslate"><span class="pre">band_precon</span></code>, <code class="docutils literal notranslate"><span class="pre">band_stepper</span></code>, <code class="docutils literal notranslate"><span class="pre">ci_mmf</span></code>,
+<code class="docutils literal notranslate"><span class="pre">zoom_neb</span></code> and <code class="docutils literal notranslate"><span class="pre">solid_state</span></code>, and an atom that is fixed on one or two axes.</p>
+<p>GFN2-xTB gives the same saddle on both bands:</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Reaction</p></th>
+<th class="head"><p>Band</p></th>
+<th class="head"><p>Iterations</p></th>
+<th class="head"><p>Force calls</p></th>
+<th class="head"><p>Barrier (eV)</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>HCN to HNC, 8 images</p></td>
+<td><p>Cartesian</p></td>
+<td><p>87</p></td>
+<td><p>696</p></td>
+<td><p>3.17537</p></td>
+</tr>
+<tr class="row-odd"><td><p></p></td>
+<td><p>SOAP, 4.0 Å</p></td>
+<td><p>30</p></td>
+<td><p>240</p></td>
+<td><p>3.17537</p></td>
+</tr>
+<tr class="row-even"><td><p></p></td>
+<td><p>SOAP, 6.0 Å</p></td>
+<td><p>31</p></td>
+<td><p>248</p></td>
+<td><p>3.17537</p></td>
+</tr>
+<tr class="row-odd"><td><p>Claisen rearrangement of allyl vinyl ether, 8 images</p></td>
+<td><p>Cartesian</p></td>
+<td><p>349</p></td>
+<td><p>2792</p></td>
+<td><p>0.85779</p></td>
+</tr>
+<tr class="row-even"><td><p></p></td>
+<td><p>SOAP, 6.0 Å</p></td>
+<td><p>203</p></td>
+<td><p>1624</p></td>
+<td><p>0.85779</p></td>
+</tr>
+<tr class="row-odd"><td><p>Cycloaddition of N₂O to ethylene, 10 images</p></td>
+<td><p>Cartesian</p></td>
+<td><p>121</p></td>
+<td><p>1212</p></td>
+<td><p>0.45610</p></td>
+</tr>
+<tr class="row-even"><td><p></p></td>
+<td><p>SOAP, 5.0 Å</p></td>
+<td><p>325</p></td>
+<td><p>3252</p></td>
+<td><p>0.45612</p></td>
+</tr>
+<tr class="row-odd"><td><p></p></td>
+<td><p>SOAP, 6.0 Å</p></td>
+<td><p>256</p></td>
+<td><p>2562</p></td>
+<td><p>0.45612</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Both bands had energy-weighted springs from 0.972 to 9.72, L-BFGS,
+<code class="docutils literal notranslate"><span class="pre">converged_force</span> <span class="pre">=</span> <span class="pre">0.0514221</span></code> in the <code class="docutils literal notranslate"><span class="pre">norm</span></code> metric for every image,
+<code class="docutils literal notranslate"><span class="pre">ci_after</span> <span class="pre">=</span> <span class="pre">0.5</span></code> and <code class="docutils literal notranslate"><span class="pre">ci_after_rel</span> <span class="pre">=</span> <span class="pre">0.8</span></code>. <code class="docutils literal notranslate"><span class="pre">max_move</span></code> was 0.1 Å for the
+Cartesian band and 0.05 Å for the SOAP band. Every climbing image has one
+direction of negative curvature. <code class="docutils literal notranslate"><span class="pre">client/unit_tests/CINEBXTBTest.cpp</span></code>
+compares the two bands on the first and the last reaction.</p>
+</section>
 <section id="parallel-evaluation">
 <h3>Parallel evaluation<a class="headerlink" href="#parallel-evaluation" title="Link to this heading">¶</a></h3>
 <div class="versionchanged">
@@ -962,9 +1130,10 @@ copies. Morse and other host potentials stay on the CPU.</p>
 </span></pre></div>
 </div>
 <p>In a client built with <code class="docutils literal notranslate"><span class="pre">-Dwith_rgsaddle=true</span></code>, <code class="docutils literal notranslate"><span class="pre">opt_method</span> <span class="pre">=</span> <span class="pre">lbfgs</span></code>,
-<code class="docutils literal notranslate"><span class="pre">fire</span></code> or <code class="docutils literal notranslate"><span class="pre">xtsci</span></code> with a non-geometric spring steps the band in an
-rgsaddle session; <code class="docutils literal notranslate"><span class="pre">cg</span></code>, <code class="docutils literal notranslate"><span class="pre">sd</span></code> and <code class="docutils literal notranslate"><span class="pre">qm</span></code> keep eOn’s band optimizer. The
-table in <a class="reference internal" href="optimizer.html"><span class="std std-doc">Optimizer</span></a> lists which input runs where.
+<code class="docutils literal notranslate"><span class="pre">fire</span></code> or <code class="docutils literal notranslate"><span class="pre">xtsci</span></code> steps a band with a uniform spring and the improved
+tangent in an rgsaddle session; <code class="docutils literal notranslate"><span class="pre">cg</span></code>, <code class="docutils literal notranslate"><span class="pre">sd</span></code> and <code class="docutils literal notranslate"><span class="pre">qm</span></code> keep eOn’s band
+optimizer. The table in <a class="reference internal" href="optimizer.html"><span class="std std-doc">Optimizer</span></a> lists which input runs
+where.
 <code class="docutils literal notranslate"><span class="pre">[Optimizer]</span> <span class="pre">opt_backend</span> <span class="pre">=</span> <span class="pre">rgmin</span></code> does not move the band step; it moves
 the endpoint relaxations.</p>
 <p>Or programmatically via <a class="reference external" href="https://rgpycrumbs.rgoswami.me">rgpycrumbs</a>:</p>
@@ -1109,14 +1278,14 @@ and <code class="docutils literal notranslate"><span class="pre">neb_elastic_ban
 <dl class="py attribute pydantic_field">
 <dt class="sig sig-object py" id="eon.schema.NudgedElasticBandConfig.climbing_image_method">
 <span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">climbing_image_method</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">True</span></span><a class="headerlink" href="#eon.schema.NudgedElasticBandConfig.climbing_image_method" title="Link to this definition">¶</a></dt>
-<dd><p>As discussed in <span id="id1">Henkelman <em>et al.</em> [<a class="reference internal" href="#id52" title="Graeme Henkelman, Blas P. Uberuaga, and Hannes Jónsson. A climbing image nudged elastic band method for finding saddle points and minimum energy paths. The Journal of Chemical Physics, 113(22):9901–9904, November 2000. doi:10.1063/1.1329672.">NEB_HUJonsson00</a>]</span>.</p>
+<dd><p>As discussed in <span id="id1">Henkelman <em>et al.</em> [<a class="reference internal" href="#id57" title="Graeme Henkelman, Blas P. Uberuaga, and Hannes Jónsson. A climbing image nudged elastic band method for finding saddle points and minimum energy paths. The Journal of Chemical Physics, 113(22):9901–9904, November 2000. doi:10.1063/1.1329672.">NEB_HUJonsson00</a>]</span>.</p>
 <p>Indicates if the climbing image method is used.</p>
 </dd></dl>
 
 <dl class="py attribute pydantic_field">
 <dt class="sig sig-object py" id="eon.schema.NudgedElasticBandConfig.old_tangent">
 <span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">old_tangent</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">False</span></span><a class="headerlink" href="#eon.schema.NudgedElasticBandConfig.old_tangent" title="Link to this definition">¶</a></dt>
-<dd><p>From <span id="id2">Mills and Jónsson [<a class="reference internal" href="#id84" title="Greg Mills and Hannes Jónsson. Quantum and thermal effects in H 2 dissociative adsorption: Evaluation of free energy barriers in multidimensional quantum systems. Physical Review Letters, 72(7):1124–1127, February 1994. doi:10.1103/PhysRevLett.72.1124.">NEB_MJonsson94</a>]</span>, before <span id="id3">Henkelman and Jónsson [<a class="reference internal" href="#id54" title="Graeme Henkelman and Hannes Jónsson. Improved tangent estimate in the nudged elastic band method for finding minimum energy paths and saddle points. The Journal of Chemical Physics, 113(22):9978–9985, December 2000. doi:10.1063/1.1323224.">NEB_HJonsson00</a>]</span>.</p>
+<dd><p>From <span id="id2">Mills and Jónsson [<a class="reference internal" href="#id89" title="Greg Mills and Hannes Jónsson. Quantum and thermal effects in H 2 dissociative adsorption: Evaluation of free energy barriers in multidimensional quantum systems. Physical Review Letters, 72(7):1124–1127, February 1994. doi:10.1103/PhysRevLett.72.1124.">NEB_MJonsson94</a>]</span>, before <span id="id3">Henkelman and Jónsson [<a class="reference internal" href="#id59" title="Graeme Henkelman and Hannes Jónsson. Improved tangent estimate in the nudged elastic band method for finding minimum energy paths and saddle points. The Journal of Chemical Physics, 113(22):9978–9985, December 2000. doi:10.1063/1.1323224.">NEB_HJonsson00</a>]</span>.</p>
 <p>Indicates if the old tangent method is used.</p>
 </dd></dl>
 
@@ -1147,7 +1316,7 @@ and <code class="docutils literal notranslate"><span class="pre">neb_elastic_ban
 <dl class="py attribute pydantic_field">
 <dt class="sig sig-object py" id="eon.schema.NudgedElasticBandConfig.neb_doubly_nudged_switching">
 <span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">neb_doubly_nudged_switching</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">False</span></span><a class="headerlink" href="#eon.schema.NudgedElasticBandConfig.neb_doubly_nudged_switching" title="Link to this definition">¶</a></dt>
-<dd><p>Method as demonstrated in <span id="id4">Trygubenko and Wales [<a class="reference internal" href="#id111" title="Semen A. Trygubenko and David J. Wales. A doubly nudged elastic band method for finding transition states. The Journal of Chemical Physics, 120(5):2082–2094, February 2004. doi:10.1063/1.1636455.">NEB_TW04</a>]</span>.</p>
+<dd><p>Method as demonstrated in <span id="id4">Trygubenko and Wales [<a class="reference internal" href="#id116" title="Semen A. Trygubenko and David J. Wales. A doubly nudged elastic band method for finding transition states. The Journal of Chemical Physics, 120(5):2082–2094, February 2004. doi:10.1063/1.1636455.">NEB_TW04</a>]</span>.</p>
 <p>Indicates if the doubly nudged switching method is used.</p>
 </dd></dl>
 
@@ -1167,7 +1336,7 @@ and <code class="docutils literal notranslate"><span class="pre">neb_elastic_ban
 <dl class="py attribute pydantic_field">
 <dt class="sig sig-object py" id="eon.schema.NudgedElasticBandConfig.onsager_machlup">
 <span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">onsager_machlup</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">False</span></span><a class="headerlink" href="#eon.schema.NudgedElasticBandConfig.onsager_machlup" title="Link to this definition">¶</a></dt>
-<dd><p>Method as demonstrated in <span id="id5">Mandelli and Parrinello [<a class="reference internal" href="#id80" title="D. Mandelli and M. Parrinello. A modified nudged elastic band algorithm with adaptive spring lengths. Journal of Chemical Physics, 155(7):74103, August 2021. doi:10.1063/5.0059593.">NEB_MP21</a>]</span>.</p>
+<dd><p>Method as demonstrated in <span id="id5">Mandelli and Parrinello [<a class="reference internal" href="#id85" title="D. Mandelli and M. Parrinello. A modified nudged elastic band algorithm with adaptive spring lengths. Journal of Chemical Physics, 155(7):74103, August 2021. doi:10.1063/5.0059593.">NEB_MP21</a>]</span>.</p>
 <p>Indicates if the Onsager-Machlup (OM) Action is used.</p>
 </dd></dl>
 
@@ -1211,10 +1380,11 @@ and <code class="docutils literal notranslate"><span class="pre">neb_elastic_ban
 2016) in the band projection, as Makri, Ortner and Kermode (2019)
 write it. The spring constant is then the dimensionless
 <code class="docutils literal notranslate"><span class="pre">kappa</span> <span class="pre">=</span> <span class="pre">spring</span> <span class="pre">/</span> <span class="pre">mu</span></code>. Needs the rgsaddle band (<code class="docutils literal notranslate"><span class="pre">opt_method</span></code> lbfgs,
-fire or xtsci on a build linked to rgsaddle 0.3.0 or newer). Refused with
-<code class="docutils literal notranslate"><span class="pre">solid_state</span></code>, with one atom per image, and with <code class="docutils literal notranslate"><span class="pre">energy_weighted</span></code>
-or <code class="docutils literal notranslate"><span class="pre">onsager_machlup</span></code>. Also refused when any atom is fixed, until
-rgsaddle offers a fixed-atom mask for the metric. Experimental: it does
+fire or xtsci on a build linked to rgsaddle 0.3.0 or newer) with a
+uniform spring and the improved tangent. Refused with <code class="docutils literal notranslate"><span class="pre">solid_state</span></code>
+and with one atom per image. With fixed atoms it needs rgsaddle 0.5.0 or
+newer and acts on the free atoms. Each fixed atom is then fixed on all
+three axes and sits at one place in every image. Experimental: it does
 not yet reproduce the 2019 method.</p>
 <p>Metric inside the band projection of the rgsaddle band.</p>
 </dd></dl>
@@ -1239,7 +1409,7 @@ stepper (Makri, Ortner and Kermode 2019), ODE12r-Exp with
 <dl class="py attribute pydantic_field">
 <dt class="sig sig-object py" id="eon.schema.NudgedElasticBandConfig.energy_weighted">
 <span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">energy_weighted</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">False</span></span><a class="headerlink" href="#eon.schema.NudgedElasticBandConfig.energy_weighted" title="Link to this definition">¶</a></dt>
-<dd><p>Method as demonstrated in <span id="id6">Ásgeirsson <em>et al.</em> [<a class="reference internal" href="#id27" title="Vilhjálmur Ásgeirsson, Benedikt Orri Birgisson, Ragnar Bjornsson, Ute Becker, Frank Neese, Christoph Riplinger, and Hannes Jónsson. Nudged Elastic Band Method for Molecular Reactions Using Energy-Weighted Springs Combined with Eigenvector Following. Journal of Chemical Theory and Computation, 17(8):4929–4945, August 2021. doi:10.1021/acs.jctc.1c00462.">NEB_AsgeirssonBB+21</a>]</span>.</p>
+<dd><p>Method as demonstrated in <span id="id6">Ásgeirsson <em>et al.</em> [<a class="reference internal" href="#id30" title="Vilhjálmur Ásgeirsson, Benedikt Orri Birgisson, Ragnar Bjornsson, Ute Becker, Frank Neese, Christoph Riplinger, and Hannes Jónsson. Nudged Elastic Band Method for Molecular Reactions Using Energy-Weighted Springs Combined with Eigenvector Following. Journal of Chemical Theory and Computation, 17(8):4929–4945, August 2021. doi:10.1021/acs.jctc.1c00462.">NEB_AsgeirssonBB+21</a>]</span>.</p>
 <p>Indicates if the energy-weighted method is used.</p>
 </dd></dl>
 
@@ -1273,9 +1443,9 @@ stepper (Makri, Ortner and Kermode 2019), ODE12r-Exp with
 <span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">initializer</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Literal" title="(in Python v3.15)"><span class="pre">Literal</span></a><span class="p"><span class="pre">[</span></span><span class="s"><span class="pre">'linear'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'idpp'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'idpp_collective'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'sidpp'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'file'</span></span><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'linear'</span></span><a class="headerlink" href="#eon.schema.NudgedElasticBandConfig.initializer" title="Link to this definition">¶</a></dt>
 <dd><p>Options:
 - <code class="docutils literal notranslate"><span class="pre">linear</span></code>: Euclidean distance based image interpolation for initial NEB paths.
-- <code class="docutils literal notranslate"><span class="pre">idpp</span></code>: Image depedent pair potential initialzation <span id="id7">Smidstrup <em>et al.</em> [<a class="reference internal" href="#id103" title="Søren Smidstrup, Andreas Pedersen, Kurt Stokbro, and Hannes Jónsson. Improved initial guess for minimum energy path calculations. The Journal of Chemical Physics, 140(21):214106, June 2014. doi:10.1063/1.4878664.">NEB_SPSJonsson14</a>]</span>.
+- <code class="docutils literal notranslate"><span class="pre">idpp</span></code>: Image depedent pair potential initialzation <span id="id7">Smidstrup <em>et al.</em> [<a class="reference internal" href="#id108" title="Søren Smidstrup, Andreas Pedersen, Kurt Stokbro, and Hannes Jónsson. Improved initial guess for minimum energy path calculations. The Journal of Chemical Physics, 140(21):214106, June 2014. doi:10.1063/1.4878664.">NEB_SPSJonsson14</a>]</span>.
 - <code class="docutils literal notranslate"><span class="pre">idpp_collective</span></code>: IDPP as a potential initialized with the NEB.
-- <code class="docutils literal notranslate"><span class="pre">sidpp</span></code>: Sequential Image depedent pair potential initialzation <span id="id8">Schmerwitz <em>et al.</em> [<a class="reference internal" href="#id98" title="Yorick L. A. Schmerwitz, Vilhjálmur Ásgeirsson, and Hannes Jónsson. Improved Initialization of Optimal Path Calculations Using Sequential Traversal over the Image-Dependent Pair Potential Surface. Journal of Chemical Theory and Computation, 20(1):155–163, January 2024. doi:10.1021/acs.jctc.3c01111.">NEB_SAsgeirssonJonsson24</a>]</span>.
+- <code class="docutils literal notranslate"><span class="pre">sidpp</span></code>: Sequential Image depedent pair potential initialzation <span id="id8">Schmerwitz <em>et al.</em> [<a class="reference internal" href="#id103" title="Yorick L. A. Schmerwitz, Vilhjálmur Ásgeirsson, and Hannes Jónsson. Improved Initialization of Optimal Path Calculations Using Sequential Traversal over the Image-Dependent Pair Potential Surface. Journal of Chemical Theory and Computation, 20(1):155–163, January 2024. doi:10.1021/acs.jctc.3c01111.">NEB_SAsgeirssonJonsson24</a>]</span>.
 - <code class="docutils literal notranslate"><span class="pre">file</span></code>: Start from an arbitrary path, needs initial_path_in set as well.</p>
 <p>Initialization strategy.</p>
 </dd></dl>
@@ -1420,6 +1590,137 @@ stepper (Makri, Ortner and Kermode 2019), ODE12r-Exp with
 
 </dd></dl>
 
+<div class="highlight-ini notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="k">[SOAP NEB]</span>
+</span></pre></div>
+</div>
+<dl class="py class pydantic_model">
+<dt class="sig sig-object py" id="eon.schema.SoapNebConfig">
+<span class="property"><span class="pre">pydantic</span> <span class="pre">model</span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">eon.schema.</span></span><span class="sig-name descname"><span class="pre">SoapNebConfig</span></span><a class="reference internal" href="../_modules/eon_schema/config/models.html#SoapNebConfig"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#eon.schema.SoapNebConfig" title="Link to this definition">¶</a></dt>
+<dd><p>config.ini [SOAP NEB] section: the space a nudged elastic band measures
+distance in. <code class="docutils literal notranslate"><span class="pre">soap_neb_mode</span> <span class="pre">=</span> <span class="pre">descriptor_riemannian</span></code> takes the tangents
+and the spring lengths between the SOAP vectors of the images and steps
+the images in Cartesian coordinates. It needs a client built with rgsaddle
+2.0.0 or newer. <code class="docutils literal notranslate"><span class="pre">soap_neb_mode</span> <span class="pre">=</span> <span class="pre">euclidean</span></code> reads nothing else here.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Fields<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">soap_neb_mode</span> <span class="pre">(Literal['euclidean',</span> <span class="pre">'descriptor_riemannian'])</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">tikhonov_lambda</span> <span class="pre">(float)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">max_move</span> <span class="pre">(float)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">cutoff_radius</span> <span class="pre">(float)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">density_width</span> <span class="pre">(float)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">max_radial</span> <span class="pre">(int)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">max_angular</span> <span class="pre">(int)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">smoothing_width</span> <span class="pre">(float)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">project_tangent_to_manifold</span> <span class="pre">(bool)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">geodesic_descriptor_init</span> <span class="pre">(bool)</span></code></p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.SoapNebConfig.soap_neb_mode">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">soap_neb_mode</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Literal" title="(in Python v3.15)"><span class="pre">Literal</span></a><span class="p"><span class="pre">[</span></span><span class="s"><span class="pre">'euclidean'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'descriptor_riemannian'</span></span><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'euclidean'</span></span><a class="headerlink" href="#eon.schema.SoapNebConfig.soap_neb_mode" title="Link to this definition">¶</a></dt>
+<dd><p>euclidean is the Cartesian band of [Nudged Elastic Band]. descriptor_riemannian measures the band in SOAP space.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.SoapNebConfig.tikhonov_lambda">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">tikhonov_lambda</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.01</span></span><a class="headerlink" href="#eon.schema.SoapNebConfig.tikhonov_lambda" title="Link to this definition">¶</a></dt>
+<dd><p>Damping added to the pullback metric J^T J, relative to its mean eigenvalue. 0 takes the shrinkage estimate of doi:10.1109/TSP.2010.2053029 instead.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Constraints<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ge</strong> = 0</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.SoapNebConfig.max_move">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">max_move</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.05</span></span><a class="headerlink" href="#eon.schema.SoapNebConfig.max_move" title="Link to this definition">¶</a></dt>
+<dd><p>Largest displacement of one atom in one band step, in Angstrom. The descriptor band does not read [Optimizer] max_move.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Constraints<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>gt</strong> = 0</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.SoapNebConfig.cutoff_radius">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">cutoff_radius</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">4.0</span></span><a class="headerlink" href="#eon.schema.SoapNebConfig.cutoff_radius" title="Link to this definition">¶</a></dt>
+<dd><p>Radius of the SOAP neighbourhood, in Angstrom.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Constraints<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>gt</strong> = 0</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.SoapNebConfig.density_width">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">density_width</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.3</span></span><a class="headerlink" href="#eon.schema.SoapNebConfig.density_width" title="Link to this definition">¶</a></dt>
+<dd><p>Width of the Gaussian on each neighbour, in Angstrom.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Constraints<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>gt</strong> = 0</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.SoapNebConfig.max_radial">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">max_radial</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">6</span></span><a class="headerlink" href="#eon.schema.SoapNebConfig.max_radial" title="Link to this definition">¶</a></dt>
+<dd><p>Radial basis functions per species.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Constraints<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ge</strong> = 1</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.SoapNebConfig.max_angular">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">max_angular</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">4</span></span><a class="headerlink" href="#eon.schema.SoapNebConfig.max_angular" title="Link to this definition">¶</a></dt>
+<dd><p>Highest angular momentum of the expansion.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Constraints<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ge</strong> = 0</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.SoapNebConfig.smoothing_width">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">smoothing_width</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.5</span></span><a class="headerlink" href="#eon.schema.SoapNebConfig.smoothing_width" title="Link to this definition">¶</a></dt>
+<dd><p>Width of the cosine that closes the cutoff, in Angstrom. The descriptor band takes 0.5 only.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.SoapNebConfig.project_tangent_to_manifold">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">project_tangent_to_manifold</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">True</span></span><a class="headerlink" href="#eon.schema.SoapNebConfig.project_tangent_to_manifold" title="Link to this definition">¶</a></dt>
+<dd><p>Project the tangent onto the tangent space of the descriptor map. The descriptor band always does; false is refused.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="eon.schema.SoapNebConfig.geodesic_descriptor_init">
+<span class="property"><span class="pre">field</span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">geodesic_descriptor_init</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">False</span></span><a class="headerlink" href="#eon.schema.SoapNebConfig.geodesic_descriptor_init" title="Link to this definition">¶</a></dt>
+<dd><p>Start from a geodesic in descriptor space. The band starts from the [Nudged Elastic Band] initializer; true is refused.</p>
+</dd></dl>
+
+</dd></dl>
+
 </section>
 <section id="outputs">
 <h2>Outputs<a class="headerlink" href="#outputs" title="Link to this heading">¶</a></h2>
@@ -1481,85 +1782,93 @@ later. The <code class="docutils literal notranslate"><span class="pre">[Refine]
 </section>
 <section id="references">
 <h2>References<a class="headerlink" href="#references" title="Link to this heading">¶</a></h2>
-<div class="docutils container" id="id22">
+<div class="docutils container" id="id25">
 <div role="list" class="citation-list">
-<div class="citation" id="id126" role="doc-biblioentry">
+<div class="citation" id="id33" role="doc-biblioentry">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id22">NEB_BartokKCsanyi13</a><span class="fn-bracket">]</span></span>
+<p>Albert P. Bartók, Risi Kondor, and Gábor Csányi. On representing chemical environments. <em>Physical Review B</em>, 87(18):184115, May 2013. <a class="reference external" href="https://doi.org/10.1103/PhysRevB.87.184115">doi:10.1103/PhysRevB.87.184115</a>.</p>
+</div>
+<div class="citation" id="id38" role="doc-biblioentry">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id24">NEB_CWEH10</a><span class="fn-bracket">]</span></span>
+<p>Yilun Chen, Ami Wiesel, Yonina C. Eldar, and Alfred O. Hero. Shrinkage Algorithms for MMSE Covariance Estimation. <em>IEEE Transactions on Signal Processing</em>, 58(10):5016–5029, October 2010. <a class="reference external" href="https://doi.org/10.1109/TSP.2010.2053029">doi:10.1109/TSP.2010.2053029</a>.</p>
+</div>
+<div class="citation" id="id131" role="doc-biblioentry">
 <span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id4">NEB_GCT+26</a><span class="fn-bracket">]</span></span>
 <p>Rohit Goswami, Sam Chill, Rye Terrell, Graeme Henkelman, Matthew Welborn, Liang Zhang, Andreas Pedersen, t-brink, Erik Edelmann, Jean Claude, Alejandro, Sung Hoon Jung, Seyed Alireza Ghasemi, chemist29, satishskamath, Maxim, Tobias Dijkhuis, and via9a. TheochemUI/eOn. Zenodo, 2026. Concept DOI, resolves to the latest release. URL: <a class="reference external" href="https://doi.org/10.5281/zenodo.18529495">https://doi.org/10.5281/zenodo.18529495</a>, <a class="reference external" href="https://doi.org/10.5281/zenodo.18529495">doi:10.5281/zenodo.18529495</a>.</p>
 </div>
-<div class="citation" id="id49" role="doc-biblioentry">
+<div class="citation" id="id54" role="doc-biblioentry">
 <span class="label"><span class="fn-bracket">[</span>NEB_GGJonsson26<span class="fn-bracket">]</span></span>
 <span class="backrefs">(<a role="doc-backlink" href="#id5">1</a>,<a role="doc-backlink" href="#id16">2</a>,<a role="doc-backlink" href="#id20">3</a>)</span>
 <p>Rohit Goswami, Miha Gunde, and Hannes Jónsson. Enhanced climbing image nudged elastic band method with hessian eigenmode alignment. <em>Frontiers in Chemistry</em>, 14:1807063, 2026. <a class="reference external" href="https://arxiv.org/abs/2601.12630">arXiv:2601.12630</a>, <a class="reference external" href="https://doi.org/10.3389/fchem.2026.1807063">doi:10.3389/fchem.2026.1807063</a>.</p>
 </div>
-<div class="citation" id="id54" role="doc-biblioentry">
+<div class="citation" id="id59" role="doc-biblioentry">
 <span class="label"><span class="fn-bracket">[</span>NEB_HJonsson00<span class="fn-bracket">]</span></span>
-<span class="backrefs">(<a role="doc-backlink" href="#id8">1</a>,<a role="doc-backlink" href="#id17">2</a>,<a role="doc-backlink" href="#id3">3</a>)</span>
+<span class="backrefs">(<a role="doc-backlink" href="#id8">1</a>,<a role="doc-backlink" href="#id17">2</a>,<a role="doc-backlink" href="#id23">3</a>,<a role="doc-backlink" href="#id3">4</a>)</span>
 <p>Graeme Henkelman and Hannes Jónsson. Improved tangent estimate in the nudged elastic band method for finding minimum energy paths and saddle points. <em>The Journal of Chemical Physics</em>, 113(22):9978–9985, December 2000. <a class="reference external" href="https://doi.org/10.1063/1.1323224">doi:10.1063/1.1323224</a>.</p>
 </div>
-<div class="citation" id="id52" role="doc-biblioentry">
+<div class="citation" id="id57" role="doc-biblioentry">
 <span class="label"><span class="fn-bracket">[</span>NEB_HUJonsson00<span class="fn-bracket">]</span></span>
 <span class="backrefs">(<a role="doc-backlink" href="#id9">1</a>,<a role="doc-backlink" href="#id18">2</a>,<a role="doc-backlink" href="#id1">3</a>)</span>
 <p>Graeme Henkelman, Blas P. Uberuaga, and Hannes Jónsson. A climbing image nudged elastic band method for finding saddle points and minimum energy paths. <em>The Journal of Chemical Physics</em>, 113(22):9901–9904, November 2000. <a class="reference external" href="https://doi.org/10.1063/1.1329672">doi:10.1063/1.1329672</a>.</p>
 </div>
-<div class="citation" id="id61" role="doc-biblioentry">
+<div class="citation" id="id66" role="doc-biblioentry">
 <span class="label"><span class="fn-bracket">[</span>NEB_JMJ98<span class="fn-bracket">]</span></span>
 <span class="backrefs">(<a role="doc-backlink" href="#id1">1</a>,<a role="doc-backlink" href="#id19">2</a>)</span>
 <p>Hannes Jonsson, Greg Mills, and Karsten W. Jacobsen. Nudged elastic band method for finding minimum energy paths of transitions. In <em>Classical and Quantum Dynamics in Condensed Phase Simulations</em>, pages 385–404. World Scientific, June 1998. <a class="reference external" href="https://doi.org/10.1142/9789812839664_0016">doi:10.1142/9789812839664_0016</a>.</p>
 </div>
-<div class="citation" id="id69" role="doc-biblioentry">
+<div class="citation" id="id74" role="doc-biblioentry">
 <span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id14">NEB_KDagbjartsdottirAsgeirsson+17</a><span class="fn-bracket">]</span></span>
 <p>Olli-Pekka Koistinen, Freyja B. Dagbjartsdóttir, Vilhjálmur Ásgeirsson, Aki Vehtari, and Hannes Jónsson. Nudged elastic band calculations accelerated with Gaussian process regression. <em>The Journal of Chemical Physics</em>, 147(15):152720, September 2017. <a class="reference external" href="https://doi.org/10.1063/1.4986787">doi:10.1063/1.4986787</a>.</p>
 </div>
-<div class="citation" id="id70" role="doc-biblioentry">
+<div class="citation" id="id75" role="doc-biblioentry">
 <span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id15">NEB_KAsgeirssonVJonsson19</a><span class="fn-bracket">]</span></span>
 <p>Olli-Pekka Koistinen, Vilhjálmur Ásgeirsson, Aki Vehtari, and Hannes Jónsson. Nudged Elastic Band Calculations Accelerated with Gaussian Process Regression Based on Inverse Interatomic Distances. <em>Journal of Chemical Theory and Computation</em>, 15(12):6738–6751, December 2019. <a class="reference external" href="https://doi.org/10.1021/acs.jctc.9b00692">doi:10.1021/acs.jctc.9b00692</a>.</p>
 </div>
-<div class="citation" id="id80" role="doc-biblioentry">
+<div class="citation" id="id85" role="doc-biblioentry">
 <span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id5">NEB_MP21</a><span class="fn-bracket">]</span></span>
 <p>D. Mandelli and M. Parrinello. A modified nudged elastic band algorithm with adaptive spring lengths. <em>Journal of Chemical Physics</em>, 155(7):74103, August 2021. <a class="reference external" href="https://doi.org/10.1063/5.0059593">doi:10.1063/5.0059593</a>.</p>
 </div>
-<div class="citation" id="id84" role="doc-biblioentry">
+<div class="citation" id="id89" role="doc-biblioentry">
 <span class="label"><span class="fn-bracket">[</span>NEB_MJonsson94<span class="fn-bracket">]</span></span>
 <span class="backrefs">(<a role="doc-backlink" href="#id6">1</a>,<a role="doc-backlink" href="#id2">2</a>)</span>
 <p>Greg Mills and Hannes Jónsson. Quantum and thermal effects in H 2 dissociative adsorption: Evaluation of free energy barriers in multidimensional quantum systems. <em>Physical Review Letters</em>, 72(7):1124–1127, February 1994. <a class="reference external" href="https://doi.org/10.1103/PhysRevLett.72.1124">doi:10.1103/PhysRevLett.72.1124</a>.</p>
 </div>
-<div class="citation" id="id97" role="doc-biblioentry">
+<div class="citation" id="id102" role="doc-biblioentry">
 <span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id7">NEB_SMJonsson94</a><span class="fn-bracket">]</span></span>
 <p>Gregory K. Schenter, Gregory Mills, and Hannes Jónsson. Reversible work based quantum transition state theory. <em>The Journal of Chemical Physics</em>, 101(10):8964–8971, November 1994. <a class="reference external" href="https://doi.org/10.1063/1.468447">doi:10.1063/1.468447</a>.</p>
 </div>
-<div class="citation" id="id98" role="doc-biblioentry">
+<div class="citation" id="id103" role="doc-biblioentry">
 <span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id8">NEB_SAsgeirssonJonsson24</a><span class="fn-bracket">]</span></span>
 <p>Yorick L. A. Schmerwitz, Vilhjálmur Ásgeirsson, and Hannes Jónsson. Improved Initialization of Optimal Path Calculations Using Sequential Traversal over the Image-Dependent Pair Potential Surface. <em>Journal of Chemical Theory and Computation</em>, 20(1):155–163, January 2024. <a class="reference external" href="https://doi.org/10.1021/acs.jctc.3c01111">doi:10.1021/acs.jctc.3c01111</a>.</p>
 </div>
-<div class="citation" id="id101" role="doc-biblioentry">
+<div class="citation" id="id106" role="doc-biblioentry">
 <span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id2">NEB_SH11</a><span class="fn-bracket">]</span></span>
 <p>Daniel Sheppard and Graeme Henkelman. Paths to which the nudged elastic band converges. <em>Journal of Computational Chemistry</em>, 32(8):1769–1771, 2011. <a class="reference external" href="https://doi.org/10.1002/jcc.21748">doi:10.1002/jcc.21748</a>.</p>
 </div>
-<div class="citation" id="id100" role="doc-biblioentry">
+<div class="citation" id="id105" role="doc-biblioentry">
 <span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id13">NEB_STH08</a><span class="fn-bracket">]</span></span>
 <p>Daniel Sheppard, Rye Terrell, and Graeme Henkelman. Optimization methods for finding minimum energy paths. <em>The Journal of Chemical Physics</em>, 128(13):134106, April 2008. <a class="reference external" href="https://doi.org/10.1063/1.2841941">doi:10.1063/1.2841941</a>.</p>
 </div>
-<div class="citation" id="id99" role="doc-biblioentry">
+<div class="citation" id="id104" role="doc-biblioentry">
 <span class="label"><span class="fn-bracket">[</span>NEB_SXC+12<span class="fn-bracket">]</span></span>
 <span class="backrefs">(<a role="doc-backlink" href="#id11">1</a>,<a role="doc-backlink" href="#id21">2</a>)</span>
 <p>Daniel Sheppard, Penghao Xiao, William Chemelewski, Duane D. Johnson, and Graeme Henkelman. A generalized solid-state nudged elastic band method. <em>Journal of Chemical Physics</em>, 136(7):74103, February 2012. <a class="reference external" href="https://doi.org/10.1063/1.3684549">doi:10.1063/1.3684549</a>.</p>
 </div>
-<div class="citation" id="id103" role="doc-biblioentry">
+<div class="citation" id="id108" role="doc-biblioentry">
 <span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id7">NEB_SPSJonsson14</a><span class="fn-bracket">]</span></span>
 <p>Søren Smidstrup, Andreas Pedersen, Kurt Stokbro, and Hannes Jónsson. Improved initial guess for minimum energy path calculations. <em>The Journal of Chemical Physics</em>, 140(21):214106, June 2014. <a class="reference external" href="https://doi.org/10.1063/1.4878664">doi:10.1063/1.4878664</a>.</p>
 </div>
-<div class="citation" id="id111" role="doc-biblioentry">
+<div class="citation" id="id116" role="doc-biblioentry">
 <span class="label"><span class="fn-bracket">[</span>NEB_TW04<span class="fn-bracket">]</span></span>
 <span class="backrefs">(<a role="doc-backlink" href="#id10">1</a>,<a role="doc-backlink" href="#id4">2</a>)</span>
 <p>Semen A. Trygubenko and David J. Wales. A doubly nudged elastic band method for finding transition states. <em>The Journal of Chemical Physics</em>, 120(5):2082–2094, February 2004. <a class="reference external" href="https://doi.org/10.1063/1.1636455">doi:10.1063/1.1636455</a>.</p>
 </div>
-<div class="citation" id="id27" role="doc-biblioentry">
+<div class="citation" id="id30" role="doc-biblioentry">
 <span class="label"><span class="fn-bracket">[</span>NEB_AsgeirssonBB+21<span class="fn-bracket">]</span></span>
 <span class="backrefs">(<a role="doc-backlink" href="#id12">1</a>,<a role="doc-backlink" href="#id6">2</a>)</span>
 <p>Vilhjálmur Ásgeirsson, Benedikt Orri Birgisson, Ragnar Bjornsson, Ute Becker, Frank Neese, Christoph Riplinger, and Hannes Jónsson. Nudged Elastic Band Method for Molecular Reactions Using Energy-Weighted Springs Combined with Eigenvector Following. <em>Journal of Chemical Theory and Computation</em>, 17(8):4929–4945, August 2021. <a class="reference external" href="https://doi.org/10.1021/acs.jctc.1c00462">doi:10.1021/acs.jctc.1c00462</a>.</p>
 </div>
-<div class="citation" id="id25" role="doc-biblioentry">
+<div class="citation" id="id28" role="doc-biblioentry">
 <span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id3">NEB_AsgeirssonJonsson18</a><span class="fn-bracket">]</span></span>
 <p>Vilhjálmur Ásgeirsson and Hannes Jónsson. Exploring Potential Energy Surfaces with Saddle Point Searches. In Wanda Andreoni and Sidney Yip, editors, <em>Handbook of Materials Modeling</em>, pages 1–26. Springer International Publishing, Cham, 2018. <a class="reference external" href="https://doi.org/10.1007/978-3-319-42913-7_28-1">doi:10.1007/978-3-319-42913-7_28-1</a>.</p>
 </div>

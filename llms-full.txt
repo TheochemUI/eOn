@@ -48,7 +48,7 @@ eOn models rare-event evolution of molecular and periodic condensed-phase atomic
 
 ## Structure Formats and Corpus Storage
 
-- Native `.con` structure and trajectory I/O backed by `readcon` (spec 3, binary64 round-trip precision, per-axis atom constraints) and `readcon-db` corpus storage.
+- Native `.con` structure and trajectory I/O backed by `readcon` (spec 4, binary64 round-trip precision, per-axis atom constraints) and `readcon-db` corpus storage.
 - Structure equivalence and catalog matching via IRA (`[IRA]`) and `amsel` (`[amsel]`).
 
 ## `config.ini` Schema Reference

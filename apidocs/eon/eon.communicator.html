@@ -431,12 +431,15 @@ data-aria-dark="Switch to auto color mode">
 <li><a class="reference internal" href="#eon.communicator.sort_nicely"><code class="docutils literal notranslate"><span class="pre">sort_nicely()</span></code></a></li>
 <li><a class="reference internal" href="#eon.communicator.reset_communicators"><code class="docutils literal notranslate"><span class="pre">reset_communicators()</span></code></a></li>
 <li><a class="reference internal" href="#eon.communicator.get_communicator"><code class="docutils literal notranslate"><span class="pre">get_communicator()</span></code></a></li>
+<li><a class="reference internal" href="#eon.communicator.every_job_failed"><code class="docutils literal notranslate"><span class="pre">every_job_failed()</span></code></a></li>
 <li><a class="reference internal" href="#eon.communicator.CommunicatorError"><code class="docutils literal notranslate"><span class="pre">CommunicatorError</span></code></a></li>
 <li><a class="reference internal" href="#eon.communicator.EONClientError"><code class="docutils literal notranslate"><span class="pre">EONClientError</span></code></a></li>
 <li><a class="reference internal" href="#eon.communicator.RETURN_FILES_MANIFEST"><code class="docutils literal notranslate"><span class="pre">RETURN_FILES_MANIFEST</span></code></a></li>
 <li><a class="reference internal" href="#eon.communicator.read_return_files_manifest"><code class="docutils literal notranslate"><span class="pre">read_return_files_manifest()</span></code></a></li>
 <li><a class="reference internal" href="#eon.communicator.harvest_job_files"><code class="docutils literal notranslate"><span class="pre">harvest_job_files()</span></code></a></li>
 <li><a class="reference internal" href="#eon.communicator.Communicator"><code class="docutils literal notranslate"><span class="pre">Communicator</span></code></a><ul>
+<li><a class="reference internal" href="#eon.communicator.Communicator.jobs_finished"><code class="docutils literal notranslate">jobs_finished</span></code></a></li>
+<li><a class="reference internal" href="#eon.communicator.Communicator.jobs_failed"><code class="docutils literal notranslate">jobs_failed</span></code></a></li>
 <li><a class="reference internal" href="#eon.communicator.Communicator.submit_jobs"><code class="docutils literal notranslate">submit_jobs()</span></code></a></li>
 <li><a class="reference internal" href="#eon.communicator.Communicator.get_results"><code class="docutils literal notranslate">get_results()</span></code></a></li>
 <li><a class="reference internal" href="#eon.communicator.Communicator.get_queue_size"><code class="docutils literal notranslate">get_queue_size()</span></code></a></li>
@@ -593,13 +596,16 @@ data-aria-dark="Switch to auto color mode">
 <tr class="row-even"><td><p><a class="reference internal" href="#eon.communicator.get_communicator" title="eon.communicator.get_communicator"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_communicator</span></code></a></p></td>
 <td><p>Return a communicator for <em>config</em>.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#eon.communicator.read_return_files_manifest" title="eon.communicator.read_return_files_manifest"><code class="xref py py-obj docutils literal notranslate"><span class="pre">read_return_files_manifest</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#eon.communicator.every_job_failed" title="eon.communicator.every_job_failed"><code class="xref py py-obj docutils literal notranslate"><span class="pre">every_job_failed</span></code></a></p></td>
+<td><p>Whether the run of <em>config</em> started jobs and finished none of them.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#eon.communicator.read_return_files_manifest" title="eon.communicator.read_return_files_manifest"><code class="xref py py-obj docutils literal notranslate"><span class="pre">read_return_files_manifest</span></code></a></p></td>
 <td><p>Return the filenames listed in return_files.dat, or None if absent.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#eon.communicator.harvest_job_files" title="eon.communicator.harvest_job_files"><code class="xref py py-obj docutils literal notranslate"><span class="pre">harvest_job_files</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#eon.communicator.harvest_job_files" title="eon.communicator.harvest_job_files"><code class="xref py py-obj docutils literal notranslate"><span class="pre">harvest_job_files</span></code></a></p></td>
 <td><p>Harvest one non-bundled job directory into {filename: StringIO}.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#eon.communicator.client_environment" title="eon.communicator.client_environment"><code class="xref py py-obj docutils literal notranslate"><span class="pre">client_environment</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#eon.communicator.client_environment" title="eon.communicator.client_environment"><code class="xref py py-obj docutils literal notranslate"><span class="pre">client_environment</span></code></a></p></td>
 <td><p>Environment for an eonclient the server starts outside an MPI launcher.</p></td>
 </tr>
 </tbody>
@@ -669,6 +675,14 @@ the chunk are consecutive wuids, so slot <em>n</em> is <code class="docutils lit
 memoized by <code class="docutils literal notranslate"><span class="pre">id(config)</span></code>. MPI uses a single process-wide instance.</p>
 </dd></dl>
 
+<dl class="py function">
+<dt class="sig sig-object py" id="eon.communicator.every_job_failed">
+<span class="sig-prename descclassname"><span class="pre">eon.communicator.</span></span><span class="sig-name descname"><span class="pre">every_job_failed</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="eon.config.html#eon.config.ConfigClass" title="eon.config.ConfigClass"><span class="pre">eon.config.ConfigClass</span></a></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/eon/communicator.html#every_job_failed"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#eon.communicator.every_job_failed" title="Link to this definition">¶</a></dt>
+<dd><p>Whether the run of <em>config</em> started jobs and finished none of them.</p>
+<p>Only a communicator that runs the clients itself sees how they end. With
+a queue or MPI ranks the answer is always False.</p>
+</dd></dl>
+
 <dl class="py exception">
 <dt class="sig sig-object py" id="eon.communicator.CommunicatorError">
 <span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">eon.communicator.</span></span><span class="sig-name descname"><span class="pre">CommunicatorError</span></span><a class="reference internal" href="../../_modules/eon/communicator.html#CommunicatorError"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#eon.communicator.CommunicatorError" title="Link to this definition">¶</a></dt>
@@ -709,6 +723,18 @@ logged and omitted. Without a manifest, keep .con/.dat/.json/.log.</p>
 <dt class="sig sig-object py" id="eon.communicator.Communicator">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">eon.communicator.</span></span><span class="sig-name descname"><span class="pre">Communicator</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">scratchpath</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bundle_size</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">config</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="eon.config.html#eon.config.ConfigClass" title="eon.config.ConfigClass"><span class="pre">eon.config.ConfigClass</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/eon/communicator.html#Communicator"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#eon.communicator.Communicator" title="Link to this definition">¶</a></dt>
 <dd><p class="rubric">Initialization</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="eon.communicator.Communicator.jobs_finished">
+<span class="sig-name descname"><span class="pre">jobs_finished</span></span><a class="headerlink" href="#eon.communicator.Communicator.jobs_finished" title="Link to this definition">¶</a></dt>
+<dd><p>0</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="eon.communicator.Communicator.jobs_failed">
+<span class="sig-name descname"><span class="pre">jobs_failed</span></span><a class="headerlink" href="#eon.communicator.Communicator.jobs_failed" title="Link to this definition">¶</a></dt>
+<dd><p>0</p>
+</dd></dl>
+
 <dl class="py method">
 <dt class="sig sig-object py" id="eon.communicator.Communicator.submit_jobs">
 <span class="property"><span class="k"><span class="pre">abstractmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">submit_jobs</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">invariants</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/eon/communicator.html#Communicator.submit_jobs"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#eon.communicator.Communicator.submit_jobs" title="Link to this definition">¶</a></dt>

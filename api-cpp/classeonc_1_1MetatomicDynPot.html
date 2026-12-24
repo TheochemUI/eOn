@@ -546,7 +546,7 @@ Additional Inherited Members</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Whether this potential's <a class="el" href="#a0cb6cbac6a7f5640c10962ca7dfb8e70">force()</a> can be called from multiple threads on the SAME instance. </p>
-<p>Python-based potentials return false. Potentials with internal mutex (<a class="el" href="classMetatomicPotential.html" title="A potential class that uses a metatomic model for energy and force calculations.">MetatomicPotential</a>) return true but serialize internally &ndash; use <a class="el" href="#a3886e4cab360ae86dcf7ba922c32b8ed" title="Whether NEB should create separate Potential instances per image for true parallel force evaluation.">needsPerImageInstance()</a> to check if separate instances would enable true parallelism. </p>
+<p>Python-based potentials and the rgpot kernels return false. A potential that serializes behind a mutex may return true &ndash; use <a class="el" href="#a3886e4cab360ae86dcf7ba922c32b8ed" title="Whether NEB should create separate Potential instances per image for true parallel force evaluation.">needsPerImageInstance()</a> to check if separate instances would enable true parallelism. </p>
 
 <p>Reimplemented from <a class="el" href="classeonc_1_1Potential.html#af6c385eb52d3764246416ea389c84131">eonc::Potential</a>.</p>
 
@@ -579,7 +579,7 @@ Additional Inherited Members</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Whether NEB should create separate <a class="el" href="classeonc_1_1Potential.html">Potential</a> instances per image for true parallel force evaluation. </p>
-<p>When true, NEB calls makePotential() once per image instead of sharing one instance. Override in potentials that use internal mutexes (e.g. <a class="el" href="classMetatomicPotential.html" title="A potential class that uses a metatomic model for energy and force calculations.">MetatomicPotential</a>). </p>
+<p>When true, NEB takes one instance per image from makeImagePotential() instead of sharing one. Override in potentials that keep state per geometry or per call. </p>
 
 <p>Reimplemented from <a class="el" href="classeonc_1_1Potential.html#a8b83745c9898990f848daafa4c351c2f">eonc::Potential</a>.</p>
 

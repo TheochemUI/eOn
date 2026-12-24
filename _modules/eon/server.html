@@ -594,15 +594,23 @@ data-aria-dark="Switch to auto color mode">
 <div class="viewcode-block" id="main">
 <a class="viewcode-back" href="../../apidocs/eon/eon.server.html#eon.server.main">[docs]</a>
 </span><span data-line="113"><span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="114"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Console-script entry point for ``eon-server``.&quot;&quot;&quot;</span>
-</span><span data-line="115">    <span class="n">config</span> <span class="o">=</span> <span class="n">ConfigClass</span><span class="p">()</span>
-</span><span data-line="116">    <span class="n">config</span><span class="o">.</span><span class="n">init_from_cli</span><span class="p">(</span><span class="n">_cli_config_args</span><span class="p">())</span>
-</span><span data-line="117">    <span class="n">server</span><span class="p">(</span><span class="n">config</span><span class="p">)</span></div>
+</span><span data-line="114"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Console-script entry point for ``eon-server``.</span>
+</span><span data-line="115">
+</span><span data-line="116"><span class="sd">    The exit status is 1 when the run started clients and none of them</span>
+</span><span data-line="117"><span class="sd">    finished its job.</span>
+</span><span data-line="118"><span class="sd">    &quot;&quot;&quot;</span>
+</span><span data-line="119">    <span class="kn">from</span><span class="w"> </span><span class="nn">eon</span><span class="w"> </span><span class="kn">import</span> <span class="n">communicator</span>
+</span><span data-line="120">
+</span><span data-line="121">    <span class="n">config</span> <span class="o">=</span> <span class="n">ConfigClass</span><span class="p">()</span>
+</span><span data-line="122">    <span class="n">config</span><span class="o">.</span><span class="n">init_from_cli</span><span class="p">(</span><span class="n">_cli_config_args</span><span class="p">())</span>
+</span><span data-line="123">    <span class="n">server</span><span class="p">(</span><span class="n">config</span><span class="p">)</span>
+</span><span data-line="124">    <span class="k">if</span> <span class="n">communicator</span><span class="o">.</span><span class="n">every_job_failed</span><span class="p">(</span><span class="n">config</span><span class="p">):</span>
+</span><span data-line="125">        <span class="n">sys</span><span class="o">.</span><span class="n">exit</span><span class="p">(</span><span class="s2">&quot;eon-server: no client finished its job, see their output in the log&quot;</span><span class="p">)</span></div>
 
-</span><span data-line="118">
-</span><span data-line="119">
-</span><span data-line="120"><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
-</span><span data-line="121">    <span class="n">main</span><span class="p">()</span>
+</span><span data-line="126">
+</span><span data-line="127">
+</span><span data-line="128"><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+</span><span data-line="129">    <span class="n">main</span><span class="p">()</span>
 </span></pre></div>
         </article><button class="back-to-top" type="button">
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">

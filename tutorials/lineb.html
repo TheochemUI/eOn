@@ -457,7 +457,7 @@ data-aria-dark="Switch to auto color mode">
     </span>
   </span>
 </a><div class="edit-this-page">
-  <a href="https://github.com/TheochemUI/eOn/blob/main/docs/source/tutorials/lineb.md">Edit this page</a>
+  <a href="https://github.com/TheochemUI/eOn/blob/develop/docs/source/tutorials/lineb.md">Edit this page</a>
 </div><div id="ethical-ad-placement" data-ea-publisher="readthedocs"></div></div>
   </aside>
   <div class="rside-overlay js-menu" role="button" aria-label="Close Table of Contents" aria-controls="rside" aria-expanded="false"></div>
@@ -591,11 +591,12 @@ separately installed rginstanton library, follow the Meson build below.</p>
 default Pixi shell as described in <a class="reference internal" href="../install/index.html"><span class="doc">Installation</span></a>. In that shell,
 run the project’s <code class="docutils literal notranslate"><span class="pre">ensure_cbindgen</span></code> task for the readcon build, which
 requires cbindgen 0.29.0 or newer. Install the rginstanton C library under
-a private prefix with the Rust and C/C++ toolchains from that shell.</p>
+a private prefix with the Rust and C/C++ toolchains from that shell.
+rginstanton 0.7.0 needs Rust 1.89 or newer.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">pixi<span class="w"> </span>run<span class="w"> </span>ensure_cbindgen
 </span><span data-line="2"><span class="nv">prefix</span><span class="o">=</span><span class="s2">&quot;</span><span class="nv">$PWD</span><span class="s2">/build-lineb-deps&quot;</span>
 </span><span data-line="3">mkdir<span class="w"> </span>-p<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$prefix</span><span class="s2">&quot;</span>
-</span><span data-line="4">git<span class="w"> </span>clone<span class="w"> </span>--branch<span class="w"> </span>v0.1.0<span class="w"> </span>--depth<span class="w"> </span><span class="m">1</span><span class="w"> </span>https://github.com/lode-org/rginstanton.git<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$prefix</span><span class="s2">/src/rginstanton&quot;</span>
+</span><span data-line="4">git<span class="w"> </span>clone<span class="w"> </span>--branch<span class="w"> </span>v0.7.0<span class="w"> </span>--depth<span class="w"> </span><span class="m">1</span><span class="w"> </span>https://github.com/lode-org/rginstanton.git<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$prefix</span><span class="s2">/src/rginstanton&quot;</span>
 </span><span data-line="5">cargo<span class="w"> </span>install<span class="w"> </span>cargo-c<span class="w"> </span>--version<span class="w"> </span><span class="m">0</span>.10.23<span class="w"> </span>--locked<span class="w"> </span>--root<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$prefix</span><span class="s2">/tools&quot;</span>
 </span><span data-line="6"><span class="nb">export</span><span class="w"> </span><span class="nv">PATH</span><span class="o">=</span><span class="s2">&quot;</span><span class="nv">$prefix</span><span class="s2">/tools/bin:</span><span class="nv">$PATH</span><span class="s2">&quot;</span>
 </span><span data-line="7"><span class="nb">export</span><span class="w"> </span><span class="nv">CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER</span><span class="o">=</span><span class="s2">&quot;</span><span class="nv">$CC</span><span class="s2">&quot;</span>
@@ -640,14 +641,16 @@ gives the action and the cost for the entire band:</p>
 </span><span data-line="7"><span class="nb">print</span><span class="p">(</span><span class="n">counts</span><span class="p">[</span><span class="s2">&quot;potential_calls&quot;</span><span class="p">])</span>
 </span></pre></div>
 </div>
-<p>The installed Linux client gave an action of 36.6004. Its solver requested
-534 surface evaluations, distributed across seeding (104), optimization
-(9), path preparation (119), dynamics (195), and quadrature (107).
+<p>With rginstanton 0.7.0 the action is 36.6004. The solver requests
+492 surface evaluations, distributed across seeding (104), optimization
+(9), path preparation (119), dynamics (195), and quadrature (65).
+With rginstanton 0.1.0, which eOn 3.7.1 bundles, the action is the same and
+the quadrature takes 107 evaluations, 534 in total.
 The example requests the path only. Its JSON rate field is null.</p>
 <p>To try the rate diagnostic, set <code class="docutils literal notranslate"><span class="pre">beads</span> <span class="pre">=</span> <span class="pre">8</span></code> in the copied <code class="docutils literal notranslate"><span class="pre">[Lineb]</span></code>
 section and rerun the client in the same directory. The reference run
 wrote eight frames to <code class="docutils literal notranslate"><span class="pre">lineb-orbit.con</span></code>. The rate calculation added 35
-surface evaluations, giving 569 solver requests. The separate
+surface evaluations, giving 527 solver requests. The separate
 <code class="docutils literal notranslate"><span class="pre">potential_calls</span></code> record includes the cost of writing the image energies.</p>
 <section id="run-the-same-calculation-from-python">
 <h3>Run the same calculation from Python<a class="headerlink" href="#run-the-same-calculation-from-python" title="Link to this heading">¶</a></h3>
