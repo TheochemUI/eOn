@@ -15,8 +15,18 @@ install_headers(
     'include/minimage_abi.hpp',
 )
 
+# The gpridge revision that docs/source/install/index.md names calls four
+# functions by the names they had before minimage 0.2.2. Remove these
+# arguments once that revision calls minimage_*, as gpridge does since
+# 25993ba99.
 minimage_dep = declare_dependency(
     include_directories: include_directories('include'),
+    compile_args: [
+        '-Dmi_cell_from_ase=minimage_cell_from_ase',
+        '-Dmi_displacement=minimage_displacement',
+        '-Dmi_dist2=minimage_dist2',
+        '-Dmi_last_error=minimage_last_error',
+    ],
     version: meson.project_version(),
 )
 meson.override_dependency('minimage', minimage_dep)
