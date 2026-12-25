@@ -273,6 +273,25 @@ def test_migration_stores_options_rgpot_gained(tmp_path: Path, water: str):
     assert stored()["rgpot:with_eam_table"] is False
 
 
+@pytest.mark.parametrize("builddir", ["src/bb", "elsewhere/bb"])
+def test_reconfigure_flag_finds_the_source_directory(tmp_path: Path, builddir: str):
+    src = tmp_path / "src"
+    src.mkdir()
+    (tmp_path / "elsewhere").mkdir()
+    (src / "meson.build").write_text("project('bool-gprd', version: '0')\n")
+    options = src / "meson_options.txt"
+    options.write_text("option('with_gprd', type: 'boolean', value: false)\n")
+    build = tmp_path / builddir
+    setup = _run([*_meson_argv(), "setup", str(build), str(src)], src)
+    assert setup.returncode == 0, setup.stdout
+
+    options.write_text("option('with_gprd', type: 'feature', value: 'auto')\n")
+    py = os.environ.get("MESON_PYTHON") or _meson_python()
+    migrated = _run([py, str(MIGRATE), "--reconfigure", str(build)], tmp_path)
+    assert migrated.returncode == 0, migrated.stdout
+    assert f"Source dir: {src.resolve()}" in migrated.stdout
+
+
 def _meson_python() -> str:
     import sys
 

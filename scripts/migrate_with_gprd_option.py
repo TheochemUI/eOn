@@ -68,8 +68,11 @@ def _missing_rgpot_options(store) -> dict[str, str]:
     return missing
 
 
-def migrate(builddir: Path) -> list[str]:
-    """Rewrite the stored options and return one line for each of them."""
+def migrate(builddir: Path) -> tuple[list[str], str]:
+    """Rewrite the stored options.
+
+    Returns one line for each of them, and the source directory.
+    """
     from mesonbuild import build, coredata
     from mesonbuild.options import OptionKey, UserBooleanOption, UserFeatureOption
 
@@ -116,14 +119,14 @@ def migrate(builddir: Path) -> list[str]:
             lines.append(f"rgpot:{name} set to true")
             changed = True
     if not changed:
-        return lines
+        return lines, env.get_source_dir()
     # From 1.13 on, meson stores references to the environment by name and
     # needs the environment itself to write them.
     if "env" in inspect.signature(coredata.save).parameters:
         coredata.save(core, str(builddir), env)
     else:
         coredata.save(core, str(builddir))
-    return lines
+    return lines, env.get_source_dir()
 
 
 def main(argv: list[str]) -> int:
@@ -142,15 +145,16 @@ def main(argv: list[str]) -> int:
     builddir = Path(args[0]).resolve()
     if not (builddir / "meson-private" / "coredata.dat").is_file():
         raise SystemExit(f"no meson build directory at {builddir}")
-    for line in migrate(builddir):
+    lines, sourcedir = migrate(builddir)
+    for line in lines:
         print(f"{builddir}: {line}")
     if reconfigure:
         meson = shutil.which("meson")
         if meson is None:
             raise SystemExit("meson is not on PATH")
+        sys.stdout.flush()
         subprocess.check_call(
-            [meson, "setup", "--reconfigure", str(builddir)],
-            cwd=builddir.parent,
+            [meson, "setup", "--reconfigure", str(builddir), sourcedir]
         )
     return 0
 

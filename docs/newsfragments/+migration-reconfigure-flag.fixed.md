@@ -1,0 +1,1 @@
+`python scripts/migrate_with_gprd_option.py --reconfigure <builddir>` works for a build directory outside the source tree. It used to stop with `Neither source directory ... contain a build file meson.build`.
