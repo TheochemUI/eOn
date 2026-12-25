@@ -175,6 +175,15 @@ Coordinates of Component 1
   2.35000000000000009   2.35000000000000009   2.35000000000000009 7   1
 ```
 
+Line 9 gives one mass, in u, for each block of atoms. For isotopes, write one
+block for each mass and repeat the symbol. HDO has the types O, H and H:
+
+```text
+3
+1 1 1
+15.995 1.008 2.014
+```
+
 If a file of version 2 or newer has single-axis masks (`1`, `2`, or `4`) on more
 than three atoms, `eonclient` logs a warning so legacy `1`-for-fixed files do
 not silently relax along `y` and `z`.

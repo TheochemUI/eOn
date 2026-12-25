@@ -10,7 +10,6 @@ aselite-era mini-Atoms type without requiring ASE.
 
 from __future__ import annotations
 
-import logging
 import math
 from typing import List, Sequence
 
@@ -18,8 +17,6 @@ import numpy as np
 import readcon
 
 from eon.geometry.cell import box_to_length_angle, length_angle_to_box
-
-logger = logging.getLogger("eon.structure")
 
 # (amu*angstrom^2/eV)^0.5 in seconds. The CON specification fixes the
 # constants to CODATA 2018.
@@ -136,7 +133,7 @@ class Structure:
     from-scratch ``Structure`` builds them in and the order every index-coupled
     sidecar (``mode.dat``, ``masses.dat``, ``direction.dat``, the Hessian,
     ``Prefactor.movedAtoms``) is written in. ``.con`` files store atoms grouped
-    by species, so :meth:`from_conframe` undoes the grouping through the ids
+    by species and mass, so :meth:`from_conframe` undoes the grouping through the ids
     rather than taking file order as given.
 
     Attributes
@@ -367,32 +364,18 @@ class Structure:
     ) -> "readcon.ConFrame":
         """Convert to a readcon ConFrame for writing.
 
-        Atoms go out in Structure order carrying their own ids. The writer
-        groups them by species; the ids are what :meth:`from_conframe` reads
-        the grouping back out of.
+        Atoms go out in Structure order carrying their own ids and masses. The
+        writer groups them by species and mass, so isotopes are separate
+        types; the ids are what :meth:`from_conframe` reads the grouping back
+        out of.
         """
         lengths, angles = box_to_length_angle(self.box)
         atom_ids = self.ids_or_sequential()
         forces = getattr(self, "forces", None)
         velocities = getattr(self, "velocities", None)
-        first_mass: dict[str, float] = {}
         atom_list = []
         for i in range(len(self)):
             fixed = [bool(self._free[i, a] < 0.5) for a in range(3)]
-            symbol = self.names[i]
-            mass = float(self.mass[i])
-            seen = first_mass.get(symbol)
-            if seen is None:
-                first_mass[symbol] = mass
-            elif seen != mass:
-                logger.info(
-                    "Collapsed mass of %s atom %s from %s to %s",
-                    symbol,
-                    i,
-                    mass,
-                    seen,
-                )
-                mass = seen
             kwargs = {}
             if forces is not None:
                 row = np.asarray(forces[i], dtype=float).reshape(3)
@@ -406,13 +389,13 @@ class Structure:
                 kwargs["vz"] = float(row[2])
             atom_list.append(
                 readcon.Atom(
-                    symbol=symbol,
+                    symbol=self.names[i],
                     x=float(self.r[i][0]),
                     y=float(self.r[i][1]),
                     z=float(self.r[i][2]),
                     fixed=fixed,
                     atom_id=int(atom_ids[i]),
-                    mass=mass,
+                    mass=float(self.mass[i]),
                     **kwargs,
                 )
             )
