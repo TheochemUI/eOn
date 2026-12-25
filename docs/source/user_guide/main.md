@@ -129,6 +129,11 @@ parallel = false
 single_threaded_client = true
 ```
 
+`parallel = false` also keeps the neighbour search of the built-in potentials on
+the compute thread. The environment variable `RGPOT_LINKCELL_THREADS` sets
+another number of threads for that search, and eOn leaves a value you set
+unchanged.
+
 The compute thread then drains the log queue itself, about every 100
 milliseconds and again whenever the client flushes or exits, so the records and
 their order match a default run. `single_threaded_client = true` with

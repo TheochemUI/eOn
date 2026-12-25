@@ -164,6 +164,7 @@ public:
                        double *U, double *variance, const double *box,
                        Matrix3d *stress) override {
     rgpot::ForceInput in{static_cast<size_t>(N), R, atomicNrs, box};
+    in.compute_stress = pot_.caps().stress;
     rgpot::ForceOut out{F, 0.0, 0.0};
     evaluateBatch(rgpot::ForceBatch{.nSystems = 1, .in = &in, .out = &out});
     *U = out.energy;
@@ -214,9 +215,11 @@ public:
     std::vector<rgpot::ForceOut> out;
     in.reserve(n);
     out.reserve(n);
+    const bool stress = pot_.caps().stress;
     for (size_t i = 0; i < n; ++i) {
       in.push_back(rgpot::ForceInput{static_cast<size_t>(nAtoms), positions[i],
                                      atomicNrs[i], boxes[i]});
+      in.back().compute_stress = stress;
       out.push_back(rgpot::ForceOut{forces[i], 0.0, 0.0});
     }
 
@@ -323,10 +326,10 @@ public:
 
   [[nodiscard]] const RPot &kernel() const noexcept { return pot_; }
 
-  /// Periodic pair kernels (Lennard-Jones and Morse) take one minimum
-  /// image per pair, so their pair cutoff is the distance every
-  /// perpendicular width must exceed. A nonperiodic pair kernel such as
-  /// ZBL, and the many-body and message-passing kernels, report 0.
+  /// The pair cutoff of a periodic pair kernel (Lennard-Jones and Morse).
+  /// The solid-state band asks for perpendicular widths above twice this
+  /// distance. A nonperiodic pair kernel such as ZBL, and the many-body and
+  /// message-passing kernels, report 0.
   [[nodiscard]] double minimumImageCutoff() const noexcept override {
     if constexpr (eonc::HessianRangeOf<RPot>::locality ==
                   eonc::HessianLocality::Pair) {

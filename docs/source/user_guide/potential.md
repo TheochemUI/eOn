@@ -73,7 +73,7 @@ EMT
 
 LJ {cite:p}`pot-jonesDeterminationMolecularFields1924`
 : Lennard-Jones in reduced units, served by `rgpot`. Neighbor pairs via
-  [vesin](neighbor_lists.md); timed by ASV
+  [linkcell](neighbor_lists.md); timed by ASV
   `TimeMinimizationLJCluster` (ljcluster).
 
 LJCluster {cite:p}`pot-jonesDeterminationMolecularFields1924`
@@ -81,7 +81,7 @@ LJCluster {cite:p}`pot-jonesDeterminationMolecularFields1924`
 
 Morse_Pt
 : Hard sphere morse potential for Platinum, served by `rgpot`. Neighbor
-  pairs via [vesin](neighbor_lists.md); timed by ASV `TimePointMorsePt` /
+  pairs via [linkcell](neighbor_lists.md); timed by ASV `TimePointMorsePt` /
   saddle / NEB Morse fixtures.
 
 ZBL
@@ -157,10 +157,10 @@ The default 0 keeps the shifted truncation. A width must lie in
 surface, so results with and without it do not compare directly.
 
 `pair_cutoff` sets that cutoff, in Angstrom, for the same potentials. The
-default 0 keeps each potential's own. A periodic cell finds pairs by the
-minimum image, so every cell width must exceed twice the cutoff; at 15
-Angstrom that rules out any cell narrower than 30 Angstrom. LJ cut at 2.2
-Angstrom with a 0.2 Angstrom switch:
+default 0 keeps each potential's own. A periodic cell may be smaller than
+twice the cutoff: every image within the cutoff counts. Only the solid-state
+band (`[Nudged Elastic Band] solid_state`) still asks for a cell wider than
+twice the cutoff. LJ cut at 2.2 Angstrom with a 0.2 Angstrom switch:
 
 ```{code-block} ini
 [Potential]
@@ -250,11 +250,8 @@ default. It leaves out the length-scale priors, and the fit takes longer.
   `Matter.energy_variance` returns it in Python.
 - The images of a band share one model, and one call evaluates them.
 
-The rgpot that the client is compiled against must have `GPRPot`. rgpot 3.8.0
-and older do not have it. eOn bundles 3.7.0, and the published wheels are built
-with that one, so `potential = gpr` stops there with a message that says so. To
-use this potential, install a newer rgpot where `pkg-config` finds it, and
-compile the client against it.
+The potential is `GPRPot` of rgpot, which eOn requires at 4.0.0 or newer. That
+version has it.
 
 The client opens the gpridge library at run time: `library_path`, then the
 environment variable `GPRIDGE_LIBRARY`, then the search path of the loader. The

@@ -12,6 +12,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 REPAIR = ROOT / "scripts" / "pyeonclient_repair_wheel.sh"
+NEIGHBOURS = ("liblinkcell.so", "libminimage.so")
 
 
 def _tool(name: str) -> bool:
@@ -22,9 +23,13 @@ def _tool(name: str) -> bool:
     not (_tool("gcc") and _tool("patchelf") and _tool("readelf")),
     reason="gcc, patchelf and readelf build the synthetic wheel",
 )
-@pytest.mark.parametrize(("version", "abi"), [("3.5.1", 4), ("3.7.0", 6)])
-def test_repair_renames_a_misnamed_rgpot(tmp_path: Path, version: str, abi: int):
-    """Use the embedded SONAME when the filename carries the project major."""
+@pytest.mark.parametrize(("version", "abi"), [("3.5.1", 4), ("4.0.0", 12)])
+@pytest.mark.parametrize("neighbours", [True, False])
+def test_repair_renames_a_misnamed_rgpot(tmp_path: Path, version: str, abi: int, neighbours: bool):
+    """Use the embedded SONAME when the filename carries the project major.
+
+    linkcell and minimage follow librgpot, and a wheel without them is refused.
+    """
     library = f"librgpot.so.{version}"
     public_name = f"librgpot.so.{abi}"
     private_name = f"libeon_rgpot.so.{abi}"
@@ -67,6 +72,9 @@ def test_repair_renames_a_misnamed_rgpot(tmp_path: Path, version: str, abi: int)
     (pkg / "pyeonclient-0.0.0.dist-info").mkdir()
     shutil.copy(src / library, pkg / "pyeonclient" / "librgpot.so.3")
     shutil.copy(src / "_core.so", pkg / "pyeonclient" / "_core.so")
+    if neighbours:
+        for name in NEIGHBOURS:
+            shutil.copy(src / library, pkg / "pyeonclient" / name)
     (pkg / "pyeonclient-0.0.0.dist-info" / "RECORD").write_text("")
     whl = tmp_path / "pyeonclient-0.0.0-py3-none-any.whl"
     with zipfile.ZipFile(whl, "w") as z:
@@ -84,6 +92,10 @@ def test_repair_renames_a_misnamed_rgpot(tmp_path: Path, version: str, abi: int)
         capture_output=True,
         check=False,
     )
+    if not neighbours:
+        assert proc.returncode != 0
+        assert "carries librgpot but not liblinkcell.so" in proc.stderr
+        return
     assert proc.returncode == 0, proc.stdout + proc.stderr
     out = tmp_path / "out"
     with zipfile.ZipFile(whl) as z:
@@ -92,6 +104,9 @@ def test_repair_renames_a_misnamed_rgpot(tmp_path: Path, version: str, abi: int)
     private = libs / private_name
     assert private.is_file()
     assert not list((out / "pyeonclient").glob("librgpot.so*"))
+    for name in NEIGHBOURS:
+        assert (libs / name).is_file()
+        assert not (out / "pyeonclient" / name).exists()
     core_need = subprocess.check_output(
         ["readelf", "-d", str(out / "pyeonclient" / "_core.so")],
         text=True,

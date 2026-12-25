@@ -156,12 +156,7 @@ def test_windows_client_stays_an_archive_and_ships_wheel_dlls():
     )
     assert "cppc.get_supported_arguments(['-Wno-unused-parameter'])" in py_meson
     wrap = WRAP.read_text(encoding="utf-8")
-    assert "rgpot-windows-link-whole.patch" in wrap
     assert "rgpot-windows-flang-rt.patch" in wrap
-    whole = (
-        ROOT / "subprojects" / "packagefiles" / "rgpot-windows-link-whole.patch"
-    ).read_text(encoding="utf-8")
-    assert "link_whole: [rgpot_core]" in whole
     flang = (
         ROOT / "subprojects" / "packagefiles" / "rgpot-windows-flang-rt.patch"
     ).read_text(encoding="utf-8")

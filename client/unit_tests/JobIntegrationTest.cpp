@@ -1212,13 +1212,11 @@ max_iterations = 200
 
   // The optimizer decides on correctly rounded reductions (eonc::exact) and
   // the mean force removed from each evaluation is an exact column sum.
-  // The LJ pair loop rounds the distance square and the 12-6 products with
-  // contraction off, and fuses only the explicit force update, on every
-  // ISA. The count is then the same for every compiler, Eigen release and
-  // vector width. Default LBFGS (auto_scale) adds an FD curvature probe on
-  // the first step of each minimize; the SVN dump recorded 1685 with an
-  // older path.
-  REQUIRE(forceCalls_ == 1640);
+  // rgpot adds the pair terms to the same bits on any number of threads, so
+  // the count does not depend on the machine's core count. Default LBFGS
+  // (auto_scale) adds an FD curvature probe on the first step of each
+  // minimize; the SVN dump recorded 1685 with an older path.
+  REQUIRE(forceCalls_ == 1638);
 
   // 50% acceptance ratio
   double ar = std::stod(results["acceptance_ratio"]);

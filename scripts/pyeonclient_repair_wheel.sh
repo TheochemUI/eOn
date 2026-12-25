@@ -171,8 +171,8 @@ repair_one() {
           # still missing. Try find under search roots (SONAME or so.N.X.Y).
           resolved="$(find ${search//:/ } -maxdepth 6 \( -name "$needed" -o -name "${needed}.*" \) 2>/dev/null | head -1 || true)"
         fi
-        # rgpot 3.7.0's file is librgpot.so.3.7.0 and its SONAME is
-        # librgpot.so.6. A copy named for the project version does not
+        # rgpot 4.0.0's file is librgpot.so.4.0.0 and its SONAME is
+        # librgpot.so.12. A copy named for the project version does not
         # match the NEEDED entry. Take the file whose SONAME does.
         if [[ -z "${resolved:-}" || ! -f "$resolved" ]] && [[ "$needed" == librgpot.so.* ]]; then
           local cand soname
@@ -273,7 +273,7 @@ repair_one() {
   # `import pyeonclient` failed with an undefined rgpot::D3Pot typeinfo.
   # pyeonclient bundles librgpot. It does not link the pip rgpot wheel.
   # The bundled copy takes one private SONAME, libeon_rgpot.so.N, with the
-  # same N the link recorded. rgpot 3.7.0 records librgpot.so.6.
+  # same N the link recorded. rgpot 4.0.0 records librgpot.so.12.
   local old_soname new_soname so needed
   declare -A soname_map=()
   while IFS= read -r -d '' so; do
@@ -301,6 +301,25 @@ repair_one() {
       echo "soname: ${src#"$work/"} -> ${libs_dir#"$work/"}/$new_soname"
     fi
   done
+  # librgpot opens linkcell and minimage by path from its own directory. No
+  # NEEDED entry names them, so the loops above leave them where meson-python
+  # put them. They follow librgpot, and a wheel without them fails at the
+  # first force call.
+  if [[ ${#soname_map[@]} -gt 0 ]]; then
+    local neighbour
+    for neighbour in liblinkcell.so libminimage.so; do
+      src="$(find "$work" -type f -name "$neighbour" -print -quit)"
+      if [[ -z "$src" ]]; then
+        echo "ERROR: the wheel carries librgpot but not $neighbour" >&2
+        exit 1
+      fi
+      if [[ "$src" != "$libs_dir/$neighbour" ]]; then
+        mv -f "$src" "$libs_dir/$neighbour"
+      fi
+      patchelf --set-rpath '$ORIGIN' "$libs_dir/$neighbour"
+      echo "neighbour: ${src#"$work/"} -> ${libs_dir#"$work/"}/$neighbour"
+    done
+  fi
   while IFS= read -r -d '' so; do
     for old_soname in "${!soname_map[@]}"; do
       new_soname="${soname_map[$old_soname]}"

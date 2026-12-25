@@ -120,6 +120,21 @@ static void keepBlasOnCaller() {
 #endif
 }
 
+// librgpot opens linkcell on the first neighbour search, and linkcell starts
+// a pool with one thread per core. [Main] parallel = false promises that no
+// worker thread starts. A width the user has set stays.
+static void keepNeighbourSearchOnCaller() {
+  constexpr const char *key = "RGPOT_LINKCELL_THREADS";
+  if (std::getenv(key) != nullptr) {
+    return;
+  }
+#ifdef _WIN32
+  _putenv_s(key, "1");
+#else
+  setenv(key, "1", 0);
+#endif
+}
+
 void printSystemInfo() {
   auto *log = eonc::log::get();
   QUILL_LOG_INFO(log, "eOn Client");
@@ -207,6 +222,7 @@ static int eonClientMain(int argc, char **argv) {
     const auto &mainOpts = parameters.main_options();
     if (!mainOpts.parallel) {
       keepBlasOnCaller();
+      keepNeighbourSearchOnCaller();
     }
     const bool conflict = mainOpts.singleThreadedClient && mainOpts.parallel;
     const auto wanted = mainOpts.singleThreadedClient && !conflict

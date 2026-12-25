@@ -721,11 +721,21 @@ TEST_CASE("Potential isThreadSafe defaults to true",
   REQUIRE(eonc::potAllowsSharedInstance(*pot));
 }
 
-TEST_CASE("rgpot LJ asks for an instance per thread",
+TEST_CASE("rgpot LJ serves several threads from one instance",
           "[potential][thread_safety]") {
   Parameters params;
   auto pot = eonc::helpers::sharePotential(
       eonc::helpers::makePotential(PotType::LJ, params));
+  REQUIRE(pot->isThreadSafe());
+  REQUIRE(pot->isSharedInstanceThreadSafe());
+  REQUIRE_FALSE(pot->needsPerImageInstance());
+}
+
+TEST_CASE("rgpot Morse asks for an instance per thread",
+          "[potential][thread_safety]") {
+  Parameters params;
+  auto pot = eonc::helpers::sharePotential(
+      eonc::helpers::makePotential(PotType::MORSE_PT, params));
   REQUIRE(pot->isThreadSafe() == false);
   REQUIRE(pot->isSharedInstanceThreadSafe() == false);
   REQUIRE(pot->needsPerImageInstance());

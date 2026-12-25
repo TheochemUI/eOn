@@ -27,10 +27,12 @@ Adding a new empirical kernel should go to rgpot first.
 
 `eonc::VesinNeighbors` stays in eOn. Metatomic calls `vesin_neighbors`
 directly and does not use that wrapper, so Metatomic is not the only
-consumer of vesin headers. Wrap builds take vesin from the rgpot
-subproject. Builds against an installed rgpot still compile eOn's
-vendored translation unit, because an installed `rgpot.pc` does not
-export vesin headers. Moving the wrapper into rgpot would be an rgpot
+consumer of vesin headers. Without an installed vesin, eOn compiles
+its own vendored translation unit. rgpot does not carry vesin: its
+potentials find neighbours with linkcell and minimage, which `librgpot`
+opens at run time from its own directory. A wrap build makes both from
+the subprojects that eOn builds anyway and installs them beside
+`librgpot`. Moving the wrapper into rgpot would be an rgpot
 API change, not a deletion of `client/thirdparty/vesin`.
 
 ## Adding a kernel

@@ -324,8 +324,7 @@ jobs:
                   if source.extractfile(f"{root}/{name}").read() != selected:
                       raise SystemExit(f"{archive.name} has incorrect {name}")
               for name in (
-                  "subprojects/rgpot/engines/meson.build",
-                  "subprojects/rgpot/CppCore/rgpot/PotentialCache.cc",
+                  "subprojects/rgpot/meson.build",
                   "subprojects/readcon-core/include/readcon-core.hpp",
                   "subprojects/readcon-core/meson.build",
               ):
@@ -362,7 +361,7 @@ jobs:
           python -m pip install -U pip
           whl=$(find wheelhouse -name 'pyeonclient-*.whl' ! -name '*+metatomic*' | head -1)
           test -n "${whl}"
-          python -m pip install "rgpot>=3.7.0" "${whl}" numpy readcon
+          python -m pip install "rgpot>=4.0.0" "${whl}" numpy readcon
           python scripts/pyeonclient_joint_import.py
 
   publish:
