@@ -70,8 +70,8 @@ requires = [
     # From 1.13 on, meson passes C warning flags to its first check of every
     # clang-based compiler. flang, the Fortran compiler on Windows, stops with
     # "Only `-Werror` is supported currently".
-    "meson>=1.3,<1.13; platform_system == 'Windows'",
-    "meson>=1.3; platform_system != 'Windows'",
+    "meson>=1.8.1,<1.13; platform_system == 'Windows'",
+    "meson>=1.8.1; platform_system != 'Windows'",
     "ninja",
     "numpy>=1.26.4",
     "nanobind>=2.2,<3",

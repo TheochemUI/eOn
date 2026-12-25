@@ -120,9 +120,9 @@ def test_each_windows_build_environment_takes_a_meson_that_accepts_flang():
     requires = tomllib.loads(PYPROJECT.read_text(encoding="utf-8"))["build-system"][
         "requires"
     ]
-    assert '"meson>=1.3,<1.13"' in before
-    assert "meson>=1.3,<1.13; platform_system == 'Windows'" in requires
-    assert "meson>=1.3; platform_system != 'Windows'" in requires
+    assert '"meson>=1.8.1,<1.13"' in before
+    assert "meson>=1.8.1,<1.13; platform_system == 'Windows'" in requires
+    assert "meson>=1.8.1; platform_system != 'Windows'" in requires
     metatomic = (ROOT / ".github" / "workflows" / "ci_metatomic.yml").read_text(
         encoding="utf-8"
     )

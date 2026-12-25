@@ -182,7 +182,7 @@ eOn's unit.
 
 - **Rust** >= 1.88 (provided by pixi via conda-forge)
 - **cbindgen** >= 0.29 (installed via `cargo install cbindgen`)
-- **Meson** >= 1.8.0
+- **Meson** >= 1.8.1
 - **CMake**, except on Windows: the gzip support of `readcon-core` builds
   zlib-ng with it
 
