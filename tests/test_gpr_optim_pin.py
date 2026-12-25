@@ -1,8 +1,13 @@
 """The GP dimer checkout stays untracked, and eOn does not carry its wrap."""
 
+import os
 import re
 import subprocess
+import sys
 from pathlib import Path
+
+import pytest
+import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -52,3 +57,42 @@ def test_gp_dimer_workflow_does_not_use_a_private_key():
     assert "SUBMODULE_PRIVATE" not in workflow
     assert "ssh-private-key" not in workflow
     assert "AtomicGPDimer" in workflow
+
+
+def test_a_skipped_gp_dimer_step_fails_the_workflow():
+    workflow = yaml.safe_load(
+        (ROOT / ".github" / "workflows" / "ci_build_gprd.yml").read_text()
+    )
+    steps = workflow["jobs"]["gprd-integration"]["steps"]
+    last = steps[-1]
+    assert last["if"] == "${{ !cancelled() }}"
+    outcomes = {
+        "BUILD": "${{ steps.build.outcome }}",
+        "DIMER": "${{ steps.dimer.outcome }}",
+    }
+    assert last["env"] == outcomes
+    assert {step["id"] for step in steps if "id" in step} == {"build", "dimer"}
+    for build, dimer, code in (
+        ("success", "success", 0),
+        ("skipped", "skipped", 1),
+        ("success", "skipped", 1),
+        ("success", "failure", 1),
+    ):
+        env = {"PATH": os.environ["PATH"], "BUILD": build, "DIMER": dimer}
+        ran = subprocess.run(["bash", "-e", "-c", last["run"]], env=env)
+        assert ran.returncode == code, (build, dimer)
+
+
+@pytest.mark.parametrize(
+    ("cases", "code"),
+    [
+        ('<testcase name="a"/>', 0),
+        ('<testcase name="a"/><testcase name="b"><skipped message="m"/></testcase>', 1),
+        ("", 1),
+    ],
+)
+def test_a_skipped_gp_dimer_test_fails_the_workflow(tmp_path, cases, code):
+    report = tmp_path / "report.xml"
+    report.write_text(f"<testsuites><testsuite>{cases}</testsuite></testsuites>")
+    script = ROOT / "scripts" / "check_no_skipped_tests.py"
+    assert subprocess.run([sys.executable, str(script), str(report)]).returncode == code
