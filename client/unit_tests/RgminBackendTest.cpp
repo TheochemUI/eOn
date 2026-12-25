@@ -352,8 +352,6 @@ TEST_CASE("opt_backend = rgmin relaxes a displaced LJ cluster",
   REQUIRE(matter.getPotentialEnergy() == Catch::Approx(eMin).margin(0.01));
 }
 
-#if RGMIN_ABI_VERSION_MINOR >= 32
-
 namespace {
 
 // fcc Pt, 3 x 3 x 3 cells, one vacancy, every atom pushed off its site.
@@ -437,8 +435,6 @@ TEST_CASE("Xtsci.precon = rgmin_exp refuses a host Hessian step",
   matter.con2matter(std::string("reactant.con"));
   REQUIRE_THROWS_AS(matter.relax(/*quiet=*/true), std::invalid_argument);
 }
-
-#endif
 
 namespace {
 

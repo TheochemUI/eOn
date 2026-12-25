@@ -183,10 +183,10 @@ semi-implicit Euler and the parameters of Table 1 in that paper
 ``dt_min = 0.02 dt0``), where ``dt0`` is ``time_step``. On an uphill
 step it moves half a step back and zeroes the velocity. Inside the first
 ``N_delay`` steps an uphill step leaves ``dt`` and ``alpha`` alone. The
-adapter selects it with ``rgmin_solver_set_fire_variant``, which needs
-rgmin ABI minor 27. ``rgmin_minimize_eindir`` takes no variant, so
-``fire2`` always runs on the session. ``method = fire`` keeps the FIRE
-1.0 schedule of Bitzek et al. (2006).
+adapter selects it with ``rgmin_solver_set_fire_variant``.
+``rgmin_minimize_eindir`` takes no variant, so ``fire2`` always runs on
+the session. ``method = fire`` keeps the FIRE 1.0 schedule of Bitzek et
+al. (2006).
 
 ``[Xtsci] qn_step``, ``precon``, and ``accept`` are the first-class
 knobs for an L-BFGS session. They map onto

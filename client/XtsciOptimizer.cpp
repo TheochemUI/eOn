@@ -331,11 +331,9 @@ rgmin_method_t method_from_name(const std::string &name) {
   if (name == "fire2") {
     return RGMIN_FIRE2;
   }
-#if RGMIN_ABI_VERSION_MINOR >= 29
   if (name == "quickmin") {
     return RGMIN_QUICKMIN;
   }
-#endif
   throw std::invalid_argument(
       "unknown Xtsci.method '" + name +
       "' (lbfgs, bfgs, sr1, sr2, newton, rfo, steepest, adam, pso, "
@@ -345,11 +343,8 @@ rgmin_method_t method_from_name(const std::string &name) {
 }
 
 bool is_dynamics(rgmin_method_t method) {
-  bool dynamics = method == RGMIN_FIRE || method == RGMIN_FIRE2;
-#if RGMIN_ABI_VERSION_MINOR >= 29
-  dynamics = dynamics || method == RGMIN_QUICKMIN;
-#endif
-  return dynamics;
+  return method == RGMIN_FIRE || method == RGMIN_FIRE2 ||
+         method == RGMIN_QUICKMIN;
 }
 
 // rgmin_control_t::istep. FIRE and quick-min read it as the time step,
@@ -418,16 +413,12 @@ XtsciOptimizer::~XtsciOptimizer() {
 }
 
 bool XtsciOptimizer::usesWolfeLbfgs() const {
-#if RGMIN_ABI_VERSION_MINOR >= 34
   const auto &opts = m_optConfig.opts;
   return method_from_name(m_method) == RGMIN_LBFGS &&
          m_objf->gradientMatchesEnergy() &&
          opts.xtsci.manifold == "euclidean" && !opts.xtsci.highs &&
          resolved_qn_step(opts) == "lbfgs" &&
          !is_host_precon(resolved_precon(opts));
-#else
-  return false;
-#endif
 }
 
 void XtsciOptimizer::ensureSolver(double a_maxMove) {
@@ -444,13 +435,6 @@ void XtsciOptimizer::ensureSolver(double a_maxMove) {
   }
   const auto &lbfgs = m_optConfig.opts.lbfgs;
   const rgmin_method_t method = method_from_name(m_method);
-#if RGMIN_ABI_VERSION_MINOR < 27
-  if (method == RGMIN_FIRE2) {
-    throw std::runtime_error(
-        "Xtsci.method = fire2 needs rgmin ABI minor 27 or newer for "
-        "rgmin_solver_set_fire_variant");
-  }
-#endif
   const auto step = resolved_qn_step(m_optConfig.opts);
   const auto &mani = m_optConfig.opts.xtsci.manifold;
   require_manifold_fits(mani, *m_objf, dim);
@@ -493,13 +477,11 @@ void XtsciOptimizer::ensureSolver(double a_maxMove) {
   if (solver == nullptr) {
     throw std::runtime_error(rgmin_last_error());
   }
-#if RGMIN_ABI_VERSION_MINOR >= 27
   // The default RGMIN_FIRE2 schedule keeps the FIRE 1.0 parameters.
   // The variant reads dt0 from control.istep, so it follows create.
   if (method == RGMIN_FIRE2) {
     rgmin_solver_set_fire_variant(solver, RGMIN_FIRE_GUENOLE2020);
   }
-#endif
   if (step == "newton") {
     rgmin_solver_set_qn_step(solver, RGMIN_QN_NEWTON);
   } else if (step == "rfo") {
@@ -507,18 +489,14 @@ void XtsciOptimizer::ensureSolver(double a_maxMove) {
   } else {
     rgmin_solver_set_qn_step(solver, RGMIN_QN_LBFGS);
   }
-#if RGMIN_ABI_VERSION_MINOR >= 34
   if (usesWolfeLbfgs()) {
     // Compare scalar and exponential inverse-Hessian seeds with the same
     // strong Wolfe search. The host sets the per-atom move limit in step().
     if (rgmin_solver_set_lbfgs_wolfe(solver) != 0) {
       throw std::runtime_error(rgmin_last_error());
     }
-#if RGMIN_ABI_VERSION_MINOR >= 36
     rgmin_solver_set_geometry_step(solver, 0);
-#endif
   }
-#endif
   const auto accept =
       energyTests ? resolved_accept(m_optConfig.opts) : std::string("none");
   if (!energyTests && method == RGMIN_LBFGS) {
@@ -595,7 +573,6 @@ void XtsciOptimizer::ensureSolver(double a_maxMove) {
 // of r_nn since the last one, the rebuild rule of Packwood et al. The
 // estimated mu is carried over, so a rebuild costs no force call.
 void XtsciOptimizer::refreshExpPrecon() {
-#if RGMIN_ABI_VERSION_MINOR >= 32
   if (m_preconRnn > 0.0) {
     const Eigen::VectorXd d = m_objf->difference(m_x, m_preconAt);
     double moved = 0.0;
@@ -624,10 +601,6 @@ void XtsciOptimizer::refreshExpPrecon() {
   }
   m_preconAt = m_x;
   m_preconRnn = pairs.r_nn;
-#else
-  throw std::runtime_error(
-      "Xtsci.precon = rgmin_exp needs rgmin ABI minor 32 or newer");
-#endif
 }
 
 int XtsciOptimizer::step(double a_maxMove) {
