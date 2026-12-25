@@ -1,0 +1,1 @@
+`test_socket_nwchem` passes again with NWChem 7.2.3. Its reference energy came from an older conversion factor and was 5.8e-5 eV off, and its reference forces were rounded more coarsely than the test allows. The new values come from NWChem run by itself.

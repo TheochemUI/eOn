@@ -44,15 +44,19 @@ protected:
 
 TEST_CASE_METHOD(SocketNWChemPotTest, "SocketNWChemPot against reference data",
                  "[PotTest][SocketNWChem]") {
-  const double expected_energy = -7078.99177203005;
+  // From NWChem 7.2.3 run by itself on this geometry: the SCF energy in
+  // Hartree, and the unrounded gradient of its run-time database converted
+  // with the CODATA 2018 factors of SocketNWChemPot. ASE converts with CODATA
+  // 2014, which is 5.8e-5 eV off here, and the gradient that NWChem prints has
+  // six decimals, which is coarser than the threshold.
+  const double expected_energy = -260.148151424 * 27.211386245988;
   AtomMatrix expected_forces(9, 3);
-  expected_forces << -3.35282162e+00, 2.62823327e+00, -1.69692821e-03,
-      1.02335056e+00, 7.20474582e-01, -5.14220671e-05, 1.49756486e+00,
-      -3.49562070e+00, 1.23412961e-03, -9.80361709e-01, -1.12871437e-01,
-      1.13128548e-03, 1.12028115e+00, -4.64032733e-01, -1.23412961e-03,
-      6.30074588e-01, -9.88846350e-02, -5.48159235e-01, 6.29766056e-01,
-      -9.81647261e-02, 5.47336482e-01, -2.84106921e-01, 4.60073234e-01,
-      -5.10672548e-01, -2.83695544e-01, 4.60793143e-01, 5.12060944e-01;
+  expected_forces << -3.352826613, 2.628248765, -0.001695580, 1.023351909,
+      0.720467830, -0.000062304, 1.497568806, -3.495632382, 0.001234944,
+      -0.980349379, -0.112858275, 0.001145322, 1.120262497, -0.464042033,
+      -0.001219418, 0.630050718, -0.098896360, -0.548170046, 0.629762397,
+      -0.098154905, 0.547353744, -0.284124394, 0.460063668, -0.510669548,
+      -0.283695942, 0.460803692, 0.512082885;
 
   double calculated_energy = 0.0;
   AtomMatrix calculated_forces = MatrixXd::Zero(matter->numberOfAtoms(), 3);
