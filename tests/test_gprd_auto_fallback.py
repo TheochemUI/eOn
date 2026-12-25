@@ -134,16 +134,35 @@ def test_enabled_configure_stops_when_minimage_cannot_be_fetched(tmp_path: Path)
     assert "7ce993f" in result.stdout or "buildable" in result.stdout or "Git" in result.stdout
 
 
+def _has_c_compiler() -> bool:
+    names = ("cc", "gcc", "clang", "cl")
+    return bool(os.environ.get("CC")) or any(shutil.which(name) for name in names)
+
+
+@pytest.mark.parametrize(
+    "languages",
+    [
+        "",
+        # A stored compiler refers to the meson environment.
+        pytest.param(
+            "'c', ",
+            marks=pytest.mark.skipif(not _has_c_compiler(), reason="no C compiler"),
+        ),
+    ],
+    ids=["no-language", "c"],
+)
 @pytest.mark.parametrize(
     ("stored", "mapped"),
     [("true", "enabled"), ("false", "disabled")],
 )
 def test_boolean_build_dir_reconfigures_after_migration(
-    tmp_path: Path, stored: str, mapped: str
+    tmp_path: Path, stored: str, mapped: str, languages: str
 ):
     src = tmp_path / "src"
     src.mkdir()
-    (src / "meson.build").write_text("project('bool-gprd', version: '0')\n")
+    (src / "meson.build").write_text(
+        f"project('bool-gprd', {languages}version: '0')\n"
+    )
     (src / "meson_options.txt").write_text(
         f"option('with_gprd', type: 'boolean', value: {stored})\n"
     )

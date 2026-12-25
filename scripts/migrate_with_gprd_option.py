@@ -13,6 +13,7 @@ build directory. Pass ``--reconfigure`` to run ``meson setup
 
 from __future__ import annotations
 
+import inspect
 import os
 import shutil
 import subprocess
@@ -49,10 +50,11 @@ def _reexec_under_meson() -> None:
 
 
 def migrate(builddir: Path) -> str:
-    from mesonbuild import coredata
+    from mesonbuild import build, coredata
     from mesonbuild.options import UserBooleanOption, UserFeatureOption
 
-    core = coredata.load(str(builddir))
+    env = build.load(str(builddir)).environment
+    core = env.coredata
     store = core.optstore
     key = None
     for candidate in store.options:
@@ -78,7 +80,12 @@ def migrate(builddir: Path) -> str:
         readonly=old.readonly,
     )
     store.options[key] = updated
-    coredata.save(core, str(builddir))
+    # From 1.13 on, meson stores references to the environment by name and
+    # needs the environment itself to write them.
+    if "env" in inspect.signature(coredata.save).parameters:
+        coredata.save(core, str(builddir), env)
+    else:
+        coredata.save(core, str(builddir))
     return mapped
 
 
