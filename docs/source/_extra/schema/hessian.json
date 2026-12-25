@@ -27,16 +27,23 @@
       "type": "number"
     },
     "fd_scheme": {
-      "default": "one_sided",
-      "description": "Finite-difference stencil of the assembled Hessian and of the Lanczos and Davidson Hessian-vector products: one_sided, central, or fourth (fourth_order, central4). min_mode_method = xtsci takes forward differences for one_sided and central differences for central and fourth.",
-      "enum": [
-        "one_sided",
-        "central",
-        "fourth",
-        "fourth_order",
-        "central4"
+      "anyOf": [
+        {
+          "enum": [
+            "one_sided",
+            "central",
+            "fourth",
+            "fourth_order",
+            "central4"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
       ],
-      "type": "string"
+      "default": null,
+      "description": "Finite-difference stencil of the assembled Hessian: one_sided, central, or fourth (fourth_order, central4). When it is not set, the instanton job uses central and every other job one_sided. Lanczos and Davidson Hessian-vector products use the fourth-order stencil for fourth, and forward differences for one_sided and central. min_mode_method = xtsci takes forward differences for one_sided and central differences for central and fourth."
     },
     "write_modes": {
       "default": true,

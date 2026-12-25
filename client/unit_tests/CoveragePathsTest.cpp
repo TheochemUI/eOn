@@ -22,6 +22,7 @@
 #include "eon/GeometryAnalysis.h"
 #include "eon/GlobalOptimizationJob.h"
 #include "eon/HelperFunctions.h"
+#include "eon/Hessian.h"
 #include "eon/IRACompare.h"
 #include "eon/ImprovedDimer.h"
 #include "eon/InstantonJob.h"
@@ -1810,6 +1811,79 @@ TEST_CASE("rate instanton climbs a short bead ladder", "[job][instanton]") {
   REQUIRE_FALSE(files.empty());
 }
 
+namespace {
+
+/// The reactant Hessian a rate job retains, with `scheme` as fd_scheme.
+std::vector<double> instantonReactantHessian(Parameters params,
+                                             const std::string &scheme) {
+  ParametersLoadAccess::hessian_options(params).fd_scheme = scheme;
+  std::filesystem::remove("instanton_reactant_hessian.dat");
+  eonc::Runtime runtime;
+  eonc::InstantonJob job(std::make_unique<Parameters>(params), runtime);
+  static_cast<void>(job.run());
+  std::ifstream in("instanton_reactant_hessian.dat");
+  std::vector<double> entries;
+  for (double value = 0.0; in >> value;) {
+    entries.push_back(value);
+  }
+  return entries;
+}
+
+} // namespace
+
+TEST_CASE("an instanton takes central differences unless fd_scheme is set",
+          "[job][instanton][hessian]") {
+  Workdir work;
+  static_cast<void>(work);
+  Parameters params = ljParams();
+  auto pot = eonc::helpers::sharePotential(
+      eonc::helpers::makePotential(PotType::LJ, params));
+  auto reactant = loadReactant(params, pot);
+  auto saddle = std::make_shared<Matter>(*reactant);
+  auto pos = saddle->getPositions();
+  pos(0, 0) += 0.8;
+  saddle->setPositions(pos);
+  REQUIRE(eonc::io::io_ok(reactant->matter2con("reactant.con", false)));
+  REQUIRE(eonc::io::io_ok(saddle->matter2con("saddle.con", false)));
+  ParametersLoadAccess::main_options(params).job = JobType::Instanton;
+  ParametersLoadAccess::instanton_options(params).mode = "rate";
+  ParametersLoadAccess::instanton_options(params).temperature = 200.0;
+  ParametersLoadAccess::instanton_options(params).beads = 4;
+  ParametersLoadAccess::instanton_options(params).max_iterations = 1;
+  ParametersLoadAccess::instanton_options(params).force_tolerance = 10.0;
+
+  REQUIRE(params.hessian_options().fd_scheme.empty());
+  const auto unset = instantonReactantHessian(params, "");
+  REQUIRE_FALSE(unset.empty());
+  REQUIRE(unset == instantonReactantHessian(params, "central"));
+  REQUIRE(unset != instantonReactantHessian(params, "one_sided"));
+  REQUIRE(unset != instantonReactantHessian(params, "fourth"));
+}
+
+TEST_CASE("a Hessian outside the instanton job stays one-sided when fd_scheme "
+          "is not set",
+          "[hessian]") {
+  Workdir work;
+  static_cast<void>(work);
+  Parameters params = ljParams();
+  auto pot = eonc::helpers::sharePotential(
+      eonc::helpers::makePotential(PotType::LJ, params));
+  auto matter = loadReactant(params, pot);
+  VectorXi atoms(1);
+  atoms << 0;
+  auto hessianWith = [&](const std::string &scheme) {
+    Parameters p(params);
+    ParametersLoadAccess::hessian_options(p).fd_scheme = scheme;
+    eonc::Hessian hessian(p, matter.get());
+    hessian.writeHessianFile(false);
+    return MatrixXd(hessian.getHessian(matter.get(), atoms));
+  };
+  const MatrixXd unset = hessianWith("");
+  REQUIRE(unset.rows() == 3);
+  REQUIRE(unset == hessianWith("one_sided"));
+  REQUIRE(unset != hessianWith("central"));
+}
+
 TEST_CASE("a recorded replica buffer refines the crossing",
           "[job][replica][coverage]") {
   Workdir work;
@@ -3113,6 +3187,9 @@ TEST_CASE("a bare path is evaluated and the crossover temperature is recorded",
   ParametersLoadAccess::instanton_options(params).max_iterations = 1;
   ParametersLoadAccess::instanton_options(params).force_tolerance = 10.0;
   ParametersLoadAccess::instanton_options(params).hessian_stride = 2;
+  // The atom sits at x = 0 and a backward step wraps to the far side of the
+  // cell, where this potential, which is not periodic, has another force.
+  ParametersLoadAccess::hessian_options(params).fd_scheme = "one_sided";
   eonc::InstantonJob job(pot, params);
   try {
     const auto files = job.run();

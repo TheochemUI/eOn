@@ -1522,13 +1522,19 @@ std::vector<std::string> InstantonJob::run(void) {
   std::array<bool, 3> rotationZero{{false, false, false}};
   std::array<double, 3> rotationResidual{{0.0, 0.0, 0.0}};
   bool rotationsKnown = false;
+  // The forward difference carries an error of first order in the step into
+  // every bead Hessian, and the rate takes the product of all of them.
+  Parameters hessianParams(params);
+  if (hessianParams.hessian_options().fd_scheme.empty()) {
+    ParametersLoadAccess::hessian_options(hessianParams).fd_scheme = "central";
+  }
   auto hessianWith = [&](const VectorXd &q, bool projectRotations,
                          const std::string &filename = std::string{}) {
     Matter m(*reactant);
     mw.place(q, m);
     MatrixXd out;
     if (filename.empty()) {
-      Hessian h(params, &m);
+      Hessian h(hessianParams, &m);
       h.writeHessianFile(false);
       out = h.getHessian(&m, mw.freeAtoms());
     } else {

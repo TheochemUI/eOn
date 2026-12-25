@@ -550,6 +550,25 @@ TEST_CASE("JSON round-trips every Instanton and Hessian key",
   REQUIRE_FALSE(lh.write_modes);
 }
 
+TEST_CASE("JSON and INI keep a missing fd_scheme apart from a set one",
+          "[params][json][hessian]") {
+  Parameters unset;
+  REQUIRE(unset.load_ini_text("[Main]\njob = instanton\n") == 0);
+  REQUIRE(unset.hessian_options().fd_scheme.empty());
+  const auto json = eonc::config::to_json(unset);
+  REQUIRE_FALSE(json.at("Hessian").contains("fd_scheme"));
+  Parameters loaded;
+  eonc::config::from_json(json, loaded);
+  REQUIRE(loaded.hessian_options().fd_scheme.empty());
+
+  Parameters set;
+  REQUIRE(set.load_ini_text("[Main]\njob = instanton\n"
+                            "[Hessian]\nfd_scheme = one_sided\n") == 0);
+  REQUIRE(set.hessian_options().fd_scheme == "one_sided");
+  eonc::config::from_json(eonc::config::to_json(set), loaded);
+  REQUIRE(loaded.hessian_options().fd_scheme == "one_sided");
+}
+
 TEST_CASE("JSON derives the thermostat times the way the ini does",
           "[params][json]") {
   // No path_pile_tau or andersen_collision_period: both loaders convert
