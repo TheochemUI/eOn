@@ -4,7 +4,8 @@ project(
     'eon',
     'cpp',
     version: run_command(['tools/gitversion.py'], check: true).stdout().strip(),
-    meson_version: '>= 1.8.0',
+    # 1.8.0 stops on a fallback with static: and a list of default_options:.
+    meson_version: '>= 1.8.1',
     default_options: [  #
         'buildtype=debugoptimized',
         'warning_level=0',
