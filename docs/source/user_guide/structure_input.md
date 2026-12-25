@@ -14,7 +14,7 @@ environment lacks it.
 ```bash
 pixi shell
 meson setup bbdir --prefix=$CONDA_PREFIX --libdir=lib --buildtype=release \
-  --force-fallback-for=nlohmann_json,hwy -Drgpot:with_mpi=enabled
+  --force-fallback-for=nlohmann_json,hwy
 meson compile -C bbdir
 meson test -C bbdir --suite eon
 ```

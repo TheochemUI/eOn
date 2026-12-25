@@ -90,14 +90,13 @@ This is the installation path that fails least often:
 # $CONDA_PREFIX/lib/x86_64-linux-gnu
 # without --libdir
 meson setup bbdir --prefix=$CONDA_PREFIX --libdir=lib --buildtype=release \
-  --force-fallback-for=nlohmann_json,hwy \
-  -Drgpot:with_mpi=enabled
+  --force-fallback-for=nlohmann_json,hwy
 meson compile -C bbdir
 meson test -C bbdir --suite eon
 meson install -C bbdir
 ```
 
-`-Drgpot:with_mpi=enabled` turns on calculator groups. eOn's own `-Dwith_mpi` is the AKMC client, not those groups. In-process CPMD also needs `libcpmdc` on the loader path. The client tests skip that engine when the library is absent.
+With an MPI library installed, add `-Drgpot:with_mpi=enabled` to the setup line to turn on calculator groups. The default and `dev-lite` environments have no MPI library, so setup with this option stops there with `Dependency "mpi" not found`. The `dev` environment has Open MPI on Linux and macOS. eOn's own `-Dwith_mpi` is the AKMC client, not those groups. In-process CPMD also needs `libcpmdc` on the loader path. The client tests skip that engine when the library is absent.
 
 `min_mode_method = gprdimer` links the GP dimer from a checkout of
 [gpridge](https://github.com/TheochemUI/gpridge), named `gpr_optim`
