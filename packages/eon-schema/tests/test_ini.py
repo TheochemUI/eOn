@@ -9,6 +9,7 @@ import pytest
 from eon_schema.config import (
     MainConfig,
     DimerConfig,
+    HessianConfig,
     PotentialConfig,
     XtsciConfig,
     allowed_keys,
@@ -227,3 +228,10 @@ def test_resolve_ini_with_rgconf_reports_unknown_and_multiline():
             "unix_socket_path = /tmp/nwchem.sock\n"
             "    continued\n"
         )
+
+
+def test_hessian_fd_scheme_is_written_only_when_set():
+    """A written default would override the instanton job's own default."""
+    assert "fd_scheme" not in model_to_ini_section(HessianConfig())
+    section = model_to_ini_section(HessianConfig(fd_scheme="one_sided"))
+    assert section["fd_scheme"] == "one_sided"
