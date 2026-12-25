@@ -112,10 +112,14 @@ eOn compiles against the C++ headers of this revision, version 0.3.0.
 gpridge 1.5.4 does not configure inside eOn. `-Dwith_gprd=auto` is the
 default: on Linux it links a checkout that configures, and leaves the GP
 dimer off otherwise. `-Dwith_gprd=enabled` stops configuration instead.
-A build directory that stored `with_gprd` as `true` or `false` rejects
-`meson setup --reconfigure` (`Option "with_gprd" value auto is not boolean`).
-Run `python scripts/migrate_with_gprd_option.py <builddir>` once: `true`
-becomes `enabled` and `false` becomes `disabled`.
+A build directory from eOn 3.4.0 stored `with_gprd` and `with_mpi` as
+`true` or `false` and rejects `meson setup --reconfigure`
+(`Option "with_gprd" value auto is not boolean`).
+Run `python scripts/migrate_with_gprd_option.py <builddir>` once. For both
+options, `true` becomes `enabled` and `false` becomes `disabled`. The script
+also stores the rgpot options that eOn needs and that rgpot gained since, so
+run it for a build directory from 3.5.0 or 3.6.0 too. Set up a new build
+directory in place of one from before 3.4.0.
 
 In a build without the GP dimer, asking for `gprdimer` stops the job, and
 the message names `-Dwith_gprd=enabled` and this checkout.

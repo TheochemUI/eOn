@@ -9,8 +9,8 @@ option('with_rgpot_mpi', type : 'feature', value : 'disabled',
 # is present and the subproject configures. A failed fetch leaves the
 # dimer off. enabled stops configuration instead.
 # docs/source/install/index.md names the checkout and its revision.
-# A build directory that still stores true or false rejects the feature
-# default auto. Map it once with
+# A build directory from eOn 3.4.0 or older stores true or false for
+# with_gprd and with_mpi and rejects the feature values. Map both once with
 #   python scripts/migrate_with_gprd_option.py <builddir>
 option('with_gprd', type : 'feature', value : 'auto',
        description : 'GP dimer (gprdimer). auto enables on Linux when subprojects/gpr_optim configures')

@@ -661,7 +661,7 @@
   listed it.
 - `with_gprd=auto` leaves the GP dimer off when the `gpr_optim` fetch fails. `with_gprd=enabled` still stops configuration.
 
-  A build directory that stored `with_gprd` as `true` or `false` rejects `meson setup --reconfigure` (`Option "with_gprd" value auto is not boolean`). `python scripts/migrate_with_gprd_option.py <builddir>` maps `true` to `enabled` and `false` to `disabled`, and the reconfigure then runs.
+  A build directory that stored `with_gprd` as `true` or `false` rejects `meson setup --reconfigure` (`Option "with_gprd" value auto is not boolean`). `python scripts/migrate_with_gprd_option.py <builddir>` maps `true` to `enabled` and `false` to `disabled`. It does not map `with_mpi`, which changed from a boolean to a feature in this release too, so the reconfigure of a build directory from 3.4.0 or older still stops there.
 - pyeonclient 0.4.1 carries the eOn 3.4.0 client. PyPI already held a 0.4.0 built from July sources, and the 0.4.0 publish of the 3.4.0 client left those files in place; the wheel publish now refuses a version the index already has.
 - pyeonclient builds with the default GP dimer: the min-mode bindings include `AtomicGPDimer.h` when `WITH_GPRD` is set.
 
