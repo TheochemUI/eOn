@@ -36,7 +36,7 @@ def main(argv: list[str]) -> int:
             "nanobind>=2.4,<3",
             # The range of pyproject-pyeonclient.toml on Windows, which this
             # environment serves when the build runs without isolation.
-            "meson>=1.3,<1.13",
+            "meson>=1.8.1,<1.13",
             "ninja",
             "meson-python",
         ]
