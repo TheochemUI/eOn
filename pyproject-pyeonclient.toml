@@ -12,7 +12,7 @@ dependencies = [
     "numpy>=1.26.4",
     # The bindings hand frames of the client to this package. Same bound as
     # pyproject.toml, which gives the reason.
-    "readcon>=0.27.3,<0.28",
+    "readcon @ git+https://github.com/lode-org/readcon-core.git@c177465a9869f9c552637925d84e58088812c9e1",
 ]
 classifiers = [
     "Development Status :: 4 - Beta",

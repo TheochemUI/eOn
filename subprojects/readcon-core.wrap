@@ -1,7 +1,7 @@
 [wrap-git]
 directory = readcon-core
 url = https://github.com/lode-org/readcon-core.git
-revision = v0.27.3
+revision = c177465a9869f9c552637925d84e58088812c9e1
 depth = 1
 patch_directory = readcon-core
 
