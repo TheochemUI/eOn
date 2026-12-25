@@ -17,6 +17,7 @@ on:
       - "subprojects/**"
       - "tests/test_one_pt.py"
       - "tests/test_gpr_optim_pin.py"
+      - "scripts/check_no_skipped_tests.py"
   pull_request:
     paths:
       - ".github/workflows/ci_build_gprd.yml"
@@ -28,6 +29,7 @@ on:
       - "subprojects/**"
       - "tests/test_one_pt.py"
       - "tests/test_gpr_optim_pin.py"
+      - "scripts/check_no_skipped_tests.py"
 permissions:
   contents: read
 env:
@@ -63,6 +65,7 @@ jobs:
         shell: bash
         run: command -v cbindgen || cargo install cbindgen
       - name: Install eon
+        id: build
         shell: pixi run bash -e {0}
         run: |
           # Default options. -Dwith_gprd=auto links the checkout on Linux.
@@ -73,10 +76,23 @@ jobs:
           -Dwith_tests=true
           meson install --skip-subprojects -C bbdir
       - name: Morse Pt GP dimer
+        id: dimer
         shell: pixi run bash -e {0}
         run: |
           python -m pip install -q 'pytest>=8' 'pytest-datadir>=1.5' 'sh>=2'
           python -m pytest \
             tests/test_gpr_optim_pin.py \
             tests/test_one_pt.py::test_morse_pt_gprdimer_matches_dimer_fewer_calls \
-            -q
+            -q -rs --junitxml=gprd-tests.xml
+          # pytest passes when a test is skipped, for example because there is
+          # no eonclient or it has no GP dimer.
+          python scripts/check_no_skipped_tests.py gprd-tests.xml
+      - name: The GP dimer was built and run
+        if: ${{ !cancelled() }}
+        env:
+          BUILD: ${{ steps.build.outcome }}
+          DIMER: ${{ steps.dimer.outcome }}
+        run: |
+          echo "build: $BUILD, GP dimer: $DIMER"
+          test "$BUILD" = success
+          test "$DIMER" = success
