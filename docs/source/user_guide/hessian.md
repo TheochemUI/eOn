@@ -37,7 +37,10 @@ displacement; default \(0.01\,\text{Å}\)).
 
 ### FD schemes (`[Hessian] fd_scheme`)
 
-**one_sided** (default) — forward difference, \(\sim M\) force evaluations for
+The instanton job uses `central` unless you set `fd_scheme`. Every other job
+uses `one_sided`. A value you set is used in every job.
+
+**one_sided** — forward difference, \(\sim M\) force evaluations for
 \(M = 3 N_\text{mobile}\) active DOF (plus one base gradient):
 
 $$H_{ij} \approx -\frac{F_j(x + h e_i) - F_j(x)}{h}$$
@@ -52,7 +55,9 @@ $$H_{ij} \approx -\frac{F_j(x + h e_i) - F_j(x - h e_i)}{2h}$$
 $$H_{ij} \approx -\frac{-F_j(x+2h e_i)+8F_j(x+h e_i)-8F_j(x-h e_i)+F_j(x-2h e_i)}{12h}$$
 
 One-sided is preferred for classical EAM AKMC cost; central reduces \(O(h)\) bias
-when validating prefactors. Fourth-order cancels the \(O(h^2)\) term as well.
+when validating prefactors. An instanton rate needs `central` or `fourth`: it
+multiplies the bias of every bead Hessian, see
+[the instanton page](project:instanton.md). Fourth-order cancels the \(O(h^2)\) term as well.
 The same `fd_scheme = fourth` value selects that stencil for Lanczos and
 Davidson Hessian-vector products. `one_sided` and `central` leave those
 products on the forward difference. The rgsaddle min-mode

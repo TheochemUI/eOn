@@ -348,12 +348,16 @@ json to_json(const Parameters &p) {
       {"phva_atoms", ParametersLoadAccess::hessian_options(p).phva_atoms},
       {"zero_freq_value",
        ParametersLoadAccess::hessian_options(p).zero_freq_value},
-      {"fd_scheme", ParametersLoadAccess::hessian_options(p).fd_scheme},
       {"resume", ParametersLoadAccess::hessian_options(p).resume},
       {"checkpoint_path",
        ParametersLoadAccess::hessian_options(p).checkpoint_path},
       {"write_modes", ParametersLoadAccess::hessian_options(p).write_modes},
   };
+  // Left out when not set, so that a reload still gets the job's own default.
+  if (!ParametersLoadAccess::hessian_options(p).fd_scheme.empty()) {
+    j["Hessian"]["fd_scheme"] =
+        ParametersLoadAccess::hessian_options(p).fd_scheme;
+  }
 
   // [Instanton]
   {

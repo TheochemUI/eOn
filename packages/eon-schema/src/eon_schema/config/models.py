@@ -3213,16 +3213,19 @@ class HessianConfig(BaseModel):
     zero_freq_value: float = Field(
         default=1e-6, description="The value assigned to zero frequencies."
     )
-    fd_scheme: Literal[
-        "one_sided", "central", "fourth", "fourth_order", "central4"
+    fd_scheme: Optional[
+        Literal["one_sided", "central", "fourth", "fourth_order", "central4"]
     ] = Field(
-        default="one_sided",
+        default=None,
         description=(
-            "Finite-difference stencil of the assembled Hessian and of the"
-            " Lanczos and Davidson Hessian-vector products: one_sided,"
-            " central, or fourth (fourth_order, central4). min_mode_method ="
-            " xtsci takes forward differences for one_sided and central"
-            " differences for central and fourth."
+            "Finite-difference stencil of the assembled Hessian: one_sided,"
+            " central, or fourth (fourth_order, central4). When it is not set,"
+            " the instanton job uses central and every other job one_sided."
+            " Lanczos and Davidson Hessian-vector products use the"
+            " fourth-order stencil for fourth, and forward differences for"
+            " one_sided and central. min_mode_method = xtsci takes forward"
+            " differences for one_sided and central differences for central"
+            " and fourth."
         ),
     )
     write_modes: bool = Field(

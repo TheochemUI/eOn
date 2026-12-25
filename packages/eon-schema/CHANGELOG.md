@@ -19,6 +19,10 @@
 
 - ``SaddleSearchConfig.confine_positive_min_force`` is
   ``confine_positive_min_move``, the key the client reads.
+- ``HessianConfig.fd_scheme`` defaults to ``None``, which is not written to
+  ``config.ini``. The client then uses ``central`` in the instanton job and
+  ``one_sided`` in every other job. The description no longer says that
+  ``central`` reaches the Lanczos and Davidson products.
 
 ### Fixed
 

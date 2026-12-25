@@ -332,6 +332,23 @@ stride keeps a Hessian on every stride-th bead and interpolates linearly
 between those anchors. That interpolation is an approximation: the rate
 formula uses the Hessian of every bead.
 
+The reactant, saddle and bead Hessians are finite differences of step
+`[Main] finite_difference`. The instanton job takes `central` differences
+unless you set `[Hessian] fd_scheme`; the other jobs that build a Hessian take
+`one_sided`. A value you set is always used:
+
+```ini
+[Hessian]
+fd_scheme = fourth
+```
+
+The error of `one_sided` grows with the step itself and enters the Hessian of
+every bead, so a small error of each Hessian becomes a large error of the
+rate. For H2 on Cu(110) (`potential = cuh2`, 64 beads, 100 K) and the default
+step of 0.01 Å, `one_sided` gives a rate 17.6 percent below that of `fourth`
+at 0.002 Å, and `central` one 1.2 percent above it. `central` costs no more
+here: the bead Hessians are a small part of the force calls.
+
 `half_ring` defaults to enabled. On an even bead count the potential is
 evaluated from one turning point to the other and copied onto the mirror.
 The reaction coordinate on that half stays monotone, so the search cannot
