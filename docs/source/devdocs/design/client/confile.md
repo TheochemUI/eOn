@@ -161,6 +161,15 @@ When `con2matter` reads a spec >= 2 frame containing single-axis masks (`1`,
 this bitmask rule so legacy `1`-for-fixed inputs are caught before relaxing
 unintended degrees of freedom.
 
+## Isotopes
+
+Line 9 holds one mass per type. `Matter` and `Structure` hold one mass per atom
+and hand it to the builder, which gives each mass of a symbol a type of its own.
+H and D in one structure are two types that both have the symbol `H`, and
+masses within 1e-8 u of each other are one type. The atom ids in column 5 put
+the atoms back in their order. The builder refuses an atom without a mass
+beside one of the same symbol that has a mass.
+
 ## CON version, labels and velocity units
 
 Client and server write CON version 4 and read versions 1 to 4. eOn 3.9 and
