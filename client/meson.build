@@ -1555,7 +1555,12 @@ else
     # meson applies subproject default_options only on the first configure
     # of a build directory, so a directory configured before this profile
     # changed silently keeps the old values and drops potentials. Fail
-    # here instead, naming the fix.
+    # here instead, naming the fix. "meson setup --reconfigure -D" rejects
+    # an option that rgpot gained since; "meson configure" accepts it.
+    _rgpot_option_fix = (
+        'Run "meson configure @0@ -Drgpot:@2@=true" and then '
+        + '"meson setup --reconfigure @0@ @1@", or wipe the build directory.'
+    )
     if not _rgpot_proj.get_variable('has_fortran')
         error(
             'rgpot subproject built without Fortran potentials. '
@@ -1566,15 +1571,21 @@ else
     if get_option('with_water') and not _rgpot_proj.get_variable('has_water')
         error(
             'rgpot subproject built without the flexible water kernels. '
-            + 'Reconfigure with -Drgpot:with_water=true, '
-            + 'or wipe the build directory.',
+            + _rgpot_option_fix.format(
+                meson.project_build_root(),
+                meson.project_source_root(),
+                'with_water',
+            ),
         )
     endif
     if not _rgpot_proj.get_variable('has_eam_table')
         error(
             'rgpot subproject built without the EAM table potential. '
-            + 'Reconfigure with -Drgpot:with_eam_table=true, '
-            + 'or wipe the build directory.',
+            + _rgpot_option_fix.format(
+                meson.project_build_root(),
+                meson.project_source_root(),
+                'with_eam_table',
+            ),
         )
     endif
     if get_option('with_serve')
