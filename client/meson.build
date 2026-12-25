@@ -457,11 +457,11 @@ if get_option('with_xtsci')
     endif
     _rgmin_req = true
 endif
-# 0.4.0: the rgmin_* names in rgmin.h. xtsci-optimize, the old name, is
-# not looked up; its xts.h is not installed by cargo cinstall.
+# 0.6.0 is the first release whose C interface has every function that
+# XtsciOptimizer calls. The strong Wolfe search of L-BFGS is the latest one.
 rgmin_dep = dependency(
     'rgmin',
-    version: '>=0.4.0',
+    version: '>=0.6.0',
     method: 'pkg-config',
     required: _rgmin_req,
     allow_fallback: false,

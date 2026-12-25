@@ -23,8 +23,8 @@
 
 #include <rgmin.h>
 
-#if RGMIN_ABI_VERSION_MINOR < 10
-#error "rgmin ABI minor 10 or newer is required for set_periodic"
+#if RGMIN_ABI_VERSION_MINOR < 45
+#error "rgmin 0.6.0 (ABI minor 45) or newer is required"
 #endif
 
 namespace {

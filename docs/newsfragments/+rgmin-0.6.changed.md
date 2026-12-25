@@ -1,0 +1,1 @@
+A client that links rgmin needs rgmin 0.6.0 or newer, the first release whose C interface has every function that the client calls; the build accepted an unreleased 0.4.0 before. `[Xtsci] manifold = mw_rigid` steps in the mass-weighted coordinates of the quotient, which states of rgmin before 0.5.0 do not have.

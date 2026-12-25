@@ -124,20 +124,14 @@ Both need a client that links rgmin. ``-Dwith_rgmin=auto`` (the
 default) links an rgmin found by pkg-config and changes nothing until an
 input selects it; ``-Dwith_rgmin=enabled`` makes a missing rgmin a
 configure error. ``-Dwith_xtsci=true`` is the deprecated spelling of
-``enabled``. The client needs rgmin 0.4.0 or newer, installed with
+``enabled``. The client needs rgmin 0.6.0 or newer, installed with
 
 ```{code-block} bash
 cargo cinstall --release --features capi --prefix="$PREFIX"
 ```
 
-rgmin 0.5.0 and newer install the C header and its DLPack dependency.
-With an older checkout that generates its header, copy the C++-compatible
-headers from that checkout into the same prefix:
-
-```{code-block} bash
-cp include/rgmin.h "$PREFIX/include/"
-cp -r include/dlpack "$PREFIX/include/"
-```
+This installs the library, its C header and the DLPack header that it
+includes.
 
 ``eonclient --features`` lists ``rgmin minimizers`` when it is linked.
 A client without rgmin rejects ``opt_backend = rgmin`` with an error

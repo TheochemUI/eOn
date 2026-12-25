@@ -19,7 +19,7 @@ jobs:
             rgsaddle_repo: OmniPotentRPC/rgsaddle
             rgsaddle_rev: 06c55c5c9e8308daac2c1d5860d828ecc9fa7be9
             rgmin_repo: OmniPotentRPC/rgmin
-            rgmin_rev: d76539dbe40695c0032e0d96a56e7932f2cc49ab
+            rgmin_rev: 731e48b67585519f5e2807ea02134cc0900e4212 # v0.6.0
           - label: saddle-0.8-with-instantons
             rgsaddle_repo: OmniPotentRPC/rgsaddle
             rgsaddle_rev: d6a21092e1014ec394ba94b6761e7bb0d1b2d562
@@ -70,8 +70,6 @@ jobs:
         run: command -v cbindgen || cargo install cbindgen
 
       - name: Install the selected C libraries
-        env:
-          BACKEND_CASE: ${{ matrix.label }}
         shell: pixi run bash -e {0}
         run: |
           set -euo pipefail
@@ -84,11 +82,6 @@ jobs:
           git -C "$RUNNER_TEMP/rgmin" checkout --detach "$RGMIN_REV"
           (cd "$RUNNER_TEMP/rgmin" && cargo cinstall --release --features capi \
             --prefix="$prefix" --libdir="$prefix/lib")
-          # The baseline rgmin revision requires the source headers.
-          if [[ "$BACKEND_CASE" == baseline ]]; then
-            cp "$RUNNER_TEMP/rgmin/include/rgmin.h" "$prefix/include/"
-            cp -r "$RUNNER_TEMP/rgmin/include/dlpack" "$prefix/include/"
-          fi
           cmp "$RUNNER_TEMP/rgmin/include/rgmin.h" "$prefix/include/rgmin.h"
           cmp "$RUNNER_TEMP/rgmin/include/dlpack/dlpack.h" "$prefix/include/dlpack/dlpack.h"
           if [[ "$SADDLE" == true ]]; then
