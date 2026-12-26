@@ -46,7 +46,7 @@ for idx, file_path in enumerate(file_paths):
         ax.plot(rc, energy, linestyle="", marker="o", color=color, alpha=alpha)
 
 # Labels and adjustments
-ax.set_xlabel("Reaction Coordinate, ($\AA$)")
+ax.set_xlabel(r"Reaction Coordinate, ($\AA$)")
 ax.set_ylabel("Energy, ($eV$)")
 ax.minorticks_on()
 ax.set_ylim(0, ax.get_ylim()[1])

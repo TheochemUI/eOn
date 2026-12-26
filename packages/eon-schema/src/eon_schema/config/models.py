@@ -2463,7 +2463,7 @@ class XtsciConfig(BaseModel):
         default="euclidean",
         description="Embedded manifold (rgmin_manifold_t).",
     )
-    """
+    r"""
     Euclidean is the default. Isolated molecules use
     ``rigid_quotient`` (Sella Cartesian \(R^{3N}/SE(3)\)) or
     ``mw_rigid`` (Page-McIver / Sella IRC Eckart). ``sphere`` is
