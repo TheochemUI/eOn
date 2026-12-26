@@ -256,6 +256,8 @@ def test_lineb_is_projected_without_duplicate_adapter_gets():
     }
     assert params_ssot.defaults_for("Lineb")["result_cache"] == ""
     assert params_ssot.defaults_for("Lineb")["beads"] == 0
+    assert params_ssot.defaults_for("Lineb")["molecular"] is False
+    assert params_ssot.defaults_for("Lineb")["adjacent_alignment"] is True
     assert params_ssot.defaults_for("Lineb")["spring"] == 0.1
 
     ini_gen = (

@@ -262,10 +262,6 @@ std::vector<std::string> LinebJob::run(void) {
 #endif
   const auto solveStart = pot->forceCallCounter.load();
   rginstanton_lineb_result_t result{};
-  if (o.adjacent_alignment && !o.molecular) {
-    throw std::runtime_error(
-        "lineb: adjacent_alignment requires molecular = true");
-  }
   const int32_t massMode =
       o.molecular
           ? (o.adjacent_alignment ? RGINSTANTON_LINEB_MASSES_MOLECULE_ADJACENT
@@ -410,7 +406,7 @@ std::vector<std::string> LinebJob::run(void) {
         {"hbar", o.hbar},
         {"boltzmann", o.boltzmann},
         {"molecular", o.molecular},
-        {"adjacent_alignment", o.adjacent_alignment},
+        {"adjacent_alignment", o.molecular && o.adjacent_alignment},
         {"beads", o.beads},
         {"iterations", result.iterations},
         {"action", result.action},

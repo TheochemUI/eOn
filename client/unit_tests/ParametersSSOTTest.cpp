@@ -522,7 +522,21 @@ TEST_CASE("Lineb projection loads defaults and refuses beads=1",
   REQUIRE(defaults.lineb_options().beads == 0);
   REQUIRE(defaults.lineb_options().spring == Catch::Approx(0.1));
   REQUIRE(defaults.lineb_options().endpoint_scale == Catch::Approx(0.2));
+  REQUIRE_FALSE(defaults.lineb_options().molecular);
+  REQUIRE(defaults.lineb_options().adjacent_alignment);
   REQUIRE(eonc::config::ssot_has_field("Lineb", "initial_path"));
+
+  // The fit to the first image only on request.
+  Parameters molecule;
+  REQUIRE(molecule.load_ini_text(
+              "[Main]\njob = lineb\n"
+              "[Lineb]\nenergy = 0.25\nmolecular = true\n") == 0);
+  REQUIRE(molecule.lineb_options().adjacent_alignment);
+  Parameters first;
+  REQUIRE(first.load_ini_text("[Main]\njob = lineb\n"
+                              "[Lineb]\nenergy = 0.25\nmolecular = true\n"
+                              "adjacent_alignment = false\n") == 0);
+  REQUIRE_FALSE(first.lineb_options().adjacent_alignment);
 
   Parameters pathOnly;
   REQUIRE(pathOnly.load_ini_text("[Main]\njob = minimization\n"

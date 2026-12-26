@@ -3251,10 +3251,6 @@ class LinebConfig(BaseModel):
         json_schema_extra={
             "allOf": [
                 {
-                    "if": {"required": ["adjacent_alignment"], "properties": {"adjacent_alignment": {"const": True}}},
-                    "then": {"required": ["molecular"], "properties": {"molecular": {"const": True}}},
-                },
-                {
                     "if": {"required": ["image_hessian_step"], "properties": {"image_hessian_step": {"exclusiveMinimum": 0}}},
                     "then": {"required": ["interpolated_hessian"], "properties": {"interpolated_hessian": {"const": True}}},
                 },
@@ -3342,15 +3338,19 @@ class LinebConfig(BaseModel):
     molecular: bool = Field(
         default=False,
         description=(
-            "false expands atom masses to coordinates. true uses molecule"
-            " alignment and needs every atom free."
+            "false expands atom masses to coordinates. true is for a free"
+            " molecule: it takes out rotation and translation by a fit of each"
+            " image to the one before it (see adjacent_alignment), and needs"
+            " every atom free."
         ),
     )
     adjacent_alignment: bool = Field(
-        default=False,
+        default=True,
         description=(
-            "With molecular = true, false fits every image to the first image"
-            " and true fits each image to its neighbour along the band."
+            "With molecular = true, true fits each image to the one before it"
+            " and false fits every image to the first one. false gives too large"
+            " an action and too low a rate for a molecule that turns far along"
+            " the band. The key does nothing with molecular = false."
         ),
     )
 
@@ -3358,12 +3358,6 @@ class LinebConfig(BaseModel):
     def validate_image_hessian_step(self):
         if self.image_hessian_step > 0 and not self.interpolated_hessian:
             raise ValueError("image_hessian_step requires interpolated_hessian")
-        return self
-
-    @model_validator(mode="after")
-    def validate_adjacent_alignment(self):
-        if self.adjacent_alignment and not self.molecular:
-            raise ValueError("adjacent_alignment requires molecular")
         return self
 
     @validator("beads")

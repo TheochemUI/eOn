@@ -578,7 +578,7 @@ CATALOG = {
         },
         {
           "capnp": "adjacent_alignment",
-          "default": False,
+          "default": True,
           "ordinal": 23,
           "snake": "adjacent_alignment",
           "type": "Bool"
