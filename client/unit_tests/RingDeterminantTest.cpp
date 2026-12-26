@@ -55,7 +55,8 @@ MatrixXd denseRing(const std::vector<MatrixXd> &hessians, double c) {
   MatrixXd j = MatrixXd::Zero(beads * f, beads * f);
   const MatrixXd eye = MatrixXd::Identity(f, f);
   for (long b = 0; b < beads; ++b) {
-    j.block(b * f, b * f, f, f) = hessians[static_cast<size_t>(b)] + 2.0 * c * eye;
+    j.block(b * f, b * f, f, f) =
+        hessians[static_cast<size_t>(b)] + 2.0 * c * eye;
     const long next = (b + 1) % beads;
     j.block(b * f, next * f, f, f) -= c * eye;
     j.block(next * f, b * f, f, f) -= c * eye;
@@ -134,8 +135,8 @@ PlantedRing plantedRing(long beads, long f, double c, double zero,
     ring.roundoff += eigenvalueError / std::abs(lambda(i));
   }
   // A central difference errs by mixing in neighbouring smooth modes.
-  VectorXd tau = complement * (es.eigenvectors().col(1) +
-                               0.05 * es.eigenvectors().col(2));
+  VectorXd tau =
+      complement * (es.eigenvectors().col(1) + 0.05 * es.eigenvectors().col(2));
   for (long b = 0; b < beads; ++b) {
     ring.cycle.push_back(tau.segment(b * f, f));
   }
@@ -265,9 +266,8 @@ TEST_CASE("well log-determinant sums the shifted spectrum",
   CHECK(calls == result.products);
 
   const MatrixXd indefinite = h - 1.0 * p;
-  CHECK_THROWS_AS(wellLogDet([&](const VectorXd &v) {
-                    return VectorXd(indefinite * v);
-                  },
-                             f, e, shifts, 0.05, 1),
-                  std::runtime_error);
+  CHECK_THROWS_AS(
+      wellLogDet([&](const VectorXd &v) { return VectorXd(indefinite * v); }, f,
+                 e, shifts, 0.05, 1),
+      std::runtime_error);
 }
