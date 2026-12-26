@@ -199,6 +199,13 @@ TEST_CASE("non-finite entries follow the documented dot and norm",
 
   const double zero[] = {0.0, 1.0};
   REQUIRE(std::isnan(eonc::safemath::safe_dot(positive, zero, 2)));
+
+  const Eigen::Vector2d inf_then_nan(inf, nan);
+  const Eigen::Vector2d nan_then_inf(nan, inf);
+  const Eigen::Vector2d lone_inf(inf, 2.0);
+  REQUIRE(std::isnan(eonc::safemath::blue_norm2(inf_then_nan)));
+  REQUIRE(std::isnan(eonc::safemath::blue_norm2(nan_then_inf)));
+  REQUIRE(eonc::safemath::blue_norm2(lone_inf) == inf);
 }
 #else
 TEST_CASE("non-finite entries follow rgsafemath", "[safemath]") {
@@ -217,6 +224,13 @@ TEST_CASE("non-finite entries follow rgsafemath", "[safemath]") {
                       rgsafemath_dot2(positive, negative, 2)));
   REQUIRE(same_number(eonc::safemath::blue_norm2(positive, 2),
                       rgsafemath_blue_norm2(positive, 2)));
+
+  const Eigen::Vector2d inf_then_nan(inf, nan);
+  const Eigen::Vector2d nan_then_inf(nan, inf);
+  const Eigen::Vector2d lone_inf(inf, 2.0);
+  REQUIRE(std::isnan(eonc::safemath::blue_norm2(inf_then_nan)));
+  REQUIRE(std::isnan(eonc::safemath::blue_norm2(nan_then_inf)));
+  REQUIRE(eonc::safemath::blue_norm2(lone_inf) == inf);
 }
 #endif
 
