@@ -135,7 +135,7 @@ the classical dimer angle.
 `min_mode_method = gprdimer` runs the Gaussian process dimer of
 {cite:t}`ss-goswamiEfficientImplementationGaussian2025`, with the adaptive
 pruning of {cite:t}`ss-goswamiAdaptivePruningIncreased2025b` under `use_prune`.
-It builds from a checkout of gpridge 0.3.0 in `subprojects/gpr_optim`;
+It builds from a checkout of gpridge in `subprojects/gpr_optim`;
 {doc}`../install/index` has the commands and the revision. Under
 `-Dwith_gprd=auto` (the default) a Linux build links a checkout that
 configures and leaves the dimer off otherwise. `-Dwith_gprd=enabled` stops

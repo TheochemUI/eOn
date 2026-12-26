@@ -13,6 +13,7 @@
 #define WIN32_LEAN_AND_MEAN
 #endif
 #include "eon/EonLogger.h"
+#include <linkcell.h>
 #ifdef _WIN32
 #include <windows.h>
 #endif
@@ -124,6 +125,10 @@ static void keepBlasOnCaller() {
 // a pool with one thread per core. [Main] parallel = false promises that no
 // worker thread starts. A width the user has set stays.
 static void keepNeighbourSearchOnCaller() {
+  // libgpridge calls eOn's linkcell directly. Rayon's own variable wins.
+  if (std::getenv("RAYON_NUM_THREADS") == nullptr) {
+    lc_set_threads(1);
+  }
   constexpr const char *key = "RGPOT_LINKCELL_THREADS";
   if (std::getenv(key) != nullptr) {
     return;

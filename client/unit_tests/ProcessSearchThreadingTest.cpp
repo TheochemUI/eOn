@@ -405,9 +405,17 @@ TEST_CASE("parallel = false leaves the logger thread and no worker",
 
 TEST_CASE("parallel = false ends a BLAS pool that started with the program",
           "[client][threads][process_search]") {
+#ifdef WITH_GPRD
+  const std::string minMode = GENERATE("dimer", "gprdimer");
+#else
+  const std::string minMode = "dimer";
+#endif
+  INFO(minMode);
   const fs::path dir = makeJobDir("blas", true);
-  writeProcessSearchConfig(dir, "parallel = false\n"
-                                "single_threaded_client = true");
+  writeProcessSearchConfig(dir,
+                           "parallel = false\n"
+                           "single_threaded_client = true",
+                           minMode);
   const ClientRun run = runClient(dir, true);
   INFO(run.describe());
 

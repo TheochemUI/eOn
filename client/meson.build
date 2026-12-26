@@ -380,7 +380,38 @@ rust_runtime_dlls = {}
 # carries copies of them.
 rgpot_neighbour_libs = {}
 
+# A checkout at subprojects/gpr_optim turns the GP dimer on under
+# -Dwith_gprd=auto (the default) on Linux. Without one the build leaves
+# min_mode_method=gprdimer off. docs/source/install/index.md names the
+# revision that builds here.
+_gprd_opt = get_option('with_gprd')
+_gprd_tree = fs.exists(meson.project_source_root() / 'subprojects' / 'gpr_optim' / 'meson.build')
+if _gprd_opt.enabled() and not _gprd_tree
+    error('with_gprd=enabled needs a checkout of https://github.com/TheochemUI/gpridge in subprojects/gpr_optim, at the revision docs/source/install/index.md names.')
+endif
+# auto: try the subproject and leave the dimer off when it cannot be
+# fetched. enabled: the same failure stops configuration.
+_gprd_try = _gprd_opt.enabled() or (
+    _gprd_opt.auto() and host_system == 'linux' and _gprd_tree
+)
+
 _rgsafemath_opt = get_option('with_rgsafemath')
+_rgsm_defaults = ['build_fortran=false', 'build_tests=false', 'with_highway=disabled']
+# gpridge needs the whole of rgsafemath. An rgpot that takes only its headers
+# would configure the wrap without the library, so this comes before rgpot.
+if _gprd_try and not dependency(
+    'rgsafemath',
+    version: '>=0.17.0',
+    method: 'pkg-config',
+    required: false,
+    allow_fallback: false,
+).found()
+    subproject(
+        'rgsafemath',
+        required: _gprd_opt,
+        default_options: _rgsm_defaults,
+    )
+endif
 with_rgsafemath = false
 if not _rgsafemath_opt.disabled()
     # wrap_mode=forcefallback takes the wrap. dependency() would build it with
@@ -392,19 +423,21 @@ if not _rgsafemath_opt.disabled()
     else
         rgsafemath_dep = dependency(
             'rgsafemath',
-            version: '>=0.10.1',
+            version: '>=0.17.0',
             method: 'pkg-config',
             required: false,
             allow_fallback: false,
         )
     endif
     if not rgsafemath_dep.found()
-        _rgsm_tree = fs.exists(meson.project_source_root() / 'subprojects' / 'rgsafemath' / 'meson.build')
+        # A build with the GP dimer has the tree because of gpridge. Its other
+        # jobs keep the rounding of a build without the GP dimer.
+        _rgsm_tree = not _gprd_try and fs.exists(meson.project_source_root() / 'subprojects' / 'rgsafemath' / 'meson.build')
         if _rgsafemath_opt.enabled() or _rgsm_wrap or _rgsm_tree
             _rgsm_proj = subproject(
                 'rgsafemath',
                 required: _rgsafemath_opt,
-                default_options: ['build_fortran=false', 'build_tests=false'],
+                default_options: _rgsm_defaults,
             )
             if _rgsm_proj.found()
                 rgsafemath_dep = _rgsm_proj.get_variable('rgsafemath_dep')
@@ -449,7 +482,7 @@ if not _rgsafemath_opt.disabled()
         _deps += rgsafemath_dep
         _args += ['-DEON_HAS_RGSAFEMATH']
     elif _rgsafemath_opt.enabled()
-        error('with_rgsafemath=enabled but rgsafemath >= 0.10.1 was not found via pkg-config or subprojects/rgsafemath.')
+        error('with_rgsafemath=enabled but rgsafemath >= 0.17.0 was not found via pkg-config or subprojects/rgsafemath.')
     endif
 endif
 
@@ -1887,46 +1920,34 @@ eonclib_sources += [
 # gpr_optim (+ nested rgpot) must not land in the shared pot-plugin dep set:
 # those plugins link with --no-undefined and would inherit HDF5/zlib (and
 # rgpot) link flags they do not need. Attach only to eonclib / executables.
-#
-# A checkout at subprojects/gpr_optim turns the GP dimer on under
-# -Dwith_gprd=auto (the default) on Linux. Without one the build leaves
-# min_mode_method=gprdimer off. docs/source/install/index.md names the
-# revision that builds here.
-_gprd_opt = get_option('with_gprd')
-_gprd_tree = fs.exists(meson.project_source_root() / 'subprojects' / 'gpr_optim' / 'meson.build')
-if _gprd_opt.enabled() and not _gprd_tree
-    error('with_gprd=enabled needs a checkout of https://github.com/TheochemUI/gpridge in subprojects/gpr_optim, at the revision docs/source/install/index.md names.')
-endif
-# auto: try the subproject and leave the dimer off when it cannot be
-# fetched. enabled: the same failure stops configuration.
-_gprd_try = _gprd_opt.enabled() or (
-    _gprd_opt.auto() and host_system == 'linux' and _gprd_tree
-)
 _gprd_extra_deps = []
 with_gprd = false
 if _gprd_try
     gprd_opts = {
-        'default_library': 'static',
-        'use_mkl': get_option('use_mkl'),
-        # The flags of this subproject apply to all of eOn. Its default
-        # -march=x86-64-v3 gives Eigen wider vectors, so other jobs, such as
-        # an NEB, would round differently than in a build without the GP dimer.
+        # gpridge refuses to install a static library.
+        'default_library': 'shared',
+        # The optimizer of the GP hyperparameters. Without its HiGHS solvers no
+        # fit with bounds succeeds. bindgen reads the HiGHS headers, so this
+        # build needs libclang.
+        'rgmin:rgmin_features': 'capi,highs',
+        # eOn does not call the annealing search, which needs cbindgen.
+        'use_anneal': 'disabled',
+        # The flags of gpridge apply to all of eOn. The default compiles Eigen
+        # without vector instructions, which changes the rounding of every job.
+        'scalar_eigen': false,
+        # The default -march=x86-64-v3 does the same through wider vectors.
         # -Dgpr_optim:simd_baseline=x86-64-v3 restores it.
         'simd_baseline': '',
+        'use_mkl': get_option('use_mkl'),
         # AtomicGPDimer does not use gpr_optim HDF5 logs; keep HDF5 off so
         # gpr_optim_deps do not require -lz in lean CI envs.
         'use_hdf5': false,
-        # The gpr_optim default looks up an installed rgmin and stops when
-        # that package is absent. Disabled keeps the C++ solvers.
-        'use_rgmin': 'disabled',
         'do_install': true,
         'buildtype': 'release',
         'linalg_backend': get_option('gprd_linalg_backend'),
-        # gpr_optim also builds a shared engine library, which eOn does not
-        # load. The minimage headers it compiles against are the overlay
-        # above, and the mi_* code sits in the umbrella Rust archive that
-        # only eOn's own targets link. Without this option that library
-        # stops the build on undefined mi_* symbols.
+        # libgpridge takes the functions of minimage, linkcell and
+        # readcon-core from the umbrella Rust archive, which only eOn's own
+        # targets link.
         'b_lundef': false,
     }
     libgprd_proj = subproject(
@@ -1936,8 +1957,8 @@ if _gprd_try
     )
     if libgprd_proj.found()
         with_gprd = true
-        libgprd = libgprd_proj.get_variable('gpr_optim_dep')
-        gprd_deps = libgprd_proj.get_variable('gpr_optim_deps')
+        libgprd = libgprd_proj.get_variable('gpridge_dep')
+        gprd_deps = libgprd_proj.get_variable('gpridge_deps')
         _args += ['-DWITH_GPRD']
         eonclib_sources += ['AtomicGPDimer.cpp', 'GPRHelpers.cpp']
         _gprd_extra_deps = [libgprd, gprd_deps]
