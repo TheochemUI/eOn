@@ -185,16 +185,31 @@ def test_loaded_golden_rewrites_the_same_bytes(tmp_path: Path):
     assert out.read_bytes() == golden
 
 
-def test_two_cu_masses_collapse_to_the_first(caplog: pytest.LogCaptureFixture):
-    structure = Structure(2)
-    structure.names = ["Cu", "Cu"]
-    structure.mass[:] = [63.5, 62.0]
+def test_isotopes_keep_their_masses_and_order(tmp_path: Path):
+    """H and D interleave, so the file has them in another order."""
+    structure = Structure(4)
+    structure.names = ["H", "H", "O", "H"]
+    structure.mass[:] = [2.014, 1.008, 15.995, 2.014]
+    structure.r[:, 0] = [0.0, 1.0, 2.0, 3.0]
     structure.box = np.eye(3) * 10.0
-    with caplog.at_level("INFO", logger="eon.structure"):
-        frame = structure.to_conframe()
-    assert frame.atoms[0].mass == 63.5
-    assert frame.atoms[1].mass == 63.5
-    assert any("Collapsed mass" in rec.message for rec in caplog.records)
+    path = tmp_path / "isotopes.con"
+    io.savecon(str(path), structure)
+    lines = path.read_text(encoding="utf-8").splitlines()
+    assert [int(word) for word in lines[7].split()] == [2, 1, 1]
+    assert [float(word) for word in lines[8].split()] == [2.014, 1.008, 15.995]
+    again = io.loadcon(str(path))
+    assert list(again.names) == structure.names
+    assert again.mass.tolist() == structure.mass.tolist()
+    assert again.r[:, 0].tolist() == structure.r[:, 0].tolist()
+
+
+def test_a_missing_mass_beside_a_mass_is_refused(tmp_path: Path):
+    structure = Structure(2)
+    structure.names = ["H", "H"]
+    structure.mass[:] = [1.008, 0.0]
+    structure.box = np.eye(3) * 10.0
+    with pytest.raises(ValueError, match="mass"):
+        io.savecon(str(tmp_path / "missing.con"), structure)
 
 
 def test_generation_zero_is_the_blob_and_later_ones_add_the_number():

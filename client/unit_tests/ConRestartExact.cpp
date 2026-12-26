@@ -18,6 +18,7 @@
 #include "eon/Parameters.h"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstdint>
 #include <cstdlib>
@@ -697,25 +698,52 @@ TEST_CASE("matter2convel matches the velocity golden", "[con][restart]") {
   fs::remove(tmp);
 }
 
-TEST_CASE("two Cu masses collapse to the first mass", "[con][mass]") {
+TEST_CASE("isotopes keep their masses and their order", "[con][mass]") {
+  // H and D interleave, so the file has the atoms in another order.
+  const std::array<int, 4> numbers{1, 1, 8, 1};
+  const std::array<double, 4> masses{2.014, 1.008, 15.995, 2.014};
   MatterHolder hold;
   auto &m = *hold.matter;
-  m.resize(2);
+  m.resize(4);
   m.setPeriodic(false);
   m.setCell(Matrix3d::Identity() * 10.0);
-  m.setAtomicNr(0, 29);
-  m.setAtomicNr(1, 29);
-  m.setMass(0, 63.5);
-  m.setMass(1, 62.0);
-  m.setAtomIndex(0, 1);
-  m.setAtomIndex(1, 2);
-  const auto tmp = fs::temp_directory_path() / "eon_two_cu_mass.con";
+  AtomMatrix pos = AtomMatrix::Zero(4, 3);
+  for (long i = 0; i < 4; ++i) {
+    m.setAtomicNr(i, numbers[static_cast<std::size_t>(i)]);
+    m.setMass(i, masses[static_cast<std::size_t>(i)]);
+    m.setAtomIndex(i, i + 1);
+    pos(i, 0) = static_cast<double>(i);
+  }
+  m.setPositions(pos);
+  const auto same = [&](const Matter &got) {
+    REQUIRE(got.numberOfAtoms() == 4);
+    for (long i = 0; i < 4; ++i) {
+      CAPTURE(i);
+      REQUIRE(got.getAtomicNr(i) == numbers[static_cast<std::size_t>(i)]);
+      REQUIRE(got.getMass(i) == masses[static_cast<std::size_t>(i)]);
+      // Reading wraps the position into the cell, which rounds it.
+      REQUIRE(std::lround(got.getPositions()(i, 0)) == i);
+    }
+  };
+
+  const auto tmp = fs::temp_directory_path() / "eon_isotopes.con";
   REQUIRE(eonc::io::io_ok(m.matter2con(tmp.string(), false)));
   MatterHolder back;
   REQUIRE(eonc::io::io_ok(back.matter->con2matter(tmp.string())));
-  REQUIRE(back.matter->getMass(0) == 63.5);
-  REQUIRE(back.matter->getMass(1) == 63.5);
+  same(*back.matter);
   fs::remove(tmp);
+
+  // A band goes through its own writer.
+  const auto band = fs::temp_directory_path() / "eon_isotopes_band.con";
+  const std::vector<std::shared_ptr<Matter>> path{std::make_shared<Matter>(m),
+                                                  std::make_shared<Matter>(m)};
+  const std::vector<eonc::io::ConFrameMetadata> metadata(2);
+  REQUIRE(
+      eonc::io::io_ok(eonc::io::writeNebPath(band.string(), path, metadata)));
+  MatterHolder first;
+  REQUIRE(eonc::io::io_ok(first.matter->con2matter(band.string())));
+  same(*first.matter);
+  fs::remove(band);
 }
 
 TEST_CASE("mid-run pos_cp restart matches an uninterrupted run",
