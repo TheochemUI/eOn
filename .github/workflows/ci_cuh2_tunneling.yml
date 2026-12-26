@@ -1,0 +1,61 @@
+name: CuH2 tunnelling rates
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - develop
+    paths:
+      - ".github/workflows/ci_cuh2_tunneling.yml"
+      - "client/LineIntegralTunneling*.cpp"
+      - "client/RingDeterminant.cpp"
+      - "client/Tunneling*.cpp"
+      - "client/unit_tests/CuH2LineIntegralTest.cpp"
+      - "docs/source/fig/data/cuh2_line_integral_*"
+      - "include/eon/LineIntegralTunneling*.h"
+      - "include/eon/RingDeterminant.h"
+      - "include/eon/Tunneling*.h"
+      - "subprojects/rgpot.wrap"
+  pull_request:
+    paths:
+      - ".github/workflows/ci_cuh2_tunneling.yml"
+      - "client/LineIntegralTunneling*.cpp"
+      - "client/RingDeterminant.cpp"
+      - "client/Tunneling*.cpp"
+      - "client/unit_tests/CuH2LineIntegralTest.cpp"
+      - "docs/source/fig/data/cuh2_line_integral_*"
+      - "include/eon/LineIntegralTunneling*.h"
+      - "include/eon/RingDeterminant.h"
+      - "include/eon/Tunneling*.h"
+      - "subprojects/rgpot.wrap"
+permissions:
+  contents: read
+jobs:
+  cuh2-tunnelling:
+    runs-on: ubuntu-latest
+    # The test takes about four CPU hours.
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: prefix-dev/setup-pixi@a0af7a228712d6121d37aba47adf55c1332c9c2e # v0.9.4
+        with:
+          cache: true
+          cache-write: true
+      - name: Install cbindgen
+        shell: bash
+        run: command -v cbindgen || cargo install cbindgen
+      - name: Build
+        shell: pixi run bash -e {0}
+        run: |
+          meson setup bbdir --prefix=$CONDA_PREFIX --libdir=lib --buildtype release \
+            -Dwith_slow_tests=true
+          meson compile -C bbdir
+      - name: Compare the rates with the committed tables
+        shell: pixi run bash -e {0}
+        run: |
+          meson test -C bbdir test_cuh2_line_integral --print-errorlogs --max-lines 100000

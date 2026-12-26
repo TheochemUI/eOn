@@ -3239,6 +3239,11 @@ if get_option('with_tests')
             ] + _relax_front
             _case_depends += [_test_exe]
         endif
+        # Compiled in every build. `meson test --suite eon` matches all tests of
+        # the project, so a suite of its own would not keep this one out.
+        if test.get(0) == 'test_cuh2_line_integral' and not get_option('with_slow_tests')
+            continue
+        endif
         test(
             test.get(0),
             _test_prog,
