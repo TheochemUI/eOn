@@ -276,6 +276,10 @@ public:
                                             const VectorXd &direction,
                                             const VectorXi &freeAtoms) override {
     if constexpr (eonc::HasHessianVectorImpl<RPot>) {
+      if (!eonc::offersAnalyticHessianVector(pot_)) {
+        return eonc::Potential::massWeightedHessianVectorProduct(
+            matter, direction, freeAtoms);
+      }
       if (direction.size() != 3 * freeAtoms.size()) {
         throw std::invalid_argument(
             "rgpot Hessian-vector product: direction does not match the free "

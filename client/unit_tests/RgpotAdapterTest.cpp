@@ -419,9 +419,12 @@ TEST_CASE("Adapter kernels without an analytic product report none",
   REQUIRE(eonc::io::io_ok(matter.con2matter(std::string("reactant.con"))));
   const VectorXi freeAtoms = VectorXi::LinSpaced(matter.numberOfAtoms(), 0,
                                                  matter.numberOfAtoms() - 1);
-  REQUIRE_THROWS_AS(pot->massWeightedHessianVectorProduct(
-                        matter, VectorXd::Ones(3 * freeAtoms.size()), freeAtoms),
-                    std::logic_error);
+  REQUIRE_THROWS_MATCHES(
+      pot->massWeightedHessianVectorProduct(
+          matter, VectorXd::Ones(3 * freeAtoms.size()), freeAtoms),
+      std::logic_error,
+      Catch::Matchers::Message(
+          "Potential::massWeightedHessianVectorProduct is not implemented"));
 }
 
 } /* namespace tests */
