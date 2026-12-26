@@ -1,0 +1,1 @@
+A build with the GP dimer gives the same results in all other jobs as a build without it. The bundled GP library compiled all of eOn for AVX2, which changed the rounding, and with it the path and the number of force calls of an NEB. `-Dgpr_optim:simd_baseline=x86-64-v3` brings the AVX2 build back.

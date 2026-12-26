@@ -140,6 +140,9 @@ It builds from a checkout of gpridge 0.3.0 in `subprojects/gpr_optim`;
 `-Dwith_gprd=auto` (the default) a Linux build links a checkout that
 configures and leaves the dimer off otherwise. `-Dwith_gprd=enabled` stops
 configuration instead. `-Dwith_gprd=disabled` omits the method.
+`[Main] parallel = false` keeps this search on the caller thread. Matrix
+products and OpenBLAS do not start workers, and a value of
+`OPENBLAS_NUM_THREADS` that is already set stays.
 
 ## Intrinsic reaction coordinate after the saddle
 

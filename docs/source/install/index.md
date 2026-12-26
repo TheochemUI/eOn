@@ -123,6 +123,11 @@ directory in place of one from before 3.4.0.
 In a build without the GP dimer, asking for `gprdimer` stops the job, and
 the message names `-Dwith_gprd=enabled` and this checkout.
 
+The GP library's default `-march=x86-64-v3` is left off. Passed through, it
+compiles the rest of eOn for AVX2, and other jobs then round differently than
+in a build without the GP dimer. `-Dgpr_optim:simd_baseline=x86-64-v3` brings
+that baseline back.
+
 The setup line already passes `--force-fallback-for=nlohmann_json,hwy`. The rolling distro section below says why a host `nlohmann_json` breaks the conda compiler, and why the Highway name is `hwy` rather than `libhwy`. The test line should finish with a fail count of 0.
 
 Update the subprojects after each `git pull`, then configure again:
