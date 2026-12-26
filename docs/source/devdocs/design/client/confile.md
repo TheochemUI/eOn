@@ -196,9 +196,12 @@ eOn's unit.
   zlib-ng with it
 
 The `readcon-core` library is fetched as a Meson subproject via
-`subprojects/readcon-core.wrap` and linked statically. The wrap pins v0.27.3,
+`subprojects/readcon-core.wrap` and linked statically. The wrap pins the
+unreleased 0.27.4 commit `c177465a9869f9c552637925d84e58088812c9e1`,
 and `client/meson.build` asks for `>=0.27.3` on both resolution paths.
-`eon/fileio.py` needs the companion `readcon` package at `>=0.27.3,<0.28`.
+`eon/fileio.py` needs the companion `readcon` package. `pyproject.toml`,
+`pyproject-pyeonclient.toml` and `pixi.toml` take that same commit from git,
+and `environment.yml` asks for `>=0.27.3,<0.28`.
 
 The bounds keep the two sides on one CON version, because a CON file goes both
 ways: the client reads the `pos.con` of the server, and the server reads the

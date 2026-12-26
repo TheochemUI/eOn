@@ -2497,9 +2497,10 @@ package:
   manager: pip
   platform: osx-arm64
   dependencies:
-    pydantic: '>=2.0'
+    pydantic: '>=2.0 ; extra == ''pydantic'''
     typing-extensions: '>=4.0'
     rgpycrumbs: '>=1.10.4 ; extra == ''rgpycrumbs'''
+    rgconf: '>=0.6.0 ; extra == ''rgconf'''
   url: ./packages/eon-schema
   hash: {}
   category: main
@@ -2789,14 +2790,13 @@ package:
   category: main
   optional: false
 - name: readcon
-  version: 0.27.3
+  version: 0.27.4
   manager: pip
   platform: osx-arm64
   dependencies:
-    readcon-chemfiles: ==0.27.3 ; extra == 'chemfiles'
-  url: https://files.pythonhosted.org/packages/ad/47/e670f4de7beb5651b3e3ebfc5d5f27ca78fc6fe80696b2e5c169d62ab886/readcon-0.27.3-cp312-cp312-macosx_11_0_arm64.whl
-  hash:
-    sha256: 6751bcc4564241b48c4a7d4dd2305d71ae7ffca1135b10eeb5bab89a38f1e812
+    readcon-chemfiles: ==0.27.4 ; extra == 'chemfiles'
+  url: git+https://github.com/lode-org/readcon-core.git@c177465a9869f9c552637925d84e58088812c9e1
+  hash: {}
   category: main
   optional: false
 - name: mpmath
@@ -6088,9 +6088,10 @@ package:
   manager: pip
   platform: linux-64
   dependencies:
-    pydantic: '>=2.0'
+    pydantic: '>=2.0 ; extra == ''pydantic'''
     typing-extensions: '>=4.0'
     rgpycrumbs: '>=1.10.4 ; extra == ''rgpycrumbs'''
+    rgconf: '>=0.6.0 ; extra == ''rgconf'''
   url: ./packages/eon-schema
   hash: {}
   category: main
@@ -6207,14 +6208,13 @@ package:
   category: main
   optional: false
 - name: readcon
-  version: 0.27.3
+  version: 0.27.4
   manager: pip
   platform: linux-64
   dependencies:
-    readcon-chemfiles: ==0.27.3 ; extra == 'chemfiles'
-  url: https://files.pythonhosted.org/packages/a4/31/0b0ac513228889da004b9b33eab47a2c7f096a3366a78e6c214b18096564/readcon-0.27.3-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
-  hash:
-    sha256: a80b5872a2c279eb323861d2029ed4d96ca0c5ad878cdd8d63c4c257a969d472
+    readcon-chemfiles: ==0.27.4 ; extra == 'chemfiles'
+  url: git+https://github.com/lode-org/readcon-core.git@c177465a9869f9c552637925d84e58088812c9e1
+  hash: {}
   category: main
   optional: false
 - name: pydantic-core

@@ -21,7 +21,11 @@ ROOT = Path(__file__).resolve().parents[1]
 #: The last releases that write CON version 3.
 OLDER_CON_VERSION = {"readcon": "0.23.2", "readcon-db": "0.2.5"}
 #: Releases that write CON version 4, as the client does.
-SAME_CON_VERSION = {"readcon": ("0.27.3",), "readcon-db": ("0.4.0",)}
+SAME_CON_VERSION = {"readcon": ("0.27.3", "0.27.4"), "readcon-db": ("0.4.0",)}
+#: The unreleased readcon 0.27.4 commit that the wrap and the git pins take.
+READCON_CANDIDATE = "c177465a9869f9c552637925d84e58088812c9e1"
+#: What that git pin stands for until 0.27.4 is released.
+CANDIDATE_BOUND = SpecifierSet(">=0.27.3,<0.28")
 #: The next release series. What it writes is not known here.
 NEXT_SERIES = {"readcon": "0.28.0", "readcon-db": "0.5.0"}
 
@@ -41,11 +45,23 @@ def _python_bounds() -> list[tuple[str, str, SpecifierSet]]:
         project = tomllib.loads((ROOT / path).read_text(encoding="utf-8"))
         for text in project["project"]["dependencies"]:
             requirement = Requirement(text)
-            if requirement.name in SAME_CON_VERSION:
-                bounds.append((path, requirement.name, requirement.specifier))
+            if requirement.name not in SAME_CON_VERSION:
+                continue
+            spec = requirement.specifier
+            if requirement.url is not None:
+                assert requirement.name == "readcon", (path, text)
+                assert requirement.url.endswith("@" + READCON_CANDIDATE), (path, text)
+                spec = CANDIDATE_BOUND
+            bounds.append((path, requirement.name, spec))
     pixi = tomllib.loads((ROOT / "pixi.toml").read_text(encoding="utf-8"))
     for name in SAME_CON_VERSION:
-        spec = SpecifierSet(pixi["pypi-dependencies"][name])
+        pin = pixi["pypi-dependencies"][name]
+        if isinstance(pin, dict):
+            assert name == "readcon", ("pixi.toml", pin)
+            assert pin.get("rev") == READCON_CANDIDATE, ("pixi.toml", pin)
+            spec = CANDIDATE_BOUND
+        else:
+            spec = SpecifierSet(pin)
         bounds.append(("pixi.toml", name, spec))
     for path in ("environment.yml", "scripts/run_coverage_python.sh"):
         text = (ROOT / path).read_text(encoding="utf-8")
@@ -57,9 +73,9 @@ def _python_bounds() -> list[tuple[str, str, SpecifierSet]]:
 
 def test_readcon_pin_is_0_27_and_frames_use_the_corpus():
     wrap = (ROOT / "subprojects" / "readcon-core.wrap").read_text(encoding="utf-8")
-    assert "revision = v0.27.3" in wrap
+    assert f"revision = {READCON_CANDIDATE}" in wrap
     overlay = ROOT / "subprojects" / "packagefiles" / "readcon-core" / "meson.build"
-    assert "version: '0.27.3'" in overlay.read_text(encoding="utf-8")
+    assert "version: '0.27.4'" in overlay.read_text(encoding="utf-8")
     meson = (ROOT / "client" / "meson.build").read_text(encoding="utf-8")
     assert "version: '>=0.27.3'" in meson
     db = (ROOT / "subprojects" / "readcon-db.wrap").read_text(encoding="utf-8")
