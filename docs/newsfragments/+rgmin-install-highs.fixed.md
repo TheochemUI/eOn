@@ -1,0 +1,1 @@
+The optimizer page installs rgmin with `--features capi,highs` and `--libdir`. With the command it gave before, a client built in a Pixi shell on Debian or Ubuntu did not link rgmin, `[Xtsci] highs = true` stopped the job, and a current gpridge that finds this rgmin could not fit its hyperparameters.
