@@ -26,6 +26,9 @@ def test_gpr_optim_wrap_is_not_in_the_tree():
         "subprojects/gpr_optim.wrap",
         "subprojects/rgmin.wrap",
         "subprojects/anneal.wrap",
+        "subprojects/core-math.wrap",
+        "subprojects/rgdesc.wrap",
+        "subprojects/rgsaddle.wrap",
         "subprojects/gpr_optim",
     )
     assert tracked.returncode == 0
@@ -34,6 +37,9 @@ def test_gpr_optim_wrap_is_not_in_the_tree():
         "subprojects/gpr_optim.wrap",
         "subprojects/rgmin.wrap",
         "subprojects/anneal.wrap",
+        "subprojects/core-math.wrap",
+        "subprojects/rgdesc.wrap",
+        "subprojects/rgsaddle.wrap",
         "subprojects/gpr_optim/meson.build",
     ):
         ignored = _git("check-ignore", "-q", path)

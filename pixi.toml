@@ -79,12 +79,12 @@ zizmor = { cmd = "uvx zizmor@1.30.1 .github", description = "Static analysis for
 
 [environments]
 cigen = { features = ["cigen"] }
-metatomic = {features = ["metatomic"]}
+metatomic = {features = ["metatomic", "gprd"]}
 dev-lite = {features = ["lint", "develop"]}
 dev-xtb = {features = ["lint", "develop", "xtb"]}
-dev = {features = ["lint", "develop", "nwchem", "metatomic", "xtb"]}
+dev = {features = ["lint", "develop", "nwchem", "metatomic", "xtb", "gprd"]}
 # ams is incompatible with metatomic
-dev-mta = {features = ["lint", "develop", "metatomic"]}
+dev-mta = {features = ["lint", "develop", "metatomic", "gprd"]}
 lammps = {features = ["lammps"]}
 ams = {features = ["ams"]}
 nwchem = {features = ["nwchem"]}
@@ -116,6 +116,15 @@ metatensor-torch = ">=0.10.0, <0.11"
 vesin-torch = ">=0.6.1, <0.7"
 vesin = ">=0.6.1, <0.7"
 metatrain = ">=2026.3, <2027"
+
+# The GP dimer (-Dwith_gprd) compiles rgmin with HiGHS. bindgen reads the HiGHS
+# headers through libclang and does not search the environment by itself.
+[feature.gprd.target.unix.dependencies]
+# 20 fits the libxml2 and the ICU of these environments.
+libclang = "20.*"
+
+[feature.gprd.target.unix.activation.env]
+LIBCLANG_PATH = "$CONDA_PREFIX/lib"
 
 [feature.ams.dependencies]
 boost-cpp = "*"
@@ -258,9 +267,10 @@ cmd = "EON_MTA_BENCH_SKIP_BUILD=1 bash scripts/run_metatomic_backend_bench.sh"
 description = "Regenerate docs figure from committed JSON only (no build)"
 cmd = "python scripts/plot_metatomic_backend_bench.py"
 
-[feature.metatomic.tasks.mkeon]
+[feature.gprd.tasks.mkeon]
 args = ["buildtype"]
-# setupeon lives on this feature. The old environment = "eon" named a
+# setupeon lives on this feature, because it builds the GP dimer and only
+# environments with this feature have libclang. The old environment = "eon" named a
 # feature that was removed; Pixi 0.82.1 rejects that missing environment
 # while reading the manifest, before any install.
 depends-on = [
@@ -271,7 +281,7 @@ meson compile -C bbdir && \
 meson install -C bbdir
 """
 
-[feature.metatomic.tasks.setupeon]
+[feature.gprd.tasks.setupeon]
 # Remember that the mold stuff assumes that the user has a UNIX machine However
 # dropping mold does nothing but leads to slightly longer build times so it
 # isn't an issue

@@ -617,6 +617,9 @@ Temporary Items
 /subprojects/gpr_optim.wrap
 /subprojects/rgmin.wrap
 /subprojects/anneal.wrap
+/subprojects/core-math.wrap
+/subprojects/rgdesc.wrap
+/subprojects/rgsaddle.wrap
 
 # Meson Directories
 meson-logs

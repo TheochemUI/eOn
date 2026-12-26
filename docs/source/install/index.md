@@ -104,13 +104,24 @@ before, in `subprojects/gpr_optim`. Put it there before `meson setup`:
 
 ```{code-block} bash
 git clone https://github.com/TheochemUI/gpridge.git subprojects/gpr_optim
-git -C subprojects/gpr_optim checkout 8202d2f973560b7732e67ddb15d65df9f2cbc879
+git -C subprojects/gpr_optim checkout 569aac8399e49e2ee645e82631fd3ca71b8774d6
 ```
 
-eOn compiles against the C++ headers of this revision, version 0.3.0.
-gpridge 1.5.4 does not configure inside eOn. `-Dwith_gprd=auto` is the
-default: on Linux it links a checkout that configures, and leaves the GP
-dimer off otherwise. `-Dwith_gprd=enabled` stops configuration instead.
+eOn compiles against the C++ headers of this revision. The GP dimer fits its
+hyperparameters with the HiGHS solvers of `rgmin`, a Rust library that Meson
+builds along with gpridge. That build needs Rust 1.91.1 or newer and `libclang`.
+The pixi environments `dev`, `dev-mta` and `metatomic` have both. Elsewhere,
+install `libclang` (`libclang-dev` on Debian and Ubuntu, `libclang` on
+conda-forge) and set `LIBCLANG_PATH` to the directory that holds
+`libclang.so` when the build does not find it. A build without the GP dimer
+does not need `libclang`.
+
+`-Dwith_gprd=auto` is the default: on Linux it links a checkout that
+configures, and leaves the GP dimer off otherwise. `-Dwith_gprd=enabled`
+stops configuration instead. Install such a build without
+`--skip-subprojects`, because `eonclient` loads the shared libraries of
+gpridge.
+
 A build directory from eOn 3.4.0 stored `with_gprd` and `with_mpi` as
 `true` or `false` and rejects `meson setup --reconfigure`
 (`Option "with_gprd" value auto is not boolean`).
@@ -216,11 +227,13 @@ build finds the library in `site-packages/.eon_akmc.mesonpy.libs`. A build that 
 `-Dwith_rgsaddle=true`. Both options may be enabled in the same client.
 
 `-Dwith_rgsafemath=auto`, the default, takes vector norms and angles from
-[rgsafemath](https://github.com/OmniPotentRPC/rgsafemath) 0.10.1 or newer when
+[rgsafemath](https://github.com/OmniPotentRPC/rgsafemath) 0.17.0 or newer when
 pkg-config finds it or `subprojects/rgsafemath` holds a checkout. `enabled`
 also fetches and builds the pinned `subprojects/rgsafemath.wrap`, as every
 build with `-Dwrap_mode=forcefallback` does, the wheels among them. With MSVC
-that build links `rgsafemath.dll` and installs it next to `eonclient`.
+that build links `rgsafemath.dll` and installs it next to `eonclient`. In a
+build with the GP dimer, `auto` ignores the checkout, because gpridge puts one
+there for itself.
 `disabled` keeps eOn's own formulas. `eonclient --features` lists
 `rgsafemath norms and angles` when the library is linked.
 
