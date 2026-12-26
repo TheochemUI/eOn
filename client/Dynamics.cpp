@@ -140,8 +140,7 @@ void Dynamics::runPathIntegral() {
   const AtomMatrix pos = matter->getPositions();
   ring.setAllBeads(pos.data());
   ring.thermalMomenta();
-  const Matrix3d box =
-      matter->getPeriodic() ? matter->getCell() : Matrix3d::Zero().eval();
+  const Matrix3d box = matter->potentialCell(*pot);
   // The first half of the run equilibrates; the second half averages the
   // centroid-virial kinetic energy, the quantum kinetic energy of the
   // N-bead ring.

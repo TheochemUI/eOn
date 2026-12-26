@@ -79,6 +79,54 @@ TEST_CASE("Adapter Morse evaluates and reports per-instance reentrancy",
   REQUIRE(matter->getForces().allFinite());
 }
 
+TEST_CASE("Energy, forces and stress do not depend on the sign of an edge",
+          "[pot][rgpot-adapter][cell]") {
+  const PotType type = GENERATE(PotType::LJ, PotType::MORSE_PT);
+  const int negative = GENERATE(range(1, 8));
+  CAPTURE(static_cast<int>(type), negative);
+  Parameters params;
+  ParametersLoadAccess::potential_options(params).potential = type;
+  ParametersLoadAccess::potential_options(params).pairCutoff = 4.0;
+  auto pot =
+      eonc::helpers::sharePotential(eonc::helpers::makePotential(params));
+  Matter plain(pot, params);
+  plain.resize(3);
+  AtomMatrix pos(3, 3);
+  pos << -0.5, -0.4, -0.3, -9.0, -10.2, -10.9, -2.4, -1.1, -11.5;
+  Matrix3d cell = Matrix3d::Zero();
+  cell.diagonal() << 10.0, 11.0, 12.0;
+  for (long i = 0; i < 3; ++i) {
+    plain.setAtomicNr(i, 78);
+    plain.setMass(i, 195.0);
+  }
+  plain.setCell(cell);
+  plain.setPositions(pos);
+  Matter turned(plain);
+  for (int k = 0; k < 3; ++k) {
+    if (negative & (1 << k)) {
+      cell(k, k) *= -1.0;
+    }
+  }
+  turned.setCell(cell);
+  turned.setPositions(pos);
+
+  const double energy = plain.getPotentialEnergy();
+  const AtomMatrix forces = plain.getForces();
+  const Matrix3d stress = plain.cauchyStress();
+  REQUIRE(std::abs(energy) > 1e-3);
+  REQUIRE(stress.norm() > 1e-6);
+  REQUIRE_THAT(turned.getPotentialEnergy(),
+               Catch::Matchers::WithinRel(energy, 1e-12));
+  REQUIRE(turned.getForces().isApprox(forces, 1e-10));
+  REQUIRE(turned.cauchyStress().isApprox(stress, 1e-10));
+  REQUIRE(turned.getCell() == cell);
+
+  // The raw entry point takes the same cell.
+  const auto [rawEnergy, rawForces] =
+      pot->get_ef(turned.getPositions(), turned.getAtomicNrs(), cell);
+  REQUIRE_THAT(rawEnergy, Catch::Matchers::WithinRel(energy, 1e-12));
+}
+
 TEST_CASE("Adapter ZBL maps config.ini cutoffs through",
           "[pot][rgpot-adapter]") {
   auto evalWithCutoffs = [](double cutInner, double cutGlobal) {

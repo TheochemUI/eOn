@@ -2687,8 +2687,9 @@ class NudgedElasticBandConfig(BaseModel):
     """
     The cell of each interior image moves with the atoms. The cell stays
     lower triangular: the first lattice vector lies on x and the second lies
-    in the xy plane, so the band cannot rotate as a rigid body. Atomic
-    displacements and cell strain share one Jacobian
+    in the xy plane, so the band cannot rotate as a rigid body. A cell that
+    is already lower triangular is left as written, including the sign of
+    each edge. Atomic displacements and cell strain share one Jacobian
     (doi:10.1063/1.3684549). Periodic boundaries are required. A potential
     that does not report the Cauchy stress is refused.
     ``ci_mmf``, ``zoom_neb``, ``onsager_machlup``, ``neb_doubly_nudged``,

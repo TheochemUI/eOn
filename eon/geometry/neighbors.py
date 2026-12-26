@@ -16,6 +16,7 @@ from typing import List, Sequence, Union
 import numpy as np
 from vesin import NeighborList as VesinNeighborList
 
+from eon.geometry.cell import turn_negative_edges
 from eon.geometry.pbc import pbc
 
 PeriodicSpec = Union[bool, Sequence[bool], np.ndarray]
@@ -82,12 +83,13 @@ def _linkcell_pairs(r: np.ndarray, box: np.ndarray, cutoff: float, *, half: bool
     if pairs_within is None:
         return None
     xyz = np.ascontiguousarray(r, dtype=np.float64)
-    cell = np.ascontiguousarray(box, dtype=np.float64)
+    turned, sign = turn_negative_edges(box)
+    cell = np.ascontiguousarray(turned, dtype=np.float64)
     i, j, shift, dist2 = pairs_within(xyz, cell, float(cutoff), half=half)
     return (
         np.asarray(np.from_dlpack(i), dtype=np.int64),
         np.asarray(np.from_dlpack(j), dtype=np.int64),
-        np.asarray(np.from_dlpack(shift), dtype=np.int32),
+        np.asarray(np.from_dlpack(shift), dtype=np.int32) * sign.astype(np.int32),
         np.asarray(np.from_dlpack(dist2), dtype=np.float64),
     )
 

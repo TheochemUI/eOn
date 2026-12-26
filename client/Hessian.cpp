@@ -435,8 +435,7 @@ bool Hessian::calculateBatched(double dr, FdScheme scheme) {
   const int perColumn = static_cast<int>(steps.size());
   const long nAtoms = matter->numberOfAtoms();
   const VectorXi nrs = matter->getAtomicNrs();
-  const Matrix3d box =
-      matter->getPeriodic() ? matter->getCell() : Matrix3d::Zero().eval();
+  const Matrix3d box = matter->potentialCell(*pot);
 
   // Columns in chunks, so memory stays bounded for large mobile sets.
   constexpr int kChunkColumns = 32;

@@ -217,11 +217,8 @@ double Dimer::calcRotationalForceReturnCurvature(AtomMatrix &rotationalForce) {
       // Both need eval -- batch together
       auto nrs0 = matterCenter->getAtomicNrs();
       auto nrs1 = matterDimer->getAtomicNrs();
-      const Matrix3d box0 = matterCenter->getPeriodic()
-                                ? matterCenter->getCell()
-                                : Matrix3d::Zero();
-      const Matrix3d box1 = matterDimer->getPeriodic() ? matterDimer->getCell()
-                                                       : Matrix3d::Zero();
+      const Matrix3d box0 = matterCenter->potentialCell(*pot);
+      const Matrix3d box1 = matterDimer->potentialCell(*pot);
       const double *posVec[] = {matterCenter->getPositions().data(),
                                 posDimer.data()};
       const int *nrsVec[] = {nrs0.data(), nrs1.data()};
@@ -238,8 +235,7 @@ double Dimer::calcRotationalForceReturnCurvature(AtomMatrix &rotationalForce) {
     } else if (dimerDirty) {
       // Only dimer moved -- eval just dimer, center is cached
       auto nrs = matterDimer->getAtomicNrs();
-      const Matrix3d box = matterDimer->getPeriodic() ? matterDimer->getCell()
-                                                      : Matrix3d::Zero();
+      const Matrix3d box = matterDimer->potentialCell(*pot);
       const double *posVec[] = {posDimer.data()};
       const int *nrsVec[] = {nrs.data()};
       double *frcVec[] = {matterDimer->forcesData()};

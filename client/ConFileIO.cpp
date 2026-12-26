@@ -11,6 +11,7 @@
 */
 #include "eon/ConFileIO.h"
 #include "ReadconDbMirror.h"
+#include "eon/CellEdges.h"
 #include "eon/ChemfilesIO.h"
 #include "eon/Eigen.h"
 #include "eon/EonLogger.h"
@@ -601,7 +602,14 @@ ConFrameMetadata metadata_from_frame(const readcon::ConFrame &frame) {
 
 std::pair<std::array<double, 3>, std::array<double, 3>>
 cell_to_lengths_angles(const Matter &m) {
-  const Matrix3d cell = m.getCell();
+  // The reader scales unit vectors with a positive diagonal by the lengths,
+  // so a vector that points the other way is a negative length.
+  const Matrix3d stored = m.getCell();
+  const bool lowerTriangular =
+      stored(0, 1) == 0.0 && stored(0, 2) == 0.0 && stored(1, 2) == 0.0;
+  const TurnedCell turned =
+      lowerTriangular ? turnNegativeEdges(stored) : TurnedCell{stored};
+  const Matrix3d &cell = turned.cell;
   std::array<double, 3> lengths;
   lengths[0] = cell.row(0).norm();
   lengths[1] = cell.row(1).norm();
@@ -618,6 +626,9 @@ cell_to_lengths_angles(const Matter &m) {
   angles[2] = eonc::safemath::safe_acos(eonc::safemath::safe_div(
                   cell.row(0).dot(cell.row(1)), lengths[0] * lengths[1])) *
               180.0 / eonc::helpers::pi;
+  for (std::size_t k = 0; k < 3; ++k) {
+    lengths[k] *= turned.sign[k];
+  }
   return {lengths, angles};
 }
 
