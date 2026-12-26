@@ -30,13 +30,6 @@ static eonc::helpers::test::QuillTestLogger _quill_setup;
 // the storage order of bare MatrixXd types, corrupting force projections and
 // causing the NEB to diverge from the first step (issue introduced in
 // 6e8461c3).
-#ifdef _WIN32
-TEST_CASE("CI-NEB XTB regression", "[neb][xtb]") {
-  // MinGW xtb 6.7.1 does not converge the SCF on this band.
-  // Catch2 exits 4 when every case in the binary is skipped.
-  SUCCEED("MinGW xtb 6.7.1 does not converge the SCF on this band.");
-}
-#else
 TEST_CASE("CI-NEB XTB regression", "[neb][xtb]") {
   Parameters params;
   ParametersLoadAccess::potential_options(params).potential = PotType::XTB;
@@ -207,7 +200,6 @@ TEST_CASE("the descriptor band climbs to the saddle of the Euclidean band",
   constexpr double scf = 1e-6 * 27.211386245988;
   CHECK(std::abs(euclidean.energy - descriptor.energy) <= distance + 2.0 * scf);
 }
-#endif
 #endif
 
 } /* namespace tests */

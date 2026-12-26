@@ -20,6 +20,8 @@ option('with_cuh2', type : 'boolean', value : true)
 option('with_lapacke', type : 'feature', value : 'auto',
        description : 'Use LAPACKE for large dense symmetric instanton eigensystems')
 option('with_tests', type : 'boolean', value : true)
+option('with_slow_tests', type : 'boolean', value : false,
+       description : 'Register test_cuh2_line_integral, which takes about four CPU hours')
 option('with_gp_surrogate', type : 'boolean', value : false)
 option('with_catlearn', type : 'boolean', value : false)
 # Linked rgpot XTBPot (librgpot built with xtb). Prefer potential=RGPOT

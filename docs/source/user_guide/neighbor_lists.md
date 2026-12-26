@@ -19,10 +19,10 @@ per atom-image, with the caller's shift. An open axis uses
 |-------|-----|---------|
 | Python server geometry | `eon.geometry.neighbors.neighbor_list` | `linkcell.pairs_within` when every axis is periodic; vesin when one is open |
 | Process-atom shells / displace | `eon.atoms` / `get_process_atoms` | same |
-| Classical C++ pair pots (LJ, Morse, LJCluster, ZBL) | `rgpot::nlist::PairListCache` (Verlet-skin cache over vesin, in [rgpot](https://github.com/OmniPotentRPC/rgpot)) | `vesin_neighbors` (C) |
+| Classical C++ pair pots (LJ, Morse, LJCluster, ZBL) | `rgpot::nlist` in [rgpot](https://github.com/OmniPotentRPC/rgpot) | linkcell and minimage, opened by `librgpot` at run time |
 | Metatomic | pot-local call into vesin C | same `libvesin` / vendored TU |
 | External engines (LAMMPS, VASP, ASE, …) | engine-owned | engine NL |
-| Fortran pots (SW, EDIP, Lenosky, EAM-Al, CuH2, FeHe, Tersoff, TIP4P-H) | `rgpot_neighbors`, CSR full-list table in rgpot | `vesin_fortran`, vendored in rgpot |
+| Fortran pots (SW, EDIP, Lenosky, EAM-Al, CuH2, FeHe, Tersoff, TIP4P-H) | `rgpot_neighbors`, CSR full-list table in rgpot | linkcell and minimage, opened by `librgpot` at run time |
 
 ## Python
 
@@ -68,18 +68,13 @@ packages are missing.
 
 ## C++
 
-Classical pair pots (LJ, LJCluster, Morse, ZBL) live in rgpot and reach vesin
-through `rgpot::nlist::PairListCache`. eOn consumes them through
-`RgpotAdapter`; the cache API lives in rgpot. See the rgpot docs for
-`Options`, `evaluate`, and `ensureVisit`.
-
-The candidate list is built at `cutoff + skin`. While every atom stays within
-`skin/2` of its build position, the cache reuses pairs and derives exact
-vectors from current positions, filtered at the true cutoff. Pair content
-matches a fresh build. The pool matches slots by geometry proximity, so
-several NEB images that share one pot instance each keep a live list under
-any thread-to-image assignment, including NEB's per-iteration worker threads.
-That assignment needs a proximity-matched pool; `thread_local` storage fails under worker reassignment.
+Classical pair pots (LJ, LJCluster, Morse, ZBL) live in rgpot, and eOn consumes
+them through `RgpotAdapter`. Their neighbour search is `rgpot::nlist`. It reads
+candidate pairs from linkcell and minimum images from minimage. `librgpot`
+opens both libraries at run time: from `RGPOT_LINKCELL_LIBRARY` and
+`RGPOT_MINIMAGE_LIBRARY` when they are set, otherwise from the directory that
+holds `librgpot`. An eOn build puts both there. The search lists every periodic
+image within the cutoff, so a cell may be smaller than twice the cutoff.
 
 `eonc::VesinNeighbors` (vesin convention `r_ij = r_j − r_i + S·H`) is the RAII
 wrapper for consumers that need vesin's own buffers:
@@ -93,10 +88,8 @@ nl.compute(R, nAtoms, box9, opt);
 ```
 
 `eoncbase` always links vesin. Resolution order: an installed vesin
-(pkg-config, cmake, or plain library); else the copy the rgpot subproject
-already builds; else eOn's own vendored translation unit. When rgpot comes
-from the wrap, reusing its vesin avoids two definitions of every vesin symbol
-in one link.
+(pkg-config, cmake, or plain library); else eOn's own vendored translation
+unit.
 
 Reuse the same `VesinNeighborList` across `compute` calls so allocations
 recycle. Free (or destroy a stack-local list) only when finished.
@@ -142,13 +135,15 @@ workflow.
 
 ## Fortran
 
-Fortran kernels and the vendored vesin Fortran interface both live in rgpot.
-Every kernel reaches vesin the same way:
+The Fortran kernels live in rgpot. Every kernel finds its neighbours the same
+way:
 `rgpot_neighbors` builds a CSR full neighbour list with pair vectors and
 distances (Verlet `skin` on the C API), and the kernels read rows out of it.
 The per-pot CSR helper modules that used to sit beside the fixed-form kernels
 here (`vesin_al`, `vesin_cuh2`, `vesin_fehe`) moved out with those kernels.
 
-Fortran pots take the box diagonal only (orthorhombic). Porting rules and the
+The Fortran pots read the whole cell and every periodic image within the cutoff.
+TIP4P-H is the exception: it takes the nearest image of each site and needs a
+cell that is large against the water cluster. Porting rules and the
 neighbour-table cell convention are in
 `docs/orgmode/reference/fortran_potentials.org` in rgpot.

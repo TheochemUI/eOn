@@ -225,7 +225,7 @@ cmd = "cd docs/build/html && python -m http.server 8234"
 [feature.release.dependencies]
 
 [feature.xtb.dependencies]
-xtb = "*"
+xtb = ">=6.8.0,<7"
 tblite = "*"
 tblite-python = "*"
 

@@ -219,7 +219,8 @@ if _bundle_rgpot_runtime
     endforeach
 endif
 
-foreach _dll_name, _dll : rust_runtime_dlls
+# librgpot opens linkcell and minimage from the directory it is loaded from.
+foreach _dll_name, _dll : rust_runtime_dlls + rgpot_neighbour_libs
     custom_target(
         'pyeonclient-' + _dll_name,
         input: _dll,

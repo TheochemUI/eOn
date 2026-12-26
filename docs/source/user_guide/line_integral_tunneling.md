@@ -183,8 +183,8 @@ energy profile in Fig. 3 at 0.1-displacement intervals gives
 {math}`W=0.7911`. The uncertainty combines the 0.01 eV ordinate reading and
 0.05 displacement reading from the printed tick spacing.
 
-When the built-in CuH2 embedded-atom potential is enabled and rgpot is newer
-than 3.7.0, a second regression uses 216 fixed Cu atoms in a six-layer Cu(110) slab and two mobile H atoms. A
+When the built-in CuH2 embedded-atom potential is enabled, a second regression
+uses 216 fixed Cu atoms in a six-layer Cu(110) slab and two mobile H atoms. A
 separately converged eOn NEB supplies its MEP. The test uses 10 LI images,
 the paper defaults, and a 150-replica independently optimized eOn rate
 instanton. That calculation is a useful implementation comparison, but it is
@@ -202,10 +202,13 @@ time unit:
 
 The tables, and every number quoted about them in this section, are generated
 by {file}`scripts/line_integral_cuh2_tables.py` from the CSV files in
-{file}`docs/source/fig/data/`. They were generated with rgpot `758dbc02`, which has analytic CuH2
-Hessian-vector products (OmniPotentRPC/rgpot#258). The wrap pins rgpot 3.7.0,
-which has them only for Morse, so `test_cuh2_line_integral` is not built until
-the pin moves past 3.7.0. To refresh the tables with such a build, run
+{file}`docs/source/fig/data/`. They were generated with rgpot `0d6a87c57`.
+`test_cuh2_line_integral` compares the two rate ratios at n=80 and P=600 with
+these files and allows a difference in {math}`\ln k` up to the determinant
+error printed beside them, about 0.024. Rounding alone moves the third decimal
+place of a ratio: forces changed by one part in {math}`10^{15}` turned 0.9870
+and 1.0961 into 0.9888 and 1.0907. To refresh the tables, configure with
+`-Dwith_slow_tests=true` and run
 `meson test -C build test_cuh2_line_integral --print-errorlogs`; it writes
 `cuh2_line_integral_*.csv` into `eon_cuh2_line_integral` under the system
 temporary directory, and those files replace the committed ones.

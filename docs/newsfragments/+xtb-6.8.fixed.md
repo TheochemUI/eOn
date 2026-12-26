@@ -1,0 +1,1 @@
+`potential = xtb` needs xtb 6.8.0 or newer, and the bundled one is 6.8.0. An xtb before 6.8.0 leaves out part of the GFN1-xTB and GFN2-xTB force of a bond that lies along x, y or z, without a warning, so earlier eOn versions built with it could be wrong by 0.4 eV/Å in methanol. The energies were right. A build that finds an older xtb now stops with a message.

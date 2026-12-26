@@ -1,4 +1,4 @@
 [wrap-git]
 directory=xtb
 url=https://github.com/grimme-lab/xtb.git
-revision=v6.7.1
+revision=v6.8.0

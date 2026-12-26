@@ -16,6 +16,9 @@ The test suite has unit tests and integration tests.
 All tests are registered via meson's array iteration pattern and run with
 `meson test -C builddir`.
 
+`test_cuh2_line_integral` takes about four CPU hours. Every build compiles it,
+and `-Dwith_slow_tests=true` registers it.
+
 ## Test inventory
 
 | Test | File | Data | What it covers |

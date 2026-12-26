@@ -3,7 +3,7 @@
 
 rgpot sets install: not meson.is_subproject(). eOn CI uses
 meson install --skip-subprojects. eonclient then looks for the
-SONAME (librgpot.so.6 from rgpot 3.7.0) next to the prefix.
+SONAME (librgpot.so.12 from rgpot 4.0.0) next to the prefix.
 The SONAME link is taken from the regular file to avoid symlink cycles.
 """
 from __future__ import annotations
@@ -18,7 +18,7 @@ from pathlib import Path
 def elf_soname(path: Path) -> str | None:
     """DT_SONAME of an ELF shared object.
 
-    rgpot 3.7.0 writes librgpot.so.3.7.0 and records librgpot.so.6.
+    rgpot 4.0.0 writes librgpot.so.4.0.0 and records librgpot.so.12.
     The filename major is the project version, not the SONAME.
     """
     readelf = shutil.which("readelf")

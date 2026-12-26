@@ -376,6 +376,9 @@ _deps += threads_dep
 # to the build targets, and the Python package carries copies of them.
 _msvc_link = is_windows and cc.get_argument_syntax() == 'msvc'
 rust_runtime_dlls = {}
+# The libraries librgpot opens at run time, by file name. The Python package
+# carries copies of them.
+rgpot_neighbour_libs = {}
 
 _rgsafemath_opt = get_option('with_rgsafemath')
 with_rgsafemath = false
@@ -885,9 +888,9 @@ endif
 dl_dep = cppc.find_library('dl', required: false)
 _deps += dl_dep
 
-# rgpot resolution starts here because the vesin choice below depends on
-# it: a wrap-built rgpot carries its own patched vesin, and linking eOn's
-# copy next to it would define every vesin symbol twice. The roles the
+# rgpot resolution starts here because the Rust libraries below depend on
+# it: a wrap-built librgpot opens linkcell and minimage from its own
+# directory, so eOn builds and installs both beside it. The roles the
 # resulting objects play are wired further down, once the pots exist.
 #
 # dependency('rgpot') with default allow_fallback configures the wrap once
@@ -896,15 +899,13 @@ _deps += dl_dep
 _rgpot_proj = []
 _have_rgpot_wrap = false
 _bundle_rgpot_runtime = false
-# rgpot 3.7.0 is the minimum. The eam backend uses rgpot::EAMTablePot and
-# EAMTableConfig::skin: 3.6.0 added the EAMTable potential without skin, and
-# 3.5.1 has neither. 3.5.0 changed the C++ layout of PotCaps, LJConfig,
-# LJClusterConfig and MorseConfig but kept soversion 3, so a caller built
-# against 3.4.0 crashes. eOn compiles the inline caps() into
-# librgpot_pot.so.
+# rgpot 4.0.0 is the minimum. Earlier releases read only the nearest image
+# in a small periodic cell, and the water and EAM potentials only the
+# diagonal of the cell, so those energies are wrong. 4.0.0 has another
+# soversion than 3.7.0. eOn compiles the inline caps() into librgpot_pot.so.
 _rgpot_pkg = dependency(
     'rgpot',
-    version: '>=3.7.0',
+    version: '>=4.0.0',
     method: 'pkg-config',
     required: false,
     allow_fallback: false,
@@ -1082,8 +1083,7 @@ if host_system == 'linux'
 endif
 
 # vesin: single neighbor-list backend for Metatomic and eonc::VesinNeighbors.
-# Prefer pkg-config / system; else the rgpot subproject's vendored copy;
-# else eOn's own thirdparty/vesin single TU.
+# Prefer pkg-config / system; else eOn's own thirdparty/vesin single TU.
 # The vendored TU stays. Metatomic calls vesin_neighbors directly, and
 # eonc::VesinNeighbors is a public header, so Metatomic is not the only
 # consumer. An installed rgpot does not export vesin headers. The wrapper
@@ -1098,12 +1098,7 @@ endif
 if not vesin_dep.found() and is_windows
     vesin_dep = cppc.find_library('libvesin', required: false)
 endif
-if not vesin_dep.found() and not _rgpot_pkg.found()
-    # The rgpot subproject builds vesin already, with the local patches its
-    # Fortran interface binds to.
-    vesin_dep = _rgpot_proj.get_variable('vesin_dep')
-    message('vesin: from the rgpot subproject')
-elif not vesin_dep.found()
+if not vesin_dep.found()
     # vesin 0.6 threads its builds with std::thread only — do NOT add
     # OpenMP here: an unused libgomp costs ~0.3ms of load/relocation on
     # every eonclient start.
@@ -1173,6 +1168,37 @@ if _mi_pc.found() and _lc_pc.found() and _rkr_pc.found()
     linkcell_dep = _lc_pc
     readcon_dep = _rkr_pc
     _deps += [minimage_dep, linkcell_dep, readcon_dep]
+    # The bundled librgpot looks beside itself, so it gets a copy of each
+    # installed library. A prefix that already holds the package keeps its own.
+    if _bundle_rgpot_runtime
+        foreach _neighbour, _pc : {'linkcell': _lc_pc, 'minimage': _mi_pc}
+            if is_windows
+                _neighbour_name = _neighbour + '.dll'
+                _neighbour_dir = fs.parent(_pc.get_variable('libdir')) / 'bin'
+                _own_dir = get_option('prefix') / get_option('bindir')
+            else
+                _neighbour_name = 'lib' + _neighbour + (host_system == 'darwin' ? '.dylib' : '.so')
+                _neighbour_dir = _pc.get_variable('libdir')
+                _own_dir = get_option('prefix') / get_option('libdir')
+            endif
+            _neighbour_copy = custom_target(
+                _neighbour + '-beside-rgpot',
+                input: files(_neighbour_dir / _neighbour_name),
+                output: _neighbour_name,
+                command: [
+                    py,
+                    '-c',
+                    'import shutil, sys; shutil.copy2(sys.argv[1], sys.argv[2])',
+                    '@INPUT@',
+                    '@OUTPUT@',
+                ],
+                install: not fs.is_samepath(_neighbour_dir, _own_dir),
+                install_dir: _own_dir,
+                build_by_default: true,
+            )
+            rgpot_neighbour_libs += {_neighbour_name: _neighbour_copy}
+        endforeach
+    endif
 else
     minimage_dep = subproject(
         'minimage',
@@ -1230,10 +1256,32 @@ else
     _abi_outputs = [_msvc_link ? 'eon_rust_abi.dll.lib' : _eon_rust_lib, 'eon_rust_abi_order.c']
     _abi_runtime_arg = []
     _abi_install_dirs = [false, false]
+    _neighbour_at = {}
     if _msvc_link
         _abi_outputs += ['eon_rust_abi.dll']
         _abi_runtime_arg += ['@OUTPUT2@']
         _abi_install_dirs += [get_option('bindir')]
+    endif
+    # librgpot opens linkcell and minimage at run time from the directory it
+    # was loaded from. The bundled copy sits in this build directory and in
+    # libdir, so both libraries go to the same two places. cargo has already
+    # compiled them for the umbrella.
+    if _bundle_rgpot_runtime
+        _abi_runtime_arg += ['--neighbours', '@OUTDIR@']
+        foreach _neighbour : ['linkcell', 'minimage']
+            if is_windows
+                _neighbour_name = _neighbour + '.dll'
+            elif host_system == 'darwin'
+                _neighbour_name = 'lib' + _neighbour + '.dylib'
+            else
+                _neighbour_name = 'lib' + _neighbour + '.so'
+            endif
+            _neighbour_at += {_neighbour_name: _abi_outputs.length()}
+            _abi_outputs += [_neighbour_name]
+            _abi_install_dirs += [
+                is_windows ? get_option('bindir') : get_option('libdir'),
+            ]
+        endforeach
     endif
     _abi_depfiles = [
         'rust/eon-rust-abi/Cargo.toml',
@@ -1258,7 +1306,7 @@ else
             _rust_linker_key,
             _rust_linker,
         ] + _abi_runtime_arg,
-        install: _msvc_link,
+        install: _msvc_link or _bundle_rgpot_runtime,
         install_dir: _abi_install_dirs,
         depend_files: files(_abi_depfiles),
         build_by_default: true,
@@ -1266,6 +1314,9 @@ else
     if _msvc_link
         rust_runtime_dlls += {'eon_rust_abi.dll': eon_rust_abi[2]}
     endif
+    foreach _neighbour_name, _index : _neighbour_at
+        rgpot_neighbour_libs += {_neighbour_name: eon_rust_abi[_index]}
+    endforeach
     _rust_sys = []
     if host_system == 'linux'
         _rust_sys = [
@@ -1497,7 +1548,7 @@ _rgpot_from_pkg = false
 # Windows. Serve mode stays optional.
 #
 # 1) installed module first (never wrap fallback here); _rgpot_pkg is
-# probed above, next to the vesin choice that depends on it.
+# probed above, ahead of the Rust libraries that depend on it.
 if _rgpot_pkg.found()
     message('rgpot: using pkg-config (installed), not subproject wrap')
     _rgpot_from_pkg = true
@@ -1542,8 +1593,8 @@ if _rgpot_pkg.found()
         )
     endif
 else
-    # 2) wrap / multi-source fallback, configured next to the vesin choice
-    # above; here it only takes on its eOn roles.
+    # 2) wrap / multi-source fallback, configured with the probe above; here
+    # it only takes on its eOn roles.
     message('rgpot: pkg-config not found; falling back to subproject wrap')
     rgpot_dep = _rgpot_proj.get_variable('rgpot_dep')
     # The subproject links MPI when -Drgpot:with_mpi=enabled; calculator
@@ -1877,6 +1928,8 @@ if get_option('with_ams')
 endif
 
 if get_option('with_xtb')
+    # xtb before 6.8.0 leaves out part of the GFN1 and GFN2 force of a bond that
+    # lies along x, y or z.
     # Headers for rgpot/XTBPot/XTBPot.hpp. The kernel itself is inside
     # librgpot (rgpot -Dwith_xtb=true); eOn does not compile a second one.
     # conda-forge win-64 xtb is MinGW and ships no xtb.lib. MSVC still
@@ -1885,7 +1938,12 @@ if get_option('with_xtb')
         # conda-forge win-64 xtb is MinGW: libxtb-6.dll and libxtb.dll.a.
         # dependency('xtb') asks link.exe for xtb.lib, which that package
         # does not ship. Write the import library from the DLL.
-        _xtb_pc = dependency('xtb', method: 'pkg-config', required: true)
+        _xtb_pc = dependency(
+            'xtb',
+            version: '>=6.8.0',
+            method: 'pkg-config',
+            required: true,
+        )
         _xtb_prefix = _xtb_pc.get_variable(pkgconfig: 'prefix')
         _xtb_libdir = _xtb_pc.get_variable(pkgconfig: 'libdir')
         _xtb_dll = ''
@@ -1935,7 +1993,7 @@ if get_option('with_xtb')
             version: _xtb_pc.version(),
         )
     else
-        xtb_dep = dependency('xtb', required: true)
+        xtb_dep = dependency('xtb', version: '>=6.8.0', required: true)
     endif
 
     _deps += [xtb_dep]
@@ -2867,9 +2925,7 @@ if get_option('with_tests')
             ['test_fehe', 'FeHeTest.cpp', 'fe_bcc'],
         ]
     endif
-    # The CuH2 regression requires analytic CuH2 Hessian-vector products,
-    # which rgpot gains after 3.7.0 (OmniPotentRPC/rgpot#258).
-    if get_option('with_cuh2') and rgpot_dep.version().version_compare('>3.7.0')
+    if get_option('with_cuh2')
         # The CuH2 regression derives its cloned product workers from the
         # available CPUs. A one-worker runner needs substantially longer than
         # the usual multi-core run, so retain realistic loaded-CI headroom.
@@ -2949,6 +3005,20 @@ if get_option('with_tests')
     _test_env.set('EON_SOURCE_DIR', meson.project_source_root())
     _test_env.set('EONCLIENT', ec.full_path())
     _test_env.set('EON_RELAX_ENGINE', eon_relax_engine.full_path())
+    # Meson puts the rgpot subproject directory on the library path of a
+    # test, so the test loads librgpot from there and not from the copy that
+    # has linkcell and minimage beside it. The setup also reaches the tests
+    # of the subproject.
+    if rgpot_neighbour_libs.keys().length() > 0
+        _neighbour_env = environment()
+        foreach _neighbour_name, _neighbour_lib : rgpot_neighbour_libs
+            _neighbour_env.set(
+                _neighbour_name.contains('linkcell') ? 'RGPOT_LINKCELL_LIBRARY' : 'RGPOT_MINIMAGE_LIBRARY',
+                _neighbour_lib.full_path(),
+            )
+        endforeach
+        add_test_setup('neighbours', env: _neighbour_env, is_default: true)
+    endif
     # The prefix stays ahead of torch on PATH so the engine loads the
     # capnp, kj, and flang runtimes it was linked against. Torch's
     # libuv is also named uv.dll, and the prefix ships that name too.
@@ -3175,6 +3245,11 @@ if get_option('with_tests')
                 _test_exe.full_path(),
             ] + _relax_front
             _case_depends += [_test_exe]
+        endif
+        # Compiled in every build. `meson test --suite eon` matches all tests of
+        # the project, so a suite of its own would not keep this one out.
+        if test.get(0) == 'test_cuh2_line_integral' and not get_option('with_slow_tests')
+            continue
         endif
         test(
             test.get(0),
