@@ -8,6 +8,12 @@ import pytest
 pyec = pytest.importorskip("pyeonclient")
 
 
+@pytest.fixture(autouse=True)
+def _scratch_cwd(tmp_path, monkeypatch):
+    """The jobs write their output files (movie.con, hessian.dat) to the cwd."""
+    monkeypatch.chdir(tmp_path)
+
+
 def _lj_h2(params=None):
     params = params or pyec.Parameters()
     params.potential = pyec.PotType.LJ
