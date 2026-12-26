@@ -344,7 +344,7 @@ Without an exact product, the reactant, saddle and bead Hessians are finite
 differences of step `[Main] finite_difference`. The instanton and
 line-integral tunnelling jobs take `central` differences unless you set
 `[Hessian] fd_scheme`; the other jobs that build a Hessian take `one_sided`.
-A value you set is always used:
+A value you set replaces that default:
 
 ```ini
 [Hessian]
