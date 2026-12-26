@@ -59,6 +59,7 @@
 #endif
 
 #ifndef _WIN32
+#include <dlfcn.h>
 #include <sys/resource.h>
 #include <sys/time.h>
 #include <sys/utsname.h>
@@ -92,6 +93,32 @@ void print_memory_usage() {
 }
 #endif
 #endif
+
+// A linked library, xtb for example, can bring a LAPACK into the client. When
+// that is an OpenBLAS with a pthreads pool, the pool starts while the program
+// loads, before [Main] is read. Limit OpenBLAS to the calling thread and end
+// the pool. A width the user has set stays.
+static void keepBlasOnCaller() {
+#ifndef _WIN32
+  if (std::getenv("OPENBLAS_NUM_THREADS") != nullptr) {
+    return;
+  }
+  const auto setThreads = reinterpret_cast<void (*)(int)>(
+      dlsym(RTLD_DEFAULT, "openblas_set_num_threads"));
+  const auto kind =
+      reinterpret_cast<int (*)()>(dlsym(RTLD_DEFAULT, "openblas_get_parallel"));
+  const auto endPool =
+      reinterpret_cast<int (*)()>(dlsym(RTLD_DEFAULT, "blas_thread_shutdown_"));
+  if (setThreads == nullptr) {
+    return;
+  }
+  setThreads(1);
+  constexpr int kPthreads = 1;
+  if (kind != nullptr && kind() == kPthreads && endPool != nullptr) {
+    endPool();
+  }
+#endif
+}
 
 void printSystemInfo() {
   auto *log = eonc::log::get();
@@ -178,6 +205,9 @@ static int eonClientMain(int argc, char **argv) {
   // only has to stop.
   auto startLogBackend = [&]() -> bool {
     const auto &mainOpts = parameters.main_options();
+    if (!mainOpts.parallel) {
+      keepBlasOnCaller();
+    }
     const bool conflict = mainOpts.singleThreadedClient && mainOpts.parallel;
     const auto wanted = mainOpts.singleThreadedClient && !conflict
                             ? eonc::log::BackendMode::Manual

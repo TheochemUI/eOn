@@ -137,6 +137,12 @@ the first parameter file the client loads (`config_0.ini` when a standalone
 MPI client has one), and applies to the whole process. Command line jobs such as `--help` do
 not read a parameter file and keep the logging thread.
 
+A client that is linked with OpenBLAS, as a build with xtb often is, starts one
+OpenBLAS thread per core while it loads. With `parallel = false` it ends these
+threads once it has read the parameter file. Set `OPENBLAS_NUM_THREADS=1` to
+keep them from starting at all. eOn leaves OpenBLAS alone when this variable is
+set.
+
 ## Coordinate files (`.con`) and fixed-atom masks
 
 Input and trajectory geometries use the `.con` format. eOn reads versions 1 to
