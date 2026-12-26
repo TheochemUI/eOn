@@ -206,6 +206,17 @@ TEST_CASE("non-finite entries follow the documented dot and norm",
   REQUIRE(std::isnan(eonc::safemath::blue_norm2(inf_then_nan)));
   REQUIRE(std::isnan(eonc::safemath::blue_norm2(nan_then_inf)));
   REQUIRE(eonc::safemath::blue_norm2(lone_inf) == inf);
+
+  Eigen::Matrix2d matrix_inf_nan;
+  matrix_inf_nan << inf, 2.0, 3.0, nan;
+  Eigen::MatrixXd host = Eigen::MatrixXd::Zero(3, 3);
+  host(1, 1) = inf;
+  host(2, 2) = nan;
+  REQUIRE(std::isnan(eonc::safemath::blue_norm2(matrix_inf_nan)));
+  REQUIRE(std::isnan(eonc::safemath::blue_norm2(host.block<2, 2>(1, 1))));
+  matrix_inf_nan(1, 1) = 4.0;
+  REQUIRE(eonc::safemath::blue_norm2(matrix_inf_nan) == inf);
+  REQUIRE(eonc::safemath::blue_norm2(host.block<2, 2>(0, 0)) == inf);
 }
 #else
 TEST_CASE("non-finite entries follow rgsafemath", "[safemath]") {
@@ -231,6 +242,17 @@ TEST_CASE("non-finite entries follow rgsafemath", "[safemath]") {
   REQUIRE(std::isnan(eonc::safemath::blue_norm2(inf_then_nan)));
   REQUIRE(std::isnan(eonc::safemath::blue_norm2(nan_then_inf)));
   REQUIRE(eonc::safemath::blue_norm2(lone_inf) == inf);
+
+  Eigen::Matrix2d matrix_inf_nan;
+  matrix_inf_nan << inf, 2.0, 3.0, nan;
+  Eigen::MatrixXd host = Eigen::MatrixXd::Zero(3, 3);
+  host(1, 1) = inf;
+  host(2, 2) = nan;
+  REQUIRE(std::isnan(eonc::safemath::blue_norm2(matrix_inf_nan)));
+  REQUIRE(std::isnan(eonc::safemath::blue_norm2(host.block<2, 2>(1, 1))));
+  matrix_inf_nan(1, 1) = 4.0;
+  REQUIRE(eonc::safemath::blue_norm2(matrix_inf_nan) == inf);
+  REQUIRE(eonc::safemath::blue_norm2(host.block<2, 2>(0, 0)) == inf);
 }
 #endif
 

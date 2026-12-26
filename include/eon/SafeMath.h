@@ -298,9 +298,11 @@ template <typename Derived>
 #endif
   const double max_abs = v.cwiseAbs().maxCoeff();
   if (!std::isfinite(max_abs)) {
-    for (Eigen::Index i = 0; i < v.size(); ++i) {
-      if (std::isnan(static_cast<double>(v.coeff(i)))) {
-        return quiet_nan();
+    for (Eigen::Index col = 0; col < v.cols(); ++col) {
+      for (Eigen::Index row = 0; row < v.rows(); ++row) {
+        if (std::isnan(static_cast<double>(v.coeff(row, col)))) {
+          return quiet_nan();
+        }
       }
     }
     return max_abs;
