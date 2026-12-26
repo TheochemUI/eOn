@@ -18,5 +18,5 @@ capnproto = ">=1.0,<2"
 # uses the 19.1.7 pin from the main lock.
 flang = ">=19.1.7,<20"
 quill = ">=11.0.2,<12"
-# The bundled rginstanton needs rustc >= 1.89, the umbrella staticlib 1.88.
-rust = ">=1.89"
+# readcon-core 0.27.4 needs rustc >= 1.91.1.
+rust = ">=1.91.1"

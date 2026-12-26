@@ -2128,14 +2128,14 @@ package:
   category: main
   optional: false
 - name: readcon
-  version: 0.27.3
+  version: 0.27.4
   manager: pip
   platform: osx-arm64
   dependencies:
-    readcon-chemfiles: ==0.27.3 ; extra == 'chemfiles'
-  url: https://files.pythonhosted.org/packages/ad/47/e670f4de7beb5651b3e3ebfc5d5f27ca78fc6fe80696b2e5c169d62ab886/readcon-0.27.3-cp312-cp312-macosx_11_0_arm64.whl
+    readcon-chemfiles: ==0.27.4 ; extra == 'chemfiles'
+  url: https://files.pythonhosted.org/packages/af/cc/e797985a8915a5d3f0f2c94a1a357f1c74a9bfc73f96b5e8da691e19fdd3/readcon-0.27.4-cp312-cp312-macosx_11_0_arm64.whl
   hash:
-    sha256: 6751bcc4564241b48c4a7d4dd2305d71ae7ffca1135b10eeb5bab89a38f1e812
+    sha256: 567ff5d061cdaf28b0a7a8bbb2d65e042f46c3f3118ba46ac3c81be210ef4008
   category: main
   optional: false
 - name: typing-extensions
@@ -4424,14 +4424,14 @@ package:
   category: main
   optional: false
 - name: readcon
-  version: 0.27.3
+  version: 0.27.4
   manager: pip
   platform: linux-64
   dependencies:
-    readcon-chemfiles: ==0.27.3 ; extra == 'chemfiles'
-  url: https://files.pythonhosted.org/packages/a4/31/0b0ac513228889da004b9b33eab47a2c7f096a3366a78e6c214b18096564/readcon-0.27.3-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
+    readcon-chemfiles: ==0.27.4 ; extra == 'chemfiles'
+  url: https://files.pythonhosted.org/packages/f5/0f/66e0d16c4078fb7c500a97a84324d557f79870887df9c98119d3e1233357/readcon-0.27.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
   hash:
-    sha256: a80b5872a2c279eb323861d2029ed4d96ca0c5ad878cdd8d63c4c257a969d472
+    sha256: 535800d1c3076e3e1a64ec4c5cd36fa29c02e5fbe0b216536795d739a84df5f6
   category: main
   optional: false
 - name: xxhash
@@ -6536,14 +6536,14 @@ package:
   category: main
   optional: false
 - name: readcon
-  version: 0.27.3
+  version: 0.27.4
   manager: pip
   platform: osx-64
   dependencies:
-    readcon-chemfiles: ==0.27.3 ; extra == 'chemfiles'
-  url: https://files.pythonhosted.org/packages/4d/b0/48c1f1105a9c956f53f7eb389e6ed0b7f39dc7e304dc64b88bfb747a3d08/readcon-0.27.3-cp312-cp312-macosx_10_12_x86_64.whl
+    readcon-chemfiles: ==0.27.4 ; extra == 'chemfiles'
+  url: https://files.pythonhosted.org/packages/16/45/31b1cb49b73c7b8307f0a09003f60ee1ffb315678d19ef885cc490967f70/readcon-0.27.4-cp312-cp312-macosx_10_12_x86_64.whl
   hash:
-    sha256: 908596b88619e1742ee0a0710ea7186c9bb9a4fd13103c42caf6bab55d8ee408
+    sha256: f8f9027a070c9b8593593df3dc51256d55f7b5af68dae1cde1895339f0459c51
   category: main
   optional: false
 - name: annotated-types

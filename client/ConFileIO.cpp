@@ -172,12 +172,12 @@ eonc::io::IoStatus write_frames(const fs::path &path,
 
 /// Permutation taking .con file order to Matter order.
 ///
-/// A .con file groups atoms by species, because header lines 7 and 8 are a
-/// type count and per-type counts. A configuration whose species interleave
-/// therefore lands in the file in a different order than the one its
-/// index-coupled sidecars (mode.dat, direction.dat, the Hessian) are written
-/// in. Column 5 is the atom id, which survives the grouping untouched, and
-/// ascending ids put the atoms back.
+/// A .con file groups atoms by species and mass, because header lines 7 to 9
+/// are a type count, per-type counts and per-type masses. A configuration whose
+/// types interleave therefore lands in the file in a different order than the
+/// one its index-coupled sidecars (mode.dat, direction.dat, the Hessian) are
+/// written in. Column 5 is the atom id, which survives the grouping untouched,
+/// and ascending ids put the atoms back.
 ///
 /// Ids that repeat carry no permutation to invert, so file order stands.
 std::vector<size_t> matter_order(const std::vector<readcon::Atom> &atoms) {
@@ -420,25 +420,12 @@ readcon::ConFrameBuilder seed_builder(eonc::Matter &m,
   if (atom_ids.size() != static_cast<size_t>(n)) {
     throw std::invalid_argument("seed_builder: atom_ids size mismatch");
   }
-  // CON line 9 stores one mass per symbol. Later atoms of that symbol
-  // take the first mass. A collapse is logged so a mixed-mass input is
-  // visible, and build() does not fail with MassMismatch.
-  std::unordered_map<std::string, double> first_mass;
+  // CON line 9 stores one mass per type. The builder gives each mass of a
+  // symbol a type of its own, so isotopes keep their masses.
   for (long i = 0; i < n; ++i) {
-    const std::string symbol = symbol_for_z(m.getAtomicNr(i));
-    const double mass = m.getMass(i);
-    double use = mass;
-    const auto found = first_mass.find(symbol);
-    if (found == first_mass.end()) {
-      first_mass.emplace(symbol, mass);
-    } else if (found->second != mass) {
-      EONC_LOG_INFO("Collapsed mass of {} atom {} from {} to {}", symbol, i,
-                    mass, found->second);
-      use = found->second;
-    }
     const auto mask = m.getFixedMask(i);
-    builder.add_atom(symbol, 0.0, 0.0, 0.0, mask,
-                     atom_ids[static_cast<size_t>(i)], use);
+    builder.add_atom(symbol_for_z(m.getAtomicNr(i)), 0.0, 0.0, 0.0, mask,
+                     atom_ids[static_cast<size_t>(i)], m.getMass(i));
   }
   return builder;
 }

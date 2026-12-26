@@ -68,7 +68,7 @@ and readcon frame-cache corrections. To reproduce a calculation with
 [3.7.0 guide](https://eondocs.org/versions/v3.7.0/user_guide/lineb.html).
 The 3.7.0 PyPI source archive omitted both corrections.
 
-Use Rust 1.88 or newer, a C++ toolchain, and the native prerequisites in
+Use Rust 1.91.1 or newer, a C++ toolchain, and the native prerequisites in
 {doc}`../install/index`. Run these commands in a fresh Python environment:
 
 ```bash

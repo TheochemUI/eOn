@@ -1163,7 +1163,7 @@ _lc_pc = dependency(
 )
 _rkr_pc = dependency(
     'readcon-core',
-    version: '>=0.27.3',
+    version: '>=0.27.4',
     method: 'pkg-config',
     required: false,
     allow_fallback: false,
@@ -1193,7 +1193,7 @@ else
     ).get_variable('linkcell_dep')
     readcon_dep = subproject(
         'readcon-core',
-        version: '>=0.27.3',
+        version: '>=0.27.4',
         default_options: {
             'with_tests': false,
             'with_examples': false,
@@ -1205,8 +1205,8 @@ else
     cargo_prog = find_program('cargo', required: true)
     rustc_prog = find_program('rustc', required: true)
     _rust_ver = run_command(rustc_prog, '--version', check: true).stdout().strip().split()
-    if _rust_ver.length() < 2 or not _rust_ver[1].version_compare('>=1.88.0')
-        error('eon-rust-abi requires rustc >= 1.88 (readcon-core is edition 2024)')
+    if _rust_ver.length() < 2 or not _rust_ver[1].version_compare('>=1.91.1')
+        error('eon-rust-abi requires rustc >= 1.91.1 (readcon-core 0.27.4 needs it)')
     endif
     _rust_host = ''
     foreach line : run_command(rustc_prog, '-vV', check: true).stdout().split('\n')

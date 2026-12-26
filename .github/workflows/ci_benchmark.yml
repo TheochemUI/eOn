@@ -78,6 +78,7 @@ jobs:
         with:
           name: bench-${{ matrix.label }}
           path: .asv/results/
+          include-hidden-files: true
           retention-days: 7
 
   combine:

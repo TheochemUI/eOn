@@ -20,8 +20,10 @@ ROOT = Path(__file__).resolve().parents[1]
 
 #: The last releases that write CON version 3.
 OLDER_CON_VERSION = {"readcon": "0.23.2", "readcon-db": "0.2.5"}
-#: Releases that write CON version 4, as the client does.
-SAME_CON_VERSION = {"readcon": ("0.27.3",), "readcon-db": ("0.4.0",)}
+#: Releases that write CON version 4 and keep each isotope mass, as the client does.
+SAME_CON_VERSION = {"readcon": ("0.27.4",), "readcon-db": ("0.4.0",)}
+#: The released readcon-core tag that the wrap pins.
+READCON_RELEASE = "v0.27.4"
 #: The next release series. What it writes is not known here.
 NEXT_SERIES = {"readcon": "0.28.0", "readcon-db": "0.5.0"}
 
@@ -41,11 +43,16 @@ def _python_bounds() -> list[tuple[str, str, SpecifierSet]]:
         project = tomllib.loads((ROOT / path).read_text(encoding="utf-8"))
         for text in project["project"]["dependencies"]:
             requirement = Requirement(text)
-            if requirement.name in SAME_CON_VERSION:
-                bounds.append((path, requirement.name, requirement.specifier))
+            if requirement.name not in SAME_CON_VERSION:
+                continue
+            spec = requirement.specifier
+            assert requirement.url is None, (path, text)
+            bounds.append((path, requirement.name, spec))
     pixi = tomllib.loads((ROOT / "pixi.toml").read_text(encoding="utf-8"))
     for name in SAME_CON_VERSION:
-        spec = SpecifierSet(pixi["pypi-dependencies"][name])
+        pin = pixi["pypi-dependencies"][name]
+        assert isinstance(pin, str), ("pixi.toml", pin)
+        spec = SpecifierSet(pin)
         bounds.append(("pixi.toml", name, spec))
     for path in ("environment.yml", "scripts/run_coverage_python.sh"):
         text = (ROOT / path).read_text(encoding="utf-8")
@@ -57,11 +64,11 @@ def _python_bounds() -> list[tuple[str, str, SpecifierSet]]:
 
 def test_readcon_pin_is_0_27_and_frames_use_the_corpus():
     wrap = (ROOT / "subprojects" / "readcon-core.wrap").read_text(encoding="utf-8")
-    assert "revision = v0.27.3" in wrap
+    assert f"revision = {READCON_RELEASE}" in wrap
     overlay = ROOT / "subprojects" / "packagefiles" / "readcon-core" / "meson.build"
-    assert "version: '0.27.3'" in overlay.read_text(encoding="utf-8")
+    assert "version: '0.27.4'" in overlay.read_text(encoding="utf-8")
     meson = (ROOT / "client" / "meson.build").read_text(encoding="utf-8")
-    assert "version: '>=0.27.3'" in meson
+    assert "version: '>=0.27.4'" in meson
     db = (ROOT / "subprojects" / "readcon-db.wrap").read_text(encoding="utf-8")
     assert "lode-org/readcon-db" in db
     movie = (ROOT / "eon" / "movie.py").read_text(encoding="utf-8")

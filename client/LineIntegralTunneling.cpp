@@ -140,7 +140,10 @@ public:
       rhs(row) =
           6.0 * ((y_[i + 1] - y_[i]) / right - (y_[i] - y_[i - 1]) / left);
     }
-    const VectorXd interior = system.ldlt().solve(rhs);
+    // PartialPivLU, not LDLT: manylinux Eigen 3.3 + C++20 rewrites
+    // Array==Scalar in LDLT::unblocked as a non-bool comparison.
+    const Eigen::PartialPivLU<MatrixXd> lu(system);
+    const VectorXd interior = lu.solve(rhs);
     if (!interior.allFinite()) {
       throw std::runtime_error("cubic spline system is singular");
     }
