@@ -235,7 +235,13 @@ def test_base_wheel_build_and_import(tmp_path):
             # may be available via python -m
             pass
 
+    # The script upgrades meson, numpy and other tools of the `python` on PATH.
+    # In the developer's own environment a newer meson then refuses the build
+    # directory of the client.
+    tools = tmp_path / "tools"
+    subprocess.run([sys.executable, "-m", "venv", str(tools)], check=True)
     env = os.environ.copy()
+    env["PATH"] = os.pathsep.join([str(tools / "bin"), env.get("PATH", "")])
     env["PYEONCLIENT_VARIANT"] = "base"
     # build in-repo dist/
     dist_before = set((ROOT / "dist").glob("*.whl")) if (ROOT / "dist").is_dir() else set()
@@ -282,7 +288,7 @@ def test_base_wheel_build_and_import(tmp_path):
         # dependencies (libkj, libkj-async) live in the environment's lib
         # directory, so without a search path it reports "cannot resolve
         # NEEDED libkj-async" and leaves them out of the wheel.
-        repair_env = os.environ.copy()
+        repair_env = env.copy()
         prefix = os.environ.get("CONDA_PREFIX")
         if prefix:
             search = os.pathsep.join(
