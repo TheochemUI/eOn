@@ -59,8 +59,7 @@ refinements are not included.
 For CuH2, every Hessian action in this benchmark is the analytic rgpot
 mass-weighted Hessian-vector product of rgpot `758dbc02`
 (OmniPotentRPC/rgpot#258), avoiding finite-difference step-size bias. The
-pinned rgpot 3.7.0 has that product only for Morse, so CuH2 takes the
-fallback below until the pin moves. A potential without an analytic product does not fail merely for that
-reason: the job declares a
+bundled rgpot has that product as well. A potential without an analytic
+product does not fail merely for that reason: the job declares a
 finite-difference fallback, logs its use and records it in `results.dat` as
 `line_integral_finite_difference_hessian_fallback`.

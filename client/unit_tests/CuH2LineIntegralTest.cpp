@@ -172,9 +172,7 @@ readResults(const std::filesystem::path &file) {
   return values;
 }
 
-constexpr int documentedRatioDecimalPlaces = 4;
-
-std::vector<double> documentedRefinedRatios() {
+std::vector<double> documentedRefinedLogRatios() {
   const char *source = std::getenv("EON_SOURCE_DIR");
   REQUIRE(source != nullptr);
   std::ifstream input(std::filesystem::path(source) / "docs/source/fig/data" /
@@ -182,7 +180,7 @@ std::vector<double> documentedRefinedRatios() {
   REQUIRE(input.good());
   std::string line;
   REQUIRE(static_cast<bool>(std::getline(input, line)));
-  std::vector<double> ratios;
+  std::vector<double> logRatios;
   while (std::getline(input, line)) {
     std::istringstream row(line);
     std::vector<double> columns;
@@ -191,13 +189,10 @@ std::vector<double> documentedRefinedRatios() {
       columns.push_back(std::stod(value));
     }
     REQUIRE(columns.size() == 10);
-    const double scale =
-        std::pow(10.0, static_cast<double>(documentedRatioDecimalPlaces));
-    ratios.push_back(std::round(std::exp(columns[7] - columns[9]) * scale) /
-                     scale);
+    logRatios.push_back(columns[7] - columns[9]);
   }
-  REQUIRE_FALSE(ratios.empty());
-  return ratios;
+  REQUIRE_FALSE(logRatios.empty());
+  return logRatios;
 }
 
 std::vector<std::array<double, 2>> documentedJobRates() {
@@ -383,6 +378,8 @@ TEST_CASE("Cu(110) plus two H has an LI-NEB tunnelling path",
   std::vector<double> partitionLogDifferences;
   std::vector<double> replicaConvergenceErrors;
   std::vector<double> refinedRateRatios;
+  std::vector<double> refinedLogRatios;
+  std::vector<double> refinedDeterminantErrors;
   std::vector<double> refinedPartitionDifferences;
   std::vector<double> refinedRateErrors;
   std::vector<long> hessianProducts;
@@ -573,8 +570,9 @@ TEST_CASE("Cu(110) plus two H has an LI-NEB tunnelling path",
               std::abs(logPartitionRatio(reference80P300) -
                        logPartitionRatio(reference80P150)));
       replicaConvergenceErrors.push_back(replicaShift);
-      refinedRateRatios.push_back(
-          std::exp(rate80P600.logRate - reference80P600.logRate));
+      refinedLogRatios.push_back(rate80P600.logRate - reference80P600.logRate);
+      refinedRateRatios.push_back(std::exp(refinedLogRatios.back()));
+      refinedDeterminantErrors.push_back(rate80P600.logRateError);
       refinedPartitionDifferences.push_back(logPartitionRatio(rate80P600) -
                                             logPartitionRatio(reference80P600));
       refinedRateErrors.push_back(refinedRateError);
@@ -633,17 +631,14 @@ TEST_CASE("Cu(110) plus two H has an LI-NEB tunnelling path",
   REQUIRE(refinedPartitionDifferences.size() ==
           replicaConvergenceErrors.size());
   REQUIRE(refinedRateErrors.size() == refinedRateRatios.size());
-  const std::vector<double> documentedRatios = documentedRefinedRatios();
-  REQUIRE(documentedRatios.size() == refinedRateRatios.size());
-  const double documentedRatioScale =
-      std::pow(10.0, static_cast<double>(documentedRatioDecimalPlaces));
-  const double documentedRatioRounding = 0.5 / documentedRatioScale;
+  const std::vector<double> documentedLogRatios = documentedRefinedLogRatios();
+  REQUIRE(documentedLogRatios.size() == refinedLogRatios.size());
   for (size_t i = 0; i < refinedRateRatios.size(); ++i) {
-    // Lock the four decimal places printed by the generated guide table. The
-    // half-unit rounding interval is wide enough for differences below the
-    // displayed resolution without requiring bit-reproducible linear algebra.
-    REQUIRE_THAT(refinedRateRatios[i],
-                 WithinAbs(documentedRatios[i], documentedRatioRounding));
+    // The path stops at a force tolerance and the determinants are sampled.
+    // Forces changed by one part in 1e15 move ln k by up to 0.005 here. The
+    // guide prints this error beside the ratio.
+    REQUIRE_THAT(refinedLogRatios[i], WithinAbs(documentedLogRatios[i],
+                                                refinedDeterminantErrors[i]));
     REQUIRE(std::isfinite(refinedPartitionDifferences[i]));
   }
   REQUIRE_FALSE(forceCalls.empty());

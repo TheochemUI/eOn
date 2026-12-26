@@ -2918,9 +2918,7 @@ if get_option('with_tests')
             ['test_fehe', 'FeHeTest.cpp', 'fe_bcc'],
         ]
     endif
-    # The CuH2 regression requires analytic CuH2 Hessian-vector products,
-    # which rgpot gains after 3.7.0 (OmniPotentRPC/rgpot#258).
-    if get_option('with_cuh2') and rgpot_dep.version().version_compare('>3.7.0')
+    if get_option('with_cuh2')
         # The CuH2 regression derives its cloned product workers from the
         # available CPUs. A one-worker runner needs substantially longer than
         # the usual multi-core run, so retain realistic loaded-CI headroom.
