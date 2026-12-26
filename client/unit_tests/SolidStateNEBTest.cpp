@@ -12,6 +12,7 @@
 #include "eon/SolidStateNEB.h"
 #include "TestUtils.hpp"
 #include "catch2/catch_amalgamated.hpp"
+#include "eon/CellEdges.h"
 #include "eon/NudgedElasticBand.h"
 #ifdef WITH_RGSADDLE
 #include "eon/XtsciBand.h"
@@ -27,7 +28,7 @@ namespace {
 static eonc::helpers::test::QuillTestLogger quillSetup;
 
 // E = 0.5*kp*(sx-0.5)^2 + 0.5*kc*(Lx - L0 - gamma*4*sx*(1-sx))^2
-// sx = x/Lx of atom 0. The preferred length is longest at sx = 0.5.
+// sx = x/|Lx| of atom 0, in [0, 1). The preferred length is longest at 0.5.
 struct BreathPot final : eonc::Potential {
   double kp{20.0};
   double kc{5.0};
@@ -49,9 +50,10 @@ struct BreathPot final : eonc::Potential {
     if (nAtoms < 1) {
       throw std::invalid_argument("BreathPot needs one atom");
     }
-    const Matrix3d cell = Matrix3d::Map(box);
+    const Matrix3d cell = eonc::turnNegativeEdges(Matrix3d::Map(box)).cell;
     const Vector3d cartesian(positions[0], positions[1], positions[2]);
-    const double sx = (cell.inverse().transpose() * cartesian)(0);
+    const double fraction = (cell.inverse().transpose() * cartesian)(0);
+    const double sx = fraction - std::floor(fraction);
     const double length = cell(0, 0);
     const double g = 4.0 * sx * (1.0 - sx);
     const double u = sx - 0.5;
@@ -408,6 +410,37 @@ TEST_CASE("the rgsaddle band moves the cells and refreshes the force",
 #else
   REQUIRE_THROWS_AS(neb->compute(), std::runtime_error);
 #endif
+}
+#endif
+
+#if defined(WITH_RGSADDLE) && RGSADDLE_ABI_MINOR >= 17
+TEST_CASE("the rgsaddle band moves the cells with a negative edge",
+          "[neb][solid_state][rgsaddle][cell]") {
+  auto run = [](double sign) {
+    Band solid(true, 0.4);
+    ParametersLoadAccess::neb_options(solid.params).opt_method =
+        eonc::OptType::LBFGS;
+    for (auto &end : {solid.reactant, solid.product}) {
+      Matrix3d cell = end->getCell();
+      cell.row(0) *= sign;
+      const AtomMatrix positions = end->getPositions();
+      end->setCell(cell);
+      end->setPositions(positions);
+    }
+    auto neb = solid.neb();
+    REQUIRE(neb->compute() == eonc::NudgedElasticBand::NEBStatus::GOOD);
+    return neb;
+  };
+  const auto expected = run(1.0);
+  const auto turned = run(-1.0);
+  for (size_t i = 0; i < expected->path.size(); ++i) {
+    CAPTURE(i);
+    CHECK(turned->path[i]->getPotentialEnergy() ==
+          Catch::Approx(expected->path[i]->getPotentialEnergy()).margin(1e-8));
+    Matrix3d cell = turned->path[i]->getCell();
+    cell.row(0) *= -1.0;
+    CHECK((cell - expected->path[i]->getCell()).cwiseAbs().maxCoeff() < 1e-8);
+  }
 }
 #endif
 
