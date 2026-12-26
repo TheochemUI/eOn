@@ -33,14 +33,37 @@ def length_angle_to_box(boxlengths, angles) -> np.ndarray:
     return box
 
 
+def turn_negative_edges(box) -> tuple[np.ndarray, np.ndarray]:
+    """Turn each lattice vector whose diagonal entry is negative.
+
+    Returns the turned box and the sign of each row. A vector and its
+    negative span the same lattice. linkcell 0.3.5 to 0.6.0 returns no row
+    for a pair that crosses the face of a negative edge. A box that would
+    come out left-handed or flat is returned as it is.
+    """
+    box = np.asarray(box, dtype=float)
+    sign = np.where(np.diag(box) < 0.0, -1, 1)
+    if (sign > 0).all():
+        return box, sign
+    # Adding 0.0 turns -0.0 into 0.0.
+    turned = box * sign[:, None] + 0.0
+    if not np.linalg.det(turned) > 0.0:
+        return box, np.ones(3, dtype=int)
+    return turned, sign
+
+
 def box_to_length_angle(box) -> tuple[np.ndarray, np.ndarray]:
     """Inverse of :func:`length_angle_to_box`: lengths and (alpha, beta, gamma).
 
     The cosine is the raw dot product over the product of the lengths,
     clamped to [-1, 1], then ``libm`` ``acos``. That is the same map the
-    C++ writer uses, so both sides spell the same angle bytes.
+    C++ writer uses, so both sides spell the same angle bytes. A vector
+    with a negative diagonal entry comes back as a negative length.
     """
     box = np.asarray(box, dtype=float)
+    sign = np.ones(3, dtype=int)
+    if box[0, 1] == 0.0 and box[0, 2] == 0.0 and box[1, 2] == 0.0:
+        box, sign = turn_negative_edges(box)
     lengths = np.empty(3, dtype=float)
 
     def row_norm(i: int) -> float:
@@ -72,4 +95,4 @@ def box_to_length_angle(box) -> tuple[np.ndarray, np.ndarray]:
     angles = np.array(
         [angle_deg(1, 2), angle_deg(0, 2), angle_deg(0, 1)], dtype=float
     )
-    return lengths, angles
+    return lengths * sign, angles

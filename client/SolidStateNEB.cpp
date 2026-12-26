@@ -50,6 +50,12 @@ double solidStateJacobian(double meanVolume, int nAtoms, double weight) {
 }
 
 bool orientCellLowerTriangular(Matrix3d &cell, AtomMatrix &positions) {
+  // Already in form. The rotation below would make a negative edge positive
+  // and turn the structure with it.
+  if (cell(0, 1) == 0.0 && cell(0, 2) == 0.0 && cell(1, 2) == 0.0 &&
+      std::abs(cell.determinant()) > 1e-18) {
+    return true;
+  }
   const Vector3d a = cell.row(0);
   const Vector3d b = cell.row(1);
   const double na = a.norm();

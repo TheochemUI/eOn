@@ -9,6 +9,7 @@
 */
 #pragma once
 
+#include <cmath>
 #include <functional>
 #include <memory>
 #include <mutex>
@@ -16,6 +17,7 @@
 #include <type_traits>
 #include <vector>
 
+#include "eon/Matter.h"
 #include "eon/Parameters.h"
 #include "eon/Potential.h"
 #include "eon/potentials/PluginLoader.h"
@@ -25,6 +27,7 @@
 #include "eon/potentials/RgpotAdapter/ResultCache.h"
 
 #include "rgpot/ForceStructs.hpp"
+#include "rgpot/HessianVector.hpp"
 #include "rgpot/pot_caps.hpp"
 
 namespace rgpot {
@@ -237,6 +240,61 @@ public:
       return false;
     }
     return eonc::Potential::isSharedInstanceThreadSafe();
+  }
+
+  /// Only a kernel with rgpot's analytic product qualifies; rgpot's
+  /// finite-difference schemes are never used here.
+  [[nodiscard]] bool
+  supportsMassWeightedHessianVectorProduct() const noexcept override {
+    return rgpot::AnalyticHessianVector<RPot>;
+  }
+
+  /// H v in q = sqrt(m) x over the free atoms: the Cartesian direction is
+  /// v / sqrt(m) with the fixed atoms held, and the product is divided by
+  /// sqrt(m) again. The box is the one force() sees, Matter::potentialCell.
+  VectorXd massWeightedHessianVectorProduct(const eonc::Matter &matter,
+                                            const VectorXd &direction,
+                                            const VectorXi &freeAtoms) override {
+    if constexpr (rgpot::AnalyticHessianVector<RPot>) {
+      if (direction.size() != 3 * freeAtoms.size()) {
+        throw std::invalid_argument(
+            "rgpot Hessian-vector product: direction does not match the free "
+            "atoms");
+      }
+      const long atoms = matter.numberOfAtoms();
+      std::vector<double> cartesian(static_cast<size_t>(3 * atoms), 0.0);
+      std::vector<double> product(cartesian.size());
+      std::vector<double> inverseSqrtMass(static_cast<size_t>(freeAtoms.size()));
+      for (long k = 0; k < freeAtoms.size(); ++k) {
+        const long atom = freeAtoms(k);
+        inverseSqrtMass[static_cast<size_t>(k)] =
+            1.0 / std::sqrt(matter.getMass(atom));
+        for (long axis = 0; axis < 3; ++axis) {
+          cartesian[static_cast<size_t>(3 * atom + axis)] =
+              direction(3 * k + axis) * inverseSqrtMass[static_cast<size_t>(k)];
+        }
+      }
+      const VectorXi numbers = matter.getAtomicNrs();
+      const Matrix3d cell = matter.potentialCell(*this);
+      const rgpot::ForceInput in{static_cast<size_t>(atoms),
+                                 matter.getPositions().data(), numbers.data(),
+                                 cell.data()};
+      rgpot::HessianVectorCache products;
+      products.apply(pot_, in, cartesian.data(), product.data(), 0.0,
+                     rgpot::HvpScheme::Analytic);
+      VectorXd out(direction.size());
+      for (long k = 0; k < freeAtoms.size(); ++k) {
+        const long atom = freeAtoms(k);
+        for (long axis = 0; axis < 3; ++axis) {
+          out(3 * k + axis) = product[static_cast<size_t>(3 * atom + axis)] *
+                              inverseSqrtMass[static_cast<size_t>(k)];
+        }
+      }
+      return out;
+    } else {
+      return eonc::Potential::massWeightedHessianVectorProduct(
+          matter, direction, freeAtoms);
+    }
   }
 
   [[nodiscard]] const RPot &kernel() const noexcept { return pot_; }

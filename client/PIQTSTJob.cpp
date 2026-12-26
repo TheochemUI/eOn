@@ -241,8 +241,7 @@ runAfterInstanton(const Parameters &params, Potential &pot,
   }
   c.reference = flatten(reactant.getPositions());
   c.direction = emb.full(dir);
-  const Matrix3d cell =
-      reactant.getPeriodic() ? reactant.getCell() : Matrix3d::Zero().eval();
+  const Matrix3d cell = reactant.potentialCell(pot);
   c.box = cell.data();
 
   // Seeds: the band where it crosses the plane, else the straight line

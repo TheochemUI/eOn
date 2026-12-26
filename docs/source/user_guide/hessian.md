@@ -37,8 +37,8 @@ displacement; default \(0.01\,\text{Å}\)).
 
 ### FD schemes (`[Hessian] fd_scheme`)
 
-The instanton job uses `central` unless you set `fd_scheme`. Every other job
-uses `one_sided`. A value you set is used in every job.
+The instanton and line-integral tunnelling jobs use `central` unless you set
+`fd_scheme`. Every other job uses `one_sided`. A value you set is used in every job.
 
 **one_sided** — forward difference, \(\sim M\) force evaluations for
 \(M = 3 N_\text{mobile}\) active DOF (plus one base gradient):

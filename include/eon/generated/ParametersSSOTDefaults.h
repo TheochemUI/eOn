@@ -150,7 +150,7 @@ struct GeneratedDefaults {
   static constexpr auto LINEB_INTERPOLATED_FORCE_CLOCK = false;
   static constexpr auto LINEB_INTERPOLATED_HESSIAN = false;
   static constexpr auto LINEB_IMAGE_HESSIAN_STEP = 0.0;
-  static constexpr auto LINEB_ADJACENT_ALIGNMENT = false;
+  static constexpr auto LINEB_ADJACENT_ALIGNMENT = true;
   static constexpr auto LINEB_SEARCH_MODEL = std::string_view{"direct"};
   static constexpr auto GPRPOT_MODEL_PATH = std::string_view{""};
   static constexpr auto GPRPOT_TRAINING_PATH = std::string_view{""};

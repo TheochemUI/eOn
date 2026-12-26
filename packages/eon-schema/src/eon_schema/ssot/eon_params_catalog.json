@@ -572,7 +572,7 @@
         },
         {
           "capnp": "adjacent_alignment",
-          "default": false,
+          "default": true,
           "ordinal": 23,
           "snake": "adjacent_alignment",
           "type": "Bool"

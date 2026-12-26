@@ -11,6 +11,7 @@
 */
 #include "eon/DescriptorBand.h"
 
+#include "eon/CellEdges.h"
 #include "eon/NudgedElasticBand.h"
 
 #include "BandSurface.h"
@@ -79,7 +80,7 @@ DescriptorBand::DescriptorBand(NudgedElasticBand &neb, const Parameters &params)
   const VectorXi numbers = reactant.getAtomicNrs();
   m_numbers.assign(numbers.data(), numbers.data() + numbers.size());
   if (reactant.getPeriodic()) {
-    const Matrix3d cell = reactant.getCell();
+    const Matrix3d cell = turnNegativeEdges(reactant.getCell()).cell;
     for (int r = 0; r < 3; ++r) {
       for (int c = 0; c < 3; ++c) {
         m_cell.push_back(cell(r, c));

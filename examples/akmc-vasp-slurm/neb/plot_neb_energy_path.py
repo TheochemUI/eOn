@@ -22,7 +22,7 @@ plot(rc_fine, cs_int_f(rc_fine))
 
 plot(rc, energy, linestyle = '', marker = 'o')
 
-xlabel('Reaction Coordinate, ($\AA$)')
+xlabel(r'Reaction Coordinate, ($\AA$)')
 ylabel('Energy, ($eV$)')
 minorticks_on()
 

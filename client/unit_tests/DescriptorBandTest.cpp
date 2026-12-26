@@ -432,6 +432,41 @@ TEST_CASE("a periodic descriptor band may cross the cell boundary",
   }
 }
 
+TEST_CASE("a negative cell edge leaves the rgsaddle bands as they are",
+          "[neb][descriptor_band][pbc][cell]") {
+  const std::string mode = GENERATE("euclidean", "descriptor_riemannian");
+  CAPTURE(mode);
+  auto run = [&](double sign) {
+    LJ13Band band;
+    band.options().soap.mode = mode;
+    band.options().max_iterations = 12;
+    band.load();
+    for (auto &end : {band.reactant, band.product}) {
+      Matrix3d cell = end->getCell();
+      cell.row(0) *= sign;
+      // The first atom sits on the x face.
+      AtomMatrix p = end->getPositions();
+      p.col(0).array() -= band.product->getPosition(0, 0) + 0.01;
+      end->setCell(cell);
+      end->setPositions(p);
+    }
+    auto neb = band.neb();
+    static_cast<void>(neb->compute());
+    std::vector<double> energies;
+    for (const auto &image : neb->path) {
+      energies.push_back(image->getPotentialEnergy());
+      CHECK(image->getCell()(0, 0) * sign > 0.0);
+    }
+    return energies;
+  };
+  const auto expected = run(1.0);
+  const auto turned = run(-1.0);
+  for (size_t i = 0; i < expected.size(); ++i) {
+    CAPTURE(i);
+    CHECK(turned[i] == Catch::Approx(expected[i]).margin(1e-6));
+  }
+}
+
 TEST_CASE("the descriptor band follows a path that its host moved",
           "[neb][descriptor_band]") {
   LJ13Band band;

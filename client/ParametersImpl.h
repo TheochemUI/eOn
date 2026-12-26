@@ -67,6 +67,7 @@ struct Parameters::Impl {
   oh_tst_options_t oh_tst_options_{};
   instanton_options_t instanton_options_{};
   lineb_options_t lineb_options_{};
+  line_integral_tunneling_options_t line_integral_tunneling_options_{};
 };
 
 } // namespace eonc

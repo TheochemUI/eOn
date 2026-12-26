@@ -32,6 +32,7 @@ for one config.ini section: keys, defaults, and allowed values.
 - [Finite-difference curvature](https://eondocs.org/user_guide/finite_difference.html): The eOn finite_difference job, a curvature scan at the least-coordinated atom. Schema: [Main](https://eondocs.org/schema/main.json).
 - [Line-integral NEB (LI-NEB)](https://eondocs.org/user_guide/lineb.html): Reference for the fixed-energy line-integral nudged elastic band (LI-NEB) job in eOn: theory, [Lineb] configuration schema, and output formats. Schema: [Main](https://eondocs.org/schema/main.json), [Lineb](https://eondocs.org/schema/lineb.json).
 - [Tunnelling splittings](https://eondocs.org/user_guide/instanton.html): Tunnelling splittings between two minima in eOn, and the thermal rate through a saddle: WKB along a NEB band, the ring-polymer instanton below the crossover, and the parabolic barrier factor above it. Schema: [Nudged Elastic Band](https://eondocs.org/schema/nudged-elastic-band.json), [Main](https://eondocs.org/schema/main.json), [Potential](https://eondocs.org/schema/potential.json), [Instanton](https://eondocs.org/schema/instanton.json), [Hessian](https://eondocs.org/schema/hessian.json).
+- [Line-integral tunnelling](https://eondocs.org/user_guide/line_integral_tunneling.html): Line-integral tunnelling rates in eOn: energy-continuation LI-NEB paths, imaginary-time orbits, and harmonic quantum transition-state theory. Schema: [Main](https://eondocs.org/schema/main.json), [Line Integral Tunneling](https://eondocs.org/schema/line-integral-tunneling.json).
 - [Prefactor](https://eondocs.org/user_guide/prefactor.html): Guide to harmonic transition state theory (hTST) prefactor calculation in eOn. Schema: [Main](https://eondocs.org/schema/main.json), [Prefactor](https://eondocs.org/schema/prefactor.json).
 - [Adaptive kinetic Monte Carlo](https://eondocs.org/user_guide/akmc.html): User guide for the Adaptive Kinetic Monte Carlo (aKMC) method in eOn. Learn how to coarse-grain molecular dynamics for rare event systems. Schema: [Main](https://eondocs.org/schema/main.json), [AKMC](https://eondocs.org/schema/akmc.json).
 - [Saddle search](https://eondocs.org/user_guide/saddle_search.html): Configuration for initiating saddle searches in eOn by displacing atoms from a minimum energy state. Schema: [Saddle Search](https://eondocs.org/schema/saddle-search.json).
@@ -89,6 +90,7 @@ for one config.ini section: keys, defaults, and allowed values.
 - [Hessian](https://eondocs.org/schema/hessian.json): HessianConfig
 - [Instanton](https://eondocs.org/schema/instanton.json): InstantonConfig
 - [Lineb](https://eondocs.org/schema/lineb.json): LinebConfig
+- [Line Integral Tunneling](https://eondocs.org/schema/line-integral-tunneling.json): LineIntegralTunnelingConfig
 - [Serve](https://eondocs.org/schema/serve.json): ServeConfig
 - [Refine](https://eondocs.org/schema/refine.json): RefineConfig
 - [Metatomic](https://eondocs.org/schema/metatomic.json): Metatomic

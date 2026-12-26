@@ -15,6 +15,7 @@
 #include "Eigen.h"
 #include "Parameters.h"
 
+#include <array>
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -58,6 +59,7 @@ private:
   NudgedElasticBand *m_neb;
   RgsaddleBand *m_band{nullptr};
   std::vector<double> m_cell;
+  std::vector<std::array<int, 3>> m_cellSign;
   std::vector<AtomMatrix> m_fixed;
   double m_maxMove{0.2};
   // The band carries one cell per image (NEB solid_state).

@@ -39,6 +39,7 @@ class MainConfig(BaseModel):
         "hessian",
         "instanton",
         "lineb",
+        "line_integral_tunneling",
         "minimization",
         "monte_carlo",
         "molecular_dynamics",
@@ -2463,7 +2464,7 @@ class XtsciConfig(BaseModel):
         default="euclidean",
         description="Embedded manifold (rgmin_manifold_t).",
     )
-    """
+    r"""
     Euclidean is the default. Isolated molecules use
     ``rigid_quotient`` (Sella Cartesian \(R^{3N}/SE(3)\)) or
     ``mw_rigid`` (Page-McIver / Sella IRC Eckart). ``sphere`` is
@@ -2687,8 +2688,9 @@ class NudgedElasticBandConfig(BaseModel):
     """
     The cell of each interior image moves with the atoms. The cell stays
     lower triangular: the first lattice vector lies on x and the second lies
-    in the xy plane, so the band cannot rotate as a rigid body. Atomic
-    displacements and cell strain share one Jacobian
+    in the xy plane, so the band cannot rotate as a rigid body. A cell that
+    is already lower triangular is left as written, including the sign of
+    each edge. Atomic displacements and cell strain share one Jacobian
     (doi:10.1063/1.3684549). Periodic boundaries are required. A potential
     that does not report the Cauchy stress is refused.
     ``ci_mmf``, ``zoom_neb``, ``onsager_machlup``, ``neb_doubly_nudged``,
@@ -3220,7 +3222,8 @@ class HessianConfig(BaseModel):
         description=(
             "Finite-difference stencil of the assembled Hessian: one_sided,"
             " central, or fourth (fourth_order, central4). When it is not set,"
-            " the instanton job uses central and every other job one_sided."
+            " the instanton and line-integral tunnelling jobs use central and"
+            " every other job one_sided."
             " Lanczos and Davidson Hessian-vector products use the"
             " fourth-order stencil for fourth, and forward differences for"
             " one_sided and central. min_mode_method = xtsci takes forward"
@@ -3253,10 +3256,6 @@ class LinebConfig(BaseModel):
         allow_inf_nan=False,
         json_schema_extra={
             "allOf": [
-                {
-                    "if": {"required": ["adjacent_alignment"], "properties": {"adjacent_alignment": {"const": True}}},
-                    "then": {"required": ["molecular"], "properties": {"molecular": {"const": True}}},
-                },
                 {
                     "if": {"required": ["image_hessian_step"], "properties": {"image_hessian_step": {"exclusiveMinimum": 0}}},
                     "then": {"required": ["interpolated_hessian"], "properties": {"interpolated_hessian": {"const": True}}},
@@ -3345,15 +3344,19 @@ class LinebConfig(BaseModel):
     molecular: bool = Field(
         default=False,
         description=(
-            "false expands atom masses to coordinates. true uses molecule"
-            " alignment and needs every atom free."
+            "false expands atom masses to coordinates. true is for a free"
+            " molecule: it takes out rotation and translation by a fit of each"
+            " image to the one before it (see adjacent_alignment), and needs"
+            " every atom free."
         ),
     )
     adjacent_alignment: bool = Field(
-        default=False,
+        default=True,
         description=(
-            "With molecular = true, false fits every image to the first image"
-            " and true fits each image to its neighbour along the band."
+            "With molecular = true, true fits each image to the one before it"
+            " and false fits every image to the first one. false gives too large"
+            " an action and too low a rate for a molecule that turns far along"
+            " the band. The key does nothing with molecular = false."
         ),
     )
 
@@ -3361,12 +3364,6 @@ class LinebConfig(BaseModel):
     def validate_image_hessian_step(self):
         if self.image_hessian_step > 0 and not self.interpolated_hessian:
             raise ValueError("image_hessian_step requires interpolated_hessian")
-        return self
-
-    @model_validator(mode="after")
-    def validate_adjacent_alignment(self):
-        if self.adjacent_alignment and not self.molecular:
-            raise ValueError("adjacent_alignment requires molecular")
         return self
 
     @validator("beads")
@@ -3698,6 +3695,94 @@ class InstantonConfig(BaseModel):
     )
 
 
+class LineIntegralTunnelingConfig(BaseModel):
+    model_config = ConfigDict(use_attribute_docstrings=True)
+
+    reactant_filename: str = Field(
+        default="reactant.con", description="Reactant minimum."
+    )
+    saddle_filename: str = Field(
+        default="saddle.con", description="First-order saddle."
+    )
+    mep_filename: str = Field(
+        default="neb.con",
+        description="Multi-frame minimum-energy path crossing the saddle.",
+    )
+    images: int = Field(
+        default=10, ge=3, description="Images on each optimal tunnelling path."
+    )
+    replicas: int = Field(
+        default=128,
+        ge=4,
+        description="Equally spaced imaginary-time replicas for HQTST.",
+    )
+    energy_offset: float = Field(
+        default=0.01,
+        gt=0.0,
+        description="First path energy below the saddle, in eV.",
+    )
+    lowest_temperature: float = Field(
+        default=50.0,
+        gt=0.0,
+        description="Lowest requested continuation temperature, in K.",
+    )
+    energy_step: float = Field(
+        default=0.01,
+        gt=0.0,
+        description="Maximum energy decrease between continuation paths, in eV.",
+    )
+    log_rate_tolerance: float = Field(
+        default=0.5,
+        gt=0.0,
+        description="Largest allowed change in ln(k) between continuation paths.",
+    )
+    spring: float = Field(
+        default=20.0,
+        gt=0.0,
+        description="LI-NEB spacing spring constant, in inverse Angstrom squared.",
+    )
+    contour: float = Field(
+        default=1000.0,
+        gt=0.0,
+        description="Endpoint energy-contour parameter, in inverse eV Angstrom.",
+    )
+    force_tolerance: float = Field(
+        default=0.01,
+        gt=0.0,
+        description="Largest interior perpendicular or endpoint force.",
+    )
+    max_iterations: int = Field(
+        default=5000, ge=1, description="LI-NEB optimizer iterations."
+    )
+    li_neb_time_step: float = Field(
+        default=0.01,
+        gt=0.0,
+        description="Velocity-projection velocity Verlet step.",
+    )
+    period_tolerance: float = Field(
+        default=0.01,
+        gt=0.0,
+        description=(
+            "Absolute tolerance for the imaginary-time period quadrature, "
+            "in the internal mass-weighted time unit."
+        ),
+    )
+    determinant_estimated_error: float = Field(
+        default=0.1,
+        gt=0.0,
+        description=(
+            "Stopping target for the estimated ln k error from the stochastic "
+            "ring and reactant log-determinants; not a certified error bound."
+        ),
+    )
+    optimizer: Literal[
+        "velocity_verlet", "fire", "lbfgs", "cg", "qm", "sd", "xtsci"
+    ] = Field(
+        default="velocity_verlet",
+        description="LI-NEB optimizer; velocity_verlet is the paper default.",
+    )
+
+
 class DynamicsConfig(BaseModel):
     model_config = ConfigDict(use_attribute_docstrings=True)
 
@@ -3951,6 +4036,9 @@ class Config(BaseModel):
     hessian: HessianConfig
     instanton: InstantonConfig = Field(default_factory=InstantonConfig)
     lineb: LinebConfig = Field(default_factory=LinebConfig)
+    line_integral_tunneling: LineIntegralTunnelingConfig = Field(
+        default_factory=LineIntegralTunnelingConfig
+    )
     communicator: CommunicatorConfig
     process_search: ProcessSearchConfig
     prefactor: PrefactorConfig

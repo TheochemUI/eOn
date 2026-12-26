@@ -11,8 +11,8 @@
 */
 #pragma once
 #include "CancelToken.h"
-#include "ConFileIO.h"
 #include "ChemfilesIO.h"
+#include "ConFileIO.h"
 #include "Eigen.h"
 #include "EonLogger.h"
 #include "PbcSimd.h"
@@ -119,6 +119,10 @@ public:
   void resize(long int nAtoms);   // set or reset the number of atoms
   long int numberOfAtoms() const; // return the number of atoms
   Matrix3d getCell() const;
+  /// The cell to hand to `potential` with this structure: zero without
+  /// periodic boundaries, else getCell() with negative edges turned. A
+  /// potential that forwards the stored cell gets getCell() itself.
+  [[nodiscard]] Matrix3d potentialCell(const Potential &potential) const;
   void setCell(const Matrix3d &newCell);
   double getPosition(long int atom, int axis)
       const; // return the position of an atom along one of the axis

@@ -216,8 +216,9 @@ The following entries supplement `initial_path` and `energy` in the
 molecular job. They express the paper’s dimensionless-action controls
 using a reference mass of 1 amu and eOn’s default `hbar = 0.06466`.
 Section II.B aligns each molecular image with its preceding neighbor
-by a mass-weighted rigid fit. Select this convention with
-`adjacent_alignment = true`.
+by a mass-weighted rigid fit. eOn does the same when `molecular = true`.
+Releases up to 3.9.0 need `adjacent_alignment = true` for it, so the example
+sets both keys.
 
 ```ini
 [Lineb]

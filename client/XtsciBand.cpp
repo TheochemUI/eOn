@@ -11,6 +11,7 @@
 */
 #include "eon/XtsciBand.h"
 
+#include "eon/CellEdges.h"
 #include "eon/NudgedElasticBand.h"
 #include "eon/SolidStateNEB.h"
 
@@ -21,6 +22,7 @@
 #include "RgsaddleStatus.h"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
@@ -57,11 +59,12 @@ void cellToRowMajor(const Matrix3d &cell, double *out) {
   }
 }
 
-Matrix3d cellFromRowMajor(const double *in) {
+// The stored cell of an image: `sign` turns the rows of a TurnedCell back.
+Matrix3d cellFromRowMajor(const double *in, const std::array<int, 3> &sign) {
   Matrix3d cell;
   for (int r = 0; r < 3; ++r) {
     for (int c = 0; c < 3; ++c) {
-      cell(r, c) = in[3 * r + c];
+      cell(r, c) = sign[static_cast<size_t>(r)] * in[3 * r + c];
     }
   }
   return cell;
@@ -351,7 +354,8 @@ int xtsciSolidBandSurface([[maybe_unused]] void *user,
     for (int64_t r = 0; r < rows; ++r) {
       const auto i = static_cast<size_t>(first + r);
       Matter &image = *neb->path[i];
-      const Matrix3d cell = cellFromRowMajor(req->cells + 9 * r);
+      const Matrix3d cell =
+          cellFromRowMajor(req->cells + 9 * r, self->m_cellSign[i]);
       // A trial cell is refused before the image moves. At a tie the
       // force jumps, and that force must not enter the line search. The
       // accepted cell is checked again in projectSolidState.
@@ -482,7 +486,7 @@ XtsciBand::XtsciBand(NudgedElasticBand &neb, const Parameters &params)
   }
   m_solid = neb.solidState();
   if (!m_solid && !neb.path.empty() && neb.path[0]->getPeriodic()) {
-    const Matrix3d cell = neb.path[0]->getCell();
+    const Matrix3d cell = turnNegativeEdges(neb.path[0]->getCell()).cell;
     m_cell.assign(cell.data(), cell.data() + 9);
     config.cell = m_cell.data();
   }
@@ -508,10 +512,14 @@ XtsciBand::XtsciBand(NudgedElasticBand &neb, const Parameters &params)
   if (m_solid) {
 #if RGSADDLE_ABI_MINOR >= 17
     // Each image keeps its cell; prepareSolidState already put every cell
-    // in lower-triangular form, which rgsaddle requires.
+    // in lower-triangular form, which rgsaddle requires. rgsaddle would rotate
+    // an image with a negative edge, away from the atoms that the host pins.
     std::vector<double> cells(static_cast<size_t>(nImages * 9), 0.0);
+    m_cellSign.resize(static_cast<size_t>(nImages));
     for (int64_t i = 0; i < nImages; ++i) {
-      cellToRowMajor(neb.path[i]->getCell(), cells.data() + 9 * i);
+      const TurnedCell turned = turnNegativeEdges(neb.path[i]->getCell());
+      m_cellSign[static_cast<size_t>(i)] = turned.sign;
+      cellToRowMajor(turned.cell, cells.data() + 9 * i);
     }
     const auto &solid = nebOpt.solid_state;
     m_band =
@@ -736,7 +744,8 @@ void XtsciBand::stepSolid() {
     AtomMatrix pos =
         AtomMatrix::Map(positions.data() + i * dof, m_neb->atoms, 3);
     pinRows(m_fixed[static_cast<size_t>(i)], image, &pos);
-    const Matrix3d cell = cellFromRowMajor(cells.data() + 9 * i);
+    const Matrix3d cell = cellFromRowMajor(cells.data() + 9 * i,
+                                           m_cellSign[static_cast<size_t>(i)]);
     if (image.getCell() != cell) {
       image.setCell(cell);
     }

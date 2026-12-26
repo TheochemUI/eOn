@@ -67,6 +67,7 @@ MODEL_INI_SECTION: dict[str, str] = {
     "HessianConfig": "Hessian",
     "InstantonConfig": "Instanton",
     "LinebConfig": "Lineb",
+    "LineIntegralTunnelingConfig": "Line Integral Tunneling",
     "ServeConfig": "Serve",
     "RefineConfig": "Refine",
     "Metatomic": "Metatomic",

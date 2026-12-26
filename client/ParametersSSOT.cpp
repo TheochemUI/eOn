@@ -81,6 +81,8 @@ JobType job_from_ssot(std::string_view j) {
     return JobType::Instanton;
   if (j == "lineb")
     return JobType::Lineb;
+  if (j == "line_integral_tunneling")
+    return JobType::Line_Integral_Tunneling;
   return JobType::Process_Search;
 }
 
@@ -801,10 +803,6 @@ void validate_lineb_options(const Parameters &params, bool energy_present) {
   }
   if (!std::isfinite(o.energy)) {
     throw std::invalid_argument("[Lineb] energy must be finite");
-  }
-  if (o.adjacent_alignment && !o.molecular) {
-    throw std::invalid_argument(
-        "[Lineb] adjacent_alignment requires molecular");
   }
   if (!(o.opt_tol >= 0.0) || !std::isfinite(o.opt_tol) ||
       !(o.perp_tol >= 0.0) || !std::isfinite(o.perp_tol)) {

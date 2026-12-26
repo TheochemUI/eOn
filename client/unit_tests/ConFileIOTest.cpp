@@ -277,6 +277,30 @@ TEST_CASE("Con triclinic angles are alpha beta gamma", "[confileio][cell]") {
   std::filesystem::remove(tmpfile);
 }
 
+TEST_CASE_METHOD(ConFileIOFixture, "Con file keeps the sign of a cell edge",
+                 "[confileio][cell]") {
+  const bool skew = GENERATE(false, true);
+  const int negative = GENERATE(range(0, 8));
+  CAPTURE(skew, negative);
+  Matrix3d cell = Matrix3d::Zero();
+  cell.diagonal() << 20.0, 21.0, 22.0;
+  if (skew) {
+    cell(1, 0) = 3.0;
+    cell(2, 0) = -2.0;
+    cell(2, 1) = 1.5;
+  }
+  for (int k = 0; k < 3; ++k) {
+    if (negative & (1 << k)) {
+      cell.row(k) *= -1.0;
+    }
+  }
+  original->setCell(cell);
+  REQUIRE(eonc::io::io_ok(original->matter2con("_test_roundtrip.con")));
+  Matter loaded(pot, params);
+  REQUIRE(eonc::io::io_ok(loaded.con2matter("_test_roundtrip.con")));
+  REQUIRE((loaded.getCell() - cell).cwiseAbs().maxCoeff() < 1e-10);
+}
+
 TEST_CASE_METHOD(ConFileIOFixture, "Con file preserves fixed-atom flags",
                  "[confileio]") {
   // Set some atoms as fixed

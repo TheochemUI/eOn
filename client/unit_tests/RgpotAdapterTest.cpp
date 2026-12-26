@@ -9,6 +9,10 @@
 ** Repo:
 ** https://github.com/TheochemUI/eOn
 */
+#include <cmath>
+#include <limits>
+#include <stdexcept>
+
 #include "TestUtils.hpp"
 #include "catch2/catch_amalgamated.hpp"
 #include "eon/Matter.h"
@@ -38,6 +42,27 @@ TEST_CASE("Adapter LJ matches the pinned reference", "[pot][rgpot-adapter]") {
   REQUIRE(matter->getPotentialEnergy() ==
           Catch::Approx(-39.965351).epsilon(1e-4));
   REQUIRE(matter->getForces().rowwise().norm().maxCoeff() ==
+          Catch::Approx(0.004704).epsilon(1e-2));
+}
+
+TEST_CASE("Adapter images preserve an independent rgpot kernel",
+          "[pot][rgpot-adapter]") {
+  Parameters params;
+  ParametersLoadAccess::potential_options(params).potential = PotType::LJ;
+  auto pot =
+      eonc::helpers::sharePotential(eonc::helpers::makePotential(params));
+  const std::shared_ptr<Potential> clone =
+      eonc::helpers::makeImagePotential(*pot, params);
+  REQUIRE(clone);
+  REQUIRE(clone.get() != pot.get());
+
+  Matter original(pot, params);
+  Matter copied(clone, params);
+  REQUIRE(eonc::io::io_ok(original.con2matter(std::string("reactant.con"))));
+  REQUIRE(eonc::io::io_ok(copied.con2matter(std::string("reactant.con"))));
+  REQUIRE(copied.getPotentialEnergy() ==
+          Catch::Approx(-39.965351).epsilon(1e-4));
+  REQUIRE(copied.getForces().rowwise().norm().maxCoeff() ==
           Catch::Approx(0.004704).epsilon(1e-2));
 }
 
@@ -77,6 +102,54 @@ TEST_CASE("Adapter Morse evaluates and reports per-instance reentrancy",
   matter->con2matter(std::string("reactant.con"));
   REQUIRE(std::isfinite(matter->getPotentialEnergy()));
   REQUIRE(matter->getForces().allFinite());
+}
+
+TEST_CASE("Energy, forces and stress do not depend on the sign of an edge",
+          "[pot][rgpot-adapter][cell]") {
+  const PotType type = GENERATE(PotType::LJ, PotType::MORSE_PT);
+  const int negative = GENERATE(range(1, 8));
+  CAPTURE(static_cast<int>(type), negative);
+  Parameters params;
+  ParametersLoadAccess::potential_options(params).potential = type;
+  ParametersLoadAccess::potential_options(params).pairCutoff = 4.0;
+  auto pot =
+      eonc::helpers::sharePotential(eonc::helpers::makePotential(params));
+  Matter plain(pot, params);
+  plain.resize(3);
+  AtomMatrix pos(3, 3);
+  pos << -0.5, -0.4, -0.3, -9.0, -10.2, -10.9, -2.4, -1.1, -11.5;
+  Matrix3d cell = Matrix3d::Zero();
+  cell.diagonal() << 10.0, 11.0, 12.0;
+  for (long i = 0; i < 3; ++i) {
+    plain.setAtomicNr(i, 78);
+    plain.setMass(i, 195.0);
+  }
+  plain.setCell(cell);
+  plain.setPositions(pos);
+  Matter turned(plain);
+  for (int k = 0; k < 3; ++k) {
+    if (negative & (1 << k)) {
+      cell(k, k) *= -1.0;
+    }
+  }
+  turned.setCell(cell);
+  turned.setPositions(pos);
+
+  const double energy = plain.getPotentialEnergy();
+  const AtomMatrix forces = plain.getForces();
+  const Matrix3d stress = plain.cauchyStress();
+  REQUIRE(std::abs(energy) > 1e-3);
+  REQUIRE(stress.norm() > 1e-6);
+  REQUIRE_THAT(turned.getPotentialEnergy(),
+               Catch::Matchers::WithinRel(energy, 1e-12));
+  REQUIRE(turned.getForces().isApprox(forces, 1e-10));
+  REQUIRE(turned.cauchyStress().isApprox(stress, 1e-10));
+  REQUIRE(turned.getCell() == cell);
+
+  // The raw entry point takes the same cell.
+  const auto [rawEnergy, rawForces] =
+      pot->get_ef(turned.getPositions(), turned.getAtomicNrs(), cell);
+  REQUIRE_THAT(rawEnergy, Catch::Matchers::WithinRel(energy, 1e-12));
 }
 
 TEST_CASE("Adapter ZBL maps config.ini cutoffs through",
@@ -202,5 +275,121 @@ TEST_CASE("A reopened rgpot result cache serves a scalar result to a batch",
   std::filesystem::remove_all(db);
 }
 #endif
+
+// Central differences of the mass-weighted gradient at steps h and h/2.
+// The h/2 product carries an O(h^2) truncation of a third of their
+// difference, so the difference itself bounds it threefold. Positions on
+// a dyadic grid, masses that are powers of four, dyadic direction
+// components and a power-of-two step make every displaced coordinate
+// exact, so no step rounding enters the differences. Morse is pairwise, so
+// a force component sums at most `atoms` pair terms and rounds by at most
+// atoms * eps times the sum of their magnitudes, taken from dimers.
+TEST_CASE("Adapter Morse mass-weighted Hessian-vector product matches central "
+          "differences",
+          "[pot][rgpot-adapter]") {
+  Parameters params;
+  ParametersLoadAccess::potential_options(params).potential = PotType::MORSE_PT;
+  auto pot =
+      eonc::helpers::sharePotential(eonc::helpers::makePotential(params));
+  REQUIRE(pot->supportsMassWeightedHessianVectorProduct());
+
+  Matter matter(pot, params);
+  REQUIRE(eonc::io::io_ok(matter.con2matter(std::string("reactant.con"))));
+  const long atoms = matter.numberOfAtoms();
+  AtomMatrix x0 = matter.getPositionsCopy();
+  for (long i = 0; i < atoms; ++i) {
+    matter.setMass(i, std::ldexp(1.0, 2 * static_cast<int>(i % 4)));
+    for (long axis = 0; axis < 3; ++axis) {
+      x0(i, axis) = std::ldexp(std::round(std::ldexp(x0(i, axis), 24)), -24);
+    }
+  }
+  matter.setPositions(x0);
+  matter.setFixed(0, 1);
+  matter.setFixed(5, 1);
+  VectorXi freeAtoms(atoms - 2);
+  for (long i = 0, k = 0; i < atoms; ++i) {
+    if (i != 0 && i != 5) {
+      freeAtoms(k++) = static_cast<int>(i);
+    }
+  }
+  const long dim = 3 * freeAtoms.size();
+  VectorXd v(dim);
+  for (long k = 0; k < dim; ++k) {
+    v(k) = static_cast<double>(k % 7 - 3) / 8.0;
+  }
+
+  const VectorXd analytic =
+      pot->massWeightedHessianVectorProduct(matter, v, freeAtoms);
+  REQUIRE(analytic.size() == dim);
+
+  const auto numbers = matter.getAtomicNrs();
+  const Matrix3d cell = matter.getCell();
+  auto gradient = [&](double step) {
+    AtomMatrix x = x0;
+    for (long k = 0; k < freeAtoms.size(); ++k) {
+      const double scale = step / std::sqrt(matter.getMass(freeAtoms(k)));
+      for (long axis = 0; axis < 3; ++axis) {
+        x(freeAtoms(k), axis) += scale * v(3 * k + axis);
+      }
+    }
+    AtomMatrix f = AtomMatrix::Zero(atoms, 3);
+    double u{0}, variance{0};
+    pot->force(atoms, x.data(), numbers.data(), f.data(), &u, &variance,
+               cell.data());
+    VectorXd g(dim);
+    for (long k = 0; k < freeAtoms.size(); ++k) {
+      const double scale = 1.0 / std::sqrt(matter.getMass(freeAtoms(k)));
+      for (long axis = 0; axis < 3; ++axis) {
+        g(3 * k + axis) = -f(freeAtoms(k), axis) * scale;
+      }
+    }
+    return g;
+  };
+  const double h = std::ldexp(1.0, -17);
+  const VectorXd coarse = (gradient(h) - gradient(-h)) / (2.0 * h);
+  const VectorXd fine = (gradient(h / 2) - gradient(-h / 2)) / h;
+  AtomMatrix pairSum = AtomMatrix::Zero(atoms, 3);
+  for (long i = 0; i < atoms; ++i) {
+    for (long j = i + 1; j < atoms; ++j) {
+      AtomMatrix pair(2, 3);
+      pair.row(0) = x0.row(i);
+      pair.row(1) = x0.row(j);
+      const int pairNumbers[2] = {numbers(i), numbers(j)};
+      AtomMatrix f = AtomMatrix::Zero(2, 3);
+      double u{0}, variance{0};
+      pot->force(2, pair.data(), pairNumbers, f.data(), &u, &variance,
+                 cell.data());
+      pairSum.row(i) += f.row(0).cwiseAbs();
+      pairSum.row(j) += f.row(1).cwiseAbs();
+    }
+  }
+  const double sumRounding =
+      static_cast<double>(atoms) * std::numeric_limits<double>::epsilon();
+  for (long k = 0; k < dim; ++k) {
+    const long atom = freeAtoms(k / 3);
+    const double rounding = 2.0 * sumRounding * pairSum(atom, k % 3) /
+                            (std::sqrt(matter.getMass(atom)) * h);
+    INFO("component " << k);
+    REQUIRE(std::abs(analytic(k) - fine(k)) <=
+            std::abs(coarse(k) - fine(k)) + rounding);
+  }
+}
+
+TEST_CASE("Adapter kernels without an analytic product report none",
+          "[pot][rgpot-adapter]") {
+  Parameters params;
+  ParametersLoadAccess::potential_options(params).potential =
+      PotType::LJCLUSTER;
+  auto pot =
+      eonc::helpers::sharePotential(eonc::helpers::makePotential(params));
+  REQUIRE_FALSE(pot->supportsMassWeightedHessianVectorProduct());
+  Matter matter(pot, params);
+  REQUIRE(eonc::io::io_ok(matter.con2matter(std::string("reactant.con"))));
+  const VectorXi freeAtoms = VectorXi::LinSpaced(matter.numberOfAtoms(), 0,
+                                                 matter.numberOfAtoms() - 1);
+  REQUIRE_THROWS_AS(pot->massWeightedHessianVectorProduct(
+                        matter, VectorXd::Ones(3 * freeAtoms.size()), freeAtoms),
+                    std::logic_error);
+}
 
 } /* namespace tests */

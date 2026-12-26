@@ -5,7 +5,11 @@ import pytest
 
 pytest.importorskip("vesin")
 
-from eon.geometry.neighbors import neighbor_list
+from eon.geometry.neighbors import (
+    neighbor_list,
+    neighbor_list_pairs,
+    neighbor_list_vectors,
+)
 from eon.structure import Structure
 
 
@@ -51,3 +55,20 @@ def test_explicit_periodic_overrides_structure():
     p.periodic = np.array([False, True, True])
     nl = neighbor_list(p, cutoff=0.5, periodic=True)
     assert 1 in nl[0]
+
+
+@pytest.mark.parametrize("negative", range(8))
+def test_negative_edge_keeps_the_pair_across_the_face(negative):
+    sign = np.array([-1.0 if negative >> k & 1 else 1.0 for k in range(3)])
+    p = Structure(2)
+    p.names = ["Al", "Al"]
+    p.r = np.array([[-0.5, -0.4, -0.3], [-9.4, -9.6, -9.7]])
+    p.box = np.eye(3) * 10.0
+    expected = neighbor_list_vectors(p, 4.0)
+    assert [len(v) for v in expected] == [1, 1]
+    p.box = p.box * sign[:, None]
+    assert neighbor_list(p, 4.0) == [[1], [0]]
+    np.testing.assert_allclose(neighbor_list_vectors(p, 4.0), expected, atol=1e-12)
+    i, j, shift = neighbor_list_pairs(p, 4.0)
+    d = p.r[j] - p.r[i] + shift @ p.box
+    np.testing.assert_allclose(d, np.concatenate(expected), atol=1e-12)

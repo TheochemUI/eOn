@@ -17,6 +17,8 @@
 
 ### Changed
 
+- ``LinebConfig.adjacent_alignment`` is true by default. It acts only with
+  ``molecular``, and true without ``molecular`` is no longer refused.
 - ``SaddleSearchConfig.confine_positive_min_force`` is
   ``confine_positive_min_move``, the key the client reads.
 - ``HessianConfig.fd_scheme`` defaults to ``None``, which is not written to

@@ -12,6 +12,7 @@
 #include "eon/Matter.h"
 #include "eon/BaseStructures.h"
 #include "eon/BondBoost.h"
+#include "eon/CellEdges.h"
 #include "eon/ExactReduction.h"
 #include "eon/ForceNorm.h"
 #include "eon/GeometryAnalysis.h"
@@ -343,6 +344,16 @@ void Matter::resize(const long int length) {
 long int Matter::numberOfAtoms() const { return (nAtoms); }
 
 Matrix3d Matter::getCell() const { return impl_->cell; }
+
+Matrix3d Matter::potentialCell(const Potential &potential) const {
+  if (potential.forwardsStoredCell()) {
+    return impl_->cell;
+  }
+  // Isolated molecules still store a box for I/O. Pots that infer PBC
+  // from a non-zero cell (GFN2) must see a zero box here.
+  return usePeriodicBoundaries ? turnNegativeEdges(impl_->cell).cell
+                               : Matrix3d::Zero().eval();
+}
 
 void Matter::setCell(const Matrix3d &newCell) {
   impl_->cell = newCell;
@@ -710,7 +721,8 @@ void Matter::computePotential() const {
       auto surrogatePotential =
           static_cast<SurrogatePotential *>(livePotential());
       auto [freePE, freeForces, vari] = surrogatePotential->get_ef_var(
-          this->getPositionsFree(), this->getAtomicNrsFree(), impl_->cell);
+          this->getPositionsFree(), this->getAtomicNrsFree(),
+          turnNegativeEdges(impl_->cell).cell);
       this->potentialEnergy = freePE;
       this->energyVariance = vari;
       impl_->haveStress = false;
@@ -726,12 +738,7 @@ void Matter::computePotential() const {
       double var{0};
       livePotential()->setFixedMask(nAtoms, impl_->isFixed.data());
       const auto n = static_cast<size_t>(nAtoms);
-      // Isolated molecules still store a box for I/O. Pots that infer PBC
-      // from a non-zero cell (GFN2) must see a zero box here.
-      const Matrix3d force_cell =
-          (usePeriodicBoundaries || livePotential()->forwardsStoredCell())
-              ? impl_->cell
-              : Matrix3d::Zero();
+      const Matrix3d force_cell = potentialCell(*livePotential());
       if (auto *provider =
               dynamic_cast<ForceStressProvider *>(livePotential())) {
         impl_->haveStress = provider->forceWithStress(
@@ -1063,11 +1070,7 @@ void evaluateTogether(Potential &pot, std::span<Matter *const> systems,
           "evaluateTogether: systems differ in atom count");
     }
     nrs[j] = m->getAtomicNrs();
-    // A non-periodic system hands the potential a zero box, as
-    // computePotential does. A host that owns the cell still sees it.
-    boxes[j] = (m->getPeriodic() || pot.forwardsStoredCell())
-                   ? m->getCell()
-                   : Matrix3d::Zero().eval();
+    boxes[j] = m->potentialCell(pot);
   }
   for (long j = 0; j < n; ++j) {
     posPtr.push_back(dirty[j]->getPositions().data());

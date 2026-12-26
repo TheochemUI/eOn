@@ -47,8 +47,9 @@ figures (full history, 1:1 reaction-valley panel, structure strip), see
 - Doubly nudged method of {cite:t}`neb-trygubenkoDoublyNudgedElastic2004`.
 - Solid-state band of {cite:t}`neb-sheppardGeneralizedSolidstateNudged2012`,
   enabled with `solid_state = true`. Interior images relax the cell with
-  the atoms. The cell stays lower triangular, and the tangent uses one
-  Jacobian for atomic displacements and cell strain
+  the atoms. The cell stays lower triangular. A cell already in that form
+  keeps the sign of each edge. The tangent uses one Jacobian for atomic
+  displacements and cell strain
   ([doi:10.1063/1.3684549](https://doi.org/10.1063/1.3684549)).
 - Band whose tangents and springs live in SOAP space, enabled with
   `[SOAP NEB] soap_neb_mode = descriptor_riemannian`.
@@ -302,12 +303,13 @@ ci_mmf = true
 ### Solid-state band
 
 `solid_state = true` gives each interior image its own cell. The reactant
-and product cells stay fixed. A proper rotation puts every cell into lower
-triangular form before the band moves: the first lattice vector lies on x
-and the second lies in the xy plane. That removes the three rotations of
-the cell. The initial path for `initializer = linear` is a fractional
-interpolation of those oriented endpoints. `initializer = file` keeps the
-supplied frames after the same rotation.
+and product cells stay fixed. A cell that is already lower triangular is
+left as written, including the sign of each edge. Any other cell is put
+into that form by a proper rotation before the band moves: the first
+lattice vector lies on x and the second lies in the xy plane. That removes
+the three rotations of the cell. The initial path for `initializer = linear`
+is a fractional interpolation of those oriented endpoints.
+`initializer = file` keeps the supplied frames after the same orientation.
 
 The spring and the perpendicular force are evaluated in the joint metric of
 {cite:t}`neb-sheppardGeneralizedSolidstateNudged2012`. `solid_state_weight`
