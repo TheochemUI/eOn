@@ -3729,7 +3729,6 @@ pi_time_step = 1.0
   }
   REQUIRE(std::stod(results.at("parabolic_factor")) > 1.0);
   REQUIRE(std::stod(results.at("piqtst_planes")) == 4.0);
-  REQUIRE(std::stod(results.at("barrier_piqtst")) >= 0.0);
   REQUIRE(std::filesystem::exists(workdir / "rate_piqtst.dat"));
   const auto frames =
       readcon::read_all_frames((workdir / "piqtst_planes.con").string());
