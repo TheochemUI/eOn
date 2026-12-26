@@ -1767,6 +1767,11 @@ if _gprd_try
     gprd_opts = {
         'default_library': 'static',
         'use_mkl': get_option('use_mkl'),
+        # The flags of this subproject apply to all of eOn. Its default
+        # -march=x86-64-v3 gives Eigen wider vectors, so other jobs, such as
+        # an NEB, would round differently than in a build without the GP dimer.
+        # -Dgpr_optim:simd_baseline=x86-64-v3 restores it.
+        'simd_baseline': '',
         # AtomicGPDimer does not use gpr_optim HDF5 logs; keep HDF5 off so
         # gpr_optim_deps do not require -lz in lean CI envs.
         'use_hdf5': false,
