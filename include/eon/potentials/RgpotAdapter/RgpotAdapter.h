@@ -47,6 +47,26 @@ template <class RPot> struct ImagesShareKernel : std::false_type {};
 /// hyperparameter fit.
 template <> struct ImagesShareKernel<rgpot::GPRPot> : std::true_type {};
 
+/// A kernel that implements rgpot's analytic Hessian-vector product.
+template <class RPot>
+concept HasHessianVectorImpl =
+    requires(const RPot &pot, const rgpot::ForceInput &in, const double *v,
+             double *hv) { pot.hessianVectorImpl(in, v, hv); };
+
+/// Whether @a pot offers that product. rgpot 3.7.0 has no capability bit
+/// for it, so there the member alone decides; a later rgpot can have the
+/// member and still report that this instance does not offer the product.
+template <class RPot>
+[[nodiscard]] bool offersAnalyticHessianVector(const RPot &pot) noexcept {
+  if constexpr (!HasHessianVectorImpl<RPot>) {
+    return false;
+  } else if constexpr (requires { pot.caps().analyticHvp; }) {
+    return pot.caps().analyticHvp;
+  } else {
+    return true;
+  }
+}
+
 /// Recreate an independent kernel with its original construction parameters.
 class RgpotImageProvider {
 public:
@@ -246,7 +266,7 @@ public:
   /// finite-difference schemes are never used here.
   [[nodiscard]] bool
   supportsMassWeightedHessianVectorProduct() const noexcept override {
-    return rgpot::AnalyticHessianVector<RPot>;
+    return eonc::offersAnalyticHessianVector(pot_);
   }
 
   /// H v in q = sqrt(m) x over the free atoms: the Cartesian direction is
@@ -255,7 +275,7 @@ public:
   VectorXd massWeightedHessianVectorProduct(const eonc::Matter &matter,
                                             const VectorXd &direction,
                                             const VectorXi &freeAtoms) override {
-    if constexpr (rgpot::AnalyticHessianVector<RPot>) {
+    if constexpr (eonc::HasHessianVectorImpl<RPot>) {
       if (direction.size() != 3 * freeAtoms.size()) {
         throw std::invalid_argument(
             "rgpot Hessian-vector product: direction does not match the free "

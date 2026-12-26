@@ -17,6 +17,7 @@
 #include "catch2/catch_amalgamated.hpp"
 #include "eon/Matter.h"
 #include "eon/potentials/RgpotAdapter/ResultCache.h"
+#include "eon/potentials/RgpotAdapter/RgpotAdapter.h"
 
 #include <chrono>
 #include <filesystem>
@@ -373,6 +374,37 @@ TEST_CASE("Adapter Morse mass-weighted Hessian-vector product matches central "
     REQUIRE(std::abs(analytic(k) - fine(k)) <=
             std::abs(coarse(k) - fine(k)) + rounding);
   }
+}
+
+namespace {
+struct CapsWithBit {
+  bool analyticHvp;
+};
+struct CapsWithoutBit {};
+
+struct BitOnlyKernel {
+  [[nodiscard]] CapsWithBit caps() const { return {true}; }
+};
+struct ProductKernel {
+  [[nodiscard]] CapsWithoutBit caps() const { return {}; }
+  void hessianVectorImpl(const rgpot::ForceInput &, const double *,
+                         double *) const {}
+};
+struct ProductAndBitKernel {
+  bool offered;
+  [[nodiscard]] CapsWithBit caps() const { return {offered}; }
+  void hessianVectorImpl(const rgpot::ForceInput &, const double *,
+                         double *) const {}
+};
+} // namespace
+
+TEST_CASE("The analytic product needs the member and, where rgpot has one, "
+          "the capability bit",
+          "[pot][rgpot-adapter]") {
+  REQUIRE_FALSE(eonc::offersAnalyticHessianVector(BitOnlyKernel{}));
+  REQUIRE(eonc::offersAnalyticHessianVector(ProductKernel{}));
+  REQUIRE(eonc::offersAnalyticHessianVector(ProductAndBitKernel{true}));
+  REQUIRE_FALSE(eonc::offersAnalyticHessianVector(ProductAndBitKernel{false}));
 }
 
 TEST_CASE("Adapter kernels without an analytic product report none",
