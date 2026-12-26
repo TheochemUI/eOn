@@ -20,6 +20,14 @@ jobs:
             rgsaddle_rev: 06c55c5c9e8308daac2c1d5860d828ecc9fa7be9
             rgmin_repo: OmniPotentRPC/rgmin
             rgmin_rev: d76539dbe40695c0032e0d96a56e7932f2cc49ab
+          # rgsaddle main 371dac5 (ABI minor 25, after the climbing-endpoint
+          # fix fd62139) depends on rgmin 0.5.2.
+          - label: saddle-main-371dac5
+            rgsaddle_repo: OmniPotentRPC/rgsaddle
+            rgsaddle_rev: 371dac57a768a81960f728753c90cafdd1701a62
+            rgmin_repo: OmniPotentRPC/rgmin
+            rgmin_rev: 6b5b222a2c9b4a70a92de9a46c3a41e3c2b00d16 # v0.5.2
+            exp_metric: true
           - label: saddle-0.8-with-instantons
             rgsaddle_repo: OmniPotentRPC/rgsaddle
             rgsaddle_rev: d6a21092e1014ec394ba94b6761e7bb0d1b2d562
@@ -27,6 +35,7 @@ jobs:
             rgmin_rev: f2527782713dcf4b4d5d91af9da1bba80c32bc0c
             rginstanton_rev: c16b64bd3feda198886b15095d3a5d3a1c3f6e74 # v0.1.0
             instantons: true
+            exp_metric: true
           - label: saddle-0.9-with-instantons
             rgsaddle_repo: OmniPotentRPC/rgsaddle
             rgsaddle_rev: 89c4a0697e29ca013f09dea9279ea968ce742bb8
@@ -34,6 +43,7 @@ jobs:
             rgmin_rev: d5c80fb682c5c91145b6e8622b4d0da71c50e900
             rginstanton_rev: c16b64bd3feda198886b15095d3a5d3a1c3f6e74 # v0.1.0
             instantons: true
+            exp_metric: true
           - label: saddle-2.1-with-instantons
             rgsaddle_repo: OmniPotentRPC/rgsaddle
             rgsaddle_rev: c6a9f0973958bb62c9156aa7f86fdec0faf1a1b0 # v2.1.0
@@ -42,6 +52,7 @@ jobs:
             rgmin_rev: b864bcf9f921aa9bb2a2a7a2a7d103af334c9f7c # v1.8.0
             rginstanton_rev: 4bf2d83c1f71a30dbb10eaf2036774a287f3e110 # v0.7.0
             instantons: true
+            exp_metric: true
           - label: instantons-only
             rgmin_repo: OmniPotentRPC/rgmin
             rgmin_rev: f2527782713dcf4b4d5d91af9da1bba80c32bc0c
@@ -121,6 +132,7 @@ jobs:
         env:
           LINEB_FEATURE: ${{ matrix.instantons && 'enabled' || 'disabled' }}
           SOAP_FEATURE: ${{ contains(matrix.rgsaddle_features, 'descriptor') && 'enabled' || 'disabled' }}
+          EXP_METRIC_FEATURE: ${{ matrix.exp_metric && 'enabled' || 'disabled' }}
         shell: pixi run bash -e {0}
         run: |
           export PKG_CONFIG_PATH="$RG_PREFIX/lib/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
@@ -132,8 +144,9 @@ jobs:
           # Strip the terminal colors around each enabled/disabled value.
           features=$(bbdir/client/eonclient --features | sed -E $'s/\x1b\\[[0-9;]*m//g')
           echo "$features"
-          grep -q "rgmin minimizers" <<<"$features"
+          grep -Fq "rgmin minimizers: enabled" <<<"$features"
           grep -Fq "rgsaddle band and min-mode: ${{ matrix.rgsaddle_repo && 'enabled' || 'disabled' }}" <<<"$features"
+          grep -Fq "rgsaddle band exp metric and ODE12r: $EXP_METRIC_FEATURE" <<<"$features"
           grep -Fq "rgsaddle descriptor-space (SOAP) band: $SOAP_FEATURE" <<<"$features"
           grep -Fq "rginstanton fixed-energy LI-NEB: $LINEB_FEATURE" <<<"$features"
           grep -Fq "LI-NEB phase-resolved counts: $LINEB_FEATURE" <<<"$features"
