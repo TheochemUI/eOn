@@ -113,6 +113,8 @@ struct ClientRun {
   pid_t pid{0};
   // Every thread id seen, with every name it carried while it was seen.
   std::map<long, std::set<std::string>> threads;
+  // The last sample that held each thread id.
+  std::map<long, long> lastSeen;
   fs::path dir;
 
   // Threads that are neither the compute thread nor Quill's backend.
@@ -181,7 +183,11 @@ bool clientExeced(pid_t pid, const std::map<long, std::string> &names) {
 // Runs eonclient in `dir` and samples /proc/<pid>/task until it exits.
 // Sampling starts once exec has completed. Every thread in a kept sample
 // is recorded, so a thread the client really creates still shows up.
-ClientRun runClient(const fs::path &dir) {
+//
+// A linked OpenBLAS starts its pool while the client loads, before the client
+// can read parallel = false. Unless `blasPool` is set, OpenBLAS gets one
+// thread, so that every other thread counts.
+ClientRun runClient(const fs::path &dir, bool blasPool = false) {
   const char *client = std::getenv("EONCLIENT");
   REQUIRE(client != nullptr);
 
@@ -199,6 +205,11 @@ ClientRun runClient(const fs::path &dir) {
   int spawned = 0;
   {
     const CwdGuard cwd(dir);
+    if (blasPool) {
+      ::unsetenv("OPENBLAS_NUM_THREADS");
+    } else {
+      ::setenv("OPENBLAS_NUM_THREADS", "1", 1);
+    }
     spawned = posix_spawn(&pid, client, &actions, nullptr, argv, environ);
   }
   posix_spawn_file_actions_destroy(&actions);
@@ -238,6 +249,7 @@ ClientRun runClient(const fs::path &dir) {
         continue;
       }
       run.threads[tid].insert(name);
+      run.lastSeen[tid] = run.samples;
       kept = true;
     }
     if (kept) {
@@ -386,6 +398,26 @@ TEST_CASE("parallel = false leaves the logger thread and no worker",
 
   const std::string log = slurp(dir / "client_quill.log");
   requireInOrder(log, kRunOrder);
+
+  std::error_code ec;
+  fs::remove_all(dir, ec);
+}
+
+TEST_CASE("parallel = false ends a BLAS pool that started with the program",
+          "[client][threads][process_search]") {
+  const fs::path dir = makeJobDir("blas", true);
+  writeProcessSearchConfig(dir, "parallel = false\n"
+                                "single_threaded_client = true");
+  const ClientRun run = runClient(dir, true);
+  INFO(run.describe());
+
+  REQUIRE(run.exitCode == 0);
+  REQUIRE(hasResult(dir, "0 termination_reason"));
+  REQUIRE(run.samples > 100);
+  for (const auto &[tid, sample] : run.lastSeen) {
+    INFO("thread " << tid << " last seen in sample " << sample);
+    REQUIRE((tid == run.pid || sample < run.samples / 2));
+  }
 
   std::error_code ec;
   fs::remove_all(dir, ec);

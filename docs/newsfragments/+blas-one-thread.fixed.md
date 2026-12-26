@@ -1,0 +1,1 @@
+`[Main] parallel = false` runs on one compute thread also when eOn is linked with OpenBLAS, as a build with xtb often is. OpenBLAS started one more thread per core while the program loaded. A set `OPENBLAS_NUM_THREADS` still decides.
