@@ -22,8 +22,8 @@
 
 #include <algorithm>
 #include <array>
-#include <cstdlib>
 #include <cstdint>
+#include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include <iomanip>
@@ -193,8 +193,8 @@ std::vector<double> documentedRefinedRatios() {
     REQUIRE(columns.size() == 10);
     const double scale =
         std::pow(10.0, static_cast<double>(documentedRatioDecimalPlaces));
-    ratios.push_back(
-        std::round(std::exp(columns[7] - columns[9]) * scale) / scale);
+    ratios.push_back(std::round(std::exp(columns[7] - columns[9]) * scale) /
+                     scale);
   }
   REQUIRE_FALSE(ratios.empty());
   return ratios;
@@ -217,8 +217,7 @@ std::vector<std::array<double, 2>> documentedJobRates() {
       columns.push_back(std::stod(value));
     }
     REQUIRE(columns.size() == 10);
-    rates.push_back(
-        {columns[1], columns[2] + std::log(kTimeUnitSeconds)});
+    rates.push_back({columns[1], columns[2] + std::log(kTimeUnitSeconds)});
   }
   REQUIRE(rates.size() >= 2);
   return rates;
@@ -255,11 +254,10 @@ TEST_CASE("Cu(110) plus two H has an LI-NEB tunnelling path",
   const long hessianProductThreads =
       static_cast<long>(detectedThreads == 0 ? 1 : detectedThreads);
   INFO("Hessian product threads: " << hessianProductThreads);
-  TunnelingJobContext context(
-      parameters, potential, reactant,
-      {.requireWholeAtomConstraints = true,
-       .forwardNonPeriodicCell = true,
-       .hessianProductThreads = hessianProductThreads});
+  TunnelingJobContext context(parameters, potential, reactant,
+                              {.requireWholeAtomConstraints = true,
+                               .forwardNonPeriodicCell = true,
+                               .hessianProductThreads = hessianProductThreads});
   const MassWeighted &coordinates = context.coordinates();
   REQUIRE(potential->supportsMassWeightedHessianVectorProduct());
   REQUIRE_FALSE(context.usesFiniteDifferenceHessianFallback());
@@ -626,9 +624,8 @@ TEST_CASE("Cu(110) plus two H has an LI-NEB tunnelling path",
     REQUIRE(std::isfinite(partitionLogDifferences[i]));
   }
   const size_t expectedRefinementCount = static_cast<size_t>(std::count_if(
-      temperatures.begin(), temperatures.end(), [](double temperature) {
-        return temperature <= refinementTemperature;
-      }));
+      temperatures.begin(), temperatures.end(),
+      [](double temperature) { return temperature <= refinementTemperature; }));
   REQUIRE(expectedRefinementCount > 0);
   REQUIRE(replicaConvergenceErrors.size() == expectedRefinementCount);
   REQUIRE(convergenceRows.size() == expectedRefinementCount);
@@ -646,8 +643,7 @@ TEST_CASE("Cu(110) plus two H has an LI-NEB tunnelling path",
     // half-unit rounding interval is wide enough for differences below the
     // displayed resolution without requiring bit-reproducible linear algebra.
     REQUIRE_THAT(refinedRateRatios[i],
-                 WithinAbs(documentedRatios[i],
-                           documentedRatioRounding));
+                 WithinAbs(documentedRatios[i], documentedRatioRounding));
     REQUIRE(std::isfinite(refinedPartitionDifferences[i]));
   }
   REQUIRE_FALSE(forceCalls.empty());
@@ -657,7 +653,6 @@ TEST_CASE("Cu(110) plus two H has an LI-NEB tunnelling path",
                       [](size_t calls) { return calls > 0; }));
   REQUIRE(std::all_of(hessianProducts.begin(), hessianProducts.end(),
                       [](long products) { return products > 0; }));
-
 }
 
 TEST_CASE("CuH2 line-integral job runs end to end",
@@ -720,7 +715,8 @@ TEST_CASE("CuH2 line-integral job runs end to end",
       });
   REQUIRE(firstAtOrBelowTarget != expected.end());
   const size_t expectedJobLevels =
-      static_cast<size_t>(std::distance(expected.begin(), firstAtOrBelowTarget)) +
+      static_cast<size_t>(
+          std::distance(expected.begin(), firstAtOrBelowTarget)) +
       1;
   REQUIRE(expectedJobLevels >= 2);
   constexpr double jobTemperatureTolerance = 0.05;
@@ -740,19 +736,16 @@ TEST_CASE("CuH2 line-integral job runs end to end",
     REQUIRE(jobRows[i].size() == 16);
     REQUIRE_THAT(jobRows[i][3],
                  WithinAbs(expected[i][0], jobTemperatureTolerance));
-    REQUIRE_THAT(jobRows[i][6],
-                 WithinAbs(expected[i][1], jobLogRateTolerance));
+    REQUIRE_THAT(jobRows[i][6], WithinAbs(expected[i][1], jobLogRateTolerance));
   }
-  const std::map<std::string, std::string> results =
-      readResults("results.dat");
+  const std::map<std::string, std::string> results = readResults("results.dat");
   REQUIRE(results.at("termination_reason") == "0");
   REQUIRE(results.at("termination_reason_text") == "GOOD");
-  REQUIRE(static_cast<size_t>(
-              std::stol(results.at("line_integral_levels"))) ==
+  REQUIRE(static_cast<size_t>(std::stol(results.at("line_integral_levels"))) ==
           expectedJobLevels);
-  REQUIRE_THAT(std::stod(results.at("line_integral_log_rate_internal")),
-               WithinAbs(expected[expectedJobLevels - 1][1],
-                         jobLogRateTolerance));
+  REQUIRE_THAT(
+      std::stod(results.at("line_integral_log_rate_internal")),
+      WithinAbs(expected[expectedJobLevels - 1][1], jobLogRateTolerance));
 }
 
 TEST_CASE("Line-integral tunnelling declares its finite-difference fallback",

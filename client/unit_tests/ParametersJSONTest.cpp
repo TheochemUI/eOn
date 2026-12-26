@@ -675,11 +675,9 @@ TEST_CASE("JSON rejects every invalid line-integral option with its key",
   for (const auto &[key, value] : invalid) {
     DYNAMIC_SECTION(key) {
       Parameters loaded;
-      const nlohmann::json input{
-          {"Line Integral Tunneling", {{key, value}}}};
-      REQUIRE_THROWS_WITH(
-          eonc::config::from_json(input, loaded),
-          Catch::Matchers::ContainsSubstring(key));
+      const nlohmann::json input{{"Line Integral Tunneling", {{key, value}}}};
+      REQUIRE_THROWS_WITH(eonc::config::from_json(input, loaded),
+                          Catch::Matchers::ContainsSubstring(key));
     }
   }
 }
@@ -695,8 +693,8 @@ TEST_CASE("INI uses the shared line-integral option validation",
   for (const auto &[key, value] : invalid) {
     DYNAMIC_SECTION(key) {
       Parameters loaded;
-      const std::string ini = "[Line Integral Tunneling]\n" + key + " = " +
-                              value + "\n";
+      const std::string ini =
+          "[Line Integral Tunneling]\n" + key + " = " + value + "\n";
       REQUIRE_THROWS_WITH(loaded.load_ini_text(ini),
                           Catch::Matchers::ContainsSubstring(key));
     }

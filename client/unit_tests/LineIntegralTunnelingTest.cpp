@@ -487,13 +487,12 @@ TEST_CASE("line-integral inputs fail closed on non-finite values",
       std::invalid_argument);
 
   options = {};
-  const auto nonFiniteGradient =
-      [nan](const std::vector<VectorXd> &points,
-            std::vector<double> &energies,
-            std::vector<VectorXd> &gradients) {
-        quarticPotential(points, energies, gradients);
-        gradients[points.size() / 2](0) = nan;
-      };
+  const auto nonFiniteGradient = [nan](const std::vector<VectorXd> &points,
+                                       std::vector<double> &energies,
+                                       std::vector<VectorXd> &gradients) {
+    quarticPotential(points, energies, gradients);
+    gradients[points.size() / 2](0) = nan;
+  };
   REQUIRE_THROWS_AS(
       optimizeLineIntegralPath(
           lineIntegralSeed(mep, mepEnergies, 0.36, options.images), 0.36,
@@ -515,9 +514,9 @@ TEST_CASE("HQTST rejects every non-finite scalar input",
       .reactant = [](const VectorXd &v) { return VectorXd(v); }};
   const MatrixXd rigid(2, 0);
 
-  for (const auto member : {&LineIntegralOrbit::energy,
-                            &LineIntegralOrbit::action,
-                            &LineIntegralOrbit::period}) {
+  for (const auto member :
+       {&LineIntegralOrbit::energy, &LineIntegralOrbit::action,
+        &LineIntegralOrbit::period}) {
     LineIntegralOrbit orbit = valid;
     orbit.*member = nan;
     REQUIRE_THROWS_AS(hqtstRate(orbit, products, 0.0, rigid, {}),

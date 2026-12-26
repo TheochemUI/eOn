@@ -39,8 +39,7 @@ void validateOptions(const line_integral_tunneling_options_t &o) {
   require(std::isfinite(o.energy_offset) && o.energy_offset > 0.0,
           "energy_offset", "must be finite and positive");
   require(std::isfinite(o.lowest_temperature) && o.lowest_temperature > 0.0,
-          "lowest_temperature",
-          "must be finite and positive");
+          "lowest_temperature", "must be finite and positive");
   require(std::isfinite(o.energy_step) && o.energy_step > 0.0, "energy_step",
           "must be finite and positive");
   require(std::isfinite(o.log_rate_tolerance) && o.log_rate_tolerance > 0.0,
@@ -60,9 +59,8 @@ void validateOptions(const line_integral_tunneling_options_t &o) {
               o.determinant_estimated_error > 0.0,
           "determinant_estimated_error", "must be finite and positive");
   if (o.optimizer != "velocity_verlet") {
-    const auto method =
-        magic_enum::enum_cast<OptType>(o.optimizer,
-                                      magic_enum::case_insensitive);
+    const auto method = magic_enum::enum_cast<OptType>(
+        o.optimizer, magic_enum::case_insensitive);
     require(method && *method != OptType::None && *method != OptType::Unknown,
             "optimizer",
             "must be velocity_verlet or a recognized eOn optimizer token");
@@ -400,8 +398,7 @@ public:
         !std::isfinite(options_.forceTolerance) ||
         !std::isfinite(options_.timeStep) || !(options_.spring > 0.0) ||
         !(options_.contour > 0.0) || !(options_.forceTolerance > 0.0) ||
-        !(options_.timeStep > 0.0) ||
-        options_.maxIterations < 1) {
+        !(options_.timeStep > 0.0) || options_.maxIterations < 1) {
       throw std::invalid_argument(
           "line-integral energy and options must be finite and positive");
     }
@@ -1075,13 +1072,12 @@ RateInstanton hqtstRate(const LineIntegralOrbit &orbit,
       orbit.action < 0.0 || !std::isfinite(orbit.period) ||
       !(orbit.period > 0.0) || !std::isfinite(reactantEnergy) ||
       !std::isfinite(options.estimatedLogRateErrorTarget) ||
-      !(options.estimatedLogRateErrorTarget > 0.0) ||
-      !products.ring || !products.reactant) {
+      !(options.estimatedLogRateErrorTarget > 0.0) || !products.ring ||
+      !products.reactant) {
     throw std::invalid_argument("HQTST orbit data are inconsistent");
   }
   for (size_t j = 0; j < orbit.replicas.size(); ++j) {
-    if (!orbit.replicas[j].allFinite() ||
-        !std::isfinite(orbit.energies[j])) {
+    if (!orbit.replicas[j].allFinite() || !std::isfinite(orbit.energies[j])) {
       throw std::invalid_argument("HQTST orbit data are not finite");
     }
   }
@@ -1190,9 +1186,8 @@ RateInstanton hqtstRate(const LineIntegralOrbit &orbit,
       -std::log(2.0 * std::numbers::pi * kHbar * result.beta) / result.beta -
       result.logRate / result.beta;
   result.logRateError = 0.5 * (ring.error() + well.error());
-  result.converged =
-      result.negativeModes == 1 &&
-      result.logRateError <= options.estimatedLogRateErrorTarget;
+  result.converged = result.negativeModes == 1 &&
+                     result.logRateError <= options.estimatedLogRateErrorTarget;
   result.hessianProducts = ring.products * replicas + well.products;
   return result;
 }

@@ -167,11 +167,9 @@ MatrixXd MassWeighted::rigidGenerators(const Matter &matter) const {
   return generators;
 }
 
-void MassWeighted::markRotationZeroModes(const MatrixXd &hessian,
-                                         const MatrixXd &generators,
-                                         double fraction,
-                                         std::array<bool, 3> &keep,
-                                         std::array<double, 3> &residual) const {
+void MassWeighted::markRotationZeroModes(
+    const MatrixXd &hessian, const MatrixXd &generators, double fraction,
+    std::array<bool, 3> &keep, std::array<double, 3> &residual) const {
   const tunneling::RotationZeroModes modes =
       tunneling::rotationZeroModes(hessian, generators, fraction);
   keep = modes.zero;
@@ -444,8 +442,8 @@ tunneling::HessianProduct
 TunnelingJobContext::hessianProductAt(const VectorXd &q) {
   if (!potential_->supportsMassWeightedHessianVectorProduct()) {
     auto matrix = std::make_shared<MatrixXd>(hessian(q, false));
-    return [matrix = std::move(matrix), count = products_](
-               const VectorXd &direction) {
+    return [matrix = std::move(matrix),
+            count = products_](const VectorXd &direction) {
       if (direction.size() != matrix->cols()) {
         throw std::invalid_argument(
             "tunnelling: Hessian direction has the wrong size");
