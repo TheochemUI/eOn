@@ -1835,9 +1835,13 @@ TEST_CASE("an instanton takes central differences unless fd_scheme is set",
           "[job][instanton][hessian]") {
   Workdir work;
   static_cast<void>(work);
-  Parameters params = ljParams();
+  Parameters params;
+  // LJ has an analytic product since rgpot 3.8.0 and then takes no differences.
+  ParametersLoadAccess::potential_options(params).potential =
+      PotType::LJCLUSTER;
   auto pot = eonc::helpers::sharePotential(
-      eonc::helpers::makePotential(PotType::LJ, params));
+      eonc::helpers::makePotential(PotType::LJCLUSTER, params));
+  REQUIRE_FALSE(pot->supportsMassWeightedHessianVectorProduct());
   auto reactant = loadReactant(params, pot);
   auto saddle = std::make_shared<Matter>(*reactant);
   auto pos = saddle->getPositions();
