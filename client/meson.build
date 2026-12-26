@@ -1928,6 +1928,8 @@ if get_option('with_ams')
 endif
 
 if get_option('with_xtb')
+    # xtb before 6.8.0 leaves out part of the GFN1 and GFN2 force of a bond that
+    # lies along x, y or z.
     # Headers for rgpot/XTBPot/XTBPot.hpp. The kernel itself is inside
     # librgpot (rgpot -Dwith_xtb=true); eOn does not compile a second one.
     # conda-forge win-64 xtb is MinGW and ships no xtb.lib. MSVC still
@@ -1936,7 +1938,12 @@ if get_option('with_xtb')
         # conda-forge win-64 xtb is MinGW: libxtb-6.dll and libxtb.dll.a.
         # dependency('xtb') asks link.exe for xtb.lib, which that package
         # does not ship. Write the import library from the DLL.
-        _xtb_pc = dependency('xtb', method: 'pkg-config', required: true)
+        _xtb_pc = dependency(
+            'xtb',
+            version: '>=6.8.0',
+            method: 'pkg-config',
+            required: true,
+        )
         _xtb_prefix = _xtb_pc.get_variable(pkgconfig: 'prefix')
         _xtb_libdir = _xtb_pc.get_variable(pkgconfig: 'libdir')
         _xtb_dll = ''
@@ -1986,7 +1993,7 @@ if get_option('with_xtb')
             version: _xtb_pc.version(),
         )
     else
-        xtb_dep = dependency('xtb', required: true)
+        xtb_dep = dependency('xtb', version: '>=6.8.0', required: true)
     endif
 
     _deps += [xtb_dep]
