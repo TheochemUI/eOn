@@ -632,7 +632,8 @@ struct hessian_options_t {
   // (aliases fourth_order, central4). Fourth-order is real central
   // differences for this Hessian and for Lanczos/Davidson products.
   // Empty means not set: the job picks, "central" for the instanton and
-  // line-integral tunnelling jobs and "one_sided" for every other one. Step size is Main.finite_difference (dx).
+  // line-integral tunnelling jobs and "one_sided" for every other one.
+  // Step size is Main.finite_difference (dx).
   std::string fd_scheme{};
   // If true and checkpoint_path is set, resume FD columns from checkpoint.
   bool resume{false};

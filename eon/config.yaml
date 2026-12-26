@@ -1263,8 +1263,9 @@ Hessian:
             default: ""
             # one_sided, central, or fourth (fourth_order, central4). Empty
             # is central for the instanton and line-integral tunnelling jobs
-            # and one_sided for every other one. fourth is a real fourth-order central stencil for the
-            # assembled Hessian and for Lanczos/Davidson products.
+            # and one_sided for every other one. fourth is a real fourth-order
+            # central stencil for the assembled Hessian and for
+            # Lanczos/Davidson products.
 
         resume:
             kind: bool
