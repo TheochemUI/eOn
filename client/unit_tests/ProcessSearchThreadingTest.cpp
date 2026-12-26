@@ -269,7 +269,8 @@ fs::path makeJobDir(const char *tag, bool withDisplacement) {
   return dir;
 }
 
-void writeProcessSearchConfig(const fs::path &dir, const std::string &main) {
+void writeProcessSearchConfig(const fs::path &dir, const std::string &main,
+                              const std::string &minMode = "dimer") {
   writeText(dir / "config.ini", "[Main]\n"
                                 "job = process_search\n"
                                 "temperature = 300\n"
@@ -286,7 +287,9 @@ void writeProcessSearchConfig(const fs::path &dir, const std::string &main) {
                                     "displace_least_coordinated_weight = 1.0\n"
                                     "displace_radius = 3.3\n"
                                     "displace_magnitude = 0.01\n"
-                                    "min_mode_method = dimer\n"
+                                    "min_mode_method = " +
+                                    minMode +
+                                    "\n"
                                     "max_energy = 10.0\n");
 }
 
@@ -344,6 +347,28 @@ TEST_CASE("a single threaded client runs the process search on one thread",
   std::error_code ec;
   fs::remove_all(dir, ec);
 }
+
+#ifdef WITH_GPRD
+TEST_CASE("a single threaded client runs the GP dimer on one thread",
+          "[client][threads][process_search][gprdimer]") {
+  const fs::path dir = makeJobDir("gprdimer", true);
+  writeProcessSearchConfig(dir,
+                           "parallel = false\n"
+                           "single_threaded_client = true",
+                           "gprdimer");
+  const ClientRun run = runClient(dir);
+  INFO(run.describe());
+  INFO(slurp(dir / "stdout.log"));
+
+  REQUIRE(run.exitCode == 0);
+  REQUIRE(hasResult(dir, "0 termination_reason"));
+  REQUIRE(run.samples > 100);
+  REQUIRE(run.threads.size() == 1);
+
+  std::error_code ec;
+  fs::remove_all(dir, ec);
+}
+#endif
 
 TEST_CASE("parallel = false leaves the logger thread and no worker",
           "[client][threads][process_search]") {

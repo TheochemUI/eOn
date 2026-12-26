@@ -17,11 +17,13 @@
 #include "eon/fpe_handler.h"
 #include <cassert>
 #include <cmath>
+#include <cstdlib>
 #include <cstring>
 #include <stdexcept>
 
 #include "subprojects/gpr_optim/gpr/AtomicDimer.h"
 #include "subprojects/gpr_optim/gpr/auxiliary/ProblemSetUp.h"
+#include "subprojects/gpr_optim/gpr/linalg/LinalgThreads.h"
 #include "subprojects/gpr_optim/structures/Structures.h"
 
 namespace eonc {
@@ -37,6 +39,38 @@ void copyAtomMatrixToCoord(const AtomMatrix &src, gpr::Coord &dst) {
                 static_cast<size_t>(src.size()) * sizeof(double));
   }
 }
+
+// [Main] parallel = false promises that no worker thread starts. The GP code
+// multiplies matrices on Eigen's OpenMP threads and opens LAPACK during the
+// search. An OpenBLAS starts one thread per core at that moment, unless the
+// environment gives it a width. A width the user has set stays.
+class LinalgOnCaller {
+public:
+  explicit LinalgOnCaller(bool wanted) {
+    if (!wanted) {
+      return;
+    }
+    gpr::linalg::configureLinalgThreads(1);
+#ifndef _WIN32
+    if (std::getenv(kKey) == nullptr) {
+      m_added = setenv(kKey, "1", 0) == 0;
+    }
+#endif
+  }
+  ~LinalgOnCaller() {
+#ifndef _WIN32
+    if (m_added) {
+      unsetenv(kKey);
+    }
+#endif
+  }
+  LinalgOnCaller(const LinalgOnCaller &) = delete;
+  LinalgOnCaller &operator=(const LinalgOnCaller &) = delete;
+
+private:
+  static constexpr const char *kKey = "OPENBLAS_NUM_THREADS";
+  bool m_added{false};
+};
 
 } // namespace
 
@@ -112,6 +146,7 @@ void AtomicGPDimer::compute(std::shared_ptr<Matter> matter,
   // leave later force calls running with traps still masked.
   {
     eonc::FPEGuard fpe;
+    const LinalgOnCaller serial(!params.main_options().parallel);
     atomic_dimer.execute(wrapper);
   }
   // Forcefully set the right positions
