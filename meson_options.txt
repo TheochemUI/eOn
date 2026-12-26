@@ -63,7 +63,7 @@ option('with_pyeonclient', type : 'boolean', value : false,
        description : 'Build pyeonclient (nanobind only; stable ABI abi3 on 3.12+, free-threaded when Py_GIL_DISABLED)')
 # rgmin minimizers: [Optimizer] opt_backend = rgmin, or opt_method = xtsci.
 # auto links an installed rgmin found by pkg-config (cargo cinstall
-# --features capi) and changes no result until a run selects it. There is
+# --features capi,highs) and changes no result until a run selects it. There is
 # no subproject fallback, so a stray subprojects/rgmin.wrap is not built.
 option('with_rgmin', type : 'feature', value : 'auto',
        description : 'Link rgmin for [Optimizer] opt_backend = rgmin and opt_method = xtsci. auto uses an installed rgmin (pkg-config)')
