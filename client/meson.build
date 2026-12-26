@@ -2827,6 +2827,7 @@ if get_option('with_tests')
         ['test_physical_quadratic_bath', 'PhysicalQuadraticBathTest.cpp', '', 300],
         ['test_geom', 'GeometryAnalysisTest.cpp', 'neb_morse'],
         ['test_exact_reduction', 'ExactReductionTest.cpp', 'exact_reduction'],
+        ['test_safemath', 'SafeMathTest.cpp', ''],
         ['test_params_json', 'ParametersJSONTest.cpp', ''],
         ['test_params_ssot', 'ParametersSSOTTest.cpp', ''],
         ['test_bondboost', 'BondBoostTest.cpp', 'neb_morse'],
