@@ -1262,8 +1262,8 @@ Hessian:
             kind: string
             default: ""
             # one_sided, central, or fourth (fourth_order, central4). Empty
-            # is central for the instanton job and one_sided for every other
-            # one. fourth is a real fourth-order central stencil for the
+            # is central for the instanton and line-integral tunnelling jobs
+            # and one_sided for every other one. fourth is a real fourth-order central stencil for the
             # assembled Hessian and for Lanczos/Davidson products.
 
         resume:
@@ -1553,6 +1553,103 @@ Instanton:
         pi_recrossing_spacing:
             kind: int
             default: 50
+
+################################################################################
+
+Line Integral Tunneling:
+    options:
+        # Reactant minimum.
+        reactant_filename:
+            kind: string
+            default: reactant.con
+
+        # First-order saddle.
+        saddle_filename:
+            kind: string
+            default: saddle.con
+
+        # Multi-frame minimum-energy path crossing the saddle.
+        mep_filename:
+            kind: string
+            default: neb.con
+
+        # Images on each optimal tunnelling path, at least 3.
+        images:
+            kind: int
+            default: 10
+
+        # Equally spaced imaginary-time replicas for HQTST, at least 4.
+        replicas:
+            kind: int
+            default: 128
+
+        # First path energy below the saddle, eV.
+        energy_offset:
+            kind: float
+            default: 0.01
+
+        # Lowest requested continuation temperature, K.
+        lowest_temperature:
+            kind: float
+            default: 50.0
+
+        # Maximum energy decrease between continuation paths, eV.
+        energy_step:
+            kind: float
+            default: 0.01
+
+        # Largest allowed change in ln(k) between continuation paths.
+        log_rate_tolerance:
+            kind: float
+            default: 0.5
+
+        # LI-NEB spacing spring constant, inverse Angstrom squared.
+        spring:
+            kind: float
+            default: 20.0
+
+        # Endpoint energy-contour parameter, inverse eV Angstrom.
+        contour:
+            kind: float
+            default: 1000.0
+
+        # Largest interior perpendicular or endpoint force.
+        force_tolerance:
+            kind: float
+            default: 0.01
+
+        # LI-NEB optimizer iterations.
+        max_iterations:
+            kind: int
+            default: 5000
+
+        # Velocity-projection velocity Verlet step.
+        li_neb_time_step:
+            kind: float
+            default: 0.01
+
+        # Absolute tolerance of the imaginary-time period quadrature, internal time unit.
+        period_tolerance:
+            kind: float
+            default: 0.01
+
+        # Stopping target for the estimated ln k error of the stochastic log-determinants; not a certified bound.
+        determinant_estimated_error:
+            kind: float
+            default: 0.1
+
+        # LI-NEB optimizer; velocity_verlet is the paper default.
+        optimizer:
+            kind: string
+            default: velocity_verlet
+            values:
+                - velocity_verlet
+                - fire
+                - lbfgs
+                - cg
+                - qm
+                - sd
+                - xtsci
 
 ################################################################################
 

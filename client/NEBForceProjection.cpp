@@ -12,12 +12,49 @@
 #include "eon/NEBForceProjection.h"
 #include "eon/HelperFunctions.h"
 
+#include <algorithm>
 #include <cmath>
+#include <stdexcept>
 
 namespace eonc::neb {
 
+VectorXd computeTangent(const VectorXd &posDiffNext,
+                        const VectorXd &posDiffPrev, double energy,
+                        double energyPrev, double energyNext,
+                        bool use_old_tangent) {
+  VectorXd tangent;
+  if (use_old_tangent) {
+    tangent = posDiffNext;
+  } else if (energyNext > energy && energy > energyPrev) {
+    tangent = posDiffNext;
+  } else if (energy > energyNext && energyPrev > energy) {
+    tangent = posDiffPrev;
+  } else {
+    const double energyDiffPrev = energyPrev - energy;
+    const double energyDiffNext = energyNext - energy;
+    const double minDiffEnergy =
+        std::min(std::abs(energyDiffPrev), std::abs(energyDiffNext));
+    const double maxDiffEnergy =
+        std::max(std::abs(energyDiffPrev), std::abs(energyDiffNext));
+    if (energyDiffPrev > energyDiffNext) {
+      tangent = posDiffNext * minDiffEnergy + posDiffPrev * maxDiffEnergy;
+    } else {
+      tangent = posDiffNext * maxDiffEnergy + posDiffPrev * minDiffEnergy;
+    }
+  }
+  const double norm = tangent.norm();
+  if (!(norm > 0.0)) {
+    throw std::invalid_argument("NEB tangent has zero length");
+  }
+  return tangent / norm;
+}
+
 AtomMatrix forcePerp(const AtomMatrix &force, const AtomMatrix &tangent) {
   return force - matDot(force, tangent) * tangent;
+}
+
+VectorXd forcePerp(const VectorXd &force, const VectorXd &tangent) {
+  return force - force.dot(tangent) * tangent;
 }
 
 AtomMatrix climbingImageForce(const AtomMatrix &force,

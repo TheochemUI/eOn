@@ -1667,6 +1667,10 @@ eonclib_sources = [
     'InstantonJob.cpp',
     'LinebJob.cpp',
     'LinebSeed.cpp',
+    'LineIntegralTunneling.cpp',
+    'LineIntegralTunnelingJob.cpp',
+    'RingDeterminant.cpp',
+    'TunnelingJobSupport.cpp',
     'ReplicaDynamicsJob.cpp',
     'TADJob.cpp',
     'ProcessSearchJob.cpp',
@@ -2766,6 +2770,8 @@ if get_option('with_tests')
         # past the default 30s.
         ['test_tunneling', 'TunnelingTest.cpp', '', 1200],
         ['test_quantum_free_energy', 'QuantumFreeEnergyTest.cpp', ''],
+        ['test_line_integral_tunneling', 'LineIntegralTunnelingTest.cpp', 'modified_muller_brown', 300],
+        ['test_ring_determinant', 'RingDeterminantTest.cpp', ''],
         ['test_pot', 'PotTest.cpp', 'neb_morse'],
         ['test_rgpot_adapter', 'RgpotAdapterTest.cpp', 'neb_morse'],
         ['test_gpr_pot', 'GPRPotTest.cpp', ''],
@@ -2861,6 +2867,16 @@ if get_option('with_tests')
             ['test_fehe', 'FeHeTest.cpp', 'fe_bcc'],
         ]
     endif
+    # The CuH2 regression requires analytic CuH2 Hessian-vector products,
+    # which rgpot gains after 3.7.0 (OmniPotentRPC/rgpot#258).
+    if get_option('with_cuh2') and rgpot_dep.version().version_compare('>3.7.0')
+        # The CuH2 regression derives its cloned product workers from the
+        # available CPUs. A one-worker runner needs substantially longer than
+        # the usual multi-core run, so retain realistic loaded-CI headroom.
+        test_array += [
+            ['test_cuh2_line_integral', 'CuH2LineIntegralTest.cpp', 'cuh2_neb_test', 7200],
+        ]
+    endif
     if get_option('with_ase')
         test_array += [['test_ase_pot', 'ASEPotTest.cpp', 'ase_pot']]
     endif
@@ -2930,6 +2946,7 @@ if get_option('with_tests')
         'systems',
     )
     _test_env.set('EON_TEST_SYSTEMS_DIR', _systems_dir)
+    _test_env.set('EON_SOURCE_DIR', meson.project_source_root())
     _test_env.set('EONCLIENT', ec.full_path())
     _test_env.set('EON_RELAX_ENGINE', eon_relax_engine.full_path())
     # The prefix stays ahead of torch on PATH so the engine loads the
@@ -3085,6 +3102,16 @@ if get_option('with_tests')
             # thread per core in each of them, and every barrier then waits
             # until the thread on a busy core is scheduled again.
             _case_env.set('OMP_NUM_THREADS', '1')
+        endif
+        if test.get(0) in [
+            'test_line_integral_tunneling',
+            'test_ring_determinant',
+            'test_cuh2_line_integral',
+        ]
+            # These start their own Hessian-product workers; a BLAS or OpenMP
+            # pool per worker would oversubscribe the cores.
+            _case_env.set('OMP_NUM_THREADS', '1')
+            _case_env.set('OPENBLAS_NUM_THREADS', '1')
         endif
         if test.get(0) in [
             'test_client_timing',

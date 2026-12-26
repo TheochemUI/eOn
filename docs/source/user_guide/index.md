@@ -156,6 +156,7 @@ hessian
 finite_difference
 lineb
 instanton
+line_integral_tunneling
 prefactor
 ```
 

@@ -22,6 +22,8 @@ ways:
 
 With `mode = rate` the same job estimates the thermal rate through a saddle
 instead of a splitting. That path is below.
+The alternative {doc}`line_integral_tunneling` job obtains the thermal
+instanton by energy-continuation LI-NEB and evaluates HQTST on that path.
 
 Energies are in eV, lengths in Å and masses in amu throughout, so
 mass-weighted lengths are in amu^0.5 Å.
@@ -149,7 +151,7 @@ beads = 256
 springs = trotter
 beta_hbar_omega = 30
 force_tolerance = 1e-3
-; one finite-difference Hessian every 4 beads, linear in between
+; one image Hessian every 4 beads, linear in between
 hessian_stride = 4
 ```
 
@@ -174,6 +176,12 @@ mode. Values above {math}`10^3` mean the kink is isolated; small values mean
 {math}`\beta\hbar` is too short. With no atom fixed, the product is aligned
 to the reactant first: its mass-weighted mean displacement is removed, and
 for a cluster its best rotation as well.
+
+Image Hessians are assembled from the potential's exact mass-weighted
+Hessian-vector product when it provides one, and from the configured
+finite-difference fallback otherwise. Existing results can therefore change
+when a coarse difference step previously biased the curvature; the exact
+product removes that step-size dependence.
 
 With that reactant rotation removed, each iteration evaluates every interior bead of the kink in one call. Under
 `[RgpotPot] ranks_per_image`, that call spreads the beads over the Car-Parrinello molecular dynamics (CPMD)
@@ -332,10 +340,11 @@ stride keeps a Hessian on every stride-th bead and interpolates linearly
 between those anchors. That interpolation is an approximation: the rate
 formula uses the Hessian of every bead.
 
-The reactant, saddle and bead Hessians are finite differences of step
-`[Main] finite_difference`. The instanton job takes `central` differences
-unless you set `[Hessian] fd_scheme`; the other jobs that build a Hessian take
-`one_sided`. A value you set is always used:
+Without an exact product, the reactant, saddle and bead Hessians are finite
+differences of step `[Main] finite_difference`. The instanton and
+line-integral tunnelling jobs take `central` differences unless you set
+`[Hessian] fd_scheme`; the other jobs that build a Hessian take `one_sided`.
+A value you set is always used:
 
 ```ini
 [Hessian]
