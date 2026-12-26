@@ -74,9 +74,14 @@ def test_lineb_turning_width_excludes_endpoints(width):
         LinebConfig(turning_width=width)
 
 
-def test_lineb_energy_and_alignment():
-    assert LinebConfig(energy=-1, molecular=True, adjacent_alignment=True).energy == -1
+def test_lineb_energy_is_finite():
+    assert LinebConfig(energy=-1).energy == -1
     with pytest.raises(ValidationError):
         LinebConfig(energy=float("nan"))
-    with pytest.raises(ValidationError, match="requires molecular"):
-        LinebConfig(adjacent_alignment=True)
+
+
+def test_a_molecule_is_fitted_to_the_image_before():
+    assert LinebConfig(molecular=True).adjacent_alignment is True
+    assert LinebConfig(molecular=True, adjacent_alignment=False).adjacent_alignment is False
+    plain = LinebConfig()
+    assert LinebConfig.model_validate_json(plain.model_dump_json()) == plain

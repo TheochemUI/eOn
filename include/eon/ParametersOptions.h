@@ -1120,9 +1120,10 @@ struct lineb_options_t {
   // false: expand atom masses to coordinates (adsorbate / fixed field).
   // true: molecule alignment; every atom must be free.
   bool molecular{false};
-  // With molecular: false fits every image to the first image, true fits
-  // each image to its neighbour along the band.
-  bool adjacent_alignment{false};
+  // With molecular: true fits each image to the one before it, false fits every
+  // image to the first one, which gives too large an action for a molecule that
+  // turns far along the band. Without molecular it does nothing.
+  bool adjacent_alignment{true};
   std::string search_model{"direct"};
   std::string resolved_search_fields;
 };

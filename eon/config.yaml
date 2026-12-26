@@ -1662,17 +1662,20 @@ Lineb:
             kind: int
             default: 0
 
-        # false: expand atom masses to coordinates. true: molecule alignment;
-        # every atom must be free.
+        # false: expand atom masses to coordinates. true: a free molecule, each
+        # image is fitted to the one before it (see adjacent_alignment); every
+        # atom must be free.
         molecular:
             kind: bool
             default: false
 
-        # With molecular = true: false fits every image to the first image,
-        # true fits each image to its neighbour along the band.
+        # With molecular = true: true fits each image to the one before it,
+        # false fits every image to the first one. false gives too large an
+        # action for a molecule that turns far along the band. Without
+        # molecular the key does nothing.
         adjacent_alignment:
             kind: bool
-            default: false
+            default: true
 
         search_model:
             kind: string

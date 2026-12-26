@@ -802,10 +802,6 @@ void validate_lineb_options(const Parameters &params, bool energy_present) {
   if (!std::isfinite(o.energy)) {
     throw std::invalid_argument("[Lineb] energy must be finite");
   }
-  if (o.adjacent_alignment && !o.molecular) {
-    throw std::invalid_argument(
-        "[Lineb] adjacent_alignment requires molecular");
-  }
   if (!(o.opt_tol >= 0.0) || !std::isfinite(o.opt_tol) ||
       !(o.perp_tol >= 0.0) || !std::isfinite(o.perp_tol)) {
     throw std::invalid_argument(
