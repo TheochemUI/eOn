@@ -175,6 +175,13 @@ TEST_CASE("lower-triangular orientation keeps fractional coordinates",
   REQUIRE(diagonal(0, 0) == Catch::Approx(5.0));
   REQUIRE(diagonal(1, 1) == Catch::Approx(4.0));
   REQUIRE(diagonal(2, 2) == Catch::Approx(6.0));
+
+  diagonal(0, 0) = -5.0;
+  diagonal(2, 2) = -6.0;
+  const Matrix3d given = diagonal;
+  REQUIRE(eonc::neb::orientCellLowerTriangular(diagonal, held));
+  REQUIRE(diagonal == given);
+  REQUIRE(held == expect);
 }
 
 TEST_CASE("finite-difference stress matches the analytic Cauchy stress",

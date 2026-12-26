@@ -581,11 +581,8 @@ runRate(const Parameters &params, const std::shared_ptr<Potential> &pot,
   if (!fittedPotential && pot->supportsBatchEvaluation()) {
     const VectorXi rNumbers = reactantReference.getAtomicNrs();
     const VectorXi sNumbers = saddle.getAtomicNrs();
-    const Matrix3d rBox = reactantReference.getPeriodic()
-                              ? reactantReference.getCell()
-                              : Matrix3d::Zero().eval();
-    const Matrix3d sBox =
-        saddle.getPeriodic() ? saddle.getCell() : Matrix3d::Zero().eval();
+    const Matrix3d rBox = reactantReference.potentialCell(*pot);
+    const Matrix3d sBox = saddle.potentialCell(*pot);
     const double *positions[] = {reactantReference.getPositions().data(),
                                  saddle.getPositions().data()};
     const int *numbers[] = {rNumbers.data(), sNumbers.data()};
@@ -1486,8 +1483,7 @@ std::vector<std::string> InstantonJob::run(void) {
           std::vector<double *> frcPtr;
           for (size_t j = 0; j < q.size(); ++j) {
             nrs[j] = pool[j]->getAtomicNrs();
-            boxes[j] = pool[j]->getPeriodic() ? pool[j]->getCell()
-                                              : Matrix3d::Zero().eval();
+            boxes[j] = pool[j]->potentialCell(*pot);
           }
           for (size_t j = 0; j < q.size(); ++j) {
             posPtr.push_back(pool[j]->getPositions().data());

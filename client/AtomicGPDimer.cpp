@@ -12,6 +12,7 @@
 // An interface to the GPDimer library
 
 #include "eon/AtomicGPDimer.h"
+#include "eon/CellEdges.h"
 #include "eon/GPRHelpers.h"
 #include "eon/HelperFunctions.h"
 #include "eon/fpe_handler.h"
@@ -55,8 +56,9 @@ AtomicGPDimer::AtomicGPDimer(std::shared_ptr<Matter> matter,
   p = eonc::helpers::eon_parameters_to_gpr(params);
   // XTBPot treats a non-zero box as periodic. Matter::computePotential sends
   // a zero box when periodic boundaries are off; the GP force box must match.
-  const Matrix3d cell =
-      matter->getPeriodic() ? matter->getCell() : Matrix3d::Zero();
+  const Matrix3d cell = matter->getPeriodic()
+                            ? turnNegativeEdges(matter->getCell()).cell
+                            : Matrix3d::Zero();
   for (int i = 0; i < 9; i++) {
     p.cell_dimensions.value[i] = cell.data()[i];
   }
@@ -74,8 +76,9 @@ void AtomicGPDimer::compute(std::shared_ptr<Matter> matter,
                             AtomMatrix initialDirectionAtomMatrix) {
   // Saddle search moves this Matter after the solver is constructed.
   *matterCenter = *matter;
-  const Matrix3d cell =
-      matter->getPeriodic() ? matter->getCell() : Matrix3d::Zero();
+  const Matrix3d cell = matter->getPeriodic()
+                            ? turnNegativeEdges(matter->getCell()).cell
+                            : Matrix3d::Zero();
   for (int i = 0; i < 9; i++) {
     p.cell_dimensions.value[i] = cell.data()[i];
   }
