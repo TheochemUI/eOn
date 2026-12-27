@@ -388,6 +388,12 @@ solid-state band instead of stepping it with the cells fixed.
 reflection of the force. Peak files have the cell between those of the two
 neighbouring images, and still carry the atomic block of the tangent.
 
+`neb.dat`, the extrema in `results.dat` and the frame metadata use the same
+metric: the reaction coordinate and the parallel force count the cell as well
+as the atoms. With `solid_state_pressure` their energies are enthalpies,
+measured from the reactant. The tunnelling estimates of a band are left out,
+because a change of the cell has no mass here.
+
 ```ini
 [Nudged Elastic Band]
 solid_state = true

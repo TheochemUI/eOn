@@ -491,7 +491,7 @@ NudgedElasticBand::NEBStatus NudgedElasticBand::compute() {
               path, tangent, eigenmode_solvers, numImages,
               params.debug_options().estimate_neb_eigenvalues,
               std::format("neb_path_{:03d}.con", iteration), iteration,
-              reactantEnergy))) {
+              reactantEnergy, nullptr, nullptr, solidPath()))) {
         QUILL_LOG_ERROR(log, "Failed to write NEB path movie for iteration {}",
                         iteration);
       }
@@ -506,7 +506,9 @@ NudgedElasticBand::NEBStatus NudgedElasticBand::compute() {
       } else {
         maxTang = *tangent[maxEnergyImage];
       }
-      eonc::safemath::safe_normalize_inplace(maxTang);
+      if (!solidState_) {
+        eonc::safemath::safe_normalize_inplace(maxTang);
+      }
       auto maxImageMetadata = eonc::io::ConFrameMetadata{};
       maxImageMetadata.frame_index = static_cast<uint64_t>(maxEnergyImage);
       maxImageMetadata.energy = path[maxEnergyImage]->getPotentialEnergy();
@@ -514,10 +516,14 @@ NudgedElasticBand::NEBStatus NudgedElasticBand::compute() {
       maxImageMetadata.neb_band = static_cast<uint64_t>(iteration);
       maxImageMetadata.scalars.push_back(
           {"relative_energy",
-           path[maxEnergyImage]->getPotentialEnergy() - reactantEnergy});
+           eonc::neb::bandEnergy(path, static_cast<long>(maxEnergyImage),
+                                 solidPath()) -
+               reactantEnergy});
       maxImageMetadata.scalars.push_back(
           {"parallel_force",
-           matDot(path[maxEnergyImage]->getForces(), maxTang)});
+           eonc::neb::bandParallelForce(path, numImages,
+                                        static_cast<long>(maxEnergyImage),
+                                        maxTang, solidPath())});
       maxImageMetadata.strings.push_back({"movie_kind", "neb_maximage"});
       if (!eonc::io::io_ok(path[maxEnergyImage]->matter2con(
               "neb_maximage.con", append, &maxImageMetadata))) {
@@ -1142,11 +1148,12 @@ void NudgedElasticBand::adoptSessionForce(double force, long ciIndex) {
 void NudgedElasticBand::printImageData(bool writeToFile, size_t idx) {
   eonc::neb::printImageData(path, tangent, eigenmode_solvers, numImages,
                             params.debug_options().estimate_neb_eigenvalues,
-                            writeToFile, idx, log, reactantEnergy);
+                            writeToFile, idx, log, reactantEnergy, solidPath());
 }
 
 void NudgedElasticBand::findExtrema() {
-  auto result = eonc::neb::findSplineExtrema(path, tangent, numImages);
+  auto result =
+      eonc::neb::findSplineExtrema(path, tangent, numImages, solidPath());
   numExtrema = result.numExtrema;
   extremumPosition = std::move(result.positions);
   extremumEnergy = std::move(result.energies);
@@ -1158,7 +1165,7 @@ NudgedElasticBand::pathFrames(std::optional<size_t> bandIndex) {
   return eonc::neb::pathToConFrames(
       path, tangent, eigenmode_solvers, numImages,
       params.debug_options().estimate_neb_eigenvalues, bandIndex,
-      reactantEnergy);
+      reactantEnergy, nullptr, nullptr, solidPath());
 }
 
 namespace {
@@ -1239,14 +1246,17 @@ void NudgedElasticBand::prepareSolidState() {
   }
   const double volume0 = std::abs(path.front()->getCell().determinant());
   const double volume1 = std::abs(path.back()->getCell().determinant());
-  solidJacobian_ =
+  solidPath_.jacobian =
       eonc::neb::solidStateJacobian(0.5 * (volume0 + volume1), atoms,
                                     params.neb_options().solid_state.weight);
   projectedCellForce.assign(static_cast<size_t>(numImages + 2),
                             Matrix3d::Zero());
+  solidPath_.pressure = params.neb_options().solid_state.pressure;
+  solidPath_.tangentCell.assign(static_cast<size_t>(numImages + 2),
+                                Matrix3d::Zero());
   solidState_ = true;
   QUILL_LOG_INFO(log, "Solid-state NEB Jacobian {:.6f} Angstrom",
-                 solidJacobian_);
+                 solidPath_.jacobian);
 }
 
 void NudgedElasticBand::projectSolidState(bool ci_active) {
@@ -1292,7 +1302,7 @@ void NudgedElasticBand::projectSolidState(bool ci_active) {
     const double volume = std::abs(path[i]->getCell().determinant());
     Matrix3d stress = path[i]->cauchyStress();
     Matrix3d cellTrue =
-        eonc::neb::cellNebForce(stress, volume, solidJacobian_, external);
+        eonc::neb::cellNebForce(stress, volume, solidPath_.jacobian, external);
     AtomMatrix atomicTrue = path[i]->getForces();
     for (long atom = 0; atom < atoms; ++atom) {
       if (path[i]->getFixed(atom)) {
@@ -1300,10 +1310,10 @@ void NudgedElasticBand::projectSolidState(bool ci_active) {
       }
     }
 
-    const eonc::neb::JointBlock toNext =
-        eonc::neb::jointDisplacement(*path[i], *path[i + 1], solidJacobian_);
-    const eonc::neb::JointBlock toPrev =
-        eonc::neb::jointDisplacement(*path[i - 1], *path[i], solidJacobian_);
+    const eonc::neb::JointBlock toNext = eonc::neb::jointDisplacement(
+        *path[i], *path[i + 1], solidPath_.jacobian);
+    const eonc::neb::JointBlock toPrev = eonc::neb::jointDisplacement(
+        *path[i - 1], *path[i], solidPath_.jacobian);
     const AtomMatrix packedNext = packJoint(toNext.atomic, toNext.cell);
     const AtomMatrix packedPrev = packJoint(toPrev.atomic, toPrev.cell);
     const double energy = enthalpy[static_cast<size_t>(i)];
@@ -1316,6 +1326,8 @@ void NudgedElasticBand::projectSolidState(bool ci_active) {
         },
         tangentStrat_);
     *tangent[i] = packedTangent.topRows(atoms);
+    solidPath_.tangentCell[static_cast<size_t>(i)] =
+        packedTangent.bottomRows(3);
 
     AtomMatrix packedForce = packJoint(atomicTrue, cellTrue);
     AtomMatrix total;

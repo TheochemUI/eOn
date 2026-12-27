@@ -612,7 +612,8 @@ void bind_neb(nb::module_ &m) {
         if (!eonc::io::io_ok(eonc::neb::writePathCon(
                 neb.path, neb.tangent, neb.eigenmode_solvers, neb.numImages,
                 params.debug_options().estimate_neb_eigenvalues, nebFilename,
-                std::nullopt, neb.reactantEnergy))) {
+                std::nullopt, neb.reactantEnergy, nullptr, nullptr,
+                neb.solidPath()))) {
           throw std::runtime_error("neb_write_results: failed neb.con");
         }
         returnFiles.push_back(nebFilename);
