@@ -747,6 +747,42 @@ TEST_CASE("NEB path writer embeds structured frame metadata",
   std::filesystem::remove(tmpfile);
 }
 
+TEST_CASE("each frame of a path has the cell of its image",
+          "[confileio][neb][solid_state]") {
+  Parameters params;
+  ParametersLoadAccess::potential_options(params).potential = PotType::LJ;
+  auto pot = eonc::helpers::sharePotential(
+      eonc::helpers::makePotential(PotType::LJ, params));
+
+  Matrix3d strain = Matrix3d::Zero();
+  strain.row(0) << 0.03, 0.0, 0.0;
+  strain.row(1) << 0.02, -0.01, 0.0;
+  strain.row(2) << -0.04, 0.01, 0.05;
+  std::vector<std::shared_ptr<Matter>> path;
+  // The last image goes back to the cell of the first one.
+  for (const double scale : {0.0, 1.0, 2.0, 0.0}) {
+    auto image = std::make_shared<Matter>(pot, params);
+    image->con2matter(std::string("reactant.con"));
+    const Matrix3d deform = Matrix3d::Identity() + scale * strain;
+    const AtomMatrix positions = image->getPositions() * deform;
+    image->setCell(image->getCell() * deform);
+    image->setPositions(positions);
+    path.push_back(std::move(image));
+  }
+
+  const auto frames = eonc::io::buildNebPathFrames(
+      path, std::vector<eonc::io::ConFrameMetadata>(path.size()));
+  REQUIRE(frames.size() == path.size());
+  for (size_t i = 0; i < path.size(); ++i) {
+    CAPTURE(i);
+    const auto alone = eonc::io::matterToConFrame(*path[i]);
+    REQUIRE(frames[i].cell() == alone.cell());
+    REQUIRE(frames[i].angles() == alone.angles());
+  }
+  REQUIRE(frames[1].cell() != frames[0].cell());
+  REQUIRE(frames[3].cell() == frames[0].cell());
+}
+
 TEST_CASE("ConFileIO stamps generator and units on plain and raw_json frames",
           "[confileio][metadata]") {
   Parameters params;

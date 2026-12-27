@@ -1083,6 +1083,7 @@ buildNebPathFrames(const std::vector<std::shared_ptr<Matter>> &path,
   frames.reserve(path.size());
   try {
     auto seed = seed_builder(template_m, prebox, postbox, atom_ids);
+    Matrix3d seed_cell = template_m.getCell();
     for (size_t i = 0; i < path.size(); ++i) {
       Matter &img = *path[i];
       img.applyPeriodicBoundaryIfEnabled();
@@ -1091,6 +1092,11 @@ buildNebPathFrames(const std::vector<std::shared_ptr<Matter>> &path,
             "buildNebPathFrames: image {} atom count {} != template {}", i,
             img.numberOfAtoms(), template_m.numberOfAtoms());
         return {};
+      }
+      // A solid-state band has a cell for each image.
+      if (img.getCell() != seed_cell) {
+        seed_cell = img.getCell();
+        seed = seed_builder(img, prebox, postbox, atom_ids);
       }
       auto builder = seed.clone();
       apply_frame_metadata(builder, &metadata_per_image[i]);

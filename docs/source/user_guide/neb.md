@@ -380,7 +380,8 @@ solid-state band instead of stepping it with the cells fixed.
 
 `ci_mmf`, `zoom_neb`, `onsager_machlup`, `neb_doubly_nudged`, and
 `neb_elastic_band` are refused. The climbing image itself is the joint-space
-reflection of the force. Peak files still carry the atomic block of the tangent.
+reflection of the force. Peak files have the cell between those of the two
+neighbouring images, and still carry the atomic block of the tangent.
 
 ```ini
 [Nudged Elastic Band]

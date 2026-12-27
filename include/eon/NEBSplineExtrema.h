@@ -43,6 +43,12 @@ findSplineExtrema(const std::vector<std::shared_ptr<Matter>> &path,
                   const std::vector<std::shared_ptr<AtomMatrix>> &tangent,
                   long numImages);
 
+/// Structure at a fractional image index inside the path. On a solid-state
+/// band the cell is interpolated with the atoms.
+[[nodiscard]] Matter
+interpolatedPeakImage(const std::vector<std::shared_ptr<Matter>> &path,
+                      double posFraction);
+
 /// Unit tangent at a fractional image index. End intervals use the geometric
 /// endpoint displacement because stored endpoint tangents stay zero.
 [[nodiscard]] AtomMatrix
