@@ -11,6 +11,7 @@
 */
 #include "eon/TunnelingJobSupport.h"
 
+#include "ForEachImage.h"
 #include "eon/Hessian.h"
 #include "eon/Potential.h"
 
@@ -21,7 +22,6 @@
 #include <cmath>
 #include <limits>
 #include <stdexcept>
-#include <thread>
 
 namespace eonc {
 namespace {
@@ -526,35 +526,21 @@ TunnelingJobContext::ringHessianProducts(const std::vector<VectorXd> &beads) {
             "tunnelling: ring vector does not match the beads");
       }
       out.resize(v.size());
-      std::vector<std::exception_ptr> failures(static_cast<size_t>(threads));
-      std::vector<std::jthread> workers;
-      workers.reserve(static_cast<size_t>(threads));
-      for (long thread = 0; thread < threads; ++thread) {
-        workers.emplace_back([&, thread]() {
-          try {
-            for (size_t j = static_cast<size_t>(thread); j < v.size();
-                 j += static_cast<size_t>(threads)) {
-              out[j] = potentials[static_cast<size_t>(thread)]
-                           ->massWeightedHessianVectorProduct(*matters[j], v[j],
-                                                              freeAtoms);
-              count->fetch_add(1, std::memory_order_relaxed);
-              if (out[j].size() != freedom || !out[j].allFinite()) {
-                throw std::runtime_error(
-                    "tunnelling: potential returned an invalid "
-                    "Hessian-vector product");
-              }
-            }
-          } catch (...) {
-            failures[static_cast<size_t>(thread)] = std::current_exception();
+      // One index for each clone, so no two threads share a potential.
+      forEachImage(threads, [&](long clone) {
+        const size_t first = static_cast<size_t>(clone - 1);
+        for (size_t j = first; j < v.size();
+             j += static_cast<size_t>(threads)) {
+          out[j] = potentials[first]->massWeightedHessianVectorProduct(
+              *matters[j], v[j], freeAtoms);
+          count->fetch_add(1, std::memory_order_relaxed);
+          if (out[j].size() != freedom || !out[j].allFinite()) {
+            throw std::runtime_error(
+                "tunnelling: potential returned an invalid "
+                "Hessian-vector product");
           }
-        });
-      }
-      workers.clear();
-      for (const std::exception_ptr &failure : failures) {
-        if (failure) {
-          std::rethrow_exception(failure);
         }
-      }
+      });
     };
   }
   std::vector<tunneling::HessianProduct> at;
@@ -617,7 +603,7 @@ TunnelingJobContext::lowestMode(const tunneling::HessianProduct &product,
     throw std::invalid_argument(
         "tunnelling: Lanczos seed lies in the excluded directions");
   }
-  const long columns = std::min(freedom - excluded.cols(), requested);
+  const long columns = std::min<long>(freedom - excluded.cols(), requested);
   std::vector<VectorXd> basis{start.normalized()};
   std::vector<VectorXd> products;
   basis.reserve(static_cast<size_t>(columns));
