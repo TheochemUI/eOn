@@ -29,6 +29,19 @@ namespace {
 constexpr double kTransverse = 1.5;
 constexpr double kModifiedMullerBrownUnitsPerEv = 600.0;
 
+// Complete elliptic integral of the first kind from the arithmetic-geometric
+// mean. libc++ has no std::comp_ellint_1.
+double completeEllipticK(double modulus) {
+  double a = 1.0;
+  double b = std::sqrt((1.0 - modulus) * (1.0 + modulus));
+  while (a - b > 4.0 * std::numeric_limits<double>::epsilon()) {
+    const double mean = 0.5 * (a + b);
+    b = std::sqrt(a * b);
+    a = mean;
+  }
+  return std::numbers::pi / (a + b);
+}
+
 void quarticPotential(const std::vector<VectorXd> &points,
                       std::vector<double> &energies,
                       std::vector<VectorXd> &gradients) {
@@ -322,7 +335,7 @@ TEST_CASE("HQTST agrees with the ring instanton on a separable barrier",
   const double rootEnergy = std::sqrt(energy);
   const double ellipticModulus =
       std::sqrt((1.0 - rootEnergy) / (1.0 + rootEnergy));
-  const double exactPeriod = 4.0 * std::comp_ellint_1(ellipticModulus) /
+  const double exactPeriod = 4.0 * completeEllipticK(ellipticModulus) /
                              std::sqrt(2.0 * (1.0 + rootEnergy));
   const double periodTolerance =
       std::sqrt(std::numeric_limits<double>::epsilon()) * exactPeriod;

@@ -485,7 +485,7 @@ ringLogDetPrime(const RingHessianProducts &products, double c, double shift,
         break;
       }
       const long old = basis.cols();
-      const long take = std::min(fresh.cols(), space - old);
+      const long take = std::min<long>(fresh.cols(), space - old);
       basis.conservativeResize(Eigen::NoChange, old + take);
       images.conservativeResize(Eigen::NoChange, old + take);
       for (long col = 0; col < take; ++col) {
