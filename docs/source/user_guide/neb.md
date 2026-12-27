@@ -340,6 +340,11 @@ reads the stress the potential returned with each image's force call, so an
 iteration costs one call per moved image. A potential that does not report
 the Cauchy stress is refused. The band does not estimate that tensor.
 
+The cell may be narrower than twice the cutoff of `lj` and `morse_pt`. Those
+potentials sum every image within the cutoff, so a two-atom cell gives the same
+energy per atom along the band as a large cell, as long as the larger cell keeps
+to the same path. See the reference case below for one that does not.
+
 #### A reference case, and why its cell has two atoms
 
 `client/unit_tests/SolidStateBainTest.cpp` runs the band on a transformation

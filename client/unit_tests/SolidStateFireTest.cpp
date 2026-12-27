@@ -9,29 +9,20 @@
 ** Repo:
 ** https://github.com/TheochemUI/eOn
 */
-// A solid-state band of shifted Lennard-Jones argon from rgpot's LJ kernel.
-//
-// rgpot's periodic pair kernels (Lennard-Jones, Morse) sum one minimum
-// image per pair. Unless twice the cutoff is strictly inside the cell, a
-// half-cell tie is an energy cusp: the force jumps and is not the energy
-// gradient, so FIRE sees P < 0 on every step, halves its time step below
-// 1e-6 and stops with "[FIRE] m_dt is too small". L-BFGS on the same band
-// runs to max_iterations. The band now refuses such a cell up front.
-// Nonperiodic ZBL reports no minimum-image cutoff and is not checked.
+// Solid-state bands of rgpot's periodic pair kernels in cells narrower than
+// twice the cutoff. The kernels sum every image inside the cutoff, so the
+// force and the stress stay derivatives of the energy there and equal those of
+// the same crystal in a wide cell.
 #include "TestUtils.hpp"
 #include "catch2/catch_amalgamated.hpp"
 #include "eon/NudgedElasticBand.h"
-#include "eon/SolidStateNEB.h"
 #include "eon/potentials/RgpotAdapter/RgpotAdapter.h"
 #include "rgpot/LennardJones/LJPot.hpp"
 #include "rgpot/Morse/MorsePot.hpp"
-#include "rgpot/ZBL/ZBLPot.hpp"
 
 #include <cmath>
 #include <cstdio>
-#include <limits>
 #include <memory>
-#include <string>
 
 namespace tests {
 namespace {
@@ -110,99 +101,77 @@ struct Band {
   }
 };
 
-TEST_CASE("the perpendicular width of a cell is its closest face spacing",
-          "[neb][solid_state]") {
-  Matrix3d box = Matrix3d::Zero();
-  box.diagonal() << 3.0, 2.0, 5.0;
-  REQUIRE(eonc::neb::minimumPerpendicularWidth(box) ==
-          Catch::Approx(2.0).margin(1e-12));
-
-  // Rows are the lattice vectors. Shearing b along a leaves the spacing of
-  // the faces of b at b_y.
-  Matrix3d sheared = box;
-  sheared(1, 0) = 1.5;
-  REQUIRE(eonc::neb::minimumPerpendicularWidth(sheared) ==
-          Catch::Approx(2.0).margin(1e-12));
-
-  // c leaning over a with |b| = 3: the faces spanned by b and c are
-  // V / |b x c| = 45 / |(15, 0, -12)| apart, closer than the other pairs.
-  Matrix3d leaning = box;
-  leaning(1, 1) = 3.0;
-  leaning(2, 0) = 4.0;
-  REQUIRE(eonc::neb::minimumPerpendicularWidth(leaning) ==
-          Catch::Approx(45.0 / std::sqrt(369.0)).margin(1e-12));
-
-  // Each width is the reciprocal of a column norm of the inverse cell.
-  Matrix3d general;
-  general << 3.1, 0.0, 0.0, 0.7, 2.9, 0.0, -0.4, 0.6, 3.3;
-  const Matrix3d inverse = general.inverse();
-  const double expected = 1.0 / inverse.colwise().norm().maxCoeff();
-  REQUIRE(eonc::neb::minimumPerpendicularWidth(general) ==
-          Catch::Approx(expected).margin(1e-12));
+// Central differences of the energy against the force and the Cauchy stress
+// sigma = (1/V) dE/deps of a cell with two atoms about half an edge apart.
+template <class Pot>
+void requireEnergyDerivatives(Pot &pot, int atomicNumber, const Matrix3d &h,
+                              double step) {
+  AtomMatrix x = AtomMatrix::Zero(2, 3);
+  x.row(1) =
+      0.48 * h.row(0) + Eigen::RowVector3d(0.0, 0.05, -0.03) * h.trace() / 3.0;
+  VectorXi z(2);
+  z << atomicNumber, atomicNumber;
+  const auto energy = [&](const AtomMatrix &at, const Matrix3d &cell) {
+    return std::get<0>(pot.get_ef(at, z, cell));
+  };
+  const AtomMatrix force = std::get<1>(pot.get_ef(x, z, h));
+  const Matrix3d stress = pot.cauchyStress();
+  REQUIRE(force.norm() > 1e-3);
+  REQUIRE(stress.norm() > 1e-4);
+  for (int atom = 0; atom < 2; ++atom) {
+    for (int axis = 0; axis < 3; ++axis) {
+      CAPTURE(atom, axis);
+      AtomMatrix up = x;
+      AtomMatrix down = x;
+      up(atom, axis) += step;
+      down(atom, axis) -= step;
+      REQUIRE_THAT(-(energy(up, h) - energy(down, h)) / (2.0 * step),
+                   Catch::Matchers::WithinAbs(force(atom, axis),
+                                              1e-6 * (1.0 + force.norm())));
+    }
+  }
+  const double volume = std::abs(h.determinant());
+  for (int row = 0; row < 3; ++row) {
+    for (int col = 0; col < 3; ++col) {
+      CAPTURE(row, col);
+      Matrix3d eps = Matrix3d::Zero();
+      eps(row, col) = step;
+      const Matrix3d grow = Matrix3d::Identity() + eps;
+      const Matrix3d shrink = Matrix3d::Identity() - eps;
+      REQUIRE_THAT(
+          (energy(x * grow, h * grow) - energy(x * shrink, h * shrink)) /
+              (2.0 * step * volume),
+          Catch::Matchers::WithinAbs(stress(row, col),
+                                     1e-6 * (1.0 + stress.norm())));
+    }
+  }
 }
 
-TEST_CASE("a zero or singular cell has perpendicular width zero",
-          "[neb][solid_state]") {
-  const double zero = eonc::neb::minimumPerpendicularWidth(Matrix3d::Zero());
-  REQUIRE(std::isfinite(zero));
-  REQUIRE(zero == 0.0);
-
-  // Rank 2: the third row is the sum of the first two, so the volume is
-  // zero and every face product that would divide it is zero as well.
-  Matrix3d singular;
-  singular << 1.0, 0.0, 0.0, 0.0, 2.0, 0.0, 1.0, 2.0, 0.0;
-  REQUIRE(singular.determinant() == 0.0);
-  const double collapsed = eonc::neb::minimumPerpendicularWidth(singular);
-  REQUIRE(std::isfinite(collapsed));
-  REQUIRE(collapsed == 0.0);
-
-  REQUIRE_THROWS_AS(
-      eonc::neb::requireMinimumImageCell(Matrix3d::Zero(), 1.2, "cell"),
-      std::invalid_argument);
-  REQUIRE_THROWS_AS(eonc::neb::requireMinimumImageCell(singular, 1.2, "cell"),
-                    std::invalid_argument);
-}
-
-TEST_CASE("only a cutoff strictly under half the width is accepted",
-          "[neb][solid_state]") {
-  Matrix3d box = Matrix3d::Zero();
-  box.diagonal() << 4.0, 4.0, 4.0;
-  // 2 and 4 are dyadic, so 2 * 2.0 == 4.0 with no rounding. Equality is
-  // a tie and is refused; the next cutoff below 2 is accepted.
-  REQUIRE_THROWS_AS(eonc::neb::requireMinimumImageCell(box, 2.0, "cell"),
-                    std::invalid_argument);
-  REQUIRE_NOTHROW(eonc::neb::requireMinimumImageCell(box, 0.0, "cell"));
-  REQUIRE_NOTHROW(eonc::neb::requireMinimumImageCell(
-      box, std::nextafter(2.0, 0.0), "cell"));
-  REQUIRE_THROWS_AS(eonc::neb::requireMinimumImageCell(box, 2.001, "cell"),
-                    std::invalid_argument);
-}
-
-// LJ cutoff 1.2 in a cube of side 2.4. 2 * 1.2 is exactly 2.4 in double,
-// and the pair list includes r^2 <= cutoff^2, so this boundary is a tie.
-TEST_CASE("a Lennard-Jones cell exactly twice the cutoff wide is refused",
-          "[neb][solid_state]") {
-  const double cutoff = 1.2;
-  REQUIRE(2.0 * cutoff == 2.4);
-  Matrix3d tie = Matrix3d::Zero();
-  tie.diagonal().setConstant(2.4);
-  REQUIRE_THROWS_AS(eonc::neb::requireMinimumImageCell(tie, cutoff, "cell"),
-                    std::invalid_argument);
-
-  const double justAbove =
-      std::nextafter(2.0 * cutoff, std::numeric_limits<double>::infinity());
-  Matrix3d wider = Matrix3d::Zero();
-  wider.diagonal().setConstant(justAbove);
-  REQUIRE(2.0 * cutoff < justAbove);
-  REQUIRE_NOTHROW(eonc::neb::requireMinimumImageCell(wider, cutoff, "cell"));
-}
-
-TEST_CASE("the rgpot Lennard-Jones adapter reports its minimum-image cutoff",
+TEST_CASE("force and stress are energy derivatives in a cell narrower than "
+          "twice the cutoff",
           "[neb][solid_state]") {
   Parameters params;
-  RgpotAdapter<rgpot::LJPot> pot(eonc::PotType::LJ, params,
-                                 rgpot::LJConfig{.cutoff = 3.25});
-  REQUIRE(pot.minimumImageCutoff() == 3.25);
+  Matrix3d tilted;
+  tilted << 1.0, 0.0, 0.0, 0.31, 1.07, 0.0, -0.22, 0.18, 1.15;
+  Matrix3d box = Matrix3d::Zero();
+  box.diagonal() << 1.0, 1.05, 1.1;
+
+  RgpotAdapter<rgpot::LJPot> lj(eonc::PotType::LJ, params,
+                                rgpot::LJConfig{.cutoff = 2.5});
+  RgpotAdapter<rgpot::MorsePot> morse(eonc::PotType::MORSE_PT, params,
+                                      rgpot::MorseConfig{});
+  // Edges below the cutoff, between the cutoff and twice the cutoff, and
+  // exactly twice the cutoff.
+  for (const double edge : {1.3, 3.1, 5.0}) {
+    CAPTURE(edge);
+    requireEnergyDerivatives(lj, 18, edge * box, 1e-5);
+    requireEnergyDerivatives(lj, 18, edge * tilted, 1e-5);
+  }
+  for (const double edge : {2.8, 5.5}) {
+    CAPTURE(edge);
+    requireEnergyDerivatives(morse, 78, edge * box, 1e-4);
+    requireEnergyDerivatives(morse, 78, edge * tilted, 1e-4);
+  }
 }
 
 TEST_CASE("Two images sharing a potential retain their own stress evaluation",
@@ -220,56 +189,66 @@ TEST_CASE("Two images sharing a potential retain their own stress evaluation",
   REQUIRE(band.pot->forceCallCounter.load() == calls);
 }
 
-TEST_CASE("the rgpot Morse adapter reports its configured cutoff",
-          "[neb][solid_state]") {
-  Parameters params;
-  constexpr double cutoff = 5.0;
-  RgpotAdapter<rgpot::MorsePot> pot(eonc::PotType::MORSE_PT, params,
-                                    rgpot::MorseConfig{.cutoff = cutoff});
-  REQUIRE(pot.minimumImageCutoff() == cutoff);
-}
-
-TEST_CASE("the rgpot ZBL adapter reports no minimum-image cutoff",
-          "[neb][solid_state]") {
-  Parameters params;
-  // cut_global is the pair truncation, and it is not a minimum-image
-  // cutoff: ZBL is nonperiodic and ignores the cell.
-  RgpotAdapter<rgpot::ZBLPot> pot(
-      eonc::PotType::ZBL, params,
-      rgpot::ZBLConfig{.cut_inner = 1.0, .cut_global = 2.5});
-  REQUIRE(pot.hessianRange() == 2.5);
-  REQUIRE(pot.minimumImageCutoff() == 0.0);
-}
-
-// The cell of four atoms is 1.6 Angstrom wide and the cutoff is 1.2. Every
-// nearest-neighbor pair sits on a minimum-image tie, the force on an atom
-// is not the derivative of the energy, and the FIRE time step collapses
-// within a few dozen iterations. The refusal replaces that abort.
-TEST_CASE("a solid-state band refuses a cell narrower than twice the cutoff",
-          "[neb][solid_state][fire]") {
-  for (const auto method : {eonc::OptType::FIRE, eonc::OptType::LBFGS}) {
-    Band band(method, 1, 1.6, 1.2);
-    REQUIRE_THROWS_WITH(band.neb(), Catch::Matchers::ContainsSubstring(
-                                        "must be wider than twice the cutoff"));
+// The energy per atom, the largest force and the Cauchy stress of `image`
+// repeated n x n x n times.
+struct Repeated {
+  double energy;
+  double force;
+  Matrix3d stress;
+};
+Repeated repeated(RgpotAdapter<rgpot::LJPot> &pot, const eonc::Matter &image,
+                  int n) {
+  const Matrix3d cell = image.getCell();
+  const AtomMatrix x = image.getPositions();
+  AtomMatrix all(x.rows() * n * n * n, 3);
+  long atom = 0;
+  for (int i = 0; i < n; ++i) {
+    for (int j = 0; j < n; ++j) {
+      for (int k = 0; k < n; ++k) {
+        all.middleRows(atom, x.rows()) =
+            x.rowwise() + Eigen::RowVector3d(i, j, k) * cell;
+        atom += x.rows();
+      }
+    }
   }
+  const VectorXi z = VectorXi::Constant(all.rows(), image.getAtomicNr(0));
+  const auto [energy, force] = pot.get_ef(all, z, n * cell);
+  return {energy / static_cast<double>(all.rows()), force.cwiseAbs().maxCoeff(),
+          pot.cauchyStress()};
 }
 
 TEST_CASE("the solid-state band converges with FIRE and with L-BFGS in a "
-          "cell wider than twice the cutoff",
+          "cell narrower than twice the cutoff, on images of the wide cell",
           "[neb][solid_state][fire]") {
   for (const auto method : {eonc::OptType::FIRE, eonc::OptType::LBFGS}) {
-    Band setup(method, 2, 1.6, 1.4);
-    auto band = setup.neb();
-    const auto status = band->compute();
-    const double force = band->convergenceForce();
-    const std::string name = method == eonc::OptType::FIRE ? "FIRE" : "LBFGS";
-    std::printf("%s solid-state band: status %d iterations %ld max force "
-                "%.3e\n",
-                name.c_str(), static_cast<int>(status), band->lastIteration(),
-                force);
-    REQUIRE(status == eonc::NudgedElasticBand::NEBStatus::GOOD);
-    REQUIRE(band->lastIteration() > 0);
-    REQUIRE(force < 1e-3);
+    const char *name = method == eonc::OptType::FIRE ? "FIRE" : "LBFGS";
+    // Cells 1.6 and 3.2 wide with a cutoff of 1.4.
+    for (const int n : {1, 2}) {
+      CAPTURE(name, n);
+      Band setup(method, n, 1.6, 1.4);
+      auto band = setup.neb();
+      const auto status = band->compute();
+      const double force = band->convergenceForce();
+      std::printf("%s solid-state band n %d: status %d iterations %ld max "
+                  "force %.3e\n",
+                  name, n, static_cast<int>(status), band->lastIteration(),
+                  force);
+      REQUIRE(status == eonc::NudgedElasticBand::NEBStatus::GOOD);
+      REQUIRE(band->lastIteration() > 0);
+      REQUIRE(force < 1e-3);
+      if (n > 1) {
+        continue;
+      }
+      for (const auto &image : band->path) {
+        const double energy = image->getPotentialEnergy() / 4.0;
+        const double largest = image->getForces().cwiseAbs().maxCoeff();
+        const Matrix3d stress = image->cauchyStress();
+        const Repeated wide = repeated(*setup.pot, *image, 3);
+        REQUIRE_THAT(wide.energy, Catch::Matchers::WithinAbs(energy, 1e-10));
+        REQUIRE_THAT(wide.force, Catch::Matchers::WithinAbs(largest, 1e-9));
+        REQUIRE((wide.stress - stress).cwiseAbs().maxCoeff() < 1e-9);
+      }
+    }
   }
 }
 

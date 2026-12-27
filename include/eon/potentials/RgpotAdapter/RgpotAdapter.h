@@ -326,19 +326,6 @@ public:
 
   [[nodiscard]] const RPot &kernel() const noexcept { return pot_; }
 
-  /// The pair cutoff of a periodic pair kernel (Lennard-Jones and Morse).
-  /// The solid-state band asks for perpendicular widths above twice this
-  /// distance. A nonperiodic pair kernel such as ZBL, and the many-body and
-  /// message-passing kernels, report 0.
-  [[nodiscard]] double minimumImageCutoff() const noexcept override {
-    if constexpr (eonc::HessianRangeOf<RPot>::locality ==
-                  eonc::HessianLocality::Pair) {
-      return pot_.caps().periodic ? hessianRange() : 0.0;
-    } else {
-      return 0.0;
-    }
-  }
-
   /// Hessian block range from HessianRangeOf<RPot>, not from whether
   /// the kernel happens to have a cutoff field. 0 leaves coloring off.
   [[nodiscard]] double hessianRange() const noexcept override {
