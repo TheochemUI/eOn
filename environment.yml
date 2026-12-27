@@ -19,7 +19,7 @@ dependencies:
   # readcon-core builds through cargo; cbindgen generates its C header.
   # cbindgen ships on neither conda-forge nor PyPI, so after activating the
   # environment run: cargo install cbindgen
-  - "rust>=1.88"
+  - "rust>=1.91.1"
   # Pinned
   - "python<3.13" # For the docs
   - "eigen==3.4.0"
