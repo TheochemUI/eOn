@@ -195,6 +195,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l2 _expand"><a class="reference internal" href="finite_difference.html">Finite-difference curvature</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="lineb.html">Line-integral NEB (LI-NEB)</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="instanton.html">Tunnelling splittings</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="line_integral_tunneling.html">Line-integral tunnelling</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="prefactor.html">Prefactor</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="akmc.html">Adaptive kinetic Monte Carlo</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="saddle_search.html">Saddle search</a></li>
@@ -617,7 +618,7 @@ Overview: <a class="reference internal" href="rgpot_integration.html"><span clas
 Cap’n Proto messages passed into the C ABI. The <code class="docutils literal notranslate"><span class="pre">rgpot</span></code> Meson subproject is
 <code class="docutils literal notranslate"><span class="pre">subprojects/rgpot.wrap</span></code>, and the build pulls <code class="docutils literal notranslate"><span class="pre">nwchempot_dep</span></code> and
 <code class="docutils literal notranslate"><span class="pre">cpmdpot_dep</span></code>. Serve mode uses <code class="docutils literal notranslate"><span class="pre">ptlrpc_dep</span></code> under <code class="docutils literal notranslate"><span class="pre">-Dwith_serve</span></code>.</p>
-<p><code class="docutils literal notranslate"><span class="pre">dependency('rgpot')</span></code> prefers an installed rgpot at 3.7.0 or newer that was
+<p><code class="docutils literal notranslate"><span class="pre">dependency('rgpot')</span></code> prefers an installed rgpot at 4.0.0 or newer that was
 built with <code class="docutils literal notranslate"><span class="pre">-Dwith_eam_table=true</span></code>. The Meson wrap is the fallback, and it
 turns that option on. A CPMD run that splits ranks uses the flag in the CPMD
 section. The calculator-group entry points <code class="docutils literal notranslate"><span class="pre">cpmdc_bind_calculator</span></code> and

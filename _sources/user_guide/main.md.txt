@@ -129,6 +129,11 @@ parallel = false
 single_threaded_client = true
 ```
 
+`parallel = false` also keeps the neighbour search of the built-in potentials on
+the compute thread. The environment variable `RGPOT_LINKCELL_THREADS` sets
+another number of threads for that search, and eOn leaves a value you set
+unchanged.
+
 The compute thread then drains the log queue itself, about every 100
 milliseconds and again whenever the client flushes or exits, so the records and
 their order match a default run. `single_threaded_client = true` with
@@ -136,6 +141,12 @@ their order match a default run. `single_threaded_client = true` with
 the first parameter file the client loads (`config_0.ini` when a standalone
 MPI client has one), and applies to the whole process. Command line jobs such as `--help` do
 not read a parameter file and keep the logging thread.
+
+A client that is linked with OpenBLAS, as a build with xtb often is, starts one
+OpenBLAS thread per core while it loads. With `parallel = false` it ends these
+threads once it has read the parameter file. Set `OPENBLAS_NUM_THREADS=1` to
+keep them from starting at all. eOn leaves OpenBLAS alone when this variable is
+set.
 
 ## Coordinate files (`.con`) and fixed-atom masks
 
@@ -173,6 +184,15 @@ Si
 Coordinates of Component 1
   0.00000000000000000   0.00000000000000000   0.00000000000000000 0   0
   2.35000000000000009   2.35000000000000009   2.35000000000000009 7   1
+```
+
+Line 9 gives one mass, in u, for each block of atoms. For isotopes, write one
+block for each mass and repeat the symbol. HDO has the types O, H and H:
+
+```text
+3
+1 1 1
+15.995 1.008 2.014
 ```
 
 If a file of version 2 or newer has single-axis masks (`1`, `2`, or `4`) on more

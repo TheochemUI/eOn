@@ -121,6 +121,16 @@ positions consistent across the seed. Under periodic boundaries the job joins
 adjacent images by their minimum-image displacements. Use a nonperiodic system
 with all atoms free for molecular alignment.
 
+With `molecular = true` the job takes rotation and translation out of the band
+by a mass-weighted fit of each image to the one before it. Two neighbouring
+images must differ by less than half a turn. `adjacent_alignment = false` fits
+every image to the first one instead. When the molecule turns far along the
+path, that band converges to a path with too large an action, for any number of
+images, and the rate is too low, or it finds no path. This was the default up to
+eOn 3.9.0. Set the key to `false` only to repeat such a result. Keep
+`molecular = false` for atoms on a fixed surface, where a rotation of the band
+is not free.
+
 Set `endpoint_kappa` to a positive value for the fixed turning-surface force
 coefficient in Eqs. (19) and (21) of the paper. The coefficient multiplies
 the energy error in eV to give a force in mass-weighted action units. Its

@@ -49,7 +49,7 @@ var searchData=
   ['gradient_46',['gradient',['../structeonc_1_1tunneling_1_1PhysicalQuadraticBath_1_1Evaluation.html#af9ecf8e26a6ba6d723859146fb379aa4',1,'eonc::tunneling::PhysicalQuadraticBath::Evaluation']]],
   ['gradient_5ffinite_5fdifference_47',['gradient_finite_difference',['../structeonc_1_1bgsd__options__t.html#a67d42eeb520bde21bd6ab703454c3ab9',1,'eonc::bgsd_options_t']]],
   ['gradient_5fsign_48',['gradient_sign',['../structeonc_1_1xtsci__eindir_1_1View.html#a26e6e612adfa3b5da20f7062ecd948df',1,'eonc::xtsci_eindir::View']]],
-  ['gradients_49',['gradients',['../classeonc_1_1ImprovedDimer.html#a89b8ad5f49419d61029016bdb57aa887',1,'eonc::ImprovedDimer']]],
+  ['gradients_49',['gradients',['../classeonc_1_1ImprovedDimer.html#a89b8ad5f49419d61029016bdb57aa887',1,'eonc::ImprovedDimer::gradients'],['../structeonc_1_1tunneling_1_1LineIntegralPath.html#a6283df75e285822e420b5982231ca701',1,'eonc::tunneling::LineIntegralPath::gradients']]],
   ['gram_50',['GRAM',['../namespaceforcefields_1_1unit__system.html#a44785f1fbd2ea379e47a0211e6b273a4',1,'forcefields::unit_system']]],
   ['gram_5fper_5fmol_51',['GRAM_PER_MOL',['../namespaceforcefields_1_1unit__system.html#a286f6446474e402af5a2854536ec89cd',1,'forcefields::unit_system']]],
   ['group_52',['group',['../structRGPotEngine_1_1Impl.html#ab8552331b87d90c27f3eae3e6a029147',1,'RGPotEngine::Impl']]],

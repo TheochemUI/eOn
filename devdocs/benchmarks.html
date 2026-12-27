@@ -195,6 +195,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l2 _expand"><a class="reference internal" href="../user_guide/finite_difference.html">Finite-difference curvature</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../user_guide/lineb.html">Line-integral NEB (LI-NEB)</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../user_guide/instanton.html">Tunnelling splittings</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../user_guide/line_integral_tunneling.html">Line-integral tunnelling</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../user_guide/prefactor.html">Prefactor</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../user_guide/akmc.html">Adaptive kinetic Monte Carlo</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../user_guide/saddle_search.html">Saddle search</a></li>
@@ -603,6 +604,8 @@ result to a DataFrame:</p>
 summary table as a PR comment</p></li>
 </ol>
 <p>The comment is updated in-place on subsequent pushes to the same PR.</p>
+<p>The result uploads set <code class="docutils literal notranslate"><span class="pre">include-hidden-files:</span> <span class="pre">true</span></code>.
+<code class="docutils literal notranslate"><span class="pre">actions/upload-artifact</span></code> v4 skips paths under a hidden directory such as <code class="docutils literal notranslate"><span class="pre">.asv/</span></code> otherwise, and the compare job then has no result files.</p>
 </section>
 <section id="adding-a-new-benchmark">
 <h2>Adding a new benchmark<a class="headerlink" href="#adding-a-new-benchmark" title="Link to this heading">¶</a></h2>

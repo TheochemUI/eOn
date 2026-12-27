@@ -195,6 +195,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l2 _expand"><a class="reference internal" href="../user_guide/finite_difference.html">Finite-difference curvature</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../user_guide/lineb.html">Line-integral NEB (LI-NEB)</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../user_guide/instanton.html">Tunnelling splittings</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../user_guide/line_integral_tunneling.html">Line-integral tunnelling</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../user_guide/prefactor.html">Prefactor</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../user_guide/akmc.html">Adaptive kinetic Monte Carlo</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../user_guide/saddle_search.html">Saddle search</a></li>
@@ -645,7 +646,7 @@ reads it from there and defines <code class="docutils literal notranslate"><span
 (engine may be produced by a metatomic-variant build).</p></li>
 </ul>
 <p>Neither path requires conda-forge.</p>
-<p>The base wheel bundles <code class="docutils literal notranslate"><span class="pre">librgpot</span></code> as <code class="docutils literal notranslate"><span class="pre">libeon_rgpot.so.N</span></code>, where N is the SONAME the build linked. rgpot 3.7.0 is <code class="docutils literal notranslate"><span class="pre">libeon_rgpot.so.6</span></code>. It does not link the <code class="docutils literal notranslate"><span class="pre">rgpot</span></code> wheel. CI installs both packages and imports them in one process.</p>
+<p>The base wheel bundles <code class="docutils literal notranslate"><span class="pre">librgpot</span></code> as <code class="docutils literal notranslate"><span class="pre">libeon_rgpot.so.N</span></code>, where N is the SONAME the build linked. rgpot 4.0.0 is <code class="docutils literal notranslate"><span class="pre">libeon_rgpot.so.12</span></code>. <code class="docutils literal notranslate"><span class="pre">liblinkcell.so</span></code> and <code class="docutils literal notranslate"><span class="pre">libminimage.so</span></code> sit in the same directory, because <code class="docutils literal notranslate"><span class="pre">librgpot</span></code> opens both from there at run time. It does not link the <code class="docutils literal notranslate"><span class="pre">rgpot</span></code> wheel. CI installs both packages and imports them in one process.</p>
 </section>
 </section>
 

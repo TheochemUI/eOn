@@ -47,8 +47,9 @@ figures (full history, 1:1 reaction-valley panel, structure strip), see
 - Doubly nudged method of {cite:t}`neb-trygubenkoDoublyNudgedElastic2004`.
 - Solid-state band of {cite:t}`neb-sheppardGeneralizedSolidstateNudged2012`,
   enabled with `solid_state = true`. Interior images relax the cell with
-  the atoms. The cell stays lower triangular, and the tangent uses one
-  Jacobian for atomic displacements and cell strain
+  the atoms. The cell stays lower triangular. A cell already in that form
+  keeps the sign of each edge. The tangent uses one Jacobian for atomic
+  displacements and cell strain
   ([doi:10.1063/1.3684549](https://doi.org/10.1063/1.3684549)).
 - Band whose tangents and springs live in SOAP space, enabled with
   `[SOAP NEB] soap_neb_mode = descriptor_riemannian`.
@@ -302,12 +303,13 @@ ci_mmf = true
 ### Solid-state band
 
 `solid_state = true` gives each interior image its own cell. The reactant
-and product cells stay fixed. A proper rotation puts every cell into lower
-triangular form before the band moves: the first lattice vector lies on x
-and the second lies in the xy plane. That removes the three rotations of
-the cell. The initial path for `initializer = linear` is a fractional
-interpolation of those oriented endpoints. `initializer = file` keeps the
-supplied frames after the same rotation.
+and product cells stay fixed. A cell that is already lower triangular is
+left as written, including the sign of each edge. Any other cell is put
+into that form by a proper rotation before the band moves: the first
+lattice vector lies on x and the second lies in the xy plane. That removes
+the three rotations of the cell. The initial path for `initializer = linear`
+is a fractional interpolation of those oriented endpoints.
+`initializer = file` keeps the supplied frames after the same orientation.
 
 The spring and the perpendicular force are evaluated in the joint metric of
 {cite:t}`neb-sheppardGeneralizedSolidstateNudged2012`. `solid_state_weight`
@@ -337,6 +339,11 @@ stress, with the sign `sigma = (1/V) dE/dε` for the right strain
 reads the stress the potential returned with each image's force call, so an
 iteration costs one call per moved image. A potential that does not report
 the Cauchy stress is refused. The band does not estimate that tensor.
+
+The cell may be narrower than twice the cutoff of `lj` and `morse_pt`. Those
+potentials sum every image within the cutoff, so a two-atom cell gives the same
+energy per atom along the band as a large cell, as long as the larger cell keeps
+to the same path. See the reference case below for one that does not.
 
 #### A reference case, and why its cell has two atoms
 
@@ -378,7 +385,14 @@ solid-state band instead of stepping it with the cells fixed.
 
 `ci_mmf`, `zoom_neb`, `onsager_machlup`, `neb_doubly_nudged`, and
 `neb_elastic_band` are refused. The climbing image itself is the joint-space
-reflection of the force. Peak files still carry the atomic block of the tangent.
+reflection of the force. Peak files have the cell between those of the two
+neighbouring images, and still carry the atomic block of the tangent.
+
+`neb.dat`, the extrema in `results.dat` and the frame metadata use the same
+metric: the reaction coordinate and the parallel force count the cell as well
+as the atoms. With `solid_state_pressure` their energies are enthalpies,
+measured from the reactant. The tunnelling estimates of a band are left out,
+because a change of the cell has no mass here.
 
 ```ini
 [Nudged Elastic Band]

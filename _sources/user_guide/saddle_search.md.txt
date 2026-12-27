@@ -140,6 +140,9 @@ It builds from a checkout of gpridge 0.3.0 in `subprojects/gpr_optim`;
 `-Dwith_gprd=auto` (the default) a Linux build links a checkout that
 configures and leaves the dimer off otherwise. `-Dwith_gprd=enabled` stops
 configuration instead. `-Dwith_gprd=disabled` omits the method.
+`[Main] parallel = false` keeps this search on the caller thread. Matrix
+products and OpenBLAS do not start workers, and a value of
+`OPENBLAS_NUM_THREADS` that is already set stays.
 
 ## Intrinsic reaction coordinate after the saddle
 
@@ -207,7 +210,7 @@ This recipe takes a dimer search that converges at 1e-3 eV/Å and refines its sa
    The refinement needs rgsaddle C application binary interface (ABI) 1.15 or newer, which rgsaddle 0.2.2 and later releases provide.
    Without it, or with an older rgsaddle library loaded, the client stops the job at its start.
    On a band or another large free set the refinement is faster with rgsaddle 0.3.2, as the measurements below show.
-   eOn's continuous integration (CI) builds and tests the client with rgsaddle 0.2.2, 0.8.0, 0.9.0 and 2.1.0.
+   eOn's continuous integration (CI) builds and tests the client with rgsaddle 0.2.2, 0.8.0, 0.9.0 and 2.1.0, and with the rgsaddle main revision 371dac5 after 0.3.2.
 2. Add the refinement keys to `[Saddle Search]`, next to the search's own settings.
 
    ```{code-block} ini

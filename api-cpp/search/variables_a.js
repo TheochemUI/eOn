@@ -1,6 +1,6 @@
 var searchData=
 [
-  ['jacobian_0',['jacobian',['../structeonc_1_1tunneling_1_1RbfEvaluation.html#a8f1e81016ea53e362e38a47caf0fdd45',1,'eonc::tunneling::RbfEvaluation']]],
+  ['jacobian_0',['jacobian',['../structeonc_1_1tunneling_1_1RbfEvaluation.html#a8f1e81016ea53e362e38a47caf0fdd45',1,'eonc::tunneling::RbfEvaluation::jacobian'],['../structeonc_1_1neb_1_1SolidStatePath.html#a0c4829a298048e4ce6372b656a915c8b',1,'eonc::neb::SolidStatePath::jacobian']]],
   ['jitter_5fsigma2_1',['jitter_sigma2',['../structeonc_1_1gpr__dimer__options__t_1_1gpr__params__t.html#adef60a3f107e472fd8fb49d31dca4c63',1,'eonc::gpr_dimer_options_t::gpr_params_t']]],
   ['jitter_5fvariance_2',['jitter_variance',['../structeonc_1_1gpr__pot__options__t.html#a468586dbfb71422656b6f77a2477ffa4',1,'eonc::gpr_pot_options_t']]],
   ['job_3',['job',['../structeonc_1_1main__options__t.html#a770019a44dcbbd245a817f5a1d9739a1',1,'eonc::main_options_t']]],

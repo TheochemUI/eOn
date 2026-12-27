@@ -145,38 +145,16 @@
     },
     "molecular": {
       "default": false,
-      "description": "false expands atom masses to coordinates. true uses molecule alignment and needs every atom free.",
+      "description": "false expands atom masses to coordinates. true is for a free molecule: it takes out rotation and translation by a fit of each image to the one before it (see adjacent_alignment), and needs every atom free.",
       "type": "boolean"
     },
     "adjacent_alignment": {
-      "default": false,
-      "description": "With molecular = true, false fits every image to the first image and true fits each image to its neighbour along the band.",
+      "default": true,
+      "description": "With molecular = true, true fits each image to the one before it and false fits every image to the first one. false gives too large an action and too low a rate for a molecule that turns far along the band. The key does nothing with molecular = false.",
       "type": "boolean"
     }
   },
   "allOf": [
-    {
-      "if": {
-        "properties": {
-          "adjacent_alignment": {
-            "const": true
-          }
-        },
-        "required": [
-          "adjacent_alignment"
-        ]
-      },
-      "then": {
-        "properties": {
-          "molecular": {
-            "const": true
-          }
-        },
-        "required": [
-          "molecular"
-        ]
-      }
-    },
     {
       "if": {
         "properties": {

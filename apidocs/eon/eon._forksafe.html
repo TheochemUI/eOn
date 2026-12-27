@@ -195,6 +195,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l2 _expand"><a class="reference internal" href="../../user_guide/finite_difference.html">Finite-difference curvature</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../../user_guide/lineb.html">Line-integral NEB (LI-NEB)</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../../user_guide/instanton.html">Tunnelling splittings</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../user_guide/line_integral_tunneling.html">Line-integral tunnelling</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../../user_guide/prefactor.html">Prefactor</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../../user_guide/akmc.html">Adaptive kinetic Monte Carlo</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../../user_guide/saddle_search.html">Saddle search</a></li>
@@ -482,12 +483,18 @@ data-aria-dark="Switch to auto color mode">
           <section id="module-eon._forksafe">
 <span id="eon-forksafe"></span><h1><a class="reference internal" href="#module-eon._forksafe" title="eon._forksafe"><code class="xref py py-mod docutils literal notranslate"><span class="pre">eon._forksafe</span></code></a><a class="headerlink" href="#module-eon._forksafe" title="Link to this heading">¶</a></h1>
 <p>Keep a process usable after it forks with an OpenBLAS pool running.</p>
-<p>OpenBLAS 0.3.30 registers a pthread_atfork prepare handler that shuts the
-pool down and can leave server_lock held. The next factorization in the
-parent then waits inside blas_thread_init. sh launches eonclient with
-os.fork, and subprocess takes the same path when it cannot vfork, so both
-hit it. Drop to one thread before that handler runs, and put the previous
-count back in the parent. The child keeps one thread until it execs.</p>
+<p>OpenBLAS registers a pthread_atfork prepare handler that shuts the pool down
+and can leave server_lock held. The next factorization in the parent then
+waits inside blas_thread_init, or the fork itself stalls.
+sh launches eonclient with os.fork, and subprocess takes the same path when
+it cannot vfork, so both hit it.</p>
+<p>Park every loaded OpenBLAS, including the copy bundled with NumPy, before
+the fork starts. A libc atfork hook registered after those libraries load
+parks them again ahead of OpenBLAS’s own prepare handler and restores the
+previous counts in the parent. The child keeps one thread until it execs.</p>
+<p>The OpenBLAS bundled with NumPy can stall the next factorization when more
+than five threads are brought back after a fork, so that copy is restored
+to at most five.</p>
 <section id="module-contents">
 <h2>Module Contents<a class="headerlink" href="#module-contents" title="Link to this heading">¶</a></h2>
 <section id="functions">
@@ -499,7 +506,7 @@ count back in the parent. The child keeps one thread until it execs.</p>
 <td><p>The OpenBLAS shared library this process can call, or None.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#eon._forksafe.install" title="eon._forksafe.install"><code class="xref py py-obj docutils literal notranslate"><span class="pre">install</span></code></a></p></td>
-<td><p>Register the fork handlers once. A missing OpenBLAS is a no-op.</p></td>
+<td><p>Park OpenBLAS around fork once. A missing OpenBLAS is a no-op.</p></td>
 </tr>
 </tbody>
 </table>
@@ -516,7 +523,7 @@ count back in the parent. The child keeps one thread until it execs.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="eon._forksafe.install">
 <span class="sig-prename descclassname"><span class="pre">eon._forksafe.</span></span><span class="sig-name descname"><span class="pre">install</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../_modules/eon/_forksafe.html#install"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#eon._forksafe.install" title="Link to this definition">¶</a></dt>
-<dd><p>Register the fork handlers once. A missing OpenBLAS is a no-op.</p>
+<dd><p>Park OpenBLAS around fork once. A missing OpenBLAS is a no-op.</p>
 </dd></dl>
 
 </section>

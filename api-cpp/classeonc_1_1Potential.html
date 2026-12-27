@@ -341,10 +341,12 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a44b9979c8df31acc86cfbe87dec05d26" id="r_a44b9979c8df31acc86cfbe87dec05d26"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="#a44b9979c8df31acc86cfbe87dec05d26">forceBatchOwned</a> (long nSystems, long nAtoms, const double *const *positions, const int *const *atomicNrs, double *const *forces, double *energies, double *variances, const double *const *boxes, const long *owners)</td></tr>
 <tr class="memdesc:a44b9979c8df31acc86cfbe87dec05d26"><td class="mdescLeft">&#160;</td><td class="mdescRight">Evaluate forces for N systems in a single call.  <br /></td></tr>
 <tr class="memitem:aa66e1416134ff55639a6d20a34e3c1c1" id="r_aa66e1416134ff55639a6d20a34e3c1c1"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="#aa66e1416134ff55639a6d20a34e3c1c1">forceBatch</a> (long nSystems, long nAtoms, const double *const *positions, const int *const *atomicNrs, double *const *forces, double *energies, double *variances, const double *const *boxes)</td></tr>
-<tr class="memitem:a116025f5055f636d2a67e672909dd5c2" id="r_a116025f5055f636d2a67e672909dd5c2"><td class="memItemLeft">virtual double&#160;</td><td class="memItemRight"><a class="el" href="#a116025f5055f636d2a67e672909dd5c2">minimumImageCutoff</a> () const noexcept</td></tr>
-<tr class="memdesc:a116025f5055f636d2a67e672909dd5c2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Cutoff of a kernel that sums one minimum image per atom pair, in position length units.  <br /></td></tr>
 <tr class="memitem:a80011be65081bbcafb4a1d332062f3ef" id="r_a80011be65081bbcafb4a1d332062f3ef"><td class="memItemLeft">virtual double&#160;</td><td class="memItemRight"><a class="el" href="#a80011be65081bbcafb4a1d332062f3ef">hessianRange</a> () const noexcept</td></tr>
 <tr class="memdesc:a80011be65081bbcafb4a1d332062f3ef"><td class="mdescLeft">&#160;</td><td class="mdescRight">Distance beyond which every <a class="el" href="classeonc_1_1Hessian.html">Hessian</a> block between two atoms is exactly zero, in position length units.  <br /></td></tr>
+<tr class="memitem:afb3686ae296d0c117afa53adcb616c0b" id="r_afb3686ae296d0c117afa53adcb616c0b"><td class="memItemLeft">virtual bool&#160;</td><td class="memItemRight"><a class="el" href="#afb3686ae296d0c117afa53adcb616c0b">supportsMassWeightedHessianVectorProduct</a> () const noexcept</td></tr>
+<tr class="memdesc:afb3686ae296d0c117afa53adcb616c0b"><td class="mdescLeft">&#160;</td><td class="mdescRight">True when this potential exposes an exact mass-weighted Hessian-vector product in the free-atom coordinate basis.  <br /></td></tr>
+<tr class="memitem:a0d2ccbe13e03df60ce212828e183dc68" id="r_a0d2ccbe13e03df60ce212828e183dc68"><td class="memItemLeft">virtual VectorXd&#160;</td><td class="memItemRight"><a class="el" href="#a0d2ccbe13e03df60ce212828e183dc68">massWeightedHessianVectorProduct</a> (const <a class="el" href="classMatter.html">Matter</a> &amp;matter, const VectorXd &amp;direction, const VectorXi &amp;freeAtoms)</td></tr>
+<tr class="memdesc:a0d2ccbe13e03df60ce212828e183dc68"><td class="mdescLeft">&#160;</td><td class="mdescRight">Exact mass-weighted Hessian-vector product in free-atom coordinates.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-attribs" class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
@@ -1066,25 +1068,31 @@ Private Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="Potential_8cpp_source.html#l00118">118</a> of file <a class="el" href="Potential_8cpp_source.html">Potential.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  120</span>                                                                            {</div>
-<div class="line"><span class="lineno">  121</span>  <span class="keywordtype">double</span> energy{std::numeric_limits&lt;double&gt;::infinity()};</div>
-<div class="line"><span class="lineno">  122</span>  <span class="keywordtype">long</span> nAtoms = <span class="keyword">static_cast&lt;</span><span class="keywordtype">long</span><span class="keyword">&gt;</span>(pos.rows());</div>
-<div class="line"><span class="lineno">  123</span>  <a class="code hl_typedef" href="Eigen_8h.html#aea209ab15a3a73f26fa44267131921dd">AtomMatrix</a> forces{MatrixXd::Zero(nAtoms, 3)};</div>
-<div class="line"><span class="lineno">  124</span>  <span class="keywordtype">double</span> var{0}; <span class="comment">// no variance for true potentials</span></div>
-<div class="line"><span class="lineno">  125</span>  <span class="keyword">const</span> <span class="keyword">auto</span> n = <span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(nAtoms);</div>
-<div class="line"><span class="lineno">  126</span>  this-&gt;<a class="code hl_function" href="#a51a8f3110935f320fe1bfca4efa3bbb3">force</a>(std::span&lt;const double&gt;(pos.data(), n * 3),</div>
-<div class="line"><span class="lineno">  127</span>              std::span&lt;const int&gt;(atmnrs.data(), n),</div>
-<div class="line"><span class="lineno">  128</span>              std::span&lt;double&gt;(forces.data(), n * 3), &amp;energy, &amp;var,</div>
-<div class="line"><span class="lineno">  129</span>              std::span&lt;const double&gt;(box.data(), 9));</div>
-<div class="line"><span class="lineno">  130</span>  <a class="code hl_function" href="#ad78bc42ff8490f74c5208c32f471fd18">recordForceCall</a>();</div>
-<div class="line"><span class="lineno">  131</span>  <span class="keywordflow">if</span> (!std::isfinite(energy) || !forces.allFinite()) {</div>
-<div class="line"><span class="lineno">  132</span>    <span class="keywordflow">throw</span> std::runtime_error(<span class="stringliteral">&quot;Potential::get_ef: non-finite energy or forces&quot;</span>);</div>
-<div class="line"><span class="lineno">  133</span>  }</div>
-<div class="line"><span class="lineno">  134</span> </div>
-<div class="line"><span class="lineno">  135</span>  <span class="keywordflow">return</span> std::make_tuple(energy, forces);</div>
-<div class="line"><span class="lineno">  136</span>}</div>
+<p class="definition">Definition at line <a class="el" href="Potential_8cpp_source.html#l00119">119</a> of file <a class="el" href="Potential_8cpp_source.html">Potential.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  121</span>                                                                            {</div>
+<div class="line"><span class="lineno">  122</span>  <span class="keywordtype">double</span> energy{std::numeric_limits&lt;double&gt;::infinity()};</div>
+<div class="line"><span class="lineno">  123</span>  <span class="keywordtype">long</span> nAtoms = <span class="keyword">static_cast&lt;</span><span class="keywordtype">long</span><span class="keyword">&gt;</span>(pos.rows());</div>
+<div class="line"><span class="lineno">  124</span>  <a class="code hl_typedef" href="Eigen_8h.html#aea209ab15a3a73f26fa44267131921dd">AtomMatrix</a> forces{MatrixXd::Zero(nAtoms, 3)};</div>
+<div class="line"><span class="lineno">  125</span>  <span class="keywordtype">double</span> var{0}; <span class="comment">// no variance for true potentials</span></div>
+<div class="line"><span class="lineno">  126</span>  <span class="keyword">const</span> <span class="keyword">auto</span> n = <span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(nAtoms);</div>
+<div class="line"><span class="lineno">  127</span>  <span class="keyword">const</span> <a class="code hl_typedef" href="Eigen_8h.html#a5a21583e98df78e5b867b370291714d0">Matrix3d</a> cell =</div>
+<div class="line"><span class="lineno">  128</span>      <a class="code hl_function" href="#a5e2fb0c0cbe7cf3c1074bb35d8d7cb8f">forwardsStoredCell</a>() ? box : <a class="code hl_function" href="namespaceeonc.html#a8c29ecc57166338cb3dddb32d83710d9">turnNegativeEdges</a>(box).<a class="code hl_variable" href="structeonc_1_1TurnedCell.html#a7c9359e9b9a8d4fc15a5fd82ebac67de">cell</a>;</div>
+<div class="line"><span class="lineno">  129</span>  this-&gt;<a class="code hl_function" href="#a51a8f3110935f320fe1bfca4efa3bbb3">force</a>(std::span&lt;const double&gt;(pos.data(), n * 3),</div>
+<div class="line"><span class="lineno">  130</span>              std::span&lt;const int&gt;(atmnrs.data(), n),</div>
+<div class="line"><span class="lineno">  131</span>              std::span&lt;double&gt;(forces.data(), n * 3), &amp;energy, &amp;var,</div>
+<div class="line"><span class="lineno">  132</span>              std::span&lt;const double&gt;(cell.data(), 9));</div>
+<div class="line"><span class="lineno">  133</span>  <a class="code hl_function" href="#ad78bc42ff8490f74c5208c32f471fd18">recordForceCall</a>();</div>
+<div class="line"><span class="lineno">  134</span>  <span class="keywordflow">if</span> (!std::isfinite(energy) || !forces.allFinite()) {</div>
+<div class="line"><span class="lineno">  135</span>    <span class="keywordflow">throw</span> std::runtime_error(<span class="stringliteral">&quot;Potential::get_ef: non-finite energy or forces&quot;</span>);</div>
+<div class="line"><span class="lineno">  136</span>  }</div>
+<div class="line"><span class="lineno">  137</span> </div>
+<div class="line"><span class="lineno">  138</span>  <span class="keywordflow">return</span> std::make_tuple(energy, forces);</div>
+<div class="line"><span class="lineno">  139</span>}</div>
+<div class="ttc" id="aEigen_8h_html_a5a21583e98df78e5b867b370291714d0"><div class="ttname"><a href="Eigen_8h.html#a5a21583e98df78e5b867b370291714d0">Matrix3d</a></div><div class="ttdeci">Eigen::Matrix&lt; double, 3, 3, eOnStorageOrder &gt; Matrix3d</div><div class="ttdef"><b>Definition</b> <a href="Eigen_8h_source.html#l00035">Eigen.h:35</a></div></div>
 <div class="ttc" id="aEigen_8h_html_aea209ab15a3a73f26fa44267131921dd"><div class="ttname"><a href="Eigen_8h.html#aea209ab15a3a73f26fa44267131921dd">AtomMatrix</a></div><div class="ttdeci">Eigen::Matrix&lt; double, Eigen::Dynamic, 3, eOnStorageOrder &gt; AtomMatrix</div><div class="ttdef"><b>Definition</b> <a href="Eigen_8h_source.html#l00037">Eigen.h:37</a></div></div>
+<div class="ttc" id="aclasseonc_1_1Potential_html_a5e2fb0c0cbe7cf3c1074bb35d8d7cb8f"><div class="ttname"><a href="#a5e2fb0c0cbe7cf3c1074bb35d8d7cb8f">eonc::Potential::forwardsStoredCell</a></div><div class="ttdeci">virtual bool forwardsStoredCell() const noexcept</div><div class="ttdoc">A host that owns the cell reads the stored matrix.</div><div class="ttdef"><b>Definition</b> <a href="Potential_8h_source.html#l00211">Potential.h:211</a></div></div>
+<div class="ttc" id="anamespaceeonc_html_a8c29ecc57166338cb3dddb32d83710d9"><div class="ttname"><a href="namespaceeonc.html#a8c29ecc57166338cb3dddb32d83710d9">eonc::turnNegativeEdges</a></div><div class="ttdeci">TurnedCell turnNegativeEdges(const Matrix3d &amp;cell)</div><div class="ttdoc">Turn each lattice vector (a row) whose diagonal entry is negative.</div><div class="ttdef"><b>Definition</b> <a href="CellEdges_8h_source.html#l00022">CellEdges.h:22</a></div></div>
+<div class="ttc" id="astructeonc_1_1TurnedCell_html_a7c9359e9b9a8d4fc15a5fd82ebac67de"><div class="ttname"><a href="structeonc_1_1TurnedCell.html#a7c9359e9b9a8d4fc15a5fd82ebac67de">eonc::TurnedCell::cell</a></div><div class="ttdeci">Matrix3d cell</div><div class="ttdef"><b>Definition</b> <a href="CellEdges_8h_source.html#l00011">CellEdges.h:11</a></div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -1144,25 +1152,25 @@ Private Attributes</h2></td></tr>
 
 <p>Reimplemented in <a class="el" href="classRgpotAdapter.html#a2ce490db285f82d29c901a9087bfec80">RgpotAdapter&lt; RPot &gt;</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="Potential_8h_source.html#l00278">278</a> of file <a class="el" href="Potential_8h_source.html">Potential.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  278</span>                                                             {</div>
-<div class="line"><span class="lineno">  279</span><span class="preprocessor">#if defined(__GNUC__) || defined(__clang__)</span></div>
-<div class="line"><span class="lineno">  280</span><span class="preprocessor">#pragma GCC diagnostic push</span></div>
-<div class="line"><span class="lineno">  281</span><span class="preprocessor">#pragma GCC diagnostic ignored &quot;-Wdeprecated-declarations&quot;</span></div>
-<div class="line"><span class="lineno">  282</span><span class="preprocessor">#endif</span></div>
-<div class="line"><span class="lineno">  283</span><span class="preprocessor">#if defined(_MSC_VER)</span></div>
-<div class="line"><span class="lineno">  284</span><span class="preprocessor">#pragma warning(push)</span></div>
-<div class="line"><span class="lineno">  285</span><span class="preprocessor">#pragma warning(disable : 4996)</span></div>
-<div class="line"><span class="lineno">  286</span><span class="preprocessor">#endif</span></div>
-<div class="line"><span class="lineno">  287</span>    <span class="keyword">const</span> <span class="keywordtype">double</span> range = <a class="code hl_function" href="#a8f4fea1662aaa9e26f7a2ac0862d53f8">finiteCutoff</a>();</div>
-<div class="line"><span class="lineno">  288</span><span class="preprocessor">#if defined(_MSC_VER)</span></div>
-<div class="line"><span class="lineno">  289</span><span class="preprocessor">#pragma warning(pop)</span></div>
-<div class="line"><span class="lineno">  290</span><span class="preprocessor">#endif</span></div>
-<div class="line"><span class="lineno">  291</span><span class="preprocessor">#if defined(__GNUC__) || defined(__clang__)</span></div>
-<div class="line"><span class="lineno">  292</span><span class="preprocessor">#pragma GCC diagnostic pop</span></div>
-<div class="line"><span class="lineno">  293</span><span class="preprocessor">#endif</span></div>
-<div class="line"><span class="lineno">  294</span>    <span class="keywordflow">return</span> range;</div>
-<div class="line"><span class="lineno">  295</span>  }</div>
+<p class="definition">Definition at line <a class="el" href="Potential_8h_source.html#l00268">268</a> of file <a class="el" href="Potential_8h_source.html">Potential.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  268</span>                                                             {</div>
+<div class="line"><span class="lineno">  269</span><span class="preprocessor">#if defined(__GNUC__) || defined(__clang__)</span></div>
+<div class="line"><span class="lineno">  270</span><span class="preprocessor">#pragma GCC diagnostic push</span></div>
+<div class="line"><span class="lineno">  271</span><span class="preprocessor">#pragma GCC diagnostic ignored &quot;-Wdeprecated-declarations&quot;</span></div>
+<div class="line"><span class="lineno">  272</span><span class="preprocessor">#endif</span></div>
+<div class="line"><span class="lineno">  273</span><span class="preprocessor">#if defined(_MSC_VER)</span></div>
+<div class="line"><span class="lineno">  274</span><span class="preprocessor">#pragma warning(push)</span></div>
+<div class="line"><span class="lineno">  275</span><span class="preprocessor">#pragma warning(disable : 4996)</span></div>
+<div class="line"><span class="lineno">  276</span><span class="preprocessor">#endif</span></div>
+<div class="line"><span class="lineno">  277</span>    <span class="keyword">const</span> <span class="keywordtype">double</span> range = <a class="code hl_function" href="#a8f4fea1662aaa9e26f7a2ac0862d53f8">finiteCutoff</a>();</div>
+<div class="line"><span class="lineno">  278</span><span class="preprocessor">#if defined(_MSC_VER)</span></div>
+<div class="line"><span class="lineno">  279</span><span class="preprocessor">#pragma warning(pop)</span></div>
+<div class="line"><span class="lineno">  280</span><span class="preprocessor">#endif</span></div>
+<div class="line"><span class="lineno">  281</span><span class="preprocessor">#if defined(__GNUC__) || defined(__clang__)</span></div>
+<div class="line"><span class="lineno">  282</span><span class="preprocessor">#pragma GCC diagnostic pop</span></div>
+<div class="line"><span class="lineno">  283</span><span class="preprocessor">#endif</span></div>
+<div class="line"><span class="lineno">  284</span>    <span class="keywordflow">return</span> range;</div>
+<div class="line"><span class="lineno">  285</span>  }</div>
 <div class="ttc" id="aclasseonc_1_1Potential_html_a8f4fea1662aaa9e26f7a2ac0862d53f8"><div class="ttname"><a href="#a8f4fea1662aaa9e26f7a2ac0862d53f8">eonc::Potential::finiteCutoff</a></div><div class="ttdeci">virtual double finiteCutoff() const noexcept</div><div class="ttdoc">Finite interaction range in position length units.</div><div class="ttdef"><b>Definition</b> <a href="Potential_8h_source.html#l00144">Potential.h:144</a></div></div>
 </div><!-- fragment -->
 </div>
@@ -1304,8 +1312,8 @@ Private Attributes</h2></td></tr>
 </div><!-- fragment -->
 </div>
 </div>
-<a id="a116025f5055f636d2a67e672909dd5c2" name="a116025f5055f636d2a67e672909dd5c2"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a116025f5055f636d2a67e672909dd5c2">&#9670;&#160;</a></span>minimumImageCutoff()</h2>
+<a id="a0d2ccbe13e03df60ce212828e183dc68" name="a0d2ccbe13e03df60ce212828e183dc68"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0d2ccbe13e03df60ce212828e183dc68">&#9670;&#160;</a></span>massWeightedHessianVectorProduct()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1314,28 +1322,41 @@ Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">virtual double eonc::Potential::minimumImageCutoff </td>
+          <td class="memname">virtual VectorXd eonc::Potential::massWeightedHessianVectorProduct </td>
           <td>(</td>
-          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
-          <td> const</td>
+          <td class="paramtype">const <a class="el" href="classMatter.html">Matter</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>matter</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const VectorXd &amp;</td>          <td class="paramname"><span class="paramname"><em>direction</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const VectorXi &amp;</td>          <td class="paramname"><span class="paramname"><em>freeAtoms</em></span>&#160;)</td>
         </tr>
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span><span class="mlabel virtual">virtual</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
 
-<p>Cutoff of a kernel that sums one minimum image per atom pair, in position length units. </p>
-<p>The energy stays continuous, but a half-cell tie is an energy cusp: the force jumps and is not the energy gradient, unless twice this cutoff is strictly inside every perpendicular width of the cell. 0 means the potential has no such limit. </p>
+<p>Exact mass-weighted Hessian-vector product in free-atom coordinates. </p>
+<p>Direction and return size are 3*freeAtoms.size(). Implementations must not approximate this with finite differences. </p>
 
-<p>Reimplemented in <a class="el" href="classRgpotAdapter.html#a91a596a843b1ee1f9799dd5061778122">RgpotAdapter&lt; RPot &gt;</a>.</p>
+<p>Reimplemented in <a class="el" href="classRgpotAdapter.html#a008571d17f64293dae49f3360388a1ef">RgpotAdapter&lt; RPot &gt;</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="Potential_8h_source.html#l00264">264</a> of file <a class="el" href="Potential_8h_source.html">Potential.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  264</span>                                                                   {</div>
-<div class="line"><span class="lineno">  265</span>    <span class="keywordflow">return</span> 0.0;</div>
-<div class="line"><span class="lineno">  266</span>  }</div>
+<p class="definition">Definition at line <a class="el" href="Potential_8h_source.html#l00297">297</a> of file <a class="el" href="Potential_8h_source.html">Potential.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  299</span>                                                                               {</div>
+<div class="line"><span class="lineno">  300</span>    (void)matter;</div>
+<div class="line"><span class="lineno">  301</span>    (void)direction;</div>
+<div class="line"><span class="lineno">  302</span>    (void)freeAtoms;</div>
+<div class="line"><span class="lineno">  303</span>    <span class="keywordflow">throw</span> std::logic_error(</div>
+<div class="line"><span class="lineno">  304</span>        <span class="stringliteral">&quot;Potential::massWeightedHessianVectorProduct is not implemented&quot;</span>);</div>
+<div class="line"><span class="lineno">  305</span>  }</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -1544,6 +1565,40 @@ Private Attributes</h2></td></tr>
 <div class="fragment"><div class="line"><span class="lineno">  200</span>                                                                      {</div>
 <div class="line"><span class="lineno">  201</span>    <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
 <div class="line"><span class="lineno">  202</span>  }</div>
+</div><!-- fragment -->
+</div>
+</div>
+<a id="afb3686ae296d0c117afa53adcb616c0b" name="afb3686ae296d0c117afa53adcb616c0b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afb3686ae296d0c117afa53adcb616c0b">&#9670;&#160;</a></span>supportsMassWeightedHessianVectorProduct()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual bool eonc::Potential::supportsMassWeightedHessianVectorProduct </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span><span class="mlabel virtual">virtual</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>True when this potential exposes an exact mass-weighted Hessian-vector product in the free-atom coordinate basis. </p>
+
+<p>Reimplemented in <a class="el" href="classRgpotAdapter.html#aa3ae44e57b46e2513a5bb0c1cb32ee32">RgpotAdapter&lt; RPot &gt;</a>.</p>
+
+<p class="definition">Definition at line <a class="el" href="Potential_8h_source.html#l00290">290</a> of file <a class="el" href="Potential_8h_source.html">Potential.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  290</span>                                                            {</div>
+<div class="line"><span class="lineno">  291</span>    <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><span class="lineno">  292</span>  }</div>
 </div><!-- fragment -->
 </div>
 </div>

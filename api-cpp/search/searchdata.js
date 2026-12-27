@@ -13,7 +13,7 @@ var indexSectionsWithContent =
   10: "_efjlprx",
   11: "cops",
   12: "acdeilnoqstu",
-  13: "t"
+  13: "ht"
 };
 
 var indexSectionNames =

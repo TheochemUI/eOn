@@ -256,7 +256,9 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('NEBForceProjec
 <div class="contents">
 <div class="textblock"><code>#include &quot;<a class="el" href="NEBForceProjection_8h_source.html">eon/NEBForceProjection.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="HelperFunctions_8h_source.html">eon/HelperFunctions.h</a>&quot;</code><br />
+<code>#include &lt;algorithm&gt;</code><br />
 <code>#include &lt;cmath&gt;</code><br />
+<code>#include &lt;stdexcept&gt;</code><br />
 </div>
 <p><a href="NEBForceProjection_8cpp_source.html">Go to the source code of this file.</a></p>
 <table class="memberdecls">
@@ -268,8 +270,11 @@ Namespaces</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
+<tr class="memitem:a2f5e326b63ed604822449cf6766ac4cb" id="r_a2f5e326b63ed604822449cf6766ac4cb"><td class="memItemLeft">VectorXd&#160;</td><td class="memItemRight"><a class="el" href="namespaceeonc_1_1neb.html#a2f5e326b63ed604822449cf6766ac4cb">eonc::neb::computeTangent</a> (const VectorXd &amp;posDiffNext, const VectorXd &amp;posDiffPrev, double energy, double energyPrev, double energyNext, bool use_old_tangent)</td></tr>
+<tr class="memdesc:a2f5e326b63ed604822449cf6766ac4cb"><td class="mdescLeft">&#160;</td><td class="mdescRight">The improved tangent (Henkelman and Jonsson 2000) of a band image from the differences to its neighbours, normalized.  <br /></td></tr>
 <tr class="memitem:ad4e735e3316d7c7c1adee860f3092b45" id="r_ad4e735e3316d7c7c1adee860f3092b45"><td class="memItemLeft"><a class="el" href="Eigen_8h.html#aea209ab15a3a73f26fa44267131921dd">AtomMatrix</a>&#160;</td><td class="memItemRight"><a class="el" href="namespaceeonc_1_1neb.html#ad4e735e3316d7c7c1adee860f3092b45">eonc::neb::forcePerp</a> (const <a class="el" href="Eigen_8h.html#aea209ab15a3a73f26fa44267131921dd">AtomMatrix</a> &amp;force, const <a class="el" href="Eigen_8h.html#aea209ab15a3a73f26fa44267131921dd">AtomMatrix</a> &amp;tangent)</td></tr>
 <tr class="memdesc:ad4e735e3316d7c7c1adee860f3092b45"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute the perpendicular component of force relative to the tangent.  <br /></td></tr>
+<tr class="memitem:a15df3310ebfbeba30d06c3f3f708a653" id="r_a15df3310ebfbeba30d06c3f3f708a653"><td class="memItemLeft">VectorXd&#160;</td><td class="memItemRight"><a class="el" href="namespaceeonc_1_1neb.html#a15df3310ebfbeba30d06c3f3f708a653">eonc::neb::forcePerp</a> (const VectorXd &amp;force, const VectorXd &amp;tangent)</td></tr>
 <tr class="memitem:a85caea11c3043e36eddcca59f776e317" id="r_a85caea11c3043e36eddcca59f776e317"><td class="memItemLeft"><a class="el" href="Eigen_8h.html#aea209ab15a3a73f26fa44267131921dd">AtomMatrix</a>&#160;</td><td class="memItemRight"><a class="el" href="namespaceeonc_1_1neb.html#a85caea11c3043e36eddcca59f776e317">eonc::neb::climbingImageForce</a> (const <a class="el" href="Eigen_8h.html#aea209ab15a3a73f26fa44267131921dd">AtomMatrix</a> &amp;force, const <a class="el" href="Eigen_8h.html#aea209ab15a3a73f26fa44267131921dd">AtomMatrix</a> &amp;tangent, const <a class="el" href="Eigen_8h.html#aea209ab15a3a73f26fa44267131921dd">AtomMatrix</a> &amp;forceDNEB)</td></tr>
 <tr class="memdesc:a85caea11c3043e36eddcca59f776e317"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute the climbing image projected force.  <br /></td></tr>
 <tr class="memitem:a181d5ae7297a2c055b2af52b4c41fb61" id="r_a181d5ae7297a2c055b2af52b4c41fb61"><td class="memItemLeft"><a class="el" href="Eigen_8h.html#aea209ab15a3a73f26fa44267131921dd">AtomMatrix</a>&#160;</td><td class="memItemRight"><a class="el" href="namespaceeonc_1_1neb.html#a181d5ae7297a2c055b2af52b4c41fb61">eonc::neb::computeDNEB</a> (const <a class="el" href="Eigen_8h.html#aea209ab15a3a73f26fa44267131921dd">AtomMatrix</a> &amp;forceSpring, const <a class="el" href="Eigen_8h.html#aea209ab15a3a73f26fa44267131921dd">AtomMatrix</a> &amp;tangent, const <a class="el" href="Eigen_8h.html#aea209ab15a3a73f26fa44267131921dd">AtomMatrix</a> &amp;forcePerp, bool useSwitching=true)</td></tr>

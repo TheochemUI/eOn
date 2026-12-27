@@ -18,7 +18,7 @@
     },
     "solid_state": {
       "default": false,
-      "description": "Relax the lattice vectors of each interior image with the atoms.\n\nThe cell of each interior image moves with the atoms. The cell stays\nlower triangular: the first lattice vector lies on x and the second lies\nin the xy plane, so the band cannot rotate as a rigid body. Atomic\ndisplacements and cell strain share one Jacobian\n(doi:10.1063/1.3684549). Periodic boundaries are required. A potential\nthat does not report the Cauchy stress is refused.\n``ci_mmf``, ``zoom_neb``, ``onsager_machlup``, ``neb_doubly_nudged``,\nand ``neb_elastic_band`` are refused, and ``initializer`` must be\n``linear`` or ``file``.",
+      "description": "Relax the lattice vectors of each interior image with the atoms.\n\nThe cell of each interior image moves with the atoms. The cell stays\nlower triangular: the first lattice vector lies on x and the second lies\nin the xy plane, so the band cannot rotate as a rigid body. A cell that\nis already lower triangular is left as written, including the sign of\neach edge. Atomic displacements and cell strain share one Jacobian\n(doi:10.1063/1.3684549). Periodic boundaries are required. A potential\nthat does not report the Cauchy stress is refused.\n``ci_mmf``, ``zoom_neb``, ``onsager_machlup``, ``neb_doubly_nudged``,\nand ``neb_elastic_band`` are refused, and ``initializer`` must be\n``linear`` or ``file``.",
       "type": "boolean"
     },
     "solid_state_weight": {

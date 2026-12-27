@@ -63,8 +63,14 @@ var hierarchy =
     [ "std::exception", null, [
       [ "eonc::DimerModeRestoredException", "classeonc_1_1DimerModeRestoredException.html", null ],
       [ "eonc::SurfaceRecoverable", "structeonc_1_1SurfaceRecoverable.html", null ],
+      [ "std::logic_error", null, [
+        [ "std::domain_error", null, [
+          [ "eonc::tunneling::CrossoverTemperatureError", "classeonc_1_1tunneling_1_1CrossoverTemperatureError.html", null ]
+        ] ]
+      ] ],
       [ "std::runtime_error", null, [
         [ "eonc::DimerModeLostException", "classeonc_1_1DimerModeLostException.html", null ],
+        [ "eonc::HessianVectorProductUnavailableError", "classeonc_1_1HessianVectorProductUnavailableError.html", null ],
         [ "eonc::JobCancelled", "classeonc_1_1JobCancelled.html", null ]
       ] ]
     ] ],
@@ -110,6 +116,8 @@ var hierarchy =
     [ "eonc::HessianRangeOf&lt; rgpot::LJPot &gt;", "structeonc_1_1HessianRangeOf_3_01rgpot_1_1LJPot_01_4.html", null ],
     [ "eonc::HessianRangeOf&lt; rgpot::MorsePot &gt;", "structeonc_1_1HessianRangeOf_3_01rgpot_1_1MorsePot_01_4.html", null ],
     [ "eonc::HessianRangeOf&lt; rgpot::ZBLPot &gt;", "structeonc_1_1HessianRangeOf_3_01rgpot_1_1ZBLPot_01_4.html", null ],
+    [ "eonc::tunneling::HqtstOptions", "structeonc_1_1tunneling_1_1HqtstOptions.html", null ],
+    [ "eonc::tunneling::HqtstProducts", "structeonc_1_1tunneling_1_1HqtstProducts.html", null ],
     [ "eonc::neb_options_t::climbing_image_options_t::hybrid_dimer_t", "structeonc_1_1neb__options__t_1_1climbing__image__options__t_1_1hybrid__dimer__t.html", null ],
     [ "eonc::Hyperdynamics", "classeonc_1_1Hyperdynamics.html", null ],
     [ "eonc::hyperdynamics_options_t", "structeonc_1_1hyperdynamics__options__t.html", null ],
@@ -157,6 +165,7 @@ var hierarchy =
       [ "eonc::GlobalOptimizationJob", "classeonc_1_1GlobalOptimizationJob.html", null ],
       [ "eonc::HessianJob", "classeonc_1_1HessianJob.html", null ],
       [ "eonc::InstantonJob", "classeonc_1_1InstantonJob.html", null ],
+      [ "eonc::LineIntegralTunnelingJob", "classeonc_1_1LineIntegralTunnelingJob.html", null ],
       [ "eonc::LinebJob", "classeonc_1_1LinebJob.html", null ],
       [ "eonc::MinimizationJob", "classeonc_1_1MinimizationJob.html", null ],
       [ "eonc::MonteCarloJob", "classeonc_1_1MonteCarloJob.html", null ],
@@ -185,7 +194,12 @@ var hierarchy =
     [ "eonc::lanczos_options_t", "structeonc_1_1lanczos__options__t.html", null ],
     [ "eonc::optimizer_options_t::lbfgs_t", "structeonc_1_1optimizer__options__t_1_1lbfgs__t.html", null ],
     [ "eonc::tunneling::Levels", "structeonc_1_1tunneling_1_1Levels.html", null ],
+    [ "eonc::line_integral_tunneling_options_t", "structeonc_1_1line__integral__tunneling__options__t.html", null ],
     [ "eonc::lineb_options_t", "structeonc_1_1lineb__options__t.html", null ],
+    [ "eonc::tunneling::LineIntegralContinuationPoint", "structeonc_1_1tunneling_1_1LineIntegralContinuationPoint.html", null ],
+    [ "eonc::tunneling::LineIntegralOptions", "structeonc_1_1tunneling_1_1LineIntegralOptions.html", null ],
+    [ "eonc::tunneling::LineIntegralOrbit", "structeonc_1_1tunneling_1_1LineIntegralOrbit.html", null ],
+    [ "eonc::tunneling::LineIntegralPath", "structeonc_1_1tunneling_1_1LineIntegralPath.html", null ],
     [ "eonc::LowestEigenmode", "classeonc_1_1LowestEigenmode.html", [
       [ "eonc::AtomicGPDimer", "classeonc_1_1AtomicGPDimer.html", null ],
       [ "eonc::Davidson", "classeonc_1_1Davidson.html", null ],
@@ -195,7 +209,9 @@ var hierarchy =
       [ "eonc::Lanczos", "classeonc_1_1Lanczos.html", null ],
       [ "eonc::XtsciMinMode", "classeonc_1_1XtsciMinMode.html", null ]
     ] ],
+    [ "eonc::TunnelingJobContext::LowestMode", "structeonc_1_1TunnelingJobContext_1_1LowestMode.html", null ],
     [ "eonc::main_options_t", "structeonc_1_1main__options__t.html", null ],
+    [ "eonc::MassWeighted", "classeonc_1_1MassWeighted.html", null ],
     [ "eonc::IRACompare::MatchResult", "structeonc_1_1IRACompare_1_1MatchResult.html", null ],
     [ "eonc::Matter", "classeonc_1_1Matter.html", null ],
     [ "Matter", "classMatter.html", null ],
@@ -244,6 +260,7 @@ var hierarchy =
     [ "eonc::optimizer_options_t", "structeonc_1_1optimizer__options__t.html", null ],
     [ "eonc::OptimizerConfig", "structeonc_1_1OptimizerConfig.html", null ],
     [ "eonc::pathintegral::Options", "structeonc_1_1pathintegral_1_1Options.html", null ],
+    [ "eonc::TunnelingJobContext::Options", "structeonc_1_1TunnelingJobContext_1_1Options.html", null ],
     [ "eonc::VesinNeighbors::Options", "structeonc_1_1VesinNeighbors_1_1Options.html", null ],
     [ "eonc::parallel_replica_options_t", "structeonc_1_1parallel__replica__options__t.html", null ],
     [ "eonc::Parameters", "classeonc_1_1Parameters.html", null ],
@@ -340,9 +357,11 @@ var hierarchy =
     [ "eonc::neb_options_t::soap_options_t", "structeonc_1_1neb__options__t_1_1soap__options__t.html", null ],
     [ "eonc::socket_nwchem_options_t", "structeonc_1_1socket__nwchem__options__t.html", null ],
     [ "eonc::neb_options_t::solid_state_options_t", "structeonc_1_1neb__options__t_1_1solid__state__options__t.html", null ],
+    [ "eonc::neb::SolidStatePath", "structeonc_1_1neb_1_1SolidStatePath.html", null ],
     [ "eonc::tunneling::Splitting", "structeonc_1_1tunneling_1_1Splitting.html", null ],
     [ "eonc::neb_options_t::spring_options_t", "structeonc_1_1neb__options__t_1_1spring__options__t.html", null ],
     [ "eonc::neb::SpringResult", "structeonc_1_1neb_1_1SpringResult.html", null ],
+    [ "eonc::tunneling::StochasticLogDet", "structeonc_1_1tunneling_1_1StochasticLogDet.html", null ],
     [ "eonc::StructureComparisonOptions", "structeonc_1_1StructureComparisonOptions.html", null ],
     [ "eonc::tunneling::DerivativeRbfModel::Sum", "structeonc_1_1tunneling_1_1DerivativeRbfModel_1_1Sum.html", null ],
     [ "eonc::IRACompare::SymmetryResult", "structeonc_1_1IRACompare_1_1SymmetryResult.html", null ],
@@ -351,6 +370,8 @@ var hierarchy =
     [ "std::true_type", null, [
       [ "eonc::ImagesShareKernel< rgpot::GPRPot >", "structeonc_1_1ImagesShareKernel_3_01rgpot_1_1GPRPot_01_4.html", null ]
     ] ],
+    [ "eonc::TunnelingJobContext", "classeonc_1_1TunnelingJobContext.html", null ],
+    [ "eonc::TurnedCell", "structeonc_1_1TurnedCell.html", null ],
     [ "eonc::PotRegistry::TypeStats", "structeonc_1_1PotRegistry_1_1TypeStats.html", null ],
     [ "eonc::neb::UniformSpring", "structeonc_1_1neb_1_1UniformSpring.html", null ],
     [ "eonc::metatomic_options_t::variants_t", "structeonc_1_1metatomic__options__t_1_1variants__t.html", null ],

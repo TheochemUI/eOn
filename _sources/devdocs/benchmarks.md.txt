@@ -91,6 +91,9 @@ Every pull request targeting `main` triggers the **Benchmark PR** workflow
 
 The comment is updated in-place on subsequent pushes to the same PR.
 
+The result uploads set `include-hidden-files: true`.
+`actions/upload-artifact` v4 skips paths under a hidden directory such as `.asv/` otherwise, and the compare job then has no result files.
+
 ## Adding a new benchmark
 
 1. Create a data directory under `benchmarks/data/<name>/` containing a

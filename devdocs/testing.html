@@ -195,6 +195,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l2 _expand"><a class="reference internal" href="../user_guide/finite_difference.html">Finite-difference curvature</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../user_guide/lineb.html">Line-integral NEB (LI-NEB)</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../user_guide/instanton.html">Tunnelling splittings</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../user_guide/line_integral_tunneling.html">Line-integral tunnelling</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../user_guide/prefactor.html">Prefactor</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../user_guide/akmc.html">Adaptive kinetic Monte Carlo</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../user_guide/saddle_search.html">Saddle search</a></li>
@@ -519,6 +520,8 @@ data-aria-dark="Switch to auto color mode">
 <p>The test suite has unit tests and integration tests.
 All tests are registered via meson’s array iteration pattern and run with
 <code class="docutils literal notranslate"><span class="pre">meson</span> <span class="pre">test</span> <span class="pre">-C</span> <span class="pre">builddir</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">test_cuh2_line_integral</span></code> takes about four CPU hours. Every build compiles it,
+and <code class="docutils literal notranslate"><span class="pre">-Dwith_slow_tests=true</span></code> registers it.</p>
 <section id="test-inventory">
 <h2>Test inventory<a class="headerlink" href="#test-inventory" title="Link to this heading">¶</a></h2>
 <div class="table-wrapper colwidths-auto docutils container">

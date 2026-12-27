@@ -1,0 +1,1567 @@
+<!-- Copyright 2020–2026 Rohit Goswami <rog32@hi.is>
+     Licensed under the Apache License, Version 2.0 (the "License");
+     you may not use this file except in compliance with the License.
+     You may obtain a copy of the License at
+     http://www.apache.org/licenses/LICENSE-2.0
+     Unless required by applicable law or agreed to in writing, software
+     distributed under the License is distributed on an "AS IS" BASIS,
+     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+     See the License for the specific language governing permissions and
+     limitations under the License. -->
+<!-- HTML header for doxygen >= 1.17 (tested with 1.17.0 and 1.18.0) -->
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="generator" content="Doxygen 1.17.0"/>
+<title>eOn: eonc::TunnelingJobContext Class Reference</title>
+<link href="tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="dynsections.js"></script>
+<script type="text/javascript" src="codefolding.js"></script>
+<link href="navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+<script type="text/javascript" src="cookie.js"></script>
+<link href="search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="search/searchdata.js"></script>
+<script type="text/javascript" src="search/search.js"></script>
+<script type="text/javascript">
+window.MathJax = {
+  options: {
+    ignoreHtmlClass: 'tex2jax_ignore',
+    processHtmlClass: 'tex2jax_process'
+  }
+};
+</script>
+<script type="text/javascript" id="MathJax-script" async="async" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<script type="module">
+import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+const theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'default';
+mermaid.initialize({ startOnLoad: true, theme: theme });
+</script>
+
+<!-- doxyYoda owns presentation; stock doxygen.css is not linked (theme SCSS covers Doxygen classes). -->
+<link href="doxyYoda.min.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript">
+/* doxyYoda theme boot: apply stored or OS preference before first paint */
+(function () {
+  try {
+    var stored = localStorage.getItem("doxyYoda-theme");
+    var root = document.documentElement;
+    if (stored === "dark") {
+      root.classList.add("dark");
+      root.classList.add("dark-mode");
+    } else if (stored === "light") {
+      root.classList.add("light");
+    } else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+      root.classList.add("dark");
+      root.classList.add("dark-mode");
+    }
+  } catch (e) { /* private mode */ }
+})();
+</script>
+<!-- Antics analytics -->
+<script defer src="https://antics-api.turtletech.us/antics.js" data-token="9438f6ddcb728b6a45c626bf18d27dba" data-errors="true"></script>
+<script>window.antics=window.antics||{event:function(){}};document.addEventListener('click',function(e){var a=e.target.closest('a');if(a&&a.hostname&&a.hostname!==location.hostname)antics.event('Outbound Link',{url:a.href})});</script>
+<script defer src="https://snapper.turtletech.us/sembr.js" data-sembr-engine="wasm"></script>
+<style>
+.manual-services{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.5rem 1rem;padding:1rem 0;max-width:100%;box-sizing:border-box}
+.manual-services a{display:inline-flex;align-items:center;min-height:44px;max-width:100%}
+.manual-services img{max-width:100%;height:auto}
+html:not([data-sembr]) .manual-services .sembr-toggle{display:none}
+.manual-services button.sembr-toggle{min-height:44px;white-space:normal;color:inherit}
+.manual-services :focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.manual-services .service-provider{font-size:.9em;text-decoration:underline}
+@media(max-width:44rem){
+  article,main,.document,.navigation-next,.navigation-prev,.rgdesc-hero span,.rgdesc-btn{min-width:0;overflow-wrap:anywhere}
+  :is(article,main,.document) :is(code,.literal,.sig,.sig-param,.pre):not(pre *){white-space:normal;overflow-wrap:anywhere}
+  .navigation-next,.navigation-prev,.navigation-title,.navigation-prev span,.navigation-next span{min-width:0;white-space:normal;overflow-wrap:anywhere}
+  :is(article,main,.document) pre{max-width:100%;overflow-x:auto}
+  :is(article,main,.document) table{display:block;max-width:100%;overflow-x:auto}
+}
+</style></head>
+<body>
+<div class="grid-contents">
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<nav class="title_area" aria-label="Project">
+<div class="title_area__start"></div>
+<div class="title_area__center">
+<span class="project_info">eOn 3.2.0</span>
+<span class="project_brief">Long-timescale dynamics: aKMC, NEB, parallel replica</span>
+</div>
+<div class="title_area__end">
+<button type="button" class="dark-mode-toggle" id="darkModeToggle" title="Toggle dark mode" aria-label="Toggle dark mode" aria-pressed="false">&#9790;</button>
+</div>
+</nav>
+<!-- end header part -->
+<script type="text/javascript">
+/* doxyYoda interactive: foldable fragments, copy buttons, dark-mode toggle */
+document.addEventListener("DOMContentLoaded", function () {
+  function prefersDark() {
+    return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+  }
+  function isDarkMode() {
+    var root = document.documentElement;
+    if (root.classList.contains("dark") || root.classList.contains("dark-mode")) return true;
+    if (root.classList.contains("light")) return false;
+    return prefersDark();
+  }
+  // Optional folding: wrap .fragment in open <details class="code-details">.
+  // Skip fragments already inside details and native Doxygen .foldopen listings.
+  document.querySelectorAll(".fragment").forEach(function (frag) {
+    if (frag.closest("details.code-details")) return;
+    if (frag.querySelector(".foldopen")) return;
+    var details = document.createElement("details");
+    details.className = "code-details";
+    details.open = true;
+    var summary = document.createElement("summary");
+    summary.textContent = "Code";
+    frag.parentNode.insertBefore(details, frag);
+    details.appendChild(summary);
+    details.appendChild(frag);
+  });
+  // Copy-to-clipboard on div.fragment (themed .copy-btn only)
+  document.querySelectorAll("div.fragment").forEach(function (frag) {
+    if (frag.querySelector(".copy-btn")) return;
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "copy-btn";
+    btn.textContent = "Copy";
+    btn.setAttribute("aria-label", "Copy code");
+    btn.addEventListener("click", function (ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      var clone = frag.cloneNode(true);
+      var extra = clone.querySelector(".copy-btn");
+      if (extra) extra.remove();
+      var lines = clone.querySelectorAll(".line");
+      var text = lines.length
+        ? Array.prototype.map.call(lines, function (l) { return l.textContent; }).join("\n")
+        : clone.textContent;
+      var done = function () {
+        btn.textContent = "Copied!";
+        setTimeout(function () { btn.textContent = "Copy"; }, 2000);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(function () {
+          /* ignore */
+        });
+      }
+    });
+    frag.appendChild(btn);
+  });
+  // Dark mode toggle
+  var toggle = document.getElementById("darkModeToggle");
+  if (toggle) {
+    function updateIcon() {
+      var dark = isDarkMode();
+      toggle.innerHTML = dark ? "&#9788;" : "&#9790;";
+      toggle.setAttribute("aria-pressed", dark ? "true" : "false");
+    }
+    updateIcon();
+    toggle.addEventListener("click", function () {
+      var root = document.documentElement;
+      var nextDark = !isDarkMode();
+      root.classList.toggle("dark", nextDark);
+      root.classList.toggle("dark-mode", nextDark);
+      root.classList.toggle("light", !nextDark);
+      try {
+        localStorage.setItem("doxyYoda-theme", nextDark ? "dark" : "light");
+      } catch (e) { /* private mode */ }
+      updateIcon();
+    });
+  }
+});
+</script>
+<!-- Generated by Doxygen 1.17.0 -->
+<script type="text/javascript">
+let searchBox = new SearchBox("searchBox", "search/",'.html');
+</script>
+<script type="text/javascript">
+document.addEventListener('DOMContentLoaded', codefold.init);
+</script>
+<script type="text/javascript" src="menudata.js"></script>
+<script type="text/javascript" src="menu.js"></script>
+<script type="text/javascript">
+document.addEventListener('DOMContentLoaded', () => {
+  initMenu('',true);
+  init_search();
+});
+</script>
+<div id="main-nav-mobile">
+<div class="sm sm-dox"><input id="main-menu-state" type="checkbox"/>
+<label class="main-menu-btn" for="main-menu-state">
+<span class="main-menu-btn-icon"></span> Toggle main menu visibility</label>
+<span id="searchBoxPos1" style="position:absolute;right:8px;top:8px;height:36px;"></span>
+</div>
+</div><!-- main-nav-mobile -->
+<div id="main-nav">
+  <ul class="sm sm-dox" id="main-menu">
+    <li id="searchBoxPos2" style="float:right">
+        <div id="MSearchBox" class="MSearchBoxInactive">
+        <span class="left">
+          <span id="MSearchSelect" class="search-icon" onmouseover="return searchBox.OnSearchSelectShow()" onmouseout="return searchBox.OnSearchSelectHide()"><span class="search-icon-dropdown"></span></span>
+          <input type="text" id="MSearchField" value="" placeholder="Search" accesskey="S"
+               onfocus="searchBox.OnSearchFieldFocus(true)" 
+               onblur="searchBox.OnSearchFieldFocus(false)" 
+               onkeyup="searchBox.OnSearchFieldChange(event)"/>
+          </span><span class="right">
+            <a id="MSearchClose" href="javascript:searchBox.CloseResultsWindow()"><div id="MSearchCloseImg" class="close-icon"></div></a>
+          </span>
+        </div>
+    </li>
+  </ul>
+</div><!-- main-nav -->
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+document.addEventListener('DOMContentLoaded',() => { initNavTree('classeonc_1_1TunnelingJobContext.html','','classeonc_1_1TunnelingJobContext-members'); });
+</script>
+<div id="container">
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<div id="MSearchResults">
+<div class="SRPage">
+<div id="SRIndex">
+<div id="SRResults"></div>
+<div class="SRStatus" id="Loading">Loading...</div>
+<div class="SRStatus" id="Searching">Searching...</div>
+<div class="SRStatus" id="NoMatches">No Matches</div>
+</div>
+</div>
+</div>
+</div>
+
+<div class="header">
+  <div class="headertitle"><div class="title">eonc::TunnelingJobContext Class Reference</div></div>
+</div><!--header-->
+<div class="contents">
+
+<p>Shared potential, coordinate, Hessian-vector product, and finite-difference <a class="el" href="classeonc_1_1Hessian.html">Hessian</a> adapter used by tunnelling jobs.  
+ <a href="#details">More...</a></p>
+
+<p><code>#include &lt;<a class="el" href="TunnelingJobSupport_8h_source.html">TunnelingJobSupport.h</a>&gt;</code></p>
+<table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
+Classes</h2></td></tr>
+<tr class="memitem:Options" id="r_Options"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structeonc_1_1TunnelingJobContext_1_1Options.html">Options</a></td></tr>
+<tr class="memitem:LowestMode" id="r_LowestMode"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structeonc_1_1TunnelingJobContext_1_1LowestMode.html">LowestMode</a></td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
+Public Member Functions</h2></td></tr>
+<tr class="memitem:a30096756751f239548330aff682613f0" id="r_a30096756751f239548330aff682613f0"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a30096756751f239548330aff682613f0">TunnelingJobContext</a> (const <a class="el" href="classParameters.html">Parameters</a> &amp;parameters, std::shared_ptr&lt; <a class="el" href="classeonc_1_1Potential.html">Potential</a> &gt; potential, const <a class="el" href="classMatter.html">Matter</a> &amp;reference)</td></tr>
+<tr class="memitem:ab9aebd565394223afd83dd710acc0bb5" id="r_ab9aebd565394223afd83dd710acc0bb5"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ab9aebd565394223afd83dd710acc0bb5">TunnelingJobContext</a> (const <a class="el" href="classParameters.html">Parameters</a> &amp;parameters, std::shared_ptr&lt; <a class="el" href="classeonc_1_1Potential.html">Potential</a> &gt; potential, const <a class="el" href="classMatter.html">Matter</a> &amp;reference, <a class="el" href="structeonc_1_1TunnelingJobContext_1_1Options.html">Options</a> options)</td></tr>
+<tr class="memitem:a8dac81abf066d1bd97811df36eca63f7" id="r_a8dac81abf066d1bd97811df36eca63f7"><td class="memItemLeft">const <a class="el" href="classeonc_1_1MassWeighted.html">MassWeighted</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#a8dac81abf066d1bd97811df36eca63f7">coordinates</a> () const</td></tr>
+<tr class="memitem:aa7f13a064e8a9d1d2a168dda18db1479" id="r_aa7f13a064e8a9d1d2a168dda18db1479"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#aa7f13a064e8a9d1d2a168dda18db1479">evaluate</a> (const std::vector&lt; VectorXd &gt; &amp;q, std::vector&lt; double &gt; &amp;energies, std::vector&lt; VectorXd &gt; &amp;gradients)</td></tr>
+<tr class="memitem:aa71e745669afda6be309b485e29a1ec1" id="r_aa71e745669afda6be309b485e29a1ec1"><td class="memItemLeft"><a class="el" href="Eigen_8h.html#a45bb4cbce093fca4dfb193d3f649da30">MatrixXd</a>&#160;</td><td class="memItemRight"><a class="el" href="#aa71e745669afda6be309b485e29a1ec1">hessian</a> (const VectorXd &amp;q, bool projectRotations)</td></tr>
+<tr class="memitem:a6aa5e7cceb61001e55958b562214819b" id="r_a6aa5e7cceb61001e55958b562214819b"><td class="memItemLeft"><a class="el" href="Eigen_8h.html#a45bb4cbce093fca4dfb193d3f649da30">MatrixXd</a>&#160;</td><td class="memItemRight"><a class="el" href="#a6aa5e7cceb61001e55958b562214819b">hessianAt</a> (const VectorXd &amp;q)</td></tr>
+<tr class="memitem:a2616949143bafe0223fd8d0312ba4359" id="r_a2616949143bafe0223fd8d0312ba4359"><td class="memItemLeft"><a class="el" href="Eigen_8h.html#a45bb4cbce093fca4dfb193d3f649da30">MatrixXd</a>&#160;</td><td class="memItemRight"><a class="el" href="#a2616949143bafe0223fd8d0312ba4359">beadHessianAt</a> (const VectorXd &amp;q)</td></tr>
+<tr class="memitem:a7f7dc3b5dbc16c4279837f5a63bf2c8c" id="r_a7f7dc3b5dbc16c4279837f5a63bf2c8c"><td class="memItemLeft"><a class="el" href="structeonc_1_1TunnelingJobContext_1_1LowestMode.html">LowestMode</a>&#160;</td><td class="memItemRight"><a class="el" href="#a7f7dc3b5dbc16c4279837f5a63bf2c8c">lowestModeAt</a> (const VectorXd &amp;q, const VectorXd &amp;seed)</td></tr>
+<tr class="memdesc:a7f7dc3b5dbc16c4279837f5a63bf2c8c"><td class="mdescLeft">&#160;</td><td class="mdescRight">The lowest mass-weighted <a class="el" href="classeonc_1_1Hessian.html">Hessian</a> mode at q by <a class="el" href="classeonc_1_1Lanczos.html">Lanczos</a>, using an exact product when available and the declared finite-difference fallback otherwise, to the <a class="el" href="classeonc_1_1Lanczos.html">Lanczos</a> tolerance relative to the curvature.  <br /></td></tr>
+<tr class="memitem:a99672ae15b36887ee62a8ca1e8ce9cf8" id="r_a99672ae15b36887ee62a8ca1e8ce9cf8"><td class="memItemLeft"><a class="el" href="namespaceeonc_1_1tunneling.html#a2bd3f3a2fc17513cb2b05ded3a10a997">tunneling::HessianProduct</a>&#160;</td><td class="memItemRight"><a class="el" href="#a99672ae15b36887ee62a8ca1e8ce9cf8">hessianProductAt</a> (const VectorXd &amp;q)</td></tr>
+<tr class="memdesc:a99672ae15b36887ee62a8ca1e8ce9cf8"><td class="mdescLeft">&#160;</td><td class="mdescRight">H(q) v from the potential's exact product when available, or from one finite-difference <a class="el" href="classeonc_1_1Hessian.html">Hessian</a> assembled and reported at q otherwise.  <br /></td></tr>
+<tr class="memitem:a07b857f3ff4a0284b8bc3312f1e33cd7" id="r_a07b857f3ff4a0284b8bc3312f1e33cd7"><td class="memItemLeft"><a class="el" href="namespaceeonc_1_1tunneling.html#a4b2310049dda1d2509e15e0ef51b9a35">tunneling::RingHessianProducts</a>&#160;</td><td class="memItemRight"><a class="el" href="#a07b857f3ff4a0284b8bc3312f1e33cd7">ringHessianProducts</a> (const std::vector&lt; VectorXd &gt; &amp;beads)</td></tr>
+<tr class="memitem:a65b5a324642382b5aeaf5add898924cc" id="r_a65b5a324642382b5aeaf5add898924cc"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a65b5a324642382b5aeaf5add898924cc">usesFiniteDifferenceHessianFallback</a> () const noexcept</td></tr>
+<tr class="memitem:aeee7a623bee717a041ac1d8eb3323a7a" id="r_aeee7a623bee717a041ac1d8eb3323a7a"><td class="memItemLeft">long&#160;</td><td class="memItemRight"><a class="el" href="#aeee7a623bee717a041ac1d8eb3323a7a">hessianVectorProducts</a> () const</td></tr>
+<tr class="memdesc:aeee7a623bee717a041ac1d8eb3323a7a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Products taken through the closures above and lowestModeAt.  <br /></td></tr>
+<tr class="memitem:a0d3ca1ac1f754a8ccf164807ab6f2f86" id="r_a0d3ca1ac1f754a8ccf164807ab6f2f86"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a0d3ca1ac1f754a8ccf164807ab6f2f86">findRotationZeroModes</a> (const VectorXd &amp;q)</td></tr>
+<tr class="memdesc:a0d3ca1ac1f754a8ccf164807ab6f2f86"><td class="mdescLeft">&#160;</td><td class="mdescRight">Marks which rotations are zero modes at q, by the rule of <a class="el" href="namespaceeonc_1_1tunneling.html#ae557ba00e3ff17943fe8c4f65ad1aa1d">tunneling::rotationZeroModes</a>, from Rayleigh quotients and a <a class="el" href="classeonc_1_1Lanczos.html">Lanczos</a> softest vibration on the complement of the rigid generators.  <br /></td></tr>
+<tr class="memitem:a9604ee3eb7d79c4321ef6d42c9d97b30" id="r_a9604ee3eb7d79c4321ef6d42c9d97b30"><td class="memItemLeft">const std::array&lt; bool, 3 &gt; &amp;&#160;</td><td class="memItemRight"><a class="el" href="#a9604ee3eb7d79c4321ef6d42c9d97b30">rotationZero</a> () const</td></tr>
+<tr class="memitem:a97dbee19ab03ca40b27cc5db3fb8b964" id="r_a97dbee19ab03ca40b27cc5db3fb8b964"><td class="memItemLeft">const std::array&lt; double, 3 &gt; &amp;&#160;</td><td class="memItemRight"><a class="el" href="#a97dbee19ab03ca40b27cc5db3fb8b964">rotationResidual</a> () const</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pri-methods" class="groupheader"><a id="pri-methods" name="pri-methods"></a>
+Private Member Functions</h2></td></tr>
+<tr class="memitem:a61b348b98ad9da22fcfb46b845977e2a" id="r_a61b348b98ad9da22fcfb46b845977e2a"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a61b348b98ad9da22fcfb46b845977e2a">reportFiniteDifferenceFallback</a> ()</td></tr>
+<tr class="memitem:a4f6d2b53f6c7e30dfb76c57e53389915" id="r_a4f6d2b53f6c7e30dfb76c57e53389915"><td class="memItemLeft"><a class="el" href="structeonc_1_1TunnelingJobContext_1_1LowestMode.html">LowestMode</a>&#160;</td><td class="memItemRight"><a class="el" href="#a4f6d2b53f6c7e30dfb76c57e53389915">lowestMode</a> (const <a class="el" href="namespaceeonc_1_1tunneling.html#a2bd3f3a2fc17513cb2b05ded3a10a997">tunneling::HessianProduct</a> &amp;product, const VectorXd &amp;seed, const <a class="el" href="Eigen_8h.html#a45bb4cbce093fca4dfb193d3f649da30">MatrixXd</a> &amp;excluded)</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pri-attribs" class="groupheader"><a id="pri-attribs" name="pri-attribs"></a>
+Private Attributes</h2></td></tr>
+<tr class="memitem:a6c711a800805154074e204b136bdf53a" id="r_a6c711a800805154074e204b136bdf53a"><td class="memItemLeft">const <a class="el" href="classParameters.html">Parameters</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#a6c711a800805154074e204b136bdf53a">parameters_</a></td></tr>
+<tr class="memitem:af97d9c9a8a779994d43396fa714b4237" id="r_af97d9c9a8a779994d43396fa714b4237"><td class="memItemLeft"><a class="el" href="classParameters.html">Parameters</a>&#160;</td><td class="memItemRight"><a class="el" href="#af97d9c9a8a779994d43396fa714b4237">finiteDifferenceParameters_</a></td></tr>
+<tr class="memdesc:af97d9c9a8a779994d43396fa714b4237"><td class="mdescLeft">&#160;</td><td class="mdescRight">The rate takes the product of every replica <a class="el" href="classeonc_1_1Hessian.html">Hessian</a>, so an unset fd_scheme takes central differences, as in the instanton job.  <br /></td></tr>
+<tr class="memitem:a6125fa9155d8d8cd8d26e43f22a5e5c1" id="r_a6125fa9155d8d8cd8d26e43f22a5e5c1"><td class="memItemLeft">std::shared_ptr&lt; <a class="el" href="classeonc_1_1Potential.html">Potential</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a6125fa9155d8d8cd8d26e43f22a5e5c1">potential_</a></td></tr>
+<tr class="memitem:a425aad000b9fdc87339c9a9390d7215b" id="r_a425aad000b9fdc87339c9a9390d7215b"><td class="memItemLeft"><a class="el" href="classMatter.html">Matter</a>&#160;</td><td class="memItemRight"><a class="el" href="#a425aad000b9fdc87339c9a9390d7215b">reference_</a></td></tr>
+<tr class="memitem:a2d09363ae45726f6b3bfcb500e157914" id="r_a2d09363ae45726f6b3bfcb500e157914"><td class="memItemLeft"><a class="el" href="classeonc_1_1MassWeighted.html">MassWeighted</a>&#160;</td><td class="memItemRight"><a class="el" href="#a2d09363ae45726f6b3bfcb500e157914">coordinates_</a></td></tr>
+<tr class="memitem:ae71465fd572fb7a59977c4bf9c916de4" id="r_ae71465fd572fb7a59977c4bf9c916de4"><td class="memItemLeft">std::vector&lt; std::unique_ptr&lt; <a class="el" href="classMatter.html">Matter</a> &gt; &gt;&#160;</td><td class="memItemRight"><a class="el" href="#ae71465fd572fb7a59977c4bf9c916de4">pool_</a></td></tr>
+<tr class="memitem:a59824e04abf0d0501496daeab8922946" id="r_a59824e04abf0d0501496daeab8922946"><td class="memItemLeft">std::array&lt; bool, 3 &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a59824e04abf0d0501496daeab8922946">rotationZero_</a> {{false, false, false}}</td></tr>
+<tr class="memitem:a24dd00aea682f48c5c96785ce5924403" id="r_a24dd00aea682f48c5c96785ce5924403"><td class="memItemLeft">std::array&lt; double, 3 &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a24dd00aea682f48c5c96785ce5924403">rotationResidual_</a> {{0.0, 0.0, 0.0}}</td></tr>
+<tr class="memitem:a7c0bfe4214b687fe4f5800256cf688a5" id="r_a7c0bfe4214b687fe4f5800256cf688a5"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a7c0bfe4214b687fe4f5800256cf688a5">rotationsKnown_</a> {false}</td></tr>
+<tr class="memitem:a066e52e3ce9176c8b425c381a32c10db" id="r_a066e52e3ce9176c8b425c381a32c10db"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a066e52e3ce9176c8b425c381a32c10db">reportedFiniteDifferenceFallback_</a> {false}</td></tr>
+<tr class="memitem:a515f6ce0000bce14fb86db24f6fbe4cb" id="r_a515f6ce0000bce14fb86db24f6fbe4cb"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a515f6ce0000bce14fb86db24f6fbe4cb">forwardNonPeriodicCell_</a> {false}</td></tr>
+<tr class="memitem:a603f1e9cf141ada8b63c8f18e2be70b5" id="r_a603f1e9cf141ada8b63c8f18e2be70b5"><td class="memItemLeft">long&#160;</td><td class="memItemRight"><a class="el" href="#a603f1e9cf141ada8b63c8f18e2be70b5">hessianProductThreads_</a> {1}</td></tr>
+<tr class="memitem:a5d7a24c53105182bed1d7c1b90db9ba9" id="r_a5d7a24c53105182bed1d7c1b90db9ba9"><td class="memItemLeft">std::shared_ptr&lt; std::atomic&lt; long &gt; &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a5d7a24c53105182bed1d7c1b90db9ba9">products_</a></td></tr>
+</table>
+<a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>Shared potential, coordinate, Hessian-vector product, and finite-difference <a class="el" href="classeonc_1_1Hessian.html">Hessian</a> adapter used by tunnelling jobs. </p>
+
+<p class="definition">Definition at line <a class="el" href="TunnelingJobSupport_8h_source.html#l00079">79</a> of file <a class="el" href="TunnelingJobSupport_8h_source.html">TunnelingJobSupport.h</a>.</p>
+</div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
+<a id="a30096756751f239548330aff682613f0" name="a30096756751f239548330aff682613f0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a30096756751f239548330aff682613f0">&#9670;&#160;</a></span>TunnelingJobContext() <span class="overload">[1/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">eonc::TunnelingJobContext::TunnelingJobContext </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="classParameters.html">Parameters</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>parameters</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::shared_ptr&lt; <a class="el" href="classeonc_1_1Potential.html">Potential</a> &gt;</td>          <td class="paramname"><span class="paramname"><em>potential</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="classMatter.html">Matter</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>reference</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="TunnelingJobSupport_8cpp_source.html#l00288">288</a> of file <a class="el" href="TunnelingJobSupport_8cpp_source.html">TunnelingJobSupport.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  291</span>    : <a class="code hl_function" href="#a30096756751f239548330aff682613f0">TunnelingJobContext</a>(parameters, std::move(potential), reference,</div>
+<div class="line"><span class="lineno">  292</span>                          <a class="code hl_struct" href="structeonc_1_1TunnelingJobContext_1_1Options.html">Options</a>{}) {}</div>
+<div class="ttc" id="aclasseonc_1_1TunnelingJobContext_html_a30096756751f239548330aff682613f0"><div class="ttname"><a href="#a30096756751f239548330aff682613f0">eonc::TunnelingJobContext::TunnelingJobContext</a></div><div class="ttdeci">TunnelingJobContext(const Parameters &amp;parameters, std::shared_ptr&lt; Potential &gt; potential, const Matter &amp;reference)</div><div class="ttdef"><b>Definition</b> <a href="TunnelingJobSupport_8cpp_source.html#l00288">TunnelingJobSupport.cpp:288</a></div></div>
+<div class="ttc" id="astructeonc_1_1TunnelingJobContext_1_1Options_html"><div class="ttname"><a href="structeonc_1_1TunnelingJobContext_1_1Options.html">eonc::TunnelingJobContext::Options</a></div><div class="ttdef"><b>Definition</b> <a href="TunnelingJobSupport_8h_source.html#l00081">TunnelingJobSupport.h:81</a></div></div>
+</div><!-- fragment -->
+</div>
+</div>
+<a id="ab9aebd565394223afd83dd710acc0bb5" name="ab9aebd565394223afd83dd710acc0bb5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab9aebd565394223afd83dd710acc0bb5">&#9670;&#160;</a></span>TunnelingJobContext() <span class="overload">[2/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">eonc::TunnelingJobContext::TunnelingJobContext </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="classParameters.html">Parameters</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>parameters</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::shared_ptr&lt; <a class="el" href="classeonc_1_1Potential.html">Potential</a> &gt;</td>          <td class="paramname"><span class="paramname"><em>potential</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="classMatter.html">Matter</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>reference</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="structeonc_1_1TunnelingJobContext_1_1Options.html">Options</a></td>          <td class="paramname"><span class="paramname"><em>options</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="TunnelingJobSupport_8cpp_source.html#l00294">294</a> of file <a class="el" href="TunnelingJobSupport_8cpp_source.html">TunnelingJobSupport.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  298</span>    : <a class="code hl_variable" href="#a6c711a800805154074e204b136bdf53a">parameters_</a>(parameters),</div>
+<div class="line"><span class="lineno">  299</span>      <a class="code hl_variable" href="#af97d9c9a8a779994d43396fa714b4237">finiteDifferenceParameters_</a>(parameters),</div>
+<div class="line"><span class="lineno">  300</span>      <a class="code hl_variable" href="#a6125fa9155d8d8cd8d26e43f22a5e5c1">potential_</a>(std::move(potential)),</div>
+<div class="line"><span class="lineno">  301</span>      <a class="code hl_variable" href="#a425aad000b9fdc87339c9a9390d7215b">reference_</a>(reference),</div>
+<div class="line"><span class="lineno">  302</span>      <a class="code hl_variable" href="#a2d09363ae45726f6b3bfcb500e157914">coordinates_</a>(<a class="code hl_variable" href="#a425aad000b9fdc87339c9a9390d7215b">reference_</a>),</div>
+<div class="line"><span class="lineno">  303</span>      <a class="code hl_variable" href="#a515f6ce0000bce14fb86db24f6fbe4cb">forwardNonPeriodicCell_</a>(options.forwardNonPeriodicCell),</div>
+<div class="line"><span class="lineno">  304</span>      <a class="code hl_variable" href="#a603f1e9cf141ada8b63c8f18e2be70b5">hessianProductThreads_</a>(options.hessianProductThreads) {</div>
+<div class="line"><span class="lineno">  305</span>  <span class="keywordflow">if</span> (<a class="code hl_variable" href="#a603f1e9cf141ada8b63c8f18e2be70b5">hessianProductThreads_</a> &lt; 1) {</div>
+<div class="line"><span class="lineno">  306</span>    <span class="keywordflow">throw</span> std::invalid_argument(</div>
+<div class="line"><span class="lineno">  307</span>        <span class="stringliteral">&quot;tunnelling: Hessian-product thread count must be positive&quot;</span>);</div>
+<div class="line"><span class="lineno">  308</span>  }</div>
+<div class="line"><span class="lineno">  309</span>  <span class="keywordflow">if</span> (<a class="code hl_variable" href="#af97d9c9a8a779994d43396fa714b4237">finiteDifferenceParameters_</a>.hessian_options().fd_scheme.empty()) {</div>
+<div class="line"><span class="lineno">  310</span>    <a class="code hl_function" href="structeonc_1_1ParametersLoadAccess.html#a5c626b1fcdf60ad4f69ec26855683fdf">ParametersLoadAccess::hessian_options</a>(<a class="code hl_variable" href="#af97d9c9a8a779994d43396fa714b4237">finiteDifferenceParameters_</a>)</div>
+<div class="line"><span class="lineno">  311</span>        .<a class="code hl_variable" href="structeonc_1_1hessian__options__t.html#aab8135469d25cf90c16885755326fbf7">fd_scheme</a> = <span class="stringliteral">&quot;central&quot;</span>;</div>
+<div class="line"><span class="lineno">  312</span>  }</div>
+<div class="line"><span class="lineno">  313</span>  <span class="keywordflow">if</span> (options.requireWholeAtomConstraints) {</div>
+<div class="line"><span class="lineno">  314</span>    requireWholeAtomConstraints(reference);</div>
+<div class="line"><span class="lineno">  315</span>  }</div>
+<div class="line"><span class="lineno">  316</span>}</div>
+<div class="ttc" id="aclasseonc_1_1TunnelingJobContext_html_a2d09363ae45726f6b3bfcb500e157914"><div class="ttname"><a href="#a2d09363ae45726f6b3bfcb500e157914">eonc::TunnelingJobContext::coordinates_</a></div><div class="ttdeci">MassWeighted coordinates_</div><div class="ttdef"><b>Definition</b> <a href="TunnelingJobSupport_8h_source.html#l00139">TunnelingJobSupport.h:139</a></div></div>
+<div class="ttc" id="aclasseonc_1_1TunnelingJobContext_html_a425aad000b9fdc87339c9a9390d7215b"><div class="ttname"><a href="#a425aad000b9fdc87339c9a9390d7215b">eonc::TunnelingJobContext::reference_</a></div><div class="ttdeci">Matter reference_</div><div class="ttdef"><b>Definition</b> <a href="TunnelingJobSupport_8h_source.html#l00138">TunnelingJobSupport.h:138</a></div></div>
+<div class="ttc" id="aclasseonc_1_1TunnelingJobContext_html_a515f6ce0000bce14fb86db24f6fbe4cb"><div class="ttname"><a href="#a515f6ce0000bce14fb86db24f6fbe4cb">eonc::TunnelingJobContext::forwardNonPeriodicCell_</a></div><div class="ttdeci">bool forwardNonPeriodicCell_</div><div class="ttdef"><b>Definition</b> <a href="TunnelingJobSupport_8h_source.html#l00145">TunnelingJobSupport.h:145</a></div></div>
+<div class="ttc" id="aclasseonc_1_1TunnelingJobContext_html_a603f1e9cf141ada8b63c8f18e2be70b5"><div class="ttname"><a href="#a603f1e9cf141ada8b63c8f18e2be70b5">eonc::TunnelingJobContext::hessianProductThreads_</a></div><div class="ttdeci">long hessianProductThreads_</div><div class="ttdef"><b>Definition</b> <a href="TunnelingJobSupport_8h_source.html#l00146">TunnelingJobSupport.h:146</a></div></div>
+<div class="ttc" id="aclasseonc_1_1TunnelingJobContext_html_a6125fa9155d8d8cd8d26e43f22a5e5c1"><div class="ttname"><a href="#a6125fa9155d8d8cd8d26e43f22a5e5c1">eonc::TunnelingJobContext::potential_</a></div><div class="ttdeci">std::shared_ptr&lt; Potential &gt; potential_</div><div class="ttdef"><b>Definition</b> <a href="TunnelingJobSupport_8h_source.html#l00137">TunnelingJobSupport.h:137</a></div></div>
+<div class="ttc" id="aclasseonc_1_1TunnelingJobContext_html_a6c711a800805154074e204b136bdf53a"><div class="ttname"><a href="#a6c711a800805154074e204b136bdf53a">eonc::TunnelingJobContext::parameters_</a></div><div class="ttdeci">const Parameters &amp; parameters_</div><div class="ttdef"><b>Definition</b> <a href="TunnelingJobSupport_8h_source.html#l00133">TunnelingJobSupport.h:133</a></div></div>
+<div class="ttc" id="aclasseonc_1_1TunnelingJobContext_html_af97d9c9a8a779994d43396fa714b4237"><div class="ttname"><a href="#af97d9c9a8a779994d43396fa714b4237">eonc::TunnelingJobContext::finiteDifferenceParameters_</a></div><div class="ttdeci">Parameters finiteDifferenceParameters_</div><div class="ttdoc">The rate takes the product of every replica Hessian, so an unset fd_scheme takes central differences,...</div><div class="ttdef"><b>Definition</b> <a href="TunnelingJobSupport_8h_source.html#l00136">TunnelingJobSupport.h:136</a></div></div>
+<div class="ttc" id="astructeonc_1_1ParametersLoadAccess_html_a5c626b1fcdf60ad4f69ec26855683fdf"><div class="ttname"><a href="structeonc_1_1ParametersLoadAccess.html#a5c626b1fcdf60ad4f69ec26855683fdf">eonc::ParametersLoadAccess::hessian_options</a></div><div class="ttdeci">static hessian_options_t &amp; hessian_options(Parameters &amp;p)</div><div class="ttdef"><b>Definition</b> <a href="ParametersAccess_8cpp_source.html#l00511">ParametersAccess.cpp:511</a></div></div>
+<div class="ttc" id="astructeonc_1_1hessian__options__t_html_aab8135469d25cf90c16885755326fbf7"><div class="ttname"><a href="structeonc_1_1hessian__options__t.html#aab8135469d25cf90c16885755326fbf7">eonc::hessian_options_t::fd_scheme</a></div><div class="ttdeci">std::string fd_scheme</div><div class="ttdef"><b>Definition</b> <a href="ParametersOptions_8h_source.html#l00637">ParametersOptions.h:637</a></div></div>
+</div><!-- fragment -->
+</div>
+</div>
+<a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="a2616949143bafe0223fd8d0312ba4359" name="a2616949143bafe0223fd8d0312ba4359"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2616949143bafe0223fd8d0312ba4359">&#9670;&#160;</a></span>beadHessianAt()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="Eigen_8h.html#a45bb4cbce093fca4dfb193d3f649da30">MatrixXd</a> eonc::TunnelingJobContext::beadHessianAt </td>
+          <td>(</td>
+          <td class="paramtype">const VectorXd &amp;</td>          <td class="paramname"><span class="paramname"><em>q</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="TunnelingJobSupport_8cpp_source.html#l00422">422</a> of file <a class="el" href="TunnelingJobSupport_8cpp_source.html">TunnelingJobSupport.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  422</span>                                                             {</div>
+<div class="line"><span class="lineno">  423</span>  <span class="keywordflow">if</span> (!<a class="code hl_variable" href="#a7c0bfe4214b687fe4f5800256cf688a5">rotationsKnown_</a>) {</div>
+<div class="line"><span class="lineno">  424</span>    <a class="code hl_function" href="#aa71e745669afda6be309b485e29a1ec1">hessian</a>(VectorXd::Zero(<a class="code hl_variable" href="#a2d09363ae45726f6b3bfcb500e157914">coordinates_</a>.dimension()), <span class="keyword">true</span>);</div>
+<div class="line"><span class="lineno">  425</span>  }</div>
+<div class="line"><span class="lineno">  426</span>  <span class="keywordflow">return</span> <a class="code hl_function" href="#aa71e745669afda6be309b485e29a1ec1">hessian</a>(q, <span class="keyword">false</span>);</div>
+<div class="line"><span class="lineno">  427</span>}</div>
+<div class="ttc" id="aclasseonc_1_1TunnelingJobContext_html_a7c0bfe4214b687fe4f5800256cf688a5"><div class="ttname"><a href="#a7c0bfe4214b687fe4f5800256cf688a5">eonc::TunnelingJobContext::rotationsKnown_</a></div><div class="ttdeci">bool rotationsKnown_</div><div class="ttdef"><b>Definition</b> <a href="TunnelingJobSupport_8h_source.html#l00143">TunnelingJobSupport.h:143</a></div></div>
+<div class="ttc" id="aclasseonc_1_1TunnelingJobContext_html_aa71e745669afda6be309b485e29a1ec1"><div class="ttname"><a href="#aa71e745669afda6be309b485e29a1ec1">eonc::TunnelingJobContext::hessian</a></div><div class="ttdeci">MatrixXd hessian(const VectorXd &amp;q, bool projectRotations)</div><div class="ttdef"><b>Definition</b> <a href="TunnelingJobSupport_8cpp_source.html#l00382">TunnelingJobSupport.cpp:382</a></div></div>
+</div><!-- fragment -->
+</div>
+</div>
+<a id="a8dac81abf066d1bd97811df36eca63f7" name="a8dac81abf066d1bd97811df36eca63f7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8dac81abf066d1bd97811df36eca63f7">&#9670;&#160;</a></span>coordinates()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">const <a class="el" href="classeonc_1_1MassWeighted.html">MassWeighted</a> &amp; eonc::TunnelingJobContext::coordinates </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="TunnelingJobSupport_8cpp_source.html#l00318">318</a> of file <a class="el" href="TunnelingJobSupport_8cpp_source.html">TunnelingJobSupport.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  318</span>                                                           {</div>
+<div class="line"><span class="lineno">  319</span>  <span class="keywordflow">return</span> <a class="code hl_variable" href="#a2d09363ae45726f6b3bfcb500e157914">coordinates_</a>;</div>
+<div class="line"><span class="lineno">  320</span>}</div>
+</div><!-- fragment -->
+</div>
+</div>
+<a id="aa7f13a064e8a9d1d2a168dda18db1479" name="aa7f13a064e8a9d1d2a168dda18db1479"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa7f13a064e8a9d1d2a168dda18db1479">&#9670;&#160;</a></span>evaluate()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void eonc::TunnelingJobContext::evaluate </td>
+          <td>(</td>
+          <td class="paramtype">const std::vector&lt; VectorXd &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>q</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::vector&lt; double &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>energies</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::vector&lt; VectorXd &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>gradients</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="TunnelingJobSupport_8cpp_source.html#l00322">322</a> of file <a class="el" href="TunnelingJobSupport_8cpp_source.html">TunnelingJobSupport.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  324</span>                                                                   {</div>
+<div class="line"><span class="lineno">  325</span>  <span class="keywordflow">while</span> (<a class="code hl_variable" href="#ae71465fd572fb7a59977c4bf9c916de4">pool_</a>.size() &lt; q.size()) {</div>
+<div class="line"><span class="lineno">  326</span>    <a class="code hl_variable" href="#ae71465fd572fb7a59977c4bf9c916de4">pool_</a>.push_back(std::make_unique&lt;Matter&gt;(<a class="code hl_variable" href="#a425aad000b9fdc87339c9a9390d7215b">reference_</a>));</div>
+<div class="line"><span class="lineno">  327</span>  }</div>
+<div class="line"><span class="lineno">  328</span>  std::vector&lt;Matter *&gt; images;</div>
+<div class="line"><span class="lineno">  329</span>  images.reserve(q.size());</div>
+<div class="line"><span class="lineno">  330</span>  <span class="keywordflow">for</span> (<span class="keywordtype">size_t</span> j = 0; j &lt; q.size(); ++j) {</div>
+<div class="line"><span class="lineno">  331</span>    <a class="code hl_variable" href="#a2d09363ae45726f6b3bfcb500e157914">coordinates_</a>.place(q[j], *<a class="code hl_variable" href="#ae71465fd572fb7a59977c4bf9c916de4">pool_</a>[j]);</div>
+<div class="line"><span class="lineno">  332</span>    images.push_back(<a class="code hl_variable" href="#ae71465fd572fb7a59977c4bf9c916de4">pool_</a>[j].<a class="code hl_function" href="namespaceeonc_1_1log.html#a4e7c8b5e4189cf657384f1c4bbf14dab">get</a>());</div>
+<div class="line"><span class="lineno">  333</span>  }</div>
+<div class="line"><span class="lineno">  334</span>  <span class="keywordflow">if</span> (<a class="code hl_variable" href="#a515f6ce0000bce14fb86db24f6fbe4cb">forwardNonPeriodicCell_</a>) {</div>
+<div class="line"><span class="lineno">  335</span>    <a class="code hl_function" href="namespaceeonc.html#abcb215950a62dd0c90c82213b53be033">evaluateTogether</a>(*<a class="code hl_variable" href="#a6125fa9155d8d8cd8d26e43f22a5e5c1">potential_</a>, images);</div>
+<div class="line"><span class="lineno">  336</span>  } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (<a class="code hl_variable" href="#a6125fa9155d8d8cd8d26e43f22a5e5c1">potential_</a>-&gt;supportsBatchEvaluation() &amp;&amp; images.size() &gt; 1) {</div>
+<div class="line"><span class="lineno">  337</span>    <span class="keyword">const</span> <span class="keywordtype">long</span> atoms = <a class="code hl_variable" href="#a425aad000b9fdc87339c9a9390d7215b">reference_</a>.numberOfAtoms();</div>
+<div class="line"><span class="lineno">  338</span>    std::vector&lt;VectorXi&gt; atomicNumbers(images.size());</div>
+<div class="line"><span class="lineno">  339</span>    std::vector&lt;Matrix3d&gt; boxes(images.size());</div>
+<div class="line"><span class="lineno">  340</span>    std::vector&lt;const double *&gt; positionPointers;</div>
+<div class="line"><span class="lineno">  341</span>    std::vector&lt;const int *&gt; numberPointers;</div>
+<div class="line"><span class="lineno">  342</span>    std::vector&lt;double *&gt; forcePointers;</div>
+<div class="line"><span class="lineno">  343</span>    std::vector&lt;const double *&gt; boxPointers;</div>
+<div class="line"><span class="lineno">  344</span>    positionPointers.reserve(images.size());</div>
+<div class="line"><span class="lineno">  345</span>    numberPointers.reserve(images.size());</div>
+<div class="line"><span class="lineno">  346</span>    forcePointers.reserve(images.size());</div>
+<div class="line"><span class="lineno">  347</span>    boxPointers.reserve(images.size());</div>
+<div class="line"><span class="lineno">  348</span>    <span class="keywordflow">for</span> (<span class="keywordtype">size_t</span> j = 0; j &lt; images.size(); ++j) {</div>
+<div class="line"><span class="lineno">  349</span>      atomicNumbers[j] = images[j]-&gt;getAtomicNrs();</div>
+<div class="line"><span class="lineno">  350</span>      boxes[j] = images[j]-&gt;potentialCell(*<a class="code hl_variable" href="#a6125fa9155d8d8cd8d26e43f22a5e5c1">potential_</a>);</div>
+<div class="line"><span class="lineno">  351</span>      positionPointers.push_back(images[j]-&gt;getPositions().data());</div>
+<div class="line"><span class="lineno">  352</span>      numberPointers.push_back(atomicNumbers[j].data());</div>
+<div class="line"><span class="lineno">  353</span>      forcePointers.push_back(images[j]-&gt;forcesData());</div>
+<div class="line"><span class="lineno">  354</span>      boxPointers.push_back(boxes[j].data());</div>
+<div class="line"><span class="lineno">  355</span>    }</div>
+<div class="line"><span class="lineno">  356</span>    std::vector&lt;double&gt; batchEnergies(images.size());</div>
+<div class="line"><span class="lineno">  357</span>    std::vector&lt;double&gt; variances(images.size());</div>
+<div class="line"><span class="lineno">  358</span>    <a class="code hl_variable" href="#a6125fa9155d8d8cd8d26e43f22a5e5c1">potential_</a>-&gt;forceBatch(<span class="keyword">static_cast&lt;</span><span class="keywordtype">long</span><span class="keyword">&gt;</span>(images.size()), atoms,</div>
+<div class="line"><span class="lineno">  359</span>                           positionPointers.data(), numberPointers.data(),</div>
+<div class="line"><span class="lineno">  360</span>                           forcePointers.data(), batchEnergies.data(),</div>
+<div class="line"><span class="lineno">  361</span>                           variances.data(), boxPointers.data());</div>
+<div class="line"><span class="lineno">  362</span>    <span class="keywordflow">for</span> (<span class="keywordtype">size_t</span> j = 0; j &lt; images.size(); ++j) {</div>
+<div class="line"><span class="lineno">  363</span>      images[j]-&gt;setComputedPotential(batchEnergies[j], variances[j]);</div>
+<div class="line"><span class="lineno">  364</span>    }</div>
+<div class="line"><span class="lineno">  365</span>  } <span class="keywordflow">else</span> {</div>
+<div class="line"><span class="lineno">  366</span>    <span class="keywordflow">for</span> (Matter *image : images) {</div>
+<div class="line"><span class="lineno">  367</span>      image-&gt;getForcesRaw();</div>
+<div class="line"><span class="lineno">  368</span>    }</div>
+<div class="line"><span class="lineno">  369</span>  }</div>
+<div class="line"><span class="lineno">  370</span>  energies.resize(q.size());</div>
+<div class="line"><span class="lineno">  371</span>  gradients.resize(q.size());</div>
+<div class="line"><span class="lineno">  372</span>  <span class="keywordflow">for</span> (<span class="keywordtype">size_t</span> j = 0; j &lt; q.size(); ++j) {</div>
+<div class="line"><span class="lineno">  373</span>    energies[j] = <a class="code hl_variable" href="#ae71465fd572fb7a59977c4bf9c916de4">pool_</a>[j]-&gt;getPotentialEnergy();</div>
+<div class="line"><span class="lineno">  374</span>    gradients[j] = <a class="code hl_variable" href="#a2d09363ae45726f6b3bfcb500e157914">coordinates_</a>.gradient(<a class="code hl_variable" href="#ae71465fd572fb7a59977c4bf9c916de4">pool_</a>[j]-&gt;getForces());</div>
+<div class="line"><span class="lineno">  375</span>    <span class="keywordflow">if</span> (!std::isfinite(energies[j]) || !gradients[j].allFinite()) {</div>
+<div class="line"><span class="lineno">  376</span>      <span class="keywordflow">throw</span> std::runtime_error(</div>
+<div class="line"><span class="lineno">  377</span>          <span class="stringliteral">&quot;tunnelling potential returned a non-finite energy or gradient&quot;</span>);</div>
+<div class="line"><span class="lineno">  378</span>    }</div>
+<div class="line"><span class="lineno">  379</span>  }</div>
+<div class="line"><span class="lineno">  380</span>}</div>
+<div class="ttc" id="aclasseonc_1_1TunnelingJobContext_html_ae71465fd572fb7a59977c4bf9c916de4"><div class="ttname"><a href="#ae71465fd572fb7a59977c4bf9c916de4">eonc::TunnelingJobContext::pool_</a></div><div class="ttdeci">std::vector&lt; std::unique_ptr&lt; Matter &gt; &gt; pool_</div><div class="ttdef"><b>Definition</b> <a href="TunnelingJobSupport_8h_source.html#l00140">TunnelingJobSupport.h:140</a></div></div>
+<div class="ttc" id="anamespaceeonc_1_1log_html_a4e7c8b5e4189cf657384f1c4bbf14dab"><div class="ttname"><a href="namespaceeonc_1_1log.html#a4e7c8b5e4189cf657384f1c4bbf14dab">eonc::log::get</a></div><div class="ttdeci">quill::Logger * get() noexcept</div><div class="ttdoc">Get or create the default &quot;combi&quot; logger.</div><div class="ttdef"><b>Definition</b> <a href="EonLogger_8h_source.html#l00255">EonLogger.h:255</a></div></div>
+<div class="ttc" id="anamespaceeonc_html_abcb215950a62dd0c90c82213b53be033"><div class="ttname"><a href="namespaceeonc.html#abcb215950a62dd0c90c82213b53be033">eonc::evaluateTogether</a></div><div class="ttdeci">void evaluateTogether(Potential &amp;pot, std::span&lt; Matter *const &gt; systems, bool threads, std::span&lt; const long &gt; owners)</div><div class="ttdoc">Evaluates every system that needs a force update.</div><div class="ttdef"><b>Definition</b> <a href="Matter_8cpp_source.html#l01033">Matter.cpp:1033</a></div></div>
+</div><!-- fragment -->
+</div>
+</div>
+<a id="a0d3ca1ac1f754a8ccf164807ab6f2f86" name="a0d3ca1ac1f754a8ccf164807ab6f2f86"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0d3ca1ac1f754a8ccf164807ab6f2f86">&#9670;&#160;</a></span>findRotationZeroModes()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void eonc::TunnelingJobContext::findRotationZeroModes </td>
+          <td>(</td>
+          <td class="paramtype">const VectorXd &amp;</td>          <td class="paramname"><span class="paramname"><em>q</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Marks which rotations are zero modes at q, by the rule of <a class="el" href="namespaceeonc_1_1tunneling.html#ae557ba00e3ff17943fe8c4f65ad1aa1d">tunneling::rotationZeroModes</a>, from Rayleigh quotients and a <a class="el" href="classeonc_1_1Lanczos.html">Lanczos</a> softest vibration on the complement of the rigid generators. </p>
+
+<p class="definition">Definition at line <a class="el" href="TunnelingJobSupport_8cpp_source.html#l00688">688</a> of file <a class="el" href="TunnelingJobSupport_8cpp_source.html">TunnelingJobSupport.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  688</span>                                                                 {</div>
+<div class="line"><span class="lineno">  689</span>  Matter matter(<a class="code hl_variable" href="#a425aad000b9fdc87339c9a9390d7215b">reference_</a>);</div>
+<div class="line"><span class="lineno">  690</span>  <a class="code hl_variable" href="#a2d09363ae45726f6b3bfcb500e157914">coordinates_</a>.place(q, matter);</div>
+<div class="line"><span class="lineno">  691</span>  <span class="keyword">const</span> <a class="code hl_typedef" href="Eigen_8h.html#a45bb4cbce093fca4dfb193d3f649da30">MatrixXd</a> generators = <a class="code hl_variable" href="#a2d09363ae45726f6b3bfcb500e157914">coordinates_</a>.rigidGenerators(matter);</div>
+<div class="line"><span class="lineno">  692</span>  <span class="keyword">const</span> <a class="code hl_typedef" href="namespaceeonc_1_1tunneling.html#a2bd3f3a2fc17513cb2b05ded3a10a997">tunneling::HessianProduct</a> product = <a class="code hl_function" href="#a99672ae15b36887ee62a8ca1e8ce9cf8">hessianProductAt</a>(q);</div>
+<div class="line"><span class="lineno">  693</span>  <span class="keyword">const</span> Eigen::ColPivHouseholderQR&lt;MatrixXd&gt; qr(generators);</div>
+<div class="line"><span class="lineno">  694</span>  <span class="keyword">const</span> <span class="keywordtype">long</span> rank = qr.rank();</div>
+<div class="line"><span class="lineno">  695</span>  <span class="keyword">const</span> <span class="keywordtype">long</span> freedom = <a class="code hl_variable" href="#a2d09363ae45726f6b3bfcb500e157914">coordinates_</a>.dimension();</div>
+<div class="line"><span class="lineno">  696</span>  <a class="code hl_variable" href="#a59824e04abf0d0501496daeab8922946">rotationZero_</a> = {<span class="keyword">false</span>, <span class="keyword">false</span>, <span class="keyword">false</span>};</div>
+<div class="line"><span class="lineno">  697</span>  <a class="code hl_variable" href="#a24dd00aea682f48c5c96785ce5924403">rotationResidual_</a> = {0.0, 0.0, 0.0};</div>
+<div class="line"><span class="lineno">  698</span>  <a class="code hl_variable" href="#a7c0bfe4214b687fe4f5800256cf688a5">rotationsKnown_</a> = <span class="keyword">true</span>;</div>
+<div class="line"><span class="lineno">  699</span>  <span class="keywordflow">if</span> (rank &gt;= freedom) {</div>
+<div class="line"><span class="lineno">  700</span>    <span class="keywordflow">return</span>;</div>
+<div class="line"><span class="lineno">  701</span>  }</div>
+<div class="line"><span class="lineno">  702</span>  <span class="keyword">const</span> <a class="code hl_typedef" href="Eigen_8h.html#a45bb4cbce093fca4dfb193d3f649da30">MatrixXd</a> span =</div>
+<div class="line"><span class="lineno">  703</span>      <a class="code hl_typedef" href="Eigen_8h.html#a45bb4cbce093fca4dfb193d3f649da30">MatrixXd</a>(qr.householderQ()) * MatrixXd::Identity(freedom, rank);</div>
+<div class="line"><span class="lineno">  704</span>  VectorXd seed(freedom);</div>
+<div class="line"><span class="lineno">  705</span>  <span class="keywordflow">for</span> (<span class="keywordtype">long</span> i = 0; i &lt; freedom; ++i) {</div>
+<div class="line"><span class="lineno">  706</span>    <span class="comment">// Any start with a component off the generators reaches the softest</span></div>
+<div class="line"><span class="lineno">  707</span>    <span class="comment">// vibration; this one is deterministic.</span></div>
+<div class="line"><span class="lineno">  708</span>    seed(i) = std::sin(<span class="keyword">static_cast&lt;</span><span class="keywordtype">double</span><span class="keyword">&gt;</span>(i + 1));</div>
+<div class="line"><span class="lineno">  709</span>  }</div>
+<div class="line"><span class="lineno">  710</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> softest = <a class="code hl_function" href="#a4f6d2b53f6c7e30dfb76c57e53389915">lowestMode</a>(product, seed, span).<a class="code hl_variable" href="structeonc_1_1TunnelingJobContext_1_1LowestMode.html#a689337470fe76ed4c2cd3c757786ff24">curvature</a>;</div>
+<div class="line"><span class="lineno">  711</span>  <span class="keywordflow">for</span> (<span class="keywordtype">int</span> c = 0; c &lt; 3; ++c) {</div>
+<div class="line"><span class="lineno">  712</span>    <span class="keyword">const</span> VectorXd r = generators.col(3 + c);</div>
+<div class="line"><span class="lineno">  713</span>    <span class="keyword">const</span> <span class="keywordtype">double</span> rr = r.squaredNorm();</div>
+<div class="line"><span class="lineno">  714</span>    <span class="keywordflow">if</span> (!(rr &gt; 0.0)) {</div>
+<div class="line"><span class="lineno">  715</span>      <span class="keywordflow">continue</span>;</div>
+<div class="line"><span class="lineno">  716</span>    }</div>
+<div class="line"><span class="lineno">  717</span>    <span class="keyword">const</span> <span class="keywordtype">double</span> rq = r.dot(product(r)) / rr;</div>
+<div class="line"><span class="lineno">  718</span>    <span class="keywordflow">if</span> (softest &gt; 0.0) {</div>
+<div class="line"><span class="lineno">  719</span>      <a class="code hl_variable" href="#a24dd00aea682f48c5c96785ce5924403">rotationResidual_</a>[<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(c)] = rq / softest;</div>
+<div class="line"><span class="lineno">  720</span>      <a class="code hl_variable" href="#a59824e04abf0d0501496daeab8922946">rotationZero_</a>[<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(c)] =</div>
+<div class="line"><span class="lineno">  721</span>          std::abs(rq) &lt;= <a class="code hl_variable" href="namespaceeonc_1_1tunneling.html#a6a7e28068c8650ec8880a716e48e94ed">tunneling::kRotationZeroFraction</a> * softest;</div>
+<div class="line"><span class="lineno">  722</span>    } <span class="keywordflow">else</span> {</div>
+<div class="line"><span class="lineno">  723</span>      <a class="code hl_variable" href="#a24dd00aea682f48c5c96785ce5924403">rotationResidual_</a>[<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(c)] =</div>
+<div class="line"><span class="lineno">  724</span>          std::numeric_limits&lt;double&gt;::infinity();</div>
+<div class="line"><span class="lineno">  725</span>    }</div>
+<div class="line"><span class="lineno">  726</span>  }</div>
+<div class="line"><span class="lineno">  727</span>}</div>
+<div class="ttc" id="aEigen_8h_html_a45bb4cbce093fca4dfb193d3f649da30"><div class="ttname"><a href="Eigen_8h.html#a45bb4cbce093fca4dfb193d3f649da30">MatrixXd</a></div><div class="ttdeci">Eigen::Matrix&lt; double, Eigen::Dynamic, Eigen::Dynamic, eOnStorageOrder &gt; MatrixXd</div><div class="ttdef"><b>Definition</b> <a href="Eigen_8h_source.html#l00033">Eigen.h:33</a></div></div>
+<div class="ttc" id="aclasseonc_1_1TunnelingJobContext_html_a24dd00aea682f48c5c96785ce5924403"><div class="ttname"><a href="#a24dd00aea682f48c5c96785ce5924403">eonc::TunnelingJobContext::rotationResidual_</a></div><div class="ttdeci">std::array&lt; double, 3 &gt; rotationResidual_</div><div class="ttdef"><b>Definition</b> <a href="TunnelingJobSupport_8h_source.html#l00142">TunnelingJobSupport.h:142</a></div></div>
+<div class="ttc" id="aclasseonc_1_1TunnelingJobContext_html_a4f6d2b53f6c7e30dfb76c57e53389915"><div class="ttname"><a href="#a4f6d2b53f6c7e30dfb76c57e53389915">eonc::TunnelingJobContext::lowestMode</a></div><div class="ttdeci">LowestMode lowestMode(const tunneling::HessianProduct &amp;product, const VectorXd &amp;seed, const MatrixXd &amp;excluded)</div><div class="ttdef"><b>Definition</b> <a href="TunnelingJobSupport_8cpp_source.html#l00598">TunnelingJobSupport.cpp:598</a></div></div>
+<div class="ttc" id="aclasseonc_1_1TunnelingJobContext_html_a59824e04abf0d0501496daeab8922946"><div class="ttname"><a href="#a59824e04abf0d0501496daeab8922946">eonc::TunnelingJobContext::rotationZero_</a></div><div class="ttdeci">std::array&lt; bool, 3 &gt; rotationZero_</div><div class="ttdef"><b>Definition</b> <a href="TunnelingJobSupport_8h_source.html#l00141">TunnelingJobSupport.h:141</a></div></div>
+<div class="ttc" id="aclasseonc_1_1TunnelingJobContext_html_a99672ae15b36887ee62a8ca1e8ce9cf8"><div class="ttname"><a href="#a99672ae15b36887ee62a8ca1e8ce9cf8">eonc::TunnelingJobContext::hessianProductAt</a></div><div class="ttdeci">tunneling::HessianProduct hessianProductAt(const VectorXd &amp;q)</div><div class="ttdoc">H(q) v from the potential&#39;s exact product when available, or from one finite-difference Hessian assem...</div><div class="ttdef"><b>Definition</b> <a href="TunnelingJobSupport_8cpp_source.html#l00442">TunnelingJobSupport.cpp:442</a></div></div>
+<div class="ttc" id="anamespaceeonc_1_1tunneling_html_a2bd3f3a2fc17513cb2b05ded3a10a997"><div class="ttname"><a href="namespaceeonc_1_1tunneling.html#a2bd3f3a2fc17513cb2b05ded3a10a997">eonc::tunneling::HessianProduct</a></div><div class="ttdeci">std::function&lt; VectorXd(const VectorXd &amp;v)&gt; HessianProduct</div><div class="ttdoc">H v for the mass-weighted Hessian at one structure.</div><div class="ttdef"><b>Definition</b> <a href="RingDeterminant_8h_source.html#l00028">RingDeterminant.h:28</a></div></div>
+<div class="ttc" id="anamespaceeonc_1_1tunneling_html_a6a7e28068c8650ec8880a716e48e94ed"><div class="ttname"><a href="namespaceeonc_1_1tunneling.html#a6a7e28068c8650ec8880a716e48e94ed">eonc::tunneling::kRotationZeroFraction</a></div><div class="ttdeci">constexpr double kRotationZeroFraction</div><div class="ttdoc">Which rotations of a structure are zero modes of its mass-weighted Hessian.</div><div class="ttdef"><b>Definition</b> <a href="Tunneling_8h_source.html#l00603">Tunneling.h:603</a></div></div>
+<div class="ttc" id="astructeonc_1_1TunnelingJobContext_1_1LowestMode_html_a689337470fe76ed4c2cd3c757786ff24"><div class="ttname"><a href="structeonc_1_1TunnelingJobContext_1_1LowestMode.html#a689337470fe76ed4c2cd3c757786ff24">eonc::TunnelingJobContext::LowestMode::curvature</a></div><div class="ttdeci">double curvature</div><div class="ttdef"><b>Definition</b> <a href="TunnelingJobSupport_8h_source.html#l00103">TunnelingJobSupport.h:103</a></div></div>
+</div><!-- fragment -->
+</div>
+</div>
+<a id="aa71e745669afda6be309b485e29a1ec1" name="aa71e745669afda6be309b485e29a1ec1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa71e745669afda6be309b485e29a1ec1">&#9670;&#160;</a></span>hessian()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="Eigen_8h.html#a45bb4cbce093fca4dfb193d3f649da30">MatrixXd</a> eonc::TunnelingJobContext::hessian </td>
+          <td>(</td>
+          <td class="paramtype">const VectorXd &amp;</td>          <td class="paramname"><span class="paramname"><em>q</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>projectRotations</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="TunnelingJobSupport_8cpp_source.html#l00382">382</a> of file <a class="el" href="TunnelingJobSupport_8cpp_source.html">TunnelingJobSupport.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  383</span>                                                             {</div>
+<div class="line"><span class="lineno">  384</span>  Matter matter(<a class="code hl_variable" href="#a425aad000b9fdc87339c9a9390d7215b">reference_</a>);</div>
+<div class="line"><span class="lineno">  385</span>  <a class="code hl_variable" href="#a2d09363ae45726f6b3bfcb500e157914">coordinates_</a>.place(q, matter);</div>
+<div class="line"><span class="lineno">  386</span>  <a class="code hl_typedef" href="Eigen_8h.html#a45bb4cbce093fca4dfb193d3f649da30">MatrixXd</a> out;</div>
+<div class="line"><span class="lineno">  387</span>  <span class="keywordflow">if</span> (<a class="code hl_variable" href="#a6125fa9155d8d8cd8d26e43f22a5e5c1">potential_</a>-&gt;supportsMassWeightedHessianVectorProduct()) {</div>
+<div class="line"><span class="lineno">  388</span>    out = <a class="code hl_function" href="namespaceeonc.html#af5c57423c85916226970ea6e492c2e1c">massWeightedHessianFromProducts</a>(*<a class="code hl_variable" href="#a6125fa9155d8d8cd8d26e43f22a5e5c1">potential_</a>, matter,</div>
+<div class="line"><span class="lineno">  389</span>                                          <a class="code hl_variable" href="#a2d09363ae45726f6b3bfcb500e157914">coordinates_</a>.freeAtoms());</div>
+<div class="line"><span class="lineno">  390</span>    <a class="code hl_variable" href="#a5d7a24c53105182bed1d7c1b90db9ba9">products_</a>-&gt;fetch_add(out.cols(), std::memory_order_relaxed);</div>
+<div class="line"><span class="lineno">  391</span>  } <span class="keywordflow">else</span> {</div>
+<div class="line"><span class="lineno">  392</span>    <a class="code hl_function" href="#a61b348b98ad9da22fcfb46b845977e2a">reportFiniteDifferenceFallback</a>();</div>
+<div class="line"><span class="lineno">  393</span>    <a class="code hl_enumvalue" href="namespaceeonc.html#adebcdc96c8ae2e669e84843e070fc379ac05b513f4ff7ad2680f4528f5c8136b9">Hessian</a> finiteDifference(<a class="code hl_variable" href="#af97d9c9a8a779994d43396fa714b4237">finiteDifferenceParameters_</a>, &amp;matter);</div>
+<div class="line"><span class="lineno">  394</span>    finiteDifference.writeHessianFile(<span class="keyword">false</span>);</div>
+<div class="line"><span class="lineno">  395</span>    out = finiteDifference.getHessian(&amp;matter, <a class="code hl_variable" href="#a2d09363ae45726f6b3bfcb500e157914">coordinates_</a>.freeAtoms());</div>
+<div class="line"><span class="lineno">  396</span>  }</div>
+<div class="line"><span class="lineno">  397</span>  <span class="keywordflow">if</span> (out.rows() != <a class="code hl_variable" href="#a2d09363ae45726f6b3bfcb500e157914">coordinates_</a>.dimension() ||</div>
+<div class="line"><span class="lineno">  398</span>      out.cols() != <a class="code hl_variable" href="#a2d09363ae45726f6b3bfcb500e157914">coordinates_</a>.dimension() || !out.allFinite()) {</div>
+<div class="line"><span class="lineno">  399</span>    <span class="keywordflow">throw</span> std::runtime_error(<span class="stringliteral">&quot;tunnelling: a replica Hessian failed&quot;</span>);</div>
+<div class="line"><span class="lineno">  400</span>  }</div>
+<div class="line"><span class="lineno">  401</span>  <span class="keywordflow">if</span> (!<a class="code hl_variable" href="#a7c0bfe4214b687fe4f5800256cf688a5">rotationsKnown_</a>) {</div>
+<div class="line"><span class="lineno">  402</span>    <a class="code hl_variable" href="#a2d09363ae45726f6b3bfcb500e157914">coordinates_</a>.markRotationZeroModes(</div>
+<div class="line"><span class="lineno">  403</span>        out, <a class="code hl_variable" href="#a2d09363ae45726f6b3bfcb500e157914">coordinates_</a>.rigidGenerators(matter),</div>
+<div class="line"><span class="lineno">  404</span>        <a class="code hl_variable" href="namespaceeonc_1_1tunneling.html#a6a7e28068c8650ec8880a716e48e94ed">tunneling::kRotationZeroFraction</a>, <a class="code hl_variable" href="#a59824e04abf0d0501496daeab8922946">rotationZero_</a>, <a class="code hl_variable" href="#a24dd00aea682f48c5c96785ce5924403">rotationResidual_</a>);</div>
+<div class="line"><span class="lineno">  405</span>    <a class="code hl_variable" href="#a7c0bfe4214b687fe4f5800256cf688a5">rotationsKnown_</a> = <span class="keyword">true</span>;</div>
+<div class="line"><span class="lineno">  406</span>  }</div>
+<div class="line"><span class="lineno">  407</span>  <span class="keyword">const</span> std::array&lt;bool, 3&gt; translationsOnly{{<span class="keyword">false</span>, <span class="keyword">false</span>, <span class="keyword">false</span>}};</div>
+<div class="line"><span class="lineno">  408</span>  <span class="keyword">const</span> <a class="code hl_typedef" href="Eigen_8h.html#a45bb4cbce093fca4dfb193d3f649da30">MatrixXd</a> rigid = <a class="code hl_variable" href="#a2d09363ae45726f6b3bfcb500e157914">coordinates_</a>.rigidBasis(</div>
+<div class="line"><span class="lineno">  409</span>      matter, projectRotations ? <a class="code hl_variable" href="#a59824e04abf0d0501496daeab8922946">rotationZero_</a> : translationsOnly);</div>
+<div class="line"><span class="lineno">  410</span>  <span class="keywordflow">if</span> (rigid.cols() &gt; 0) {</div>
+<div class="line"><span class="lineno">  411</span>    <span class="keyword">const</span> <a class="code hl_typedef" href="Eigen_8h.html#a45bb4cbce093fca4dfb193d3f649da30">MatrixXd</a> projector =</div>
+<div class="line"><span class="lineno">  412</span>        MatrixXd::Identity(out.rows(), out.cols()) - rigid * rigid.transpose();</div>
+<div class="line"><span class="lineno">  413</span>    out = projector * out * projector;</div>
+<div class="line"><span class="lineno">  414</span>  }</div>
+<div class="line"><span class="lineno">  415</span>  <span class="keywordflow">return</span> out;</div>
+<div class="line"><span class="lineno">  416</span>}</div>
+<div class="ttc" id="aclasseonc_1_1TunnelingJobContext_html_a5d7a24c53105182bed1d7c1b90db9ba9"><div class="ttname"><a href="#a5d7a24c53105182bed1d7c1b90db9ba9">eonc::TunnelingJobContext::products_</a></div><div class="ttdeci">std::shared_ptr&lt; std::atomic&lt; long &gt; &gt; products_</div><div class="ttdef"><b>Definition</b> <a href="TunnelingJobSupport_8h_source.html#l00147">TunnelingJobSupport.h:147</a></div></div>
+<div class="ttc" id="aclasseonc_1_1TunnelingJobContext_html_a61b348b98ad9da22fcfb46b845977e2a"><div class="ttname"><a href="#a61b348b98ad9da22fcfb46b845977e2a">eonc::TunnelingJobContext::reportFiniteDifferenceFallback</a></div><div class="ttdeci">void reportFiniteDifferenceFallback()</div><div class="ttdef"><b>Definition</b> <a href="TunnelingJobSupport_8cpp_source.html#l00429">TunnelingJobSupport.cpp:429</a></div></div>
+<div class="ttc" id="anamespaceeonc_html_adebcdc96c8ae2e669e84843e070fc379ac05b513f4ff7ad2680f4528f5c8136b9"><div class="ttname"><a href="namespaceeonc.html#adebcdc96c8ae2e669e84843e070fc379ac05b513f4ff7ad2680f4528f5c8136b9">eonc::JobType::Hessian</a></div><div class="ttdeci">@ Hessian</div><div class="ttdef"><b>Definition</b> <a href="BaseStructures_8h_source.html#l00089">BaseStructures.h:89</a></div></div>
+<div class="ttc" id="anamespaceeonc_html_af5c57423c85916226970ea6e492c2e1c"><div class="ttname"><a href="namespaceeonc.html#af5c57423c85916226970ea6e492c2e1c">eonc::massWeightedHessianFromProducts</a></div><div class="ttdeci">MatrixXd massWeightedHessianFromProducts(Potential &amp;potential, const Matter &amp;matter, const VectorXi &amp;freeAtoms)</div><div class="ttdoc">The mass-weighted Hessian over freeAtoms, one exact product per column, symmetrized.</div><div class="ttdef"><b>Definition</b> <a href="TunnelingJobSupport_8cpp_source.html#l00271">TunnelingJobSupport.cpp:271</a></div></div>
+</div><!-- fragment -->
+</div>
+</div>
+<a id="a6aa5e7cceb61001e55958b562214819b" name="a6aa5e7cceb61001e55958b562214819b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6aa5e7cceb61001e55958b562214819b">&#9670;&#160;</a></span>hessianAt()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="Eigen_8h.html#a45bb4cbce093fca4dfb193d3f649da30">MatrixXd</a> eonc::TunnelingJobContext::hessianAt </td>
+          <td>(</td>
+          <td class="paramtype">const VectorXd &amp;</td>          <td class="paramname"><span class="paramname"><em>q</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="TunnelingJobSupport_8cpp_source.html#l00418">418</a> of file <a class="el" href="TunnelingJobSupport_8cpp_source.html">TunnelingJobSupport.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  418</span>                                                         {</div>
+<div class="line"><span class="lineno">  419</span>  <span class="keywordflow">return</span> <a class="code hl_function" href="#aa71e745669afda6be309b485e29a1ec1">hessian</a>(q, <span class="keyword">true</span>);</div>
+<div class="line"><span class="lineno">  420</span>}</div>
+</div><!-- fragment -->
+</div>
+</div>
+<a id="a99672ae15b36887ee62a8ca1e8ce9cf8" name="a99672ae15b36887ee62a8ca1e8ce9cf8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a99672ae15b36887ee62a8ca1e8ce9cf8">&#9670;&#160;</a></span>hessianProductAt()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="namespaceeonc_1_1tunneling.html#a2bd3f3a2fc17513cb2b05ded3a10a997">tunneling::HessianProduct</a> eonc::TunnelingJobContext::hessianProductAt </td>
+          <td>(</td>
+          <td class="paramtype">const VectorXd &amp;</td>          <td class="paramname"><span class="paramname"><em>q</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>H(q) v from the potential's exact product when available, or from one finite-difference <a class="el" href="classeonc_1_1Hessian.html">Hessian</a> assembled and reported at q otherwise. </p>
+
+<p class="definition">Definition at line <a class="el" href="TunnelingJobSupport_8cpp_source.html#l00442">442</a> of file <a class="el" href="TunnelingJobSupport_8cpp_source.html">TunnelingJobSupport.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  442</span>                                                       {</div>
+<div class="line"><span class="lineno">  443</span>  <span class="keywordflow">if</span> (!<a class="code hl_variable" href="#a6125fa9155d8d8cd8d26e43f22a5e5c1">potential_</a>-&gt;supportsMassWeightedHessianVectorProduct()) {</div>
+<div class="line"><span class="lineno">  444</span>    <span class="keyword">auto</span> <a class="code hl_variable" href="RingLapack_8cpp.html#ad59f1ab4b8bb2dc08044bec43b5d2729">matrix</a> = std::make_shared&lt;MatrixXd&gt;(<a class="code hl_function" href="#aa71e745669afda6be309b485e29a1ec1">hessian</a>(q, <span class="keyword">false</span>));</div>
+<div class="line"><span class="lineno">  445</span>    <span class="keywordflow">return</span> [<a class="code hl_variable" href="RingLapack_8cpp.html#ad59f1ab4b8bb2dc08044bec43b5d2729">matrix</a> = std::move(<a class="code hl_variable" href="RingLapack_8cpp.html#ad59f1ab4b8bb2dc08044bec43b5d2729">matrix</a>),</div>
+<div class="line"><span class="lineno">  446</span>            count = <a class="code hl_variable" href="#a5d7a24c53105182bed1d7c1b90db9ba9">products_</a>](<span class="keyword">const</span> VectorXd &amp;direction) {</div>
+<div class="line"><span class="lineno">  447</span>      <span class="keywordflow">if</span> (direction.size() != <a class="code hl_variable" href="RingLapack_8cpp.html#ad59f1ab4b8bb2dc08044bec43b5d2729">matrix</a>-&gt;cols()) {</div>
+<div class="line"><span class="lineno">  448</span>        <span class="keywordflow">throw</span> std::invalid_argument(</div>
+<div class="line"><span class="lineno">  449</span>            <span class="stringliteral">&quot;tunnelling: Hessian direction has the wrong size&quot;</span>);</div>
+<div class="line"><span class="lineno">  450</span>      }</div>
+<div class="line"><span class="lineno">  451</span>      count-&gt;fetch_add(1, std::memory_order_relaxed);</div>
+<div class="line"><span class="lineno">  452</span>      <span class="keywordflow">return</span> (*<a class="code hl_variable" href="RingLapack_8cpp.html#ad59f1ab4b8bb2dc08044bec43b5d2729">matrix</a>) * direction;</div>
+<div class="line"><span class="lineno">  453</span>    };</div>
+<div class="line"><span class="lineno">  454</span>  }</div>
+<div class="line"><span class="lineno">  455</span>  <span class="keyword">auto</span> matter = std::make_shared&lt;Matter&gt;(<a class="code hl_variable" href="#a425aad000b9fdc87339c9a9390d7215b">reference_</a>);</div>
+<div class="line"><span class="lineno">  456</span>  <a class="code hl_variable" href="#a2d09363ae45726f6b3bfcb500e157914">coordinates_</a>.place(q, *matter);</div>
+<div class="line"><span class="lineno">  457</span>  <span class="keywordflow">return</span> [matter, potential = <a class="code hl_variable" href="#a6125fa9155d8d8cd8d26e43f22a5e5c1">potential_</a>, freeAtoms = <a class="code hl_variable" href="#a2d09363ae45726f6b3bfcb500e157914">coordinates_</a>.freeAtoms(),</div>
+<div class="line"><span class="lineno">  458</span>          freedom = <a class="code hl_variable" href="#a2d09363ae45726f6b3bfcb500e157914">coordinates_</a>.dimension(),</div>
+<div class="line"><span class="lineno">  459</span>          count = <a class="code hl_variable" href="#a5d7a24c53105182bed1d7c1b90db9ba9">products_</a>](<span class="keyword">const</span> VectorXd &amp;direction) -&gt; VectorXd {</div>
+<div class="line"><span class="lineno">  460</span>    VectorXd out = potential-&gt;massWeightedHessianVectorProduct(</div>
+<div class="line"><span class="lineno">  461</span>        *matter, direction, freeAtoms);</div>
+<div class="line"><span class="lineno">  462</span>    count-&gt;fetch_add(1, std::memory_order_relaxed);</div>
+<div class="line"><span class="lineno">  463</span>    <span class="keywordflow">if</span> (out.size() != freedom || !out.allFinite()) {</div>
+<div class="line"><span class="lineno">  464</span>      <span class="keywordflow">throw</span> std::runtime_error(</div>
+<div class="line"><span class="lineno">  465</span>          <span class="stringliteral">&quot;tunnelling: potential returned an invalid Hessian-vector product&quot;</span>);</div>
+<div class="line"><span class="lineno">  466</span>    }</div>
+<div class="line"><span class="lineno">  467</span>    <span class="keywordflow">return</span> out;</div>
+<div class="line"><span class="lineno">  468</span>  };</div>
+<div class="line"><span class="lineno">  469</span>}</div>
+<div class="ttc" id="aRingLapack_8cpp_html_ad59f1ab4b8bb2dc08044bec43b5d2729"><div class="ttname"><a href="RingLapack_8cpp.html#ad59f1ab4b8bb2dc08044bec43b5d2729">matrix</a></div><div class="ttdeci">double * matrix</div><div class="ttdef"><b>Definition</b> <a href="RingLapack_8cpp_source.html#l00017">RingLapack.cpp:17</a></div></div>
+</div><!-- fragment -->
+</div>
+</div>
+<a id="aeee7a623bee717a041ac1d8eb3323a7a" name="aeee7a623bee717a041ac1d8eb3323a7a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aeee7a623bee717a041ac1d8eb3323a7a">&#9670;&#160;</a></span>hessianVectorProducts()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">long eonc::TunnelingJobContext::hessianVectorProducts </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Products taken through the closures above and lowestModeAt. </p>
+
+<p class="definition">Definition at line <a class="el" href="TunnelingJobSupport_8cpp_source.html#l00582">582</a> of file <a class="el" href="TunnelingJobSupport_8cpp_source.html">TunnelingJobSupport.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  582</span>                                                      {</div>
+<div class="line"><span class="lineno">  583</span>  <span class="keywordflow">return</span> <a class="code hl_variable" href="#a5d7a24c53105182bed1d7c1b90db9ba9">products_</a>-&gt;load(std::memory_order_relaxed);</div>
+<div class="line"><span class="lineno">  584</span>}</div>
+</div><!-- fragment -->
+</div>
+</div>
+<a id="a4f6d2b53f6c7e30dfb76c57e53389915" name="a4f6d2b53f6c7e30dfb76c57e53389915"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4f6d2b53f6c7e30dfb76c57e53389915">&#9670;&#160;</a></span>lowestMode()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structeonc_1_1TunnelingJobContext_1_1LowestMode.html">TunnelingJobContext::LowestMode</a> eonc::TunnelingJobContext::lowestMode </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="namespaceeonc_1_1tunneling.html#a2bd3f3a2fc17513cb2b05ded3a10a997">tunneling::HessianProduct</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>product</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const VectorXd &amp;</td>          <td class="paramname"><span class="paramname"><em>seed</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="Eigen_8h.html#a45bb4cbce093fca4dfb193d3f649da30">MatrixXd</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>excluded</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="TunnelingJobSupport_8cpp_source.html#l00598">598</a> of file <a class="el" href="TunnelingJobSupport_8cpp_source.html">TunnelingJobSupport.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  600</span>                                                          {</div>
+<div class="line"><span class="lineno">  601</span>  <span class="keyword">const</span> <span class="keywordtype">long</span> freedom = seed.size();</div>
+<div class="line"><span class="lineno">  602</span>  <span class="keyword">const</span> <span class="keywordtype">long</span> requested = <a class="code hl_variable" href="#a6c711a800805154074e204b136bdf53a">parameters_</a>.lanczos_options().max_iterations;</div>
+<div class="line"><span class="lineno">  603</span>  <span class="keywordflow">if</span> (requested &lt; 1) {</div>
+<div class="line"><span class="lineno">  604</span>    <span class="keywordflow">throw</span> std::invalid_argument(</div>
+<div class="line"><span class="lineno">  605</span>        <span class="stringliteral">&quot;tunnelling: matrix-free lowest mode needs Lanczos iterations&quot;</span>);</div>
+<div class="line"><span class="lineno">  606</span>  }</div>
+<div class="line"><span class="lineno">  607</span>  <span class="keyword">auto</span> project = [&amp;](VectorXd &amp;v) {</div>
+<div class="line"><span class="lineno">  608</span>    <span class="keywordflow">for</span> (<span class="keywordtype">int</span> pass = 0; pass &lt; 2; ++pass) {</div>
+<div class="line"><span class="lineno">  609</span>      <span class="keywordflow">if</span> (excluded.cols() &gt; 0) {</div>
+<div class="line"><span class="lineno">  610</span>        v -= excluded * (excluded.transpose() * v);</div>
+<div class="line"><span class="lineno">  611</span>      }</div>
+<div class="line"><span class="lineno">  612</span>    }</div>
+<div class="line"><span class="lineno">  613</span>  };</div>
+<div class="line"><span class="lineno">  614</span>  VectorXd start = seed;</div>
+<div class="line"><span class="lineno">  615</span>  project(start);</div>
+<div class="line"><span class="lineno">  616</span>  <span class="keywordflow">if</span> (!(start.norm() &gt; 0.0)) {</div>
+<div class="line"><span class="lineno">  617</span>    <span class="keywordflow">throw</span> std::invalid_argument(</div>
+<div class="line"><span class="lineno">  618</span>        <span class="stringliteral">&quot;tunnelling: Lanczos seed lies in the excluded directions&quot;</span>);</div>
+<div class="line"><span class="lineno">  619</span>  }</div>
+<div class="line"><span class="lineno">  620</span>  <span class="keyword">const</span> <span class="keywordtype">long</span> columns = std::min(freedom - excluded.cols(), requested);</div>
+<div class="line"><span class="lineno">  621</span>  std::vector&lt;VectorXd&gt; basis{start.normalized()};</div>
+<div class="line"><span class="lineno">  622</span>  std::vector&lt;VectorXd&gt; products;</div>
+<div class="line"><span class="lineno">  623</span>  basis.reserve(<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(columns));</div>
+<div class="line"><span class="lineno">  624</span>  products.reserve(<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(columns));</div>
+<div class="line"><span class="lineno">  625</span> </div>
+<div class="line"><span class="lineno">  626</span>  <a class="code hl_struct" href="structeonc_1_1TunnelingJobContext_1_1LowestMode.html">LowestMode</a> result;</div>
+<div class="line"><span class="lineno">  627</span>  <span class="keywordflow">for</span> (<span class="keywordtype">long</span> i = 0; i &lt; columns; ++i) {</div>
+<div class="line"><span class="lineno">  628</span>    VectorXd image = product(basis[<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(i)]);</div>
+<div class="line"><span class="lineno">  629</span>    project(image);</div>
+<div class="line"><span class="lineno">  630</span>    products.push_back(std::move(image));</div>
+<div class="line"><span class="lineno">  631</span>    <a class="code hl_typedef" href="Eigen_8h.html#a45bb4cbce093fca4dfb193d3f649da30">MatrixXd</a> projected = MatrixXd::Zero(i + 1, i + 1);</div>
+<div class="line"><span class="lineno">  632</span>    <span class="keywordflow">for</span> (<span class="keywordtype">long</span> row = 0; row &lt;= i; ++row) {</div>
+<div class="line"><span class="lineno">  633</span>      <span class="keywordflow">for</span> (<span class="keywordtype">long</span> column = 0; column &lt;= i; ++column) {</div>
+<div class="line"><span class="lineno">  634</span>        projected(row, column) = basis[<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(row)].<a class="code hl_function" href="namespaceeonc_1_1exact.html#a6b3d75c60fb3ef9c1f3572b0982cde13">dot</a>(</div>
+<div class="line"><span class="lineno">  635</span>            products[<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(column)]);</div>
+<div class="line"><span class="lineno">  636</span>      }</div>
+<div class="line"><span class="lineno">  637</span>    }</div>
+<div class="line"><span class="lineno">  638</span>    <span class="keyword">const</span> <a class="code hl_typedef" href="Eigen_8h.html#a45bb4cbce093fca4dfb193d3f649da30">MatrixXd</a> symmetric = 0.5 * (projected + projected.transpose());</div>
+<div class="line"><span class="lineno">  639</span>    <span class="keyword">const</span> Eigen::SelfAdjointEigenSolver&lt;MatrixXd&gt; eigensystem(symmetric);</div>
+<div class="line"><span class="lineno">  640</span>    <span class="keywordflow">if</span> (eigensystem.info() != Eigen::Success) {</div>
+<div class="line"><span class="lineno">  641</span>      <span class="keywordflow">throw</span> std::runtime_error(</div>
+<div class="line"><span class="lineno">  642</span>          <span class="stringliteral">&quot;tunnelling: matrix-free Lanczos eigensystem failed&quot;</span>);</div>
+<div class="line"><span class="lineno">  643</span>    }</div>
+<div class="line"><span class="lineno">  644</span>    <span class="keyword">const</span> VectorXd coefficients = eigensystem.eigenvectors().col(0);</div>
+<div class="line"><span class="lineno">  645</span>    result.curvature = eigensystem.eigenvalues()(0);</div>
+<div class="line"><span class="lineno">  646</span>    result.vector = VectorXd::Zero(freedom);</div>
+<div class="line"><span class="lineno">  647</span>    VectorXd ritzImage = VectorXd::Zero(freedom);</div>
+<div class="line"><span class="lineno">  648</span>    <span class="keywordflow">for</span> (<span class="keywordtype">long</span> column = 0; column &lt;= i; ++column) {</div>
+<div class="line"><span class="lineno">  649</span>      result.vector +=</div>
+<div class="line"><span class="lineno">  650</span>          coefficients(column) * basis[<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(column)];</div>
+<div class="line"><span class="lineno">  651</span>      ritzImage += coefficients(column) * products[<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(column)];</div>
+<div class="line"><span class="lineno">  652</span>    }</div>
+<div class="line"><span class="lineno">  653</span>    result.residual = (ritzImage - result.curvature * result.vector).<a class="code hl_function" href="namespaceeonc_1_1exact.html#a5fc310e3d2dec128339f8f3b105b829e">norm</a>();</div>
+<div class="line"><span class="lineno">  654</span>    result.iterations = i + 1;</div>
+<div class="line"><span class="lineno">  655</span>    <span class="keyword">const</span> <span class="keywordtype">double</span> scale = std::abs(result.curvature);</div>
+<div class="line"><span class="lineno">  656</span>    <span class="comment">// A Krylov space that fills the complement holds the exact spectrum.</span></div>
+<div class="line"><span class="lineno">  657</span>    <span class="keywordflow">if</span> (result.residual &lt;= <a class="code hl_variable" href="#a6c711a800805154074e204b136bdf53a">parameters_</a>.lanczos_options().tolerance * scale ||</div>
+<div class="line"><span class="lineno">  658</span>        i + 1 == freedom - excluded.cols()) {</div>
+<div class="line"><span class="lineno">  659</span>      <span class="keywordflow">return</span> result;</div>
+<div class="line"><span class="lineno">  660</span>    }</div>
+<div class="line"><span class="lineno">  661</span>    <span class="keywordflow">if</span> (i + 1 == columns) {</div>
+<div class="line"><span class="lineno">  662</span>      <span class="keywordflow">break</span>;</div>
+<div class="line"><span class="lineno">  663</span>    }</div>
+<div class="line"><span class="lineno">  664</span>    VectorXd next = products.back();</div>
+<div class="line"><span class="lineno">  665</span>    <span class="keywordflow">for</span> (<span class="keywordtype">int</span> pass = 0; pass &lt; 2; ++pass) {</div>
+<div class="line"><span class="lineno">  666</span>      <span class="keywordflow">for</span> (<span class="keywordtype">long</span> j = 0; j &lt;= i; ++j) {</div>
+<div class="line"><span class="lineno">  667</span>        next -= basis[<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(j)].<a class="code hl_function" href="namespaceeonc_1_1exact.html#a6b3d75c60fb3ef9c1f3572b0982cde13">dot</a>(next) *</div>
+<div class="line"><span class="lineno">  668</span>                basis[<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(j)];</div>
+<div class="line"><span class="lineno">  669</span>      }</div>
+<div class="line"><span class="lineno">  670</span>      project(next);</div>
+<div class="line"><span class="lineno">  671</span>    }</div>
+<div class="line"><span class="lineno">  672</span>    <span class="keyword">const</span> <span class="keywordtype">double</span> <a class="code hl_function" href="namespaceeonc_1_1exact.html#a5fc310e3d2dec128339f8f3b105b829e">norm</a> = next.norm();</div>
+<div class="line"><span class="lineno">  673</span>    <span class="keyword">const</span> <span class="keywordtype">double</span> precision =</div>
+<div class="line"><span class="lineno">  674</span>        std::numeric_limits&lt;double&gt;::epsilon() * products.back().norm();</div>
+<div class="line"><span class="lineno">  675</span>    <span class="keywordflow">if</span> (norm &lt;= precision) {</div>
+<div class="line"><span class="lineno">  676</span>      <span class="comment">// An invariant subspace: its Ritz values are exact eigenvalues, but</span></div>
+<div class="line"><span class="lineno">  677</span>      <span class="comment">// the lowest of them need not be the lowest overall.</span></div>
+<div class="line"><span class="lineno">  678</span>      <span class="keywordflow">throw</span> std::runtime_error(</div>
+<div class="line"><span class="lineno">  679</span>          <span class="stringliteral">&quot;tunnelling: matrix-free Lanczos basis exhausted before &quot;</span></div>
+<div class="line"><span class="lineno">  680</span>          <span class="stringliteral">&quot;convergence&quot;</span>);</div>
+<div class="line"><span class="lineno">  681</span>    }</div>
+<div class="line"><span class="lineno">  682</span>    basis.push_back(next / norm);</div>
+<div class="line"><span class="lineno">  683</span>  }</div>
+<div class="line"><span class="lineno">  684</span>  <span class="keywordflow">throw</span> std::runtime_error(</div>
+<div class="line"><span class="lineno">  685</span>      <span class="stringliteral">&quot;tunnelling: matrix-free Lanczos lowest mode did not converge&quot;</span>);</div>
+<div class="line"><span class="lineno">  686</span>}</div>
+<div class="ttc" id="anamespaceeonc_1_1exact_html_a5fc310e3d2dec128339f8f3b105b829e"><div class="ttname"><a href="namespaceeonc_1_1exact.html#a5fc310e3d2dec128339f8f3b105b829e">eonc::exact::norm</a></div><div class="ttdeci">double norm(const Eigen::MatrixBase&lt; A &gt; &amp;x)</div><div class="ttdoc">sqrt of the correctly rounded squared norm; IEEE sqrt is itself correctly rounded,...</div><div class="ttdef"><b>Definition</b> <a href="ExactReduction_8h_source.html#l00092">ExactReduction.h:92</a></div></div>
+<div class="ttc" id="anamespaceeonc_1_1exact_html_a6b3d75c60fb3ef9c1f3572b0982cde13"><div class="ttname"><a href="namespaceeonc_1_1exact.html#a6b3d75c60fb3ef9c1f3572b0982cde13">eonc::exact::dot</a></div><div class="ttdeci">double dot(const double *x, const double *y, std::size_t n)</div><div class="ttdoc">Round-to-nearest-even value of the exact sum of x[i] * y[i].</div><div class="ttdef"><b>Definition</b> <a href="ExactReduction_8cpp_source.html#l00451">ExactReduction.cpp:451</a></div></div>
+<div class="ttc" id="astructeonc_1_1TunnelingJobContext_1_1LowestMode_html"><div class="ttname"><a href="structeonc_1_1TunnelingJobContext_1_1LowestMode.html">eonc::TunnelingJobContext::LowestMode</a></div><div class="ttdef"><b>Definition</b> <a href="TunnelingJobSupport_8h_source.html#l00102">TunnelingJobSupport.h:102</a></div></div>
+</div><!-- fragment -->
+</div>
+</div>
+<a id="a7f7dc3b5dbc16c4279837f5a63bf2c8c" name="a7f7dc3b5dbc16c4279837f5a63bf2c8c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7f7dc3b5dbc16c4279837f5a63bf2c8c">&#9670;&#160;</a></span>lowestModeAt()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structeonc_1_1TunnelingJobContext_1_1LowestMode.html">TunnelingJobContext::LowestMode</a> eonc::TunnelingJobContext::lowestModeAt </td>
+          <td>(</td>
+          <td class="paramtype">const VectorXd &amp;</td>          <td class="paramname"><span class="paramname"><em>q</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const VectorXd &amp;</td>          <td class="paramname"><span class="paramname"><em>seed</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>The lowest mass-weighted <a class="el" href="classeonc_1_1Hessian.html">Hessian</a> mode at q by <a class="el" href="classeonc_1_1Lanczos.html">Lanczos</a>, using an exact product when available and the declared finite-difference fallback otherwise, to the <a class="el" href="classeonc_1_1Lanczos.html">Lanczos</a> tolerance relative to the curvature. </p>
+
+<p class="definition">Definition at line <a class="el" href="TunnelingJobSupport_8cpp_source.html#l00587">587</a> of file <a class="el" href="TunnelingJobSupport_8cpp_source.html">TunnelingJobSupport.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  587</span>                                                                         {</div>
+<div class="line"><span class="lineno">  588</span>  <span class="keyword">const</span> <span class="keywordtype">long</span> freedom = <a class="code hl_variable" href="#a2d09363ae45726f6b3bfcb500e157914">coordinates_</a>.dimension();</div>
+<div class="line"><span class="lineno">  589</span>  <span class="keywordflow">if</span> (q.size() != freedom || seed.size() != freedom || !q.allFinite() ||</div>
+<div class="line"><span class="lineno">  590</span>      !seed.allFinite() || !(seed.norm() &gt; 0.0)) {</div>
+<div class="line"><span class="lineno">  591</span>    <span class="keywordflow">throw</span> std::invalid_argument(</div>
+<div class="line"><span class="lineno">  592</span>        <span class="stringliteral">&quot;tunnelling: matrix-free lowest mode needs finite matching vectors&quot;</span>);</div>
+<div class="line"><span class="lineno">  593</span>  }</div>
+<div class="line"><span class="lineno">  594</span>  <span class="keywordflow">return</span> <a class="code hl_function" href="#a4f6d2b53f6c7e30dfb76c57e53389915">lowestMode</a>(<a class="code hl_function" href="#a99672ae15b36887ee62a8ca1e8ce9cf8">hessianProductAt</a>(q), seed, <a class="code hl_typedef" href="Eigen_8h.html#a45bb4cbce093fca4dfb193d3f649da30">MatrixXd</a>(freedom, 0));</div>
+<div class="line"><span class="lineno">  595</span>}</div>
+</div><!-- fragment -->
+</div>
+</div>
+<a id="a61b348b98ad9da22fcfb46b845977e2a" name="a61b348b98ad9da22fcfb46b845977e2a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a61b348b98ad9da22fcfb46b845977e2a">&#9670;&#160;</a></span>reportFiniteDifferenceFallback()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void eonc::TunnelingJobContext::reportFiniteDifferenceFallback </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="TunnelingJobSupport_8cpp_source.html#l00429">429</a> of file <a class="el" href="TunnelingJobSupport_8cpp_source.html">TunnelingJobSupport.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  429</span>                                                         {</div>
+<div class="line"><span class="lineno">  430</span>  <span class="keywordflow">if</span> (!<a class="code hl_variable" href="#a066e52e3ce9176c8b425c381a32c10db">reportedFiniteDifferenceFallback_</a>) {</div>
+<div class="line"><span class="lineno">  431</span>    <a class="code hl_define" href="EonLogger_8h.html#a85fddaf0620c36ee3fcf865df53a9327">EONC_LOG_WARNING</a>(</div>
+<div class="line"><span class="lineno">  432</span>        <span class="stringliteral">&quot;[Tunnelling] potential has no analytic mass-weighted &quot;</span></div>
+<div class="line"><span class="lineno">  433</span>        <span class="stringliteral">&quot;Hessian-vector product; using {} finite-difference Hessians with &quot;</span></div>
+<div class="line"><span class="lineno">  434</span>        <span class="stringliteral">&quot;finite_difference={:.8g}&quot;</span>,</div>
+<div class="line"><span class="lineno">  435</span>        <a class="code hl_variable" href="#af97d9c9a8a779994d43396fa714b4237">finiteDifferenceParameters_</a>.hessian_options().fd_scheme,</div>
+<div class="line"><span class="lineno">  436</span>        <a class="code hl_variable" href="#a6c711a800805154074e204b136bdf53a">parameters_</a>.main_options().finiteDifference);</div>
+<div class="line"><span class="lineno">  437</span>    <a class="code hl_variable" href="#a066e52e3ce9176c8b425c381a32c10db">reportedFiniteDifferenceFallback_</a> = <span class="keyword">true</span>;</div>
+<div class="line"><span class="lineno">  438</span>  }</div>
+<div class="line"><span class="lineno">  439</span>}</div>
+<div class="ttc" id="aEonLogger_8h_html_a85fddaf0620c36ee3fcf865df53a9327"><div class="ttname"><a href="EonLogger_8h.html#a85fddaf0620c36ee3fcf865df53a9327">EONC_LOG_WARNING</a></div><div class="ttdeci">#define EONC_LOG_WARNING(...)</div><div class="ttdef"><b>Definition</b> <a href="EonLogger_8h_source.html#l00466">EonLogger.h:466</a></div></div>
+<div class="ttc" id="aclasseonc_1_1TunnelingJobContext_html_a066e52e3ce9176c8b425c381a32c10db"><div class="ttname"><a href="#a066e52e3ce9176c8b425c381a32c10db">eonc::TunnelingJobContext::reportedFiniteDifferenceFallback_</a></div><div class="ttdeci">bool reportedFiniteDifferenceFallback_</div><div class="ttdef"><b>Definition</b> <a href="TunnelingJobSupport_8h_source.html#l00144">TunnelingJobSupport.h:144</a></div></div>
+</div><!-- fragment -->
+</div>
+</div>
+<a id="a07b857f3ff4a0284b8bc3312f1e33cd7" name="a07b857f3ff4a0284b8bc3312f1e33cd7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a07b857f3ff4a0284b8bc3312f1e33cd7">&#9670;&#160;</a></span>ringHessianProducts()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="namespaceeonc_1_1tunneling.html#a4b2310049dda1d2509e15e0ef51b9a35">tunneling::RingHessianProducts</a> eonc::TunnelingJobContext::ringHessianProducts </td>
+          <td>(</td>
+          <td class="paramtype">const std::vector&lt; VectorXd &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>beads</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="TunnelingJobSupport_8cpp_source.html#l00472">472</a> of file <a class="el" href="TunnelingJobSupport_8cpp_source.html">TunnelingJobSupport.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  472</span>                                                                         {</div>
+<div class="line"><span class="lineno">  473</span>  <span class="keywordflow">if</span> (!<a class="code hl_variable" href="#a6125fa9155d8d8cd8d26e43f22a5e5c1">potential_</a>-&gt;supportsMassWeightedHessianVectorProduct()) {</div>
+<div class="line"><span class="lineno">  474</span>    std::vector&lt;MatrixXd&gt; matrices;</div>
+<div class="line"><span class="lineno">  475</span>    matrices.reserve(beads.size());</div>
+<div class="line"><span class="lineno">  476</span>    <span class="keywordflow">for</span> (<span class="keyword">const</span> VectorXd &amp;q : beads) {</div>
+<div class="line"><span class="lineno">  477</span>      matrices.push_back(<a class="code hl_function" href="#aa71e745669afda6be309b485e29a1ec1">hessian</a>(q, <span class="keyword">false</span>));</div>
+<div class="line"><span class="lineno">  478</span>    }</div>
+<div class="line"><span class="lineno">  479</span>    <span class="keywordflow">return</span> [matrices = std::move(matrices), count = <a class="code hl_variable" href="#a5d7a24c53105182bed1d7c1b90db9ba9">products_</a>](</div>
+<div class="line"><span class="lineno">  480</span>               <span class="keyword">const</span> std::vector&lt;VectorXd&gt; &amp;v, std::vector&lt;VectorXd&gt; &amp;out) {</div>
+<div class="line"><span class="lineno">  481</span>      <span class="keywordflow">if</span> (v.size() != matrices.size()) {</div>
+<div class="line"><span class="lineno">  482</span>        <span class="keywordflow">throw</span> std::invalid_argument(</div>
+<div class="line"><span class="lineno">  483</span>            <span class="stringliteral">&quot;tunnelling: ring vector does not match the beads&quot;</span>);</div>
+<div class="line"><span class="lineno">  484</span>      }</div>
+<div class="line"><span class="lineno">  485</span>      out.resize(v.size());</div>
+<div class="line"><span class="lineno">  486</span>      <span class="keywordflow">for</span> (<span class="keywordtype">size_t</span> j = 0; j &lt; v.size(); ++j) {</div>
+<div class="line"><span class="lineno">  487</span>        <span class="keywordflow">if</span> (v[j].size() != matrices[j].cols()) {</div>
+<div class="line"><span class="lineno">  488</span>          <span class="keywordflow">throw</span> std::invalid_argument(</div>
+<div class="line"><span class="lineno">  489</span>              <span class="stringliteral">&quot;tunnelling: ring Hessian direction has the wrong size&quot;</span>);</div>
+<div class="line"><span class="lineno">  490</span>        }</div>
+<div class="line"><span class="lineno">  491</span>        out[j] = matrices[j] * v[j];</div>
+<div class="line"><span class="lineno">  492</span>      }</div>
+<div class="line"><span class="lineno">  493</span>      count-&gt;fetch_add(<span class="keyword">static_cast&lt;</span><span class="keywordtype">long</span><span class="keyword">&gt;</span>(v.size()), std::memory_order_relaxed);</div>
+<div class="line"><span class="lineno">  494</span>    };</div>
+<div class="line"><span class="lineno">  495</span>  }</div>
+<div class="line"><span class="lineno">  496</span>  <span class="keywordflow">if</span> (<a class="code hl_variable" href="#a603f1e9cf141ada8b63c8f18e2be70b5">hessianProductThreads_</a> &gt; 1) {</div>
+<div class="line"><span class="lineno">  497</span>    <span class="keyword">const</span> <span class="keywordtype">long</span> threads =</div>
+<div class="line"><span class="lineno">  498</span>        std::min(<a class="code hl_variable" href="#a603f1e9cf141ada8b63c8f18e2be70b5">hessianProductThreads_</a>, <span class="keyword">static_cast&lt;</span><span class="keywordtype">long</span><span class="keyword">&gt;</span>(beads.size()));</div>
+<div class="line"><span class="lineno">  499</span>    std::vector&lt;std::shared_ptr&lt;Potential&gt;&gt; potentials;</div>
+<div class="line"><span class="lineno">  500</span>    potentials.reserve(<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(threads));</div>
+<div class="line"><span class="lineno">  501</span>    <span class="keywordflow">for</span> (<span class="keywordtype">long</span> thread = 0; thread &lt; threads; ++thread) {</div>
+<div class="line"><span class="lineno">  502</span>      std::shared_ptr&lt;Potential&gt; clone =</div>
+<div class="line"><span class="lineno">  503</span>          <a class="code hl_function" href="namespaceeonc_1_1helpers.html#a56fd7848b77f2534f775dd826f801745">helpers::makeImagePotential</a>(*<a class="code hl_variable" href="#a6125fa9155d8d8cd8d26e43f22a5e5c1">potential_</a>, <a class="code hl_variable" href="#a6c711a800805154074e204b136bdf53a">parameters_</a>);</div>
+<div class="line"><span class="lineno">  504</span>      <span class="keywordflow">if</span> (!clone-&gt;supportsMassWeightedHessianVectorProduct()) {</div>
+<div class="line"><span class="lineno">  505</span>        <span class="keywordflow">throw</span> HessianVectorProductUnavailableError(</div>
+<div class="line"><span class="lineno">  506</span>            <span class="stringliteral">&quot;tunnelling: a potential clone has no exact mass-weighted &quot;</span></div>
+<div class="line"><span class="lineno">  507</span>            <span class="stringliteral">&quot;Hessian-vector product&quot;</span>);</div>
+<div class="line"><span class="lineno">  508</span>      }</div>
+<div class="line"><span class="lineno">  509</span>      potentials.push_back(std::move(clone));</div>
+<div class="line"><span class="lineno">  510</span>    }</div>
+<div class="line"><span class="lineno">  511</span>    std::vector&lt;std::shared_ptr&lt;Matter&gt;&gt; matters;</div>
+<div class="line"><span class="lineno">  512</span>    matters.reserve(beads.size());</div>
+<div class="line"><span class="lineno">  513</span>    <span class="keywordflow">for</span> (<span class="keyword">const</span> VectorXd &amp;q : beads) {</div>
+<div class="line"><span class="lineno">  514</span>      <span class="keyword">auto</span> matter = std::make_shared&lt;Matter&gt;(<a class="code hl_variable" href="#a425aad000b9fdc87339c9a9390d7215b">reference_</a>);</div>
+<div class="line"><span class="lineno">  515</span>      <a class="code hl_variable" href="#a2d09363ae45726f6b3bfcb500e157914">coordinates_</a>.place(q, *matter);</div>
+<div class="line"><span class="lineno">  516</span>      matters.push_back(std::move(matter));</div>
+<div class="line"><span class="lineno">  517</span>    }</div>
+<div class="line"><span class="lineno">  518</span>    <span class="keyword">const</span> VectorXi freeAtoms = <a class="code hl_variable" href="#a2d09363ae45726f6b3bfcb500e157914">coordinates_</a>.freeAtoms();</div>
+<div class="line"><span class="lineno">  519</span>    <span class="keyword">const</span> <span class="keywordtype">long</span> freedom = <a class="code hl_variable" href="#a2d09363ae45726f6b3bfcb500e157914">coordinates_</a>.dimension();</div>
+<div class="line"><span class="lineno">  520</span>    <span class="keyword">const</span> <span class="keyword">auto</span> count = <a class="code hl_variable" href="#a5d7a24c53105182bed1d7c1b90db9ba9">products_</a>;</div>
+<div class="line"><span class="lineno">  521</span>    <span class="keywordflow">return</span> [potentials = std::move(potentials), matters = std::move(matters),</div>
+<div class="line"><span class="lineno">  522</span>            freeAtoms, freedom, count, threads](<span class="keyword">const</span> std::vector&lt;VectorXd&gt; &amp;v,</div>
+<div class="line"><span class="lineno">  523</span>                                                std::vector&lt;VectorXd&gt; &amp;out) {</div>
+<div class="line"><span class="lineno">  524</span>      <span class="keywordflow">if</span> (v.size() != matters.size()) {</div>
+<div class="line"><span class="lineno">  525</span>        <span class="keywordflow">throw</span> std::invalid_argument(</div>
+<div class="line"><span class="lineno">  526</span>            <span class="stringliteral">&quot;tunnelling: ring vector does not match the beads&quot;</span>);</div>
+<div class="line"><span class="lineno">  527</span>      }</div>
+<div class="line"><span class="lineno">  528</span>      out.resize(v.size());</div>
+<div class="line"><span class="lineno">  529</span>      std::vector&lt;std::exception_ptr&gt; failures(<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(threads));</div>
+<div class="line"><span class="lineno">  530</span>      std::vector&lt;std::jthread&gt; workers;</div>
+<div class="line"><span class="lineno">  531</span>      workers.reserve(<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(threads));</div>
+<div class="line"><span class="lineno">  532</span>      <span class="keywordflow">for</span> (<span class="keywordtype">long</span> thread = 0; thread &lt; threads; ++thread) {</div>
+<div class="line"><span class="lineno">  533</span>        workers.emplace_back([&amp;, thread]() {</div>
+<div class="line"><span class="lineno">  534</span>          <span class="keywordflow">try</span> {</div>
+<div class="line"><span class="lineno">  535</span>            <span class="keywordflow">for</span> (<span class="keywordtype">size_t</span> j = <span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(thread); j &lt; v.size();</div>
+<div class="line"><span class="lineno">  536</span>                 j += <span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(threads)) {</div>
+<div class="line"><span class="lineno">  537</span>              out[j] = potentials[<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(thread)]</div>
+<div class="line"><span class="lineno">  538</span>                           -&gt;massWeightedHessianVectorProduct(*matters[j], v[j],</div>
+<div class="line"><span class="lineno">  539</span>                                                              freeAtoms);</div>
+<div class="line"><span class="lineno">  540</span>              count-&gt;fetch_add(1, std::memory_order_relaxed);</div>
+<div class="line"><span class="lineno">  541</span>              <span class="keywordflow">if</span> (out[j].size() != freedom || !out[j].allFinite()) {</div>
+<div class="line"><span class="lineno">  542</span>                <span class="keywordflow">throw</span> std::runtime_error(</div>
+<div class="line"><span class="lineno">  543</span>                    <span class="stringliteral">&quot;tunnelling: potential returned an invalid &quot;</span></div>
+<div class="line"><span class="lineno">  544</span>                    <span class="stringliteral">&quot;Hessian-vector product&quot;</span>);</div>
+<div class="line"><span class="lineno">  545</span>              }</div>
+<div class="line"><span class="lineno">  546</span>            }</div>
+<div class="line"><span class="lineno">  547</span>          } <span class="keywordflow">catch</span> (...) {</div>
+<div class="line"><span class="lineno">  548</span>            failures[<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(thread)] = std::current_exception();</div>
+<div class="line"><span class="lineno">  549</span>          }</div>
+<div class="line"><span class="lineno">  550</span>        });</div>
+<div class="line"><span class="lineno">  551</span>      }</div>
+<div class="line"><span class="lineno">  552</span>      workers.clear();</div>
+<div class="line"><span class="lineno">  553</span>      <span class="keywordflow">for</span> (<span class="keyword">const</span> std::exception_ptr &amp;failure : failures) {</div>
+<div class="line"><span class="lineno">  554</span>        <span class="keywordflow">if</span> (failure) {</div>
+<div class="line"><span class="lineno">  555</span>          std::rethrow_exception(failure);</div>
+<div class="line"><span class="lineno">  556</span>        }</div>
+<div class="line"><span class="lineno">  557</span>      }</div>
+<div class="line"><span class="lineno">  558</span>    };</div>
+<div class="line"><span class="lineno">  559</span>  }</div>
+<div class="line"><span class="lineno">  560</span>  std::vector&lt;tunneling::HessianProduct&gt; at;</div>
+<div class="line"><span class="lineno">  561</span>  at.reserve(beads.size());</div>
+<div class="line"><span class="lineno">  562</span>  <span class="keywordflow">for</span> (<span class="keyword">const</span> VectorXd &amp;q : beads) {</div>
+<div class="line"><span class="lineno">  563</span>    at.push_back(<a class="code hl_function" href="#a99672ae15b36887ee62a8ca1e8ce9cf8">hessianProductAt</a>(q));</div>
+<div class="line"><span class="lineno">  564</span>  }</div>
+<div class="line"><span class="lineno">  565</span>  <span class="keywordflow">return</span> [at = std::move(at)](<span class="keyword">const</span> std::vector&lt;VectorXd&gt; &amp;v,</div>
+<div class="line"><span class="lineno">  566</span>                              std::vector&lt;VectorXd&gt; &amp;out) {</div>
+<div class="line"><span class="lineno">  567</span>    <span class="keywordflow">if</span> (v.size() != at.size()) {</div>
+<div class="line"><span class="lineno">  568</span>      <span class="keywordflow">throw</span> std::invalid_argument(</div>
+<div class="line"><span class="lineno">  569</span>          <span class="stringliteral">&quot;tunnelling: ring vector does not match the beads&quot;</span>);</div>
+<div class="line"><span class="lineno">  570</span>    }</div>
+<div class="line"><span class="lineno">  571</span>    out.resize(v.size());</div>
+<div class="line"><span class="lineno">  572</span>    <span class="keywordflow">for</span> (<span class="keywordtype">size_t</span> j = 0; j &lt; v.size(); ++j) {</div>
+<div class="line"><span class="lineno">  573</span>      out[j] = at[j](v[j]);</div>
+<div class="line"><span class="lineno">  574</span>    }</div>
+<div class="line"><span class="lineno">  575</span>  };</div>
+<div class="line"><span class="lineno">  576</span>}</div>
+<div class="ttc" id="anamespaceeonc_1_1helpers_html_a56fd7848b77f2534f775dd826f801745"><div class="ttname"><a href="namespaceeonc_1_1helpers.html#a56fd7848b77f2534f775dd826f801745">eonc::helpers::makeImagePotential</a></div><div class="ttdeci">std::shared_ptr&lt; Potential &gt; makeImagePotential(const Potential &amp;pot, const Parameters &amp;params)</div><div class="ttdoc">A separate instance of pot for one image of a band, dimer or pair of minimizations: a clone when the ...</div><div class="ttdef"><b>Definition</b> <a href="Potential_8cpp_source.html#l00343">Potential.cpp:343</a></div></div>
+</div><!-- fragment -->
+</div>
+</div>
+<a id="a97dbee19ab03ca40b27cc5db3fb8b964" name="a97dbee19ab03ca40b27cc5db3fb8b964"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a97dbee19ab03ca40b27cc5db3fb8b964">&#9670;&#160;</a></span>rotationResidual()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">const std::array&lt; double, 3 &gt; &amp; eonc::TunnelingJobContext::rotationResidual </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="TunnelingJobSupport_8cpp_source.html#l00733">733</a> of file <a class="el" href="TunnelingJobSupport_8cpp_source.html">TunnelingJobSupport.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  733</span>                                                                       {</div>
+<div class="line"><span class="lineno">  734</span>  <span class="keywordflow">return</span> <a class="code hl_variable" href="#a24dd00aea682f48c5c96785ce5924403">rotationResidual_</a>;</div>
+<div class="line"><span class="lineno">  735</span>}</div>
+</div><!-- fragment -->
+</div>
+</div>
+<a id="a9604ee3eb7d79c4321ef6d42c9d97b30" name="a9604ee3eb7d79c4321ef6d42c9d97b30"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9604ee3eb7d79c4321ef6d42c9d97b30">&#9670;&#160;</a></span>rotationZero()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">const std::array&lt; bool, 3 &gt; &amp; eonc::TunnelingJobContext::rotationZero </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="TunnelingJobSupport_8cpp_source.html#l00729">729</a> of file <a class="el" href="TunnelingJobSupport_8cpp_source.html">TunnelingJobSupport.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  729</span>                                                                 {</div>
+<div class="line"><span class="lineno">  730</span>  <span class="keywordflow">return</span> <a class="code hl_variable" href="#a59824e04abf0d0501496daeab8922946">rotationZero_</a>;</div>
+<div class="line"><span class="lineno">  731</span>}</div>
+</div><!-- fragment -->
+</div>
+</div>
+<a id="a65b5a324642382b5aeaf5add898924cc" name="a65b5a324642382b5aeaf5add898924cc"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a65b5a324642382b5aeaf5add898924cc">&#9670;&#160;</a></span>usesFiniteDifferenceHessianFallback()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool eonc::TunnelingJobContext::usesFiniteDifferenceHessianFallback </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="TunnelingJobSupport_8cpp_source.html#l00578">578</a> of file <a class="el" href="TunnelingJobSupport_8cpp_source.html">TunnelingJobSupport.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  578</span>                                                                             {</div>
+<div class="line"><span class="lineno">  579</span>  <span class="keywordflow">return</span> !<a class="code hl_variable" href="#a6125fa9155d8d8cd8d26e43f22a5e5c1">potential_</a>-&gt;supportsMassWeightedHessianVectorProduct();</div>
+<div class="line"><span class="lineno">  580</span>}</div>
+</div><!-- fragment -->
+</div>
+</div>
+<a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
+<a id="a2d09363ae45726f6b3bfcb500e157914" name="a2d09363ae45726f6b3bfcb500e157914"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2d09363ae45726f6b3bfcb500e157914">&#9670;&#160;</a></span>coordinates_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classeonc_1_1MassWeighted.html">MassWeighted</a> eonc::TunnelingJobContext::coordinates_</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="TunnelingJobSupport_8h_source.html#l00139">139</a> of file <a class="el" href="TunnelingJobSupport_8h_source.html">TunnelingJobSupport.h</a>.</p>
+
+</div>
+</div>
+<a id="af97d9c9a8a779994d43396fa714b4237" name="af97d9c9a8a779994d43396fa714b4237"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af97d9c9a8a779994d43396fa714b4237">&#9670;&#160;</a></span>finiteDifferenceParameters_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classParameters.html">Parameters</a> eonc::TunnelingJobContext::finiteDifferenceParameters_</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The rate takes the product of every replica <a class="el" href="classeonc_1_1Hessian.html">Hessian</a>, so an unset fd_scheme takes central differences, as in the instanton job. </p>
+
+<p class="definition">Definition at line <a class="el" href="TunnelingJobSupport_8h_source.html#l00136">136</a> of file <a class="el" href="TunnelingJobSupport_8h_source.html">TunnelingJobSupport.h</a>.</p>
+
+</div>
+</div>
+<a id="a515f6ce0000bce14fb86db24f6fbe4cb" name="a515f6ce0000bce14fb86db24f6fbe4cb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a515f6ce0000bce14fb86db24f6fbe4cb">&#9670;&#160;</a></span>forwardNonPeriodicCell_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool eonc::TunnelingJobContext::forwardNonPeriodicCell_ {false}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="TunnelingJobSupport_8h_source.html#l00145">145</a> of file <a class="el" href="TunnelingJobSupport_8h_source.html">TunnelingJobSupport.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  145</span>{<span class="keyword">false</span>};</div>
+</div><!-- fragment -->
+</div>
+</div>
+<a id="a603f1e9cf141ada8b63c8f18e2be70b5" name="a603f1e9cf141ada8b63c8f18e2be70b5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a603f1e9cf141ada8b63c8f18e2be70b5">&#9670;&#160;</a></span>hessianProductThreads_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">long eonc::TunnelingJobContext::hessianProductThreads_ {1}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="TunnelingJobSupport_8h_source.html#l00146">146</a> of file <a class="el" href="TunnelingJobSupport_8h_source.html">TunnelingJobSupport.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  146</span>{1};</div>
+</div><!-- fragment -->
+</div>
+</div>
+<a id="a6c711a800805154074e204b136bdf53a" name="a6c711a800805154074e204b136bdf53a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6c711a800805154074e204b136bdf53a">&#9670;&#160;</a></span>parameters_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">const <a class="el" href="classParameters.html">Parameters</a>&amp; eonc::TunnelingJobContext::parameters_</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="TunnelingJobSupport_8h_source.html#l00133">133</a> of file <a class="el" href="TunnelingJobSupport_8h_source.html">TunnelingJobSupport.h</a>.</p>
+
+</div>
+</div>
+<a id="ae71465fd572fb7a59977c4bf9c916de4" name="ae71465fd572fb7a59977c4bf9c916de4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae71465fd572fb7a59977c4bf9c916de4">&#9670;&#160;</a></span>pool_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::vector&lt;std::unique_ptr&lt;<a class="el" href="classMatter.html">Matter</a>&gt; &gt; eonc::TunnelingJobContext::pool_</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="TunnelingJobSupport_8h_source.html#l00140">140</a> of file <a class="el" href="TunnelingJobSupport_8h_source.html">TunnelingJobSupport.h</a>.</p>
+
+</div>
+</div>
+<a id="a6125fa9155d8d8cd8d26e43f22a5e5c1" name="a6125fa9155d8d8cd8d26e43f22a5e5c1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6125fa9155d8d8cd8d26e43f22a5e5c1">&#9670;&#160;</a></span>potential_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::shared_ptr&lt;<a class="el" href="classeonc_1_1Potential.html">Potential</a>&gt; eonc::TunnelingJobContext::potential_</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="TunnelingJobSupport_8h_source.html#l00137">137</a> of file <a class="el" href="TunnelingJobSupport_8h_source.html">TunnelingJobSupport.h</a>.</p>
+
+</div>
+</div>
+<a id="a5d7a24c53105182bed1d7c1b90db9ba9" name="a5d7a24c53105182bed1d7c1b90db9ba9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5d7a24c53105182bed1d7c1b90db9ba9">&#9670;&#160;</a></span>products_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::shared_ptr&lt;std::atomic&lt;long&gt; &gt; eonc::TunnelingJobContext::products_</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<b>Initial value:</b><div class="fragment"><div class="line">{</div>
+<div class="line">      std::make_shared&lt;std::atomic&lt;long&gt;&gt;(0)}</div>
+</div><!-- fragment -->
+<p class="definition">Definition at line <a class="el" href="TunnelingJobSupport_8h_source.html#l00147">147</a> of file <a class="el" href="TunnelingJobSupport_8h_source.html">TunnelingJobSupport.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  147</span>                                          {</div>
+<div class="line"><span class="lineno">  148</span>      std::make_shared&lt;std::atomic&lt;long&gt;&gt;(0)};</div>
+</div><!-- fragment -->
+</div>
+</div>
+<a id="a425aad000b9fdc87339c9a9390d7215b" name="a425aad000b9fdc87339c9a9390d7215b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a425aad000b9fdc87339c9a9390d7215b">&#9670;&#160;</a></span>reference_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classMatter.html">Matter</a> eonc::TunnelingJobContext::reference_</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="TunnelingJobSupport_8h_source.html#l00138">138</a> of file <a class="el" href="TunnelingJobSupport_8h_source.html">TunnelingJobSupport.h</a>.</p>
+
+</div>
+</div>
+<a id="a066e52e3ce9176c8b425c381a32c10db" name="a066e52e3ce9176c8b425c381a32c10db"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a066e52e3ce9176c8b425c381a32c10db">&#9670;&#160;</a></span>reportedFiniteDifferenceFallback_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool eonc::TunnelingJobContext::reportedFiniteDifferenceFallback_ {false}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="TunnelingJobSupport_8h_source.html#l00144">144</a> of file <a class="el" href="TunnelingJobSupport_8h_source.html">TunnelingJobSupport.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  144</span>{<span class="keyword">false</span>};</div>
+</div><!-- fragment -->
+</div>
+</div>
+<a id="a24dd00aea682f48c5c96785ce5924403" name="a24dd00aea682f48c5c96785ce5924403"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a24dd00aea682f48c5c96785ce5924403">&#9670;&#160;</a></span>rotationResidual_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::array&lt;double, 3&gt; eonc::TunnelingJobContext::rotationResidual_ {{0.0, 0.0, 0.0}}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="TunnelingJobSupport_8h_source.html#l00142">142</a> of file <a class="el" href="TunnelingJobSupport_8h_source.html">TunnelingJobSupport.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  142</span>{{0.0, 0.0, 0.0}};</div>
+</div><!-- fragment -->
+</div>
+</div>
+<a id="a7c0bfe4214b687fe4f5800256cf688a5" name="a7c0bfe4214b687fe4f5800256cf688a5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7c0bfe4214b687fe4f5800256cf688a5">&#9670;&#160;</a></span>rotationsKnown_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool eonc::TunnelingJobContext::rotationsKnown_ {false}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="TunnelingJobSupport_8h_source.html#l00143">143</a> of file <a class="el" href="TunnelingJobSupport_8h_source.html">TunnelingJobSupport.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  143</span>{<span class="keyword">false</span>};</div>
+</div><!-- fragment -->
+</div>
+</div>
+<a id="a59824e04abf0d0501496daeab8922946" name="a59824e04abf0d0501496daeab8922946"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a59824e04abf0d0501496daeab8922946">&#9670;&#160;</a></span>rotationZero_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::array&lt;bool, 3&gt; eonc::TunnelingJobContext::rotationZero_ {{false, false, false}}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="TunnelingJobSupport_8h_source.html#l00141">141</a> of file <a class="el" href="TunnelingJobSupport_8h_source.html">TunnelingJobSupport.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  141</span>{{<span class="keyword">false</span>, <span class="keyword">false</span>, <span class="keyword">false</span>}};</div>
+</div><!-- fragment -->
+</div>
+</div>
+<hr/>The documentation for this class was generated from the following files:<ul>
+<li>/home/runner/work/eOn/eOn/include/eon/<a class="el" href="TunnelingJobSupport_8h_source.html">TunnelingJobSupport.h</a></li>
+<li>/home/runner/work/eOn/eOn/client/<a class="el" href="TunnelingJobSupport_8cpp_source.html">TunnelingJobSupport.cpp</a></li>
+</ul>
+</div><!-- contents -->
+<footer>    <div class="manual-services" role="group" aria-label="Reading, citations and statistics">
+      <a href="https://antics.turtletech.us/share/77d22360-dabe-4cf4-aeb5-287b1bd3b71f">
+        <img src="../_static/badges/antics-badge.svg" alt="Stats by Antics" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <a href="https://scimap.rgoswami.me/reports/eOn#adoption">
+        <img src="../_static/badges/meerkat-badge.svg" alt="Tracked with Meerkat" width="188" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <a href="https://scimap.rgoswami.me/reports/eOn#citation">
+        <img src="../_static/badges/ookcite-badge.svg" alt="Cite with OokCite" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <a href="https://snapper.turtletech.us/community/">
+        <img src="../_static/badges/snapper-badge.svg" alt="Read with Snapper" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <button type="button" class="sembr-toggle" aria-pressed="false">
+        One sentence per line <span class="sembr-state">off</span>
+      </button>
+      <a class="service-provider" href="https://turtletech.us/">TurtleTech ehf</a>
+      <a class="service-provider" href="https://www.netlify.com/">Hosted by Netlify</a>
+    </div></footer></div><!-- doc-content -->
+<div id="page-nav" class="page-nav-panel">
+<div id="page-nav-resize-handle"></div>
+<div id="page-nav-tree">
+<div id="page-nav-contents">
+</div><!-- page-nav-contents -->
+</div><!-- page-nav-tree -->
+</div><!-- page-nav -->
+</div><!-- container -->
+<!-- Copyright 2020–2026 Rohit Goswami <rog32@hi.is>
+     Licensed under the Apache License, Version 2.0 (the "License");
+     you may not use this file except in compliance with the License.
+     You may obtain a copy of the License at
+     http://www.apache.org/licenses/LICENSE-2.0
+     Unless required by applicable law or agreed to in writing, software
+     distributed under the License is distributed on an "AS IS" BASIS,
+     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+     See the License for the specific language governing permissions and
+     limitations under the License. -->
+<!-- HTML footer for doxygen >= 1.17 (tested with 1.17.0 and 1.18.0) -->
+<!-- Doxygen already closed #doc-content and #container before this template. -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a href="namespaceeonc.html">eonc</a></li><li class="navelem"><a href="classeonc_1_1TunnelingJobContext.html">TunnelingJobContext</a></li>
+    <li class="footer">Generated by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.17.0 </li>
+  </ul>
+</div>
+<div class="doxyyoda-attrib" role="contentinfo">
+  <span class="doxyyoda-attrib__item">
+    <span>Generated by <a href="https://www.doxygen.org/index.html">Doxygen 1.17.0</a></span>
+  </span>
+  <span class="doxyyoda-attrib__item">
+    <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7,20H4V4h3V20z M14,20h-3V12h3V20z M21,20h-3V8h3V20z"/></svg>
+    <span>Analytics by <a href="https://antics.turtletech.us/" target="_blank" rel="noopener noreferrer">Antics</a></span>
+  </span>
+  <span class="doxyyoda-attrib__item">
+    <span>provided by</span>
+    <span class="doxyyoda-attrib__brand">
+      <svg xmlns="http://www.w3.org/2000/svg" width="1.4em" height="1.4em" viewBox="0 0 64 64" aria-hidden="true"><g fill-rule="evenodd"><ellipse cx="32" cy="11" fill="#80D25B" rx="7" ry="9"/><path fill="#80D25B" d="M20.3,46c0,0-3.2,9.9.3,13.8c3.5,3.9 6.1,3.4 6.1-6C26.8,44.3 20.3,46 20.3,46Z"/><path fill="#80D25B" d="M38.3,46c0,0-3.2,9.9.4,13.8c3.5,3.9 6.1,3.4 6.1-6C44.8,44.3 38.3,46 38.3,46Z" transform="matrix(-1 0 0 1 81.8 0)"/><path fill="#80D25B" d="M20.6,21.2c0,0-6.7-5.8-10.5-5.2C6.2,16.7 6,22.2 6,24c0,1.8 1.8,13.3 3.8,12.5c2-0.8 4-8.5 4-8.5c1.9,2.3 4.8,2.5 4.8,2.5L20.6,21.2Z"/><path fill="#80D25B" d="M57.6,21.2c0,0-6.6-5.8-10.5-5.2C43.2,16.7 43,22.2 43,24c0,1.8 1.8,13.3 3.8,12.5c2-0.8 4-8.5 4-8.5c1.9,2.3 4.8,2.5 4.8,2.5L57.6,21.2Z" transform="matrix(-1 0 0 1 100.623 0)"/><path fill="#BD7575" stroke="#595959" stroke-linecap="round" stroke-width="2" d="M32,53C40.8,53 48,44.5 48,34C48,23.5 46.7,17 32,17C17.3,17 16,23.5 16,34C16,44.5 23.2,53 32,53Z"/><polygon fill="#BD7575" stroke="#595959" stroke-linecap="round" stroke-width="2" points="32 22 38.9 26 38.9 34 32 38 25.1 34 25.1 26"/><path stroke="#595959" stroke-linecap="round" stroke-width="2" d="M30,8C28.9,8 28,8.9 28,10"/><path stroke="#595959" stroke-linecap="round" stroke-width="2" d="M36,8C34.9,8 34,8.9 34,10" transform="matrix(-1 0 0 1 70 0)"/><path stroke="#595959" stroke-linecap="round" stroke-width="2" d="M32.1,38.2L32.1,52.4M32,21.7L32,17M25.2,26L17.7,23.1M25.1,34.2L16.8,38.9"/><path stroke="#595959" stroke-linecap="round" stroke-width="2" d="M46.2,26L38.7,23.1" transform="matrix(-1 0 0 1 84.951 0)"/><path stroke="#595959" stroke-linecap="round" stroke-width="2" d="M47.1,34.2L38.8,38.9" transform="matrix(-1 0 0 1 85.891 0)"/></g></svg>
+      <a href="https://turtletech.us/" target="_blank" rel="noopener noreferrer">TurtleTech ehf</a>
+    </span>
+  </span>
+</div>
+</div><!-- close .grid-contents (opened in header.html) -->
+</body>
+</html>

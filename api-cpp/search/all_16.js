@@ -43,6 +43,7 @@ var searchData=
   ['useperiodicboundaries_40',['usePeriodicBoundaries',['../classeonc_1_1Matter.html#aaf6a7b6df1641c0e351abefb3bf5f6bd',1,'eonc::Matter::usePeriodicBoundaries'],['../classMatter.html#aaf6a7b6df1641c0e351abefb3bf5f6bd',1,'Matter::usePeriodicBoundaries']]],
   ['user_5f_41',['user_',['../classeonc_1_1HostSurfacePotential.html#a4d9b3ecc02b31a644ac2b3b1e2327907',1,'eonc::HostSurfacePotential']]],
   ['usesalternativerotation_42',['usesAlternativeRotation',['../namespaceeonc.html#a5b795f46811b90d51ec4a80335871aeb',1,'eonc']]],
-  ['usesprecon_43',['usesPrecon',['../classeonc_1_1LBFGS.html#a9d87a97212fc8d680e76cd59b1ecf1cc',1,'eonc::LBFGS']]],
-  ['useswolfelbfgs_44',['usesWolfeLbfgs',['../classeonc_1_1XtsciOptimizer.html#adcb0fffd876865195b4a624dfc443060',1,'eonc::XtsciOptimizer::usesWolfeLbfgs()'],['../classXtsciOptimizer.html#adcb0fffd876865195b4a624dfc443060',1,'XtsciOptimizer::usesWolfeLbfgs()']]]
+  ['usesfinitedifferencehessianfallback_43',['usesFiniteDifferenceHessianFallback',['../classeonc_1_1TunnelingJobContext.html#a65b5a324642382b5aeaf5add898924cc',1,'eonc::TunnelingJobContext']]],
+  ['usesprecon_44',['usesPrecon',['../classeonc_1_1LBFGS.html#a9d87a97212fc8d680e76cd59b1ecf1cc',1,'eonc::LBFGS']]],
+  ['useswolfelbfgs_45',['usesWolfeLbfgs',['../classeonc_1_1XtsciOptimizer.html#adcb0fffd876865195b4a624dfc443060',1,'eonc::XtsciOptimizer::usesWolfeLbfgs()'],['../classXtsciOptimizer.html#adcb0fffd876865195b4a624dfc443060',1,'XtsciOptimizer::usesWolfeLbfgs()']]]
 ];

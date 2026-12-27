@@ -127,8 +127,20 @@ configure error. ``-Dwith_xtsci=true`` is the deprecated spelling of
 ``enabled``. The client needs rgmin 0.4.0 or newer, installed with
 
 ```{code-block} bash
-cargo cinstall --release --features capi --prefix="$PREFIX"
+cargo cinstall --release --features capi,highs \
+  --prefix="$PREFIX" --libdir="$PREFIX/lib"
 ```
+
+Without ``--libdir``, Debian and Ubuntu get the library in
+``lib/x86_64-linux-gnu``, where the ``pkg-config`` of the Pixi environments
+does not find it.
+
+The ``highs`` feature compiles the HiGHS solver into rgmin. It needs CMake, a
+C++ compiler and libclang (``libclang`` on conda-forge). If the build does not
+find ``libclang.so``, set ``LIBCLANG_PATH`` to its directory. Without
+``highs`` rgmin builds too, but ``[Xtsci] highs = true`` stops the job, and
+rgmin cannot keep a step inside bounds. The fits of a current gpridge need
+those bounds, and gpridge uses an installed rgmin when pkg-config finds one.
 
 rgmin 0.5.0 and newer install the C header and its DLPack dependency.
 With an older checkout that generates its header, copy the C++-compatible

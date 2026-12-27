@@ -2,7 +2,7 @@
 <html lang="en" data-accent-color="teal" data-content_root="../">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Tunnelling splittings - eOn</title><link rel="shortcut icon" href="../_static/favicon.ico"/><link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="Prefactor" href="prefactor.html" /><link rel="prev" title="Line-integral NEB (LI-NEB)" href="lineb.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Tunnelling splittings - eOn</title><link rel="shortcut icon" href="../_static/favicon.ico"/><link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="Line-integral tunnelling" href="line_integral_tunneling.html" /><link rel="prev" title="Line-integral NEB (LI-NEB)" href="lineb.html" />
       <link rel="canonical" href="https://eondocs.org/user_guide/instanton.html" /><script>
     function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
     setColorMode(localStorage._theme||"auto");
@@ -195,6 +195,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l2 _expand"><a class="reference internal" href="finite_difference.html">Finite-difference curvature</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="lineb.html">Line-integral NEB (LI-NEB)</a></li>
 <li class="toctree-l2 current"><a class="current reference internal" href="#">Tunnelling splittings</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="line_integral_tunneling.html">Line-integral tunnelling</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="prefactor.html">Prefactor</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="akmc.html">Adaptive kinetic Monte Carlo</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="saddle_search.html">Saddle search</a></li>
@@ -554,7 +555,9 @@ ways:</p>
 </table>
 </div>
 <p>With <code class="docutils literal notranslate"><span class="pre">mode</span> <span class="pre">=</span> <span class="pre">rate</span></code> the same job estimates the thermal rate through a saddle
-instead of a splitting. That path is below.</p>
+instead of a splitting. That path is below.
+The alternative <a class="reference internal" href="line_integral_tunneling.html"><span class="doc">Line-integral tunnelling</span></a> job obtains the thermal
+instanton by energy-continuation LI-NEB and evaluates HQTST on that path.</p>
 <p>Energies are in eV, lengths in Å and masses in amu throughout, so
 mass-weighted lengths are in amu^0.5 Å.</p>
 <section id="wkb-along-a-neb-band">
@@ -562,7 +565,8 @@ mass-weighted lengths are in amu^0.5 Å.</p>
 <p>Every nudged elastic band (NEB) job writes <code class="docutils literal notranslate"><span class="pre">reaction_coordinate_mw</span></code>, the mass-weighted arc length, on
 each frame of <code class="docutils literal notranslate"><span class="pre">neb.con</span></code>. The first frame also carries the band’s Wentzel-Kramers-Brillouin (WKB) estimate.
 Every band variant eOn runs carries them, the off-path climbing image band
-<span id="id1">[<a class="reference internal" href="#id47" title="Rohit Goswami, Miha Gunde, and Hannes Jónsson. Enhanced climbing image nudged elastic band method with hessian eigenmode alignment. Frontiers in Chemistry, 14:1807063, 2026. arXiv:2601.12630, doi:10.3389/fchem.2026.1807063.">INST_GGJonsson26</a>]</span> among them. How eOn finds the
+<span id="id1">[<a class="reference internal" href="#id47" title="Rohit Goswami, Miha Gunde, and Hannes Jónsson. Enhanced climbing image nudged elastic band method with hessian eigenmode alignment. Frontiers in Chemistry, 14:1807063, 2026. arXiv:2601.12630, doi:10.3389/fchem.2026.1807063.">INST_GGJonsson26</a>]</span> among them, except the
+solid-state band, whose change of the cell has no mass here. How eOn finds the
 minima and saddles these jobs start from is set out in
 <span id="id2">Goswami [<a class="reference internal" href="#id44" title="Rohit Goswami. Efficient exploration of chemical kinetics. October 2025. arXiv:2510.21368, doi:10.48550/arXiv.2510.21368.">INST_Gos25</a>]</span>.
 The keys are:</p>
@@ -708,7 +712,7 @@ Hessian with every bead at a minimum.</p>
 </span><span data-line="13"><span class="na">springs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">trotter</span>
 </span><span data-line="14"><span class="na">beta_hbar_omega</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">30</span>
 </span><span data-line="15"><span class="na">force_tolerance</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">1e-3</span>
-</span><span data-line="16"><span class="c1">; one finite-difference Hessian every 4 beads, linear in between</span>
+</span><span data-line="16"><span class="c1">; one image Hessian every 4 beads, linear in between</span>
 </span><span data-line="17"><span class="na">hessian_stride</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">4</span>
 </span></pre></div>
 </div>
@@ -730,6 +734,11 @@ mode. Values above <span class="math notranslate nohighlight">\(10^3\)</span> me
 <span class="math notranslate nohighlight">\(\beta\hbar\)</span> is too short. With no atom fixed, the product is aligned
 to the reactant first: its mass-weighted mean displacement is removed, and
 for a cluster its best rotation as well.</p>
+<p>Image Hessians are assembled from the potential’s exact mass-weighted
+Hessian-vector product when it provides one, and from the configured
+finite-difference fallback otherwise. Existing results can therefore change
+when a coarse difference step previously biased the curvature; the exact
+product removes that step-size dependence.</p>
 <p>With that reactant rotation removed, each iteration evaluates every interior bead of the kink in one call. Under
 <code class="docutils literal notranslate"><span class="pre">[RgpotPot]</span> <span class="pre">ranks_per_image</span></code>, that call spreads the beads over the Car-Parrinello molecular dynamics (CPMD)
 calculator groups the same way a NEB spreads its images.</p>
@@ -928,6 +937,21 @@ stiffest mode. <code class="docutils literal notranslate"><span class="pre">hess
 stride keeps a Hessian on every stride-th bead and interpolates linearly
 between those anchors. That interpolation is an approximation: the rate
 formula uses the Hessian of every bead.</p>
+<p>Without an exact product, the reactant, saddle and bead Hessians are finite
+differences of step <code class="docutils literal notranslate"><span class="pre">[Main]</span> <span class="pre">finite_difference</span></code>. The instanton and
+line-integral tunnelling jobs take <code class="docutils literal notranslate"><span class="pre">central</span></code> differences unless you set
+<code class="docutils literal notranslate"><span class="pre">[Hessian]</span> <span class="pre">fd_scheme</span></code>; the other jobs that build a Hessian take <code class="docutils literal notranslate"><span class="pre">one_sided</span></code>.
+A value you set replaces that default:</p>
+<div class="highlight-ini notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="k">[Hessian]</span>
+</span><span data-line="2"><span class="na">fd_scheme</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">fourth</span>
+</span></pre></div>
+</div>
+<p>The error of <code class="docutils literal notranslate"><span class="pre">one_sided</span></code> grows with the step itself and enters the Hessian of
+every bead, so a small error of each Hessian becomes a large error of the
+rate. For H2 on Cu(110) (<code class="docutils literal notranslate"><span class="pre">potential</span> <span class="pre">=</span> <span class="pre">cuh2</span></code>, 64 beads, 100 K) and the default
+step of 0.01 Å, <code class="docutils literal notranslate"><span class="pre">one_sided</span></code> gives a rate 17.6 percent below that of <code class="docutils literal notranslate"><span class="pre">fourth</span></code>
+at 0.002 Å, and <code class="docutils literal notranslate"><span class="pre">central</span></code> one 1.2 percent above it. <code class="docutils literal notranslate"><span class="pre">central</span></code> costs no more
+here: the bead Hessians are a small part of the force calls.</p>
 <p><code class="docutils literal notranslate"><span class="pre">half_ring</span></code> defaults to enabled. On an even bead count the potential is
 evaluated from one turning point to the other and copied onto the mirror.
 The reaction coordinate on that half stays monotone, so the search cannot
@@ -1741,10 +1765,10 @@ normalization. Its <code class="docutils literal notranslate"><span class="pre">
         <span>Previous</span><div class="title">Line-integral NEB (LI-NEB)</div></div>
     </a>
   </div><div class="navigation-next">
-    <a href="prefactor.html">
+    <a href="line_integral_tunneling.html">
       <div class="page-info">
         <span>Next</span>
-        <div class="title">Prefactor</div>
+        <div class="title">Line-integral tunnelling</div>
       </div>
       <i class="i-lucide chevron-right"></i>
     </a>

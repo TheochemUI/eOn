@@ -195,6 +195,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l2 _expand"><a class="reference internal" href="../user_guide/finite_difference.html">Finite-difference curvature</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../user_guide/lineb.html">Line-integral NEB (LI-NEB)</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../user_guide/instanton.html">Tunnelling splittings</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../user_guide/line_integral_tunneling.html">Line-integral tunnelling</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../user_guide/prefactor.html">Prefactor</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../user_guide/akmc.html">Adaptive kinetic Monte Carlo</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../user_guide/saddle_search.html">Saddle search</a></li>
@@ -519,7 +520,7 @@ Morse, or the Fortran pots is added in rgpot, then selected from eOn.</p>
 into the single <code class="docutils literal notranslate"><span class="pre">librgpot</span></code> SONAME. Fortran kernels use the Fortran
 2018 layout already in that tree and keep their symbols hidden.</p></li>
 <li><p>Expose a C++ face (<code class="docutils literal notranslate"><span class="pre">force</span></code> / <code class="docutils literal notranslate"><span class="pre">energy</span></code>) and a small config struct.
-Neighbour finding goes through rgpot’s vesin cache, not a private
+Neighbour finding goes through <code class="docutils literal notranslate"><span class="pre">rgpot::nlist</span></code>, not a private
 pair loop.</p></li>
 <li><p>Pin a reference energy and force in an rgpot test.</p></li>
 </ol>

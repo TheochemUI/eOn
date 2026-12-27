@@ -195,6 +195,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l2 _expand"><a class="reference internal" href="../user_guide/finite_difference.html">Finite-difference curvature</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../user_guide/lineb.html">Line-integral NEB (LI-NEB)</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../user_guide/instanton.html">Tunnelling splittings</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../user_guide/line_integral_tunneling.html">Line-integral tunnelling</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../user_guide/prefactor.html">Prefactor</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../user_guide/akmc.html">Adaptive kinetic Monte Carlo</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../user_guide/saddle_search.html">Saddle search</a></li>
@@ -574,7 +575,7 @@ and readcon frame-cache corrections. To reproduce a calculation with
 3.7.0, build from the <code class="docutils literal notranslate"><span class="pre">v3.7.0</span></code> Git checkout as described in the
 <a class="reference external" href="https://eondocs.org/versions/v3.7.0/user_guide/lineb.html">3.7.0 guide</a>.
 The 3.7.0 PyPI source archive omitted both corrections.</p>
-<p>Use Rust 1.88 or newer, a C++ toolchain, and the native prerequisites in
+<p>Use Rust 1.91.1 or newer, a C++ toolchain, and the native prerequisites in
 <a class="reference internal" href="../install/index.html"><span class="doc">Installation</span></a>. Run these commands in a fresh Python environment:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">git<span class="w"> </span>clone<span class="w"> </span>--branch<span class="w"> </span>v3.7.1<span class="w"> </span>--depth<span class="w"> </span><span class="m">1</span><span class="w"> </span>https://github.com/TheochemUI/eOn.git
 </span><span data-line="2"><span class="nb">cd</span><span class="w"> </span>eOn
@@ -705,8 +706,9 @@ along the reaction path far enough to bracket the new turning surfaces.</p>
 molecular job. They express the paper’s dimensionless-action controls
 using a reference mass of 1 amu and eOn’s default <code class="docutils literal notranslate"><span class="pre">hbar</span> <span class="pre">=</span> <span class="pre">0.06466</span></code>.
 Section II.B aligns each molecular image with its preceding neighbor
-by a mass-weighted rigid fit. Select this convention with
-<code class="docutils literal notranslate"><span class="pre">adjacent_alignment</span> <span class="pre">=</span> <span class="pre">true</span></code>.</p>
+by a mass-weighted rigid fit. eOn does the same when <code class="docutils literal notranslate"><span class="pre">molecular</span> <span class="pre">=</span> <span class="pre">true</span></code>.
+Releases up to 3.9.0 need <code class="docutils literal notranslate"><span class="pre">adjacent_alignment</span> <span class="pre">=</span> <span class="pre">true</span></code> for it, so the example
+sets both keys.</p>
 <div class="highlight-ini notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="k">[Lineb]</span>
 </span><span data-line="2"><span class="na">molecular</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">true</span>
 </span><span data-line="3"><span class="na">adjacent_alignment</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">true</span>

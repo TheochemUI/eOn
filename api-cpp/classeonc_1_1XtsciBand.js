@@ -13,10 +13,10 @@ var classeonc_1_1XtsciBand =
     [ "xtsciSolidBandSurface", "classeonc_1_1XtsciBand.html#a50de03d5bb93ee10d905e3c022557d59", null ],
     [ "m_band", "classeonc_1_1XtsciBand.html#a81b2c74c485f46df6c0351b87a00e119", null ],
     [ "m_cell", "classeonc_1_1XtsciBand.html#aac517071ca7242491e3853f459db0b0a", null ],
+    [ "m_cellSign", "classeonc_1_1XtsciBand.html#aba1008e87a7fd278ae68d4855d1da85a", null ],
     [ "m_fixed", "classeonc_1_1XtsciBand.html#ac074e61dba4a60ed4c896533bb5118bf", null ],
     [ "m_maxMove", "classeonc_1_1XtsciBand.html#ac8856358569d1d02eea8adde44078f79", null ],
     [ "m_neb", "classeonc_1_1XtsciBand.html#a0926f776e6dc24a017b26048d53c458d", null ],
     [ "m_solid", "classeonc_1_1XtsciBand.html#ab5582ada971e2d0ff80a80dc74f12c00", null ],
-    [ "m_surfaceError", "classeonc_1_1XtsciBand.html#a3f0d3095c693ac4d24e7a4759a3d33b4", null ],
     [ "m_threads", "classeonc_1_1XtsciBand.html#a579c608b422f303ff67051eca4a2adf2", null ]
 ];

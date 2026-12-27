@@ -161,6 +161,15 @@ When `con2matter` reads a spec >= 2 frame containing single-axis masks (`1`,
 this bitmask rule so legacy `1`-for-fixed inputs are caught before relaxing
 unintended degrees of freedom.
 
+## Isotopes
+
+Line 9 holds one mass per type. `Matter` and `Structure` hold one mass per atom
+and hand it to the builder, which gives each mass of a symbol a type of its own.
+H and D in one structure are two types that both have the symbol `H`, and
+masses within 1e-8 u of each other are one type. The atom ids in column 5 put
+the atoms back in their order. The builder refuses an atom without a mass
+beside one of the same symbol that has a mass.
+
 ## CON version, labels and velocity units
 
 Client and server write CON version 4 and read versions 1 to 4. eOn 3.9 and
@@ -180,16 +189,19 @@ eOn's unit.
 
 ## Build requirements
 
-- **Rust** >= 1.88 (provided by pixi via conda-forge)
+- **Rust** >= 1.91.1 (provided by pixi via conda-forge)
 - **cbindgen** >= 0.29 (installed via `cargo install cbindgen`)
-- **Meson** >= 1.8.0
+- **Meson** >= 1.8.1
 - **CMake**, except on Windows: the gzip support of `readcon-core` builds
   zlib-ng with it
 
 The `readcon-core` library is fetched as a Meson subproject via
-`subprojects/readcon-core.wrap` and linked statically. The wrap pins v0.27.3,
-and `client/meson.build` asks for `>=0.27.3` on both resolution paths.
-`eon/fileio.py` needs the companion `readcon` package at `>=0.27.3,<0.28`.
+`subprojects/readcon-core.wrap` and linked statically. The wrap pins the
+released tag `v0.27.4`,
+and `client/meson.build` asks for `>=0.27.4` on both resolution paths.
+`eon/fileio.py` needs the companion `readcon` package. `pyproject.toml`,
+`pyproject-pyeonclient.toml`, `pixi.toml` and `environment.yml` ask for
+`>=0.27.4,<0.28`.
 
 The bounds keep the two sides on one CON version, because a CON file goes both
 ways: the client reads the `pos.con` of the server, and the server reads the

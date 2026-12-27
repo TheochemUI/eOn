@@ -195,6 +195,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l2 _expand"><a class="reference internal" href="../../../user_guide/finite_difference.html">Finite-difference curvature</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../../../user_guide/lineb.html">Line-integral NEB (LI-NEB)</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../../../user_guide/instanton.html">Tunnelling splittings</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../../user_guide/line_integral_tunneling.html">Line-integral tunnelling</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../../../user_guide/prefactor.html">Prefactor</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../../../user_guide/akmc.html">Adaptive kinetic Monte Carlo</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../../../user_guide/saddle_search.html">Saddle search</a></li>
@@ -427,6 +428,7 @@ data-aria-dark="Switch to auto color mode">
 </li>
 <li><a class="reference internal" href="#python-server">Python server</a></li>
 <li><a class="reference internal" href="#fixed-atom-column-bitmask-con-spec-version-2">Fixed-atom column bitmask (<code class="docutils literal notranslate"><span class="pre">con_spec_version</span> <span class="pre">&gt;=</span> <span class="pre">2</span></code>)</a></li>
+<li><a class="reference internal" href="#isotopes">Isotopes</a></li>
 <li><a class="reference internal" href="#con-version-labels-and-velocity-units">CON version, labels and velocity units</a></li>
 <li><a class="reference internal" href="#build-requirements">Build requirements</a></li>
 <li><a class="reference internal" href="#updating-the-subproject">Updating the subproject</a></li>
@@ -706,6 +708,15 @@ energy:</p>
 this bitmask rule so legacy <code class="docutils literal notranslate"><span class="pre">1</span></code>-for-fixed inputs are caught before relaxing
 unintended degrees of freedom.</p>
 </section>
+<section id="isotopes">
+<h2>Isotopes<a class="headerlink" href="#isotopes" title="Link to this heading">¶</a></h2>
+<p>Line 9 holds one mass per type. <code class="docutils literal notranslate"><span class="pre">Matter</span></code> and <code class="docutils literal notranslate"><span class="pre">Structure</span></code> hold one mass per atom
+and hand it to the builder, which gives each mass of a symbol a type of its own.
+H and D in one structure are two types that both have the symbol <code class="docutils literal notranslate"><span class="pre">H</span></code>, and
+masses within 1e-8 u of each other are one type. The atom ids in column 5 put
+the atoms back in their order. The builder refuses an atom without a mass
+beside one of the same symbol that has a mass.</p>
+</section>
 <section id="con-version-labels-and-velocity-units">
 <h2>CON version, labels and velocity units<a class="headerlink" href="#con-version-labels-and-velocity-units" title="Link to this heading">¶</a></h2>
 <p>Client and server write CON version 4 and read versions 1 to 4. eOn 3.9 and
@@ -724,16 +735,19 @@ eOn’s unit.</p>
 <section id="build-requirements">
 <h2>Build requirements<a class="headerlink" href="#build-requirements" title="Link to this heading">¶</a></h2>
 <ul class="simple">
-<li><p><strong>Rust</strong> &gt;= 1.88 (provided by pixi via conda-forge)</p></li>
+<li><p><strong>Rust</strong> &gt;= 1.91.1 (provided by pixi via conda-forge)</p></li>
 <li><p><strong>cbindgen</strong> &gt;= 0.29 (installed via <code class="docutils literal notranslate"><span class="pre">cargo</span> <span class="pre">install</span> <span class="pre">cbindgen</span></code>)</p></li>
-<li><p><strong>Meson</strong> &gt;= 1.8.0</p></li>
+<li><p><strong>Meson</strong> &gt;= 1.8.1</p></li>
 <li><p><strong>CMake</strong>, except on Windows: the gzip support of <code class="docutils literal notranslate"><span class="pre">readcon-core</span></code> builds
 zlib-ng with it</p></li>
 </ul>
 <p>The <code class="docutils literal notranslate"><span class="pre">readcon-core</span></code> library is fetched as a Meson subproject via
-<code class="docutils literal notranslate"><span class="pre">subprojects/readcon-core.wrap</span></code> and linked statically. The wrap pins v0.27.3,
-and <code class="docutils literal notranslate"><span class="pre">client/meson.build</span></code> asks for <code class="docutils literal notranslate"><span class="pre">&gt;=0.27.3</span></code> on both resolution paths.
-<code class="docutils literal notranslate"><span class="pre">eon/fileio.py</span></code> needs the companion <code class="docutils literal notranslate"><span class="pre">readcon</span></code> package at <code class="docutils literal notranslate"><span class="pre">&gt;=0.27.3,&lt;0.28</span></code>.</p>
+<code class="docutils literal notranslate"><span class="pre">subprojects/readcon-core.wrap</span></code> and linked statically. The wrap pins the
+released tag <code class="docutils literal notranslate"><span class="pre">v0.27.4</span></code>,
+and <code class="docutils literal notranslate"><span class="pre">client/meson.build</span></code> asks for <code class="docutils literal notranslate"><span class="pre">&gt;=0.27.4</span></code> on both resolution paths.
+<code class="docutils literal notranslate"><span class="pre">eon/fileio.py</span></code> needs the companion <code class="docutils literal notranslate"><span class="pre">readcon</span></code> package. <code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code>,
+<code class="docutils literal notranslate"><span class="pre">pyproject-pyeonclient.toml</span></code>, <code class="docutils literal notranslate"><span class="pre">pixi.toml</span></code> and <code class="docutils literal notranslate"><span class="pre">environment.yml</span></code> ask for
+<code class="docutils literal notranslate"><span class="pre">&gt;=0.27.4,&lt;0.28</span></code>.</p>
 <p>The bounds keep the two sides on one CON version, because a CON file goes both
 ways: the client reads the <code class="docutils literal notranslate"><span class="pre">pos.con</span></code> of the server, and the server reads the
 results of the client. The wrap and readcon 0.27 write version 4. A

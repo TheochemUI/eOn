@@ -195,6 +195,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l2 _expand"><a class="reference internal" href="finite_difference.html">Finite-difference curvature</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="lineb.html">Line-integral NEB (LI-NEB)</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="instanton.html">Tunnelling splittings</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="line_integral_tunneling.html">Line-integral tunnelling</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="prefactor.html">Prefactor</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="akmc.html">Adaptive kinetic Monte Carlo</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="saddle_search.html">Saddle search</a></li>
@@ -543,7 +544,12 @@ atoms stay frozen (Li &amp; Jensen, <em>Theor. Chem. Acc.</em> <strong>107</stro
 displacement; default (0.01,\text{Å})).</p>
 <section id="fd-schemes-hessian-fd-scheme">
 <h3>FD schemes (<code class="docutils literal notranslate"><span class="pre">[Hessian]</span> <span class="pre">fd_scheme</span></code>)<a class="headerlink" href="#fd-schemes-hessian-fd-scheme" title="Link to this heading">¶</a></h3>
-<p><strong>one_sided</strong> (default) — forward difference, (\sim M) force evaluations for
+<p>The instanton and line-integral tunnelling jobs use <code class="docutils literal notranslate"><span class="pre">central</span></code> unless you set
+<code class="docutils literal notranslate"><span class="pre">fd_scheme</span></code>. Every other job uses <code class="docutils literal notranslate"><span class="pre">one_sided</span></code>. A value you set is used in every
+job that takes differences. The instanton and line-integral tunnelling jobs take
+none for a potential with an analytic Hessian-vector product, and <code class="docutils literal notranslate"><span class="pre">fd_scheme</span></code>
+then does not change their Hessians.</p>
+<p><strong>one_sided</strong> — forward difference, (\sim M) force evaluations for
 (M = 3 N_\text{mobile}) active DOF (plus one base gradient):</p>
 <p>$$H_{ij} \approx -\frac{F_j(x + h e_i) - F_j(x)}{h}$$</p>
 <p><strong>central</strong> — central difference, (\sim 2M) force evaluations:</p>
@@ -552,7 +558,9 @@ displacement; default (0.01,\text{Å})).</p>
 (aliases <code class="docutils literal notranslate"><span class="pre">fourth_order</span></code> and <code class="docutils literal notranslate"><span class="pre">central4</span></code>):</p>
 <p>$$H_{ij} \approx -\frac{-F_j(x+2h e_i)+8F_j(x+h e_i)-8F_j(x-h e_i)+F_j(x-2h e_i)}{12h}$$</p>
 <p>One-sided is preferred for classical EAM AKMC cost; central reduces (O(h)) bias
-when validating prefactors. Fourth-order cancels the (O(h^2)) term as well.
+when validating prefactors. An instanton rate needs <code class="docutils literal notranslate"><span class="pre">central</span></code> or <code class="docutils literal notranslate"><span class="pre">fourth</span></code>: it
+multiplies the bias of every bead Hessian, see
+<a class="reference internal" href="instanton.html"><span class="std std-doc">the instanton page</span></a>. Fourth-order cancels the (O(h^2)) term as well.
 The same <code class="docutils literal notranslate"><span class="pre">fd_scheme</span> <span class="pre">=</span> <span class="pre">fourth</span></code> value selects that stencil for Lanczos and
 Davidson Hessian-vector products. <code class="docutils literal notranslate"><span class="pre">one_sided</span></code> and <code class="docutils literal notranslate"><span class="pre">central</span></code> leave those
 products on the forward difference. The rgsaddle min-mode

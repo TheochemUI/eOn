@@ -195,6 +195,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l2 _expand"><a class="reference internal" href="finite_difference.html">Finite-difference curvature</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="lineb.html">Line-integral NEB (LI-NEB)</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="instanton.html">Tunnelling splittings</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="line_integral_tunneling.html">Line-integral tunnelling</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="prefactor.html">Prefactor</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="akmc.html">Adaptive kinetic Monte Carlo</a></li>
 <li class="toctree-l2 current"><a class="current reference internal" href="#">Saddle search</a></li>
@@ -1237,7 +1238,10 @@ It builds from a checkout of gpridge 0.3.0 in <code class="docutils literal notr
 <a class="reference internal" href="../install/index.html"><span class="doc">Installation</span></a> has the commands and the revision. Under
 <code class="docutils literal notranslate"><span class="pre">-Dwith_gprd=auto</span></code> (the default) a Linux build links a checkout that
 configures and leaves the dimer off otherwise. <code class="docutils literal notranslate"><span class="pre">-Dwith_gprd=enabled</span></code> stops
-configuration instead. <code class="docutils literal notranslate"><span class="pre">-Dwith_gprd=disabled</span></code> omits the method.</p>
+configuration instead. <code class="docutils literal notranslate"><span class="pre">-Dwith_gprd=disabled</span></code> omits the method.
+<code class="docutils literal notranslate"><span class="pre">[Main]</span> <span class="pre">parallel</span> <span class="pre">=</span> <span class="pre">false</span></code> keeps this search on the caller thread. Matrix
+products and OpenBLAS do not start workers, and a value of
+<code class="docutils literal notranslate"><span class="pre">OPENBLAS_NUM_THREADS</span></code> that is already set stays.</p>
 </section>
 <section id="intrinsic-reaction-coordinate-after-the-saddle">
 <h2>Intrinsic reaction coordinate after the saddle<a class="headerlink" href="#intrinsic-reaction-coordinate-after-the-saddle" title="Link to this heading">¶</a></h2>
@@ -1302,7 +1306,7 @@ The refinement is off by default.</p>
 The refinement needs rgsaddle C application binary interface (ABI) 1.15 or newer, which rgsaddle 0.2.2 and later releases provide.
 Without it, or with an older rgsaddle library loaded, the client stops the job at its start.
 On a band or another large free set the refinement is faster with rgsaddle 0.3.2, as the measurements below show.
-eOn’s continuous integration (CI) builds and tests the client with rgsaddle 0.2.2, 0.8.0, 0.9.0 and 2.1.0.</p></li>
+eOn’s continuous integration (CI) builds and tests the client with rgsaddle 0.2.2, 0.8.0, 0.9.0 and 2.1.0, and with the rgsaddle main revision 371dac5 after 0.3.2.</p></li>
 <li><p>Add the refinement keys to <code class="docutils literal notranslate"><span class="pre">[Saddle</span> <span class="pre">Search]</span></code>, next to the search’s own settings.</p>
 <div class="highlight-ini notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="k">[Saddle Search]</span>
 </span><span data-line="2"><span class="na">min_mode_method</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">dimer</span>

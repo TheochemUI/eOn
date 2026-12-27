@@ -11,7 +11,7 @@ var searchData=
   ['zero_8',['zero',['../structeonc_1_1tunneling_1_1RotationZeroModes.html#a1d3c4500a805d1a47c077bf7e60d3e93',1,'eonc::tunneling::RotationZeroModes']]],
   ['zero_5ffreq_5fvalue_9',['zero_freq_value',['../structeonc_1_1hessian__options__t.html#a2ce212ec7c6d2fb39d1d777f671aac00',1,'eonc::hessian_options_t']]],
   ['zero_5fmode_5fabort_5fcurvature_10',['zero_mode_abort_curvature',['../structeonc_1_1saddle__search__options__t.html#afee90030d184b96dd270f05982e4d394',1,'eonc::saddle_search_options_t']]],
-  ['zeroeigenvalue_11',['zeroEigenvalue',['../structeonc_1_1tunneling_1_1RingSpectrum.html#a704e4e56e2ca7eb7e1d1f0fb28f1b8ef',1,'eonc::tunneling::RingSpectrum::zeroEigenvalue'],['../structeonc_1_1tunneling_1_1RateInstanton.html#a68fc9f409e43c5fa7b08d40ea8cfcd60',1,'eonc::tunneling::RateInstanton::zeroEigenvalue']]],
+  ['zeroeigenvalue_11',['zeroEigenvalue',['../structeonc_1_1tunneling_1_1StochasticLogDet.html#a77b334cc3f80e0151cb6dc3ce1a810ff',1,'eonc::tunneling::StochasticLogDet::zeroEigenvalue'],['../structeonc_1_1tunneling_1_1RingSpectrum.html#a704e4e56e2ca7eb7e1d1f0fb28f1b8ef',1,'eonc::tunneling::RingSpectrum::zeroEigenvalue'],['../structeonc_1_1tunneling_1_1RateInstanton.html#a68fc9f409e43c5fa7b08d40ea8cfcd60',1,'eonc::tunneling::RateInstanton::zeroEigenvalue']]],
   ['zeromode_12',['zeroMode',['../structeonc_1_1tunneling_1_1Instanton.html#a2e55a8e3a2a96d8bf7e8ea96ad4cde11',1,'eonc::tunneling::Instanton']]],
   ['zeropointdifference_13',['zeroPointDifference',['../namespaceeonc_1_1tunneling.html#a17cfc6419320d8b3ad88acb7efeac72f',1,'eonc::tunneling']]],
   ['zoom_14',['zoom',['../structeonc_1_1neb__options__t.html#a25d97fc22a3afb5d8301ed36665b183b',1,'eonc::neb_options_t']]],

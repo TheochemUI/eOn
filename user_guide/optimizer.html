@@ -195,6 +195,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l2 _expand"><a class="reference internal" href="finite_difference.html">Finite-difference curvature</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="lineb.html">Line-integral NEB (LI-NEB)</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="instanton.html">Tunnelling splittings</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="line_integral_tunneling.html">Line-integral tunnelling</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="prefactor.html">Prefactor</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="akmc.html">Adaptive kinetic Monte Carlo</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="saddle_search.html">Saddle search</a></li>
@@ -1085,9 +1086,19 @@ default) links an rgmin found by pkg-config and changes nothing until an
 input selects it; <code class="docutils literal notranslate"><span class="pre">-Dwith_rgmin=enabled</span></code> makes a missing rgmin a
 configure error. <code class="docutils literal notranslate"><span class="pre">-Dwith_xtsci=true</span></code> is the deprecated spelling of
 <code class="docutils literal notranslate"><span class="pre">enabled</span></code>. The client needs rgmin 0.4.0 or newer, installed with</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">cargo<span class="w"> </span>cinstall<span class="w"> </span>--release<span class="w"> </span>--features<span class="w"> </span>capi<span class="w"> </span>--prefix<span class="o">=</span><span class="s2">&quot;</span><span class="nv">$PREFIX</span><span class="s2">&quot;</span>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">cargo<span class="w"> </span>cinstall<span class="w"> </span>--release<span class="w"> </span>--features<span class="w"> </span>capi,highs<span class="w"> </span><span class="se">\</span>
+</span><span data-line="2"><span class="w">  </span>--prefix<span class="o">=</span><span class="s2">&quot;</span><span class="nv">$PREFIX</span><span class="s2">&quot;</span><span class="w"> </span>--libdir<span class="o">=</span><span class="s2">&quot;</span><span class="nv">$PREFIX</span><span class="s2">/lib&quot;</span>
 </span></pre></div>
 </div>
+<p>Without <code class="docutils literal notranslate"><span class="pre">--libdir</span></code>, Debian and Ubuntu get the library in
+<code class="docutils literal notranslate"><span class="pre">lib/x86_64-linux-gnu</span></code>, where the <code class="docutils literal notranslate"><span class="pre">pkg-config</span></code> of the Pixi environments
+does not find it.</p>
+<p>The <code class="docutils literal notranslate"><span class="pre">highs</span></code> feature compiles the HiGHS solver into rgmin. It needs CMake, a
+C++ compiler and libclang (<code class="docutils literal notranslate"><span class="pre">libclang</span></code> on conda-forge). If the build does not
+find <code class="docutils literal notranslate"><span class="pre">libclang.so</span></code>, set <code class="docutils literal notranslate"><span class="pre">LIBCLANG_PATH</span></code> to its directory. Without
+<code class="docutils literal notranslate"><span class="pre">highs</span></code> rgmin builds too, but <code class="docutils literal notranslate"><span class="pre">[Xtsci]</span> <span class="pre">highs</span> <span class="pre">=</span> <span class="pre">true</span></code> stops the job, and
+rgmin cannot keep a step inside bounds. The fits of a current gpridge need
+those bounds, and gpridge uses an installed rgmin when pkg-config finds one.</p>
 <p>rgmin 0.5.0 and newer install the C header and its DLPack dependency.
 With an older checkout that generates its header, copy the C++-compatible
 headers from that checkout into the same prefix:</p>

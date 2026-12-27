@@ -195,6 +195,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l2 _expand"><a class="reference internal" href="../user_guide/finite_difference.html">Finite-difference curvature</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../user_guide/lineb.html">Line-integral NEB (LI-NEB)</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../user_guide/instanton.html">Tunnelling splittings</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../user_guide/line_integral_tunneling.html">Line-integral tunnelling</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../user_guide/prefactor.html">Prefactor</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../user_guide/akmc.html">Adaptive kinetic Monte Carlo</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../user_guide/saddle_search.html">Saddle search</a></li>
@@ -552,10 +553,12 @@ when <code class="docutils literal notranslate"><span class="pre">with_fortran_p
 <h2>Neighbor lists<a class="headerlink" href="#neighbor-lists" title="Link to this heading">¶</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">eonc::VesinNeighbors</span></code> stays in eOn. Metatomic calls <code class="docutils literal notranslate"><span class="pre">vesin_neighbors</span></code>
 directly and does not use that wrapper, so Metatomic is not the only
-consumer of vesin headers. Wrap builds take vesin from the rgpot
-subproject. Builds against an installed rgpot still compile eOn’s
-vendored translation unit, because an installed <code class="docutils literal notranslate"><span class="pre">rgpot.pc</span></code> does not
-export vesin headers. Moving the wrapper into rgpot would be an rgpot
+consumer of vesin headers. Without an installed vesin, eOn compiles
+its own vendored translation unit. rgpot does not carry vesin: its
+potentials find neighbours with linkcell and minimage, which <code class="docutils literal notranslate"><span class="pre">librgpot</span></code>
+opens at run time from its own directory. A wrap build makes both from
+the subprojects that eOn builds anyway and installs them beside
+<code class="docutils literal notranslate"><span class="pre">librgpot</span></code>. Moving the wrapper into rgpot would be an rgpot
 API change, not a deletion of <code class="docutils literal notranslate"><span class="pre">client/thirdparty/vesin</span></code>.</p>
 </section>
 <section id="adding-a-kernel">

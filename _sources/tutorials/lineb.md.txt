@@ -68,7 +68,7 @@ and readcon frame-cache corrections. To reproduce a calculation with
 [3.7.0 guide](https://eondocs.org/versions/v3.7.0/user_guide/lineb.html).
 The 3.7.0 PyPI source archive omitted both corrections.
 
-Use Rust 1.88 or newer, a C++ toolchain, and the native prerequisites in
+Use Rust 1.91.1 or newer, a C++ toolchain, and the native prerequisites in
 {doc}`../install/index`. Run these commands in a fresh Python environment:
 
 ```bash
@@ -216,8 +216,9 @@ The following entries supplement `initial_path` and `energy` in the
 molecular job. They express the paper’s dimensionless-action controls
 using a reference mass of 1 amu and eOn’s default `hbar = 0.06466`.
 Section II.B aligns each molecular image with its preceding neighbor
-by a mass-weighted rigid fit. Select this convention with
-`adjacent_alignment = true`.
+by a mass-weighted rigid fit. eOn does the same when `molecular = true`.
+Releases up to 3.9.0 need `adjacent_alignment = true` for it, so the example
+sets both keys.
 
 ```ini
 [Lineb]

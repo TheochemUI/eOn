@@ -21,10 +21,12 @@ var searchData=
   ['rgpotpot_2eh_18',['RgpotPot.h',['../RgpotPot_8h.html',1,'']]],
   ['rgsaddlebandrequest_2eh_19',['RgsaddleBandRequest.h',['../RgsaddleBandRequest_8h.html',1,'']]],
   ['rgsaddlestatus_2eh_20',['RgsaddleStatus.h',['../RgsaddleStatus_8h.html',1,'']]],
-  ['ringlapack_2ecpp_21',['RingLapack.cpp',['../RingLapack_8cpp.html',1,'']]],
-  ['ringpolymerpotential_2eh_22',['RingPolymerPotential.h',['../RingPolymerPotential_8h.html',1,'']]],
-  ['rpccapabilitiesprobe_2eh_23',['RpcCapabilitiesProbe.h',['../RpcCapabilitiesProbe_8h.html',1,'']]],
-  ['rpcserverhandshake_2eh_24',['RpcServerHandshake.h',['../RpcServerHandshake_8h.html',1,'']]],
-  ['runtime_2ecpp_25',['Runtime.cpp',['../Runtime_8cpp.html',1,'']]],
-  ['runtime_2eh_26',['Runtime.h',['../Runtime_8h.html',1,'']]]
+  ['ringdeterminant_2ecpp_21',['RingDeterminant.cpp',['../RingDeterminant_8cpp.html',1,'']]],
+  ['ringdeterminant_2eh_22',['RingDeterminant.h',['../RingDeterminant_8h.html',1,'']]],
+  ['ringlapack_2ecpp_23',['RingLapack.cpp',['../RingLapack_8cpp.html',1,'']]],
+  ['ringpolymerpotential_2eh_24',['RingPolymerPotential.h',['../RingPolymerPotential_8h.html',1,'']]],
+  ['rpccapabilitiesprobe_2eh_25',['RpcCapabilitiesProbe.h',['../RpcCapabilitiesProbe_8h.html',1,'']]],
+  ['rpcserverhandshake_2eh_26',['RpcServerHandshake.h',['../RpcServerHandshake_8h.html',1,'']]],
+  ['runtime_2ecpp_27',['Runtime.cpp',['../Runtime_8cpp.html',1,'']]],
+  ['runtime_2eh_28',['Runtime.h',['../Runtime_8h.html',1,'']]]
 ];
