@@ -56,6 +56,15 @@ JointBlock jointDisplacement(const Matter &from, const Matter &to,
 
 double jointNorm(const JointBlock &block);
 
+/// What the energy profile of a solid-state band needs besides its images.
+struct SolidStatePath {
+  double jacobian{1.0};
+  double pressure{0.0};
+  /// Cell block of the unit joint tangent of each image. The end images keep
+  /// zero, like their atomic tangents.
+  std::vector<Matrix3d> tangentCell;
+};
+
 /// NEB force on the Jacobian-scaled strain.
 /// Cauchy stress uses sigma = (1/V) dE/dε for h <- h (I+ε) at fixed
 /// fractional coordinates. External stress is added before the -V factor
@@ -74,8 +83,9 @@ std::vector<Matrix3d>
 finiteDifferenceCauchyStresses(std::span<const Matter *const> images,
                                double strainStep);
 
-/// Potential energy plus P : (h0^{-1} (h-h0)) * V0. Pressure is hydrostatic,
-/// in eV/Angstrom^3. A zero pressure returns the potential energy.
+/// Potential energy plus P (V-V0), whose slope is the cell force of
+/// cellNebForce. Pressure is hydrostatic, in eV/Angstrom^3. A zero pressure
+/// returns the potential energy.
 double solidStateEnthalpy(const Matter &image, const Matter &reference,
                           double pressure);
 

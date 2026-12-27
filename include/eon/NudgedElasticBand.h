@@ -23,6 +23,7 @@
 #include "NEBTangent.h"
 #include "ObjectiveFunction.h"
 #include "Parameters.h"
+#include "SolidStateNEB.h"
 
 #include <optional>
 #include <readcon-core.hpp>
@@ -60,7 +61,13 @@ public:
   /// Iteration count from the last compute(). Zero before compute() runs.
   [[nodiscard]] long lastIteration() const noexcept { return iteration_; }
   [[nodiscard]] bool solidState() const noexcept { return solidState_; }
-  [[nodiscard]] double solidJacobian() const noexcept { return solidJacobian_; }
+  [[nodiscard]] double solidJacobian() const noexcept {
+    return solidPath_.jacobian;
+  }
+  /// What the writers of the band need for a solid-state band, else null.
+  [[nodiscard]] const neb::SolidStatePath *solidPath() const noexcept {
+    return solidState_ ? &solidPath_ : nullptr;
+  }
   [[nodiscard]] const Matrix3d &cellForce(long image) const {
     return projectedCellForce.at(static_cast<size_t>(image));
   }
@@ -150,7 +157,7 @@ private:
   neb::TangentStrategy tangentStrat_;
   neb::ProjectionStrategy projectionStrat_;
   bool solidState_{false};
-  double solidJacobian_{1.0};
+  neb::SolidStatePath solidPath_;
   std::vector<Matrix3d> projectedCellForce;
   void prepareSolidState();
   void projectSolidState(bool ci_active);

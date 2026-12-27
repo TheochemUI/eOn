@@ -233,10 +233,9 @@ double solidStateEnthalpy(const Matter &image, const Matter &reference,
   if (pressure == 0.0) {
     return energy;
   }
-  const Matrix3d h0 = reference.getCell();
-  const Matrix3d strain = h0.inverse() * (image.getCell() - h0);
-  const double volume = std::abs(h0.determinant());
-  return energy + pressure * strain.trace() * volume;
+  const double volume = std::abs(image.getCell().determinant());
+  const double volume0 = std::abs(reference.getCell().determinant());
+  return energy + pressure * (volume - volume0);
 }
 
 CartesianStep solidStateCartesianStep(const Matter &image,
