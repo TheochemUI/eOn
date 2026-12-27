@@ -99,19 +99,6 @@ void orientSolidStateMatter(Matter &image) {
   }
 }
 
-void interpolateSolidStateLinear(std::vector<Matter> &images) {
-  const auto n = static_cast<long>(images.size());
-  if (n < 3) {
-    throw std::invalid_argument(
-        "solid_state interpolation needs two endpoints and one image");
-  }
-  const double denom = static_cast<double>(n - 1);
-  for (long i = 1; i < n - 1; ++i) {
-    images[static_cast<size_t>(i)] = interpolateSolidStateImage(
-        images.front(), images.back(), static_cast<double>(i) / denom);
-  }
-}
-
 Matter interpolateSolidStateImage(const Matter &from, const Matter &to,
                                   double fraction) {
   const AtomMatrix start = fractionalCoordinates(from);
@@ -127,6 +114,19 @@ Matter interpolateSolidStateImage(const Matter &from, const Matter &to,
   image.setCell(cell);
   image.setPositions((start + fraction * shift) * cell);
   return image;
+}
+
+void interpolateSolidStateLinear(std::vector<Matter> &images) {
+  const auto n = static_cast<long>(images.size());
+  if (n < 3) {
+    throw std::invalid_argument(
+        "solid_state interpolation needs two endpoints and one image");
+  }
+  const double denom = static_cast<double>(n - 1);
+  for (long i = 1; i < n - 1; ++i) {
+    images[static_cast<size_t>(i)] = interpolateSolidStateImage(
+        images.front(), images.back(), static_cast<double>(i) / denom);
+  }
 }
 
 double minimumPerpendicularWidth(const Matrix3d &cell) {
