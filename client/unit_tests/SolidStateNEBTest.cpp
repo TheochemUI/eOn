@@ -13,6 +13,7 @@
 #include "TestUtils.hpp"
 #include "catch2/catch_amalgamated.hpp"
 #include "eon/CellEdges.h"
+#include "eon/NEBSplineExtrema.h"
 #include "eon/NudgedElasticBand.h"
 #ifdef WITH_RGSADDLE
 #include "eon/XtsciBand.h"
@@ -21,6 +22,7 @@
 
 #include <cmath>
 #include <memory>
+#include <vector>
 
 namespace tests {
 namespace {
@@ -456,6 +458,42 @@ TEST_CASE("the rgsaddle band refuses the exp metric on a solid-state band",
                       Catch::Matchers::ContainsSubstring("solid_state"));
 }
 #endif
+
+TEST_CASE("the peak image of a band with moving cells has a cell of its own",
+          "[neb][solid_state][peak]") {
+  Parameters params;
+  auto pot = std::make_shared<BreathPot>();
+  const double fractional[2] = {0.95, 0.15};
+  const double edge[2] = {5.0, 6.0};
+  std::vector<std::shared_ptr<eonc::Matter>> path;
+  for (int i = 0; i < 2; ++i) {
+    auto image = std::make_shared<eonc::Matter>(pot, params);
+    image->resize(1);
+    image->setAtomicNr(0, 18);
+    Matrix3d cell = 4.0 * Matrix3d::Identity();
+    cell(0, 0) = edge[i];
+    cell(1, 0) = 0.4 * i;
+    image->setCell(cell);
+    image->setPeriodic(true);
+    AtomMatrix at(1, 3);
+    at << fractional[i], 0.25, 0.5;
+    image->setPositions(at * cell);
+    path.push_back(std::move(image));
+  }
+  const eonc::Matter peak = eonc::neb::interpolatedPeakImage(path, 0.25);
+  const Matrix3d cell = peak.getCell();
+  REQUIRE_THAT(cell(0, 0), Catch::Matchers::WithinAbs(5.25, 1e-12));
+  REQUIRE_THAT(cell(1, 0), Catch::Matchers::WithinAbs(0.1, 1e-12));
+  // 0.95 to 0.15 crosses the face, so a quarter of the way is 1.0.
+  const AtomMatrix at = peak.getPositions() * cell.inverse();
+  REQUIRE_THAT(at(0, 0) - std::round(at(0, 0)),
+               Catch::Matchers::WithinAbs(0.0, 1e-12));
+  REQUIRE_THAT(at(0, 1), Catch::Matchers::WithinAbs(0.25, 1e-12));
+
+  path[1]->setCell(path[0]->getCell());
+  REQUIRE(eonc::neb::interpolatedPeakImage(path, 0.25).getCell() ==
+          path[0]->getCell());
+}
 
 TEST_CASE("solid_state refuses a potential that does not report stress",
           "[neb][solid_state]") {

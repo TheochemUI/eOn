@@ -105,24 +105,28 @@ void interpolateSolidStateLinear(std::vector<Matter> &images) {
     throw std::invalid_argument(
         "solid_state interpolation needs two endpoints and one image");
   }
-  const Matrix3d h0 = images.front().getCell();
-  const Matrix3d h1 = images.back().getCell();
-  const AtomMatrix s0 = fractionalCoordinates(images.front());
-  AtomMatrix ds = fractionalCoordinates(images.back()) - s0;
-  for (int atom = 0; atom < ds.rows(); ++atom) {
-    for (int axis = 0; axis < 3; ++axis) {
-      ds(atom, axis) = wrapFrac(ds(atom, axis));
-    }
-  }
   const double denom = static_cast<double>(n - 1);
   for (long i = 1; i < n - 1; ++i) {
-    const double t = static_cast<double>(i) / denom;
-    Matrix3d h = (1.0 - t) * h0 + t * h1;
-    zeroUpper(h);
-    const AtomMatrix fractional = s0 + t * ds;
-    images[static_cast<size_t>(i)].setCell(h);
-    images[static_cast<size_t>(i)].setPositions(fractional * h);
+    images[static_cast<size_t>(i)] = interpolateSolidStateImage(
+        images.front(), images.back(), static_cast<double>(i) / denom);
   }
+}
+
+Matter interpolateSolidStateImage(const Matter &from, const Matter &to,
+                                  double fraction) {
+  const AtomMatrix start = fractionalCoordinates(from);
+  AtomMatrix shift = fractionalCoordinates(to) - start;
+  for (int atom = 0; atom < shift.rows(); ++atom) {
+    for (int axis = 0; axis < 3; ++axis) {
+      shift(atom, axis) = wrapFrac(shift(atom, axis));
+    }
+  }
+  Matrix3d cell = (1.0 - fraction) * from.getCell() + fraction * to.getCell();
+  zeroUpper(cell);
+  Matter image(from);
+  image.setCell(cell);
+  image.setPositions((start + fraction * shift) * cell);
+  return image;
 }
 
 double minimumPerpendicularWidth(const Matrix3d &cell) {

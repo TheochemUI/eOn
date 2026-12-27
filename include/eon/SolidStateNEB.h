@@ -52,6 +52,11 @@ void requireMinimumImageCell(const Matrix3d &cell, double cutoff,
 /// oriented endpoints. `images` includes the endpoints.
 void interpolateSolidStateLinear(std::vector<Matter> &images);
 
+/// The image at `fraction` of the way between two oriented images, with the
+/// cell and the fractional coordinates interpolated.
+Matter interpolateSolidStateImage(const Matter &from, const Matter &to,
+                                  double fraction);
+
 struct JointBlock {
   AtomMatrix atomic;
   Matrix3d cell{Matrix3d::Zero()};

@@ -11,6 +11,8 @@
 */
 #include "eon/NEBSplineExtrema.h"
 #include "eon/ConFileIO.h"
+#include "eon/NEBInitialPaths.hpp"
+#include "eon/SolidStateNEB.h"
 #include "eon/Tunneling.h"
 #include <algorithm>
 #include <cmath>
@@ -203,6 +205,18 @@ findSplineExtrema(const std::vector<std::shared_ptr<Matter>> &path,
   }
 
   return result;
+}
+
+Matter interpolatedPeakImage(const std::vector<std::shared_ptr<Matter>> &path,
+                             double posFraction) {
+  const auto left = static_cast<size_t>(std::floor(posFraction));
+  const double fraction = posFraction - std::floor(posFraction);
+  const Matter &from = *path.at(left);
+  const Matter &to = *path.at(left + 1);
+  if (from.getCell() != to.getCell()) {
+    return interpolateSolidStateImage(from, to, fraction);
+  }
+  return eonc::helpers::neb_paths::interpolateImage(from, to, fraction);
 }
 
 AtomMatrix
