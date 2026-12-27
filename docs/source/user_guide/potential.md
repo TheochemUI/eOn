@@ -158,9 +158,8 @@ surface, so results with and without it do not compare directly.
 
 `pair_cutoff` sets that cutoff, in Angstrom, for the same potentials. The
 default 0 keeps each potential's own. A periodic cell may be smaller than
-twice the cutoff: every image within the cutoff counts. Only the solid-state
-band (`[Nudged Elastic Band] solid_state`) still asks for a cell wider than
-twice the cutoff. LJ cut at 2.2 Angstrom with a 0.2 Angstrom switch:
+twice the cutoff: every image within the cutoff counts. LJ cut at 2.2
+Angstrom with a 0.2 Angstrom switch:
 
 ```{code-block} ini
 [Potential]
