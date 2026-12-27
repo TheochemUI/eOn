@@ -709,7 +709,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('RingDeterminan
 <div class="line"><a id="l00485" name="l00485"></a><span class="lineno">  485</span>        <span class="keywordflow">break</span>;</div>
 <div class="line"><a id="l00486" name="l00486"></a><span class="lineno">  486</span>      }</div>
 <div class="line"><a id="l00487" name="l00487"></a><span class="lineno">  487</span>      <span class="keyword">const</span> <span class="keywordtype">long</span> old = basis.cols();</div>
-<div class="line"><a id="l00488" name="l00488"></a><span class="lineno">  488</span>      <span class="keyword">const</span> <span class="keywordtype">long</span> take = std::min(fresh.cols(), space - old);</div>
+<div class="line"><a id="l00488" name="l00488"></a><span class="lineno">  488</span>      <span class="keyword">const</span> <span class="keywordtype">long</span> take = std::min&lt;long&gt;(fresh.cols(), space - old);</div>
 <div class="line"><a id="l00489" name="l00489"></a><span class="lineno">  489</span>      basis.conservativeResize(Eigen::NoChange, old + take);</div>
 <div class="line"><a id="l00490" name="l00490"></a><span class="lineno">  490</span>      images.conservativeResize(Eigen::NoChange, old + take);</div>
 <div class="line"><a id="l00491" name="l00491"></a><span class="lineno">  491</span>      <span class="keywordflow">for</span> (<span class="keywordtype">long</span> col = 0; col &lt; take; ++col) {</div>
