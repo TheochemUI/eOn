@@ -386,6 +386,21 @@ int xtsciSolidBandSurface([[maybe_unused]] void *user,
 #endif
 }
 
+namespace {
+
+// Before rgsaddle 0.6.0, ABI minor 65, the highest image of a solid-state band
+// climbs also when an endpoint lies above it, and then climbs without end.
+bool climbsOnlyABarrier(const neb_options_t &options) {
+  if (!options.solid_state.enabled || !options.climbing_image.enabled) {
+    return true;
+  }
+  rgsaddle_version_t stamp{};
+  checkRgsaddle(rgsaddle_abi_stamp(&stamp), "rgsaddle_abi_stamp");
+  return stamp.minor >= 65;
+}
+
+} // namespace
+
 bool XtsciBand::carries(const NudgedElasticBand &neb,
                         const neb_options_t &options) {
   const auto &spring = options.spring;
@@ -395,7 +410,8 @@ bool XtsciBand::carries(const NudgedElasticBand &neb,
   // plain elastic band goes before the doubly nudged one, here as in eOn.
   const bool projected =
       spring.use_elastic_band || !spring.doubly_nudged || spring.use_switching;
-  return uniform && projected && !options.climbing_image.use_old_tangent &&
+  return uniform && projected && climbsOnlyABarrier(options) &&
+         !options.climbing_image.use_old_tangent &&
          neb.path.front()->numberOfFreeAtoms() > 0 &&
          fixedAtomsShareOnePlace(neb);
 }
@@ -414,8 +430,9 @@ XtsciBand::XtsciBand(NudgedElasticBand &neb, const Parameters &params)
   if (!carries(neb, nebOpt)) {
     throw std::invalid_argument(
         "the rgsaddle band takes a uniform spring, the improved tangent, "
-        "doubly_nudged only with doubly_nudged_switching, a free atom, and "
-        "each fixed atom held on all three axes at one place in every image");
+        "doubly_nudged only with doubly_nudged_switching, a free atom, "
+        "each fixed atom held on all three axes at one place in every image, "
+        "and solid_state with a climbing image only from rgsaddle 0.6.0");
   }
   const auto nImages = static_cast<int64_t>(neb.numImages + 2);
   const auto nAtoms = static_cast<int64_t>(neb.atoms);

@@ -337,8 +337,10 @@ XtsciOptimizer::~XtsciOptimizer() {
   m_eindir = nullptr;
 }
 
+// rgmin_solver_set_lbfgs_wolfe came with rgmin 0.6.0, ABI minor 45. rgmin
+// 0.5.0 to 0.5.2 report minor 36 and lack it.
 bool XtsciOptimizer::usesWolfeLbfgs() const {
-#if RGMIN_ABI_VERSION_MINOR >= 34
+#if RGMIN_ABI_VERSION_MINOR >= 45
   const auto &opts = m_optConfig.opts;
   return method_from_name(m_method) == RGMIN_LBFGS &&
          m_objf->gradientMatchesEnergy() &&
@@ -401,16 +403,14 @@ void XtsciOptimizer::ensureSolver(double a_maxMove) {
   } else {
     rgmin_solver_set_qn_step(m_solver, RGMIN_QN_LBFGS);
   }
-#if RGMIN_ABI_VERSION_MINOR >= 34
+#if RGMIN_ABI_VERSION_MINOR >= 45
   if (usesWolfeLbfgs()) {
     // Compare scalar and exponential inverse-Hessian seeds with the same
     // strong Wolfe search. The host sets the per-atom move limit in step().
     if (rgmin_solver_set_lbfgs_wolfe(m_solver) != 0) {
       throw std::runtime_error(rgmin_last_error());
     }
-#if RGMIN_ABI_VERSION_MINOR >= 36
     rgmin_solver_set_geometry_step(m_solver, 0);
-#endif
   }
 #endif
   const auto accept =
