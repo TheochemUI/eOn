@@ -224,7 +224,9 @@ endpoint as well, because a saddle lies between it and an endpoint that is a
 minimum. The session keeps the spring on it when an endpoint at or above it is
 not a minimum: when the force on that endpoint, along the vector to its
 neighbour image, is larger than `converged_force`. A solid-state session wants
-the enthalpy above both endpoints, as eOn's projection does.
+the enthalpy above both endpoints, as eOn's projection does. rgsaddle older
+than 0.6.0 lacks that rule, so with such a library eOn's own optimizer steps a
+solid-state band that has a climbing image.
 
 With `climbing_image_method` on, either force test activates climbing.
 One test requires the band force to be under the initial force times `ci_after_rel`.
@@ -381,7 +383,9 @@ band on rgsaddle's solid-state band (rgsaddle ABI minor 17 or newer). The
 image cells move with the atoms, rgsaddle reads each image's Cauchy stress
 from the same force call, and eOn rebuilds its own joint projection for
 the convergence test after every step. An older rgsaddle refuses a
-solid-state band instead of stepping it with the cells fixed.
+solid-state band instead of stepping it with the cells fixed. With a climbing
+image the session needs rgsaddle 0.6.0; with an older one eOn's own optimizer
+steps the band.
 
 `ci_mmf`, `zoom_neb`, `onsager_machlup`, `neb_doubly_nudged`, and
 `neb_elastic_band` are refused. The climbing image itself is the joint-space

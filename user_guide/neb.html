@@ -795,7 +795,9 @@ endpoint as well, because a saddle lies between it and an endpoint that is a
 minimum. The session keeps the spring on it when an endpoint at or above it is
 not a minimum: when the force on that endpoint, along the vector to its
 neighbour image, is larger than <code class="docutils literal notranslate"><span class="pre">converged_force</span></code>. A solid-state session wants
-the enthalpy above both endpoints, as eOn’s projection does.</p>
+the enthalpy above both endpoints, as eOn’s projection does. rgsaddle older
+than 0.6.0 lacks that rule, so with such a library eOn’s own optimizer steps a
+solid-state band that has a climbing image.</p>
 <p>With <code class="docutils literal notranslate"><span class="pre">climbing_image_method</span></code> on, either force test activates climbing.
 One test requires the band force to be under the initial force times <code class="docutils literal notranslate"><span class="pre">ci_after_rel</span></code>.
 The other requires it to be under <code class="docutils literal notranslate"><span class="pre">ci_after</span></code>.
@@ -953,7 +955,9 @@ band on rgsaddle’s solid-state band (rgsaddle ABI minor 17 or newer). The
 image cells move with the atoms, rgsaddle reads each image’s Cauchy stress
 from the same force call, and eOn rebuilds its own joint projection for
 the convergence test after every step. An older rgsaddle refuses a
-solid-state band instead of stepping it with the cells fixed.</p>
+solid-state band instead of stepping it with the cells fixed. With a climbing
+image the session needs rgsaddle 0.6.0; with an older one eOn’s own optimizer
+steps the band.</p>
 <p><code class="docutils literal notranslate"><span class="pre">ci_mmf</span></code>, <code class="docutils literal notranslate"><span class="pre">zoom_neb</span></code>, <code class="docutils literal notranslate"><span class="pre">onsager_machlup</span></code>, <code class="docutils literal notranslate"><span class="pre">neb_doubly_nudged</span></code>, and
 <code class="docutils literal notranslate"><span class="pre">neb_elastic_band</span></code> are refused. The climbing image itself is the joint-space
 reflection of the force. Peak files have the cell between those of the two
