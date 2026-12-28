@@ -6,4 +6,4 @@ url = https://github.com/OmniPotentRPC/rgpot.git
 # compiles the inline caps() into librgpot_pot.so.
 revision = 800791111707255206ed48e9046cf46795ddfe15
 depth = 1
-diff_files = rgpot-windows-flang-rt.patch
+diff_files = rgpot-windows-flang-rt.patch, rgpot-static-own-directory.patch
