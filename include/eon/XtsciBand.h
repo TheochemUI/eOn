@@ -36,8 +36,9 @@ public:
   /// True when the session assembles the force that eOn projects for
   /// `options`: a uniform spring, the improved tangent, the doubly nudged
   /// force with its switching function, and every fixed atom held on all
-  /// three axes at one place in every image. An eOn optimizer steps any
-  /// other band.
+  /// three axes at one place in every image. A solid-state band with a
+  /// climbing image needs rgsaddle 0.6.0. An eOn optimizer steps any other
+  /// band.
   [[nodiscard]] static bool carries(const NudgedElasticBand &neb,
                                     const neb_options_t &options);
 

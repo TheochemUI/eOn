@@ -601,6 +601,16 @@ TEST_CASE("the rgsaddle band takes only what its session assembles",
        [](neb_options_t &options, NudgedElasticBand &) {
          options.climbing_image.use_old_tangent = true;
        }},
+      {"solid_state", true,
+       [](neb_options_t &options, NudgedElasticBand &) {
+         options.solid_state.enabled = true;
+         options.climbing_image.enabled = false;
+       }},
+      {"solid_state with a climbing image", RGSADDLE_ABI_MINOR >= 65,
+       [](neb_options_t &options, NudgedElasticBand &) {
+         options.solid_state.enabled = true;
+         options.climbing_image.enabled = true;
+       }},
       {"an atom fixed at one place", true,
        [](neb_options_t &, NudgedElasticBand &neb) {
          for (auto &image : neb.path) {

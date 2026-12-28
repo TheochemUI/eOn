@@ -289,7 +289,8 @@ That is a band with
 - the improved tangent: no ``old_tangent``;
 - ``doubly_nudged`` only together with ``doubly_nudged_switching``;
 - every fixed atom held on all three axes, and at one place in every
-  image, the product included.
+  image, the product included;
+- with `solid_state`, no climbing image unless rgsaddle is 0.6.0 or newer.
 
 The optimizer on the band objective steps every other band, so both builds
 converge on the same force. For ``opt_method = xtsci`` that optimizer is
