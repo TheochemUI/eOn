@@ -888,9 +888,79 @@ endif
 dl_dep = cppc.find_library('dl', required: false)
 _deps += dl_dep
 
+if get_option('with_xtb')
+    # xtb before 6.8.0 leaves out part of the GFN1 and GFN2 force of a bond that
+    # lies along x, y or z.
+    # conda-forge win-64 xtb is MinGW and ships no xtb.lib. MSVC still
+    # needs an import library written from the DLL.
+    if host_machine.system() == 'windows' and cppc.get_id() == 'msvc'
+        # conda-forge win-64 xtb is MinGW: libxtb-6.dll and libxtb.dll.a.
+        # dependency('xtb') asks link.exe for xtb.lib, which that package
+        # does not ship. Write the import library from the DLL.
+        _xtb_pc = dependency(
+            'xtb',
+            version: '>=6.8.0',
+            method: 'pkg-config',
+            required: true,
+        )
+        _xtb_prefix = _xtb_pc.get_variable(pkgconfig: 'prefix')
+        _xtb_libdir = _xtb_pc.get_variable(pkgconfig: 'libdir')
+        _xtb_dll = ''
+        foreach _cand : [
+            _xtb_prefix / 'bin' / 'libxtb-6.dll',
+            _xtb_prefix / 'bin' / 'libxtb.dll',
+            _xtb_prefix / 'Library' / 'bin' / 'libxtb-6.dll',
+            _xtb_prefix / 'Library' / 'bin' / 'libxtb.dll',
+            _xtb_libdir / 'libxtb-6.dll',
+            _xtb_libdir / 'libxtb.dll',
+            _xtb_prefix / 'bin' / 'xtb.dll',
+        ]
+            if _xtb_dll == '' and fs.exists(_cand)
+                _xtb_dll = _cand
+            endif
+        endforeach
+        if _xtb_dll == ''
+            error('MSVC xtb: libxtb DLL not found under ' + _xtb_prefix)
+        endif
+        _xtb_machine = 'x64'
+        if host_machine.cpu_family() == 'x86'
+            _xtb_machine = 'X86'
+        elif host_machine.cpu_family() == 'aarch64'
+            _xtb_machine = 'ARM64'
+        endif
+        _xtb_implib = meson.current_build_dir() / 'xtb.lib'
+        run_command(
+            py,
+            files('../scripts/ci/msvc_xtb_implib.py'),
+            _xtb_dll,
+            _xtb_implib,
+            _xtb_machine,
+            check: true,
+        )
+        xtb_dep = declare_dependency(
+            compile_args: ['-I' + _xtb_pc.get_variable(pkgconfig: 'includedir')],
+            # link.exe searches LIBPATH and the build root, not this
+            # directory, so the generated import library is invisible
+            # unless its directory is on the link line.
+            link_args: ['/LIBPATH:' + meson.current_build_dir()],
+            dependencies: cppc.find_library(
+                'xtb',
+                dirs: [meson.current_build_dir()],
+                required: true,
+            ),
+            version: _xtb_pc.version(),
+        )
+        # The rgpot wrap asks for xtb as well, and its programs link it. They
+        # take the import library from here.
+        meson.override_dependency('xtb', xtb_dep)
+    else
+        xtb_dep = dependency('xtb', version: '>=6.8.0', required: true)
+    endif
+endif
+
 # rgpot resolution starts here because the Rust libraries below depend on
-# it: a wrap-built librgpot opens linkcell and minimage from its own
-# directory, so eOn builds and installs both beside it. The roles the
+# it: a wrap-built rgpot opens linkcell and minimage from the directory of
+# the image that holds it, so eOn builds and installs both. The roles the
 # resulting objects play are wired further down, once the pots exist.
 #
 # dependency('rgpot') with default allow_fallback configures the wrap once
@@ -936,6 +1006,11 @@ if not _rgpot_pkg.found()
     }
     if get_option('with_rgpot_mpi').enabled()
         rgpot_opts += {'with_mpi': 'enabled'}
+    endif
+    # rgpot.dll exports the C interface only. MSVC cannot link the C++
+    # potentials that eOn uses from it.
+    if _msvc_link
+        rgpot_opts += {'default_library': 'static'}
     endif
     # Direct RGPOT is mandatory off Windows; serve still opts into RPC there.
     if not is_windows or get_option('with_serve')
@@ -1168,9 +1243,9 @@ if _mi_pc.found() and _lc_pc.found() and _rkr_pc.found()
     linkcell_dep = _lc_pc
     readcon_dep = _rkr_pc
     _deps += [minimage_dep, linkcell_dep, readcon_dep]
-    # The bundled librgpot looks beside itself, so it gets a copy of each
+    # The bundled rgpot looks beside itself, so it gets a copy of each
     # installed library. A prefix that already holds the package keeps its own.
-    if _bundle_rgpot_runtime
+    if _have_rgpot_wrap
         foreach _neighbour, _pc : {'linkcell': _lc_pc, 'minimage': _mi_pc}
             if is_windows
                 _neighbour_name = _neighbour + '.dll'
@@ -1262,11 +1337,11 @@ else
         _abi_runtime_arg += ['@OUTPUT2@']
         _abi_install_dirs += [get_option('bindir')]
     endif
-    # librgpot opens linkcell and minimage at run time from the directory it
-    # was loaded from. The bundled copy sits in this build directory and in
-    # libdir, so both libraries go to the same two places. cargo has already
-    # compiled them for the umbrella.
-    if _bundle_rgpot_runtime
+    # rgpot opens linkcell and minimage at run time from the directory of the
+    # image that holds it: this build directory, and libdir once installed. So
+    # both libraries go to these two places. cargo has already compiled them for
+    # the umbrella.
+    if _have_rgpot_wrap
         _abi_runtime_arg += ['--neighbours', '@OUTDIR@']
         foreach _neighbour : ['linkcell', 'minimage']
             if is_windows
@@ -1306,7 +1381,7 @@ else
             _rust_linker_key,
             _rust_linker,
         ] + _abi_runtime_arg,
-        install: _msvc_link or _bundle_rgpot_runtime,
+        install: _msvc_link or _have_rgpot_wrap,
         install_dir: _abi_install_dirs,
         depend_files: files(_abi_depfiles),
         build_by_default: true,
@@ -1928,74 +2003,8 @@ if get_option('with_ams')
 endif
 
 if get_option('with_xtb')
-    # xtb before 6.8.0 leaves out part of the GFN1 and GFN2 force of a bond that
-    # lies along x, y or z.
     # Headers for rgpot/XTBPot/XTBPot.hpp. The kernel itself is inside
     # librgpot (rgpot -Dwith_xtb=true); eOn does not compile a second one.
-    # conda-forge win-64 xtb is MinGW and ships no xtb.lib. MSVC still
-    # needs an import library written from the DLL.
-    if host_machine.system() == 'windows' and cppc.get_id() == 'msvc'
-        # conda-forge win-64 xtb is MinGW: libxtb-6.dll and libxtb.dll.a.
-        # dependency('xtb') asks link.exe for xtb.lib, which that package
-        # does not ship. Write the import library from the DLL.
-        _xtb_pc = dependency(
-            'xtb',
-            version: '>=6.8.0',
-            method: 'pkg-config',
-            required: true,
-        )
-        _xtb_prefix = _xtb_pc.get_variable(pkgconfig: 'prefix')
-        _xtb_libdir = _xtb_pc.get_variable(pkgconfig: 'libdir')
-        _xtb_dll = ''
-        foreach _cand : [
-            _xtb_prefix / 'bin' / 'libxtb-6.dll',
-            _xtb_prefix / 'bin' / 'libxtb.dll',
-            _xtb_prefix / 'Library' / 'bin' / 'libxtb-6.dll',
-            _xtb_prefix / 'Library' / 'bin' / 'libxtb.dll',
-            _xtb_libdir / 'libxtb-6.dll',
-            _xtb_libdir / 'libxtb.dll',
-            _xtb_prefix / 'bin' / 'xtb.dll',
-        ]
-            if _xtb_dll == '' and fs.exists(_cand)
-                _xtb_dll = _cand
-            endif
-        endforeach
-        if _xtb_dll == ''
-            error('MSVC xtb: libxtb DLL not found under ' + _xtb_prefix)
-        endif
-        _xtb_machine = 'x64'
-        if host_machine.cpu_family() == 'x86'
-            _xtb_machine = 'X86'
-        elif host_machine.cpu_family() == 'aarch64'
-            _xtb_machine = 'ARM64'
-        endif
-        _xtb_implib = meson.current_build_dir() / 'xtb.lib'
-        run_command(
-            py,
-            files('../scripts/ci/msvc_xtb_implib.py'),
-            _xtb_dll,
-            _xtb_implib,
-            _xtb_machine,
-            check: true,
-        )
-        xtb_dep = declare_dependency(
-            compile_args: ['-I' + _xtb_pc.get_variable(pkgconfig: 'includedir')],
-            # rgpot's xtb dependency still contributes a bare xtb.lib.
-            # link.exe searches LIBPATH and the build root, not this
-            # directory, so the generated import library is invisible
-            # unless its directory is on the link line.
-            link_args: ['/LIBPATH:' + meson.current_build_dir()],
-            dependencies: cppc.find_library(
-                'xtb',
-                dirs: [meson.current_build_dir()],
-                required: true,
-            ),
-            version: _xtb_pc.version(),
-        )
-    else
-        xtb_dep = dependency('xtb', version: '>=6.8.0', required: true)
-    endif
-
     _deps += [xtb_dep]
     if _rgpot_pkg.found()
         if cppc.get_define('RGPOT_HAS_XTB_POT', dependencies: _rgpot_pkg) == ''
@@ -2551,6 +2560,21 @@ if not fs.is_absolute(_bindir)
     _bindir = get_option('prefix') / _bindir
 endif
 _bin_to_lib = '$ORIGIN/' + fs.relative_to(_libdir, _bindir)
+# With a static rgpot in a static client, eonclient itself looks for linkcell
+# and minimage, in its own directory. The engine in libdir uses the files there.
+if (
+    not is_windows
+    and not _bundle_rgpot_runtime
+    and get_option('default_library') == 'static'
+)
+    foreach _neighbour_name, _neighbour_lib : rgpot_neighbour_libs
+        install_symlink(
+            _neighbour_name,
+            install_dir: get_option('bindir'),
+            pointing_to: fs.relative_to(_libdir, _bindir) / _neighbour_name,
+        )
+    endforeach
+endif
 # pip installs the executable into the environment bin and {libdir}
 # outputs into site-packages/.eon_akmc.mesonpy.libs. The name matches
 # the canonicalized pyproject distribution. A meson prefix install
@@ -2669,11 +2693,19 @@ eon_relax_capnp = custom_target(
 # Windows CI sets EON_RELAX_ENGINE to libeon_relax_engine.a and
 # LoadLibrary returns null. default_library=static must not apply here.
 _engine_deps = _deps + _gprd_extra_deps + [capnp_dep]
+# In a static build the engine and a program that links it each hold the
+# client. The engine keeps its copy to itself: the glibc loader refuses a
+# program whose copy the engine would bind to.
+_engine_link_args = []
+if host_system == 'linux' and get_option('default_library') == 'static'
+    _engine_link_args = cppc.get_supported_link_arguments('-Wl,--exclude-libs,ALL')
+endif
 eon_relax_engine = shared_library(
     'eon_relax_engine',
     ['relax/RelaxEngineAbi.cpp', eon_relax_capnp],
     dependencies: _engine_deps,
     cpp_args: _args + ['-DEON_RELAX_ENGINE_BUILD'],
+    link_args: _engine_link_args,
     link_with: _linkto,
     include_directories: _incdirs + [include_directories('.')],
     build_rpath: ':'.join(_runtime_rpath + _build_only_rpath),
@@ -3259,6 +3291,8 @@ if get_option('with_tests')
                 2,
             ),
             timeout: test_timeout,
+            # test_logger_backend has an upper bound on a wait.
+            is_parallel: test.get(0) != 'test_logger_backend',
             env: _case_env,
             depends: _case_depends,
         )

@@ -1,0 +1,62 @@
+diff --git a/CppCore/rgpot/nlist/LinkcellClient.cc b/CppCore/rgpot/nlist/LinkcellClient.cc
+index 80e4214..7fed79a 100644
+--- a/CppCore/rgpot/nlist/LinkcellClient.cc
++++ b/CppCore/rgpot/nlist/LinkcellClient.cc
+@@ -26,6 +26,10 @@
+ #if defined(__APPLE__)
+ #include <pthread.h>
+ #endif
++#if defined(__linux__)
++#include <climits>
++#include <unistd.h>
++#endif
+ 
+ namespace rgpot::nlist {
+ 
+@@ -116,6 +120,17 @@ std::string ownDirectory() {
+     return {};
+   }
+   std::string path(info.dli_fname);
++#if defined(__linux__)
++  // A static rgpot sits in the program. glibc then repeats argv[0], which
++  // has no directory when the shell found the program on PATH.
++  if (path.find('/') == std::string::npos) {
++    char self[PATH_MAX];
++    const ssize_t len = readlink("/proc/self/exe", self, sizeof self);
++    if (len > 0 && len < static_cast<ssize_t>(sizeof self)) {
++      path.assign(self, static_cast<std::size_t>(len));
++    }
++  }
++#endif
+ #endif
+   const auto slash = path.find_last_of("/\\");
+   if (slash == std::string::npos) {
+diff --git a/CppCore/rgpot/nlist/MinimageWrap.cc b/CppCore/rgpot/nlist/MinimageWrap.cc
+index ff45f1b..61724e4 100644
+--- a/CppCore/rgpot/nlist/MinimageWrap.cc
++++ b/CppCore/rgpot/nlist/MinimageWrap.cc
+@@ -18,6 +18,9 @@
+ #include <cstring>
+ #include <atomic>
+ #include <mutex>
++#if defined(__linux__)
++#include <unistd.h>
++#endif
+ 
+ namespace {
+ 
+@@ -79,6 +82,14 @@ void ownDirectory(char *out, std::size_t cap) {
+     return;
+   }
+   std::snprintf(out, cap, "%s", info.dli_fname);
++#if defined(__linux__)
++  // A static rgpot sits in the program. glibc then repeats argv[0], which
++  // has no directory when the shell found the program on PATH.
++  if (std::strchr(out, '/') == nullptr) {
++    const ssize_t len = readlink("/proc/self/exe", out, cap);
++    out[len > 0 && static_cast<std::size_t>(len) < cap ? len : 0] = '\0';
++  }
++#endif
+ #endif
+   char *slash = std::strrchr(out, '/');
+   char *back = std::strrchr(out, '\\');
