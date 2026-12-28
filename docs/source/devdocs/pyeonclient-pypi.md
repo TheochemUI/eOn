@@ -34,9 +34,11 @@ Probes::
 | Artifact | Tag |
 |----------|-----|
 | Stable ABI base | `cp312-abi3-manylinux_*` |
-| Free-threaded 3.13t | `cp313t-manylinux_*` |
 | Free-threaded 3.14t | `cp314t-manylinux_*` |
 | Metatomic (optional CI) | same abi3 tag, built with `pip install torch` in manylinux |
+
+There is no wheel for free-threaded 3.13, because readcon 0.27.4 and newer don't support it.
+pyeonclient 0.5.1 is the last version for that Python: `pip install --only-binary=:all: pyeonclient` installs it there.
 
 ## Files
 
