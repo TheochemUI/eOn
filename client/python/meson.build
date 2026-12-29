@@ -114,6 +114,22 @@ _nb_cpp_args = _args + [
 # compiler accepts it; MSVC does not treat an unused parameter as an error.
 _nb_cpp_args += cppc.get_supported_arguments(['-Wno-unused-parameter'])
 
+# Keep install_rpath non-empty so Meson always strips build-tree rpaths on
+# install; $ORIGIN resolves libraries copied beside _core and the relative
+# libdir path resolves libeonclib on prefix installs.
+_pyec_install_rpath_entries = ['$ORIGIN']
+if not is_windows
+    _pyec_dir = py.get_install_dir() / 'pyeonclient'
+    if not fs.is_absolute(_pyec_dir)
+        _pyec_dir = get_option('prefix') / _pyec_dir
+    endif
+    _pyec_rel = fs.relative_to(_libdir, _pyec_dir)
+    if not _pyec_rel.startswith('/')
+        _pyec_install_rpath_entries += ['$ORIGIN/' + _pyec_rel]
+    endif
+endif
+_pyec_install_rpath = ':'.join(_pyec_install_rpath_entries + _runtime_rpath)
+
 if _nb_free_threaded
     # Free-threaded nanobind ABI (no abi3 until PEP 803)
     _nb_cpp_args += ['-DNB_FREE_THREADED']
@@ -129,7 +145,7 @@ if _nb_free_threaded
         install: true,
         subdir: 'pyeonclient',
         build_rpath: ':'.join(_runtime_rpath + _build_only_rpath),
-        install_rpath: ':'.join(_runtime_rpath),
+        install_rpath: _pyec_install_rpath,
         gnu_symbol_visibility: 'hidden',
     )
 else
@@ -149,7 +165,7 @@ else
             install: true,
             subdir: 'pyeonclient',
             build_rpath: ':'.join(_runtime_rpath + _build_only_rpath),
-            install_rpath: ':'.join(_runtime_rpath),
+            install_rpath: _pyec_install_rpath,
             gnu_symbol_visibility: 'hidden',
             limited_api: '3.12',
         )
@@ -169,7 +185,7 @@ else
             install: true,
             subdir: 'pyeonclient',
             build_rpath: ':'.join(_runtime_rpath + _build_only_rpath),
-            install_rpath: ':'.join(_runtime_rpath),
+            install_rpath: _pyec_install_rpath,
             gnu_symbol_visibility: 'hidden',
         )
     endif

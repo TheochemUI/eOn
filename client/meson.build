@@ -1064,9 +1064,9 @@ endif
 # the one a later build loads. Project link arguments are emitted before
 # those external flags. The entries are the client build layout at every
 # directory depth a client target is linked from: each potential directory,
-# the client directory itself, and a wrap-built librgpot. They are $ORIGIN
-# relative, so install does not keep a build directory. A path that is not
-# present is an extra lookup.
+# the client directory itself, and a wrap-built librgpot. Appending the same
+# entries to _build_only_rpath registers them in Meson's rpath_dirs_to_remove
+# so `meson install` strips them from every installed library and executable.
 if host_system == 'linux'
     _pot_out = run_command(
         find_program('find'),
@@ -1147,6 +1147,7 @@ if host_system == 'linux'
             endif
         endforeach
     endforeach
+    _build_only_rpath += _origin_entries
     add_project_link_arguments(
         '-Wl,-rpath,' + ':'.join(_origin_entries),
         language: ['c', 'cpp'],
@@ -1597,6 +1598,11 @@ endif
 _deps += [readcon_db_dep]
 
 # Potentials
+# Potential libraries are installed into libdir alongside libeonclib.
+# Passing a non-empty install_rpath ensures Meson runs RPATH fixing on
+# install, and build_rpath registers build-tree entries for removal.
+_pot_build_rpath = ':'.join(_runtime_rpath + _build_only_rpath)
+_pot_install_rpath = ':'.join(['$ORIGIN'] + _runtime_rpath)
 
 subdir('potentials/ExtPot')
 if not is_windows
@@ -2312,6 +2318,8 @@ for name in ("metatensor", "metatensor_torch", "metatomic", "vesin"):
         cpp_args: _args + ['-DEON_MTA_POT_BUILD'],
         link_with: _linkto,
         include_directories: _incdirs,
+        build_rpath: ':'.join(_runtime_rpath + _build_only_rpath),
+        install_rpath: ':'.join(['$ORIGIN'] + _runtime_rpath),
         install: true,
     )
     potentials += [metatomic_pot]
@@ -2606,6 +2614,8 @@ if not _lapacke_option.disabled()
                 'eon_ring_lapack',
                 'RingLapack.cpp',
                 dependencies: _lapacke,
+                build_rpath: ':'.join(_runtime_rpath + _build_only_rpath),
+                install_rpath: _lib_install_rpath,
                 install: true,
                 install_dir: host_machine.system() == 'windows' ? get_option('bindir') : get_option('libdir'),
             )

@@ -57,6 +57,12 @@ jobs:
             -Dwith_pyeonclient=true
           meson install --skip-subprojects -C bbdir
 
+      - name: Check installed ELF run paths [linux]
+        if: runner.os == 'Linux'
+        shell: pixi run bash -e {0}
+        run: |
+          python scripts/check_install_rpath.py --builddir bbdir --prefix "$CONDA_PREFIX"
+
       - name: Activate MSVC (Windows)
         if: runner.os == 'Windows'
         uses: ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756 # v1.13.0

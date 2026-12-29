@@ -26,6 +26,8 @@ else
         cpp_args: _lammps_args,
         link_with: _linkto,
         include_directories: _incdirs,
+        build_rpath: _pot_build_rpath,
+        install_rpath: _pot_install_rpath,
         install: true,
     )
 endif

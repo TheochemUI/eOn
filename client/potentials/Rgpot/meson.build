@@ -26,6 +26,8 @@ rgpot_pot = library(
     dependencies: _rgpot_deps,
     cpp_args: _rgpot_cpp,
     link_with: _linkto,
+    build_rpath: _pot_build_rpath,
+    install_rpath: _pot_install_rpath,
     install: true,
 )
 
@@ -42,6 +44,8 @@ if _rgpot_group_mpi.found()
         dependencies: _rgpot_deps + [_rgpot_group_mpi],
         cpp_args: _rgpot_mpi_cpp,
         link_with: _linkto,
+        build_rpath: _pot_build_rpath,
+        install_rpath: _pot_install_rpath,
         install: true,
     )
 endif
