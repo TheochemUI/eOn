@@ -116,7 +116,5 @@ jobs:
         shell: pixi run bash -e {0}
         run: |
           set -euo pipefail
-          # Disable TSan's periodic background flush thread so /proc/<pid>/task
-          # thread-count checks in ProcessSearchThreadingTest observe only eOn threads.
-          export TSAN_OPTIONS="halt_on_error=1:second_deadlock_stack=1:ignore_noninstrumented_modules=1:flush_memory_ms=0:flush_symbolizer_ms=0:memory_limit_mb=0:suppressions=${PWD}/ci/tsan.supp"
+          export TSAN_OPTIONS="halt_on_error=1:second_deadlock_stack=1:ignore_noninstrumented_modules=1:suppressions=${PWD}/ci/tsan.supp"
           meson test -C bbdir-tsan --suite eon --print-errorlogs --max-lines 100000
