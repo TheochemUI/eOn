@@ -106,11 +106,14 @@ TEST_CASE("PluginLoader: search_paths snapshot is safe under concurrent adds",
           "[plugin][loader][concurrency]") {
   auto &loader = eonc::PluginLoader::instance();
   std::atomic<bool> stop{false};
+  std::atomic<bool> saw_empty{false};
   std::thread reader([&] {
     while (!stop.load(std::memory_order_relaxed)) {
       const auto paths = loader.search_paths();
       for (const auto &dir : paths) {
-        REQUIRE_FALSE(dir.empty());
+        if (dir.empty()) {
+          saw_empty.store(true, std::memory_order_relaxed);
+        }
       }
     }
   });
@@ -123,6 +126,7 @@ TEST_CASE("PluginLoader: search_paths snapshot is safe under concurrent adds",
   }
   stop.store(true, std::memory_order_relaxed);
   reader.join();
+  REQUIRE_FALSE(saw_empty.load(std::memory_order_relaxed));
 }
 
 TEST_CASE("PluginLoader: add_config_paths promotes existing path to front",
