@@ -59,18 +59,35 @@ inline std::string error() {
 #else // POSIX (Linux, macOS)
 using Handle = void *;
 
+#if defined(__has_feature)
+#if __has_feature(address_sanitizer) || __has_feature(thread_sanitizer) ||     \
+    __has_feature(memory_sanitizer) || __has_feature(hwaddress_sanitizer)
+#define EON_DYNLIB_NO_DEEPBIND 1
+#endif
+#endif
+#if !defined(EON_DYNLIB_NO_DEEPBIND) &&                                        \
+    (defined(__SANITIZE_ADDRESS__) || defined(__SANITIZE_THREAD__))
+#define EON_DYNLIB_NO_DEEPBIND 1
+#endif
+
 inline Handle open(const char *name) noexcept {
   // RTLD_DEEPBIND (Linux-only): make the library prefer its own symbols over
   // globally-visible ones.  Without this, Fortran helper symbols exported by
   // Fortran shared libraries (e.g. neighbours_ in libeon_sw.so) can be
   // hijacked by identically-named symbols in other loaded libraries (e.g.
   // libxtb.so.6 also exports neighbours_), causing mis-dispatch and SIGSEGV.
-#if defined(__linux__)
+  // Sanitizer runtimes reject RTLD_DEEPBIND because deep binding bypasses
+  // their symbol interceptors.
+#if defined(__linux__) && !defined(EON_DYNLIB_NO_DEEPBIND)
   return dlopen(name, RTLD_NOW | RTLD_LOCAL | RTLD_DEEPBIND);
 #else
   return dlopen(name, RTLD_NOW | RTLD_LOCAL);
 #endif
 }
+
+#ifdef EON_DYNLIB_NO_DEEPBIND
+#undef EON_DYNLIB_NO_DEEPBIND
+#endif
 
 inline void *sym(Handle h, const char *name) noexcept { return dlsym(h, name); }
 
