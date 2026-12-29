@@ -158,10 +158,10 @@ public:
     return false;
   }
 
-  /// Batched evaluation via single shared instance. Processes each system
-  /// sequentially through the same model (identical to N force() calls but
-  /// bypasses Matter::computePotential overhead). Forces, energies, and
-  /// forceCallCounter are handled correctly.
+  /// Batched evaluation via a single shared model instance. Uses native
+  /// batched model.forward() over all systems for nSystems > 1 (handling
+  /// non-conservative forces, SO(3) rotations, and per-system uncertainties)
+  /// and falls back to sequential force() if batched forward throws.
   [[nodiscard]] bool supportsBatchEvaluation() const noexcept override {
     return true;
   }
@@ -169,6 +169,15 @@ public:
                   const int *const *atomicNrs, double *const *forces,
                   double *energies, double *variances,
                   const double *const *boxes) override;
+
+  /// Number of forceBatch() calls completed via forceBatchNative().
+  [[nodiscard]] size_t batchNativeCount() const noexcept {
+    return batch_native_count_;
+  }
+  /// Number of forceBatch() calls that fell back to sequential force().
+  [[nodiscard]] size_t batchFallbackCount() const noexcept {
+    return batch_fallback_count_;
+  }
 
 private:
   struct CloneTag {};
@@ -179,4 +188,6 @@ private:
                         double *energies, double *variances,
                         const double *const *boxes);
   mutable std::mutex inference_mutex_;
+  size_t batch_native_count_{0};
+  size_t batch_fallback_count_{0};
 };

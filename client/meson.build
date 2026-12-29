@@ -3173,10 +3173,47 @@ if get_option('with_tests')
         )
     endif
 
+    _mta_batch_fixtures = []
+    if get_option('with_metatomic')
+        _py_has_mta = run_command(
+            py,
+            '-c',
+            'import torch, metatensor.torch, metatomic.torch',
+            check: get_option('pip_metatomic'),
+        )
+        if _py_has_mta.returncode() == 0
+            _mta_batch_fixture = custom_target(
+                'metatomic_batch_fixture',
+                input: 'unit_tests/make_metatomic_batch_fixture.py',
+                output: 'metatomic_batch_fixture.pt',
+                command: [py, '@INPUT@', '@OUTPUT@', '--energy-sample-kind', 'system'],
+            )
+            _mta_batch_perm_fixture = custom_target(
+                'metatomic_batch_perm_fixture',
+                input: 'unit_tests/make_metatomic_batch_fixture.py',
+                output: 'metatomic_batch_perm_fixture.pt',
+                command: [
+                    py,
+                    '@INPUT@',
+                    '@OUTPUT@',
+                    '--energy-sample-kind',
+                    'atom',
+                    '--permute-samples',
+                ],
+            )
+            _mta_batch_fixtures = [_mta_batch_fixture, _mta_batch_perm_fixture]
+            _test_env.set('EON_MTA_BATCH_FIXTURE', _mta_batch_fixture.full_path())
+            _test_env.set('EON_MTA_BATCH_PERM_FIXTURE', _mta_batch_perm_fixture.full_path())
+        endif
+    endif
+
     foreach test : test_array
         test_timeout = test.get(3, 30)
         _case_env = _test_env
         _case_depends = []
+        if test.get(0) == 'test_mta' and _mta_batch_fixtures.length() > 0
+            _case_depends += _mta_batch_fixtures
+        endif
         if _have_readcon_dll_beside
             _case_depends += [_readcon_dll_beside]
         endif

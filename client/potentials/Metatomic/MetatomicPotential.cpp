@@ -348,6 +348,133 @@ torch::Tensor random_so3(torch::Device device, torch::ScalarType dtype) {
   return Q;
 }
 
+// Scatter a metatomic non_conservative_force TensorMap into one (nAtoms, 3)
+// float64 CPU tensor per system using its (system, atom) sample labels.
+std::vector<torch::Tensor>
+extract_nc_forces_batch(const metatensor_torch::TensorMap &nc_map,
+                        long nSystems, long nAtoms) {
+  auto nc_block = metatensor_torch::TensorMapHolder::block_by_id(nc_map, 0);
+  auto nc_vals = nc_block->values();
+  auto nc_samples = nc_block->samples();
+  const int64_t total_atoms = static_cast<int64_t>(nSystems) * nAtoms;
+  if (nc_vals.numel() != total_atoms * 3) {
+    throw std::runtime_error("[MetatomicPotential] NC force block has " +
+                             std::to_string(nc_vals.numel()) +
+                             " values, expected " +
+                             std::to_string(total_atoms * 3));
+  }
+  if (nc_samples->size() != total_atoms) {
+    throw std::runtime_error("[MetatomicPotential] NC force samples count (" +
+                             std::to_string(nc_samples->size()) +
+                             ") does not match expected " +
+                             std::to_string(total_atoms));
+  }
+
+  auto f64_cpu =
+      torch::TensorOptions().dtype(torch::kFloat64).device(torch::kCPU);
+  std::vector<torch::Tensor> out(static_cast<size_t>(nSystems));
+  for (long s = 0; s < nSystems; ++s) {
+    out[static_cast<size_t>(s)] = torch::zeros({nAtoms, 3}, f64_cpu);
+  }
+  if (total_atoms == 0) {
+    return out;
+  }
+
+  bool has_system_col = false;
+  bool has_atom_col = false;
+  for (const auto &name : nc_samples->names()) {
+    if (name == "system") {
+      has_system_col = true;
+    } else if (name == "atom") {
+      has_atom_col = true;
+    }
+  }
+  if (nSystems > 1 && !has_system_col) {
+    throw std::runtime_error(
+        "[MetatomicPotential] NC force samples missing 'system' label");
+  }
+
+  auto vals_cpu = nc_vals.reshape({total_atoms, 3})
+                      .to(torch::kCPU)
+                      .to(torch::kFloat64)
+                      .contiguous();
+  auto vals_acc = vals_cpu.accessor<double, 2>();
+
+  torch::Tensor sys_col;
+  if (has_system_col) {
+    sys_col = nc_samples->column("system")
+                  .to(torch::kCPU)
+                  .to(torch::kInt64)
+                  .contiguous();
+  }
+  torch::Tensor atom_col;
+  if (has_atom_col) {
+    atom_col = nc_samples->column("atom")
+                   .to(torch::kCPU)
+                   .to(torch::kInt64)
+                   .contiguous();
+  }
+
+  std::vector<uint8_t> seen(static_cast<size_t>(total_atoms), 0);
+  std::vector<int64_t> next_atom(static_cast<size_t>(nSystems), 0);
+  std::vector<double *> out_ptrs(static_cast<size_t>(nSystems));
+  for (long s = 0; s < nSystems; ++s) {
+    out_ptrs[static_cast<size_t>(s)] =
+        out[static_cast<size_t>(s)].data_ptr<double>();
+  }
+
+  const int64_t *sys_ptr =
+      has_system_col ? sys_col.data_ptr<int64_t>() : nullptr;
+  const int64_t *atom_ptr =
+      has_atom_col ? atom_col.data_ptr<int64_t>() : nullptr;
+
+  for (int64_t i = 0; i < total_atoms; ++i) {
+    const int64_t s = sys_ptr ? sys_ptr[i] : 0;
+    if (s < 0 || s >= nSystems) {
+      throw std::runtime_error(
+          "[MetatomicPotential] NC force sample system index out of range: " +
+          std::to_string(s));
+    }
+    const int64_t a =
+        atom_ptr ? atom_ptr[i] : next_atom[static_cast<size_t>(s)]++;
+    if (a < 0 || a >= nAtoms) {
+      throw std::runtime_error(
+          "[MetatomicPotential] NC force sample atom index out of range: " +
+          std::to_string(a));
+    }
+    const size_t flat_idx =
+        static_cast<size_t>(s) * static_cast<size_t>(nAtoms) +
+        static_cast<size_t>(a);
+    if (seen[flat_idx]) {
+      throw std::runtime_error("[MetatomicPotential] Duplicate (system, atom) "
+                               "entry in NC force samples");
+    }
+    seen[flat_idx] = 1;
+    double *dst = out_ptrs[static_cast<size_t>(s)] + a * 3;
+    dst[0] = vals_acc[i][0];
+    dst[1] = vals_acc[i][1];
+    dst[2] = vals_acc[i][2];
+  }
+
+  return out;
+}
+
+std::string format_atom_indices(const torch::Tensor &atom_indices_above) {
+  std::ostringstream ss;
+  ss << "atoms at index [";
+  auto n_report = std::min<int64_t>(10, atom_indices_above.size(0));
+  for (int64_t i = 0; i < n_report; ++i) {
+    if (i > 0)
+      ss << ", ";
+    ss << atom_indices_above[i].item<int32_t>();
+  }
+  ss << "]";
+  if (atom_indices_above.size(0) > n_report) {
+    ss << " and " << (atom_indices_above.size(0) - n_report) << " more";
+  }
+  return ss.str();
+}
+
 } // namespace
 
 // --- MetatomicPotential::force ---
@@ -367,6 +494,7 @@ void MetatomicPotential::force(long nAtoms, const double *positions,
         "[MetatomicPotential] `atomicNrs` must be provided.");
   }
 
+  const bool use_nc = this->non_conservative_ && !this->nc_forces_key_.empty();
   const bool use_rotation =
       this->random_rotation_ || this->n_symmetry_rotations_ > 0;
   // n_symmetry_rotations averages; random_rotation alone is one rotated eval
@@ -391,7 +519,6 @@ void MetatomicPotential::force(long nAtoms, const double *positions,
     }
     // R is applied to row vectors: pos' = pos @ R^T  (equiv. R @ pos for cols)
     auto R_cpu = R.to(torch::kCPU).to(torch::kFloat64);
-    auto R_T = R.transpose(0, 1);
 
     auto pos_cpu = torch::from_blob(const_cast<double *>(positions),
                                     {nAtoms, 3}, f64_options)
@@ -416,7 +543,7 @@ void MetatomicPotential::force(long nAtoms, const double *positions,
         torch::from_blob(pos_buf.data(), {nAtoms, 3}, f64_options)
             .to(this->dtype_)
             .to(this->device_)
-            .set_requires_grad(!this->non_conservative_);
+            .set_requires_grad(!use_nc);
 
     auto torch_cell = torch::from_blob(cell_buf.data(), {3, 3}, f64_options)
                           .to(this->dtype_)
@@ -480,19 +607,6 @@ void MetatomicPotential::force(long nAtoms, const double *positions,
               auto atom_indices_all = samples->column("atom").to(torch::kCPU);
               auto atom_indices_above =
                   atom_indices_all.index({atoms_above_threshold});
-              std::ostringstream ss;
-              ss << "atoms at index [";
-              auto n_report = std::min<int64_t>(10, atom_indices_above.size(0));
-              for (int64_t i = 0; i < n_report; ++i) {
-                if (i > 0)
-                  ss << ", ";
-                ss << atom_indices_above[i].item<int32_t>();
-              }
-              ss << "]";
-              if (atom_indices_above.size(0) > n_report) {
-                ss << " and " << (atom_indices_above.size(0) - n_report)
-                   << " more";
-              }
               QUILL_LOG_WARNING(
                   m_log,
                   "[MetatomicPotential] The uncertainty on atomic energies for "
@@ -500,8 +614,8 @@ void MetatomicPotential::force(long nAtoms, const double *positions,
                   "careful "
                   "when analyzing the results, and consider retraining the "
                   "model to better describe these configurations.",
-                  ss.str(), this->uncertainty_threshold_,
-                  this->energy_uncertainty_key_);
+                  format_atom_indices(atom_indices_above),
+                  this->uncertainty_threshold_, this->energy_uncertainty_key_);
             }
           }
         } catch (const std::exception &e) {
@@ -516,32 +630,17 @@ void MetatomicPotential::force(long nAtoms, const double *positions,
       auto energy_tensor = energy_block->values();
       energy_acc += energy_tensor.sum().item<double>();
 
-      if (this->non_conservative_ && !this->nc_forces_key_.empty()) {
+      if (use_nc) {
         auto nc_map = dict_output.at(this->nc_forces_key_)
                           .toCustomClass<metatensor_torch::TensorMapHolder>();
-        auto nc_block =
-            metatensor_torch::TensorMapHolder::block_by_id(nc_map, 0);
-        auto nc_vals = nc_block->values();
-        if (nc_vals.numel() != nAtoms * 3) {
-          throw std::runtime_error("[MetatomicPotential] NC force block has " +
-                                   std::to_string(nc_vals.numel()) +
-                                   " values, expected " +
-                                   std::to_string(nAtoms * 3));
-        }
-        auto nc_samples = nc_block->samples();
-        if (nc_samples->size() > 0 && nc_samples->names().size() > 1) {
-          auto atom_col = nc_samples->column("atom").to(torch::kCPU);
-          if (atom_col.size(0) != nAtoms) {
-            throw std::runtime_error(
-                "[MetatomicPotential] NC force samples atom count mismatch");
-          }
-        }
-        forces_tensor =
-            nc_vals.reshape({nAtoms, 3}).to(torch::kCPU).to(torch::kFloat64);
+        forces_tensor = extract_nc_forces_batch(nc_map, 1, nAtoms)[0];
       } else {
         energy_tensor.backward(torch::ones_like(energy_tensor));
         auto positions_grad = system->positions().grad();
-        forces_tensor = (-positions_grad).to(torch::kCPU).to(torch::kFloat64);
+        forces_tensor =
+            positions_grad.defined()
+                ? (-positions_grad).to(torch::kCPU).to(torch::kFloat64)
+                : torch::zeros({nAtoms, 3}, f64_options);
       }
     } catch (const std::exception &e) {
       QUILL_LOG_ERROR(m_log, "[MetatomicPotential] Model evaluation failed: {}",
@@ -656,10 +755,10 @@ metatensor_torch::TensorBlock MetatomicPotential::computeNeighbors(
 }
 
 // --- MetatomicPotential::forceBatch ---
-// Processes N systems sequentially through the same model instance.
-// Numerically identical to N individual force() calls. The single-instance
-// design avoids JIT profiling divergence and N model copies. True batched
-// model.forward({sys0..sysN}) is a future optimization (see #if 0 block below).
+// Evaluates N systems through a single shared model instance. For nSystems > 1,
+// uses native batched model.forward({sys0..sysN}) with full parity for
+// non-conservative forces, SO(3) rotations, and per-system uncertainties, and
+// falls back to sequential force() if batched forward throws.
 
 void MetatomicPotential::forceBatch(long nSystems, long nAtoms,
                                     const double *const *positions,
@@ -671,10 +770,12 @@ void MetatomicPotential::forceBatch(long nSystems, long nAtoms,
     try {
       forceBatchNative(nSystems, nAtoms, positions, atomicNrs, forces, energies,
                        variances, boxes);
+      ++batch_native_count_;
       for (long s = 0; s < nSystems; s++)
         recordForceCall();
       return;
     } catch (const std::exception &e) {
+      ++batch_fallback_count_;
       QUILL_LOG_WARNING(m_log,
                         "[MetatomicPotential] batched forward failed ({}); "
                         "falling back to sequential force()",
@@ -701,123 +802,251 @@ void MetatomicPotential::forceBatchNative(long nSystems, long nAtoms,
 
   eonc::FPEGuard fpe_guard;
 
-  auto f64_options =
-      torch::TensorOptions().dtype(torch::kFloat64).device(torch::kCPU);
-
-  std::vector<metatomic_torch::System> systems;
-  std::vector<torch::Tensor> pos_tensors;
-  systems.reserve(static_cast<size_t>(nSystems));
-  pos_tensors.reserve(static_cast<size_t>(nSystems));
-
-  for (long s = 0; s < nSystems; s++) {
-    auto torch_positions = torch::from_blob(const_cast<double *>(positions[s]),
-                                            {nAtoms, 3}, f64_options)
-                               .to(this->dtype_)
-                               .to(this->device_)
-                               .set_requires_grad(true);
-    pos_tensors.push_back(torch_positions);
-
-    auto torch_cell =
-        torch::from_blob(const_cast<double *>(boxes[s]), {3, 3}, f64_options)
-            .to(this->dtype_)
-            .to(this->device_);
-
-    auto cell_norms = torch::norm(torch_cell, 2, /*dim=*/1);
-    auto torch_pbc = cell_norms.abs() > 1e-9;
-    bool periodic[3] = {torch_pbc[0].item<bool>(), torch_pbc[1].item<bool>(),
-                        torch_pbc[2].item<bool>()};
-
+  if (!atomicNrs) {
+    throw std::runtime_error(
+        "[MetatomicPotential] `atomicNrs` must be provided.");
+  }
+  for (long s = 0; s < nSystems; ++s) {
     if (!atomicNrs[s]) {
       throw std::runtime_error(
           "[MetatomicPotential] `atomicNrs` must be provided.");
     }
+  }
+
+  const bool use_nc = this->non_conservative_ && !this->nc_forces_key_.empty();
+  const bool use_rotation =
+      this->random_rotation_ || this->n_symmetry_rotations_ > 0;
+  const long n_passes =
+      this->n_symmetry_rotations_ > 0 ? this->n_symmetry_rotations_ : 1;
+
+  auto f64_options =
+      torch::TensorOptions().dtype(torch::kFloat64).device(torch::kCPU);
+
+  std::vector<torch::Tensor> atomic_types_dev;
+  atomic_types_dev.reserve(static_cast<size_t>(nSystems));
+  for (long s = 0; s < nSystems; ++s) {
     std::vector<int32_t> types_vec(atomicNrs[s], atomicNrs[s] + nAtoms);
-    auto atomic_types =
+    atomic_types_dev.push_back(
         torch::tensor(types_vec, torch::TensorOptions().dtype(torch::kInt32))
-            .to(this->device_);
+            .to(this->device_));
+  }
 
-    auto system = torch::make_intrusive<metatomic_torch::SystemHolder>(
-        atomic_types, torch_positions, torch_cell, torch_pbc);
-
-    // Compute and register neighbor lists for this system
-    for (const auto &request : this->nl_requests_) {
-      auto neighbors = this->computeNeighbors(request, nAtoms, positions[s],
-                                              boxes[s], periodic);
-      metatomic_torch::register_autograd_neighbors(system, neighbors,
-                                                   this->check_consistency_);
-      system->add_neighbor_list(request, neighbors);
+  // Pre-draw SO(3) matrices in (system, pass) order so a fixed seed matches
+  // nSystems sequential force() calls.
+  std::vector<std::vector<torch::Tensor>> rotations_cpu;
+  if (use_rotation) {
+    rotations_cpu.resize(static_cast<size_t>(nSystems));
+    for (long s = 0; s < nSystems; ++s) {
+      rotations_cpu[static_cast<size_t>(s)].reserve(
+          static_cast<size_t>(n_passes));
+      for (long i_pass = 0; i_pass < n_passes; ++i_pass) {
+        auto R = random_so3(this->device_, this->dtype_);
+        rotations_cpu[static_cast<size_t>(s)].push_back(
+            R.to(torch::kCPU).to(torch::kFloat64));
+      }
     }
-
-    systems.push_back(system);
   }
 
-  // Single batched forward pass
-  metatensor_torch::TensorMap output_map;
-  try {
-    auto ivalue_output = this->model_.forward({
-        systems,
-        evaluations_options_,
-        this->check_consistency_,
-    });
-    auto dict_output = ivalue_output.toGenericDict();
-    output_map = dict_output.at(this->energy_key_)
-                     .toCustomClass<metatensor_torch::TensorMapHolder>();
-  } catch (const std::exception &e) {
-    QUILL_LOG_ERROR(m_log,
-                    "[MetatomicPotential] Batched model evaluation failed: {}",
-                    e.what());
-    throw;
+  std::vector<double> energy_acc(static_cast<size_t>(nSystems), 0.0);
+  std::vector<torch::Tensor> forces_acc;
+  forces_acc.reserve(static_cast<size_t>(nSystems));
+  for (long s = 0; s < nSystems; ++s) {
+    forces_acc.push_back(torch::zeros({nAtoms, 3}, f64_options));
   }
 
-  // Extract per-system energies from the output TensorMap.
-  // For per-atom output: samples have ["system", "atom"] dimensions.
-  // For system-level output: samples have ["system"] dimension.
-  // In both cases, sum over all non-system dimensions to get per-system energy.
-  auto energy_block =
-      metatensor_torch::TensorMapHolder::block_by_id(output_map, 0);
-  auto energy_values = energy_block->values();
-  auto samples = energy_block->samples();
-
-  // Check if this is per-atom or per-system output
-  bool per_atom = samples->size() > 0 && samples->names().size() > 1;
-
-  if (per_atom) {
-    // Per-atom output: sum energies by system index
-    auto system_col = samples->column("system").to(torch::kCPU);
-    auto flat_energies = energy_values.reshape({-1}).to(torch::kCPU);
-
-    // Sum per-system energies for output
-    for (long s = 0; s < nSystems; s++) {
-      auto mask = (system_col == s);
-      energies[s] =
-          flat_energies.index({mask}).sum().to(torch::kFloat64).item<double>();
-    }
-
-    // Backward: sum ALL energies, single backward call.
-    // Each system's positions.grad() gets only its own contribution
-    // because energy_i depends only on positions_i.
-    energy_values.sum().backward();
-  } else {
-    // System-level output: values shape is (nSystems, 1) or similar
-    auto cpu_energies = energy_values.to(torch::kCPU).to(torch::kFloat64);
-    for (long s = 0; s < nSystems; s++) {
-      energies[s] = cpu_energies[s].sum().item<double>();
-    }
-    energy_values.backward(torch::ones_like(energy_values));
-  }
-
-  // Extract per-system forces from position gradients
-  for (long s = 0; s < nSystems; s++) {
-    auto positions_grad = pos_tensors[s].grad();
-    auto forces_tensor = -positions_grad.to(torch::kCPU).to(torch::kFloat64);
-    std::memcpy(forces[s], forces_tensor.contiguous().data_ptr<double>(),
-                nAtoms * 3 * sizeof(double));
-  }
-
-  // Variances: not yet supported in batched path
   if (variances) {
-    for (long s = 0; s < nSystems; s++) {
+    for (long s = 0; s < nSystems; ++s) {
       variances[s] = 0.0;
     }
+  }
+
+  for (long i_pass = 0; i_pass < n_passes; ++i_pass) {
+    std::vector<metatomic_torch::System> systems;
+    std::vector<torch::Tensor> pos_tensors;
+    systems.reserve(static_cast<size_t>(nSystems));
+    pos_tensors.reserve(static_cast<size_t>(nSystems));
+
+    for (long s = 0; s < nSystems; ++s) {
+      auto pos_cpu = torch::from_blob(const_cast<double *>(positions[s]),
+                                      {nAtoms, 3}, f64_options)
+                         .clone();
+      auto cell_cpu =
+          torch::from_blob(const_cast<double *>(boxes[s]), {3, 3}, f64_options)
+              .clone();
+      if (use_rotation) {
+        const auto &R_cpu =
+            rotations_cpu[static_cast<size_t>(s)][static_cast<size_t>(i_pass)];
+        pos_cpu = pos_cpu.matmul(R_cpu.transpose(0, 1));
+        cell_cpu = cell_cpu.matmul(R_cpu.transpose(0, 1));
+      }
+      pos_cpu = pos_cpu.contiguous();
+      cell_cpu = cell_cpu.contiguous();
+
+      auto torch_positions =
+          pos_cpu
+              .to(this->device_, this->dtype_, /*non_blocking=*/false,
+                  /*copy=*/true)
+              .set_requires_grad(!use_nc);
+      pos_tensors.push_back(torch_positions);
+
+      auto torch_cell = cell_cpu.to(this->device_, this->dtype_,
+                                    /*non_blocking=*/false, /*copy=*/true);
+
+      auto cell_norms = torch::norm(torch_cell, 2, /*dim=*/1);
+      auto torch_pbc = cell_norms.abs() > 1e-9;
+      bool periodic[3] = {torch_pbc[0].item<bool>(), torch_pbc[1].item<bool>(),
+                          torch_pbc[2].item<bool>()};
+
+      auto system = torch::make_intrusive<metatomic_torch::SystemHolder>(
+          atomic_types_dev[static_cast<size_t>(s)], torch_positions, torch_cell,
+          torch_pbc);
+
+      for (const auto &request : this->nl_requests_) {
+        auto neighbors =
+            this->computeNeighbors(request, nAtoms, pos_cpu.data_ptr<double>(),
+                                   cell_cpu.data_ptr<double>(), periodic);
+        metatomic_torch::register_autograd_neighbors(system, neighbors,
+                                                     this->check_consistency_);
+        system->add_neighbor_list(request, neighbors);
+      }
+
+      systems.push_back(system);
+    }
+
+    c10::Dict<torch::IValue, torch::IValue> dict_output;
+    metatensor_torch::TensorMap output_map;
+    try {
+      auto ivalue_output = this->model_.forward({
+          systems,
+          evaluations_options_,
+          this->check_consistency_,
+      });
+      dict_output = ivalue_output.toGenericDict();
+      output_map = dict_output.at(this->energy_key_)
+                       .toCustomClass<metatensor_torch::TensorMapHolder>();
+    } catch (const std::exception &e) {
+      QUILL_LOG_ERROR(
+          m_log, "[MetatomicPotential] Batched model evaluation failed: {}",
+          e.what());
+      throw;
+    }
+
+    if (this->uncertainty_threshold_ > 0 && i_pass == 0) {
+      try {
+        if (dict_output.contains(this->energy_uncertainty_key_)) {
+          auto uncertainty_map =
+              dict_output.at(this->energy_uncertainty_key_)
+                  .toCustomClass<metatensor_torch::TensorMapHolder>();
+          auto uncertainty_block =
+              metatensor_torch::TensorMapHolder::block_by_id(uncertainty_map,
+                                                             0);
+          auto uq_samples = uncertainty_block->samples();
+          auto uq_vals = uncertainty_block->values().to(torch::kCPU);
+          if (uq_samples->size() > 0 && uq_vals.numel() > 0) {
+            auto uq_rows = uq_vals.reshape({uq_samples->size(), -1});
+            auto sys_col = uq_samples->column("system").to(torch::kCPU);
+            auto atom_col = uq_samples->column("atom").to(torch::kCPU);
+            for (long s = 0; s < nSystems; ++s) {
+              auto mask = (sys_col == s);
+              auto sys_uq_rows = uq_rows.index({mask});
+              auto sys_uq_flat = sys_uq_rows.reshape({-1});
+              if (variances != nullptr && sys_uq_flat.numel() > 0) {
+                try {
+                  variances[s] =
+                      sys_uq_flat.to(torch::kFloat64).mean().item<double>();
+                } catch (...) {
+                  QUILL_LOG_DEBUG(m_log,
+                                  "[MetatomicPotential] Failed to compute mean "
+                                  "uncertainty for system {}.",
+                                  s);
+                }
+              }
+              if (sys_uq_rows.size(0) > 0) {
+                auto atoms_above =
+                    (sys_uq_rows > this->uncertainty_threshold_).any(/*dim=*/1);
+                if (torch::any(atoms_above).item<bool>()) {
+                  auto atom_indices_above =
+                      atom_col.index({mask}).index({atoms_above});
+                  QUILL_LOG_WARNING(
+                      m_log,
+                      "[MetatomicPotential] System {}: the uncertainty on "
+                      "atomic energies for {} are larger than the threshold of "
+                      "{}. (Key: {}) Be careful when analyzing the results, "
+                      "and consider retraining the model to better describe "
+                      "these configurations.",
+                      s, format_atom_indices(atom_indices_above),
+                      this->uncertainty_threshold_,
+                      this->energy_uncertainty_key_);
+                }
+              }
+            }
+          }
+        }
+      } catch (const std::exception &e) {
+        QUILL_LOG_WARNING(m_log, "[MetatomicPotential] Failed to check {}: {}",
+                          this->energy_uncertainty_key_, e.what());
+      }
+    }
+
+    // Extract per-system energies by matching the "system" sample column for
+    // both per-atom (["system", "atom"]) and per-system (["system"]) outputs.
+    auto energy_block =
+        metatensor_torch::TensorMapHolder::block_by_id(output_map, 0);
+    auto energy_values = energy_block->values();
+    auto samples = energy_block->samples();
+    if (samples->size() == 0) {
+      throw std::runtime_error(
+          "[MetatomicPotential] Empty energy output in batched forward");
+    }
+    auto system_col = samples->column("system").to(torch::kCPU);
+    auto row_energies =
+        energy_values.reshape({samples->size(), -1}).to(torch::kCPU);
+    for (long s = 0; s < nSystems; ++s) {
+      auto mask = (system_col == s);
+      auto sys_e = row_energies.index({mask});
+      if (sys_e.numel() == 0) {
+        throw std::runtime_error(
+            "[MetatomicPotential] Missing energy output for system " +
+            std::to_string(s));
+      }
+      energy_acc[static_cast<size_t>(s)] += sys_e.sum().item<double>();
+    }
+
+    std::vector<torch::Tensor> pass_forces;
+    if (use_nc) {
+      auto nc_map = dict_output.at(this->nc_forces_key_)
+                        .toCustomClass<metatensor_torch::TensorMapHolder>();
+      pass_forces = extract_nc_forces_batch(nc_map, nSystems, nAtoms);
+    } else {
+      energy_values.sum().backward();
+      pass_forces.resize(static_cast<size_t>(nSystems));
+      for (long s = 0; s < nSystems; ++s) {
+        auto positions_grad = pos_tensors[static_cast<size_t>(s)].grad();
+        pass_forces[static_cast<size_t>(s)] =
+            positions_grad.defined()
+                ? (-positions_grad).to(torch::kCPU).to(torch::kFloat64)
+                : torch::zeros({nAtoms, 3}, f64_options);
+      }
+    }
+
+    for (long s = 0; s < nSystems; ++s) {
+      if (use_rotation) {
+        const auto &R_cpu =
+            rotations_cpu[static_cast<size_t>(s)][static_cast<size_t>(i_pass)];
+        pass_forces[static_cast<size_t>(s)] =
+            pass_forces[static_cast<size_t>(s)].matmul(R_cpu);
+      }
+      forces_acc[static_cast<size_t>(s)] += pass_forces[static_cast<size_t>(s)];
+    }
+  }
+
+  const double inv_n = 1.0 / static_cast<double>(n_passes);
+  for (long s = 0; s < nSystems; ++s) {
+    energies[s] = energy_acc[static_cast<size_t>(s)] * inv_n;
+    forces_acc[static_cast<size_t>(s)] *= inv_n;
+    std::memcpy(
+        forces[s],
+        forces_acc[static_cast<size_t>(s)].contiguous().data_ptr<double>(),
+        static_cast<size_t>(nAtoms) * 3 * sizeof(double));
   }
 }
