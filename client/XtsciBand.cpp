@@ -712,7 +712,7 @@ XtsciBand::XtsciBand(NudgedElasticBand &neb, const Parameters &params)
 #endif
 #if RGSADDLE_ABI_MINOR >= 81
   if (stamp.minor >= 81) {
-    const Matter &ref = *neb.path.front();
+    Matter &ref = *neb.path.front();
     auto refPot = ref.getPotential();
     if (refPot && refPot->supportsMassWeightedHessianVectorProduct()) {
       std::vector<int> freeIdx;
