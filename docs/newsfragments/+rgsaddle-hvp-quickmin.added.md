@@ -1,3 +1,3 @@
-- Wired analytic Hessian-vector product callbacks (`rgsaddle_band_set_hvp` and `rgsaddle_minmode_set_hvp`, ABI minor 81+) when a potential implements `supportsMassWeightedHessianVectorProduct()`.
+- Wired opt-in analytic Hessian-vector product callbacks (`rgsaddle_band_set_hvp` and `rgsaddle_minmode_set_hvp`, ABI minor 81+) when `[Hessian] fd_scheme = analytic` and the potential implements `supportsMassWeightedHessianVectorProduct()`.
 - Routed QuickMin NEB bands (`opt_method = qm`, unless `steepest_descent = true`) through `XtsciBand` with `RGSADDLE_QUICKMIN_EON` (ABI minor 16+).
 - Added a `saddle-3.6-with-instantons` (`rgsaddle v3.6.0`, `rgmin v2.3.2`, `rginstanton v0.7.0`) row to `.github/workflows/ci_rg_backends.yml`.

@@ -258,7 +258,8 @@ void XtsciMinMode::compute(std::shared_ptr<Matter> matter,
   }
 #if RGSADDLE_ABI_MINOR >= 81
   ScopedMinModeHvp hvpGuard;
-  if (stamp.minor >= 81) {
+  if (stamp.minor >= 81 &&
+      isAnalyticHessianScheme(params.hessian_options().fd_scheme)) {
     auto activePot = matter->getPotential() ? matter->getPotential() : pot;
     if (activePot && activePot->supportsMassWeightedHessianVectorProduct()) {
       std::vector<int> freeIdx;

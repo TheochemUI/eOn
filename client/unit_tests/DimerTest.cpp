@@ -1241,6 +1241,7 @@ TEST_CASE("XtsciMinMode uses analytic HVP without finite-difference probes",
   Parameters params;
   ParametersLoadAccess::saddle_search_options(params).minmode_method =
       LowestEigenmode::MINMODE_LANCZOS;
+  ParametersLoadAccess::hessian_options(params).fd_scheme = "analytic";
   ParametersLoadAccess::lanczos_options(params).max_iterations = 10;
   ParametersLoadAccess::lanczos_options(params).tolerance = 1e-8;
   ParametersLoadAccess::lanczos_options(params).quit_early = false;

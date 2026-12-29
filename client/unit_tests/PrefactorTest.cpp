@@ -306,7 +306,9 @@ TEST_CASE("HTST prefactor delegates to rgsaddle and caches the saddle Hessian",
   options.rate = eonc::Prefactor::RATE_HTST;
   options.filter_scheme = eonc::Prefactor::FILTER_CUTOFF;
   ParametersLoadAccess::hessian_options(params).fd_scheme = "central";
-  ParametersLoadAccess::main_options(params).finiteDifference = 1e-3;
+  // Dyadic step makes 9.0 +- h and 11.0 +- h exact in binary64, eliminating
+  // decimal rounding asymmetry between the two symmetric wells.
+  ParametersLoadAccess::main_options(params).finiteDifference = 1.0 / 1024.0;
 
   auto pot = std::make_shared<DoubleWellPot>(2.5);
   auto at = [&](double x) {

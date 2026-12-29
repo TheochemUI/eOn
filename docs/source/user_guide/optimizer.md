@@ -330,7 +330,7 @@ The session takes its settings from the dimer and Hessian keys:
 | ``rotation_tol`` | ``[Dimer] torque_min`` | 0 when ``[Dimer] improved`` is true, except for Lanczos |
 | ``rotation_angle_tol`` | ``[Dimer] converged_angle`` | degrees to radians (ABI minor 5) |
 | ``max_rotations`` | ``[Dimer] rotations_max`` | at least 1 |
-| ``difference`` | ``[Hessian] fd_scheme`` | ``one_sided`` is forward; ``central`` and ``fourth`` are central (ABI minor 5) |
+| ``difference`` | ``[Hessian] fd_scheme`` | ``one_sided`` is forward; ``central`` and ``fourth`` are central (ABI minor 5); ``analytic`` registers ``rgsaddle_minmode_set_hvp`` / ``rgsaddle_band_set_hvp`` when the potential exposes an analytic Hessian-vector product (ABI minor 81) |
 | ``method`` | ``[Xtsci] method`` | ``lbfgs`` gives L-BFGS; any other gives FIRE, the fast inertial relaxation engine |
 | ``krylov_dim`` | none | 12 |
 

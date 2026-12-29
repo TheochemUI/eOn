@@ -1261,11 +1261,12 @@ Hessian:
         fd_scheme:
             kind: string
             default: ""
-            # one_sided, central, or fourth (fourth_order, central4). Empty
-            # is central for the instanton and line-integral tunnelling jobs
-            # and one_sided for every other one. fourth is a real fourth-order
-            # central stencil for the assembled Hessian and for
-            # Lanczos/Davidson products.
+            # one_sided, central, fourth (fourth_order, central4), or analytic
+            # (opt-in analytic HVP for rgsaddle min-mode and band sessions when
+            # the potential exposes one). Empty is central for the instanton
+            # and line-integral tunnelling jobs and one_sided for every other
+            # one. fourth is a real fourth-order central stencil for the
+            # assembled Hessian and for Lanczos/Davidson products.
 
         resume:
             kind: bool

@@ -12,6 +12,7 @@
 #include "eon/XtsciBand.h"
 
 #include "eon/CellEdges.h"
+#include "eon/FiniteDifference.h"
 #include "eon/NudgedElasticBand.h"
 
 #include "BandSurface.h"
@@ -711,7 +712,8 @@ XtsciBand::XtsciBand(NudgedElasticBand &neb, const Parameters &params)
   }
 #endif
 #if RGSADDLE_ABI_MINOR >= 81
-  if (stamp.minor >= 81) {
+  if (stamp.minor >= 81 &&
+      isAnalyticHessianScheme(params.hessian_options().fd_scheme)) {
     Matter &ref = *neb.path.front();
     auto refPot = ref.getPotential();
     if (refPot && refPot->supportsMassWeightedHessianVectorProduct()) {

@@ -34,7 +34,8 @@
             "central",
             "fourth",
             "fourth_order",
-            "central4"
+            "central4",
+            "analytic"
           ],
           "type": "string"
         },
@@ -43,7 +44,7 @@
         }
       ],
       "default": null,
-      "description": "Finite-difference stencil of the assembled Hessian: one_sided, central, or fourth (fourth_order, central4). When it is not set, the instanton and line-integral tunnelling jobs use central and every other job one_sided. Lanczos and Davidson Hessian-vector products use the fourth-order stencil for fourth, and forward differences for one_sided and central. min_mode_method = xtsci takes forward differences for one_sided and central differences for central and fourth."
+      "description": "Finite-difference stencil of the assembled Hessian: one_sided, central, or fourth (fourth_order, central4), or analytic to opt rgsaddle min-mode and band sessions into analytic Hessian-vector products when the potential exposes them. When it is not set, the instanton and line-integral tunnelling jobs use central and every other job one_sided. Lanczos and Davidson Hessian-vector products use the fourth-order stencil for fourth, and forward differences for one_sided and central. min_mode_method = xtsci takes forward differences for one_sided and central differences for central and fourth."
     },
     "write_modes": {
       "default": true,

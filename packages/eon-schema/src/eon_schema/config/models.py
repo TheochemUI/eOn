@@ -3216,12 +3216,21 @@ class HessianConfig(BaseModel):
         default=1e-6, description="The value assigned to zero frequencies."
     )
     fd_scheme: Optional[
-        Literal["one_sided", "central", "fourth", "fourth_order", "central4"]
+        Literal[
+            "one_sided",
+            "central",
+            "fourth",
+            "fourth_order",
+            "central4",
+            "analytic",
+        ]
     ] = Field(
         default=None,
         description=(
             "Finite-difference stencil of the assembled Hessian: one_sided,"
-            " central, or fourth (fourth_order, central4). When it is not set,"
+            " central, or fourth (fourth_order, central4), or analytic to opt"
+            " rgsaddle min-mode and band sessions into analytic Hessian-vector"
+            " products when the potential exposes them. When it is not set,"
             " the instanton and line-integral tunnelling jobs use central and"
             " every other job one_sided."
             " Lanczos and Davidson Hessian-vector products use the"

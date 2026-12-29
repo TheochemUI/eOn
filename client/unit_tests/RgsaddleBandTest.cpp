@@ -935,6 +935,7 @@ TEST_CASE("XtsciBand analytic HVP callback round-trips non-unit atomic masses",
   };
 
   Parameters params;
+  ParametersLoadAccess::hessian_options(params).fd_scheme = "analytic";
   ParametersLoadAccess::neb_options(params).opt_method = OptType::LBFGS;
   ParametersLoadAccess::neb_options(params).image_count = 3;
   ParametersLoadAccess::neb_options(params).climbing_image.enabled = false;

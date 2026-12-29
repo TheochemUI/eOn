@@ -39,6 +39,17 @@ inline FdScheme parseFdScheme(std::string_view scheme) {
   return FdScheme::OneSided;
 }
 
+/// True when ``[Hessian] fd_scheme`` explicitly opts into analytic
+/// Hessian-vector products (used by rgsaddle min-mode and band sessions).
+inline bool isAnalyticHessianScheme(std::string_view scheme) {
+  std::string lower;
+  lower.reserve(scheme.size());
+  for (unsigned char c : scheme) {
+    lower.push_back(static_cast<char>(std::tolower(c)));
+  }
+  return lower == "analytic";
+}
+
 /// Derivative of a sampled force map along one real step of length ``dr``.
 /// Fourth-order central:
 /// ``[-f(+2h) + 8 f(+h) - 8 f(-h) + f(-2h)] / (12 h)``.
