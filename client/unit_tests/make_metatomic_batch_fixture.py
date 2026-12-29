@@ -111,7 +111,7 @@ class AnisotropicBatchTestModel(torch.nn.Module):
             torch.arange(3, dtype=torch.int32, device=device).reshape(-1, 1),
         )
         nc_props = Labels(
-            ["energy"],
+            ["non_conservative_force"],
             torch.zeros((1, 1), dtype=torch.int32, device=device),
         )
 
