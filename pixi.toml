@@ -124,7 +124,8 @@ abseil-cpp = "*"
 [feature.lint.dependencies]
 cppcheck = "*"
 cpplint = "*"
-clang-format = "*"
+# Match mirrors-clang-format in .pre-commit-config.yaml so local and CI formatting agree.
+clang-format = ">=20.1,<20.2"
 ruff = "*"
 pre-commit = "*"
 
