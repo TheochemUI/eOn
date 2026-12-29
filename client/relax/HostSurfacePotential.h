@@ -49,7 +49,11 @@ public:
   [[nodiscard]] int lastStatus() const noexcept { return last_; }
   void setEpoch(std::uint64_t epoch) { epoch_ = epoch; }
   void bindPath(const std::vector<std::shared_ptr<Matter>> &path) {
-    path_ = path;
+    path_.clear();
+    path_.reserve(path.size());
+    for (const auto &img : path) {
+      path_.emplace_back(img);
+    }
   }
   void bindBand(const std::vector<std::shared_ptr<Matter>> &path) override {
     bindPath(path);
@@ -101,7 +105,8 @@ public:
       int64_t id = EON_RELAX_IMAGE_NONE;
       if (positions && positions[s]) {
         for (size_t i = 0; i < path_.size(); ++i) {
-          if (path_[i] && path_[i]->getPositions().data() == positions[s]) {
+          if (auto img = path_[i].lock();
+              img && img->getPositions().data() == positions[s]) {
             id = static_cast<int64_t>(i);
             break;
           }
@@ -171,7 +176,7 @@ private:
   std::uint64_t epoch_{0};
   int last_{0};
   bool count_calls_{true};
-  std::vector<std::shared_ptr<Matter>> path_;
+  std::vector<std::weak_ptr<Matter>> path_;
 };
 
 } // namespace eonc

@@ -1127,4 +1127,48 @@ TEST_CASE("relax engine stepper keeps the climbing image on a local max",
   eon_relax_destroy(eng);
 }
 
+TEST_CASE("HostSurfacePotential bindPath does not form a shared_ptr cycle",
+          "[relax][pot][memory]") {
+  SurfaceCtx ctx{nullptr, 0.0, 0, 0};
+  std::weak_ptr<eonc::HostSurfacePotential> weak_pot;
+  std::weak_ptr<Matter> weak_img;
+  {
+    auto pot =
+        std::make_shared<eonc::HostSurfacePotential>(surface_forward, &ctx, 0);
+    Parameters params;
+    ParametersLoadAccess::neb_options(params).image_count = 3;
+    std::vector<Matter> path;
+    path.reserve(5);
+    for (int im = 0; im < 5; ++im) {
+      Matter m(pot, params);
+      m.resize(1);
+      Eigen::VectorXi z(1);
+      z(0) = 1;
+      m.setAtomicNrs(z);
+      m.setMasses(Eigen::VectorXd::Ones(1));
+      Matrix3d cell = Matrix3d::Zero();
+      cell(0, 0) = 10.0;
+      cell(1, 1) = 10.0;
+      cell(2, 2) = 10.0;
+      m.setPeriodic(false);
+      m.setCell(cell);
+      AtomMatrix p(1, 3);
+      p << 0.3 - 0.15 * im, 0.0, 0.0;
+      m.setPositions(p);
+      path.push_back(std::move(m));
+    }
+    auto neb =
+        std::make_unique<NudgedElasticBand>(std::move(path), params, pot);
+    pot->bindPath(neb->path);
+    weak_pot = pot;
+    weak_img = neb->path[1];
+    REQUIRE_FALSE(weak_pot.expired());
+    REQUIRE_FALSE(weak_img.expired());
+    neb->updateForces();
+    REQUIRE(ctx.calls > 0);
+  }
+  REQUIRE(weak_pot.expired());
+  REQUIRE(weak_img.expired());
+}
+
 } // namespace tests
