@@ -15,7 +15,11 @@
 #include "catch2/catch_amalgamated.hpp"
 #include "eon/Matter.h"
 
+#include <Eigen/Geometry>
+
 #include <cmath>
+#include <numbers>
+#include <vector>
 
 namespace tests {
 
@@ -239,6 +243,82 @@ TEST_CASE_METHOD(GeomFixture,
   pos(1, 0) = 2.5;
   m2->setPositions(pos);
   REQUIRE_FALSE(eonc::geometry::sortedR(*m1, *m2, 1.0));
+}
+
+namespace {
+
+void place(Matter &m, const std::vector<int> &z, const AtomMatrix &pos) {
+  m.resize(pos.rows());
+  m.setPeriodic(false);
+  for (long i = 0; i < pos.rows(); i++) {
+    m.setAtomicNr(i, z[static_cast<size_t>(i)]);
+  }
+  m.setPositions(pos);
+}
+
+AtomMatrix turned(const AtomMatrix &pos) {
+  const Matrix3d R =
+      Eigen::AngleAxisd(1.1, Eigen::Vector3d(1.0, 2.0, 3.0).normalized())
+          .toRotationMatrix();
+  return pos * R.transpose();
+}
+
+} // namespace
+
+TEST_CASE_METHOD(GeomFixture, "sortedR matches a rotated molecule",
+                 "[geometry][sortedR]") {
+  AtomMatrix water(3, 3);
+  water << 0.0, 0.0, 0.0, 0.9572, 0.0, 0.0, -0.24, 0.9266, 0.0;
+  place(*m1, {8, 1, 1}, water);
+  REQUIRE(eonc::geometry::sortedR(*m1, *m1, 0.1));
+
+  AtomMatrix renumbered = turned(water);
+  renumbered.row(0).swap(renumbered.row(2));
+  place(*m2, {1, 1, 8}, renumbered);
+  REQUIRE(eonc::geometry::sortedR(*m1, *m2, 0.1));
+
+  // The same places with oxygen and one hydrogen exchanged.
+  place(*m2, {1, 8, 1}, turned(water));
+  REQUIRE_FALSE(eonc::geometry::sortedR(*m1, *m2, 0.1));
+
+  AtomMatrix wide = water;
+  wide.row(2) << -0.6, 0.75, 0.0;
+  place(*m2, {8, 1, 1}, wide);
+  REQUIRE_FALSE(eonc::geometry::sortedR(*m1, *m2, 0.1));
+}
+
+TEST_CASE_METHOD(GeomFixture, "sortedR counts equal distances",
+                 "[geometry][sortedR]") {
+  // An icosahedron with an atom in its center: 12 equal distances there.
+  const double g = 1.9 * std::numbers::phi;
+  AtomMatrix ico(13, 3);
+  ico.setZero();
+  long row = 1;
+  for (int axis = 0; axis < 3; axis++) {
+    for (const double a : {1.9, -1.9}) {
+      for (const double b : {g, -g}) {
+        ico(row, (axis + 1) % 3) = a;
+        ico(row, (axis + 2) % 3) = b;
+        row++;
+      }
+    }
+  }
+  const std::vector<int> argon(13, 18);
+  place(*m1, argon, ico);
+  place(*m2, argon, turned(ico));
+  REQUIRE(eonc::geometry::sortedR(*m1, *m2, 0.1));
+
+  // A square has each side twice and the diagonal once at every corner. This
+  // tetrahedron has the side once and the diagonal twice.
+  const double h = std::sqrt(8.0);
+  const double top = std::sqrt(24.0);
+  AtomMatrix square(4, 3);
+  square << 0.0, 0.0, 0.0, 4.0, 0.0, 0.0, 4.0, 4.0, 0.0, 0.0, 4.0, 0.0;
+  AtomMatrix tetrahedron(4, 3);
+  tetrahedron << 0.0, 0.0, 0.0, h, h, 0.0, h, 0.0, top, 0.0, h, top;
+  place(*m1, argon, square);
+  place(*m2, argon, tetrahedron);
+  REQUIRE_FALSE(eonc::geometry::sortedR(*m1, *m2, 0.1));
 }
 
 TEST_CASE_METHOD(GeomFixture, "projectOutRotTrans removes rigid body modes",

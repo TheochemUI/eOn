@@ -255,6 +255,8 @@ Matter &Matter::operator=(Matter &&other) noexcept {
 bool Matter::compare(const Matter &matter, bool indistinguishable) {
   if (nAtoms != matter.numberOfAtoms())
     return false;
+  if (!indistinguishable && impl_->atomicNrs != matter.impl_->atomicNrs)
+    return false;
   if (structComp.check_rotation && indistinguishable) {
     return eonc::geometry::sortedR(*this, matter,
                                    structComp.distance_difference);

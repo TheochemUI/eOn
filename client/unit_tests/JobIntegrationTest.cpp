@@ -2652,6 +2652,17 @@ energy_difference = 0.01
   REQUIRE(results.count("energy_abs_diff") > 0);
 }
 
+TEST_CASE_METHOD(JobIntegrationFixture,
+                 "StructureComparisonJob matches a rotated molecule",
+                 "[job][structure_comparison][integration]") {
+  EON_REQUIRE_TEST_DATA(
+      (systemsDir() / "../../../tests/comparison").lexically_normal().string());
+  auto results = runJob();
+  REQUIRE(results["match"] == "1");
+  REQUIRE(std::stod(results["per_atom_norm"]) > 1.0);
+  REQUIRE(std::stod(results["energy_abs_diff"]) < 1e-3);
+}
+
 // ---------------------------------------------------------------------------
 // Fixed-atom drift invariant: displacement.con with stale fixed-atom positions
 // must not propagate to reactant.con / product.con after process_search.
