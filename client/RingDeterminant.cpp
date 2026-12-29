@@ -226,6 +226,100 @@ Probe lanczosProbe(const Operator &apply, VectorXd z, const Dense &orthogonal,
   return out;
 }
 
+/// Returns a unit vector in the orthogonal complement of `fixed` and `basis`,
+/// preferring fresh Gaussian directions and falling back to coordinate axes.
+VectorXd unitComplementVector(const Dense &fixed, const Dense &basis,
+                              Gaussian &gaussian) {
+  const long n = fixed.rows();
+  auto tryVector = [&](VectorXd v) -> VectorXd {
+    const double before = v.norm();
+    for (int pass = 0; pass < 2; ++pass) {
+      project(fixed, v);
+      project(basis, v);
+    }
+    const double norm = v.norm();
+    if (norm > kPrecision * before * std::sqrt(static_cast<double>(n))) {
+      return v / norm;
+    }
+    return {};
+  };
+  for (int attempt = 0; attempt < 4; ++attempt) {
+    VectorXd candidate = tryVector(gaussian.vector(n));
+    if (candidate.size() == n) {
+      return candidate;
+    }
+  }
+  for (long i = 0; i < n; ++i) {
+    VectorXd e = VectorXd::Zero(n);
+    e(i) = 1.0;
+    VectorXd candidate = tryVector(std::move(e));
+    if (candidate.size() == n) {
+      return candidate;
+    }
+  }
+  return {};
+}
+
+/// Deflated Lanczos across the full `dimension`-dimensional orthogonal
+/// complement of `orthogonal`. Repeated eigenvalues split the complement
+/// into multiple invariant Krylov subspaces, so restarting after each lucky
+/// breakdown recovers the complete spectrum with multiplicities in
+/// `dimension` operator applications.
+template <typename Operator, typename Nodes>
+Probe fillSpectrum(const Operator &apply, Gaussian &gaussian,
+                   const Dense &orthogonal, long dimension, const Nodes &g) {
+  Probe out;
+  out.lowest = std::numeric_limits<double>::infinity();
+  const long n = orthogonal.rows();
+  Dense q(n, 0);
+  double nodes = 0.0;
+  while (q.cols() < dimension) {
+    VectorXd current = unitComplementVector(orthogonal, q, gaussian);
+    if (current.size() != n) {
+      break;
+    }
+    const long remaining = dimension - q.cols();
+    Dense v(n, 0);
+    std::vector<double> alpha;
+    std::vector<double> beta;
+    for (long step = 0; step < remaining; ++step) {
+      v.conservativeResize(Eigen::NoChange, v.cols() + 1);
+      v.col(v.cols() - 1) = current;
+      VectorXd w = apply(current);
+      const double scale = w.norm();
+      alpha.push_back(current.dot(w));
+      for (int pass = 0; pass < 2; ++pass) {
+        project(v, w);
+        project(q, w);
+        project(orthogonal, w);
+      }
+      ++out.steps;
+      const double norm = w.norm();
+      if (step + 1 == remaining ||
+          !(norm > kPrecision * scale * std::sqrt(static_cast<double>(n)))) {
+        break;
+      }
+      beta.push_back(norm);
+      current = w / norm;
+    }
+    const Quadrature block = gaussQuadrature(alpha, beta, 1.0, g);
+    out.lowest = std::min(out.lowest, block.lowest);
+    if (!(block.lowest > 0.0)) {
+      out.indefinite = true;
+      return out;
+    }
+    out.trace += block.trace;
+    nodes += block.nodes;
+    const long old = q.cols();
+    q.conservativeResize(Eigen::NoChange, old + v.cols());
+    q.rightCols(v.cols()) = v;
+  }
+  out.tail = 0.0;
+  out.filled = q.cols() == dimension;
+  out.curvature = nodes / static_cast<double>(dimension);
+  return out;
+}
+
 /// The probe-mean statistics, with the error split of the header.
 struct ProbeMean {
   double sum{0.0};
@@ -471,18 +565,24 @@ ringLogDetPrime(const RingHessianProducts &products, double c, double shift,
     images.col(col) = apply(basis.col(col));
   }
   long lastBlock = basis.cols();
-  bool invariant = false;
   long targetBlocks = 1;
   long blocks = 1;
   StochasticLogDet result;
 
   for (;;) {
-    while (blocks < targetBlocks && !invariant && basis.cols() < space) {
-      const Dense fresh =
+    while (blocks < targetBlocks && basis.cols() < space) {
+      Dense fresh =
           orthonormalBlock(rigidPre, basis, images.rightCols(lastBlock));
       if (fresh.cols() == 0) {
-        invariant = true;
-        break;
+        // Repeated eigenvalues close a Krylov subspace before it spans the
+        // complement; restart along a fresh orthogonal direction so the
+        // deflated block can keep growing.
+        const VectorXd seedCol =
+            unitComplementVector(rigidPre, basis, gaussian);
+        if (seedCol.size() != n) {
+          break;
+        }
+        fresh = seedCol;
       }
       const long old = basis.cols();
       const long take = std::min<long>(fresh.cols(), space - old);
@@ -496,7 +596,7 @@ ringLogDetPrime(const RingHessianProducts &products, double c, double shift,
       ++blocks;
     }
     const long d = basis.cols();
-    const bool canGrow = !invariant && d < space;
+    const bool canGrow = d < space;
 
     // The projected block T = U^T J~ U and its Euclidean Rayleigh-Ritz
     // pencil (T, X^T X) with X = M^{-1/2} U off the rigid space.
@@ -635,7 +735,8 @@ ringLogDetPrime(const RingHessianProducts &products, double c, double shift,
       }
       mean.add(probe);
       const double needed = mean.probesFor(0.5 * tolerance);
-      if (canGrow && needed * mean.meanSteps() > static_cast<double>(d)) {
+      if (canGrow && needed * mean.meanSteps() >
+                         static_cast<double>(std::min(d, space - d))) {
         grow = true;
         break;
       }
@@ -702,11 +803,13 @@ StochasticLogDet wellLogDet(const HessianProduct &product, long freedom,
   bool fill = false;
   result.lowestEigenvalue = std::numeric_limits<double>::infinity();
   for (;;) {
-    // A zero tail target runs the probe until its Krylov space is
-    // invariant, which the whole complement is.
+    // Once filling the complement is cheaper than further probes, run
+    // deflated Lanczos so repeated eigenvalues do not stall at a proper
+    // invariant subspace.
     const Probe probe =
-        lanczosProbe(apply, gaussian.vector(freedom), basis, space,
-                     fill ? 0.0 : 0.25 * tolerance, shifted);
+        fill ? fillSpectrum(apply, gaussian, basis, space, shifted)
+             : lanczosProbe(apply, gaussian.vector(freedom), basis, space,
+                            0.25 * tolerance, shifted);
     if (probe.indefinite) {
       throw std::runtime_error(
           "the reactant Hessian is not positive definite off its rigid modes");

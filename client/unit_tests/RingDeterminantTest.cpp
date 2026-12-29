@@ -271,3 +271,105 @@ TEST_CASE("well log-determinant sums the shifted spectrum",
                  e, shifts, 0.05, 1),
       std::runtime_error);
 }
+
+TEST_CASE("well log-determinant fills repeated eigenvalues in linear products",
+          "[ring_determinant]") {
+  const std::vector<double> shifts{0.0, 0.5, 2.0, 4.5, 8.0};
+
+  // Pure identity Hessian: every vector breaks down at step 1.
+  {
+    const long f = 4;
+    long calls = 0;
+    const StochasticLogDet result = wellLogDet(
+        [&](const VectorXd &v) {
+          ++calls;
+          return v;
+        },
+        f, MatrixXd(f, 0), shifts, 0.05, 7);
+    double exact = 0.0;
+    for (const double s : shifts) {
+      exact += static_cast<double>(f) * std::log(1.0 + s);
+    }
+    CHECK(result.exhausted);
+    CHECK(result.error() == 0.0);
+    CHECK(result.value == Catch::Approx(exact).margin(1e-12));
+    CHECK(result.meanCurvature == Catch::Approx(1.0).margin(1e-12));
+    CHECK(calls == result.products);
+    CHECK(result.products <= 2 * f);
+  }
+
+  // Degenerate eigenvalues with one rigid direction projected out.
+  {
+    const long f = 6;
+    VectorXd e = VectorXd::Zero(f);
+    e(0) = 1.0;
+    VectorXd diag(f);
+    diag << 0.0, 1.5, 1.5, 4.0, 4.0, 4.0;
+    const MatrixXd h = diag.asDiagonal();
+    long calls = 0;
+    const StochasticLogDet result = wellLogDet(
+        [&](const VectorXd &v) {
+          ++calls;
+          return VectorXd(h * v);
+        },
+        f, e, shifts, 0.05, 13);
+    double exact = 0.0;
+    for (long i = 1; i < f; ++i) {
+      for (const double s : shifts) {
+        exact += std::log(diag(i) + s);
+      }
+    }
+    CHECK(result.exhausted);
+    CHECK(result.error() == 0.0);
+    CHECK(result.value == Catch::Approx(exact).margin(1e-12));
+    CHECK(result.meanCurvature ==
+          Catch::Approx(diag.tail(f - 1).mean()).margin(1e-12));
+    CHECK(calls == result.products);
+    CHECK(result.products <= 2 * (f - 1));
+  }
+}
+
+TEST_CASE("ring log-determinant handles repeated bead eigenvalues",
+          "[ring_determinant]") {
+  const long beads = 8;
+  const long f = 4;
+  const double c = 2.0;
+  // Identical bead Hessians with one negative mode, one unique small positive
+  // cycle mode, and repeated transverse eigenvalues at every bead.
+  MatrixXd h = MatrixXd::Zero(f, f);
+  h(0, 0) = -1.0;
+  h(1, 1) = 0.05;
+  h(2, 2) = 2.5;
+  h(3, 3) = 2.5;
+  const std::vector<MatrixXd> hessians(static_cast<size_t>(beads), h);
+  const MatrixXd dense = denseRing(hessians, c);
+  const Eigen::SelfAdjointEigenSolver<MatrixXd> es(dense);
+  const VectorXd lambda = es.eigenvalues();
+  long zeroIdx = 0;
+  for (long i = 1; i < lambda.size(); ++i) {
+    if (std::abs(lambda(i)) < std::abs(lambda(zeroIdx))) {
+      zeroIdx = i;
+    }
+  }
+  const double exactZero = lambda(zeroIdx);
+  double exact = 0.0;
+  for (long i = 0; i < lambda.size(); ++i) {
+    if (i != zeroIdx) {
+      exact += std::log(std::abs(lambda(i)));
+    }
+  }
+  std::vector<VectorXd> cycle;
+  for (long b = 0; b < beads; ++b) {
+    cycle.push_back(es.eigenvectors().col(zeroIdx).segment(b * f, f));
+  }
+  long calls = 0;
+  const StochasticLogDet result =
+      ringLogDetPrime(productsOf(hessians, calls), c, 1.0, cycle, {}, 0.05, 19);
+  CHECK(result.error() <= 0.05);
+  CHECK(std::abs(result.value - exact) <= kSigmas * result.standardError +
+                                              result.quadratureError +
+                                              result.modeError + 1e-10);
+  CHECK(result.negativeModes == 1);
+  CHECK(result.zeroEigenvalue == Catch::Approx(exactZero).epsilon(1e-6));
+  CHECK(result.products <= 4 * beads * f);
+}
