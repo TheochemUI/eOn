@@ -178,6 +178,10 @@ public:
   [[nodiscard]] size_t batchFallbackCount() const noexcept {
     return batch_fallback_count_;
   }
+  /// Last exception message captured when forceBatchNative() fell back.
+  [[nodiscard]] const std::string &lastBatchFallbackError() const noexcept {
+    return last_batch_fallback_error_;
+  }
 
 private:
   struct CloneTag {};
@@ -190,4 +194,5 @@ private:
   mutable std::mutex inference_mutex_;
   size_t batch_native_count_{0};
   size_t batch_fallback_count_{0};
+  std::string last_batch_fallback_error_;
 };

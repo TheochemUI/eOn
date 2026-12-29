@@ -171,6 +171,7 @@ TEST_CASE("Metatomic LJ forceBatch matches sequential force and rotations",
       const size_t calls_before = pot_bat->forceCallCounter.load();
       auto bat = runBatched(pot_bat, sys);
 
+      INFO("fallback_error: " << mta_bat->lastBatchFallbackError());
       REQUIRE(mta_bat->batchNativeCount() == 1);
       REQUIRE(mta_bat->batchFallbackCount() == 0);
       REQUIRE(pot_bat->forceCallCounter.load() == calls_before + 3);
@@ -244,6 +245,7 @@ TEST_CASE("Metatomic forceBatchNative handles NC forces, SO(3) rotations, and "
       auto cons_bat = runBatched(pot_cons, sys_cons);
       auto *mta_cons = dynamic_cast<MetatomicPotential *>(pot_cons.get());
       REQUIRE(mta_cons != nullptr);
+      INFO("fallback_error: " << mta_cons->lastBatchFallbackError());
       REQUIRE(mta_cons->batchNativeCount() == 1);
       REQUIRE(mta_cons->batchFallbackCount() == 0);
       requireParity(cons_seq, cons_bat, 1e-12);
@@ -295,6 +297,7 @@ TEST_CASE("Metatomic forceBatchNative handles NC forces, SO(3) rotations, and "
           REQUIRE(mta_bat != nullptr);
           auto bat = runBatched(pot_bat, sys);
 
+          INFO("fallback_error: " << mta_bat->lastBatchFallbackError());
           REQUIRE(mta_bat->batchNativeCount() == 1);
           REQUIRE(mta_bat->batchFallbackCount() == 0);
           requireParity(seq, bat, 1e-11);

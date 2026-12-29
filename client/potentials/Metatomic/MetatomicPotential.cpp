@@ -363,9 +363,9 @@ extract_nc_forces_batch(const metatensor_torch::TensorMap &nc_map,
                              " values, expected " +
                              std::to_string(total_atoms * 3));
   }
-  if (nc_samples->size() != total_atoms) {
+  if (nc_samples->count() != total_atoms) {
     throw std::runtime_error("[MetatomicPotential] NC force samples count (" +
-                             std::to_string(nc_samples->size()) +
+                             std::to_string(nc_samples->count()) +
                              ") does not match expected " +
                              std::to_string(total_atoms));
   }
@@ -776,6 +776,7 @@ void MetatomicPotential::forceBatch(long nSystems, long nAtoms,
       return;
     } catch (const std::exception &e) {
       ++batch_fallback_count_;
+      last_batch_fallback_error_ = e.what();
       QUILL_LOG_WARNING(m_log,
                         "[MetatomicPotential] batched forward failed ({}); "
                         "falling back to sequential force()",
@@ -862,9 +863,7 @@ void MetatomicPotential::forceBatchNative(long nSystems, long nAtoms,
 
   for (long i_pass = 0; i_pass < n_passes; ++i_pass) {
     std::vector<metatomic_torch::System> systems;
-    std::vector<torch::Tensor> pos_tensors;
     systems.reserve(static_cast<size_t>(nSystems));
-    pos_tensors.reserve(static_cast<size_t>(nSystems));
 
     for (long s = 0; s < nSystems; ++s) {
       auto pos_cpu = torch::from_blob(const_cast<double *>(positions[s]),
@@ -887,7 +886,6 @@ void MetatomicPotential::forceBatchNative(long nSystems, long nAtoms,
               .to(this->device_, this->dtype_, /*non_blocking=*/false,
                   /*copy=*/true)
               .set_requires_grad(!use_nc);
-      pos_tensors.push_back(torch_positions);
 
       auto torch_cell = cell_cpu.to(this->device_, this->dtype_,
                                     /*non_blocking=*/false, /*copy=*/true);
@@ -934,9 +932,10 @@ void MetatomicPotential::forceBatchNative(long nSystems, long nAtoms,
                 metatensor_torch::TensorMapHolder::block_by_id(uncertainty_map,
                                                                0);
             auto uq_samples = uncertainty_block->samples();
-            auto uq_vals = uncertainty_block->values().to(torch::kCPU);
-            if (uq_samples->size() > 0 && uq_vals.numel() > 0) {
-              auto uq_rows = uq_vals.reshape({uq_samples->size(), -1});
+            auto uq_vals = uncertainty_block->values().detach().to(torch::kCPU);
+            const int64_t uq_count = uq_samples->count();
+            if (uq_count > 0 && uq_vals.numel() > 0) {
+              auto uq_rows = uq_vals.reshape({uq_count, -1});
               auto sys_col = uq_samples->column("system").to(torch::kCPU);
               auto atom_col = uq_samples->column("atom").to(torch::kCPU);
               for (long s = 0; s < nSystems; ++s) {
@@ -989,13 +988,15 @@ void MetatomicPotential::forceBatchNative(long nSystems, long nAtoms,
           metatensor_torch::TensorMapHolder::block_by_id(output_map, 0);
       auto energy_values = energy_block->values();
       auto samples = energy_block->samples();
-      if (samples->size() == 0) {
+      const int64_t n_energy_samples = samples->count();
+      if (n_energy_samples == 0) {
         throw std::runtime_error(
             "[MetatomicPotential] Empty energy output in batched forward");
       }
       auto system_col = samples->column("system").to(torch::kCPU);
-      auto row_energies =
-          energy_values.reshape({samples->size(), -1}).to(torch::kCPU);
+      auto row_energies = energy_values.detach()
+                              .reshape({n_energy_samples, -1})
+                              .to(torch::kCPU);
       for (long s = 0; s < nSystems; ++s) {
         auto mask = (system_col == s);
         auto sys_e = row_energies.index({mask});
@@ -1015,7 +1016,8 @@ void MetatomicPotential::forceBatchNative(long nSystems, long nAtoms,
         energy_values.sum().backward();
         pass_forces.resize(static_cast<size_t>(nSystems));
         for (long s = 0; s < nSystems; ++s) {
-          auto positions_grad = pos_tensors[static_cast<size_t>(s)].grad();
+          auto positions_grad =
+              systems[static_cast<size_t>(s)]->positions().grad();
           pass_forces[static_cast<size_t>(s)] =
               positions_grad.defined()
                   ? (-positions_grad).to(torch::kCPU).to(torch::kFloat64)
