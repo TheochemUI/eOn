@@ -97,7 +97,8 @@ void printFeatures() {
 
 namespace eonc {
 
-void commandLine(int argc, char **argv) {
+bool commandLine(int argc, char **argv) {
+  bool noCite = false;
   bool sflag = false, mflag = false, pflag = false, cflag = false;
   double optConvergedForce = 0.001;
   std::string potential;
@@ -146,6 +147,11 @@ void commandLine(int argc, char **argv) {
                    printFeatures();
                    std::exit(EXIT_SUCCESS);
                  }));
+
+  parser.add(Argum::Option("--no-cite")
+                 .help("Run the job in config.ini without the citation block "
+                       "and eon_citations.bib")
+                 .handler([&]() { noCite = true; }));
 
   parser.add(Argum::Option("--minimize", "-m")
                  .help("Minimization of inputConfile saves to outputConfile")
@@ -252,6 +258,11 @@ void commandLine(int argc, char **argv) {
     std::cerr << errColorizer.error(ex.message()) << '\n';
     std::cerr << errColorizer.warning(parser.formatUsage(progname)) << '\n';
     std::exit(EXIT_FAILURE);
+  }
+
+  // The other modes print no citations.
+  if (noCite && argc == 2) {
+    return true;
   }
 
   // Help, version, and features exit inside parse. Logger setup waits until
@@ -399,6 +410,7 @@ void commandLine(int argc, char **argv) {
       std::cout << outColorizer.error("Structures do not match\n");
     }
   }
+  return false;
 }
 
 } // namespace eonc
