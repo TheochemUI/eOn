@@ -1,0 +1,120 @@
+name: Sanitizers
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+permissions:
+  contents: read
+
+jobs:
+  asan-ubsan:
+    name: ASan + UBSan (Catch2 + pyeonclient)
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: prefix-dev/setup-pixi@a0af7a228712d6121d37aba47adf55c1332c9c2e # v0.9.4
+        with:
+          cache: true
+          cache-write: true
+
+      - name: Install cbindgen
+        shell: bash
+        run: command -v cbindgen || cargo install cbindgen
+
+      - name: Configure and build (ASan + UBSan)
+        shell: pixi run bash -e {0}
+        run: |
+          set -euo pipefail
+          meson setup bbdir-asan \
+            --prefix="$CONDA_PREFIX" \
+            --libdir=lib \
+            --buildtype=debugoptimized \
+            -Db_sanitize=address,undefined \
+            -Db_lundef=false \
+            -Dwith_tests=true \
+            -Dwith_pyeonclient=true
+          meson compile -C bbdir-asan
+          meson install --skip-subprojects -C bbdir-asan
+
+      - name: Run Catch2 unit tests (ASan + UBSan + LSan)
+        shell: pixi run bash -e {0}
+        run: |
+          set -euo pipefail
+          export ASAN_OPTIONS="halt_on_error=1:abort_on_error=1:print_summary=1:detect_leaks=1"
+          export LSAN_OPTIONS="suppressions=${PWD}/ci/lsan.supp"
+          export UBSAN_OPTIONS="halt_on_error=1:abort_on_error=1:print_summary=1:print_stacktrace=1"
+          meson test -C bbdir-asan --suite eon --print-errorlogs --max-lines 100000
+
+      - name: Run pyeonclient tests (ASan + UBSan)
+        shell: pixi run bash -e {0}
+        run: |
+          set -euo pipefail
+          python tools/gitversion.py --write eon/version.py
+          python -m pip install -q 'pytest>=8' 'pytest-datadir>=1.5' 'pytest-timeout>=2' 'sh>=2' 'rgconf>=0.6.0'
+          ASAN_SO="$("$CXX" -print-file-name=libasan.so)"
+          UBSAN_SO="$("$CXX" -print-file-name=libubsan.so)"
+          test -f "$ASAN_SO"
+          test -f "$UBSAN_SO"
+          export PYEONCLIENT_SKIP_WHEEL_BUILD=1
+          export LD_PRELOAD="${ASAN_SO}:${UBSAN_SO}"
+          export ASAN_OPTIONS="detect_leaks=0:halt_on_error=1:abort_on_error=1:print_summary=1"
+          export UBSAN_OPTIONS="halt_on_error=1:abort_on_error=1:print_summary=1:print_stacktrace=1"
+          python -m pytest tests/test_pyeonclient_*.py -q --timeout=240
+
+  tsan:
+    name: TSan (Catch2)
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Lower vm.mmap_rnd_bits for TSan
+        shell: bash
+        run: |
+          set -euo pipefail
+          # TSan's shadow map supports at most 28 bits of ASLR entropy.
+          sudo sysctl -w vm.mmap_rnd_bits=28
+
+      - uses: prefix-dev/setup-pixi@a0af7a228712d6121d37aba47adf55c1332c9c2e # v0.9.4
+        with:
+          cache: true
+          cache-write: true
+
+      - name: Install cbindgen
+        shell: bash
+        run: command -v cbindgen || cargo install cbindgen
+
+      - name: Configure and build (TSan)
+        shell: pixi run bash -e {0}
+        run: |
+          set -euo pipefail
+          meson setup bbdir-tsan \
+            --prefix="$CONDA_PREFIX" \
+            --libdir=lib \
+            --buildtype=debugoptimized \
+            -Db_sanitize=thread \
+            -Db_lundef=false \
+            -Dwith_tests=true \
+            -Dwith_pyeonclient=false
+          meson compile -C bbdir-tsan
+
+      - name: Run Catch2 unit tests (TSan)
+        shell: pixi run bash -e {0}
+        run: |
+          set -euo pipefail
+          export TSAN_OPTIONS="halt_on_error=1:second_deadlock_stack=1:ignore_noninstrumented_modules=1:suppressions=${PWD}/ci/tsan.supp"
+          meson test -C bbdir-tsan --suite eon --print-errorlogs --max-lines 100000

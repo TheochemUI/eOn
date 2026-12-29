@@ -1,0 +1,9 @@
+# Narrow LeakSanitizer suppressions for uninstrumented external runtimes.
+#
+# readcon-core intentionally keeps META_LINE_CACHE (up to four parsed metadata
+# lines per thread) in a ManuallyDrop thread-local to avoid a libc TLS
+# destructor race under free-threaded CPython. When ReadconDbMirror flushes
+# remaining corpus appends on an exit-handler worker thread, those bounded
+# allocations inside the release Rust cdylib libreadcon_db.so remain reachable
+# only from the exited thread's TLS and unwind no further than libreadcon_db.so.
+leak:libreadcon_db.so

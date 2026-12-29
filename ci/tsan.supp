@@ -1,0 +1,17 @@
+# Narrow ThreadSanitizer suppressions for uninstrumented runtimes.
+#
+# System OpenMP shared libraries are compiled without -fsanitize=thread; TSan
+# intercepts their libc/pthread calls without seeing internal worker-pool
+# atomic handshakes.
+called_from_lib:libgomp.so
+called_from_lib:libomp.so
+called_from_lib:libiomp5.so
+
+# The Rust linkcell crate (dynamically loaded by librgpot as liblinkcell.so and
+# statically linked into libeonclib.so through eon-rust-abi) is compiled by
+# rustc without -Zsanitizer=thread. TSan intercepts glibc malloc/free/realloc/
+# memset inside linkcell without seeing Rust std::sync::Mutex (futex) in
+# GRID_POOL / CACHE / PARTNERS or Rayon crossbeam-deque atomics.
+called_from_lib:liblinkcell.so
+race:rayon_core
+race:linkcell::
