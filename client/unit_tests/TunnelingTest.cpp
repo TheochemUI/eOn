@@ -27,6 +27,7 @@
 
 using namespace eonc;
 using namespace eonc::tunneling;
+using Catch::Matchers::WithinAbs;
 using Catch::Matchers::WithinRel;
 
 TEST_CASE("Configured Newton limit selects a converged matrix-free rate ring",
