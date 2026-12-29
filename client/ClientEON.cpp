@@ -183,10 +183,13 @@ static int eonClientMain(int argc, char **argv) {
 #else
   const bool serverRank = false;
 #endif
+  bool noCite = false;
   if (argc > 1 && !serverRank) {
-    eonc::commandLine(argc, argv);
-    eonc::log::shutdown();
-    return 0;
+    noCite = eonc::commandLine(argc, argv);
+    if (!noCite) {
+      eonc::log::shutdown();
+      return 0;
+    }
   }
 
   // A missing parameter file is not a job. Reject it before the log
@@ -647,8 +650,8 @@ static int eonClientMain(int argc, char **argv) {
           }
         }
         eonc::cite::emit_citations(std::cerr, std::filesystem::current_path(),
-                                   false);
-        if (!eonc::cite::Registry::is_suppressed(false) &&
+                                   noCite);
+        if (!eonc::cite::Registry::is_suppressed(noCite) &&
             std::filesystem::exists(std::string(eonc::cite::kBibtexFilename))) {
           filenames.push_back(std::string(eonc::cite::kBibtexFilename));
         }
