@@ -31,7 +31,7 @@ pixi add eon
 micromamba install -c conda-forge eon
 ```
 
-Those commands install the release available on conda-forge. For a source build, use the instructions below. `pixi.toml` records version 3.9.0 for this checkout. The conda-forge package does not contain the CPMD engine. It is built without `-Drgpot:with_mpi=enabled`, so it does not ship calculator groups or in-process CPMD.
+Those commands install the release available on conda-forge. For a source build, use the instructions below. `pixi.toml` records version 3.9.0 for this checkout. The conda-forge package does not contain the CPMD engine (`libcpmdc.so` from [OmniPotentRPC/cpmdc](https://github.com/OmniPotentRPC/cpmdc), built against [OpenCPMD](https://github.com/OpenCPMD/CPMD)). It is built without `-Dwith_rgpot_mpi=enabled` (which forwards `-Drgpot:with_mpi=enabled`), so it does not ship calculator groups or in-process CPMD. See {ref}`the CPMD tutorial <rgpot-cpmd>` for the point, minimization, and NEB setup.
 
 For a fixed-energy LI-NEB calculation on Linux x86-64 or ARM64, follow the
 {ref}`eOn 3.7.1 Pixi installation instructions <lineb-pixi-install>`.
@@ -96,7 +96,7 @@ meson test -C bbdir --suite eon
 meson install -C bbdir
 ```
 
-With an MPI library installed, add `-Drgpot:with_mpi=enabled` to the setup line to turn on calculator groups. The default and `dev-lite` environments have no MPI library, so setup with this option stops there with `Dependency "mpi" not found`. The `dev` environment has Open MPI on Linux and macOS. eOn's own `-Dwith_mpi` is the AKMC client, not those groups. In-process CPMD also needs `libcpmdc` on the loader path. The client tests skip that engine when the library is absent.
+With an MPI library installed, add `-Dwith_rgpot_mpi=enabled` (which forwards `-Drgpot:with_mpi=enabled` to the `rgpot` wrap) to the setup line to turn on calculator groups. The default and `dev-lite` environments have no MPI library, so setup with this option stops there with `Dependency "mpi" not found`. The `dev` environment has Open MPI on Linux and macOS. eOn's own `-Dwith_mpi` is the AKMC client, not those groups. In-process CPMD also needs `libcpmdc.so` from [OmniPotentRPC/cpmdc](https://github.com/OmniPotentRPC/cpmdc), built with `-Dwith_cpmd=true` against [OpenCPMD](https://github.com/OpenCPMD/CPMD) (documented at [cpmdc.rgoswami.me](https://cpmdc.rgoswami.me)) and exported via `CPMDC_LIBRARY` (or on the loader path) alongside `CPMDC_PSEUDO_DIR`. The client tests skip that engine when the library is absent. Follow {ref}`the CPMD tutorial <rgpot-cpmd>` for the `params_path` encoding step and complete point, minimization, and NEB inputs.
 
 `min_mode_method = gprdimer` links the GP dimer from a checkout of
 [gpridge](https://github.com/TheochemUI/gpridge), named `gpr_optim`

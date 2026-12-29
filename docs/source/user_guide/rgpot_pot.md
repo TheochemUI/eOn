@@ -207,6 +207,7 @@ device = cpu
 `RGPOT_UMA_ENGINE`. A molecule whose `.con` file carries no cell gets a
 25 angstrom diagonal box.
 
+(rgpot-cpmd)=
 ## CPMD
 
 `backend = cpmdc` runs one Car-Parrinello molecular dynamics (CPMD)
@@ -392,6 +393,15 @@ force-call count, and the termination status.
 `mpirun -np 4 eonclient` with the same `ranks_per_image` is still one
 group. Those 4 ranks share one CPMD session. Rank 0 runs the job. The
 other ranks serve force requests.
+
+For a public reference point checked in continuous integration
+(`.github/workflows/ci_opencpmd_point.yml`, `scripts/ci/opencpmd_point.sh`),
+the committed geometry `examples/opencpmd-h2/h2.con` (H2 at `0.74` Angstrom
+in a `10` Angstrom cube, BLYP functional, `100` Ry cutoff, GTH H
+pseudopotential `examples/opencpmd-h2/pseudo/H_GTH_BLYP`, orbital
+convergence `1.0e-7`) records a pinned OpenCPMD potential energy of
+`-31.795980465` eV, with a five-point quadratic bond-length minimum of
+`0.748890` Angstrom across `0.70` to `0.78` Angstrom.
 
 ### A minimization
 
