@@ -152,6 +152,15 @@ DECISIONS: tuple[tuple[str, str, str], ...] = (
         "the other client field.",
     ),
     (
+        "Hessian",
+        "fd_scheme",
+        "The class defaults to None so an unset value is omitted from generated "
+        "INI files (locked by test_hessian_fd_scheme_is_written_only_when_set). "
+        "The server file and the client represent the same unset state as the "
+        "empty string, which resolves to central for instanton/lineb and "
+        "one_sided for other jobs.",
+    ),
+    (
         "LBFGS",
         "lbfgs_memory",
         "The class, the client, and OPTIMIZER_LBFGS_MEMORY use 20. "
