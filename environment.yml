@@ -1,6 +1,6 @@
 # To use:
 #
-#   $ micromamba create -n eongit -f conda-lock.yml # conda works for this as well
+#   $ micromamba create -n eongit -f condaEnvs/conda-lock.yml # conda works for this as well
 #   $ micromamba activate eongit
 #
 name: eongit
