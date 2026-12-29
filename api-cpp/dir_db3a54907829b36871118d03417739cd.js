@@ -31,7 +31,7 @@ var dir_db3a54907829b36871118d03417739cd =
     [ "ForceNorm.cpp", "ForceNorm_8cpp.html", "ForceNorm_8cpp" ],
     [ "ForEachImage.h", "ForEachImage_8h.html", "ForEachImage_8h" ],
     [ "fpe_handler.cpp", "fpe__handler_8cpp.html", "fpe__handler_8cpp" ],
-    [ "GeometryAnalysis.cpp", "GeometryAnalysis_8cpp.html", "GeometryAnalysis_8cpp" ],
+    [ "GeometryAnalysis.cpp", "GeometryAnalysis_8cpp.html", null ],
     [ "GleThermostat.cpp", "GleThermostat_8cpp.html", null ],
     [ "GlobalOptimization.cpp", "GlobalOptimization_8cpp.html", null ],
     [ "GlobalOptimizationJob.cpp", "GlobalOptimizationJob_8cpp.html", null ],

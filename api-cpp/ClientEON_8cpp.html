@@ -339,543 +339,546 @@ Functions</h2></td></tr>
 <div class="line"><span class="lineno">  183</span><span class="preprocessor">#else</span></div>
 <div class="line"><span class="lineno">  184</span>  <span class="keyword">const</span> <span class="keywordtype">bool</span> serverRank = <span class="keyword">false</span>;</div>
 <div class="line"><span class="lineno">  185</span><span class="preprocessor">#endif</span></div>
-<div class="line"><span class="lineno">  186</span>  <span class="keywordflow">if</span> (argc &gt; 1 &amp;&amp; !serverRank) {</div>
-<div class="line"><span class="lineno">  187</span>    <a class="code hl_function" href="namespaceeonc.html#a968ff6a4c1d4936e710e6fd3d108a7f9">eonc::commandLine</a>(argc, argv);</div>
-<div class="line"><span class="lineno">  188</span>    <a class="code hl_function" href="namespaceeonc_1_1log.html#af5b538ec233e35f4dfe3fc9acc181981">eonc::log::shutdown</a>();</div>
-<div class="line"><span class="lineno">  189</span>    <span class="keywordflow">return</span> 0;</div>
-<div class="line"><span class="lineno">  190</span>  }</div>
-<div class="line"><span class="lineno">  191</span> </div>
-<div class="line"><span class="lineno">  192</span>  <span class="comment">// A missing parameter file is not a job. Reject it before the log</span></div>
-<div class="line"><span class="lineno">  193</span>  <span class="comment">// thread and the file sinks. Help and version already returned above.</span></div>
-<div class="line"><span class="lineno">  194</span>  <span class="keywordflow">if</span> (!serverRank) {</div>
-<div class="line"><span class="lineno">  195</span>    std::string configName = parameters.<a class="code hl_function" href="classeonc_1_1Parameters.html#a59bac76bd6b84cbdc50887d30346e129">main_options</a>().<a class="code hl_variable" href="structeonc_1_1main__options__t.html#a6835c6abf703d638cb5d6b42cd686429">iniFilename</a>;</div>
-<div class="line"><span class="lineno">  196</span>    <span class="comment">// A bundle is config_0.ini plus its siblings. That set is a parameter</span></div>
-<div class="line"><span class="lineno">  197</span>    <span class="comment">// file even when config.ini itself is absent.</span></div>
-<div class="line"><span class="lineno">  198</span>    <span class="keywordflow">if</span> (<a class="code hl_function" href="namespaceeonc_1_1helpers.html#afc4cd51a49b1c5015bb870f59eb803e3">eonc::helpers::existsFile</a>(<span class="stringliteral">&quot;config_0.ini&quot;</span>)) {</div>
-<div class="line"><span class="lineno">  199</span>      configName = <span class="stringliteral">&quot;config_0.ini&quot;</span>;</div>
-<div class="line"><span class="lineno">  200</span>    } <span class="keywordflow">else</span> {</div>
-<div class="line"><span class="lineno">  201</span>      configName = <a class="code hl_function" href="namespaceeonc_1_1helpers.html#a561b68f975ecb734266063b428d6f2f2">eonc::helpers::getRelevantFile</a>(configName);</div>
-<div class="line"><span class="lineno">  202</span>    }</div>
-<div class="line"><span class="lineno">  203</span>    <span class="keywordflow">if</span> (!<a class="code hl_function" href="namespaceeonc_1_1helpers.html#afc4cd51a49b1c5015bb870f59eb803e3">eonc::helpers::existsFile</a>(configName)) {</div>
-<div class="line"><span class="lineno">  204</span>      std::cerr &lt;&lt; <span class="stringliteral">&quot;Can&#39;t load INI file: &quot;</span> &lt;&lt; configName &lt;&lt; <span class="charliteral">&#39;\n&#39;</span></div>
-<div class="line"><span class="lineno">  205</span>                &lt;&lt; <span class="stringliteral">&quot;problem loading parameter file, stopping\n&quot;</span>;</div>
-<div class="line"><span class="lineno">  206</span>      <span class="keywordflow">return</span> 1;</div>
-<div class="line"><span class="lineno">  207</span>    }</div>
-<div class="line"><span class="lineno">  208</span>  }</div>
-<div class="line"><span class="lineno">  209</span> </div>
-<div class="line"><span class="lineno">  210</span>  <span class="comment">// File sinks and the combi logger. Deferred until a job path actually runs</span></div>
-<div class="line"><span class="lineno">  211</span>  <span class="comment">// so process start is not dominated by the log thread. The backend starts</span></div>
-<div class="line"><span class="lineno">  212</span>  <span class="comment">// after the first parameter file is read, because [Main]</span></div>
-<div class="line"><span class="lineno">  213</span>  <span class="comment">// single_threaded_client decides whether it gets a thread of its own.</span></div>
-<div class="line"><span class="lineno">  214</span>  <span class="keyword">auto</span> *logger = <a class="code hl_function" href="namespaceeonc_1_1log.html#a72114ac5e9af0db299eb4ac4b974dadf">eonc::log::init_client_loggers</a>();</div>
-<div class="line"><span class="lineno">  215</span>  <span class="keywordflow">if</span> (!logger) {</div>
-<div class="line"><span class="lineno">  216</span>    logger = <a class="code hl_function" href="namespaceeonc_1_1log.html#a4e7c8b5e4189cf657384f1c4bbf14dab">eonc::log::get</a>();</div>
-<div class="line"><span class="lineno">  217</span>  }</div>
-<div class="line"><span class="lineno">  218</span>  <span class="comment">// False when the parameter file asks for a single threaded client and</span></div>
-<div class="line"><span class="lineno">  219</span>  <span class="comment">// still leaves worker threads on. The error is logged here, so the caller</span></div>
-<div class="line"><span class="lineno">  220</span>  <span class="comment">// only has to stop.</span></div>
-<div class="line"><span class="lineno">  221</span>  <span class="keyword">auto</span> startLogBackend = [&amp;]() -&gt; <span class="keywordtype">bool</span> {</div>
-<div class="line"><span class="lineno">  222</span>    <span class="keyword">const</span> <span class="keyword">auto</span> &amp;mainOpts = parameters.<a class="code hl_function" href="classeonc_1_1Parameters.html#a59bac76bd6b84cbdc50887d30346e129">main_options</a>();</div>
-<div class="line"><span class="lineno">  223</span>    <span class="keywordflow">if</span> (!mainOpts.parallel) {</div>
-<div class="line"><span class="lineno">  224</span>      <a class="code hl_function" href="#acca5f0e541bc9c05b36e1262cba09214">keepBlasOnCaller</a>();</div>
-<div class="line"><span class="lineno">  225</span>      <a class="code hl_function" href="#a53239580d742d8a186e1b44ba7a92737">keepNeighbourSearchOnCaller</a>();</div>
-<div class="line"><span class="lineno">  226</span>    }</div>
-<div class="line"><span class="lineno">  227</span>    <span class="keyword">const</span> <span class="keywordtype">bool</span> conflict = mainOpts.<a class="code hl_variable" href="structeonc_1_1main__options__t.html#a125b179b6ca59c7906228d3d2e4a3a23">singleThreadedClient</a> &amp;&amp; mainOpts.parallel;</div>
-<div class="line"><span class="lineno">  228</span>    <span class="keyword">const</span> <span class="keyword">auto</span> wanted = mainOpts.singleThreadedClient &amp;&amp; !conflict</div>
-<div class="line"><span class="lineno">  229</span>                            ? <a class="code hl_enumvalue" href="namespaceeonc_1_1log.html#a3f027e6eb6e57d84a067673e8050f8d4ae1ba155a9f2e8c3be94020eef32a0301">eonc::log::BackendMode::Manual</a></div>
-<div class="line"><span class="lineno">  230</span>                            : <a class="code hl_enumvalue" href="namespaceeonc_1_1log.html#a3f027e6eb6e57d84a067673e8050f8d4ad97477d6d8a838ead9348185bb5b6742">eonc::log::BackendMode::Thread</a>;</div>
-<div class="line"><span class="lineno">  231</span>    <span class="keyword">const</span> <span class="keyword">auto</span> actual = <a class="code hl_function" href="namespaceeonc_1_1log.html#a5d74db189a672cb0a2d593d6f80926a2">eonc::log::start_client_backend</a>(wanted);</div>
-<div class="line"><span class="lineno">  232</span>    <span class="keywordflow">if</span> (conflict) {</div>
-<div class="line"><span class="lineno">  233</span>      QUILL_LOG_ERROR(logger, <span class="stringliteral">&quot;[Main] single_threaded_client = true needs &quot;</span></div>
-<div class="line"><span class="lineno">  234</span>                              <span class="stringliteral">&quot;parallel = false&quot;</span>);</div>
-<div class="line"><span class="lineno">  235</span>      <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
-<div class="line"><span class="lineno">  236</span>    }</div>
-<div class="line"><span class="lineno">  237</span>    <span class="keywordflow">if</span> (actual != wanted) {</div>
-<div class="line"><span class="lineno">  238</span>      QUILL_LOG_WARNING(logger,</div>
-<div class="line"><span class="lineno">  239</span>                        <span class="stringliteral">&quot;[Main] single_threaded_client differs from the value &quot;</span></div>
-<div class="line"><span class="lineno">  240</span>                        <span class="stringliteral">&quot;read at startup and is ignored&quot;</span>);</div>
-<div class="line"><span class="lineno">  241</span>    }</div>
-<div class="line"><span class="lineno">  242</span>    <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
-<div class="line"><span class="lineno">  243</span>  };</div>
-<div class="line"><span class="lineno">  244</span>  <span class="comment">// File sinks open relative to this directory. MPI jobs chdir later.</span></div>
-<div class="line"><span class="lineno">  245</span>  <span class="keyword">const</span> <span class="keyword">auto</span> logHome = std::filesystem::current_path();</div>
-<div class="line"><span class="lineno">  246</span> </div>
-<div class="line"><span class="lineno">  247</span><span class="preprocessor">#ifdef EONMPI</span></div>
-<div class="line"><span class="lineno">  248</span>  <span class="comment">// The same rule as the flag parse above: only a rank an eOn server</span></div>
-<div class="line"><span class="lineno">  249</span>  <span class="comment">// launched (EON_SERVER_PATH set, EON_CLIENT_STANDALONE unset) runs as a</span></div>
-<div class="line"><span class="lineno">  250</span>  <span class="comment">// server-driven client. Any other MPI client runs config.ini standalone.</span></div>
-<div class="line"><span class="lineno">  251</span>  <span class="keyword">const</span> <span class="keywordtype">bool</span> client_standalone = !serverRank;</div>
-<div class="line"><span class="lineno">  252</span>  <span class="keywordtype">int</span> number_of_clients;</div>
-<div class="line"><span class="lineno">  253</span>  <span class="keywordflow">if</span> (!client_standalone) {</div>
-<div class="line"><span class="lineno">  254</span>    <span class="keywordflow">if</span> (getenv(<span class="stringliteral">&quot;EON_NUMBER_OF_CLIENTS&quot;</span>) == <span class="keyword">nullptr</span>) {</div>
-<div class="line"><span class="lineno">  255</span>      QUILL_LOG_ERROR(logger,</div>
-<div class="line"><span class="lineno">  256</span>                      <span class="stringliteral">&quot;error: must set the env var EON_NUMBER_OF_CLIENTS&quot;</span>);</div>
-<div class="line"><span class="lineno">  257</span>      <a class="code hl_function" href="namespaceeonc_1_1log.html#ad39a546a8bea2e53fabe19c95e01a0c5">eonc::log::flush</a>(logger);</div>
-<div class="line"><span class="lineno">  258</span>      <span class="keywordflow">return</span> 1;</div>
-<div class="line"><span class="lineno">  259</span>    }</div>
-<div class="line"><span class="lineno">  260</span>    number_of_clients = atoi(getenv(<span class="stringliteral">&quot;EON_NUMBER_OF_CLIENTS&quot;</span>));</div>
-<div class="line"><span class="lineno">  261</span>  } <span class="keywordflow">else</span> {</div>
-<div class="line"><span class="lineno">  262</span>    number_of_clients = 1;</div>
-<div class="line"><span class="lineno">  263</span>  }</div>
-<div class="line"><span class="lineno">  264</span> </div>
-<div class="line"><span class="lineno">  265</span>  <span class="keywordtype">int</span> eon_mpi_inited = 0;</div>
-<div class="line"><span class="lineno">  266</span>  MPI_Initialized(&amp;eon_mpi_inited);</div>
-<div class="line"><span class="lineno">  267</span>  <span class="keywordflow">if</span> (!eon_mpi_inited) {</div>
-<div class="line"><span class="lineno">  268</span>    <span class="keywordtype">int</span> eon_mpi_provided = 0;</div>
-<div class="line"><span class="lineno">  269</span>    MPI_Init_thread(&amp;argc, &amp;argv, MPI_THREAD_MULTIPLE, &amp;eon_mpi_provided);</div>
-<div class="line"><span class="lineno">  270</span>  }</div>
-<div class="line"><span class="lineno">  271</span> </div>
-<div class="line"><span class="lineno">  272</span>  <span class="keywordtype">int</span> <a class="code hl_function" href="namespaceeonc_1_1dynlib.html#a793e2f7806f01afcc170a5b8054f4e6f">error</a>;</div>
-<div class="line"><span class="lineno">  273</span>  std::string config_file = <span class="stringliteral">&quot;config.ini&quot;</span>;</div>
-<div class="line"><span class="lineno">  274</span>  <span class="keywordflow">if</span> (client_standalone) {</div>
-<div class="line"><span class="lineno">  275</span>    <span class="keywordflow">if</span> (<a class="code hl_function" href="namespaceeonc_1_1helpers.html#afc4cd51a49b1c5015bb870f59eb803e3">eonc::helpers::existsFile</a>(<span class="stringliteral">&quot;config_0.ini&quot;</span>)) {</div>
-<div class="line"><span class="lineno">  276</span>      config_file = <span class="stringliteral">&quot;config_0.ini&quot;</span>;</div>
-<div class="line"><span class="lineno">  277</span>    }</div>
-<div class="line"><span class="lineno">  278</span>    QUILL_LOG_INFO(logger, <span class="stringliteral">&quot;Loading parameter file {}&quot;</span>, config_file);</div>
-<div class="line"><span class="lineno">  279</span>    <a class="code hl_function" href="namespaceeonc_1_1dynlib.html#a793e2f7806f01afcc170a5b8054f4e6f">error</a> = parameters.<a class="code hl_function" href="classeonc_1_1Parameters.html#add5819bb5f8d6da5fd26c2ae868d98d7">load</a>(config_file);</div>
-<div class="line"><span class="lineno">  280</span>  } <span class="keywordflow">else</span> {</div>
-<div class="line"><span class="lineno">  281</span>    QUILL_LOG_INFO(logger, <span class="stringliteral">&quot;Loading parameter file {}&quot;</span>,</div>
-<div class="line"><span class="lineno">  282</span>                   parameters.<a class="code hl_function" href="classeonc_1_1Parameters.html#a59bac76bd6b84cbdc50887d30346e129">main_options</a>().<a class="code hl_variable" href="structeonc_1_1main__options__t.html#a6835c6abf703d638cb5d6b42cd686429">iniFilename</a>);</div>
-<div class="line"><span class="lineno">  283</span>    <a class="code hl_function" href="namespaceeonc_1_1dynlib.html#a793e2f7806f01afcc170a5b8054f4e6f">error</a> = parameters.<a class="code hl_function" href="classeonc_1_1Parameters.html#add5819bb5f8d6da5fd26c2ae868d98d7">load</a>(parameters.<a class="code hl_function" href="classeonc_1_1Parameters.html#a59bac76bd6b84cbdc50887d30346e129">main_options</a>().<a class="code hl_variable" href="structeonc_1_1main__options__t.html#a6835c6abf703d638cb5d6b42cd686429">iniFilename</a>);</div>
-<div class="line"><span class="lineno">  284</span>  }</div>
-<div class="line"><span class="lineno">  285</span>  <span class="keywordflow">if</span> (!startLogBackend()) {</div>
-<div class="line"><span class="lineno">  286</span>    <a class="code hl_function" href="namespaceeonc_1_1dynlib.html#a793e2f7806f01afcc170a5b8054f4e6f">error</a> = 1;</div>
+<div class="line"><span class="lineno">  186</span>  <span class="keywordtype">bool</span> noCite = <span class="keyword">false</span>;</div>
+<div class="line"><span class="lineno">  187</span>  <span class="keywordflow">if</span> (argc &gt; 1 &amp;&amp; !serverRank) {</div>
+<div class="line"><span class="lineno">  188</span>    noCite = <a class="code hl_function" href="namespaceeonc.html#af82bae9beac10f67ab78158a514fef62">eonc::commandLine</a>(argc, argv);</div>
+<div class="line"><span class="lineno">  189</span>    <span class="keywordflow">if</span> (!noCite) {</div>
+<div class="line"><span class="lineno">  190</span>      <a class="code hl_function" href="namespaceeonc_1_1log.html#af5b538ec233e35f4dfe3fc9acc181981">eonc::log::shutdown</a>();</div>
+<div class="line"><span class="lineno">  191</span>      <span class="keywordflow">return</span> 0;</div>
+<div class="line"><span class="lineno">  192</span>    }</div>
+<div class="line"><span class="lineno">  193</span>  }</div>
+<div class="line"><span class="lineno">  194</span> </div>
+<div class="line"><span class="lineno">  195</span>  <span class="comment">// A missing parameter file is not a job. Reject it before the log</span></div>
+<div class="line"><span class="lineno">  196</span>  <span class="comment">// thread and the file sinks. Help and version already returned above.</span></div>
+<div class="line"><span class="lineno">  197</span>  <span class="keywordflow">if</span> (!serverRank) {</div>
+<div class="line"><span class="lineno">  198</span>    std::string configName = parameters.<a class="code hl_function" href="classeonc_1_1Parameters.html#a59bac76bd6b84cbdc50887d30346e129">main_options</a>().<a class="code hl_variable" href="structeonc_1_1main__options__t.html#a6835c6abf703d638cb5d6b42cd686429">iniFilename</a>;</div>
+<div class="line"><span class="lineno">  199</span>    <span class="comment">// A bundle is config_0.ini plus its siblings. That set is a parameter</span></div>
+<div class="line"><span class="lineno">  200</span>    <span class="comment">// file even when config.ini itself is absent.</span></div>
+<div class="line"><span class="lineno">  201</span>    <span class="keywordflow">if</span> (<a class="code hl_function" href="namespaceeonc_1_1helpers.html#afc4cd51a49b1c5015bb870f59eb803e3">eonc::helpers::existsFile</a>(<span class="stringliteral">&quot;config_0.ini&quot;</span>)) {</div>
+<div class="line"><span class="lineno">  202</span>      configName = <span class="stringliteral">&quot;config_0.ini&quot;</span>;</div>
+<div class="line"><span class="lineno">  203</span>    } <span class="keywordflow">else</span> {</div>
+<div class="line"><span class="lineno">  204</span>      configName = <a class="code hl_function" href="namespaceeonc_1_1helpers.html#a561b68f975ecb734266063b428d6f2f2">eonc::helpers::getRelevantFile</a>(configName);</div>
+<div class="line"><span class="lineno">  205</span>    }</div>
+<div class="line"><span class="lineno">  206</span>    <span class="keywordflow">if</span> (!<a class="code hl_function" href="namespaceeonc_1_1helpers.html#afc4cd51a49b1c5015bb870f59eb803e3">eonc::helpers::existsFile</a>(configName)) {</div>
+<div class="line"><span class="lineno">  207</span>      std::cerr &lt;&lt; <span class="stringliteral">&quot;Can&#39;t load INI file: &quot;</span> &lt;&lt; configName &lt;&lt; <span class="charliteral">&#39;\n&#39;</span></div>
+<div class="line"><span class="lineno">  208</span>                &lt;&lt; <span class="stringliteral">&quot;problem loading parameter file, stopping\n&quot;</span>;</div>
+<div class="line"><span class="lineno">  209</span>      <span class="keywordflow">return</span> 1;</div>
+<div class="line"><span class="lineno">  210</span>    }</div>
+<div class="line"><span class="lineno">  211</span>  }</div>
+<div class="line"><span class="lineno">  212</span> </div>
+<div class="line"><span class="lineno">  213</span>  <span class="comment">// File sinks and the combi logger. Deferred until a job path actually runs</span></div>
+<div class="line"><span class="lineno">  214</span>  <span class="comment">// so process start is not dominated by the log thread. The backend starts</span></div>
+<div class="line"><span class="lineno">  215</span>  <span class="comment">// after the first parameter file is read, because [Main]</span></div>
+<div class="line"><span class="lineno">  216</span>  <span class="comment">// single_threaded_client decides whether it gets a thread of its own.</span></div>
+<div class="line"><span class="lineno">  217</span>  <span class="keyword">auto</span> *logger = <a class="code hl_function" href="namespaceeonc_1_1log.html#a72114ac5e9af0db299eb4ac4b974dadf">eonc::log::init_client_loggers</a>();</div>
+<div class="line"><span class="lineno">  218</span>  <span class="keywordflow">if</span> (!logger) {</div>
+<div class="line"><span class="lineno">  219</span>    logger = <a class="code hl_function" href="namespaceeonc_1_1log.html#a4e7c8b5e4189cf657384f1c4bbf14dab">eonc::log::get</a>();</div>
+<div class="line"><span class="lineno">  220</span>  }</div>
+<div class="line"><span class="lineno">  221</span>  <span class="comment">// False when the parameter file asks for a single threaded client and</span></div>
+<div class="line"><span class="lineno">  222</span>  <span class="comment">// still leaves worker threads on. The error is logged here, so the caller</span></div>
+<div class="line"><span class="lineno">  223</span>  <span class="comment">// only has to stop.</span></div>
+<div class="line"><span class="lineno">  224</span>  <span class="keyword">auto</span> startLogBackend = [&amp;]() -&gt; <span class="keywordtype">bool</span> {</div>
+<div class="line"><span class="lineno">  225</span>    <span class="keyword">const</span> <span class="keyword">auto</span> &amp;mainOpts = parameters.<a class="code hl_function" href="classeonc_1_1Parameters.html#a59bac76bd6b84cbdc50887d30346e129">main_options</a>();</div>
+<div class="line"><span class="lineno">  226</span>    <span class="keywordflow">if</span> (!mainOpts.parallel) {</div>
+<div class="line"><span class="lineno">  227</span>      <a class="code hl_function" href="#acca5f0e541bc9c05b36e1262cba09214">keepBlasOnCaller</a>();</div>
+<div class="line"><span class="lineno">  228</span>      <a class="code hl_function" href="#a53239580d742d8a186e1b44ba7a92737">keepNeighbourSearchOnCaller</a>();</div>
+<div class="line"><span class="lineno">  229</span>    }</div>
+<div class="line"><span class="lineno">  230</span>    <span class="keyword">const</span> <span class="keywordtype">bool</span> conflict = mainOpts.<a class="code hl_variable" href="structeonc_1_1main__options__t.html#a125b179b6ca59c7906228d3d2e4a3a23">singleThreadedClient</a> &amp;&amp; mainOpts.parallel;</div>
+<div class="line"><span class="lineno">  231</span>    <span class="keyword">const</span> <span class="keyword">auto</span> wanted = mainOpts.singleThreadedClient &amp;&amp; !conflict</div>
+<div class="line"><span class="lineno">  232</span>                            ? <a class="code hl_enumvalue" href="namespaceeonc_1_1log.html#a3f027e6eb6e57d84a067673e8050f8d4ae1ba155a9f2e8c3be94020eef32a0301">eonc::log::BackendMode::Manual</a></div>
+<div class="line"><span class="lineno">  233</span>                            : <a class="code hl_enumvalue" href="namespaceeonc_1_1log.html#a3f027e6eb6e57d84a067673e8050f8d4ad97477d6d8a838ead9348185bb5b6742">eonc::log::BackendMode::Thread</a>;</div>
+<div class="line"><span class="lineno">  234</span>    <span class="keyword">const</span> <span class="keyword">auto</span> actual = <a class="code hl_function" href="namespaceeonc_1_1log.html#a5d74db189a672cb0a2d593d6f80926a2">eonc::log::start_client_backend</a>(wanted);</div>
+<div class="line"><span class="lineno">  235</span>    <span class="keywordflow">if</span> (conflict) {</div>
+<div class="line"><span class="lineno">  236</span>      QUILL_LOG_ERROR(logger, <span class="stringliteral">&quot;[Main] single_threaded_client = true needs &quot;</span></div>
+<div class="line"><span class="lineno">  237</span>                              <span class="stringliteral">&quot;parallel = false&quot;</span>);</div>
+<div class="line"><span class="lineno">  238</span>      <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><span class="lineno">  239</span>    }</div>
+<div class="line"><span class="lineno">  240</span>    <span class="keywordflow">if</span> (actual != wanted) {</div>
+<div class="line"><span class="lineno">  241</span>      QUILL_LOG_WARNING(logger,</div>
+<div class="line"><span class="lineno">  242</span>                        <span class="stringliteral">&quot;[Main] single_threaded_client differs from the value &quot;</span></div>
+<div class="line"><span class="lineno">  243</span>                        <span class="stringliteral">&quot;read at startup and is ignored&quot;</span>);</div>
+<div class="line"><span class="lineno">  244</span>    }</div>
+<div class="line"><span class="lineno">  245</span>    <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
+<div class="line"><span class="lineno">  246</span>  };</div>
+<div class="line"><span class="lineno">  247</span>  <span class="comment">// File sinks open relative to this directory. MPI jobs chdir later.</span></div>
+<div class="line"><span class="lineno">  248</span>  <span class="keyword">const</span> <span class="keyword">auto</span> logHome = std::filesystem::current_path();</div>
+<div class="line"><span class="lineno">  249</span> </div>
+<div class="line"><span class="lineno">  250</span><span class="preprocessor">#ifdef EONMPI</span></div>
+<div class="line"><span class="lineno">  251</span>  <span class="comment">// The same rule as the flag parse above: only a rank an eOn server</span></div>
+<div class="line"><span class="lineno">  252</span>  <span class="comment">// launched (EON_SERVER_PATH set, EON_CLIENT_STANDALONE unset) runs as a</span></div>
+<div class="line"><span class="lineno">  253</span>  <span class="comment">// server-driven client. Any other MPI client runs config.ini standalone.</span></div>
+<div class="line"><span class="lineno">  254</span>  <span class="keyword">const</span> <span class="keywordtype">bool</span> client_standalone = !serverRank;</div>
+<div class="line"><span class="lineno">  255</span>  <span class="keywordtype">int</span> number_of_clients;</div>
+<div class="line"><span class="lineno">  256</span>  <span class="keywordflow">if</span> (!client_standalone) {</div>
+<div class="line"><span class="lineno">  257</span>    <span class="keywordflow">if</span> (getenv(<span class="stringliteral">&quot;EON_NUMBER_OF_CLIENTS&quot;</span>) == <span class="keyword">nullptr</span>) {</div>
+<div class="line"><span class="lineno">  258</span>      QUILL_LOG_ERROR(logger,</div>
+<div class="line"><span class="lineno">  259</span>                      <span class="stringliteral">&quot;error: must set the env var EON_NUMBER_OF_CLIENTS&quot;</span>);</div>
+<div class="line"><span class="lineno">  260</span>      <a class="code hl_function" href="namespaceeonc_1_1log.html#ad39a546a8bea2e53fabe19c95e01a0c5">eonc::log::flush</a>(logger);</div>
+<div class="line"><span class="lineno">  261</span>      <span class="keywordflow">return</span> 1;</div>
+<div class="line"><span class="lineno">  262</span>    }</div>
+<div class="line"><span class="lineno">  263</span>    number_of_clients = atoi(getenv(<span class="stringliteral">&quot;EON_NUMBER_OF_CLIENTS&quot;</span>));</div>
+<div class="line"><span class="lineno">  264</span>  } <span class="keywordflow">else</span> {</div>
+<div class="line"><span class="lineno">  265</span>    number_of_clients = 1;</div>
+<div class="line"><span class="lineno">  266</span>  }</div>
+<div class="line"><span class="lineno">  267</span> </div>
+<div class="line"><span class="lineno">  268</span>  <span class="keywordtype">int</span> eon_mpi_inited = 0;</div>
+<div class="line"><span class="lineno">  269</span>  MPI_Initialized(&amp;eon_mpi_inited);</div>
+<div class="line"><span class="lineno">  270</span>  <span class="keywordflow">if</span> (!eon_mpi_inited) {</div>
+<div class="line"><span class="lineno">  271</span>    <span class="keywordtype">int</span> eon_mpi_provided = 0;</div>
+<div class="line"><span class="lineno">  272</span>    MPI_Init_thread(&amp;argc, &amp;argv, MPI_THREAD_MULTIPLE, &amp;eon_mpi_provided);</div>
+<div class="line"><span class="lineno">  273</span>  }</div>
+<div class="line"><span class="lineno">  274</span> </div>
+<div class="line"><span class="lineno">  275</span>  <span class="keywordtype">int</span> <a class="code hl_function" href="namespaceeonc_1_1dynlib.html#a793e2f7806f01afcc170a5b8054f4e6f">error</a>;</div>
+<div class="line"><span class="lineno">  276</span>  std::string config_file = <span class="stringliteral">&quot;config.ini&quot;</span>;</div>
+<div class="line"><span class="lineno">  277</span>  <span class="keywordflow">if</span> (client_standalone) {</div>
+<div class="line"><span class="lineno">  278</span>    <span class="keywordflow">if</span> (<a class="code hl_function" href="namespaceeonc_1_1helpers.html#afc4cd51a49b1c5015bb870f59eb803e3">eonc::helpers::existsFile</a>(<span class="stringliteral">&quot;config_0.ini&quot;</span>)) {</div>
+<div class="line"><span class="lineno">  279</span>      config_file = <span class="stringliteral">&quot;config_0.ini&quot;</span>;</div>
+<div class="line"><span class="lineno">  280</span>    }</div>
+<div class="line"><span class="lineno">  281</span>    QUILL_LOG_INFO(logger, <span class="stringliteral">&quot;Loading parameter file {}&quot;</span>, config_file);</div>
+<div class="line"><span class="lineno">  282</span>    <a class="code hl_function" href="namespaceeonc_1_1dynlib.html#a793e2f7806f01afcc170a5b8054f4e6f">error</a> = parameters.<a class="code hl_function" href="classeonc_1_1Parameters.html#add5819bb5f8d6da5fd26c2ae868d98d7">load</a>(config_file);</div>
+<div class="line"><span class="lineno">  283</span>  } <span class="keywordflow">else</span> {</div>
+<div class="line"><span class="lineno">  284</span>    QUILL_LOG_INFO(logger, <span class="stringliteral">&quot;Loading parameter file {}&quot;</span>,</div>
+<div class="line"><span class="lineno">  285</span>                   parameters.<a class="code hl_function" href="classeonc_1_1Parameters.html#a59bac76bd6b84cbdc50887d30346e129">main_options</a>().<a class="code hl_variable" href="structeonc_1_1main__options__t.html#a6835c6abf703d638cb5d6b42cd686429">iniFilename</a>);</div>
+<div class="line"><span class="lineno">  286</span>    <a class="code hl_function" href="namespaceeonc_1_1dynlib.html#a793e2f7806f01afcc170a5b8054f4e6f">error</a> = parameters.<a class="code hl_function" href="classeonc_1_1Parameters.html#add5819bb5f8d6da5fd26c2ae868d98d7">load</a>(parameters.<a class="code hl_function" href="classeonc_1_1Parameters.html#a59bac76bd6b84cbdc50887d30346e129">main_options</a>().<a class="code hl_variable" href="structeonc_1_1main__options__t.html#a6835c6abf703d638cb5d6b42cd686429">iniFilename</a>);</div>
 <div class="line"><span class="lineno">  287</span>  }</div>
-<div class="line"><span class="lineno">  288</span>  <span class="keywordflow">if</span> (error) {</div>
-<div class="line"><span class="lineno">  289</span>    QUILL_LOG_ERROR(logger, <span class="stringliteral">&quot;problem loading parameter file&quot;</span>);</div>
-<div class="line"><span class="lineno">  290</span>    <a class="code hl_function" href="namespaceeonc_1_1log.html#ad39a546a8bea2e53fabe19c95e01a0c5">eonc::log::flush</a>(logger);</div>
-<div class="line"><span class="lineno">  291</span>    MPI_Abort(MPI_COMM_WORLD, 1);</div>
-<div class="line"><span class="lineno">  292</span>  }</div>
-<div class="line"><span class="lineno">  293</span> </div>
-<div class="line"><span class="lineno">  294</span>  <span class="comment">// All ranks must have loaded Parameters before the process-type Allgather.</span></div>
-<div class="line"><span class="lineno">  295</span>  MPI_Barrier(MPI_COMM_WORLD);</div>
+<div class="line"><span class="lineno">  288</span>  <span class="keywordflow">if</span> (!startLogBackend()) {</div>
+<div class="line"><span class="lineno">  289</span>    <a class="code hl_function" href="namespaceeonc_1_1dynlib.html#a793e2f7806f01afcc170a5b8054f4e6f">error</a> = 1;</div>
+<div class="line"><span class="lineno">  290</span>  }</div>
+<div class="line"><span class="lineno">  291</span>  <span class="keywordflow">if</span> (error) {</div>
+<div class="line"><span class="lineno">  292</span>    QUILL_LOG_ERROR(logger, <span class="stringliteral">&quot;problem loading parameter file&quot;</span>);</div>
+<div class="line"><span class="lineno">  293</span>    <a class="code hl_function" href="namespaceeonc_1_1log.html#ad39a546a8bea2e53fabe19c95e01a0c5">eonc::log::flush</a>(logger);</div>
+<div class="line"><span class="lineno">  294</span>    MPI_Abort(MPI_COMM_WORLD, 1);</div>
+<div class="line"><span class="lineno">  295</span>  }</div>
 <div class="line"><span class="lineno">  296</span> </div>
-<div class="line"><span class="lineno">  297</span>  <span class="keywordtype">int</span> irank;</div>
-<div class="line"><span class="lineno">  298</span>  MPI_Comm_rank(MPI_COMM_WORLD, &amp;irank);</div>
-<div class="line"><span class="lineno">  299</span>  <span class="keywordtype">int</span> isize;</div>
-<div class="line"><span class="lineno">  300</span>  MPI_Comm_size(MPI_COMM_WORLD, &amp;isize);</div>
-<div class="line"><span class="lineno">  301</span> </div>
-<div class="line"><span class="lineno">  302</span>  std::vector&lt;int&gt; process_types(isize);</div>
-<div class="line"><span class="lineno">  303</span>  <span class="keywordtype">int</span> process_type;</div>
+<div class="line"><span class="lineno">  297</span>  <span class="comment">// All ranks must have loaded Parameters before the process-type Allgather.</span></div>
+<div class="line"><span class="lineno">  298</span>  MPI_Barrier(MPI_COMM_WORLD);</div>
+<div class="line"><span class="lineno">  299</span> </div>
+<div class="line"><span class="lineno">  300</span>  <span class="keywordtype">int</span> irank;</div>
+<div class="line"><span class="lineno">  301</span>  MPI_Comm_rank(MPI_COMM_WORLD, &amp;irank);</div>
+<div class="line"><span class="lineno">  302</span>  <span class="keywordtype">int</span> isize;</div>
+<div class="line"><span class="lineno">  303</span>  MPI_Comm_size(MPI_COMM_WORLD, &amp;isize);</div>
 <div class="line"><span class="lineno">  304</span> </div>
-<div class="line"><span class="lineno">  305</span>  process_type = 1;</div>
-<div class="line"><span class="lineno">  306</span> </div>
-<div class="line"><span class="lineno">  307</span>  MPI_Allgather(&amp;process_type, 1, MPI_INT, &amp;process_types[0], 1, MPI_INT,</div>
-<div class="line"><span class="lineno">  308</span>                MPI_COMM_WORLD);</div>
+<div class="line"><span class="lineno">  305</span>  std::vector&lt;int&gt; process_types(isize);</div>
+<div class="line"><span class="lineno">  306</span>  <span class="keywordtype">int</span> process_type;</div>
+<div class="line"><span class="lineno">  307</span> </div>
+<div class="line"><span class="lineno">  308</span>  process_type = 1;</div>
 <div class="line"><span class="lineno">  309</span> </div>
-<div class="line"><span class="lineno">  310</span>  <span class="keywordtype">int</span> i, servers = 0, clients = 0, potentials = 0;</div>
-<div class="line"><span class="lineno">  311</span>  <span class="keywordtype">int</span> server_rank = -1;</div>
-<div class="line"><span class="lineno">  312</span>  <span class="keywordtype">int</span> my_client_number = -1;</div>
-<div class="line"><span class="lineno">  313</span>  std::vector&lt;int&gt; client_ranks;</div>
-<div class="line"><span class="lineno">  314</span>  <span class="keywordflow">for</span> (i = 0; i &lt; isize; i++) {</div>
-<div class="line"><span class="lineno">  315</span>    <span class="keywordflow">switch</span> (process_types[i]) {</div>
-<div class="line"><span class="lineno">  316</span>    <span class="keywordflow">case</span> 0:</div>
-<div class="line"><span class="lineno">  317</span>      servers++;</div>
-<div class="line"><span class="lineno">  318</span>      <span class="keywordflow">break</span>;</div>
-<div class="line"><span class="lineno">  319</span>    <span class="keywordflow">case</span> 1:</div>
-<div class="line"><span class="lineno">  320</span>      <span class="keywordflow">if</span> (i == irank) {</div>
-<div class="line"><span class="lineno">  321</span>        my_client_number = clients;</div>
-<div class="line"><span class="lineno">  322</span>      }</div>
-<div class="line"><span class="lineno">  323</span>      clients++;</div>
-<div class="line"><span class="lineno">  324</span>      client_ranks.push_back(i);</div>
-<div class="line"><span class="lineno">  325</span>      <span class="keywordflow">break</span>;</div>
-<div class="line"><span class="lineno">  326</span>    <span class="keywordflow">case</span> 2:</div>
-<div class="line"><span class="lineno">  327</span>      potentials++;</div>
+<div class="line"><span class="lineno">  310</span>  MPI_Allgather(&amp;process_type, 1, MPI_INT, &amp;process_types[0], 1, MPI_INT,</div>
+<div class="line"><span class="lineno">  311</span>                MPI_COMM_WORLD);</div>
+<div class="line"><span class="lineno">  312</span> </div>
+<div class="line"><span class="lineno">  313</span>  <span class="keywordtype">int</span> i, servers = 0, clients = 0, potentials = 0;</div>
+<div class="line"><span class="lineno">  314</span>  <span class="keywordtype">int</span> server_rank = -1;</div>
+<div class="line"><span class="lineno">  315</span>  <span class="keywordtype">int</span> my_client_number = -1;</div>
+<div class="line"><span class="lineno">  316</span>  std::vector&lt;int&gt; client_ranks;</div>
+<div class="line"><span class="lineno">  317</span>  <span class="keywordflow">for</span> (i = 0; i &lt; isize; i++) {</div>
+<div class="line"><span class="lineno">  318</span>    <span class="keywordflow">switch</span> (process_types[i]) {</div>
+<div class="line"><span class="lineno">  319</span>    <span class="keywordflow">case</span> 0:</div>
+<div class="line"><span class="lineno">  320</span>      servers++;</div>
+<div class="line"><span class="lineno">  321</span>      <span class="keywordflow">break</span>;</div>
+<div class="line"><span class="lineno">  322</span>    <span class="keywordflow">case</span> 1:</div>
+<div class="line"><span class="lineno">  323</span>      <span class="keywordflow">if</span> (i == irank) {</div>
+<div class="line"><span class="lineno">  324</span>        my_client_number = clients;</div>
+<div class="line"><span class="lineno">  325</span>      }</div>
+<div class="line"><span class="lineno">  326</span>      clients++;</div>
+<div class="line"><span class="lineno">  327</span>      client_ranks.push_back(i);</div>
 <div class="line"><span class="lineno">  328</span>      <span class="keywordflow">break</span>;</div>
-<div class="line"><span class="lineno">  329</span>    }</div>
-<div class="line"><span class="lineno">  330</span>  }</div>
-<div class="line"><span class="lineno">  331</span> </div>
-<div class="line"><span class="lineno">  332</span>  <span class="keywordflow">if</span> (clients &lt; number_of_clients) {</div>
-<div class="line"><span class="lineno">  333</span>    QUILL_LOG_ERROR(logger,</div>
-<div class="line"><span class="lineno">  334</span>                    <span class="stringliteral">&quot;didn&#39;t launch as many mpi client ranks as specified in &quot;</span></div>
-<div class="line"><span class="lineno">  335</span>                    <span class="stringliteral">&quot;EON_NUMBER_OF_CLIENTS&quot;</span>);</div>
-<div class="line"><span class="lineno">  336</span>    <a class="code hl_function" href="namespaceeonc_1_1log.html#ad39a546a8bea2e53fabe19c95e01a0c5">eonc::log::flush</a>(logger);</div>
-<div class="line"><span class="lineno">  337</span>    MPI_Abort(MPI_COMM_WORLD, 1);</div>
-<div class="line"><span class="lineno">  338</span>  }</div>
-<div class="line"><span class="lineno">  339</span>  clients = number_of_clients;</div>
-<div class="line"><span class="lineno">  340</span> </div>
-<div class="line"><span class="lineno">  341</span>  <span class="keywordflow">if</span> (parameters.<a class="code hl_function" href="classeonc_1_1Parameters.html#a55e84b61b311cb38897a55eb0d2b39ae">potential_options</a>().<a class="code hl_variable" href="structeonc_1_1potential__options__t.html#a9cdc33bdbae47475f3a71c8e39c0ee78">potential</a> == <a class="code hl_enumvalue" href="namespaceeonc.html#a175de7946a44a0ade4cdbc0c762661d2a3b124f211648678733ce66a1b361f06c">eonc::PotType::MPI</a>) {</div>
-<div class="line"><span class="lineno">  342</span>    <span class="keywordflow">if</span> (potentials == 0 || potentials % clients != 0) {</div>
-<div class="line"><span class="lineno">  343</span>      QUILL_LOG_ERROR(logger,</div>
-<div class="line"><span class="lineno">  344</span>                      <span class="stringliteral">&quot;the MPI potential needs a nonzero number of potential &quot;</span></div>
-<div class="line"><span class="lineno">  345</span>                      <span class="stringliteral">&quot;ranks divisible by EON_NUMBER_OF_CLIENTS ({} potential &quot;</span></div>
-<div class="line"><span class="lineno">  346</span>                      <span class="stringliteral">&quot;ranks, {} clients)&quot;</span>,</div>
-<div class="line"><span class="lineno">  347</span>                      potentials, clients);</div>
-<div class="line"><span class="lineno">  348</span>      <a class="code hl_function" href="namespaceeonc_1_1log.html#ad39a546a8bea2e53fabe19c95e01a0c5">eonc::log::flush</a>(logger);</div>
-<div class="line"><span class="lineno">  349</span>      MPI_Abort(MPI_COMM_WORLD, 1);</div>
-<div class="line"><span class="lineno">  350</span>    }</div>
-<div class="line"><span class="lineno">  351</span>    std::vector&lt;int&gt; potential_ranks(potentials);</div>
-<div class="line"><span class="lineno">  352</span>    <span class="keywordtype">int</span> j;</div>
-<div class="line"><span class="lineno">  353</span>    <span class="keywordflow">for</span> (i = 0, j = 0; i &lt; isize; i++) {</div>
-<div class="line"><span class="lineno">  354</span>      <span class="keywordflow">if</span> (process_types[i] == 2) {</div>
-<div class="line"><span class="lineno">  355</span>        potential_ranks[j] = i;</div>
-<div class="line"><span class="lineno">  356</span>        j++;</div>
-<div class="line"><span class="lineno">  357</span>      }</div>
-<div class="line"><span class="lineno">  358</span>    }</div>
-<div class="line"><span class="lineno">  359</span>    <span class="keywordtype">int</span> potential_group_size = potentials / clients;</div>
-<div class="line"><span class="lineno">  360</span> </div>
-<div class="line"><span class="lineno">  361</span>    <span class="keywordflow">for</span> (i = 0; i &lt; clients; i++) {</div>
-<div class="line"><span class="lineno">  362</span>      MPI_Group orig_group, new_group;</div>
-<div class="line"><span class="lineno">  363</span>      MPI_Comm_group(MPI_COMM_WORLD, &amp;orig_group);</div>
-<div class="line"><span class="lineno">  364</span>      <span class="keywordtype">int</span> offset = i * potential_group_size;</div>
-<div class="line"><span class="lineno">  365</span>      MPI_Group_incl(orig_group, potential_group_size, &amp;potential_ranks[offset],</div>
-<div class="line"><span class="lineno">  366</span>                     &amp;new_group);</div>
-<div class="line"><span class="lineno">  367</span>      MPI_Comm pot_comm;</div>
-<div class="line"><span class="lineno">  368</span>      MPI_Comm_create(MPI_COMM_WORLD, new_group, &amp;pot_comm);</div>
-<div class="line"><span class="lineno">  369</span>    }</div>
-<div class="line"><span class="lineno">  370</span> </div>
-<div class="line"><span class="lineno">  371</span>    <span class="keywordflow">if</span> (my_client_number &lt; number_of_clients) {</div>
-<div class="line"><span class="lineno">  372</span>      parameters.<a class="code hl_function" href="classeonc_1_1Parameters.html#a50203756be6cc0b3a77779b6d729eef6">set_mpi_potential_rank</a>(</div>
-<div class="line"><span class="lineno">  373</span>          potential_ranks[my_client_number * potential_group_size]);</div>
-<div class="line"><span class="lineno">  374</span>    }</div>
-<div class="line"><span class="lineno">  375</span>  }</div>
-<div class="line"><span class="lineno">  376</span> </div>
-<div class="line"><span class="lineno">  377</span>  <span class="comment">// LAMMPS MPI communicator setup (runtime check, not compile-time)</span></div>
-<div class="line"><span class="lineno">  378</span>  <span class="keywordflow">if</span> (parameters.<a class="code hl_function" href="classeonc_1_1Parameters.html#a55e84b61b311cb38897a55eb0d2b39ae">potential_options</a>().<a class="code hl_variable" href="structeonc_1_1potential__options__t.html#a9cdc33bdbae47475f3a71c8e39c0ee78">potential</a> == <a class="code hl_enumvalue" href="namespaceeonc.html#a175de7946a44a0ade4cdbc0c762661d2acdbe6663305ad47936de845cc1350d57">eonc::PotType::LAMMPS</a>) {</div>
-<div class="line"><span class="lineno">  379</span>    <span class="keywordflow">for</span> (i = 0; i &lt; static_cast&lt;int&gt;(client_ranks.size()); i++) {</div>
-<div class="line"><span class="lineno">  380</span>      MPI_Group world_group, new_group;</div>
-<div class="line"><span class="lineno">  381</span>      MPI_Comm_group(MPI_COMM_WORLD, &amp;world_group);</div>
-<div class="line"><span class="lineno">  382</span>      <span class="keywordtype">int</span> r = client_ranks[i];</div>
-<div class="line"><span class="lineno">  383</span>      MPI_Group_incl(world_group, 1, &amp;r, &amp;new_group);</div>
-<div class="line"><span class="lineno">  384</span>      MPI_Comm new_comm;</div>
-<div class="line"><span class="lineno">  385</span>      MPI_Comm_create(MPI_COMM_WORLD, new_group, &amp;new_comm);</div>
-<div class="line"><span class="lineno">  386</span>      <span class="keywordflow">if</span> (new_comm != MPI_COMM_NULL) {</div>
-<div class="line"><span class="lineno">  387</span>        eonc::setMpiClientComm(parameters, new_comm);</div>
-<div class="line"><span class="lineno">  388</span>      }</div>
-<div class="line"><span class="lineno">  389</span>      QUILL_LOG_INFO(logger, <span class="stringliteral">&quot;creating group with ranks: {}&quot;</span>, r);</div>
-<div class="line"><span class="lineno">  390</span>    }</div>
-<div class="line"><span class="lineno">  391</span>  }</div>
-<div class="line"><span class="lineno">  392</span> </div>
-<div class="line"><span class="lineno">  393</span>  <span class="keywordflow">if</span> (!client_standalone) {</div>
-<div class="line"><span class="lineno">  394</span>    server_rank = client_ranks[number_of_clients];</div>
-<div class="line"><span class="lineno">  395</span>    <span class="keywordflow">if</span> (my_client_number == number_of_clients) {</div>
-<div class="line"><span class="lineno">  396</span>      std::ostringstream oss;</div>
-<div class="line"><span class="lineno">  397</span>      oss &lt;&lt; client_ranks.at(0);</div>
-<div class="line"><span class="lineno">  398</span>      <span class="keywordflow">for</span> (i = 1; i &lt; number_of_clients; i++) {</div>
-<div class="line"><span class="lineno">  399</span>        oss &lt;&lt; <span class="stringliteral">&quot;:&quot;</span> &lt;&lt; client_ranks.at(i);</div>
-<div class="line"><span class="lineno">  400</span>      }</div>
-<div class="line"><span class="lineno">  401</span>      setenv(<span class="stringliteral">&quot;EON_CLIENT_RANKS&quot;</span>, oss.str().c_str(), 1);</div>
-<div class="line"><span class="lineno">  402</span> </div>
-<div class="line"><span class="lineno">  403</span>      <span class="keywordtype">wchar_t</span> **py_argv =</div>
-<div class="line"><span class="lineno">  404</span>          <span class="keyword">static_cast&lt;</span><span class="keywordtype">wchar_t</span> **<span class="keyword">&gt;</span>(malloc(<span class="keyword">sizeof</span>(<span class="keywordtype">wchar_t</span> *) * 2));</div>
-<div class="line"><span class="lineno">  405</span>      py_argv[0] = Py_DecodeLocale(argv[0], <span class="keyword">nullptr</span>);</div>
-<div class="line"><span class="lineno">  406</span>      <span class="keywordtype">char</span> *program = getenv(<span class="stringliteral">&quot;EON_SERVER_PATH&quot;</span>);</div>
-<div class="line"><span class="lineno">  407</span>      py_argv[1] = Py_DecodeLocale(program, <span class="keyword">nullptr</span>);</div>
-<div class="line"><span class="lineno">  408</span>      QUILL_LOG_INFO(logger, <span class="stringliteral">&quot;rank: {} becoming {}&quot;</span>, irank, program);</div>
-<div class="line"><span class="lineno">  409</span>      Py_Initialize();</div>
-<div class="line"><span class="lineno">  410</span>      Py_Main(2, py_argv);</div>
-<div class="line"><span class="lineno">  411</span>      Py_FinalizeEx();</div>
-<div class="line"><span class="lineno">  412</span>      <span class="comment">// GH</span></div>
-<div class="line"><span class="lineno">  413</span>      MPI_Finalize();</div>
-<div class="line"><span class="lineno">  414</span>      <span class="keywordflow">return</span> 0;</div>
-<div class="line"><span class="lineno">  415</span>    } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (my_client_number &gt; number_of_clients) {</div>
+<div class="line"><span class="lineno">  329</span>    <span class="keywordflow">case</span> 2:</div>
+<div class="line"><span class="lineno">  330</span>      potentials++;</div>
+<div class="line"><span class="lineno">  331</span>      <span class="keywordflow">break</span>;</div>
+<div class="line"><span class="lineno">  332</span>    }</div>
+<div class="line"><span class="lineno">  333</span>  }</div>
+<div class="line"><span class="lineno">  334</span> </div>
+<div class="line"><span class="lineno">  335</span>  <span class="keywordflow">if</span> (clients &lt; number_of_clients) {</div>
+<div class="line"><span class="lineno">  336</span>    QUILL_LOG_ERROR(logger,</div>
+<div class="line"><span class="lineno">  337</span>                    <span class="stringliteral">&quot;didn&#39;t launch as many mpi client ranks as specified in &quot;</span></div>
+<div class="line"><span class="lineno">  338</span>                    <span class="stringliteral">&quot;EON_NUMBER_OF_CLIENTS&quot;</span>);</div>
+<div class="line"><span class="lineno">  339</span>    <a class="code hl_function" href="namespaceeonc_1_1log.html#ad39a546a8bea2e53fabe19c95e01a0c5">eonc::log::flush</a>(logger);</div>
+<div class="line"><span class="lineno">  340</span>    MPI_Abort(MPI_COMM_WORLD, 1);</div>
+<div class="line"><span class="lineno">  341</span>  }</div>
+<div class="line"><span class="lineno">  342</span>  clients = number_of_clients;</div>
+<div class="line"><span class="lineno">  343</span> </div>
+<div class="line"><span class="lineno">  344</span>  <span class="keywordflow">if</span> (parameters.<a class="code hl_function" href="classeonc_1_1Parameters.html#a55e84b61b311cb38897a55eb0d2b39ae">potential_options</a>().<a class="code hl_variable" href="structeonc_1_1potential__options__t.html#a9cdc33bdbae47475f3a71c8e39c0ee78">potential</a> == <a class="code hl_enumvalue" href="namespaceeonc.html#a175de7946a44a0ade4cdbc0c762661d2a3b124f211648678733ce66a1b361f06c">eonc::PotType::MPI</a>) {</div>
+<div class="line"><span class="lineno">  345</span>    <span class="keywordflow">if</span> (potentials == 0 || potentials % clients != 0) {</div>
+<div class="line"><span class="lineno">  346</span>      QUILL_LOG_ERROR(logger,</div>
+<div class="line"><span class="lineno">  347</span>                      <span class="stringliteral">&quot;the MPI potential needs a nonzero number of potential &quot;</span></div>
+<div class="line"><span class="lineno">  348</span>                      <span class="stringliteral">&quot;ranks divisible by EON_NUMBER_OF_CLIENTS ({} potential &quot;</span></div>
+<div class="line"><span class="lineno">  349</span>                      <span class="stringliteral">&quot;ranks, {} clients)&quot;</span>,</div>
+<div class="line"><span class="lineno">  350</span>                      potentials, clients);</div>
+<div class="line"><span class="lineno">  351</span>      <a class="code hl_function" href="namespaceeonc_1_1log.html#ad39a546a8bea2e53fabe19c95e01a0c5">eonc::log::flush</a>(logger);</div>
+<div class="line"><span class="lineno">  352</span>      MPI_Abort(MPI_COMM_WORLD, 1);</div>
+<div class="line"><span class="lineno">  353</span>    }</div>
+<div class="line"><span class="lineno">  354</span>    std::vector&lt;int&gt; potential_ranks(potentials);</div>
+<div class="line"><span class="lineno">  355</span>    <span class="keywordtype">int</span> j;</div>
+<div class="line"><span class="lineno">  356</span>    <span class="keywordflow">for</span> (i = 0, j = 0; i &lt; isize; i++) {</div>
+<div class="line"><span class="lineno">  357</span>      <span class="keywordflow">if</span> (process_types[i] == 2) {</div>
+<div class="line"><span class="lineno">  358</span>        potential_ranks[j] = i;</div>
+<div class="line"><span class="lineno">  359</span>        j++;</div>
+<div class="line"><span class="lineno">  360</span>      }</div>
+<div class="line"><span class="lineno">  361</span>    }</div>
+<div class="line"><span class="lineno">  362</span>    <span class="keywordtype">int</span> potential_group_size = potentials / clients;</div>
+<div class="line"><span class="lineno">  363</span> </div>
+<div class="line"><span class="lineno">  364</span>    <span class="keywordflow">for</span> (i = 0; i &lt; clients; i++) {</div>
+<div class="line"><span class="lineno">  365</span>      MPI_Group orig_group, new_group;</div>
+<div class="line"><span class="lineno">  366</span>      MPI_Comm_group(MPI_COMM_WORLD, &amp;orig_group);</div>
+<div class="line"><span class="lineno">  367</span>      <span class="keywordtype">int</span> offset = i * potential_group_size;</div>
+<div class="line"><span class="lineno">  368</span>      MPI_Group_incl(orig_group, potential_group_size, &amp;potential_ranks[offset],</div>
+<div class="line"><span class="lineno">  369</span>                     &amp;new_group);</div>
+<div class="line"><span class="lineno">  370</span>      MPI_Comm pot_comm;</div>
+<div class="line"><span class="lineno">  371</span>      MPI_Comm_create(MPI_COMM_WORLD, new_group, &amp;pot_comm);</div>
+<div class="line"><span class="lineno">  372</span>    }</div>
+<div class="line"><span class="lineno">  373</span> </div>
+<div class="line"><span class="lineno">  374</span>    <span class="keywordflow">if</span> (my_client_number &lt; number_of_clients) {</div>
+<div class="line"><span class="lineno">  375</span>      parameters.<a class="code hl_function" href="classeonc_1_1Parameters.html#a50203756be6cc0b3a77779b6d729eef6">set_mpi_potential_rank</a>(</div>
+<div class="line"><span class="lineno">  376</span>          potential_ranks[my_client_number * potential_group_size]);</div>
+<div class="line"><span class="lineno">  377</span>    }</div>
+<div class="line"><span class="lineno">  378</span>  }</div>
+<div class="line"><span class="lineno">  379</span> </div>
+<div class="line"><span class="lineno">  380</span>  <span class="comment">// LAMMPS MPI communicator setup (runtime check, not compile-time)</span></div>
+<div class="line"><span class="lineno">  381</span>  <span class="keywordflow">if</span> (parameters.<a class="code hl_function" href="classeonc_1_1Parameters.html#a55e84b61b311cb38897a55eb0d2b39ae">potential_options</a>().<a class="code hl_variable" href="structeonc_1_1potential__options__t.html#a9cdc33bdbae47475f3a71c8e39c0ee78">potential</a> == <a class="code hl_enumvalue" href="namespaceeonc.html#a175de7946a44a0ade4cdbc0c762661d2acdbe6663305ad47936de845cc1350d57">eonc::PotType::LAMMPS</a>) {</div>
+<div class="line"><span class="lineno">  382</span>    <span class="keywordflow">for</span> (i = 0; i &lt; static_cast&lt;int&gt;(client_ranks.size()); i++) {</div>
+<div class="line"><span class="lineno">  383</span>      MPI_Group world_group, new_group;</div>
+<div class="line"><span class="lineno">  384</span>      MPI_Comm_group(MPI_COMM_WORLD, &amp;world_group);</div>
+<div class="line"><span class="lineno">  385</span>      <span class="keywordtype">int</span> r = client_ranks[i];</div>
+<div class="line"><span class="lineno">  386</span>      MPI_Group_incl(world_group, 1, &amp;r, &amp;new_group);</div>
+<div class="line"><span class="lineno">  387</span>      MPI_Comm new_comm;</div>
+<div class="line"><span class="lineno">  388</span>      MPI_Comm_create(MPI_COMM_WORLD, new_group, &amp;new_comm);</div>
+<div class="line"><span class="lineno">  389</span>      <span class="keywordflow">if</span> (new_comm != MPI_COMM_NULL) {</div>
+<div class="line"><span class="lineno">  390</span>        eonc::setMpiClientComm(parameters, new_comm);</div>
+<div class="line"><span class="lineno">  391</span>      }</div>
+<div class="line"><span class="lineno">  392</span>      QUILL_LOG_INFO(logger, <span class="stringliteral">&quot;creating group with ranks: {}&quot;</span>, r);</div>
+<div class="line"><span class="lineno">  393</span>    }</div>
+<div class="line"><span class="lineno">  394</span>  }</div>
+<div class="line"><span class="lineno">  395</span> </div>
+<div class="line"><span class="lineno">  396</span>  <span class="keywordflow">if</span> (!client_standalone) {</div>
+<div class="line"><span class="lineno">  397</span>    server_rank = client_ranks[number_of_clients];</div>
+<div class="line"><span class="lineno">  398</span>    <span class="keywordflow">if</span> (my_client_number == number_of_clients) {</div>
+<div class="line"><span class="lineno">  399</span>      std::ostringstream oss;</div>
+<div class="line"><span class="lineno">  400</span>      oss &lt;&lt; client_ranks.at(0);</div>
+<div class="line"><span class="lineno">  401</span>      <span class="keywordflow">for</span> (i = 1; i &lt; number_of_clients; i++) {</div>
+<div class="line"><span class="lineno">  402</span>        oss &lt;&lt; <span class="stringliteral">&quot;:&quot;</span> &lt;&lt; client_ranks.at(i);</div>
+<div class="line"><span class="lineno">  403</span>      }</div>
+<div class="line"><span class="lineno">  404</span>      setenv(<span class="stringliteral">&quot;EON_CLIENT_RANKS&quot;</span>, oss.str().c_str(), 1);</div>
+<div class="line"><span class="lineno">  405</span> </div>
+<div class="line"><span class="lineno">  406</span>      <span class="keywordtype">wchar_t</span> **py_argv =</div>
+<div class="line"><span class="lineno">  407</span>          <span class="keyword">static_cast&lt;</span><span class="keywordtype">wchar_t</span> **<span class="keyword">&gt;</span>(malloc(<span class="keyword">sizeof</span>(<span class="keywordtype">wchar_t</span> *) * 2));</div>
+<div class="line"><span class="lineno">  408</span>      py_argv[0] = Py_DecodeLocale(argv[0], <span class="keyword">nullptr</span>);</div>
+<div class="line"><span class="lineno">  409</span>      <span class="keywordtype">char</span> *program = getenv(<span class="stringliteral">&quot;EON_SERVER_PATH&quot;</span>);</div>
+<div class="line"><span class="lineno">  410</span>      py_argv[1] = Py_DecodeLocale(program, <span class="keyword">nullptr</span>);</div>
+<div class="line"><span class="lineno">  411</span>      QUILL_LOG_INFO(logger, <span class="stringliteral">&quot;rank: {} becoming {}&quot;</span>, irank, program);</div>
+<div class="line"><span class="lineno">  412</span>      Py_Initialize();</div>
+<div class="line"><span class="lineno">  413</span>      Py_Main(2, py_argv);</div>
+<div class="line"><span class="lineno">  414</span>      Py_FinalizeEx();</div>
+<div class="line"><span class="lineno">  415</span>      <span class="comment">// GH</span></div>
 <div class="line"><span class="lineno">  416</span>      MPI_Finalize();</div>
 <div class="line"><span class="lineno">  417</span>      <span class="keywordflow">return</span> 0;</div>
-<div class="line"><span class="lineno">  418</span>    }</div>
-<div class="line"><span class="lineno">  419</span>  }</div>
-<div class="line"><span class="lineno">  420</span><span class="preprocessor">#endif</span></div>
-<div class="line"><span class="lineno">  421</span> </div>
-<div class="line"><span class="lineno">  422</span>  <a class="code hl_function" href="namespaceeonc.html#ac546b01c933b83b114fa0e53ff93ed9d">eonc::enableFPE</a>(); <span class="comment">// from ExceptionsEON.h</span></div>
-<div class="line"><span class="lineno">  423</span> </div>
-<div class="line"><span class="lineno">  424</span><span class="preprocessor">#ifdef EONMPI</span></div>
-<div class="line"><span class="lineno">  425</span>  <span class="comment">// Server sends a path starting with STOPCAR to end this loop.</span></div>
-<div class="line"><span class="lineno">  426</span>  <span class="keywordtype">char</span> logfilename[1024];</div>
-<div class="line"><span class="lineno">  427</span>  snprintf(logfilename, 1024, <span class="stringliteral">&quot;eonclient_%i.log&quot;</span>, my_client_number);</div>
-<div class="line"><span class="lineno">  428</span> </div>
-<div class="line"><span class="lineno">  429</span>  <span class="keyword">auto</span> orig_path = std::filesystem::current_path();</div>
-<div class="line"><span class="lineno">  430</span>  <span class="comment">// In client/server mode a failed job is logged and its directory handed</span></div>
-<div class="line"><span class="lineno">  431</span>  <span class="comment">// back without results.dat; the server skips it and this rank stays in</span></div>
-<div class="line"><span class="lineno">  432</span>  <span class="comment">// the pool. A standalone rank still exits with the error.</span></div>
-<div class="line"><span class="lineno">  433</span>  <span class="keyword">const</span> <span class="keywordtype">bool</span> keepServing = !client_standalone;</div>
-<div class="line"><span class="lineno">  434</span>  <span class="keywordflow">while</span> (<span class="keyword">true</span>) {</div>
-<div class="line"><span class="lineno">  435</span>    std::filesystem::current_path(orig_path);</div>
-<div class="line"><span class="lineno">  436</span>    std::string path(1024, <span class="charliteral">&#39;\0&#39;</span>);</div>
-<div class="line"><span class="lineno">  437</span>    <span class="keywordtype">int</span> ready = 1;</div>
-<div class="line"><span class="lineno">  438</span>    <span class="keywordflow">if</span> (!client_standalone) {</div>
-<div class="line"><span class="lineno">  439</span>      QUILL_LOG_INFO(</div>
-<div class="line"><span class="lineno">  440</span>          logger, <span class="stringliteral">&quot;client: rank {} is ready, posting send to server rank: {}!&quot;</span>,</div>
-<div class="line"><span class="lineno">  441</span>          irank, server_rank);</div>
-<div class="line"><span class="lineno">  442</span>      <span class="comment">// Tag &quot;1&quot; is to interrupt the main loop and tell the communicator that a</span></div>
-<div class="line"><span class="lineno">  443</span>      <span class="comment">// client is ready</span></div>
-<div class="line"><span class="lineno">  444</span>      {</div>
-<div class="line"><span class="lineno">  445</span>        MPI_Request eon_rq;</div>
-<div class="line"><span class="lineno">  446</span>        MPI_Isend(&amp;ready, 1, MPI_INT, server_rank, 1, MPI_COMM_WORLD, &amp;eon_rq);</div>
-<div class="line"><span class="lineno">  447</span>        MPI_Request_free(&amp;eon_rq);</div>
-<div class="line"><span class="lineno">  448</span>      }</div>
-<div class="line"><span class="lineno">  449</span> </div>
-<div class="line"><span class="lineno">  450</span>      <span class="comment">// Get the path we should run in from the server</span></div>
-<div class="line"><span class="lineno">  451</span>      MPI_Recv(&amp;path[0], 1024, MPI_CHAR, server_rank, 0, MPI_COMM_WORLD,</div>
-<div class="line"><span class="lineno">  452</span>               MPI_STATUS_IGNORE);</div>
-<div class="line"><span class="lineno">  453</span>      <span class="keywordflow">if</span> (path.starts_with(<span class="stringliteral">&quot;STOPCAR&quot;</span>)) {</div>
-<div class="line"><span class="lineno">  454</span>        QUILL_LOG_INFO(logger, <span class="stringliteral">&quot;rank {} got STOPCAR&quot;</span>, irank);</div>
-<div class="line"><span class="lineno">  455</span>        MPI_Finalize();</div>
-<div class="line"><span class="lineno">  456</span>        <span class="keywordflow">return</span> 0;</div>
-<div class="line"><span class="lineno">  457</span>      }</div>
-<div class="line"><span class="lineno">  458</span>      QUILL_LOG_INFO(logger, <span class="stringliteral">&quot;client: rank: {} chdir to {}&quot;</span>, irank, path);</div>
-<div class="line"><span class="lineno">  459</span> </div>
-<div class="line"><span class="lineno">  460</span>      <span class="keywordflow">if</span> (<span class="keyword">const</span> <span class="keyword">auto</span> chdirError =</div>
-<div class="line"><span class="lineno">  461</span>              <a class="code hl_function" href="namespaceeonc_1_1helpers.html#acc29f403877f68b0a0aa26d7204865b2">eonc::helpers::enterJobDirectory</a>(path.c_str())) {</div>
-<div class="line"><span class="lineno">  462</span>        QUILL_LOG_ERROR(logger, <span class="stringliteral">&quot;error: chdir: {}&quot;</span>, *chdirError);</div>
-<div class="line"><span class="lineno">  463</span>        <a class="code hl_function" href="namespaceeonc_1_1log.html#ad39a546a8bea2e53fabe19c95e01a0c5">eonc::log::flush</a>(logger);</div>
-<div class="line"><span class="lineno">  464</span>        MPI_Send(&amp;path[0], 1024, MPI_CHAR, server_rank, 0, MPI_COMM_WORLD);</div>
-<div class="line"><span class="lineno">  465</span>        <span class="keywordflow">continue</span>;</div>
-<div class="line"><span class="lineno">  466</span>      }</div>
-<div class="line"><span class="lineno">  467</span>    }</div>
-<div class="line"><span class="lineno">  468</span><span class="preprocessor">#else</span></div>
-<div class="line"><span class="lineno">  469</span>  <span class="keyword">constexpr</span> <span class="keywordtype">bool</span> keepServing = <span class="keyword">false</span>;</div>
-<div class="line"><span class="lineno">  470</span><span class="preprocessor">#endif</span></div>
-<div class="line"><span class="lineno">  471</span>    <span class="comment">// Flushes the logs into the job directory so a failed job still shows</span></div>
-<div class="line"><span class="lineno">  472</span>    <span class="comment">// its error to whoever reads the returned directory.</span></div>
-<div class="line"><span class="lineno">  473</span>    <span class="keyword">auto</span> stageFailedJobLogs = [&amp;] {</div>
-<div class="line"><span class="lineno">  474</span>      <a class="code hl_function" href="namespaceeonc_1_1log.html#ad39a546a8bea2e53fabe19c95e01a0c5">eonc::log::flush</a>(logger);</div>
-<div class="line"><span class="lineno">  475</span>      <span class="keywordflow">if</span> (<span class="keyword">auto</span> *trace =</div>
-<div class="line"><span class="lineno">  476</span>              quill::Frontend::get_logger(std::string{<span class="stringliteral">&quot;_traceback&quot;</span>})) {</div>
-<div class="line"><span class="lineno">  477</span>        <a class="code hl_function" href="namespaceeonc_1_1log.html#ad39a546a8bea2e53fabe19c95e01a0c5">eonc::log::flush</a>(trace);</div>
-<div class="line"><span class="lineno">  478</span>      }</div>
-<div class="line"><span class="lineno">  479</span>      <span class="keywordflow">for</span> (<span class="keyword">const</span> std::string_view logName :</div>
-<div class="line"><span class="lineno">  480</span>           {std::string_view{<span class="stringliteral">&quot;client_quill.log&quot;</span>},</div>
-<div class="line"><span class="lineno">  481</span>            std::string_view{<span class="stringliteral">&quot;client_traceback.log&quot;</span>}}) {</div>
-<div class="line"><span class="lineno">  482</span>        <a class="code hl_function" href="namespaceeonc_1_1helpers.html#aad9576d0f1ab3864a962632fffbfc712">eonc::helpers::stageReturnLog</a>(logHome.string(), logName);</div>
-<div class="line"><span class="lineno">  483</span>      }</div>
-<div class="line"><span class="lineno">  484</span>    };</div>
-<div class="line"><span class="lineno">  485</span> </div>
-<div class="line"><span class="lineno">  486</span>    <a class="code hl_function" href="#acab1ba3e66fdc93a33e591f8b7a666b2">printSystemInfo</a>();</div>
-<div class="line"><span class="lineno">  487</span> </div>
-<div class="line"><span class="lineno">  488</span>    <span class="keywordtype">bool</span> bundlingEnabled = <span class="keyword">false</span>;</div>
-<div class="line"><span class="lineno">  489</span>    <span class="keywordtype">int</span> bundleSize = <a class="code hl_function" href="namespaceeonc.html#a29c549360eda188b0aa269d3b402bddf">eonc::getBundleSize</a>();</div>
-<div class="line"><span class="lineno">  490</span>    <span class="keywordflow">if</span> (bundleSize &lt;= 0) {</div>
-<div class="line"><span class="lineno">  491</span>      bundleSize = 1;</div>
-<div class="line"><span class="lineno">  492</span>      bundlingEnabled = <span class="keyword">false</span>;</div>
-<div class="line"><span class="lineno">  493</span>    } <span class="keywordflow">else</span> {</div>
-<div class="line"><span class="lineno">  494</span>      bundlingEnabled = <span class="keyword">true</span>;</div>
-<div class="line"><span class="lineno">  495</span>    }</div>
-<div class="line"><span class="lineno">  496</span> </div>
-<div class="line"><span class="lineno">  497</span>    std::vector&lt;std::string&gt; bundledFilenames;</div>
-<div class="line"><span class="lineno">  498</span>    <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; i &lt; bundleSize; i++) {</div>
-<div class="line"><span class="lineno">  499</span>      <span class="comment">// This job only. A clock above the bundle or MPI loop also counts</span></div>
-<div class="line"><span class="lineno">  500</span>      <span class="comment">// earlier jobs and the idle wait between them.</span></div>
-<div class="line"><span class="lineno">  501</span>      <span class="keyword">const</span> <span class="keyword">auto</span> start_time = std::chrono::steady_clock::now();</div>
-<div class="line"><span class="lineno">  502</span>      <span class="keywordflow">if</span> (bundleSize &gt; 1)</div>
-<div class="line"><span class="lineno">  503</span>        QUILL_LOG_INFO(logger, <span class="stringliteral">&quot;Beginning Job {} of {}&quot;</span>, i + 1, bundleSize);</div>
-<div class="line"><span class="lineno">  504</span>      std::vector&lt;std::string&gt; unbundledFilenames;</div>
-<div class="line"><span class="lineno">  505</span>      <span class="keywordflow">if</span> (bundlingEnabled) {</div>
-<div class="line"><span class="lineno">  506</span>        unbundledFilenames = <a class="code hl_function" href="namespaceeonc.html#a2703aadec043ff820ae31c94ed7f8c4b">eonc::unbundle</a>(i);</div>
-<div class="line"><span class="lineno">  507</span>      }</div>
-<div class="line"><span class="lineno">  508</span> </div>
-<div class="line"><span class="lineno">  509</span>      <span class="comment">// check to see if parameters file exists before loading</span></div>
-<div class="line"><span class="lineno">  510</span>      <span class="keywordtype">int</span> <a class="code hl_function" href="namespaceeonc_1_1dynlib.html#a793e2f7806f01afcc170a5b8054f4e6f">error</a> = 0;</div>
-<div class="line"><span class="lineno">  511</span>      std::string config_file =</div>
-<div class="line"><span class="lineno">  512</span>          <a class="code hl_function" href="namespaceeonc_1_1helpers.html#a561b68f975ecb734266063b428d6f2f2">eonc::helpers::getRelevantFile</a>(parameters.<a class="code hl_function" href="classeonc_1_1Parameters.html#a59bac76bd6b84cbdc50887d30346e129">main_options</a>().<a class="code hl_variable" href="structeonc_1_1main__options__t.html#a6835c6abf703d638cb5d6b42cd686429">iniFilename</a>);</div>
-<div class="line"><span class="lineno">  513</span>      QUILL_LOG_INFO(logger, <span class="stringliteral">&quot;Loading parameter file {}&quot;</span>, config_file);</div>
-<div class="line"><span class="lineno">  514</span>      <a class="code hl_function" href="namespaceeonc_1_1dynlib.html#a793e2f7806f01afcc170a5b8054f4e6f">error</a> = parameters.<a class="code hl_function" href="classeonc_1_1Parameters.html#add5819bb5f8d6da5fd26c2ae868d98d7">load</a>(config_file);</div>
-<div class="line"><span class="lineno">  515</span>      <span class="keywordflow">if</span> (!startLogBackend()) {</div>
-<div class="line"><span class="lineno">  516</span>        <a class="code hl_function" href="namespaceeonc_1_1dynlib.html#a793e2f7806f01afcc170a5b8054f4e6f">error</a> = 1;</div>
-<div class="line"><span class="lineno">  517</span>      }</div>
-<div class="line"><span class="lineno">  518</span> </div>
-<div class="line"><span class="lineno">  519</span>      <span class="keywordflow">if</span> (error) {</div>
-<div class="line"><span class="lineno">  520</span>        QUILL_LOG_ERROR(logger, <span class="stringliteral">&quot;problem loading parameter file, stopping&quot;</span>);</div>
-<div class="line"><span class="lineno">  521</span>        <a class="code hl_function" href="namespaceeonc_1_1log.html#ad39a546a8bea2e53fabe19c95e01a0c5">eonc::log::flush</a>(logger);</div>
-<div class="line"><span class="lineno">  522</span>        <span class="keywordflow">if</span> (keepServing) {</div>
-<div class="line"><span class="lineno">  523</span>          stageFailedJobLogs();</div>
-<div class="line"><span class="lineno">  524</span>          <span class="keywordflow">continue</span>;</div>
-<div class="line"><span class="lineno">  525</span>        }</div>
-<div class="line"><span class="lineno">  526</span>        <span class="keywordflow">return</span> 1;</div>
-<div class="line"><span class="lineno">  527</span>      }</div>
-<div class="line"><span class="lineno">  528</span> </div>
-<div class="line"><span class="lineno">  529</span>      <span class="comment">// Determine what type of job we are running according to the parameters</span></div>
-<div class="line"><span class="lineno">  530</span>      <span class="comment">// file.</span></div>
-<div class="line"><span class="lineno">  531</span>      <a class="code hl_class" href="classeonc_1_1Runtime.html">eonc::Runtime</a> rt;</div>
-<div class="line"><span class="lineno">  532</span>      <span class="keyword">auto</span> job = <a class="code hl_function" href="namespaceeonc_1_1helpers.html#acca5ce570486141f2b6485a454f3ee00">eonc::helpers::makeJob</a>(</div>
-<div class="line"><span class="lineno">  533</span>          std::make_unique&lt;eonc::Parameters&gt;(parameters), rt);</div>
-<div class="line"><span class="lineno">  534</span>      <span class="keywordflow">if</span> (job == <span class="keyword">nullptr</span>) {</div>
-<div class="line"><span class="lineno">  535</span>        QUILL_LOG_ERROR(logger, <span class="stringliteral">&quot;error: Unknown job: {}&quot;</span>,</div>
-<div class="line"><span class="lineno">  536</span>                        std::string{magic_enum::enum_name&lt;eonc::JobType&gt;(</div>
-<div class="line"><span class="lineno">  537</span>                            parameters.<a class="code hl_function" href="classeonc_1_1Parameters.html#a59bac76bd6b84cbdc50887d30346e129">main_options</a>().<a class="code hl_variable" href="structeonc_1_1main__options__t.html#a770019a44dcbbd245a817f5a1d9739a1">job</a>)});</div>
-<div class="line"><span class="lineno">  538</span>        <a class="code hl_function" href="namespaceeonc_1_1log.html#ad39a546a8bea2e53fabe19c95e01a0c5">eonc::log::flush</a>(logger);</div>
-<div class="line"><span class="lineno">  539</span>        <span class="keywordflow">if</span> (keepServing) {</div>
-<div class="line"><span class="lineno">  540</span>          stageFailedJobLogs();</div>
-<div class="line"><span class="lineno">  541</span>          <span class="keywordflow">continue</span>;</div>
-<div class="line"><span class="lineno">  542</span>        }</div>
-<div class="line"><span class="lineno">  543</span>        <span class="keywordflow">return</span> 1;</div>
-<div class="line"><span class="lineno">  544</span>      }</div>
-<div class="line"><span class="lineno">  545</span> </div>
-<div class="line"><span class="lineno">  546</span>      std::vector&lt;std::string&gt; filenames;</div>
-<div class="line"><span class="lineno">  547</span>      <span class="keywordflow">try</span> {</div>
-<div class="line"><span class="lineno">  548</span>        filenames = job-&gt;run();</div>
-<div class="line"><span class="lineno">  549</span>      } <span class="keywordflow">catch</span> (<span class="keywordtype">int</span> e) {</div>
-<div class="line"><span class="lineno">  550</span>        QUILL_LOG_CRITICAL(logger, <span class="stringliteral">&quot;[ERROR] job exited on error {}&quot;</span>, e);</div>
-<div class="line"><span class="lineno">  551</span>        <a class="code hl_function" href="namespaceeonc_1_1log.html#ad39a546a8bea2e53fabe19c95e01a0c5">eonc::log::flush</a>(logger);</div>
-<div class="line"><span class="lineno">  552</span>        <span class="keywordflow">if</span> (keepServing) {</div>
-<div class="line"><span class="lineno">  553</span>          stageFailedJobLogs();</div>
-<div class="line"><span class="lineno">  554</span>          <span class="keywordflow">continue</span>;</div>
-<div class="line"><span class="lineno">  555</span>        }</div>
-<div class="line"><span class="lineno">  556</span>        <span class="keywordflow">return</span> EXIT_FAILURE;</div>
-<div class="line"><span class="lineno">  557</span>      } <span class="keywordflow">catch</span> (<span class="keyword">const</span> std::exception &amp;e) {</div>
-<div class="line"><span class="lineno">  558</span>        QUILL_LOG_CRITICAL(logger, <span class="stringliteral">&quot;[ERROR] unhandled exception: {}&quot;</span>, e.what());</div>
-<div class="line"><span class="lineno">  559</span>        <a class="code hl_function" href="namespaceeonc_1_1log.html#ad39a546a8bea2e53fabe19c95e01a0c5">eonc::log::flush</a>(logger);</div>
-<div class="line"><span class="lineno">  560</span>        std::cerr &lt;&lt; <span class="stringliteral">&quot;[ERROR] unhandled exception: &quot;</span> &lt;&lt; e.what() &lt;&lt; <span class="stringliteral">&quot;\n&quot;</span>;</div>
-<div class="line"><span class="lineno">  561</span>        <span class="keywordflow">if</span> (keepServing) {</div>
-<div class="line"><span class="lineno">  562</span>          stageFailedJobLogs();</div>
-<div class="line"><span class="lineno">  563</span>          <span class="keywordflow">continue</span>;</div>
-<div class="line"><span class="lineno">  564</span>        }</div>
-<div class="line"><span class="lineno">  565</span>        <span class="keywordflow">return</span> EXIT_FAILURE;</div>
-<div class="line"><span class="lineno">  566</span>      }</div>
-<div class="line"><span class="lineno">  567</span> </div>
-<div class="line"><span class="lineno">  568</span>      job-&gt;releasePotential();</div>
-<div class="line"><span class="lineno">  569</span>      rt.<a class="code hl_function" href="classeonc_1_1Runtime.html#a326b4c8d3ca3e6d6d76572d63bd85218">pots</a>().<a class="code hl_function" href="classeonc_1_1PotRegistry.html#ac5fd01be77f33ee6b4442f4b47a9e5c9">write_summary</a>();</div>
-<div class="line"><span class="lineno">  570</span>      job.reset();</div>
-<div class="line"><span class="lineno">  571</span>      filenames.push_back(std::string(<span class="stringliteral">&quot;_potcalls.json&quot;</span>));</div>
-<div class="line"><span class="lineno">  572</span> </div>
-<div class="line"><span class="lineno">  573</span>      <span class="comment">// Finalize Timing Information</span></div>
-<div class="line"><span class="lineno">  574</span>      <span class="keyword">auto</span> end_time = std::chrono::steady_clock::now();</div>
-<div class="line"><span class="lineno">  575</span>      std::chrono::duration&lt;double&gt; elapsed = end_time - start_time;</div>
-<div class="line"><span class="lineno">  576</span> </div>
-<div class="line"><span class="lineno">  577</span>      <span class="keywordtype">double</span> utime = 0, stime = 0, rtime = 0;</div>
-<div class="line"><span class="lineno">  578</span>      <a class="code hl_function" href="namespaceeonc_1_1helpers.html#ae68aebaf58acc7cbd7db4f1f6ee17cc9">eonc::helpers::getTime</a>(&amp;rtime, &amp;utime, &amp;stime);</div>
+<div class="line"><span class="lineno">  418</span>    } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (my_client_number &gt; number_of_clients) {</div>
+<div class="line"><span class="lineno">  419</span>      MPI_Finalize();</div>
+<div class="line"><span class="lineno">  420</span>      <span class="keywordflow">return</span> 0;</div>
+<div class="line"><span class="lineno">  421</span>    }</div>
+<div class="line"><span class="lineno">  422</span>  }</div>
+<div class="line"><span class="lineno">  423</span><span class="preprocessor">#endif</span></div>
+<div class="line"><span class="lineno">  424</span> </div>
+<div class="line"><span class="lineno">  425</span>  <a class="code hl_function" href="namespaceeonc.html#ac546b01c933b83b114fa0e53ff93ed9d">eonc::enableFPE</a>(); <span class="comment">// from ExceptionsEON.h</span></div>
+<div class="line"><span class="lineno">  426</span> </div>
+<div class="line"><span class="lineno">  427</span><span class="preprocessor">#ifdef EONMPI</span></div>
+<div class="line"><span class="lineno">  428</span>  <span class="comment">// Server sends a path starting with STOPCAR to end this loop.</span></div>
+<div class="line"><span class="lineno">  429</span>  <span class="keywordtype">char</span> logfilename[1024];</div>
+<div class="line"><span class="lineno">  430</span>  snprintf(logfilename, 1024, <span class="stringliteral">&quot;eonclient_%i.log&quot;</span>, my_client_number);</div>
+<div class="line"><span class="lineno">  431</span> </div>
+<div class="line"><span class="lineno">  432</span>  <span class="keyword">auto</span> orig_path = std::filesystem::current_path();</div>
+<div class="line"><span class="lineno">  433</span>  <span class="comment">// In client/server mode a failed job is logged and its directory handed</span></div>
+<div class="line"><span class="lineno">  434</span>  <span class="comment">// back without results.dat; the server skips it and this rank stays in</span></div>
+<div class="line"><span class="lineno">  435</span>  <span class="comment">// the pool. A standalone rank still exits with the error.</span></div>
+<div class="line"><span class="lineno">  436</span>  <span class="keyword">const</span> <span class="keywordtype">bool</span> keepServing = !client_standalone;</div>
+<div class="line"><span class="lineno">  437</span>  <span class="keywordflow">while</span> (<span class="keyword">true</span>) {</div>
+<div class="line"><span class="lineno">  438</span>    std::filesystem::current_path(orig_path);</div>
+<div class="line"><span class="lineno">  439</span>    std::string path(1024, <span class="charliteral">&#39;\0&#39;</span>);</div>
+<div class="line"><span class="lineno">  440</span>    <span class="keywordtype">int</span> ready = 1;</div>
+<div class="line"><span class="lineno">  441</span>    <span class="keywordflow">if</span> (!client_standalone) {</div>
+<div class="line"><span class="lineno">  442</span>      QUILL_LOG_INFO(</div>
+<div class="line"><span class="lineno">  443</span>          logger, <span class="stringliteral">&quot;client: rank {} is ready, posting send to server rank: {}!&quot;</span>,</div>
+<div class="line"><span class="lineno">  444</span>          irank, server_rank);</div>
+<div class="line"><span class="lineno">  445</span>      <span class="comment">// Tag &quot;1&quot; is to interrupt the main loop and tell the communicator that a</span></div>
+<div class="line"><span class="lineno">  446</span>      <span class="comment">// client is ready</span></div>
+<div class="line"><span class="lineno">  447</span>      {</div>
+<div class="line"><span class="lineno">  448</span>        MPI_Request eon_rq;</div>
+<div class="line"><span class="lineno">  449</span>        MPI_Isend(&amp;ready, 1, MPI_INT, server_rank, 1, MPI_COMM_WORLD, &amp;eon_rq);</div>
+<div class="line"><span class="lineno">  450</span>        MPI_Request_free(&amp;eon_rq);</div>
+<div class="line"><span class="lineno">  451</span>      }</div>
+<div class="line"><span class="lineno">  452</span> </div>
+<div class="line"><span class="lineno">  453</span>      <span class="comment">// Get the path we should run in from the server</span></div>
+<div class="line"><span class="lineno">  454</span>      MPI_Recv(&amp;path[0], 1024, MPI_CHAR, server_rank, 0, MPI_COMM_WORLD,</div>
+<div class="line"><span class="lineno">  455</span>               MPI_STATUS_IGNORE);</div>
+<div class="line"><span class="lineno">  456</span>      <span class="keywordflow">if</span> (path.starts_with(<span class="stringliteral">&quot;STOPCAR&quot;</span>)) {</div>
+<div class="line"><span class="lineno">  457</span>        QUILL_LOG_INFO(logger, <span class="stringliteral">&quot;rank {} got STOPCAR&quot;</span>, irank);</div>
+<div class="line"><span class="lineno">  458</span>        MPI_Finalize();</div>
+<div class="line"><span class="lineno">  459</span>        <span class="keywordflow">return</span> 0;</div>
+<div class="line"><span class="lineno">  460</span>      }</div>
+<div class="line"><span class="lineno">  461</span>      QUILL_LOG_INFO(logger, <span class="stringliteral">&quot;client: rank: {} chdir to {}&quot;</span>, irank, path);</div>
+<div class="line"><span class="lineno">  462</span> </div>
+<div class="line"><span class="lineno">  463</span>      <span class="keywordflow">if</span> (<span class="keyword">const</span> <span class="keyword">auto</span> chdirError =</div>
+<div class="line"><span class="lineno">  464</span>              <a class="code hl_function" href="namespaceeonc_1_1helpers.html#acc29f403877f68b0a0aa26d7204865b2">eonc::helpers::enterJobDirectory</a>(path.c_str())) {</div>
+<div class="line"><span class="lineno">  465</span>        QUILL_LOG_ERROR(logger, <span class="stringliteral">&quot;error: chdir: {}&quot;</span>, *chdirError);</div>
+<div class="line"><span class="lineno">  466</span>        <a class="code hl_function" href="namespaceeonc_1_1log.html#ad39a546a8bea2e53fabe19c95e01a0c5">eonc::log::flush</a>(logger);</div>
+<div class="line"><span class="lineno">  467</span>        MPI_Send(&amp;path[0], 1024, MPI_CHAR, server_rank, 0, MPI_COMM_WORLD);</div>
+<div class="line"><span class="lineno">  468</span>        <span class="keywordflow">continue</span>;</div>
+<div class="line"><span class="lineno">  469</span>      }</div>
+<div class="line"><span class="lineno">  470</span>    }</div>
+<div class="line"><span class="lineno">  471</span><span class="preprocessor">#else</span></div>
+<div class="line"><span class="lineno">  472</span>  <span class="keyword">constexpr</span> <span class="keywordtype">bool</span> keepServing = <span class="keyword">false</span>;</div>
+<div class="line"><span class="lineno">  473</span><span class="preprocessor">#endif</span></div>
+<div class="line"><span class="lineno">  474</span>    <span class="comment">// Flushes the logs into the job directory so a failed job still shows</span></div>
+<div class="line"><span class="lineno">  475</span>    <span class="comment">// its error to whoever reads the returned directory.</span></div>
+<div class="line"><span class="lineno">  476</span>    <span class="keyword">auto</span> stageFailedJobLogs = [&amp;] {</div>
+<div class="line"><span class="lineno">  477</span>      <a class="code hl_function" href="namespaceeonc_1_1log.html#ad39a546a8bea2e53fabe19c95e01a0c5">eonc::log::flush</a>(logger);</div>
+<div class="line"><span class="lineno">  478</span>      <span class="keywordflow">if</span> (<span class="keyword">auto</span> *trace =</div>
+<div class="line"><span class="lineno">  479</span>              quill::Frontend::get_logger(std::string{<span class="stringliteral">&quot;_traceback&quot;</span>})) {</div>
+<div class="line"><span class="lineno">  480</span>        <a class="code hl_function" href="namespaceeonc_1_1log.html#ad39a546a8bea2e53fabe19c95e01a0c5">eonc::log::flush</a>(trace);</div>
+<div class="line"><span class="lineno">  481</span>      }</div>
+<div class="line"><span class="lineno">  482</span>      <span class="keywordflow">for</span> (<span class="keyword">const</span> std::string_view logName :</div>
+<div class="line"><span class="lineno">  483</span>           {std::string_view{<span class="stringliteral">&quot;client_quill.log&quot;</span>},</div>
+<div class="line"><span class="lineno">  484</span>            std::string_view{<span class="stringliteral">&quot;client_traceback.log&quot;</span>}}) {</div>
+<div class="line"><span class="lineno">  485</span>        <a class="code hl_function" href="namespaceeonc_1_1helpers.html#aad9576d0f1ab3864a962632fffbfc712">eonc::helpers::stageReturnLog</a>(logHome.string(), logName);</div>
+<div class="line"><span class="lineno">  486</span>      }</div>
+<div class="line"><span class="lineno">  487</span>    };</div>
+<div class="line"><span class="lineno">  488</span> </div>
+<div class="line"><span class="lineno">  489</span>    <a class="code hl_function" href="#acab1ba3e66fdc93a33e591f8b7a666b2">printSystemInfo</a>();</div>
+<div class="line"><span class="lineno">  490</span> </div>
+<div class="line"><span class="lineno">  491</span>    <span class="keywordtype">bool</span> bundlingEnabled = <span class="keyword">false</span>;</div>
+<div class="line"><span class="lineno">  492</span>    <span class="keywordtype">int</span> bundleSize = <a class="code hl_function" href="namespaceeonc.html#a29c549360eda188b0aa269d3b402bddf">eonc::getBundleSize</a>();</div>
+<div class="line"><span class="lineno">  493</span>    <span class="keywordflow">if</span> (bundleSize &lt;= 0) {</div>
+<div class="line"><span class="lineno">  494</span>      bundleSize = 1;</div>
+<div class="line"><span class="lineno">  495</span>      bundlingEnabled = <span class="keyword">false</span>;</div>
+<div class="line"><span class="lineno">  496</span>    } <span class="keywordflow">else</span> {</div>
+<div class="line"><span class="lineno">  497</span>      bundlingEnabled = <span class="keyword">true</span>;</div>
+<div class="line"><span class="lineno">  498</span>    }</div>
+<div class="line"><span class="lineno">  499</span> </div>
+<div class="line"><span class="lineno">  500</span>    std::vector&lt;std::string&gt; bundledFilenames;</div>
+<div class="line"><span class="lineno">  501</span>    <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; i &lt; bundleSize; i++) {</div>
+<div class="line"><span class="lineno">  502</span>      <span class="comment">// This job only. A clock above the bundle or MPI loop also counts</span></div>
+<div class="line"><span class="lineno">  503</span>      <span class="comment">// earlier jobs and the idle wait between them.</span></div>
+<div class="line"><span class="lineno">  504</span>      <span class="keyword">const</span> <span class="keyword">auto</span> start_time = std::chrono::steady_clock::now();</div>
+<div class="line"><span class="lineno">  505</span>      <span class="keywordflow">if</span> (bundleSize &gt; 1)</div>
+<div class="line"><span class="lineno">  506</span>        QUILL_LOG_INFO(logger, <span class="stringliteral">&quot;Beginning Job {} of {}&quot;</span>, i + 1, bundleSize);</div>
+<div class="line"><span class="lineno">  507</span>      std::vector&lt;std::string&gt; unbundledFilenames;</div>
+<div class="line"><span class="lineno">  508</span>      <span class="keywordflow">if</span> (bundlingEnabled) {</div>
+<div class="line"><span class="lineno">  509</span>        unbundledFilenames = <a class="code hl_function" href="namespaceeonc.html#a2703aadec043ff820ae31c94ed7f8c4b">eonc::unbundle</a>(i);</div>
+<div class="line"><span class="lineno">  510</span>      }</div>
+<div class="line"><span class="lineno">  511</span> </div>
+<div class="line"><span class="lineno">  512</span>      <span class="comment">// check to see if parameters file exists before loading</span></div>
+<div class="line"><span class="lineno">  513</span>      <span class="keywordtype">int</span> <a class="code hl_function" href="namespaceeonc_1_1dynlib.html#a793e2f7806f01afcc170a5b8054f4e6f">error</a> = 0;</div>
+<div class="line"><span class="lineno">  514</span>      std::string config_file =</div>
+<div class="line"><span class="lineno">  515</span>          <a class="code hl_function" href="namespaceeonc_1_1helpers.html#a561b68f975ecb734266063b428d6f2f2">eonc::helpers::getRelevantFile</a>(parameters.<a class="code hl_function" href="classeonc_1_1Parameters.html#a59bac76bd6b84cbdc50887d30346e129">main_options</a>().<a class="code hl_variable" href="structeonc_1_1main__options__t.html#a6835c6abf703d638cb5d6b42cd686429">iniFilename</a>);</div>
+<div class="line"><span class="lineno">  516</span>      QUILL_LOG_INFO(logger, <span class="stringliteral">&quot;Loading parameter file {}&quot;</span>, config_file);</div>
+<div class="line"><span class="lineno">  517</span>      <a class="code hl_function" href="namespaceeonc_1_1dynlib.html#a793e2f7806f01afcc170a5b8054f4e6f">error</a> = parameters.<a class="code hl_function" href="classeonc_1_1Parameters.html#add5819bb5f8d6da5fd26c2ae868d98d7">load</a>(config_file);</div>
+<div class="line"><span class="lineno">  518</span>      <span class="keywordflow">if</span> (!startLogBackend()) {</div>
+<div class="line"><span class="lineno">  519</span>        <a class="code hl_function" href="namespaceeonc_1_1dynlib.html#a793e2f7806f01afcc170a5b8054f4e6f">error</a> = 1;</div>
+<div class="line"><span class="lineno">  520</span>      }</div>
+<div class="line"><span class="lineno">  521</span> </div>
+<div class="line"><span class="lineno">  522</span>      <span class="keywordflow">if</span> (error) {</div>
+<div class="line"><span class="lineno">  523</span>        QUILL_LOG_ERROR(logger, <span class="stringliteral">&quot;problem loading parameter file, stopping&quot;</span>);</div>
+<div class="line"><span class="lineno">  524</span>        <a class="code hl_function" href="namespaceeonc_1_1log.html#ad39a546a8bea2e53fabe19c95e01a0c5">eonc::log::flush</a>(logger);</div>
+<div class="line"><span class="lineno">  525</span>        <span class="keywordflow">if</span> (keepServing) {</div>
+<div class="line"><span class="lineno">  526</span>          stageFailedJobLogs();</div>
+<div class="line"><span class="lineno">  527</span>          <span class="keywordflow">continue</span>;</div>
+<div class="line"><span class="lineno">  528</span>        }</div>
+<div class="line"><span class="lineno">  529</span>        <span class="keywordflow">return</span> 1;</div>
+<div class="line"><span class="lineno">  530</span>      }</div>
+<div class="line"><span class="lineno">  531</span> </div>
+<div class="line"><span class="lineno">  532</span>      <span class="comment">// Determine what type of job we are running according to the parameters</span></div>
+<div class="line"><span class="lineno">  533</span>      <span class="comment">// file.</span></div>
+<div class="line"><span class="lineno">  534</span>      <a class="code hl_class" href="classeonc_1_1Runtime.html">eonc::Runtime</a> rt;</div>
+<div class="line"><span class="lineno">  535</span>      <span class="keyword">auto</span> job = <a class="code hl_function" href="namespaceeonc_1_1helpers.html#acca5ce570486141f2b6485a454f3ee00">eonc::helpers::makeJob</a>(</div>
+<div class="line"><span class="lineno">  536</span>          std::make_unique&lt;eonc::Parameters&gt;(parameters), rt);</div>
+<div class="line"><span class="lineno">  537</span>      <span class="keywordflow">if</span> (job == <span class="keyword">nullptr</span>) {</div>
+<div class="line"><span class="lineno">  538</span>        QUILL_LOG_ERROR(logger, <span class="stringliteral">&quot;error: Unknown job: {}&quot;</span>,</div>
+<div class="line"><span class="lineno">  539</span>                        std::string{magic_enum::enum_name&lt;eonc::JobType&gt;(</div>
+<div class="line"><span class="lineno">  540</span>                            parameters.<a class="code hl_function" href="classeonc_1_1Parameters.html#a59bac76bd6b84cbdc50887d30346e129">main_options</a>().<a class="code hl_variable" href="structeonc_1_1main__options__t.html#a770019a44dcbbd245a817f5a1d9739a1">job</a>)});</div>
+<div class="line"><span class="lineno">  541</span>        <a class="code hl_function" href="namespaceeonc_1_1log.html#ad39a546a8bea2e53fabe19c95e01a0c5">eonc::log::flush</a>(logger);</div>
+<div class="line"><span class="lineno">  542</span>        <span class="keywordflow">if</span> (keepServing) {</div>
+<div class="line"><span class="lineno">  543</span>          stageFailedJobLogs();</div>
+<div class="line"><span class="lineno">  544</span>          <span class="keywordflow">continue</span>;</div>
+<div class="line"><span class="lineno">  545</span>        }</div>
+<div class="line"><span class="lineno">  546</span>        <span class="keywordflow">return</span> 1;</div>
+<div class="line"><span class="lineno">  547</span>      }</div>
+<div class="line"><span class="lineno">  548</span> </div>
+<div class="line"><span class="lineno">  549</span>      std::vector&lt;std::string&gt; filenames;</div>
+<div class="line"><span class="lineno">  550</span>      <span class="keywordflow">try</span> {</div>
+<div class="line"><span class="lineno">  551</span>        filenames = job-&gt;run();</div>
+<div class="line"><span class="lineno">  552</span>      } <span class="keywordflow">catch</span> (<span class="keywordtype">int</span> e) {</div>
+<div class="line"><span class="lineno">  553</span>        QUILL_LOG_CRITICAL(logger, <span class="stringliteral">&quot;[ERROR] job exited on error {}&quot;</span>, e);</div>
+<div class="line"><span class="lineno">  554</span>        <a class="code hl_function" href="namespaceeonc_1_1log.html#ad39a546a8bea2e53fabe19c95e01a0c5">eonc::log::flush</a>(logger);</div>
+<div class="line"><span class="lineno">  555</span>        <span class="keywordflow">if</span> (keepServing) {</div>
+<div class="line"><span class="lineno">  556</span>          stageFailedJobLogs();</div>
+<div class="line"><span class="lineno">  557</span>          <span class="keywordflow">continue</span>;</div>
+<div class="line"><span class="lineno">  558</span>        }</div>
+<div class="line"><span class="lineno">  559</span>        <span class="keywordflow">return</span> EXIT_FAILURE;</div>
+<div class="line"><span class="lineno">  560</span>      } <span class="keywordflow">catch</span> (<span class="keyword">const</span> std::exception &amp;e) {</div>
+<div class="line"><span class="lineno">  561</span>        QUILL_LOG_CRITICAL(logger, <span class="stringliteral">&quot;[ERROR] unhandled exception: {}&quot;</span>, e.what());</div>
+<div class="line"><span class="lineno">  562</span>        <a class="code hl_function" href="namespaceeonc_1_1log.html#ad39a546a8bea2e53fabe19c95e01a0c5">eonc::log::flush</a>(logger);</div>
+<div class="line"><span class="lineno">  563</span>        std::cerr &lt;&lt; <span class="stringliteral">&quot;[ERROR] unhandled exception: &quot;</span> &lt;&lt; e.what() &lt;&lt; <span class="stringliteral">&quot;\n&quot;</span>;</div>
+<div class="line"><span class="lineno">  564</span>        <span class="keywordflow">if</span> (keepServing) {</div>
+<div class="line"><span class="lineno">  565</span>          stageFailedJobLogs();</div>
+<div class="line"><span class="lineno">  566</span>          <span class="keywordflow">continue</span>;</div>
+<div class="line"><span class="lineno">  567</span>        }</div>
+<div class="line"><span class="lineno">  568</span>        <span class="keywordflow">return</span> EXIT_FAILURE;</div>
+<div class="line"><span class="lineno">  569</span>      }</div>
+<div class="line"><span class="lineno">  570</span> </div>
+<div class="line"><span class="lineno">  571</span>      job-&gt;releasePotential();</div>
+<div class="line"><span class="lineno">  572</span>      rt.<a class="code hl_function" href="classeonc_1_1Runtime.html#a326b4c8d3ca3e6d6d76572d63bd85218">pots</a>().<a class="code hl_function" href="classeonc_1_1PotRegistry.html#ac5fd01be77f33ee6b4442f4b47a9e5c9">write_summary</a>();</div>
+<div class="line"><span class="lineno">  573</span>      job.reset();</div>
+<div class="line"><span class="lineno">  574</span>      filenames.push_back(std::string(<span class="stringliteral">&quot;_potcalls.json&quot;</span>));</div>
+<div class="line"><span class="lineno">  575</span> </div>
+<div class="line"><span class="lineno">  576</span>      <span class="comment">// Finalize Timing Information</span></div>
+<div class="line"><span class="lineno">  577</span>      <span class="keyword">auto</span> end_time = std::chrono::steady_clock::now();</div>
+<div class="line"><span class="lineno">  578</span>      std::chrono::duration&lt;double&gt; elapsed = end_time - start_time;</div>
 <div class="line"><span class="lineno">  579</span> </div>
-<div class="line"><span class="lineno">  580</span>      QUILL_LOG_INFO(logger, <span class="stringliteral">&quot;Timing Information:&quot;</span>);</div>
-<div class="line"><span class="lineno">  581</span>      QUILL_LOG_INFO(logger, <span class="stringliteral">&quot;  Real time: {:.3f} seconds&quot;</span>, elapsed.count());</div>
-<div class="line"><span class="lineno">  582</span>      QUILL_LOG_INFO(logger, <span class="stringliteral">&quot;  User time: {:.3f} seconds&quot;</span>, utime);</div>
-<div class="line"><span class="lineno">  583</span>      QUILL_LOG_INFO(logger, <span class="stringliteral">&quot;  System time: {:.3f} seconds&quot;</span>, stime);</div>
-<div class="line"><span class="lineno">  584</span> </div>
-<div class="line"><span class="lineno">  585</span>      <span class="comment">// results.dat contract is &quot;&lt;value&gt; &lt;key&gt;&quot; (same as all job writers and</span></div>
-<div class="line"><span class="lineno">  586</span>      <span class="comment">// eon.fileio.parse_results / eon_schema.jobs adapters).</span></div>
-<div class="line"><span class="lineno">  587</span>      std::ofstream result_file(<span class="stringliteral">&quot;results.dat&quot;</span>, std::ios::app);</div>
-<div class="line"><span class="lineno">  588</span>      <span class="keywordflow">if</span> (result_file.is_open()) {</div>
-<div class="line"><span class="lineno">  589</span>        result_file &lt;&lt; std::format(<span class="stringliteral">&quot;{:.12e} time_seconds\n&quot;</span>, elapsed.count());</div>
-<div class="line"><span class="lineno">  590</span><span class="preprocessor">#ifndef _WIN32</span></div>
-<div class="line"><span class="lineno">  591</span>        result_file &lt;&lt; std::format(<span class="stringliteral">&quot;{:.12e} user_time\n&quot;</span>, utime);</div>
-<div class="line"><span class="lineno">  592</span>        result_file &lt;&lt; std::format(<span class="stringliteral">&quot;{:.12e} system_time\n&quot;</span>, stime);</div>
-<div class="line"><span class="lineno">  593</span><span class="preprocessor">#endif</span></div>
-<div class="line"><span class="lineno">  594</span>        <span class="keyword">const</span> <a class="code hl_struct" href="structeonc_1_1JobResultProvenance.html">eonc::JobResultProvenance</a> <a class="code hl_function" href="namespaceeonc_1_1xtsci__eindir.html#ad1789a61a0f84471614496d67f3d58fe">provenance</a> =</div>
-<div class="line"><span class="lineno">  595</span>            <a class="code hl_function" href="namespaceeonc.html#a322a9699c5acfa6ff263a68e76c3011c">eonc::provenanceForJob</a>(parameters);</div>
-<div class="line"><span class="lineno">  596</span>        <span class="keywordtype">bool</span> have_backend = <span class="keyword">false</span>;</div>
-<div class="line"><span class="lineno">  597</span>        {</div>
-<div class="line"><span class="lineno">  598</span>          std::ifstream prior(<span class="stringliteral">&quot;results.dat&quot;</span>);</div>
-<div class="line"><span class="lineno">  599</span>          std::string line;</div>
-<div class="line"><span class="lineno">  600</span>          <span class="keywordflow">while</span> (std::getline(prior, line)) {</div>
-<div class="line"><span class="lineno">  601</span>            <span class="keywordflow">if</span> (line.find(<span class="stringliteral">&quot;optimizer_backend&quot;</span>) != std::string::npos) {</div>
-<div class="line"><span class="lineno">  602</span>              have_backend = <span class="keyword">true</span>;</div>
-<div class="line"><span class="lineno">  603</span>              <span class="keywordflow">break</span>;</div>
-<div class="line"><span class="lineno">  604</span>            }</div>
-<div class="line"><span class="lineno">  605</span>          }</div>
-<div class="line"><span class="lineno">  606</span>        }</div>
-<div class="line"><span class="lineno">  607</span>        <span class="keywordflow">if</span> (!have_backend) {</div>
-<div class="line"><span class="lineno">  608</span>          result_file &lt;&lt; <a class="code hl_function" href="namespaceeonc_1_1xtsci__eindir.html#ad1789a61a0f84471614496d67f3d58fe">provenance</a>.text();</div>
+<div class="line"><span class="lineno">  580</span>      <span class="keywordtype">double</span> utime = 0, stime = 0, rtime = 0;</div>
+<div class="line"><span class="lineno">  581</span>      <a class="code hl_function" href="namespaceeonc_1_1helpers.html#ae68aebaf58acc7cbd7db4f1f6ee17cc9">eonc::helpers::getTime</a>(&amp;rtime, &amp;utime, &amp;stime);</div>
+<div class="line"><span class="lineno">  582</span> </div>
+<div class="line"><span class="lineno">  583</span>      QUILL_LOG_INFO(logger, <span class="stringliteral">&quot;Timing Information:&quot;</span>);</div>
+<div class="line"><span class="lineno">  584</span>      QUILL_LOG_INFO(logger, <span class="stringliteral">&quot;  Real time: {:.3f} seconds&quot;</span>, elapsed.count());</div>
+<div class="line"><span class="lineno">  585</span>      QUILL_LOG_INFO(logger, <span class="stringliteral">&quot;  User time: {:.3f} seconds&quot;</span>, utime);</div>
+<div class="line"><span class="lineno">  586</span>      QUILL_LOG_INFO(logger, <span class="stringliteral">&quot;  System time: {:.3f} seconds&quot;</span>, stime);</div>
+<div class="line"><span class="lineno">  587</span> </div>
+<div class="line"><span class="lineno">  588</span>      <span class="comment">// results.dat contract is &quot;&lt;value&gt; &lt;key&gt;&quot; (same as all job writers and</span></div>
+<div class="line"><span class="lineno">  589</span>      <span class="comment">// eon.fileio.parse_results / eon_schema.jobs adapters).</span></div>
+<div class="line"><span class="lineno">  590</span>      std::ofstream result_file(<span class="stringliteral">&quot;results.dat&quot;</span>, std::ios::app);</div>
+<div class="line"><span class="lineno">  591</span>      <span class="keywordflow">if</span> (result_file.is_open()) {</div>
+<div class="line"><span class="lineno">  592</span>        result_file &lt;&lt; std::format(<span class="stringliteral">&quot;{:.12e} time_seconds\n&quot;</span>, elapsed.count());</div>
+<div class="line"><span class="lineno">  593</span><span class="preprocessor">#ifndef _WIN32</span></div>
+<div class="line"><span class="lineno">  594</span>        result_file &lt;&lt; std::format(<span class="stringliteral">&quot;{:.12e} user_time\n&quot;</span>, utime);</div>
+<div class="line"><span class="lineno">  595</span>        result_file &lt;&lt; std::format(<span class="stringliteral">&quot;{:.12e} system_time\n&quot;</span>, stime);</div>
+<div class="line"><span class="lineno">  596</span><span class="preprocessor">#endif</span></div>
+<div class="line"><span class="lineno">  597</span>        <span class="keyword">const</span> <a class="code hl_struct" href="structeonc_1_1JobResultProvenance.html">eonc::JobResultProvenance</a> <a class="code hl_function" href="namespaceeonc_1_1xtsci__eindir.html#ad1789a61a0f84471614496d67f3d58fe">provenance</a> =</div>
+<div class="line"><span class="lineno">  598</span>            <a class="code hl_function" href="namespaceeonc.html#a322a9699c5acfa6ff263a68e76c3011c">eonc::provenanceForJob</a>(parameters);</div>
+<div class="line"><span class="lineno">  599</span>        <span class="keywordtype">bool</span> have_backend = <span class="keyword">false</span>;</div>
+<div class="line"><span class="lineno">  600</span>        {</div>
+<div class="line"><span class="lineno">  601</span>          std::ifstream prior(<span class="stringliteral">&quot;results.dat&quot;</span>);</div>
+<div class="line"><span class="lineno">  602</span>          std::string line;</div>
+<div class="line"><span class="lineno">  603</span>          <span class="keywordflow">while</span> (std::getline(prior, line)) {</div>
+<div class="line"><span class="lineno">  604</span>            <span class="keywordflow">if</span> (line.find(<span class="stringliteral">&quot;optimizer_backend&quot;</span>) != std::string::npos) {</div>
+<div class="line"><span class="lineno">  605</span>              have_backend = <span class="keyword">true</span>;</div>
+<div class="line"><span class="lineno">  606</span>              <span class="keywordflow">break</span>;</div>
+<div class="line"><span class="lineno">  607</span>            }</div>
+<div class="line"><span class="lineno">  608</span>          }</div>
 <div class="line"><span class="lineno">  609</span>        }</div>
-<div class="line"><span class="lineno">  610</span>      } <span class="keywordflow">else</span> {</div>
-<div class="line"><span class="lineno">  611</span>        QUILL_LOG_ERROR(logger, <span class="stringliteral">&quot;Failed to write timing to results.dat&quot;</span>);</div>
-<div class="line"><span class="lineno">  612</span>      }</div>
-<div class="line"><span class="lineno">  613</span>      result_file.close();</div>
-<div class="line"><span class="lineno">  614</span> </div>
-<div class="line"><span class="lineno">  615</span>      {</div>
-<div class="line"><span class="lineno">  616</span>        <span class="keyword">using </span><a class="code hl_enumeration" href="namespaceeonc_1_1cite.html#a8c44f9fd8e612d09c0d525d9f7de2952">eonc::cite::CiteKey</a>;</div>
-<div class="line"><span class="lineno">  617</span>        <a class="code hl_function" href="classeonc_1_1cite_1_1Registry.html#a567bd11ed4dba5d139db29b33f5b861b">eonc::cite::Registry::instance</a>().<a class="code hl_function" href="classeonc_1_1cite_1_1Registry.html#a143c2f3e6efcd371e75f497cec5e30e1">reset</a>();</div>
-<div class="line"><span class="lineno">  618</span>        <span class="keyword">const</span> <span class="keyword">auto</span> jobType = parameters.<a class="code hl_function" href="classeonc_1_1Parameters.html#a59bac76bd6b84cbdc50887d30346e129">main_options</a>().<a class="code hl_variable" href="structeonc_1_1main__options__t.html#a770019a44dcbbd245a817f5a1d9739a1">job</a>;</div>
-<div class="line"><span class="lineno">  619</span>        <span class="keywordflow">if</span> (parameters.<a class="code hl_function" href="classeonc_1_1Parameters.html#a55e84b61b311cb38897a55eb0d2b39ae">potential_options</a>().<a class="code hl_variable" href="structeonc_1_1potential__options__t.html#a9cdc33bdbae47475f3a71c8e39c0ee78">potential</a> ==</div>
-<div class="line"><span class="lineno">  620</span>            <a class="code hl_enumvalue" href="namespaceeonc.html#a175de7946a44a0ade4cdbc0c762661d2a2da9f88c4946c305ed6794006f56e8f3">eonc::PotType::METATOMIC</a>) {</div>
-<div class="line"><span class="lineno">  621</span>          <a class="code hl_function" href="namespaceeonc_1_1cite.html#a5acb93142bb5d6658dc48a562133c8d9">eonc::cite::please_cite</a>(CiteKey::Metatomic);</div>
-<div class="line"><span class="lineno">  622</span>        }</div>
-<div class="line"><span class="lineno">  623</span>        <span class="keywordflow">if</span> (jobType == <a class="code hl_enumvalue" href="namespaceeonc.html#adebcdc96c8ae2e669e84843e070fc379a7ce58f798b6fb341e7f66d164a9d4c74">eonc::JobType::Nudged_Elastic_Band</a>) {</div>
-<div class="line"><span class="lineno">  624</span>          <a class="code hl_function" href="namespaceeonc_1_1cite.html#a5acb93142bb5d6658dc48a562133c8d9">eonc::cite::please_cite</a>(CiteKey::NebOrchestration);</div>
-<div class="line"><span class="lineno">  625</span>          <span class="keywordflow">if</span> (parameters.<a class="code hl_function" href="classeonc_1_1Parameters.html#a2bbe0a1457405761938b27193a002c47">neb_options</a>().<a class="code hl_variable" href="structeonc_1_1neb__options__t.html#a20679cefe27a467bc74193b3f856886f">climbing_image</a>.<a class="code hl_variable" href="structeonc_1_1neb__options__t_1_1climbing__image__options__t.html#a1f33ccc36cb707f1359720e9a30bbfbd">enabled</a>) {</div>
-<div class="line"><span class="lineno">  626</span>            <a class="code hl_function" href="namespaceeonc_1_1cite.html#a5acb93142bb5d6658dc48a562133c8d9">eonc::cite::please_cite</a>(CiteKey::CiNeb);</div>
-<div class="line"><span class="lineno">  627</span>          }</div>
-<div class="line"><span class="lineno">  628</span>          <span class="keywordflow">if</span> (parameters.<a class="code hl_function" href="classeonc_1_1Parameters.html#a2bbe0a1457405761938b27193a002c47">neb_options</a>().<a class="code hl_variable" href="structeonc_1_1neb__options__t.html#a20679cefe27a467bc74193b3f856886f">climbing_image</a>.<a class="code hl_variable" href="structeonc_1_1neb__options__t_1_1climbing__image__options__t.html#a8995b8c315e37d8f57d016d97a9ab6e9">ocineb</a>.<a class="code hl_variable" href="structeonc_1_1neb__options__t_1_1climbing__image__options__t_1_1hybrid__dimer__t.html#a6e2bc9a6b436fab592bd69185e7538a0">use_mmf</a>) {</div>
-<div class="line"><span class="lineno">  629</span>            <a class="code hl_function" href="namespaceeonc_1_1cite.html#a5acb93142bb5d6658dc48a562133c8d9">eonc::cite::please_cite</a>(CiteKey::OciNeb);</div>
+<div class="line"><span class="lineno">  610</span>        <span class="keywordflow">if</span> (!have_backend) {</div>
+<div class="line"><span class="lineno">  611</span>          result_file &lt;&lt; <a class="code hl_function" href="namespaceeonc_1_1xtsci__eindir.html#ad1789a61a0f84471614496d67f3d58fe">provenance</a>.text();</div>
+<div class="line"><span class="lineno">  612</span>        }</div>
+<div class="line"><span class="lineno">  613</span>      } <span class="keywordflow">else</span> {</div>
+<div class="line"><span class="lineno">  614</span>        QUILL_LOG_ERROR(logger, <span class="stringliteral">&quot;Failed to write timing to results.dat&quot;</span>);</div>
+<div class="line"><span class="lineno">  615</span>      }</div>
+<div class="line"><span class="lineno">  616</span>      result_file.close();</div>
+<div class="line"><span class="lineno">  617</span> </div>
+<div class="line"><span class="lineno">  618</span>      {</div>
+<div class="line"><span class="lineno">  619</span>        <span class="keyword">using </span><a class="code hl_enumeration" href="namespaceeonc_1_1cite.html#a8c44f9fd8e612d09c0d525d9f7de2952">eonc::cite::CiteKey</a>;</div>
+<div class="line"><span class="lineno">  620</span>        <a class="code hl_function" href="classeonc_1_1cite_1_1Registry.html#a567bd11ed4dba5d139db29b33f5b861b">eonc::cite::Registry::instance</a>().<a class="code hl_function" href="classeonc_1_1cite_1_1Registry.html#a143c2f3e6efcd371e75f497cec5e30e1">reset</a>();</div>
+<div class="line"><span class="lineno">  621</span>        <span class="keyword">const</span> <span class="keyword">auto</span> jobType = parameters.<a class="code hl_function" href="classeonc_1_1Parameters.html#a59bac76bd6b84cbdc50887d30346e129">main_options</a>().<a class="code hl_variable" href="structeonc_1_1main__options__t.html#a770019a44dcbbd245a817f5a1d9739a1">job</a>;</div>
+<div class="line"><span class="lineno">  622</span>        <span class="keywordflow">if</span> (parameters.<a class="code hl_function" href="classeonc_1_1Parameters.html#a55e84b61b311cb38897a55eb0d2b39ae">potential_options</a>().<a class="code hl_variable" href="structeonc_1_1potential__options__t.html#a9cdc33bdbae47475f3a71c8e39c0ee78">potential</a> ==</div>
+<div class="line"><span class="lineno">  623</span>            <a class="code hl_enumvalue" href="namespaceeonc.html#a175de7946a44a0ade4cdbc0c762661d2a2da9f88c4946c305ed6794006f56e8f3">eonc::PotType::METATOMIC</a>) {</div>
+<div class="line"><span class="lineno">  624</span>          <a class="code hl_function" href="namespaceeonc_1_1cite.html#a5acb93142bb5d6658dc48a562133c8d9">eonc::cite::please_cite</a>(CiteKey::Metatomic);</div>
+<div class="line"><span class="lineno">  625</span>        }</div>
+<div class="line"><span class="lineno">  626</span>        <span class="keywordflow">if</span> (jobType == <a class="code hl_enumvalue" href="namespaceeonc.html#adebcdc96c8ae2e669e84843e070fc379a7ce58f798b6fb341e7f66d164a9d4c74">eonc::JobType::Nudged_Elastic_Band</a>) {</div>
+<div class="line"><span class="lineno">  627</span>          <a class="code hl_function" href="namespaceeonc_1_1cite.html#a5acb93142bb5d6658dc48a562133c8d9">eonc::cite::please_cite</a>(CiteKey::NebOrchestration);</div>
+<div class="line"><span class="lineno">  628</span>          <span class="keywordflow">if</span> (parameters.<a class="code hl_function" href="classeonc_1_1Parameters.html#a2bbe0a1457405761938b27193a002c47">neb_options</a>().<a class="code hl_variable" href="structeonc_1_1neb__options__t.html#a20679cefe27a467bc74193b3f856886f">climbing_image</a>.<a class="code hl_variable" href="structeonc_1_1neb__options__t_1_1climbing__image__options__t.html#a1f33ccc36cb707f1359720e9a30bbfbd">enabled</a>) {</div>
+<div class="line"><span class="lineno">  629</span>            <a class="code hl_function" href="namespaceeonc_1_1cite.html#a5acb93142bb5d6658dc48a562133c8d9">eonc::cite::please_cite</a>(CiteKey::CiNeb);</div>
 <div class="line"><span class="lineno">  630</span>          }</div>
-<div class="line"><span class="lineno">  631</span>        }</div>
-<div class="line"><span class="lineno">  632</span>        <span class="keywordflow">if</span> (jobType == <a class="code hl_enumvalue" href="namespaceeonc.html#adebcdc96c8ae2e669e84843e070fc379ab8dec34ded54db4ac86e3883ed47661f">eonc::JobType::Saddle_Search</a> ||</div>
-<div class="line"><span class="lineno">  633</span>            jobType == <a class="code hl_enumvalue" href="namespaceeonc.html#adebcdc96c8ae2e669e84843e070fc379a9fc45f090022ce2dfd190f63f008f36d">eonc::JobType::Process_Search</a> ||</div>
-<div class="line"><span class="lineno">  634</span>            jobType == <a class="code hl_enumvalue" href="namespaceeonc.html#adebcdc96c8ae2e669e84843e070fc379aaff099e938d23e84611548dcfd6be790">eonc::JobType::GP_Surrogate</a>) {</div>
-<div class="line"><span class="lineno">  635</span>          <span class="keyword">const</span> <span class="keyword">auto</span> &amp;mm = parameters.<a class="code hl_function" href="classeonc_1_1Parameters.html#a6c24e085597f8e0d137e0a850af3a4db">saddle_search_options</a>().<a class="code hl_variable" href="structeonc_1_1saddle__search__options__t.html#a974675e2852265ebc10cea51346fff47">minmode_method</a>;</div>
-<div class="line"><span class="lineno">  636</span>          <span class="keywordflow">if</span> (jobType == <a class="code hl_enumvalue" href="namespaceeonc.html#adebcdc96c8ae2e669e84843e070fc379aaff099e938d23e84611548dcfd6be790">eonc::JobType::GP_Surrogate</a> || mm == <span class="stringliteral">&quot;gprdimer&quot;</span>) {</div>
-<div class="line"><span class="lineno">  637</span>            <a class="code hl_function" href="namespaceeonc_1_1cite.html#a5acb93142bb5d6658dc48a562133c8d9">eonc::cite::please_cite</a>(CiteKey::GprDimer);</div>
-<div class="line"><span class="lineno">  638</span>            <span class="keywordflow">if</span> (parameters.<a class="code hl_function" href="classeonc_1_1Parameters.html#a99fba259b35c916b3ed1fa7317e13605">gpr_dimer_options</a>().<a class="code hl_variable" href="structeonc_1_1gpr__dimer__options__t.html#a1bfd1eab4ed5e4d8b2df0f1f4f17e145">prune_params</a>.<a class="code hl_variable" href="structeonc_1_1gpr__dimer__options__t_1_1prune__params__t.html#a9411b70e8d432fcfef0a9574b6998b30">use_prune</a>) {</div>
-<div class="line"><span class="lineno">  639</span>              <a class="code hl_function" href="namespaceeonc_1_1cite.html#a5acb93142bb5d6658dc48a562133c8d9">eonc::cite::please_cite</a>(CiteKey::GprPruning);</div>
-<div class="line"><span class="lineno">  640</span>            }</div>
-<div class="line"><span class="lineno">  641</span>          } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (mm == <span class="stringliteral">&quot;dimer&quot;</span>) {</div>
-<div class="line"><span class="lineno">  642</span>            <a class="code hl_function" href="namespaceeonc_1_1cite.html#a5acb93142bb5d6658dc48a562133c8d9">eonc::cite::please_cite</a>(CiteKey::Dimer);</div>
-<div class="line"><span class="lineno">  643</span>          }</div>
-<div class="line"><span class="lineno">  644</span>          <span class="keywordflow">if</span> (parameters.<a class="code hl_function" href="classeonc_1_1Parameters.html#a6c24e085597f8e0d137e0a850af3a4db">saddle_search_options</a>().<a class="code hl_variable" href="structeonc_1_1saddle__search__options__t.html#a81c786e66475c901256b3cd045af5728">remove_rotation</a> ||</div>
-<div class="line"><span class="lineno">  645</span>              parameters.<a class="code hl_function" href="classeonc_1_1Parameters.html#a3011ad675a1fe4503d905337050b1e2b">dimer_options</a>().<a class="code hl_variable" href="structeonc_1_1dimer__options__t.html#a6f6d0635a8b6021f75e0df4175e54084">remove_rotation</a>) {</div>
-<div class="line"><span class="lineno">  646</span>            <a class="code hl_function" href="namespaceeonc_1_1cite.html#a5acb93142bb5d6658dc48a562133c8d9">eonc::cite::please_cite</a>(CiteKey::SaddleBhm);</div>
-<div class="line"><span class="lineno">  647</span>          }</div>
-<div class="line"><span class="lineno">  648</span>        }</div>
-<div class="line"><span class="lineno">  649</span>        <a class="code hl_function" href="namespaceeonc_1_1cite.html#a413fc1b9a198dd8c23fe643c07c421ed">eonc::cite::emit_citations</a>(std::cerr, std::filesystem::current_path(),</div>
-<div class="line"><span class="lineno">  650</span>                                   <span class="keyword">false</span>);</div>
-<div class="line"><span class="lineno">  651</span>        <span class="keywordflow">if</span> (!<a class="code hl_function" href="classeonc_1_1cite_1_1Registry.html#ae030c25c7c3f5a9ee5434244b763f0c8">eonc::cite::Registry::is_suppressed</a>(<span class="keyword">false</span>) &amp;&amp;</div>
-<div class="line"><span class="lineno">  652</span>            std::filesystem::exists(std::string(<a class="code hl_variable" href="namespaceeonc_1_1cite.html#a1a2d0eea7dc3ff976308eb74256c85de">eonc::cite::kBibtexFilename</a>))) {</div>
-<div class="line"><span class="lineno">  653</span>          filenames.push_back(std::string(<a class="code hl_variable" href="namespaceeonc_1_1cite.html#a1a2d0eea7dc3ff976308eb74256c85de">eonc::cite::kBibtexFilename</a>));</div>
-<div class="line"><span class="lineno">  654</span>        }</div>
-<div class="line"><span class="lineno">  655</span>      }</div>
-<div class="line"><span class="lineno">  656</span> </div>
-<div class="line"><span class="lineno">  657</span>      <a class="code hl_function" href="namespaceeonc_1_1log.html#ad39a546a8bea2e53fabe19c95e01a0c5">eonc::log::flush</a>(logger);</div>
-<div class="line"><span class="lineno">  658</span>      <span class="keywordflow">if</span> (<span class="keyword">auto</span> *trace =</div>
-<div class="line"><span class="lineno">  659</span>              quill::Frontend::get_logger(std::string{<span class="stringliteral">&quot;_traceback&quot;</span>})) {</div>
-<div class="line"><span class="lineno">  660</span>        <a class="code hl_function" href="namespaceeonc_1_1log.html#ad39a546a8bea2e53fabe19c95e01a0c5">eonc::log::flush</a>(trace);</div>
-<div class="line"><span class="lineno">  661</span>      }</div>
-<div class="line"><span class="lineno">  662</span>      <span class="comment">// Quill opens these before an MPI job chdir. Copy them into the job</span></div>
-<div class="line"><span class="lineno">  663</span>      <span class="comment">// directory so return_files.dat does not name a missing log.</span></div>
-<div class="line"><span class="lineno">  664</span>      <span class="keyword">constexpr</span> std::string_view jobLogs[] = {<span class="stringliteral">&quot;client_quill.log&quot;</span>,</div>
-<div class="line"><span class="lineno">  665</span>                                              <span class="stringliteral">&quot;client_traceback.log&quot;</span>};</div>
-<div class="line"><span class="lineno">  666</span>      <span class="keywordflow">for</span> (<span class="keyword">const</span> std::string_view logName : jobLogs) {</div>
-<div class="line"><span class="lineno">  667</span>        <span class="keywordflow">if</span> (<a class="code hl_function" href="namespaceeonc_1_1helpers.html#aad9576d0f1ab3864a962632fffbfc712">eonc::helpers::stageReturnLog</a>(logHome.string(), logName)) {</div>
-<div class="line"><span class="lineno">  668</span>          filenames.push_back(std::string{logName});</div>
-<div class="line"><span class="lineno">  669</span>        }</div>
-<div class="line"><span class="lineno">  670</span>      }</div>
-<div class="line"><span class="lineno">  671</span> </div>
-<div class="line"><span class="lineno">  672</span>      {</div>
-<div class="line"><span class="lineno">  673</span>        std::ofstream manifest(<span class="stringliteral">&quot;return_files.dat&quot;</span>);</div>
-<div class="line"><span class="lineno">  674</span>        <span class="keywordflow">if</span> (manifest) {</div>
-<div class="line"><span class="lineno">  675</span>          <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span> &amp;fn : filenames) {</div>
-<div class="line"><span class="lineno">  676</span>            manifest &lt;&lt; fn &lt;&lt; <span class="stringliteral">&quot;\n&quot;</span>;</div>
-<div class="line"><span class="lineno">  677</span>          }</div>
-<div class="line"><span class="lineno">  678</span>        }</div>
-<div class="line"><span class="lineno">  679</span>        filenames.push_back(std::string(<span class="stringliteral">&quot;return_files.dat&quot;</span>));</div>
-<div class="line"><span class="lineno">  680</span>      }</div>
-<div class="line"><span class="lineno">  681</span> </div>
-<div class="line"><span class="lineno">  682</span>      <span class="keywordflow">if</span> (bundlingEnabled) {</div>
-<div class="line"><span class="lineno">  683</span>        <a class="code hl_function" href="namespaceeonc.html#a0d50d17b3b014d6aecf3292f553142c1">eonc::bundle</a>(i, filenames, &amp;bundledFilenames);</div>
-<div class="line"><span class="lineno">  684</span>        <a class="code hl_function" href="namespaceeonc.html#a2216ed20ff2e22ecca18afddd1713033">eonc::deleteUnbundledFiles</a>(unbundledFilenames);</div>
-<div class="line"><span class="lineno">  685</span>      } <span class="keywordflow">else</span> {</div>
-<div class="line"><span class="lineno">  686</span>        bundledFilenames = filenames;</div>
-<div class="line"><span class="lineno">  687</span>      }</div>
-<div class="line"><span class="lineno">  688</span>    }</div>
-<div class="line"><span class="lineno">  689</span> </div>
-<div class="line"><span class="lineno">  690</span><span class="preprocessor">#ifdef EONMPI</span></div>
-<div class="line"><span class="lineno">  691</span>    <span class="keywordflow">if</span> (client_standalone) {</div>
-<div class="line"><span class="lineno">  692</span>      <span class="keywordflow">break</span>;</div>
-<div class="line"><span class="lineno">  693</span>    }</div>
-<div class="line"><span class="lineno">  694</span>    {</div>
-<div class="line"><span class="lineno">  695</span>      MPI_Request eon_rq;</div>
-<div class="line"><span class="lineno">  696</span>      MPI_Isend(&amp;path[0], 1024, MPI_CHAR, server_rank, 0, MPI_COMM_WORLD,</div>
-<div class="line"><span class="lineno">  697</span>                &amp;eon_rq);</div>
-<div class="line"><span class="lineno">  698</span>      <span class="comment">// path is destroyed at the end of this iteration. Request_free does</span></div>
-<div class="line"><span class="lineno">  699</span>      <span class="comment">// not complete the send, so the buffer stays live until Wait returns.</span></div>
-<div class="line"><span class="lineno">  700</span>      MPI_Wait(&amp;eon_rq, MPI_STATUS_IGNORE);</div>
-<div class="line"><span class="lineno">  701</span>    }</div>
-<div class="line"><span class="lineno">  702</span> </div>
-<div class="line"><span class="lineno">  703</span>    <span class="comment">// End of MPI while loop</span></div>
-<div class="line"><span class="lineno">  704</span>  }</div>
-<div class="line"><span class="lineno">  705</span><span class="preprocessor">#endif</span></div>
-<div class="line"><span class="lineno">  706</span> </div>
-<div class="line"><span class="lineno">  707</span><span class="preprocessor">#ifdef OSX</span></div>
-<div class="line"><span class="lineno">  708</span><span class="preprocessor">#ifndef __aarch64__</span></div>
-<div class="line"><span class="lineno">  709</span>  print_memory_usage();</div>
-<div class="line"><span class="lineno">  710</span><span class="preprocessor">#endif</span></div>
-<div class="line"><span class="lineno">  711</span><span class="preprocessor">#endif</span></div>
-<div class="line"><span class="lineno">  712</span> </div>
-<div class="line"><span class="lineno">  713</span><span class="preprocessor">#ifdef EONMPI</span></div>
-<div class="line"><span class="lineno">  714</span>  <span class="comment">// Clean shutdown for both the standalone single-rank case and the</span></div>
-<div class="line"><span class="lineno">  715</span>  <span class="comment">// client/server case; the standalone path previously aborted MPI_COMM_WORLD.</span></div>
-<div class="line"><span class="lineno">  716</span>  MPI_Finalize();</div>
-<div class="line"><span class="lineno">  717</span><span class="preprocessor">#endif</span></div>
-<div class="line"><span class="lineno">  718</span> </div>
-<div class="line"><span class="lineno">  719</span>  <span class="comment">// Ensure all queued log messages are flushed before exiting</span></div>
-<div class="line"><span class="lineno">  720</span>  <a class="code hl_function" href="namespaceeonc_1_1log.html#af5b538ec233e35f4dfe3fc9acc181981">eonc::log::shutdown</a>();</div>
-<div class="line"><span class="lineno">  721</span>  <span class="keywordflow">return</span> EXIT_SUCCESS;</div>
-<div class="line"><span class="lineno">  722</span>}</div>
+<div class="line"><span class="lineno">  631</span>          <span class="keywordflow">if</span> (parameters.<a class="code hl_function" href="classeonc_1_1Parameters.html#a2bbe0a1457405761938b27193a002c47">neb_options</a>().<a class="code hl_variable" href="structeonc_1_1neb__options__t.html#a20679cefe27a467bc74193b3f856886f">climbing_image</a>.<a class="code hl_variable" href="structeonc_1_1neb__options__t_1_1climbing__image__options__t.html#a8995b8c315e37d8f57d016d97a9ab6e9">ocineb</a>.<a class="code hl_variable" href="structeonc_1_1neb__options__t_1_1climbing__image__options__t_1_1hybrid__dimer__t.html#a6e2bc9a6b436fab592bd69185e7538a0">use_mmf</a>) {</div>
+<div class="line"><span class="lineno">  632</span>            <a class="code hl_function" href="namespaceeonc_1_1cite.html#a5acb93142bb5d6658dc48a562133c8d9">eonc::cite::please_cite</a>(CiteKey::OciNeb);</div>
+<div class="line"><span class="lineno">  633</span>          }</div>
+<div class="line"><span class="lineno">  634</span>        }</div>
+<div class="line"><span class="lineno">  635</span>        <span class="keywordflow">if</span> (jobType == <a class="code hl_enumvalue" href="namespaceeonc.html#adebcdc96c8ae2e669e84843e070fc379ab8dec34ded54db4ac86e3883ed47661f">eonc::JobType::Saddle_Search</a> ||</div>
+<div class="line"><span class="lineno">  636</span>            jobType == <a class="code hl_enumvalue" href="namespaceeonc.html#adebcdc96c8ae2e669e84843e070fc379a9fc45f090022ce2dfd190f63f008f36d">eonc::JobType::Process_Search</a> ||</div>
+<div class="line"><span class="lineno">  637</span>            jobType == <a class="code hl_enumvalue" href="namespaceeonc.html#adebcdc96c8ae2e669e84843e070fc379aaff099e938d23e84611548dcfd6be790">eonc::JobType::GP_Surrogate</a>) {</div>
+<div class="line"><span class="lineno">  638</span>          <span class="keyword">const</span> <span class="keyword">auto</span> &amp;mm = parameters.<a class="code hl_function" href="classeonc_1_1Parameters.html#a6c24e085597f8e0d137e0a850af3a4db">saddle_search_options</a>().<a class="code hl_variable" href="structeonc_1_1saddle__search__options__t.html#a974675e2852265ebc10cea51346fff47">minmode_method</a>;</div>
+<div class="line"><span class="lineno">  639</span>          <span class="keywordflow">if</span> (jobType == <a class="code hl_enumvalue" href="namespaceeonc.html#adebcdc96c8ae2e669e84843e070fc379aaff099e938d23e84611548dcfd6be790">eonc::JobType::GP_Surrogate</a> || mm == <span class="stringliteral">&quot;gprdimer&quot;</span>) {</div>
+<div class="line"><span class="lineno">  640</span>            <a class="code hl_function" href="namespaceeonc_1_1cite.html#a5acb93142bb5d6658dc48a562133c8d9">eonc::cite::please_cite</a>(CiteKey::GprDimer);</div>
+<div class="line"><span class="lineno">  641</span>            <span class="keywordflow">if</span> (parameters.<a class="code hl_function" href="classeonc_1_1Parameters.html#a99fba259b35c916b3ed1fa7317e13605">gpr_dimer_options</a>().<a class="code hl_variable" href="structeonc_1_1gpr__dimer__options__t.html#a1bfd1eab4ed5e4d8b2df0f1f4f17e145">prune_params</a>.<a class="code hl_variable" href="structeonc_1_1gpr__dimer__options__t_1_1prune__params__t.html#a9411b70e8d432fcfef0a9574b6998b30">use_prune</a>) {</div>
+<div class="line"><span class="lineno">  642</span>              <a class="code hl_function" href="namespaceeonc_1_1cite.html#a5acb93142bb5d6658dc48a562133c8d9">eonc::cite::please_cite</a>(CiteKey::GprPruning);</div>
+<div class="line"><span class="lineno">  643</span>            }</div>
+<div class="line"><span class="lineno">  644</span>          } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (mm == <span class="stringliteral">&quot;dimer&quot;</span>) {</div>
+<div class="line"><span class="lineno">  645</span>            <a class="code hl_function" href="namespaceeonc_1_1cite.html#a5acb93142bb5d6658dc48a562133c8d9">eonc::cite::please_cite</a>(CiteKey::Dimer);</div>
+<div class="line"><span class="lineno">  646</span>          }</div>
+<div class="line"><span class="lineno">  647</span>          <span class="keywordflow">if</span> (parameters.<a class="code hl_function" href="classeonc_1_1Parameters.html#a6c24e085597f8e0d137e0a850af3a4db">saddle_search_options</a>().<a class="code hl_variable" href="structeonc_1_1saddle__search__options__t.html#a81c786e66475c901256b3cd045af5728">remove_rotation</a> ||</div>
+<div class="line"><span class="lineno">  648</span>              parameters.<a class="code hl_function" href="classeonc_1_1Parameters.html#a3011ad675a1fe4503d905337050b1e2b">dimer_options</a>().<a class="code hl_variable" href="structeonc_1_1dimer__options__t.html#a6f6d0635a8b6021f75e0df4175e54084">remove_rotation</a>) {</div>
+<div class="line"><span class="lineno">  649</span>            <a class="code hl_function" href="namespaceeonc_1_1cite.html#a5acb93142bb5d6658dc48a562133c8d9">eonc::cite::please_cite</a>(CiteKey::SaddleBhm);</div>
+<div class="line"><span class="lineno">  650</span>          }</div>
+<div class="line"><span class="lineno">  651</span>        }</div>
+<div class="line"><span class="lineno">  652</span>        <a class="code hl_function" href="namespaceeonc_1_1cite.html#a413fc1b9a198dd8c23fe643c07c421ed">eonc::cite::emit_citations</a>(std::cerr, std::filesystem::current_path(),</div>
+<div class="line"><span class="lineno">  653</span>                                   noCite);</div>
+<div class="line"><span class="lineno">  654</span>        <span class="keywordflow">if</span> (!<a class="code hl_function" href="classeonc_1_1cite_1_1Registry.html#ae030c25c7c3f5a9ee5434244b763f0c8">eonc::cite::Registry::is_suppressed</a>(noCite) &amp;&amp;</div>
+<div class="line"><span class="lineno">  655</span>            std::filesystem::exists(std::string(<a class="code hl_variable" href="namespaceeonc_1_1cite.html#a1a2d0eea7dc3ff976308eb74256c85de">eonc::cite::kBibtexFilename</a>))) {</div>
+<div class="line"><span class="lineno">  656</span>          filenames.push_back(std::string(<a class="code hl_variable" href="namespaceeonc_1_1cite.html#a1a2d0eea7dc3ff976308eb74256c85de">eonc::cite::kBibtexFilename</a>));</div>
+<div class="line"><span class="lineno">  657</span>        }</div>
+<div class="line"><span class="lineno">  658</span>      }</div>
+<div class="line"><span class="lineno">  659</span> </div>
+<div class="line"><span class="lineno">  660</span>      <a class="code hl_function" href="namespaceeonc_1_1log.html#ad39a546a8bea2e53fabe19c95e01a0c5">eonc::log::flush</a>(logger);</div>
+<div class="line"><span class="lineno">  661</span>      <span class="keywordflow">if</span> (<span class="keyword">auto</span> *trace =</div>
+<div class="line"><span class="lineno">  662</span>              quill::Frontend::get_logger(std::string{<span class="stringliteral">&quot;_traceback&quot;</span>})) {</div>
+<div class="line"><span class="lineno">  663</span>        <a class="code hl_function" href="namespaceeonc_1_1log.html#ad39a546a8bea2e53fabe19c95e01a0c5">eonc::log::flush</a>(trace);</div>
+<div class="line"><span class="lineno">  664</span>      }</div>
+<div class="line"><span class="lineno">  665</span>      <span class="comment">// Quill opens these before an MPI job chdir. Copy them into the job</span></div>
+<div class="line"><span class="lineno">  666</span>      <span class="comment">// directory so return_files.dat does not name a missing log.</span></div>
+<div class="line"><span class="lineno">  667</span>      <span class="keyword">constexpr</span> std::string_view jobLogs[] = {<span class="stringliteral">&quot;client_quill.log&quot;</span>,</div>
+<div class="line"><span class="lineno">  668</span>                                              <span class="stringliteral">&quot;client_traceback.log&quot;</span>};</div>
+<div class="line"><span class="lineno">  669</span>      <span class="keywordflow">for</span> (<span class="keyword">const</span> std::string_view logName : jobLogs) {</div>
+<div class="line"><span class="lineno">  670</span>        <span class="keywordflow">if</span> (<a class="code hl_function" href="namespaceeonc_1_1helpers.html#aad9576d0f1ab3864a962632fffbfc712">eonc::helpers::stageReturnLog</a>(logHome.string(), logName)) {</div>
+<div class="line"><span class="lineno">  671</span>          filenames.push_back(std::string{logName});</div>
+<div class="line"><span class="lineno">  672</span>        }</div>
+<div class="line"><span class="lineno">  673</span>      }</div>
+<div class="line"><span class="lineno">  674</span> </div>
+<div class="line"><span class="lineno">  675</span>      {</div>
+<div class="line"><span class="lineno">  676</span>        std::ofstream manifest(<span class="stringliteral">&quot;return_files.dat&quot;</span>);</div>
+<div class="line"><span class="lineno">  677</span>        <span class="keywordflow">if</span> (manifest) {</div>
+<div class="line"><span class="lineno">  678</span>          <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span> &amp;fn : filenames) {</div>
+<div class="line"><span class="lineno">  679</span>            manifest &lt;&lt; fn &lt;&lt; <span class="stringliteral">&quot;\n&quot;</span>;</div>
+<div class="line"><span class="lineno">  680</span>          }</div>
+<div class="line"><span class="lineno">  681</span>        }</div>
+<div class="line"><span class="lineno">  682</span>        filenames.push_back(std::string(<span class="stringliteral">&quot;return_files.dat&quot;</span>));</div>
+<div class="line"><span class="lineno">  683</span>      }</div>
+<div class="line"><span class="lineno">  684</span> </div>
+<div class="line"><span class="lineno">  685</span>      <span class="keywordflow">if</span> (bundlingEnabled) {</div>
+<div class="line"><span class="lineno">  686</span>        <a class="code hl_function" href="namespaceeonc.html#a0d50d17b3b014d6aecf3292f553142c1">eonc::bundle</a>(i, filenames, &amp;bundledFilenames);</div>
+<div class="line"><span class="lineno">  687</span>        <a class="code hl_function" href="namespaceeonc.html#a2216ed20ff2e22ecca18afddd1713033">eonc::deleteUnbundledFiles</a>(unbundledFilenames);</div>
+<div class="line"><span class="lineno">  688</span>      } <span class="keywordflow">else</span> {</div>
+<div class="line"><span class="lineno">  689</span>        bundledFilenames = filenames;</div>
+<div class="line"><span class="lineno">  690</span>      }</div>
+<div class="line"><span class="lineno">  691</span>    }</div>
+<div class="line"><span class="lineno">  692</span> </div>
+<div class="line"><span class="lineno">  693</span><span class="preprocessor">#ifdef EONMPI</span></div>
+<div class="line"><span class="lineno">  694</span>    <span class="keywordflow">if</span> (client_standalone) {</div>
+<div class="line"><span class="lineno">  695</span>      <span class="keywordflow">break</span>;</div>
+<div class="line"><span class="lineno">  696</span>    }</div>
+<div class="line"><span class="lineno">  697</span>    {</div>
+<div class="line"><span class="lineno">  698</span>      MPI_Request eon_rq;</div>
+<div class="line"><span class="lineno">  699</span>      MPI_Isend(&amp;path[0], 1024, MPI_CHAR, server_rank, 0, MPI_COMM_WORLD,</div>
+<div class="line"><span class="lineno">  700</span>                &amp;eon_rq);</div>
+<div class="line"><span class="lineno">  701</span>      <span class="comment">// path is destroyed at the end of this iteration. Request_free does</span></div>
+<div class="line"><span class="lineno">  702</span>      <span class="comment">// not complete the send, so the buffer stays live until Wait returns.</span></div>
+<div class="line"><span class="lineno">  703</span>      MPI_Wait(&amp;eon_rq, MPI_STATUS_IGNORE);</div>
+<div class="line"><span class="lineno">  704</span>    }</div>
+<div class="line"><span class="lineno">  705</span> </div>
+<div class="line"><span class="lineno">  706</span>    <span class="comment">// End of MPI while loop</span></div>
+<div class="line"><span class="lineno">  707</span>  }</div>
+<div class="line"><span class="lineno">  708</span><span class="preprocessor">#endif</span></div>
+<div class="line"><span class="lineno">  709</span> </div>
+<div class="line"><span class="lineno">  710</span><span class="preprocessor">#ifdef OSX</span></div>
+<div class="line"><span class="lineno">  711</span><span class="preprocessor">#ifndef __aarch64__</span></div>
+<div class="line"><span class="lineno">  712</span>  print_memory_usage();</div>
+<div class="line"><span class="lineno">  713</span><span class="preprocessor">#endif</span></div>
+<div class="line"><span class="lineno">  714</span><span class="preprocessor">#endif</span></div>
+<div class="line"><span class="lineno">  715</span> </div>
+<div class="line"><span class="lineno">  716</span><span class="preprocessor">#ifdef EONMPI</span></div>
+<div class="line"><span class="lineno">  717</span>  <span class="comment">// Clean shutdown for both the standalone single-rank case and the</span></div>
+<div class="line"><span class="lineno">  718</span>  <span class="comment">// client/server case; the standalone path previously aborted MPI_COMM_WORLD.</span></div>
+<div class="line"><span class="lineno">  719</span>  MPI_Finalize();</div>
+<div class="line"><span class="lineno">  720</span><span class="preprocessor">#endif</span></div>
+<div class="line"><span class="lineno">  721</span> </div>
+<div class="line"><span class="lineno">  722</span>  <span class="comment">// Ensure all queued log messages are flushed before exiting</span></div>
+<div class="line"><span class="lineno">  723</span>  <a class="code hl_function" href="namespaceeonc_1_1log.html#af5b538ec233e35f4dfe3fc9acc181981">eonc::log::shutdown</a>();</div>
+<div class="line"><span class="lineno">  724</span>  <span class="keywordflow">return</span> EXIT_SUCCESS;</div>
+<div class="line"><span class="lineno">  725</span>}</div>
 <div class="ttc" id="aClientEON_8cpp_html_a53239580d742d8a186e1b44ba7a92737"><div class="ttname"><a href="#a53239580d742d8a186e1b44ba7a92737">keepNeighbourSearchOnCaller</a></div><div class="ttdeci">static void keepNeighbourSearchOnCaller()</div><div class="ttdef"><b>Definition</b> <a href="ClientEON_8cpp_source.html#l00126">ClientEON.cpp:126</a></div></div>
 <div class="ttc" id="aClientEON_8cpp_html_acab1ba3e66fdc93a33e591f8b7a666b2"><div class="ttname"><a href="#acab1ba3e66fdc93a33e591f8b7a666b2">printSystemInfo</a></div><div class="ttdeci">void printSystemInfo()</div><div class="ttdef"><b>Definition</b> <a href="ClientEON_8cpp_source.html#l00138">ClientEON.cpp:138</a></div></div>
 <div class="ttc" id="aClientEON_8cpp_html_acca5f0e541bc9c05b36e1262cba09214"><div class="ttname"><a href="#acca5f0e541bc9c05b36e1262cba09214">keepBlasOnCaller</a></div><div class="ttdeci">static void keepBlasOnCaller()</div><div class="ttdef"><b>Definition</b> <a href="ClientEON_8cpp_source.html#l00101">ClientEON.cpp:101</a></div></div>
@@ -921,12 +924,12 @@ Functions</h2></td></tr>
 <div class="ttc" id="anamespaceeonc_html_a2703aadec043ff820ae31c94ed7f8c4b"><div class="ttname"><a href="namespaceeonc.html#a2703aadec043ff820ae31c94ed7f8c4b">eonc::unbundle</a></div><div class="ttdeci">std::vector&lt; std::string &gt; unbundle(int number)</div><div class="ttdef"><b>Definition</b> <a href="Bundling_8cpp_source.html#l00071">Bundling.cpp:71</a></div></div>
 <div class="ttc" id="anamespaceeonc_html_a29c549360eda188b0aa269d3b402bddf"><div class="ttname"><a href="namespaceeonc.html#a29c549360eda188b0aa269d3b402bddf">eonc::getBundleSize</a></div><div class="ttdeci">int getBundleSize()</div><div class="ttdef"><b>Definition</b> <a href="Bundling_8cpp_source.html#l00027">Bundling.cpp:27</a></div></div>
 <div class="ttc" id="anamespaceeonc_html_a322a9699c5acfa6ff263a68e76c3011c"><div class="ttname"><a href="namespaceeonc.html#a322a9699c5acfa6ff263a68e76c3011c">eonc::provenanceForJob</a></div><div class="ttdeci">JobResultProvenance provenanceForJob(const Parameters &amp;params, const Potential *potential)</div><div class="ttdoc">Optimizer backend, engine identity, rgpot pin, and xts ABI from a job.</div><div class="ttdef"><b>Definition</b> <a href="JobResultProvenance_8cpp_source.html#l00045">JobResultProvenance.cpp:45</a></div></div>
-<div class="ttc" id="anamespaceeonc_html_a968ff6a4c1d4936e710e6fd3d108a7f9"><div class="ttname"><a href="namespaceeonc.html#a968ff6a4c1d4936e710e6fd3d108a7f9">eonc::commandLine</a></div><div class="ttdeci">void commandLine(int argc, char **argv)</div><div class="ttdef"><b>Definition</b> <a href="CommandLine_8cpp_source.html#l00100">CommandLine.cpp:100</a></div></div>
 <div class="ttc" id="anamespaceeonc_html_ac546b01c933b83b114fa0e53ff93ed9d"><div class="ttname"><a href="namespaceeonc.html#ac546b01c933b83b114fa0e53ff93ed9d">eonc::enableFPE</a></div><div class="ttdeci">void enableFPE()</div><div class="ttdef"><b>Definition</b> <a href="fpe__handler_8cpp_source.html#l00559">fpe_handler.cpp:559</a></div></div>
 <div class="ttc" id="anamespaceeonc_html_adebcdc96c8ae2e669e84843e070fc379a7ce58f798b6fb341e7f66d164a9d4c74"><div class="ttname"><a href="namespaceeonc.html#adebcdc96c8ae2e669e84843e070fc379a7ce58f798b6fb341e7f66d164a9d4c74">eonc::JobType::Nudged_Elastic_Band</a></div><div class="ttdeci">@ Nudged_Elastic_Band</div><div class="ttdef"><b>Definition</b> <a href="BaseStructures_8h_source.html#l00091">BaseStructures.h:91</a></div></div>
 <div class="ttc" id="anamespaceeonc_html_adebcdc96c8ae2e669e84843e070fc379a9fc45f090022ce2dfd190f63f008f36d"><div class="ttname"><a href="namespaceeonc.html#adebcdc96c8ae2e669e84843e070fc379a9fc45f090022ce2dfd190f63f008f36d">eonc::JobType::Process_Search</a></div><div class="ttdeci">@ Process_Search</div><div class="ttdef"><b>Definition</b> <a href="BaseStructures_8h_source.html#l00080">BaseStructures.h:80</a></div></div>
 <div class="ttc" id="anamespaceeonc_html_adebcdc96c8ae2e669e84843e070fc379aaff099e938d23e84611548dcfd6be790"><div class="ttname"><a href="namespaceeonc.html#adebcdc96c8ae2e669e84843e070fc379aaff099e938d23e84611548dcfd6be790">eonc::JobType::GP_Surrogate</a></div><div class="ttdeci">@ GP_Surrogate</div><div class="ttdef"><b>Definition</b> <a href="BaseStructures_8h_source.html#l00098">BaseStructures.h:98</a></div></div>
 <div class="ttc" id="anamespaceeonc_html_adebcdc96c8ae2e669e84843e070fc379ab8dec34ded54db4ac86e3883ed47661f"><div class="ttname"><a href="namespaceeonc.html#adebcdc96c8ae2e669e84843e070fc379ab8dec34ded54db4ac86e3883ed47661f">eonc::JobType::Saddle_Search</a></div><div class="ttdeci">@ Saddle_Search</div><div class="ttdef"><b>Definition</b> <a href="BaseStructures_8h_source.html#l00081">BaseStructures.h:81</a></div></div>
+<div class="ttc" id="anamespaceeonc_html_af82bae9beac10f67ab78158a514fef62"><div class="ttname"><a href="namespaceeonc.html#af82bae9beac10f67ab78158a514fef62">eonc::commandLine</a></div><div class="ttdeci">bool commandLine(int argc, char **argv)</div><div class="ttdoc">Runs what the arguments ask for.</div><div class="ttdef"><b>Definition</b> <a href="CommandLine_8cpp_source.html#l00100">CommandLine.cpp:100</a></div></div>
 <div class="ttc" id="astructeonc_1_1JobResultProvenance_html"><div class="ttname"><a href="structeonc_1_1JobResultProvenance.html">eonc::JobResultProvenance</a></div><div class="ttdoc">Optimizer, xtsci, eindir, and rgpot identity carried on a JobResult.</div><div class="ttdef"><b>Definition</b> <a href="JobResult_8h_source.html#l00035">JobResult.h:35</a></div></div>
 <div class="ttc" id="astructeonc_1_1dimer__options__t_html_a6f6d0635a8b6021f75e0df4175e54084"><div class="ttname"><a href="structeonc_1_1dimer__options__t.html#a6f6d0635a8b6021f75e0df4175e54084">eonc::dimer_options_t::remove_rotation</a></div><div class="ttdeci">bool remove_rotation</div><div class="ttdef"><b>Definition</b> <a href="ParametersOptions_8h_source.html#l00440">ParametersOptions.h:440</a></div></div>
 <div class="ttc" id="astructeonc_1_1gpr__dimer__options__t_1_1prune__params__t_html_a9411b70e8d432fcfef0a9574b6998b30"><div class="ttname"><a href="structeonc_1_1gpr__dimer__options__t_1_1prune__params__t.html#a9411b70e8d432fcfef0a9574b6998b30">eonc::gpr_dimer_options_t::prune_params_t::use_prune</a></div><div class="ttdeci">bool use_prune</div><div class="ttdef"><b>Definition</b> <a href="ParametersOptions_8h_source.html#l00488">ParametersOptions.h:488</a></div></div>
@@ -1049,16 +1052,16 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="ClientEON_8cpp_source.html#l00743">743</a> of file <a class="el" href="ClientEON_8cpp_source.html">ClientEON.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  743</span>                                {</div>
-<div class="line"><span class="lineno">  744</span>  <span class="keywordflow">try</span> {</div>
-<div class="line"><span class="lineno">  745</span>    <span class="keywordflow">return</span> <a class="code hl_function" href="#a1ac5a1da054827100537797f62353b1b">eonClientMain</a>(argc, argv);</div>
-<div class="line"><span class="lineno">  746</span>  } <span class="keywordflow">catch</span> (<span class="keyword">const</span> std::exception &amp;e) {</div>
-<div class="line"><span class="lineno">  747</span>    <span class="keywordflow">return</span> reportFatal(e.what());</div>
-<div class="line"><span class="lineno">  748</span>  } <span class="keywordflow">catch</span> (...) {</div>
-<div class="line"><span class="lineno">  749</span>    <span class="keywordflow">return</span> reportFatal(<span class="stringliteral">&quot;exception of unknown type&quot;</span>);</div>
-<div class="line"><span class="lineno">  750</span>  }</div>
-<div class="line"><span class="lineno">  751</span>}</div>
+<p class="definition">Definition at line <a class="el" href="ClientEON_8cpp_source.html#l00746">746</a> of file <a class="el" href="ClientEON_8cpp_source.html">ClientEON.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  746</span>                                {</div>
+<div class="line"><span class="lineno">  747</span>  <span class="keywordflow">try</span> {</div>
+<div class="line"><span class="lineno">  748</span>    <span class="keywordflow">return</span> <a class="code hl_function" href="#a1ac5a1da054827100537797f62353b1b">eonClientMain</a>(argc, argv);</div>
+<div class="line"><span class="lineno">  749</span>  } <span class="keywordflow">catch</span> (<span class="keyword">const</span> std::exception &amp;e) {</div>
+<div class="line"><span class="lineno">  750</span>    <span class="keywordflow">return</span> reportFatal(e.what());</div>
+<div class="line"><span class="lineno">  751</span>  } <span class="keywordflow">catch</span> (...) {</div>
+<div class="line"><span class="lineno">  752</span>    <span class="keywordflow">return</span> reportFatal(<span class="stringliteral">&quot;exception of unknown type&quot;</span>);</div>
+<div class="line"><span class="lineno">  753</span>  }</div>
+<div class="line"><span class="lineno">  754</span>}</div>
 <div class="ttc" id="aClientEON_8cpp_html_a1ac5a1da054827100537797f62353b1b"><div class="ttname"><a href="#a1ac5a1da054827100537797f62353b1b">eonClientMain</a></div><div class="ttdeci">static int eonClientMain(int argc, char **argv)</div><div class="ttdef"><b>Definition</b> <a href="ClientEON_8cpp_source.html#l00171">ClientEON.cpp:171</a></div></div>
 </div><!-- fragment -->
 </div>

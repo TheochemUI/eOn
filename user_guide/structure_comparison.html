@@ -30,8 +30,8 @@
   <meta property="og:title" content="Structure comparison"/>
     <meta name="twitter:card" content="summary"/>
   
-<meta name="description" content="job = structure_comparison reads matter1.con and matter2.con. It writes results.dat with match, distance, and per_atom_norm.">
-<meta property="og:description" content="job = structure_comparison reads matter1.con and matter2.con. It writes results.dat with match, distance, and per_atom_norm.">
+<meta name="description" content="job = structure_comparison reads matter1.con and matter2.con. It writes results.dat with match, distance, and per_atom_norm. It also writes the...">
+<meta property="og:description" content="job = structure_comparison reads matter1.con and matter2.con. It writes results.dat with match, distance, and per_atom_norm. It also writes the...">
 <meta property="og:title" content="Structure comparison | eOn">
 <meta property="og:image" content="https://eondocs.org/_static/og-card.png">
 <meta property="og:image:width" content="1200">
@@ -40,7 +40,7 @@
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Structure comparison | eOn">
-<meta name="twitter:description" content="job = structure_comparison reads matter1.con and matter2.con. It writes results.dat with match, distance, and per_atom_norm.">
+<meta name="twitter:description" content="job = structure_comparison reads matter1.con and matter2.con. It writes results.dat with match, distance, and per_atom_norm. It also writes the...">
 <meta name="twitter:image" content="https://eondocs.org/_static/og-card.png">
 <meta name="twitter:image:alt" content="eOn: Long-timescale atomistic kinetics and saddle searches">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://research.rgoswami.me/#person","name":"Rohit Goswami","url":"https://research.rgoswami.me/","identifier":"https://orcid.org/0000-0002-2393-8056","sameAs":["https://rgoswami.me/","https://research.rgoswami.me/","https://orcid.org/0000-0002-2393-8056","https://github.com/HaoZeke","https://scholar.google.com/citations?user=36gIdJMAAAAJ","https://bsky.app/profile/rgoswami.me"]},{"@type":"SoftwareSourceCode","@id":"https://eondocs.org/#software","name":"eOn","description":"Long-timescale atomistic kinetics, adaptive kinetic Monte Carlo (aKMC), nudged elastic band (NEB), and saddle-point searches.","version":"3.9.0","url":"https://eondocs.org/","codeRepository":"https://github.com/TheochemUI/eOn","license":"https://spdx.org/licenses/BSD-3-Clause","identifier":"https://doi.org/10.5281/zenodo.18529495","programmingLanguage":["C++","Python","Fortran","C"],"author":[{"@id":"https://research.rgoswami.me/#person"},{"@type":"Person","name":"Sam Chill"},{"@type":"Person","name":"Graeme Henkelman"},{"@type":"Person","name":"Hannes Jonsson"}],"sameAs":["https://github.com/TheochemUI/eOn","https://pypi.org/project/eon-akmc/","https://pypi.org/project/pyeonclient/","https://doi.org/10.5281/zenodo.18529495"],"citation":[{"@id":"https://doi.org/10.1088/0965-0393/22/5/055002"},{"@id":"https://doi.org/10.1021/acs.jctc.5c00866"}]},{"@type":"ScholarlyArticle","@id":"https://doi.org/10.1088/0965-0393/22/5/055002","headline":"EON: software for long time simulations of atomic scale systems","datePublished":"2014","identifier":"https://doi.org/10.1088/0965-0393/22/5/055002","url":"https://doi.org/10.1088/0965-0393/22/5/055002","isPartOf":{"@type":"Periodical","name":"Modelling and Simulation in Materials Science and Engineering"}},{"@type":"ScholarlyArticle","@id":"https://doi.org/10.1021/acs.jctc.5c00866","headline":"Efficient Implementation of Gaussian Process Regression Accelerated Saddle Point Searches with Application to Molecular Reactions","datePublished":"2025","identifier":"https://doi.org/10.1021/acs.jctc.5c00866","url":"https://doi.org/10.1021/acs.jctc.5c00866","author":[{"@id":"https://research.rgoswami.me/#person"}],"isPartOf":{"@type":"Periodical","name":"Journal of Chemical Theory and Computation"}}]}</script>
@@ -528,14 +528,19 @@ data-aria-dark="Switch to auto color mode">
 <section id="the-client-decides-a-match">
 <h2>The client decides a match<a class="headerlink" href="#the-client-decides-a-match" title="Link to this heading">¶</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">job</span> <span class="pre">=</span> <span class="pre">structure_comparison</span></code> reads <code class="docutils literal notranslate"><span class="pre">matter1.con</span></code> and <code class="docutils literal notranslate"><span class="pre">matter2.con</span></code>. It
-writes <code class="docutils literal notranslate"><span class="pre">results.dat</span></code> with <code class="docutils literal notranslate"><span class="pre">match</span></code>, <code class="docutils literal notranslate"><span class="pre">distance</span></code>, and <code class="docutils literal notranslate"><span class="pre">per_atom_norm</span></code>.</p>
+writes <code class="docutils literal notranslate"><span class="pre">results.dat</span></code> with <code class="docutils literal notranslate"><span class="pre">match</span></code>, <code class="docutils literal notranslate"><span class="pre">distance</span></code>, and <code class="docutils literal notranslate"><span class="pre">per_atom_norm</span></code>. It also
+writes the energies of both structures and their difference, so <code class="docutils literal notranslate"><span class="pre">config.ini</span></code>
+needs a <code class="docutils literal notranslate"><span class="pre">[Potential]</span></code> section.</p>
 <p><code class="docutils literal notranslate"><span class="pre">match</span></code> follows this section. Leave <code class="docutils literal notranslate"><span class="pre">check_rotation</span></code> off and set
 <code class="docutils literal notranslate"><span class="pre">indistinguishable_atoms</span></code>. Same-element atoms may then pair in any order
 inside <code class="docutils literal notranslate"><span class="pre">distance_difference</span></code>. The pairing is one-to-one. A crossed pair
 can match. Two atoms cannot take one site. Set <code class="docutils literal notranslate"><span class="pre">check_rotation</span></code> alone
 and the client removes the centroids. It then rotates with its Kabsch
-routine and compares atoms in file order. Set both flags and the client
-compares sorted neighbor-distance lists.</p>
+routine and compares atoms in file order. A comparison in file order also
+needs the same element at each position. Set both flags and the client
+sorts, for each atom, the distances to all other atoms by element. Each atom
+needs a partner with the same element and the same distances. Mirror images
+have the same distances, so they match too.</p>
 <p><code class="docutils literal notranslate"><span class="pre">remove_translation</span></code> defaults to true. Leave <code class="docutils literal notranslate"><span class="pre">check_rotation</span></code> off. Leave
 no atom fixed on all three Cartesian components. The client then shifts
 the first structure onto the second. The shift equals the mean

@@ -95,7 +95,7 @@ var NAVTREEINDEX =
 "classeonc_1_1tunneling_1_1CyclicBlockBath.html#abd83d900a6aa1305374a892d15cdfe60",
 "engine__c__abi_8h.html",
 "library_8h.html#a3d51693ba1f7f0cb5b703b1ddead146a",
-"namespaceeonc.html#abde34b2d6455f233f19867a3e220b56c",
+"namespaceeonc.html#abdfc4b8250c5a7d87d4eaa5030194b44",
 "namespaceeonc_1_1io.html#a2b29146d14c962659dbda7d6db479c38",
 "namespaceeonc_1_1tunneling.html#aca4624a053f5076e358fb289cc20438a",
 "structParametersLoadAccess.html#a4c24a9d7d5f7a5a0387ba0623b6f87bb",
@@ -104,16 +104,16 @@ var NAVTREEINDEX =
 "structeonc_1_1ParametersLoadAccess.html#a2e3e3a7ae37e6e783e70a6b0e3e409cd",
 "structeonc_1_1PotRegistry_1_1InstanceRecord.html#abee7600b029afd083908f7e70e2344c0",
 "structeonc_1_1ase__orca__options__t.html",
-"structeonc_1_1gpr__dimer__options__t.html#ac541e49f746a8f99faa8abc6b4917e93",
-"structeonc_1_1io_1_1ConFrameMetadata.html#a1e1609724a95a29690f72798b5b51215",
-"structeonc_1_1metatomic__options__t_1_1variants__t.html#ae57f1c4d82d77f96a66c15163b94dff4",
-"structeonc_1_1neb__options__t_1_1path__initialization__t.html#a586ad387a67396e9a13eeedebfb12495",
-"structeonc_1_1optimizer__options__t_1_1refine__t.html",
-"structeonc_1_1params__ssot_1_1GeneratedDefaults.html#a8afa72c7fa7885e7008e34507b251b60",
-"structeonc_1_1piqtst_1_1RecrossingOptions.html",
-"structeonc_1_1saddle__search__options__t_1_1dynamics__t.html#a7a699ace66e17bd20faed9e7f4111567",
-"structeonc_1_1tunneling_1_1LineIntegralPath.html#a6283df75e285822e420b5982231ca701",
-"structeonc_1_1tunneling_1_1RingRigidBodies.html#ae533e10922edcf9da53cb9e758df33e3"
+"structeonc_1_1gpr__dimer__options__t.html#afc5cdfcfdfe7f3c761c85673cc4afec8",
+"structeonc_1_1io_1_1ConFrameMetadata.html#a6a6e2de824dc0e89e696aa459f831f4d",
+"structeonc_1_1mopac__options__t.html#a27d096a18bbbcac5f804f49a84b411a2",
+"structeonc_1_1neb__options__t_1_1path__initialization__t.html#aa81ebe6957b293097d436cc28deb1989",
+"structeonc_1_1optimizer__options__t_1_1sd__t.html#adfbf469d68260347ddeb9e1d5ea21fab",
+"structeonc_1_1params__ssot_1_1GeneratedDefaults.html#a92d35415add2a5ffc3472398179fb434",
+"structeonc_1_1piqtst_1_1RecrossingOptions.html#a7106fc067a77e71d36746118ed03b13f",
+"structeonc_1_1saddle__search__options__t_1_1irc__t.html#a052eb602493ce6e716172449fa5c7775",
+"structeonc_1_1tunneling_1_1PhysicalBathModel.html",
+"structeonc_1_1tunneling_1_1RingSeed.html#ac91364745094460137400db07e0866b7"
 ];
 
 const SYNCONMSG = 'click to disable panel synchronization';

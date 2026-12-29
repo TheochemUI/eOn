@@ -8,10 +8,6 @@ var annotated_dup =
       [ "detail", "namespaceeonc_1_1detail.html", [
         [ "ImagePool", "classeonc_1_1detail_1_1ImagePool.html", "classeonc_1_1detail_1_1ImagePool" ]
       ] ],
-      [ "geometry", "namespaceeonc_1_1geometry.html", [
-        [ "atom", "structeonc_1_1geometry_1_1atom.html", "structeonc_1_1geometry_1_1atom" ],
-        [ "by_atom", "structeonc_1_1geometry_1_1by__atom.html", "structeonc_1_1geometry_1_1by__atom" ]
-      ] ],
       [ "io", "namespaceeonc_1_1io.html", [
         [ "ConFrameMetadata", "structeonc_1_1io_1_1ConFrameMetadata.html", "structeonc_1_1io_1_1ConFrameMetadata" ],
         [ "ConMetadataText", "structeonc_1_1io_1_1ConMetadataText.html", "structeonc_1_1io_1_1ConMetadataText" ],

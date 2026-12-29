@@ -10,6 +10,5 @@ var searchData=
   ['bgsd_5foptions_5ft_7',['bgsd_options_t',['../structeonc_1_1bgsd__options__t.html',1,'eonc']]],
   ['bgsdobjectivefunction_8',['BGSDObjectiveFunction',['../classeonc_1_1BGSDObjectiveFunction.html',1,'eonc']]],
   ['biasedgradientsquareddescent_9',['BiasedGradientSquaredDescent',['../classeonc_1_1BiasedGradientSquaredDescent.html',1,'eonc']]],
-  ['bondboost_10',['BondBoost',['../classeonc_1_1BondBoost.html',1,'eonc']]],
-  ['by_5fatom_11',['by_atom',['../structeonc_1_1geometry_1_1by__atom.html',1,'eonc::geometry']]]
+  ['bondboost_10',['BondBoost',['../classeonc_1_1BondBoost.html',1,'eonc']]]
 ];

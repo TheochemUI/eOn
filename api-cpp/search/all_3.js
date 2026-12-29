@@ -142,6 +142,5 @@ var searchData=
   ['bundling_2ecpp_139',['Bundling.cpp',['../Bundling_8cpp.html',1,'']]],
   ['bundling_2eh_140',['Bundling.h',['../Bundling_8h.html',1,'']]],
   ['busy_141',['busy',['../structeonc_1_1CalculatorGroupUse.html#a8bcf46c9592939069a03972ccc47aa3a',1,'eonc::CalculatorGroupUse']]],
-  ['busy_5f_142',['busy_',['../classRgpotPot.html#a67b32eeeed8ee2f090b5cb0112628c0a',1,'RgpotPot']]],
-  ['by_5fatom_143',['by_atom',['../structeonc_1_1geometry_1_1by__atom.html',1,'eonc::geometry']]]
+  ['busy_5f_142',['busy_',['../classRgpotPot.html#a67b32eeeed8ee2f090b5cb0112628c0a',1,'RgpotPot']]]
 ];

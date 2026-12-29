@@ -4,7 +4,6 @@ var hierarchy =
     [ "eonc::artn_options_t", "structeonc_1_1artn__options__t.html", null ],
     [ "eonc::ase_nwchem_options_t", "structeonc_1_1ase__nwchem__options__t.html", null ],
     [ "eonc::ase_orca_options_t", "structeonc_1_1ase__orca__options__t.html", null ],
-    [ "eonc::geometry::atom", "structeonc_1_1geometry_1_1atom.html", null ],
     [ "eonc::neb_options_t::band_options_t", "structeonc_1_1neb__options__t_1_1band__options__t.html", null ],
     [ "eonc::BandSession", "classeonc_1_1BandSession.html", [
       [ "eonc::DescriptorBand", "classeonc_1_1DescriptorBand.html", null ],
@@ -15,7 +14,6 @@ var hierarchy =
     [ "eonc::basin_hopping_options_t", "structeonc_1_1basin__hopping__options__t.html", null ],
     [ "eonc::bgsd_options_t", "structeonc_1_1bgsd__options__t.html", null ],
     [ "eonc::BondBoost", "classeonc_1_1BondBoost.html", null ],
-    [ "eonc::geometry::by_atom", "structeonc_1_1geometry_1_1by__atom.html", null ],
     [ "eonc::CalculatorGroupUse", "structeonc_1_1CalculatorGroupUse.html", null ],
     [ "eonc::CancelToken", "classeonc_1_1CancelToken.html", null ],
     [ "eonc::neb::CartesianStep", "structeonc_1_1neb_1_1CartesianStep.html", null ],
