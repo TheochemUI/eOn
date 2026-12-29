@@ -1,0 +1,1 @@
+IDPP and S-IDPP initial path generation now delegate to `rgsaddle_idpp_fixed_path` and `rgsaddle_sidpp_alternating_path` when eOn is built against `rgsaddle` ABI minor 71 or newer (with automatic fallback to the host C++ loops for ZBL repulsion, partial-axis constraints, or un-reparameterized S-IDPP).

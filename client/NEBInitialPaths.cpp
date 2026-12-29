@@ -3,6 +3,7 @@
 #include "eon/IDPPObjectiveFunction.hpp"
 #include "eon/Optimizer.h"
 #include "eon/Parameters.h"
+#include <algorithm>
 #include <cmath>
 #include <filesystem>
 #include <fstream>
@@ -11,10 +12,112 @@
 #include <stdexcept>
 #include <vector>
 
+#ifdef WITH_RGSADDLE
+#include "RgsaddleStatus.h"
+#include "eon/CellEdges.h"
+#include <array>
+#include <cstdint>
+#endif
+
 #include "eon/EonLogger.h"
 namespace fs = std::filesystem;
 
 namespace eonc::helpers::neb_paths {
+
+#if defined(WITH_RGSADDLE) && RGSADDLE_ABI_MINOR >= 71
+namespace {
+
+struct RgsaddlePathSeedInputs {
+  int64_t nAtoms{0};
+  AtomMatrix reactant;
+  AtomMatrix product;
+  bool periodic{false};
+  std::array<double, 9> cell{};
+  std::vector<uint8_t> mask;
+  bool anyFixed{false};
+};
+
+// rgsaddle_idpp_fixed_path and rgsaddle_sidpp_alternating_path require
+// ABI minor 71+, matching cells when periodic, all-or-none per-atom fixed
+// masks shared between endpoints, and fixed atoms at one place under PBC.
+bool prepareRgsaddlePathSeed(const Matter &initImg, const Matter &finalImg,
+                             RgsaddlePathSeedInputs &out) {
+  rgsaddle_version_t stamp{};
+  if (rgsaddle_abi_stamp(&stamp) != RGSADDLE_OK ||
+      stamp.major != RGSADDLE_ABI_MAJOR || stamp.minor < 71) {
+    return false;
+  }
+  const long nAtoms = initImg.numberOfAtoms();
+  if (nAtoms < 1 || finalImg.numberOfAtoms() != nAtoms) {
+    return false;
+  }
+  if (initImg.getPeriodic() != finalImg.getPeriodic()) {
+    return false;
+  }
+  out.nAtoms = static_cast<int64_t>(nAtoms);
+  out.reactant = initImg.getPositions();
+  out.product = finalImg.getPositions();
+  if (!out.reactant.allFinite() || !out.product.allFinite()) {
+    return false;
+  }
+  out.periodic = initImg.getPeriodic();
+  if (out.periodic) {
+    const Matrix3d cellInit = initImg.getCell();
+    const Matrix3d cellFinal = finalImg.getCell();
+    if (!cellInit.allFinite() || !cellFinal.allFinite() ||
+        !cellInit.isApprox(cellFinal, 1.0e-10) ||
+        !(std::abs(cellInit.determinant()) > 1.0e-18)) {
+      return false;
+    }
+    const Matrix3d turned = eonc::turnNegativeEdges(cellInit).cell;
+    for (int r = 0; r < 3; ++r) {
+      for (int c = 0; c < 3; ++c) {
+        out.cell[static_cast<size_t>(3 * r + c)] = turned(r, c);
+      }
+    }
+  }
+  out.mask.assign(static_cast<size_t>(nAtoms), 0);
+  out.anyFixed = false;
+  long nFixed = 0;
+  constexpr double kSamePlace = 1.0e-10;
+  const AtomMatrix shift = initImg.pbc(out.product - out.reactant);
+  for (long j = 0; j < nAtoms; ++j) {
+    const auto m0 = initImg.getFixedMask(j);
+    const auto m1 = finalImg.getFixedMask(j);
+    const bool any = m0[0] || m0[1] || m0[2];
+    const bool all = m0[0] && m0[1] && m0[2];
+    if (m0 != m1 || any != all) {
+      return false;
+    }
+    if (all) {
+      if (shift.row(j).cwiseAbs().maxCoeff() > kSamePlace) {
+        return false;
+      }
+      out.mask[static_cast<size_t>(j)] = 1;
+      out.anyFixed = true;
+      ++nFixed;
+    }
+  }
+  return nFixed < nAtoms;
+}
+
+std::vector<Matter> buildPathFromBuffer(const Matter &initImg,
+                                        const Matter &finalImg, size_t nimgs,
+                                        const std::vector<double> &buf) {
+  const long nAtoms = initImg.numberOfAtoms();
+  const size_t stride = static_cast<size_t>(3 * nAtoms);
+  std::vector<Matter> path(nimgs + 2, initImg);
+  path.front() = Matter(initImg);
+  path.back() = Matter(finalImg);
+  for (size_t i = 1; i <= nimgs; ++i) {
+    path[i] = Matter(initImg);
+    path[i].setPositions(AtomMatrix::Map(buf.data() + i * stride, nAtoms, 3));
+  }
+  return path;
+}
+
+} // namespace
+#endif
 
 // Forward declaration of ZBL setup helper to keep code clean
 std::shared_ptr<Potential> createZBLPotential() {
@@ -111,7 +214,7 @@ MatrixXd getDistanceMatrix(const Matter &m) {
 std::vector<Matter> idppPath(const Matter &initImg, const Matter &finalImg,
                              const size_t nimgs, const Parameters &params,
                              bool use_zbl) {
-
+  requireSameAtomCount(initImg, finalImg, "reactant and product");
   auto log = eonc::log::get();
   QUILL_LOG_INFO(log, "Generating initial path using IDPP...");
   if (use_zbl) {
@@ -119,6 +222,35 @@ std::vector<Matter> idppPath(const Matter &initImg, const Matter &finalImg,
         log, "ZBL Repulsion not implemented for iterative IDPP (idppPath). "
              "Using standard IDPP.");
   }
+
+#if defined(WITH_RGSADDLE) && RGSADDLE_ABI_MINOR >= 71
+  if (!use_zbl && nimgs >= 1) {
+    RgsaddlePathSeedInputs seed;
+    const auto &initOpt = params.neb_options().initialization;
+    if (initOpt.max_iterations > 0 &&
+        prepareRgsaddlePathSeed(initImg, finalImg, seed)) {
+      const double gradTol =
+          initOpt.force_tolerance > 0.0 ? initOpt.force_tolerance : 1.0e-3;
+      const double maxMove = initOpt.max_move > 0.0 ? initOpt.max_move : 0.1;
+      const int64_t nImages = static_cast<int64_t>(nimgs + 2);
+      std::vector<double> out(
+          static_cast<size_t>(nImages * 3 * seed.nAtoms), 0.0);
+      const rgsaddle_status_t rc = rgsaddle_idpp_fixed_path(
+          nImages, seed.nAtoms, seed.reactant.data(), seed.product.data(),
+          seed.periodic ? seed.cell.data() : nullptr,
+          seed.anyFixed ? seed.mask.data() : nullptr,
+          static_cast<int64_t>(initOpt.max_iterations), gradTol, maxMove,
+          out.data());
+      if (rc == RGSADDLE_OK) {
+        QUILL_LOG_INFO(log, "IDPP path generation complete (rgsaddle).");
+        return buildPathFromBuffer(initImg, finalImg, nimgs, out);
+      }
+      QUILL_LOG_DEBUG(
+          log, "rgsaddle_idpp_fixed_path returned {}; using host IDPP.",
+          rgsaddle_status_name(rc));
+    }
+  }
+#endif
 
   // Start with a linear interpolation to get initial Cartesian coordinates
   std::vector<Matter> path = linearPath(initImg, finalImg, nimgs);
@@ -230,7 +362,7 @@ Matter interpolateImage(const Matter &A, const Matter &B, double fraction) {
 std::vector<Matter> sidppPath(const Matter &initImg, const Matter &finalImg,
                               size_t target_nimgs, const Parameters &params,
                               bool use_zbl) {
-
+  requireSameAtomCount(initImg, finalImg, "reactant and product");
   auto log = eonc::log::get();
   const auto &init = params.neb_options().initialization;
   QUILL_LOG_INFO(log,
@@ -238,6 +370,40 @@ std::vector<Matter> sidppPath(const Matter &initImg, const Matter &finalImg,
                  "alpha={:.2f}, frontier_tol={:.4f})...",
                  use_zbl ? "-ZBL" : "", target_nimgs, init.sidpp_alpha,
                  init.sidpp_frontier_tol);
+
+#if defined(WITH_RGSADDLE) && RGSADDLE_ABI_MINOR >= 71
+  if (!use_zbl && target_nimgs >= 1 && init.sidpp_reparam) {
+    RgsaddlePathSeedInputs seed;
+    const double spring = params.neb_options().spring.constant;
+    const double maxMove = init.max_move > 0.0 ? init.max_move : 0.1;
+    if (init.sidpp_alpha > 0.0 && init.sidpp_alpha < 1.0 &&
+        init.nsteps >= 0 && init.max_iterations >= 0 && spring >= 0.0 &&
+        std::isfinite(spring) && std::isfinite(init.sidpp_frontier_tol) &&
+        prepareRgsaddlePathSeed(initImg, finalImg, seed)) {
+      const int64_t nImages = static_cast<int64_t>(target_nimgs + 2);
+      std::vector<double> out(
+          static_cast<size_t>(nImages * 3 * seed.nAtoms), 0.0);
+      const rgsaddle_status_t rc = rgsaddle_sidpp_alternating_path(
+          nImages, seed.nAtoms, seed.reactant.data(), seed.product.data(),
+          seed.periodic ? seed.cell.data() : nullptr,
+          seed.anyFixed ? seed.mask.data() : nullptr, init.sidpp_alpha,
+          static_cast<int64_t>(init.nsteps),
+          static_cast<int64_t>(init.max_iterations),
+          std::max(0.0, init.sidpp_frontier_tol), maxMove, spring, out.data());
+      if (rc == RGSADDLE_OK) {
+        std::vector<Matter> path =
+            buildPathFromBuffer(initImg, finalImg, target_nimgs, out);
+        ensureDistinctAdjacentImages(path, 1.0e-6);
+        QUILL_LOG_INFO(log, "S-IDPP path generation complete (rgsaddle).");
+        return path;
+      }
+      QUILL_LOG_DEBUG(
+          log,
+          "rgsaddle_sidpp_alternating_path returned {}; using host S-IDPP.",
+          rgsaddle_status_name(rc));
+    }
+  }
+#endif
 
   // 1. Start with endpoints [Reactant, Product]
   std::vector<Matter> path;

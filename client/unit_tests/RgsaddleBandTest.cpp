@@ -14,11 +14,14 @@
 #include "../RgsaddleBandRequest.h"
 #include "TestUtils.hpp"
 #include "catch2/catch_amalgamated.hpp"
+#include "eon/NEBInitialPaths.hpp"
 #include "eon/NudgedElasticBand.h"
 #include "eon/PotRegistry.h"
 #include "eon/Potential.h"
 #include "eon/XtsciBand.h"
 #include <algorithm>
+#include <array>
+#include <cstdint>
 #include <functional>
 #include <memory>
 #include <stdexcept>
@@ -717,5 +720,107 @@ TEST_CASE("a one-row band request with an image or flags is a shape error",
   REQUIRE(request(0, -1).first == RGSADDLE_OK);
   REQUIRE(neb->path[1]->getPositions() == held);
 }
+
+#if RGSADDLE_ABI_MINOR >= 71
+TEST_CASE("IDPP and S-IDPP delegate to rgsaddle with fixed-atom masks",
+          "[neb][rgsaddle][idpp][sidpp]") {
+  rgsaddle_version_t stamp{};
+  REQUIRE(rgsaddle_abi_stamp(&stamp) == RGSADDLE_OK);
+  if (stamp.minor < 71) {
+    return;
+  }
+
+  Parameters params;
+  ParametersLoadAccess::potential_options(params).potential = PotType::LJ;
+  auto &init = ParametersLoadAccess::neb_options(params).initialization;
+  init.max_iterations = 200;
+  init.nsteps = 50;
+  init.max_move = 0.1;
+  init.force_tolerance = 1e-3;
+  init.sidpp_alpha = 0.33;
+  init.sidpp_frontier_tol = 0.01;
+  init.sidpp_reparam = true;
+  ParametersLoadAccess::neb_options(params).spring.constant = 5.0;
+
+  auto pot = eonc::helpers::sharePotential(
+      eonc::helpers::makePotential(PotType::LJ, params));
+  Matter reactant(pot, params);
+  Matter product(pot, params);
+  reactant.con2matter(std::string("reactant.con"));
+  product.con2matter(std::string("reactant.con"));
+
+  const long nAtoms = reactant.numberOfAtoms();
+  REQUIRE(nAtoms >= 4);
+  for (long j = nAtoms / 2; j < nAtoms; ++j) {
+    reactant.setFixed(j, 1);
+    product.setFixed(j, 1);
+  }
+  AtomMatrix prodPos = product.getPositions();
+  prodPos(0, 0) += 0.8;
+  prodPos(0, 1) += 0.4;
+  prodPos(1, 2) -= 0.5;
+  product.setPositions(prodPos);
+
+  const size_t nimgs = 3;
+  const auto idpp =
+      eonc::helpers::neb_paths::idppPath(reactant, product, nimgs, params);
+  REQUIRE(idpp.size() == nimgs + 2);
+  REQUIRE(idpp.front().getPositions().isApprox(reactant.getPositions(), 1e-12));
+  REQUIRE(idpp.back().getPositions().isApprox(product.getPositions(), 1e-12));
+
+  // Direct call to rgsaddle_idpp_fixed_path matches bit for bit.
+  std::vector<uint8_t> mask(static_cast<size_t>(nAtoms), 0);
+  for (long j = nAtoms / 2; j < nAtoms; ++j) {
+    mask[static_cast<size_t>(j)] = 1;
+  }
+  const Matrix3d cellMat = reactant.getCell();
+  std::array<double, 9> cell{};
+  for (int r = 0; r < 3; ++r) {
+    for (int c = 0; c < 3; ++c) {
+      cell[static_cast<size_t>(3 * r + c)] = cellMat(r, c);
+    }
+  }
+  const AtomMatrix rPos = reactant.getPositions();
+  const AtomMatrix pPos = product.getPositions();
+  std::vector<double> directIdpp(static_cast<size_t>((nimgs + 2) * 3 * nAtoms),
+                                 0.0);
+  REQUIRE(rgsaddle_idpp_fixed_path(
+              static_cast<int64_t>(nimgs + 2), static_cast<int64_t>(nAtoms),
+              rPos.data(), pPos.data(),
+              reactant.getPeriodic() ? cell.data() : nullptr, mask.data(),
+              init.max_iterations, init.force_tolerance, init.max_move,
+              directIdpp.data()) == RGSADDLE_OK);
+  for (size_t i = 1; i <= nimgs; ++i) {
+    const AtomMatrix expected = AtomMatrix::Map(
+        directIdpp.data() + i * static_cast<size_t>(3 * nAtoms), nAtoms, 3);
+    REQUIRE(idpp[i].getPositions().isApprox(expected, 1e-14));
+    for (long j = nAtoms / 2; j < nAtoms; ++j) {
+      REQUIRE(idpp[i].getPositions().row(j).isApprox(rPos.row(j), 1e-12));
+    }
+  }
+
+  const auto sidpp =
+      eonc::helpers::neb_paths::sidppPath(reactant, product, nimgs, params);
+  REQUIRE(sidpp.size() == nimgs + 2);
+  std::vector<double> directSidpp(static_cast<size_t>((nimgs + 2) * 3 * nAtoms),
+                                  0.0);
+  REQUIRE(rgsaddle_sidpp_alternating_path(
+              static_cast<int64_t>(nimgs + 2), static_cast<int64_t>(nAtoms),
+              rPos.data(), pPos.data(),
+              reactant.getPeriodic() ? cell.data() : nullptr, mask.data(),
+              init.sidpp_alpha, init.nsteps, init.max_iterations,
+              init.sidpp_frontier_tol, init.max_move,
+              params.neb_options().spring.constant,
+              directSidpp.data()) == RGSADDLE_OK);
+  for (size_t i = 1; i <= nimgs; ++i) {
+    const AtomMatrix expected = AtomMatrix::Map(
+        directSidpp.data() + i * static_cast<size_t>(3 * nAtoms), nAtoms, 3);
+    REQUIRE(sidpp[i].getPositions().isApprox(expected, 1e-14));
+    for (long j = nAtoms / 2; j < nAtoms; ++j) {
+      REQUIRE(sidpp[i].getPositions().row(j).isApprox(rPos.row(j), 1e-12));
+    }
+  }
+}
+#endif
 
 } // namespace tests
