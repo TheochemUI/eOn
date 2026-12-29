@@ -9,8 +9,6 @@ Produces a float64 TorchScript AtomisticModel that exposes:
     distinct across atoms and systems
 """
 
-from __future__ import annotations
-
 import argparse
 from typing import Dict, List, Optional
 
@@ -104,16 +102,16 @@ class AnisotropicBatchTestModel(torch.nn.Module):
 
         atom_samples = Labels(["system", "atom"], all_atom_samples_vals)
         sys_samples = Labels(["system"], all_sys_samples_vals)
-        keys = Labels("_", torch.zeros((1, 1), dtype=torch.int32, device=device))
+        keys = Labels(["_"], torch.zeros((1, 1), dtype=torch.int32, device=device))
         energy_props = Labels(
-            "energy", torch.zeros((1, 1), dtype=torch.int32, device=device)
+            ["energy"], torch.zeros((1, 1), dtype=torch.int32, device=device)
         )
         xyz_comp = Labels(
-            "xyz",
+            ["xyz"],
             torch.arange(3, dtype=torch.int32, device=device).reshape(-1, 1),
         )
         nc_props = Labels(
-            "non_conservative_force",
+            ["energy"],
             torch.zeros((1, 1), dtype=torch.int32, device=device),
         )
 
