@@ -771,9 +771,12 @@ _hwy_wrap_ok = (
     host_machine.system() != 'windows'
     and _cxx_id not in ['nvidia_hpc', 'pgi']
 )
+# allow_fallback is off so dependency('hwy') does not configure highway.wrap
+# with default CMake options (HWY_ENABLE_TESTS=ON, HWY_ENABLE_CONTRIB=ON)
+# before cmake.subproject('highway', options: hwy_opts) runs below.
 hwy_dep = dependency(
     'hwy',
-    allow_fallback: _hwy_wrap_ok,
+    allow_fallback: false,
     required: false,
     cmake_args: ['-DCMAKE_IGNORE_PREFIX_PATH=/usr;/'],
 )
