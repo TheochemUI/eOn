@@ -172,5 +172,19 @@ struct GeneratedDefaults {
   static constexpr auto GPRPOT_JITTER_VARIANCE = 0.0001;
   static constexpr auto GPRPOT_ANSWER_OUTSIDE_SUPPORT = false;
   static constexpr auto GPRPOT_PREDICT_VARIANCE = true;
+  static constexpr auto AMSEL_DISCOVER_DECIDE = false;
+  static constexpr auto AMSEL_E_MIN_INIT = 0.5;
+  static constexpr auto AMSEL_E_MIN_STEP = 0.05;
+  static constexpr auto AMSEL_E_MIN_FLOOR = 0.05;
+  static constexpr auto AMSEL_CV_THRESHOLD = 10.0;
+  static constexpr auto AMSEL_ON_ERROR = std::string_view{"fallback_single"};
+  static constexpr auto AMSEL_STATE_CONFIDENCE = std::string_view{"heuristic"};
+  static constexpr auto AMSEL_REVERSE_BARRIER_TOLERANCE = 0.02;
+  static constexpr auto AMSEL_RELEVANT_RATE_SHARE = 0.01;
+  static constexpr auto AMSEL_CATEGORY_ALPHA = 0.5;
+  static constexpr auto AMSEL_DISCOVER_WAIT_FOR_CONFIDENCE = false;
+  static constexpr auto AMSEL_DISPLACEMENT = std::string_view{"eon"};
+  static constexpr auto AMSEL_ACTIVE_ATOMS = std::string_view{"decaf_clustering"};
+  static constexpr auto AMSEL_DIRECTION_SEED = 0;
 };
 } // namespace eonc::params_ssot

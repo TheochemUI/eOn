@@ -25,6 +25,7 @@ from eon import atoms
 from eon import superbasinscheme
 from eon import askmc
 from eon import movie
+from eon import params_ssot
 def akmc(config: ConfigClass = None, steps=0):
     if config is None:
         raise TypeError("akmc requires a ConfigClass instance")
@@ -253,9 +254,16 @@ def kmc_step(current_state, states, time, kT, superbasining, steps=0, config: Co
     # A state that already meets the threshold keeps the multi-step loop.
     # discover_wait_for_confidence holds that exit back until the state meets
     # the confidence, so the table it reads is not a first saddle only.
-    discover_decide = bool(getattr(config, "amsel_discover_decide", False))
+    amsel_defaults = params_ssot.defaults_for("amsel")
+    discover_decide = bool(
+        getattr(config, "amsel_discover_decide", amsel_defaults["discover_decide"])
+    )
     wait_for_confidence = bool(
-        getattr(config, "amsel_discover_wait_for_confidence", False)
+        getattr(
+            config,
+            "amsel_discover_wait_for_confidence",
+            amsel_defaults["discover_wait_for_confidence"],
+        )
     )
     unconfident_exit_taken = False
 

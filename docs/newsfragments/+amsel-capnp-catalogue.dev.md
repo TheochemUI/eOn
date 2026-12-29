@@ -1,0 +1,1 @@
+The fourteen `[amsel]` keys and their defaults are defined in `schema/eon_params.capnp` (`AmselOptions`). The fallbacks in `eon/superbasin.py`, `eon/akmc.py`, and `eon/amsel_superbasin_gate.py` read them from the generated catalogue, and `tests/test_params_ssot.py` holds `eon/config.yaml` and `AmselConfig` to it. No default changed.

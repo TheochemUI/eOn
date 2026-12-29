@@ -5,7 +5,7 @@ Authoritative home: ``eon_schema.config.models``. The eon-akmc module
 targets and existing imports keep working.
 
 For Main, Potential, Optimizer, Structure Comparison, Process Search,
-RgpotPot, and Lineb, field names must match schema/eon_params.capnp
+RgpotPot, Lineb, GPRPot, and amsel, field names must match schema/eon_params.capnp
 (Cap'n Proto L0 SSoT). Parity is enforced by tests/test_params_ssot.py.
 """
 

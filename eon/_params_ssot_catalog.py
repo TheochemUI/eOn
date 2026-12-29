@@ -1621,6 +1621,109 @@ CATALOG = {
         }
       ],
       "struct": "StructureComparisonOptions"
+    },
+    "amsel": {
+      "fields": [
+        {
+          "capnp": "discoverDecide",
+          "default": False,
+          "ordinal": 0,
+          "snake": "discover_decide",
+          "type": "Bool"
+        },
+        {
+          "capnp": "eMinInit",
+          "default": 0.5,
+          "ordinal": 1,
+          "snake": "e_min_init",
+          "type": "Float64"
+        },
+        {
+          "capnp": "eMinStep",
+          "default": 0.05,
+          "ordinal": 2,
+          "snake": "e_min_step",
+          "type": "Float64"
+        },
+        {
+          "capnp": "eMinFloor",
+          "default": 0.05,
+          "ordinal": 3,
+          "snake": "e_min_floor",
+          "type": "Float64"
+        },
+        {
+          "capnp": "cvThreshold",
+          "default": 10.0,
+          "ordinal": 4,
+          "snake": "cv_threshold",
+          "type": "Float64"
+        },
+        {
+          "capnp": "onError",
+          "default": "fallback_single",
+          "ordinal": 5,
+          "snake": "on_error",
+          "type": "Text"
+        },
+        {
+          "capnp": "stateConfidence",
+          "default": "heuristic",
+          "ordinal": 6,
+          "snake": "state_confidence",
+          "type": "Text"
+        },
+        {
+          "capnp": "reverseBarrierTolerance",
+          "default": 0.02,
+          "ordinal": 7,
+          "snake": "reverse_barrier_tolerance",
+          "type": "Float64"
+        },
+        {
+          "capnp": "relevantRateShare",
+          "default": 0.01,
+          "ordinal": 8,
+          "snake": "relevant_rate_share",
+          "type": "Float64"
+        },
+        {
+          "capnp": "categoryAlpha",
+          "default": 0.5,
+          "ordinal": 9,
+          "snake": "category_alpha",
+          "type": "Float64"
+        },
+        {
+          "capnp": "discoverWaitForConfidence",
+          "default": False,
+          "ordinal": 10,
+          "snake": "discover_wait_for_confidence",
+          "type": "Bool"
+        },
+        {
+          "capnp": "displacement",
+          "default": "eon",
+          "ordinal": 11,
+          "snake": "displacement",
+          "type": "Text"
+        },
+        {
+          "capnp": "activeAtoms",
+          "default": "decaf_clustering",
+          "ordinal": 12,
+          "snake": "active_atoms",
+          "type": "Text"
+        },
+        {
+          "capnp": "directionSeed",
+          "default": 0,
+          "ordinal": 13,
+          "snake": "direction_seed",
+          "type": "Int64"
+        }
+      ],
+      "struct": "AmselOptions"
     }
   },
   "server_yaml_default_overrides": {

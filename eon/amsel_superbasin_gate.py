@@ -30,6 +30,8 @@ import math
 from pathlib import Path
 from typing import Any, Callable, Mapping
 
+from eon import params_ssot
+
 logger = logging.getLogger("superbasin.amsel_gate")
 
 # One status vocabulary. ``unavailable`` pairs with available false.
@@ -648,12 +650,13 @@ def _exit_process(
 
 
 def _amsel_floats(config: Any) -> dict[str, Any]:
+    defaults = params_ssot.defaults_for("amsel")
     return {
-        "e_min_init": float(getattr(config, "amsel_e_min_init", 0.5)),
-        "e_min_step": float(getattr(config, "amsel_e_min_step", 0.05)),
-        "e_min_floor": float(getattr(config, "amsel_e_min_floor", 0.05)),
-        "cv_threshold": float(getattr(config, "amsel_cv_threshold", 10.0)),
-        "on_error": str(getattr(config, "amsel_on_error", "fallback_single")),
+        "e_min_init": float(getattr(config, "amsel_e_min_init", defaults["e_min_init"])),
+        "e_min_step": float(getattr(config, "amsel_e_min_step", defaults["e_min_step"])),
+        "e_min_floor": float(getattr(config, "amsel_e_min_floor", defaults["e_min_floor"])),
+        "cv_threshold": float(getattr(config, "amsel_cv_threshold", defaults["cv_threshold"])),
+        "on_error": str(getattr(config, "amsel_on_error", defaults["on_error"])),
     }
 
 

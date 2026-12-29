@@ -359,6 +359,35 @@ struct GprPotOptions {
 }
 
 # ---------------------------------------------------------------------
+# [amsel]
+# Server-side keys of the amsel gate, confidence scores, and search
+# planning (eon/config.py reads them; the client does not). The
+# lowercase section name is the one config.ini uses. Allowed values of
+# the Text keys are listed in eon/config.yaml and
+# eon_schema.config.AmselConfig.
+# ---------------------------------------------------------------------
+
+# section: amsel
+struct AmselOptions {
+  discoverDecide @0 :Bool = false;
+  # Energy window of discover_decide in eV: first value, decrement, floor.
+  eMinInit @1 :Float64 = 0.5;
+  eMinStep @2 :Float64 = 0.05;
+  eMinFloor @3 :Float64 = 0.05;
+  cvThreshold @4 :Float64 = 10.0;
+  onError @5 :Text = "fallback_single";
+  stateConfidence @6 :Text = "heuristic";
+  # eV
+  reverseBarrierTolerance @7 :Float64 = 0.02;
+  relevantRateShare @8 :Float64 = 0.01;
+  categoryAlpha @9 :Float64 = 0.5;
+  discoverWaitForConfidence @10 :Bool = false;
+  displacement @11 :Text = "eon";
+  activeAtoms @12 :Text = "decaf_clustering";
+  directionSeed @13 :Int64 = 0;
+}
+
+# ---------------------------------------------------------------------
 # Root message: schema-backed parameters document
 # ---------------------------------------------------------------------
 struct EonParameters {
@@ -374,4 +403,5 @@ struct EonParameters {
   instanton @8 :InstantonOptions;
   lineb @9 :LinebOptions;
   gprPot @10 :GprPotOptions;
+  amsel @11 :AmselOptions;
 }

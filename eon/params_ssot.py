@@ -20,6 +20,7 @@ COVERED_YAML_SECTIONS = frozenset(
         "RgpotPot",
         "Lineb",
         "GPRPot",
+        "amsel",
     }
 )
 
