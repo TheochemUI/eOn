@@ -1,0 +1,1 @@
+Unify the client Boltzmann, Planck, and harmonic prefactor time-unit constants on exact SI 2019 / CODATA 2022 values (`8.617333262145177e-5` eV/K), matching `eon/config.yaml`, `eon-schema`, and `rgconf`.

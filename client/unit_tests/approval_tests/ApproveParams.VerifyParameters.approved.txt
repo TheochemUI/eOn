@@ -4,7 +4,7 @@ parameters
 [0] = Current Parameters are: 
 
 [Main]
-kB: 8.6173323999999996e-05
+kB: 8.61733326214517744e-05
 timeUnit: 10.1805055000000007
 job: Process_Search
 randomSeed: -1

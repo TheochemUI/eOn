@@ -12,6 +12,7 @@
 #include "eon/Prefactor.h"
 #include "eon/HelperFunctions.h"
 #include "eon/Hessian.h"
+#include "eon/PhysicalConstants.h"
 #include "eon/SafeMath.h"
 
 #include "eon/EonLogger.h"
@@ -137,6 +138,7 @@ int eonc::Prefactor::getPrefactors(const Parameters &parameters, Matter *min1,
   pref1 = 1.0;
   pref2 = 1.0;
 
+  constexpr double timeUnitS = eonc::constants::kTimeUnitFs * 1.0e-15;
   if (parameters.prefactor_options().rate == eonc::Prefactor::RATE_HTST) {
 
     // products are calculated this way in order to avoid overflow
@@ -148,19 +150,20 @@ int eonc::Prefactor::getPrefactors(const Parameters &parameters, Matter *min1,
         pref2 /= saddleFreqs[i];
       }
     }
-    pref1 = std::sqrt(pref1) / (2 * eonc::helpers::pi * 10.18e-15);
-    pref2 = std::sqrt(pref2) / (2 * eonc::helpers::pi * 10.18e-15);
+    pref1 = std::sqrt(pref1) / (2 * eonc::helpers::pi * timeUnitS);
+    pref2 = std::sqrt(pref2) / (2 * eonc::helpers::pi * timeUnitS);
   } else if (parameters.prefactor_options().rate ==
              eonc::Prefactor::RATE_QQHTST) {
-    double kB_T = parameters.main_options().temperature * 8.617332e-5; // eV
-    double h_bar = 6.582119e-16;                                       // eV*s
-    double h = 4.135667e-15;                                           // eV*s
-    double temp = (h_bar / (2.0 * kB_T));
+    const double kB_T = parameters.main_options().temperature *
+                        eonc::constants::kBoltzmannEvPerK; // eV
+    const double h_bar = eonc::constants::kHbarEvS;        // eV*s
+    const double h = eonc::constants::kPlanckEvS;          // eV*s
+    const double temp = (h_bar / (2.0 * kB_T));
 
     // (kB T / h) prod 2 sinh(minimum) / prod 2 sinh(saddle), as a sum of
     // logarithms. A sinh above an argument of 710 is infinite.
-    auto lnTwoSinh = [temp](double eigenvalue) {
-      return safemath::log_two_sinh(temp * (std::sqrt(eigenvalue) / 10.18e-15));
+    auto lnTwoSinh = [temp, timeUnitS](double eigenvalue) {
+      return safemath::log_two_sinh(temp * (std::sqrt(eigenvalue) / timeUnitS));
     };
     double lnPref1 = std::log(kB_T / h);
     double lnPref2 = lnPref1;

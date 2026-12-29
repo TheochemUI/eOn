@@ -351,7 +351,7 @@ TEST_CASE_METHOD(SaddleSearchFixture,
 
 TEST_CASE("basin hop Metropolis divides only after the uphill test",
           "[saddle_search][basin_hopping]") {
-  const double kB = 8.6173324e-5;
+  const double kB = eonc::constants::kBoltzmannEvPerK;
   const double de = 0.05;
   const double temperature = 300.0;
   using Search = eonc::BasinHoppingSaddleSearch;

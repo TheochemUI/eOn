@@ -47,7 +47,7 @@ namespace eonc {
 namespace {
 
 /// One unit of imaginary time, sqrt(amu Angstrom^2 / eV), in fs.
-constexpr double kTimeUnitFs = 10.180505717871193;
+constexpr double kTimeUnitFs = eonc::constants::kTimeUnitFs;
 
 /// Cached path energies must describe the surface used by MassWeighted::place.
 bool cachedProfileMatchesSurface(const Matter &ref, const Matter &image) {

@@ -31,16 +31,18 @@
 #include <string>
 #include <vector>
 
+#include "eon/PhysicalConstants.h"
+
 namespace eonc::tunneling {
 
 /// hbar in eV^0.5 amu^0.5 Angstrom, correctly rounded from the exact SI
 /// values (h = 6.62607015e-34 J s, e = 1.602176634e-19 C) and the CODATA
 /// 2022 dalton, 1.66053906892e-27 kg.
-inline constexpr double kHbar = 0.06465415129579072;
+inline constexpr double kHbar = eonc::constants::kHbarNatural;
 
 /// Boltzmann constant in eV / K, correctly rounded from the exact
 /// 1.380649e-23 J / K.
-inline constexpr double kBoltzmann = 8.617333262145177e-5;
+inline constexpr double kBoltzmann = eonc::constants::kBoltzmannEvPerK;
 
 /// sqrt(sum_i m_i |b_i - a_i|^2) under the minimum image of a's cell.
 double massWeightedDistance(const Matter &a, const Matter &b);

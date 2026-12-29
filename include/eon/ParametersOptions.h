@@ -12,6 +12,7 @@
 #pragma once
 
 #include "BaseStructures.h"
+#include "PhysicalConstants.h"
 #include "StructureComparisonOptions.h"
 #include <cstdint>
 #include <limits>
@@ -73,8 +74,8 @@ private:
 
 // Physical Constants
 struct constants_t {
-  double kB{8.6173324e-5};     // eV/K
-  double timeUnit{10.1805055}; // fs
+  double kB{eonc::constants::kBoltzmannEvPerK}; // eV/K
+  double timeUnit{10.1805055};                  // fs
 };
 
 // [Main] //
@@ -1111,9 +1112,9 @@ struct lineb_options_t {
   double max_move{0.2};
   double turning_width{1e-3};
   // eV^0.5 amu^0.5 Angstrom; temperature is hbar / (k_B tau).
-  // Same values as eonc::tunneling::kHbar and kBoltzmann.
-  double hbar{0.06465415129579072};
-  double boltzmann{8.617333262145177e-5}; // eV / K
+  // Same values as eonc::constants::kHbarNatural and kBoltzmannEvPerK.
+  double hbar{eonc::constants::kHbarNatural};
+  double boltzmann{eonc::constants::kBoltzmannEvPerK}; // eV / K
   long quadrature_pairs{4};
   long max_steps{1000};
   // Harmonic quantum TST replicas; 0 writes the path only (log rate NaN).

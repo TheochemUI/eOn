@@ -1250,7 +1250,7 @@ TEST_CASE("Basin hopping scaled displacement stays finite at the center",
 TEST_CASE("basin hopping Metropolis rejects uphill hops at non-positive "
           "temperature",
           "[job][basin_hopping]") {
-  const double kB = 8.6173324e-5;
+  const double kB = eonc::constants::kBoltzmannEvPerK;
   const double de = 0.05;
   const double temperature = 300.0;
   using Job = eonc::BasinHoppingJob;

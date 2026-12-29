@@ -33,7 +33,7 @@ struct DynamicsConfig {
   double andersen_tcol{0.0};
   double nose_mass{1.0};
   double langevin_friction{0.0};
-  double kB{8.6173324e-5};
+  double kB{eonc::constants::kBoltzmannEvPerK};
   double timeUnit{10.1805055};
   double temperature{300.0};
   bool write_movies{false};
