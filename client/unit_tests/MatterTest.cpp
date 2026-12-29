@@ -668,6 +668,30 @@ TEST_CASE("compare identifies identical structures", "[MatterTest]") {
   REQUIRE(m1->compare(m2) == false);
 }
 
+TEST_CASE("compare in file order checks the elements", "[MatterTest]") {
+  Parameters params;
+  ParametersLoadAccess::potential_options(params).potential = PotType::LJ;
+  const bool rotate = GENERATE(false, true);
+  ParametersLoadAccess::structure_comparison_options(params).check_rotation =
+      rotate;
+  auto pot = eonc::helpers::sharePotential(
+      eonc::helpers::makePotential(PotType::LJ, params));
+  Matter m1(pot, params);
+  m1.resize(3);
+  m1.setPeriodic(false);
+  AtomMatrix pos(3, 3);
+  pos << 0.0, 0.0, 0.0, 1.2, 0.0, 0.0, 2.4, 0.3, 0.0;
+  m1.setPositions(pos);
+  m1.setAtomicNr(0, 6);
+  m1.setAtomicNr(1, 7);
+  m1.setAtomicNr(2, 8);
+  Matter m2(m1);
+  REQUIRE(m1.compare(m2, false));
+  m2.setAtomicNr(1, 8);
+  m2.setAtomicNr(2, 7);
+  REQUIRE_FALSE(m1.compare(m2, false));
+}
+
 TEST_CASE("getKineticEnergy returns finite value", "[MatterTest]") {
   auto [m1, params] = makeLJCluster();
   double KE = m1->getKineticEnergy();
