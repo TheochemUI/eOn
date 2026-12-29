@@ -15,11 +15,16 @@
 #include "catch2/catch_amalgamated.hpp"
 #include "eon/Matter.h"
 
+#ifdef WITH_RGSADDLE
+#include <rgsaddle.h>
+#endif
+
 #include <chrono>
 #include <cmath>
 #include <filesystem>
 #include <fstream>
 #include <memory>
+#include <numbers>
 #include <sstream>
 #include <string>
 #include <string_view>
@@ -286,5 +291,65 @@ TEST_CASE("movedAtomsPct excludes reactant-frozen atoms from denominator and "
   REQUIRE(movedOnly.size() == 1);
   REQUIRE(movedOnly[0] == 1);
 }
+
+#if defined(WITH_RGSADDLE) && RGSADDLE_ABI_MINOR >= 80
+TEST_CASE("HTST prefactor delegates to rgsaddle and caches the saddle Hessian",
+          "[prefactor][rgsaddle]") {
+  rgsaddle_version_t stamp{};
+  REQUIRE(rgsaddle_abi_stamp(&stamp) == RGSADDLE_OK);
+  if (stamp.minor < 80) {
+    return;
+  }
+
+  Parameters params;
+  auto &options = ParametersLoadAccess::prefactor_options(params);
+  options.rate = eonc::Prefactor::RATE_HTST;
+  options.filter_scheme = eonc::Prefactor::FILTER_CUTOFF;
+  ParametersLoadAccess::hessian_options(params).fd_scheme = "central";
+  ParametersLoadAccess::main_options(params).finiteDifference = 1e-3;
+
+  auto pot = std::make_shared<DoubleWellPot>(2.5);
+  auto at = [&](double x) {
+    auto matter = std::make_unique<Matter>(pot, params);
+    matter->resize(1);
+    matter->setAtomicNr(0, 1);
+    matter->setMass(0, 1.0);
+    matter->setCell(Matrix3d::Identity() * 20.0);
+    AtomMatrix position(1, 3);
+    position << x, 10.0, 10.0;
+    matter->setPositions(position);
+    return matter;
+  };
+  auto min1 = at(9.0);
+  auto saddle = at(10.0);
+  auto min2 = at(11.0);
+
+  const size_t before = pot->forceCallCounter;
+  double pref1 = 0.0;
+  double pref2 = 0.0;
+  REQUIRE(eonc::Prefactor::getPrefactors(params, min1.get(), saddle.get(),
+                                         min2.get(), pref1, pref2) == 0);
+  const size_t calls = pot->forceCallCounter - before;
+
+  // Central FD on 3 DOF is 6 calls per geometry: min1 (6) + saddle (6) +
+  // min2 (6) = 18; saddle must not be re-evaluated on the second direction.
+  REQUIRE(calls == 18);
+  REQUIRE_THAT(pref2, Catch::Matchers::WithinRel(pref1, 1e-12));
+
+  // Analytical Vineyard prefactor: sqrt(4 * 2.5 * 2.5 / (2.5 * 2.5)) /
+  // (2 * pi * timeUnitS) = 2 / (2 * pi * 1.0180505717871193e-14).
+  const double expected =
+      2.0 / (2.0 * std::numbers::pi * 10.180505717871193e-15);
+  REQUIRE_THAT(pref1, Catch::Matchers::WithinRel(expected, 1e-8));
+
+  // Reject a displaced non-saddle point (positive curvature along x).
+  options.min_displacement = 0.05;
+  auto notSaddle = at(9.1);
+  double bad1 = 0.0;
+  double bad2 = 0.0;
+  REQUIRE(eonc::Prefactor::getPrefactors(params, min1.get(), notSaddle.get(),
+                                         min2.get(), bad1, bad2) == -1);
+}
+#endif
 
 } /* namespace tests */

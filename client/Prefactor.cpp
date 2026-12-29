@@ -18,10 +18,228 @@
 #include "eon/EonLogger.h"
 #include <algorithm>
 #include <cmath>
+#include <cstdint>
 #include <format>
 #include <fstream>
+#include <limits>
+#include <map>
+#include <optional>
+#include <utility>
+#include <vector>
+
+#ifdef WITH_RGSADDLE
+#include "RgsaddleStatus.h"
+#endif
 
 namespace eonc {
+
+#if defined(WITH_RGSADDLE) && RGSADDLE_ABI_MINOR >= 80
+namespace {
+
+struct VineyardSurfaceCtx {
+  Matter probe;
+  VectorXi atoms;
+  std::map<std::vector<double>, std::pair<double, std::vector<double>>> cache;
+};
+
+rgsaddle_status_t vineyardSurfaceCallback(void *user,
+                                          rgsaddle_surface_request_t *req) {
+  auto *ctx = static_cast<VineyardSurfaceCtx *>(user);
+  if (ctx == nullptr || req == nullptr || req->positions == nullptr ||
+      req->energies == nullptr || req->gradients == nullptr ||
+      req->n_images != 1) {
+    return RGSADDLE_SURFACE_FAILED;
+  }
+  const int64_t nActive = static_cast<int64_t>(ctx->atoms.size());
+  if (req->n_atoms != nActive) {
+    return RGSADDLE_SHAPE;
+  }
+  try {
+    const size_t dof = static_cast<size_t>(3 * nActive);
+    std::vector<double> key(req->positions, req->positions + dof);
+    if (const auto it = ctx->cache.find(key); it != ctx->cache.end()) {
+      req->energies[0] = it->second.first;
+      std::copy(it->second.second.begin(), it->second.second.end(),
+                req->gradients);
+      return RGSADDLE_OK;
+    }
+
+    AtomMatrix pos = ctx->probe.getPositions();
+    for (int64_t k = 0; k < nActive; ++k) {
+      const long atom = ctx->atoms(static_cast<Eigen::Index>(k));
+      pos(atom, 0) = req->positions[3 * k + 0];
+      pos(atom, 1) = req->positions[3 * k + 1];
+      pos(atom, 2) = req->positions[3 * k + 2];
+    }
+    ctx->probe.setPositions(pos);
+    const double energy = ctx->probe.getPotentialEnergy();
+    const AtomMatrix &forces = ctx->probe.getForces();
+    if (!std::isfinite(energy) || !forces.allFinite()) {
+      return RGSADDLE_NON_FINITE;
+    }
+    std::vector<double> grad(dof, 0.0);
+    for (int64_t k = 0; k < nActive; ++k) {
+      const long atom = ctx->atoms(static_cast<Eigen::Index>(k));
+      grad[static_cast<size_t>(3 * k + 0)] = -forces(atom, 0);
+      grad[static_cast<size_t>(3 * k + 1)] = -forces(atom, 1);
+      grad[static_cast<size_t>(3 * k + 2)] = -forces(atom, 2);
+    }
+    req->energies[0] = energy;
+    std::copy(grad.begin(), grad.end(), req->gradients);
+    ctx->cache.emplace(std::move(key), std::make_pair(energy, std::move(grad)));
+    return RGSADDLE_OK;
+  } catch (...) {
+    return RGSADDLE_SURFACE_FAILED;
+  }
+}
+
+std::optional<int> tryRgsaddleVineyardPrefactors(const Parameters &parameters,
+                                                 Matter *min1, Matter *saddle,
+                                                 Matter *min2,
+                                                 const VectorXi &atoms,
+                                                 double &pref1, double &pref2) {
+  if (parameters.prefactor_options().rate != eonc::Prefactor::RATE_HTST) {
+    return std::nullopt;
+  }
+  rgsaddle_version_t stamp{};
+  if (rgsaddle_abi_stamp(&stamp) != RGSADDLE_OK ||
+      stamp.major != RGSADDLE_ABI_MAJOR || stamp.minor < 80) {
+    return std::nullopt;
+  }
+  const FdScheme scheme = parseFdScheme(parameters.hessian_options().fd_scheme);
+  if (scheme != FdScheme::OneSided && scheme != FdScheme::Central) {
+    return std::nullopt;
+  }
+  if (!parameters.hessian_options().checkpoint_path.empty()) {
+    return std::nullopt;
+  }
+  const double dr = parameters.main_options().finiteDifference;
+  if (!(dr > 0.0) || !std::isfinite(dr)) {
+    return std::nullopt;
+  }
+  const long nAtoms = saddle->numberOfAtoms();
+  if (nAtoms < 1 || min1->numberOfAtoms() != nAtoms ||
+      min2->numberOfAtoms() != nAtoms || atoms.size() == 0) {
+    return std::nullopt;
+  }
+  auto pot = saddle->getPotential();
+  if (!pot || min1->getPotential() != pot || min2->getPotential() != pot) {
+    return std::nullopt;
+  }
+  // Keep cutoff-colored and batch-evaluated Hessians on the host path.
+  if (pot->hessianRange() > 0.0 || pot->supportsBatchEvaluation()) {
+    return std::nullopt;
+  }
+  if (min1->getPeriodic() != saddle->getPeriodic() ||
+      min2->getPeriodic() != saddle->getPeriodic() ||
+      min1->getCell() != saddle->getCell() ||
+      min2->getCell() != saddle->getCell() ||
+      min1->getAtomicNrs() != saddle->getAtomicNrs() ||
+      min2->getAtomicNrs() != saddle->getAtomicNrs()) {
+    return std::nullopt;
+  }
+
+  std::vector<uint8_t> isActive(static_cast<size_t>(nAtoms), 0);
+  const int64_t nActive = static_cast<int64_t>(atoms.size());
+  std::vector<double> masses(static_cast<size_t>(nActive), 0.0);
+  for (int64_t k = 0; k < nActive; ++k) {
+    const long atom = atoms(static_cast<Eigen::Index>(k));
+    if (atom < 0 || atom >= nAtoms || isActive[static_cast<size_t>(atom)]) {
+      return std::nullopt;
+    }
+    isActive[static_cast<size_t>(atom)] = 1;
+    const double m = saddle->getMass(atom);
+    if (!(m > 0.0) || !std::isfinite(m) || min1->getMass(atom) != m ||
+        min2->getMass(atom) != m) {
+      return std::nullopt;
+    }
+    masses[static_cast<size_t>(k)] = m;
+  }
+
+  // Non-active atoms must sit at identical coordinates and fixed masks across
+  // all three stationary points so one probe Matter reproduces every force.
+  const AtomMatrix pMin1 = min1->getPositions();
+  const AtomMatrix pSad = saddle->getPositions();
+  const AtomMatrix pMin2 = min2->getPositions();
+  for (long i = 0; i < nAtoms; ++i) {
+    if (min1->getFixedMask(i) != saddle->getFixedMask(i) ||
+        min2->getFixedMask(i) != saddle->getFixedMask(i)) {
+      return std::nullopt;
+    }
+    if (!isActive[static_cast<size_t>(i)]) {
+      if (pMin1.row(i) != pSad.row(i) || pMin2.row(i) != pSad.row(i)) {
+        return std::nullopt;
+      }
+    }
+  }
+
+  rgsaddle_vineyard_config_t cfg{};
+  if (rgsaddle_vineyard_config_default(&cfg) != RGSADDLE_OK) {
+    return std::nullopt;
+  }
+  cfg.step = dr;
+  cfg.difference = (scheme == FdScheme::OneSided) ? RGSADDLE_DIFFERENCE_FORWARD
+                                                  : RGSADDLE_DIFFERENCE_CENTRAL;
+  const bool stripZeroModes =
+      parameters.structure_comparison_options().check_rotation &&
+      atoms.size() == nAtoms;
+  if (stripZeroModes) {
+    const double ztol = parameters.hessian_options().zero_freq_value;
+    if (!(ztol > 0.0) || !std::isfinite(ztol)) {
+      return std::nullopt;
+    }
+    cfg.positive_tol = ztol;
+    cfg.negative_tol = ztol;
+  } else {
+    cfg.positive_tol = 0.0;
+    cfg.negative_tol = std::numeric_limits<double>::min();
+  }
+
+  auto packActive = [&](const AtomMatrix &src) {
+    std::vector<double> out(static_cast<size_t>(3 * nActive), 0.0);
+    for (int64_t k = 0; k < nActive; ++k) {
+      const long atom = atoms(static_cast<Eigen::Index>(k));
+      out[static_cast<size_t>(3 * k + 0)] = src(atom, 0);
+      out[static_cast<size_t>(3 * k + 1)] = src(atom, 1);
+      out[static_cast<size_t>(3 * k + 2)] = src(atom, 2);
+    }
+    return out;
+  };
+
+  const std::vector<double> xMin1 = packActive(pMin1);
+  const std::vector<double> xSad = packActive(pSad);
+  const std::vector<double> xMin2 = packActive(pMin2);
+
+  VineyardSurfaceCtx ctx{Matter(*saddle), atoms, {}};
+  rgsaddle_vineyard_report_t rep1{};
+  const rgsaddle_status_t rc1 =
+      rgsaddle_vineyard_fd(&cfg, nActive, xMin1.data(), xSad.data(),
+                           masses.data(), vineyardSurfaceCallback, &ctx, &rep1);
+  if (rc1 != RGSADDLE_OK || !std::isfinite(rep1.prefactor_hz)) {
+    EONC_LOG_DEBUG("[Prefactor] rgsaddle_vineyard_fd (min1->saddle) failed: {}",
+                   rgsaddle_status_name(rc1));
+    return -1;
+  }
+  rgsaddle_vineyard_report_t rep2{};
+  const rgsaddle_status_t rc2 =
+      rgsaddle_vineyard_fd(&cfg, nActive, xMin2.data(), xSad.data(),
+                           masses.data(), vineyardSurfaceCallback, &ctx, &rep2);
+  if (rc2 != RGSADDLE_OK || !std::isfinite(rep2.prefactor_hz)) {
+    EONC_LOG_DEBUG("[Prefactor] rgsaddle_vineyard_fd (min2->saddle) failed: {}",
+                   rgsaddle_status_name(rc2));
+    return -1;
+  }
+  pref1 = rep1.prefactor_hz;
+  pref2 = rep2.prefactor_hz;
+  EONC_LOG_DEBUG(
+      "[Prefactor] (rgsaddle) reactant to product prefactor: {:.3e}", pref1);
+  EONC_LOG_DEBUG(
+      "[Prefactor] (rgsaddle) product to reactant prefactor: {:.3e}", pref2);
+  return 0;
+}
+
+} // namespace
+#endif
 
 int eonc::Prefactor::getPrefactors(const Parameters &parameters, Matter *min1,
                                    Matter *saddle, Matter *min2, double &pref1,
@@ -46,6 +264,14 @@ int eonc::Prefactor::getPrefactors(const Parameters &parameters, Matter *min1,
     EONC_LOG_ERROR("[Prefactor] no moved atoms");
     return -1;
   }
+
+#if defined(WITH_RGSADDLE) && RGSADDLE_ABI_MINOR >= 80
+  if (const auto delegated = tryRgsaddleVineyardPrefactors(
+          parameters, min1, saddle, min2, atoms, pref1, pref2);
+      delegated.has_value()) {
+    return *delegated;
+  }
+#endif
 
   // calculate min1 frequencies
   Hessian hessian(parameters, min1);

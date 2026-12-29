@@ -1,0 +1,1 @@
+Harmonic (`htst`) Vineyard prefactor evaluation now delegates to `rgsaddle_vineyard_fd` when eOn is built against `rgsaddle` ABI minor 80 or newer, caching the saddle finite-difference Hessian across the forward and reverse prefactor calls and preserving the host path for `qqhtst`, fourth-order stencils, checkpointed, cutoff-colored, or batch-evaluated Hessians.
