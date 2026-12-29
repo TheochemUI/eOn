@@ -913,120 +913,120 @@ void MetatomicPotential::forceBatchNative(long nSystems, long nAtoms,
       systems.push_back(system);
     }
 
-    c10::Dict<torch::IValue, torch::IValue> dict_output;
-    metatensor_torch::TensorMap output_map;
+    std::vector<torch::Tensor> pass_forces;
     try {
       auto ivalue_output = this->model_.forward({
           systems,
           evaluations_options_,
           this->check_consistency_,
       });
-      dict_output = ivalue_output.toGenericDict();
-      output_map = dict_output.at(this->energy_key_)
-                       .toCustomClass<metatensor_torch::TensorMapHolder>();
+      auto dict_output = ivalue_output.toGenericDict();
+      auto output_map = dict_output.at(this->energy_key_)
+                            .toCustomClass<metatensor_torch::TensorMapHolder>();
+
+      if (this->uncertainty_threshold_ > 0 && i_pass == 0) {
+        try {
+          if (dict_output.contains(this->energy_uncertainty_key_)) {
+            auto uncertainty_map =
+                dict_output.at(this->energy_uncertainty_key_)
+                    .toCustomClass<metatensor_torch::TensorMapHolder>();
+            auto uncertainty_block =
+                metatensor_torch::TensorMapHolder::block_by_id(uncertainty_map,
+                                                               0);
+            auto uq_samples = uncertainty_block->samples();
+            auto uq_vals = uncertainty_block->values().to(torch::kCPU);
+            if (uq_samples->size() > 0 && uq_vals.numel() > 0) {
+              auto uq_rows = uq_vals.reshape({uq_samples->size(), -1});
+              auto sys_col = uq_samples->column("system").to(torch::kCPU);
+              auto atom_col = uq_samples->column("atom").to(torch::kCPU);
+              for (long s = 0; s < nSystems; ++s) {
+                auto mask = (sys_col == s);
+                auto sys_uq_rows = uq_rows.index({mask});
+                auto sys_uq_flat = sys_uq_rows.reshape({-1});
+                if (variances != nullptr && sys_uq_flat.numel() > 0) {
+                  try {
+                    variances[s] =
+                        sys_uq_flat.to(torch::kFloat64).mean().item<double>();
+                  } catch (...) {
+                    QUILL_LOG_DEBUG(
+                        m_log,
+                        "[MetatomicPotential] Failed to compute mean "
+                        "uncertainty for system {}.",
+                        s);
+                  }
+                }
+                if (sys_uq_rows.size(0) > 0) {
+                  auto atoms_above =
+                      (sys_uq_rows > this->uncertainty_threshold_)
+                          .any(/*dim=*/1);
+                  if (torch::any(atoms_above).item<bool>()) {
+                    auto atom_indices_above =
+                        atom_col.index({mask}).index({atoms_above});
+                    QUILL_LOG_WARNING(
+                        m_log,
+                        "[MetatomicPotential] System {}: the uncertainty on "
+                        "atomic energies for {} are larger than the threshold "
+                        "of {}. (Key: {}) Be careful when analyzing the "
+                        "results, and consider retraining the model to better "
+                        "describe these configurations.",
+                        s, format_atom_indices(atom_indices_above),
+                        this->uncertainty_threshold_,
+                        this->energy_uncertainty_key_);
+                  }
+                }
+              }
+            }
+          }
+        } catch (const std::exception &e) {
+          QUILL_LOG_WARNING(m_log, "[MetatomicPotential] Failed to check {}: {}",
+                            this->energy_uncertainty_key_, e.what());
+        }
+      }
+
+      // Extract per-system energies by matching the "system" sample column for
+      // both per-atom (["system", "atom"]) and per-system (["system"]) outputs.
+      auto energy_block =
+          metatensor_torch::TensorMapHolder::block_by_id(output_map, 0);
+      auto energy_values = energy_block->values();
+      auto samples = energy_block->samples();
+      if (samples->size() == 0) {
+        throw std::runtime_error(
+            "[MetatomicPotential] Empty energy output in batched forward");
+      }
+      auto system_col = samples->column("system").to(torch::kCPU);
+      auto row_energies =
+          energy_values.reshape({samples->size(), -1}).to(torch::kCPU);
+      for (long s = 0; s < nSystems; ++s) {
+        auto mask = (system_col == s);
+        auto sys_e = row_energies.index({mask});
+        if (sys_e.numel() == 0) {
+          throw std::runtime_error(
+              "[MetatomicPotential] Missing energy output for system " +
+              std::to_string(s));
+        }
+        energy_acc[static_cast<size_t>(s)] += sys_e.sum().item<double>();
+      }
+
+      if (use_nc) {
+        auto nc_map = dict_output.at(this->nc_forces_key_)
+                          .toCustomClass<metatensor_torch::TensorMapHolder>();
+        pass_forces = extract_nc_forces_batch(nc_map, nSystems, nAtoms);
+      } else {
+        energy_values.sum().backward();
+        pass_forces.resize(static_cast<size_t>(nSystems));
+        for (long s = 0; s < nSystems; ++s) {
+          auto positions_grad = pos_tensors[static_cast<size_t>(s)].grad();
+          pass_forces[static_cast<size_t>(s)] =
+              positions_grad.defined()
+                  ? (-positions_grad).to(torch::kCPU).to(torch::kFloat64)
+                  : torch::zeros({nAtoms, 3}, f64_options);
+        }
+      }
     } catch (const std::exception &e) {
       QUILL_LOG_ERROR(
           m_log, "[MetatomicPotential] Batched model evaluation failed: {}",
           e.what());
       throw;
-    }
-
-    if (this->uncertainty_threshold_ > 0 && i_pass == 0) {
-      try {
-        if (dict_output.contains(this->energy_uncertainty_key_)) {
-          auto uncertainty_map =
-              dict_output.at(this->energy_uncertainty_key_)
-                  .toCustomClass<metatensor_torch::TensorMapHolder>();
-          auto uncertainty_block =
-              metatensor_torch::TensorMapHolder::block_by_id(uncertainty_map,
-                                                             0);
-          auto uq_samples = uncertainty_block->samples();
-          auto uq_vals = uncertainty_block->values().to(torch::kCPU);
-          if (uq_samples->size() > 0 && uq_vals.numel() > 0) {
-            auto uq_rows = uq_vals.reshape({uq_samples->size(), -1});
-            auto sys_col = uq_samples->column("system").to(torch::kCPU);
-            auto atom_col = uq_samples->column("atom").to(torch::kCPU);
-            for (long s = 0; s < nSystems; ++s) {
-              auto mask = (sys_col == s);
-              auto sys_uq_rows = uq_rows.index({mask});
-              auto sys_uq_flat = sys_uq_rows.reshape({-1});
-              if (variances != nullptr && sys_uq_flat.numel() > 0) {
-                try {
-                  variances[s] =
-                      sys_uq_flat.to(torch::kFloat64).mean().item<double>();
-                } catch (...) {
-                  QUILL_LOG_DEBUG(m_log,
-                                  "[MetatomicPotential] Failed to compute mean "
-                                  "uncertainty for system {}.",
-                                  s);
-                }
-              }
-              if (sys_uq_rows.size(0) > 0) {
-                auto atoms_above =
-                    (sys_uq_rows > this->uncertainty_threshold_).any(/*dim=*/1);
-                if (torch::any(atoms_above).item<bool>()) {
-                  auto atom_indices_above =
-                      atom_col.index({mask}).index({atoms_above});
-                  QUILL_LOG_WARNING(
-                      m_log,
-                      "[MetatomicPotential] System {}: the uncertainty on "
-                      "atomic energies for {} are larger than the threshold of "
-                      "{}. (Key: {}) Be careful when analyzing the results, "
-                      "and consider retraining the model to better describe "
-                      "these configurations.",
-                      s, format_atom_indices(atom_indices_above),
-                      this->uncertainty_threshold_,
-                      this->energy_uncertainty_key_);
-                }
-              }
-            }
-          }
-        }
-      } catch (const std::exception &e) {
-        QUILL_LOG_WARNING(m_log, "[MetatomicPotential] Failed to check {}: {}",
-                          this->energy_uncertainty_key_, e.what());
-      }
-    }
-
-    // Extract per-system energies by matching the "system" sample column for
-    // both per-atom (["system", "atom"]) and per-system (["system"]) outputs.
-    auto energy_block =
-        metatensor_torch::TensorMapHolder::block_by_id(output_map, 0);
-    auto energy_values = energy_block->values();
-    auto samples = energy_block->samples();
-    if (samples->size() == 0) {
-      throw std::runtime_error(
-          "[MetatomicPotential] Empty energy output in batched forward");
-    }
-    auto system_col = samples->column("system").to(torch::kCPU);
-    auto row_energies =
-        energy_values.reshape({samples->size(), -1}).to(torch::kCPU);
-    for (long s = 0; s < nSystems; ++s) {
-      auto mask = (system_col == s);
-      auto sys_e = row_energies.index({mask});
-      if (sys_e.numel() == 0) {
-        throw std::runtime_error(
-            "[MetatomicPotential] Missing energy output for system " +
-            std::to_string(s));
-      }
-      energy_acc[static_cast<size_t>(s)] += sys_e.sum().item<double>();
-    }
-
-    std::vector<torch::Tensor> pass_forces;
-    if (use_nc) {
-      auto nc_map = dict_output.at(this->nc_forces_key_)
-                        .toCustomClass<metatensor_torch::TensorMapHolder>();
-      pass_forces = extract_nc_forces_batch(nc_map, nSystems, nAtoms);
-    } else {
-      energy_values.sum().backward();
-      pass_forces.resize(static_cast<size_t>(nSystems));
-      for (long s = 0; s < nSystems; ++s) {
-        auto positions_grad = pos_tensors[static_cast<size_t>(s)].grad();
-        pass_forces[static_cast<size_t>(s)] =
-            positions_grad.defined()
-                ? (-positions_grad).to(torch::kCPU).to(torch::kFloat64)
-                : torch::zeros({nAtoms, 3}, f64_options);
-      }
     }
 
     for (long s = 0; s < nSystems; ++s) {
