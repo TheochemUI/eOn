@@ -807,7 +807,7 @@ if not _hwy_use and _hwy_wrap_ok
         'HWY_ENABLE_INSTALL': 'OFF',
         'HWY_SYSTEM_GTEST': 'OFF',
         'BUILD_TESTING': 'OFF',
-        'HWY_ENABLE_CONTRIB': 'ON',
+        'HWY_ENABLE_CONTRIB': 'OFF',
     })
     hwy_proj = cmake.subproject('highway', required: false, options: hwy_opts)
     if hwy_proj.found()
@@ -1714,12 +1714,24 @@ else
             ),
         )
     endif
+    # The subproject configures rgpot with with_rpc_client_only=false, so the
+    # umbrella librgpot already link_wholes ptlrpc, nwchempot, and cpmdpot.
+    # Keep only their generated headers, include paths, and compile defines
+    # so targets do not link a second copy of the convenience archives.
     if get_option('with_serve')
-        ptlrpc_dep = _rgpot_proj.get_variable('ptlrpc_dep')
+        ptlrpc_dep = _rgpot_proj.get_variable('ptlrpc_hdr_dep')
     endif
     if not is_windows
-        nwchempot_dep = _rgpot_proj.get_variable('nwchempot_dep')
-        cpmdpot_dep = _rgpot_proj.get_variable('cpmdpot_dep')
+        nwchempot_dep = _rgpot_proj.get_variable('nwchempot_dep').partial_dependency(
+            compile_args: true,
+            includes: true,
+            sources: true,
+        )
+        cpmdpot_dep = _rgpot_proj.get_variable('cpmdpot_dep').partial_dependency(
+            compile_args: true,
+            includes: true,
+            sources: true,
+        )
     endif
 endif
 _deps += [rgpot_dep]
@@ -3158,7 +3170,7 @@ if get_option('with_tests')
         if _rgpot_from_pkg
             _coverage_schema_dep = _rgpot_pkg
         else
-            _coverage_schema_dep = _rgpot_proj.get_variable('ptlrpc_dep')
+            _coverage_schema_dep = _rgpot_proj.get_variable('ptlrpc_hdr_dep')
         endif
         if not _coverage_schema_dep.found()
             error('CPMD interface coverage requires the rgpot RPC schema dependency')
@@ -3173,8 +3185,16 @@ if get_option('with_tests')
         )
     endif
 
+    _sanitize = get_option('b_sanitize')
+    _timeout_scale = 1
+    if 'thread' in _sanitize
+        _timeout_scale = 8
+    elif _sanitize != 'none'
+        _timeout_scale = 3
+    endif
+
     foreach test : test_array
-        test_timeout = test.get(3, 30)
+        test_timeout = test.get(3, 30) * _timeout_scale
         _case_env = _test_env
         _case_depends = []
         if _have_readcon_dll_beside
