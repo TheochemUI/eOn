@@ -410,6 +410,138 @@ TEST_CASE("The one-dimensional levels of a double well match a fine grid",
       std::invalid_argument);
 }
 
+TEST_CASE("Banded dvrLevels matches dense pentadiagonal reference across "
+          "double-well regimes and stays fast at kDvrMaxPoints",
+          "[Tunneling]") {
+  auto denseReference = [](const std::function<double(double)> &v,
+                           double sReactant, double sProduct, double sTop,
+                           double hwReactant, double hwProduct) {
+    const double ellR = kHbar / std::sqrt(hwReactant);
+    const double ellP = kHbar / std::sqrt(hwProduct);
+    const double lo = sReactant - kDvrPadLengths * ellR;
+    const double hi = sProduct + kDvrPadLengths * ellP;
+    const long n = std::clamp<long>(
+        static_cast<long>(std::ceil((hi - lo) * kDvrPointsPerLength /
+                                    std::min(ellR, ellP))) +
+            1,
+        64, kDvrMaxPoints);
+    const double h = (hi - lo) / static_cast<double>(n - 1);
+    const double c = kHbar * kHbar / (2.0 * h * h);
+    Eigen::MatrixXd hmat = Eigen::MatrixXd::Zero(n, n);
+    for (long i = 0; i < n; ++i) {
+      hmat(i, i) = v(lo + static_cast<double>(i) * h) + 2.5 * c;
+      if (i + 1 < n) {
+        hmat(i, i + 1) = hmat(i + 1, i) = -4.0 * c / 3.0;
+      }
+      if (i + 2 < n) {
+        hmat(i, i + 2) = hmat(i + 2, i) = c / 12.0;
+      }
+    }
+    const Eigen::SelfAdjointEigenSolver<Eigen::MatrixXd> es(hmat);
+    Eigen::Matrix2d side = Eigen::Matrix2d::Zero();
+    for (long i = 0; i < n && lo + static_cast<double>(i) * h < sTop; ++i) {
+      const double a = es.eigenvectors()(i, 0);
+      const double b = es.eigenvectors()(i, 1);
+      side(0, 0) += a * a;
+      side(0, 1) += a * b;
+      side(1, 1) += b * b;
+    }
+    side(1, 0) = side(0, 1);
+    const Eigen::SelfAdjointEigenSolver<Eigen::Matrix2d> rotation(side);
+    const double cosine = rotation.eigenvectors()(0, 1);
+    const double sine = rotation.eigenvectors()(1, 1);
+    Levels out;
+    out.gap = es.eigenvalues()(1) - es.eigenvalues()(0);
+    out.asymmetry = out.gap * (cosine * cosine - sine * sine);
+    out.delta0 = 2.0 * out.gap * std::abs(cosine * sine);
+    return out;
+  };
+
+  // Symmetric, mildly tilted, strongly asymmetric, and large negative energy
+  // offset cases on identical 4th-order pentadiagonal grids.
+  const double v0 = 0.12;
+  for (double eps : {0.0, 1e-6, 1e-4, 1e-3, 5e-2}) {
+    for (double offset : {0.0, -500.0}) {
+      CAPTURE(eps, offset);
+      auto v = [&](double x) {
+        return offset + v0 * (x * x - 1.0) * (x * x - 1.0) + 0.5 * eps * x;
+      };
+      const double xl = tiltedRoot(v0, eps, -1.0);
+      const double xr = tiltedRoot(v0, eps, 1.0);
+      const double top = tiltedRoot(v0, eps, 0.0);
+      auto hw = [&](double x) {
+        return kHbar * std::sqrt(v0 * (12.0 * x * x - 4.0));
+      };
+      const Levels got = dvrLevels(v, xl, xr, top, hw(xl), hw(xr));
+      const Levels ref = denseReference(v, xl, xr, top, hw(xl), hw(xr));
+      REQUIRE_THAT(got.gap, WithinAbs(ref.gap, 1e-11));
+      REQUIRE_THAT(got.asymmetry, WithinAbs(ref.asymmetry, 1e-11));
+      REQUIRE_THAT(got.delta0, WithinAbs(ref.delta0, 1e-11));
+    }
+  }
+
+  // Steep outer walls and intermediate-dip multi-well profile.
+  {
+    auto v = [](double x) {
+      const double dw = 0.08 * (x * x - 1.0) * (x * x - 1.0);
+      const double dip = -0.09 * std::exp(-8.0 * x * x);
+      const double wall = 2.0 * std::pow(std::max(0.0, std::abs(x) - 1.5), 4);
+      return dw + dip + wall;
+    };
+    const double hw = kHbar * std::sqrt(0.08 * 8.0);
+    const Levels got = dvrLevels(v, -1.0, 1.0, 0.0, hw, hw);
+    const Levels ref = denseReference(v, -1.0, 1.0, 0.0, hw, hw);
+    REQUIRE_THAT(got.gap, WithinAbs(ref.gap, 1e-11));
+    REQUIRE_THAT(got.asymmetry, WithinAbs(ref.asymmetry, 1e-11));
+    REQUIRE_THAT(got.delta0, WithinAbs(ref.delta0, 1e-11));
+  }
+
+  // Heavy-atom path (Pt-scale mass-weighted span, hitting kDvrMaxPoints = 1500)
+  // with steep outer walls and a nearly degenerate symmetric double well.
+  {
+    const double sR = 0.0;
+    const double sP = 38.0; // amu^0.5 Angstrom (~Pt adatom diffusion)
+    const double sMid = 0.5 * (sR + sP);
+    const double hw = 0.015;
+    const double ell = kHbar / std::sqrt(hw);
+    const double lo = sR - kDvrPadLengths * ell;
+    const double hi = sP + kDvrPadLengths * ell;
+    const long gridPoints = std::clamp<long>(
+        static_cast<long>(std::ceil((hi - lo) * kDvrPointsPerLength / ell)) + 1,
+        64, kDvrMaxPoints);
+    REQUIRE(gridPoints == kDvrMaxPoints);
+
+    const double kWell = (hw * hw) / (kHbar * kHbar);
+    auto vHeavy = [&](double s) {
+      const double dR = s - sR;
+      const double dP = s - sP;
+      const double wellR = 0.5 * kWell * dR * dR;
+      const double wellP = 0.5 * kWell * dP * dP + 1e-4; // 0.1 meV tilt
+      return std::min(wellR, wellP);
+    };
+    const Levels lv = dvrLevels(vHeavy, sR, sP, sMid, hw, hw);
+    REQUIRE(std::isfinite(lv.gap));
+    REQUIRE(std::isfinite(lv.asymmetry));
+    REQUIRE(std::isfinite(lv.delta0));
+    REQUIRE_THAT(lv.gap, WithinAbs(1e-4, 2e-6));
+    REQUIRE_THAT(lv.asymmetry, WithinAbs(1e-4, 2e-6));
+    REQUIRE_THAT(std::hypot(lv.asymmetry, lv.delta0),
+                 WithinRel(lv.gap, 1e-12));
+
+    // Symmetric heavy-atom well (exact degeneracy to machine precision):
+    // must recover both degenerate ground states rather than jumping to E_2.
+    auto vSym = [&](double s) {
+      const double dR = s - sR;
+      const double dP = s - sP;
+      return std::min(0.5 * kWell * dR * dR, 0.5 * kWell * dP * dP);
+    };
+    const Levels lvSym = dvrLevels(vSym, sR, sP, sMid, hw, hw);
+    REQUIRE(std::isfinite(lvSym.gap));
+    REQUIRE(lvSym.gap >= 0.0);
+    REQUIRE(lvSym.gap < 1e-9);
+  }
+}
+
 TEST_CASE("The band's levels continue its wells and take sampled walls",
           "[Tunneling]") {
   // A band from minimum to minimum never sees the outer walls. Continued by

@@ -571,6 +571,290 @@ bool singleBarrier(const Profile &p) {
   return peaks == 1 && valleys == 0;
 }
 
+namespace {
+
+// Symmetric positive-definite pentadiagonal (bandwidth-2) LDL^T factorisation
+// and triangular solve, O(n) time and O(n) storage with zero fill-in.
+struct PentadiagonalLdlt {
+  long n = 0;
+  std::vector<double> d;
+  std::vector<double> l1;
+  std::vector<double> l2;
+
+  bool factor(const Eigen::VectorXd &diag, double off1, double off2) {
+    n = diag.size();
+    d.assign(static_cast<size_t>(n), 0.0);
+    l1.assign(static_cast<size_t>(n), 0.0);
+    l2.assign(static_cast<size_t>(n), 0.0);
+    for (long i = 0; i < n; ++i) {
+      const auto ui = static_cast<size_t>(i);
+      double di = diag(i);
+      if (i >= 1) {
+        di -= l1[ui - 1] * l1[ui - 1] * d[ui - 1];
+      }
+      if (i >= 2) {
+        di -= l2[ui - 2] * l2[ui - 2] * d[ui - 2];
+      }
+      if (!(di > 0.0) || !std::isfinite(di)) {
+        return false;
+      }
+      d[ui] = di;
+      const double invD = 1.0 / di;
+      if (i + 1 < n) {
+        double s1 = off1;
+        if (i >= 1) {
+          s1 -= l2[ui - 1] * l1[ui - 1] * d[ui - 1];
+        }
+        l1[ui] = s1 * invD;
+      }
+      if (i + 2 < n) {
+        l2[ui] = off2 * invD;
+      }
+    }
+    return true;
+  }
+
+  void solve(const Eigen::VectorXd &rhs, Eigen::VectorXd &out) const {
+    out.resize(n);
+    for (long i = 0; i < n; ++i) {
+      const auto ui = static_cast<size_t>(i);
+      double yi = rhs(i);
+      if (i >= 1) {
+        yi -= l1[ui - 1] * out(i - 1);
+      }
+      if (i >= 2) {
+        yi -= l2[ui - 2] * out(i - 2);
+      }
+      out(i) = yi;
+    }
+    for (long i = 0; i < n; ++i) {
+      out(i) /= d[static_cast<size_t>(i)];
+    }
+    for (long i = n - 1; i >= 0; --i) {
+      const auto ui = static_cast<size_t>(i);
+      double xi = out(i);
+      if (i + 1 < n) {
+        xi -= l1[ui] * out(i + 1);
+      }
+      if (i + 2 < n) {
+        xi -= l2[ui] * out(i + 2);
+      }
+      out(i) = xi;
+    }
+  }
+};
+
+struct LowestTwoStates {
+  double e0 = 0.0;
+  double e1 = 0.0;
+  Eigen::VectorXd u0;
+  Eigen::VectorXd u1;
+};
+
+void applyPentadiagonal(const Eigen::VectorXd &diag, double off1, double off2,
+                        const Eigen::VectorXd &x, Eigen::VectorXd &y) {
+  const long n = diag.size();
+  y.resize(n);
+  for (long i = 0; i < n; ++i) {
+    double yi = diag(i) * x(i);
+    if (i >= 1) {
+      yi += off1 * x(i - 1);
+    }
+    if (i + 1 < n) {
+      yi += off1 * x(i + 1);
+    }
+    if (i >= 2) {
+      yi += off2 * x(i - 2);
+    }
+    if (i + 2 < n) {
+      yi += off2 * x(i + 2);
+    }
+    y(i) = yi;
+  }
+}
+
+// Block shift-invert Lanczos on the SPD pentadiagonal operator A = H - vMin I,
+// with Rayleigh-Ritz on A itself. The four starting vectors span both local
+// well ground states plus global nodeless and odd modes so symmetric or nearly
+// degenerate double wells and multi-well profiles cannot miss either state.
+std::optional<LowestTwoStates>
+dvrLowestTwoBanded(const Eigen::VectorXd &diag, double off1, double off2,
+                   double c, double lo, double h, double sReactant,
+                   double sProduct, double ellR, double ellP) {
+  const long n = diag.size();
+  PentadiagonalLdlt ldlt;
+  if (!ldlt.factor(diag, off1, off2)) {
+    return std::nullopt;
+  }
+
+  constexpr long kBlockSize = 4;
+  const long maxDim = std::min<long>(n, 128);
+  Eigen::MatrixXd q(n, maxDim);
+  Eigen::MatrixXd aq(n, maxDim);
+  long m = 0;
+
+  auto appendOrthonormal = [&](Eigen::VectorXd &w, double refNorm) -> bool {
+    if (m >= maxDim || !(refNorm > 0.0) || !w.allFinite()) {
+      return false;
+    }
+    if (m > 0) {
+      // Twice-applied Gram-Schmidt (DGKS) preserves orthogonality to machine
+      // precision across block Krylov steps.
+      for (int pass = 0; pass < 2; ++pass) {
+        const Eigen::VectorXd proj = q.leftCols(m).transpose() * w;
+        w.noalias() -= q.leftCols(m) * proj;
+      }
+    }
+    const double nw = w.norm();
+    if (!(nw > 1e-12 * refNorm) || !std::isfinite(nw)) {
+      return false;
+    }
+    w /= nw;
+    q.col(m) = w;
+    Eigen::VectorXd aw;
+    applyPentadiagonal(diag, off1, off2, w, aw);
+    aq.col(m) = aw;
+    ++m;
+    return true;
+  };
+
+  Eigen::VectorXd seed(n);
+  Eigen::VectorXd filtered(n);
+  auto pushSeed = [&](const Eigen::VectorXd &raw) {
+    ldlt.solve(raw, filtered);
+    const double norm = filtered.norm();
+    appendOrthonormal(filtered, norm);
+  };
+
+  // Seed 0: harmonic ground state in the reactant well.
+  for (long i = 0; i < n; ++i) {
+    const double z = (lo + static_cast<double>(i) * h - sReactant) / ellR;
+    seed(i) = std::exp(-0.5 * z * z);
+  }
+  pushSeed(seed);
+
+  // Seed 1: harmonic ground state in the product well.
+  for (long i = 0; i < n; ++i) {
+    const double z = (lo + static_cast<double>(i) * h - sProduct) / ellP;
+    seed(i) = std::exp(-0.5 * z * z);
+  }
+  pushSeed(seed);
+
+  // Seed 2: strictly positive across the whole domain (overlaps any ground
+  // state anywhere on [lo, hi]).
+  seed.setOnes();
+  pushSeed(seed);
+
+  // Seed 3: global odd ramp across the domain.
+  for (long i = 0; i < n; ++i) {
+    seed(i) = 2.0 * static_cast<double>(i) / static_cast<double>(n - 1) - 1.0;
+  }
+  pushSeed(seed);
+
+  // Supplement with sine modes if any of the seeds collapsed into the span.
+  for (long mode = 1; m < kBlockSize && mode <= 8; ++mode) {
+    const double freq = std::numbers::pi * static_cast<double>(mode) /
+                        static_cast<double>(n + 1);
+    for (long i = 0; i < n; ++i) {
+      seed(i) = std::sin(freq * static_cast<double>(i + 1));
+    }
+    pushSeed(seed);
+  }
+
+  if (m < 2) {
+    return std::nullopt;
+  }
+
+  auto rayleighRitz = [&](LowestTwoStates &states, double &r0, double &r1,
+                          double &tol0, double &tol1) -> bool {
+    Eigen::MatrixXd hSub = q.leftCols(m).transpose() * aq.leftCols(m);
+    hSub = 0.5 * (hSub + hSub.transpose());
+    const Eigen::SelfAdjointEigenSolver<Eigen::MatrixXd> es(hSub);
+    if (es.info() != Eigen::Success || !es.eigenvalues().allFinite()) {
+      return false;
+    }
+    states.e0 = es.eigenvalues()(0);
+    states.e1 = es.eigenvalues()(1);
+    states.u0 = q.leftCols(m) * es.eigenvectors().col(0);
+    states.u1 = q.leftCols(m) * es.eigenvectors().col(1);
+    const double n0 = states.u0.norm();
+    const double n1 = states.u1.norm();
+    if (!(n0 > 0.0) || !(n1 > 0.0)) {
+      return false;
+    }
+    states.u0 /= n0;
+    states.u1 /= n1;
+    Eigen::VectorXd au0;
+    Eigen::VectorXd au1;
+    applyPentadiagonal(diag, off1, off2, states.u0, au0);
+    applyPentadiagonal(diag, off1, off2, states.u1, au1);
+    r0 = (au0 - states.e0 * states.u0).norm();
+    r1 = (au1 - states.e1 * states.u1).norm();
+    const double scale0 =
+        diag.cwiseProduct(states.u0.cwiseAbs()).norm() + 3.0 * c;
+    const double scale1 =
+        diag.cwiseProduct(states.u1.cwiseAbs()).norm() + 3.0 * c;
+    tol0 = 1e-11 * scale0;
+    tol1 = 1e-11 * scale1;
+    return true;
+  };
+
+  long blockStart = 0;
+  LowestTwoStates states;
+  double r0 = std::numeric_limits<double>::infinity();
+  double r1 = std::numeric_limits<double>::infinity();
+  double tol0 = 0.0;
+  double tol1 = 0.0;
+
+  for (long step = 1; m < maxDim; ++step) {
+    const long blockEnd = m;
+    for (long j = blockStart; j < blockEnd && m < maxDim; ++j) {
+      ldlt.solve(q.col(j), filtered);
+      const double norm = filtered.norm();
+      appendOrthonormal(filtered, norm);
+    }
+    const bool invariantSubspace = (m == blockEnd);
+    blockStart = blockEnd;
+
+    if (invariantSubspace || m >= maxDim || (step >= 2 && (step % 2 == 0))) {
+      if (!rayleighRitz(states, r0, r1, tol0, tol1)) {
+        return std::nullopt;
+      }
+      if (r0 <= tol0 && r1 <= tol1) {
+        return states;
+      }
+      if (invariantSubspace) {
+        break;
+      }
+    }
+  }
+
+  if (rayleighRitz(states, r0, r1, tol0, tol1) && r0 <= tol0 && r1 <= tol1) {
+    return states;
+  }
+  return std::nullopt;
+}
+
+LowestTwoStates dvrLowestTwoDense(const Eigen::VectorXd &diag, double off1,
+                                  double off2) {
+  const long n = diag.size();
+  MatrixXd hmat = MatrixXd::Zero(n, n);
+  for (long i = 0; i < n; ++i) {
+    hmat(i, i) = diag(i);
+    if (i + 1 < n) {
+      hmat(i, i + 1) = hmat(i + 1, i) = off1;
+    }
+    if (i + 2 < n) {
+      hmat(i, i + 2) = hmat(i + 2, i) = off2;
+    }
+  }
+  const Eigen::SelfAdjointEigenSolver<MatrixXd> es(hmat);
+  return LowestTwoStates{es.eigenvalues()(0), es.eigenvalues()(1),
+                         es.eigenvectors().col(0), es.eigenvectors().col(1)};
+}
+
+} // namespace
+
 Levels dvrLevels(const std::function<double(double)> &v, double sReactant,
                  double sProduct, double sTop, double hwReactant,
                  double hwProduct) {
@@ -590,23 +874,47 @@ Levels dvrLevels(const std::function<double(double)> &v, double sReactant,
       64, kDvrMaxPoints);
   const double h = (hi - lo) / static_cast<double>(n - 1);
   const double c = kHbar * kHbar / (2.0 * h * h);
-  MatrixXd hmat = MatrixXd::Zero(n, n);
+  const double off1 = -4.0 * c / 3.0;
+  const double off2 = c / 12.0;
+
+  // Shift V by its grid minimum so A = H - vMin I is strictly symmetric
+  // positive definite (the 4th-order Dirichlet kinetic stencil is SPD) and
+  // large constant energy offsets cancel before factoring.
+  Eigen::VectorXd vVals(n);
+  double vMin = std::numeric_limits<double>::infinity();
+  bool allFinite = true;
   for (long i = 0; i < n; ++i) {
-    hmat(i, i) = v(lo + static_cast<double>(i) * h) + 2.5 * c;
-    if (i + 1 < n) {
-      hmat(i, i + 1) = hmat(i + 1, i) = -4.0 * c / 3.0;
-    }
-    if (i + 2 < n) {
-      hmat(i, i + 2) = hmat(i + 2, i) = c / 12.0;
+    const double vi = v(lo + static_cast<double>(i) * h);
+    vVals(i) = vi;
+    if (!std::isfinite(vi)) {
+      allFinite = false;
+    } else if (vi < vMin) {
+      vMin = vi;
     }
   }
-  const Eigen::SelfAdjointEigenSolver<MatrixXd> es(hmat);
+  if (!allFinite) {
+    vMin = 0.0;
+  }
+  const Eigen::VectorXd diag = (vVals.array() - vMin) + 2.5 * c;
+
+  LowestTwoStates states;
+  if (allFinite) {
+    if (auto banded = dvrLowestTwoBanded(diag, off1, off2, c, lo, h, sReactant,
+                                         sProduct, ellR, ellP)) {
+      states = std::move(*banded);
+    } else {
+      states = dvrLowestTwoDense(diag, off1, off2);
+    }
+  } else {
+    states = dvrLowestTwoDense(diag, off1, off2);
+  }
+
   // The overlaps of the two lowest states on the reactant side; their
   // leading eigenvector is the rotation onto the reactant-localised state.
   Eigen::Matrix2d side = Eigen::Matrix2d::Zero();
   for (long i = 0; i < n && lo + static_cast<double>(i) * h < sTop; ++i) {
-    const double a = es.eigenvectors()(i, 0);
-    const double b = es.eigenvectors()(i, 1);
+    const double a = states.u0(i);
+    const double b = states.u1(i);
     side(0, 0) += a * a;
     side(0, 1) += a * b;
     side(1, 1) += b * b;
@@ -616,7 +924,7 @@ Levels dvrLevels(const std::function<double(double)> &v, double sReactant,
   const double cosine = rotation.eigenvectors()(0, 1);
   const double sine = rotation.eigenvectors()(1, 1);
   Levels out;
-  out.gap = es.eigenvalues()(1) - es.eigenvalues()(0);
+  out.gap = states.e1 - states.e0;
   out.asymmetry = out.gap * (cosine * cosine - sine * sine);
   out.delta0 = 2.0 * out.gap * std::abs(cosine * sine);
   return out;
