@@ -540,6 +540,24 @@ TEST_CASE("Banded dvrLevels matches dense pentadiagonal reference across "
     REQUIRE(std::isfinite(lvSym.gap));
     REQUIRE(lvSym.gap >= 0.0);
     REQUIRE(lvSym.gap < 1e-9);
+
+    // Strongly asymmetric heavy-atom double well (|V(P) - V(R)| > 3 * hw):
+    // both lowest states live inside the deeper well, so side is degenerate
+    // (I_2 or 0_2) and delta0 must stay identically zero without rotation noise.
+    for (double sign : {1.0, -1.0}) {
+      CAPTURE(sign);
+      auto vAsym = [&](double s) {
+        const double dR = s - sR;
+        const double dP = s - sP;
+        const double wellR = 0.5 * kWell * dR * dR + (sign < 0.0 ? 0.06 : 0.0);
+        const double wellP = 0.5 * kWell * dP * dP + (sign > 0.0 ? 0.06 : 0.0);
+        return std::min(wellR, wellP);
+      };
+      const Levels lvAsym = dvrLevels(vAsym, sR, sP, sMid, hw, hw);
+      REQUIRE_THAT(lvAsym.gap, WithinAbs(hw, 1e-4));
+      REQUIRE(lvAsym.delta0 == 0.0);
+      REQUIRE_THAT(lvAsym.asymmetry, WithinAbs(sign * lvAsym.gap, 1e-15));
+    }
   }
 }
 

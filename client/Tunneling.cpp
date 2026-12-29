@@ -920,11 +920,20 @@ Levels dvrLevels(const std::function<double(double)> &v, double sReactant,
     side(1, 1) += b * b;
   }
   side(1, 0) = side(0, 1);
+  Levels out;
+  out.gap = states.e1 - states.e0;
+  // When both lowest eigenstates lie on the same side of the barrier (for
+  // instance n = 0 and n = 1 of the deeper well in an asymmetric heavy-atom
+  // profile), side is a multiple of the identity up to rounding error and its
+  // 2x2 eigenbasis angle is noise; there is no inter-well hybridization.
+  if (std::hypot(side(0, 0) - side(1, 1), 2.0 * side(0, 1)) <= 1e-12) {
+    out.asymmetry = side(0, 0) >= 0.5 ? out.gap : -out.gap;
+    out.delta0 = 0.0;
+    return out;
+  }
   const Eigen::SelfAdjointEigenSolver<Eigen::Matrix2d> rotation(side);
   const double cosine = rotation.eigenvectors()(0, 1);
   const double sine = rotation.eigenvectors()(1, 1);
-  Levels out;
-  out.gap = states.e1 - states.e0;
   out.asymmetry = out.gap * (cosine * cosine - sine * sine);
   out.delta0 = 2.0 * out.gap * std::abs(cosine * sine);
   return out;
