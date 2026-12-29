@@ -22,7 +22,7 @@ export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:/micromamba/envs/eongit/lib
 * What
 Documentation which is still usable, but not recommended.
 *** Nix [Deprecated]
-This is preferred since it is reproducible. You will need [[https://nixos.org/guides/install-nix.html][nix]].
+The preferred build is Meson, described in Readme.org. This Nix build is deprecated. You will need [[https://nixos.org/guides/install-nix.html][nix]].
 #+begin_src bash
 # Debug errors
 nix-build -K .

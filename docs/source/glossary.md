@@ -53,7 +53,8 @@ DFT
   See {doc}`index`.
 
 EAM
-  Embedded atom method. The vendored aluminum potential is `EAM_Al`.
+  Embedded atom method. The client takes `EAM_Al` from rgpot
+  (`PotType::EAM_AL`).
   See {doc}`user_guide/potential`.
 
 FIRE

@@ -233,7 +233,7 @@
       "type": "integer"
     },
     "ci_mmf_angle": {
-      "default": 0.8,
+      "default": 0.7071,
       "description": "Alignment threshold w.r.t NEB mode.",
       "type": "number"
     },
