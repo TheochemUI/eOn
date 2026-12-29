@@ -1182,6 +1182,96 @@ TEST_CASE_METHOD(DimerFixture, "XtsciMinMode keeps the centre's evaluation",
   REQUIRE(modeSolver.totalForceCalls ==
           static_cast<long>(pot->forceCallCounter - before));
 }
+
+#if RGSADDLE_ABI_MINOR >= 81
+TEST_CASE("XtsciMinMode uses analytic HVP without finite-difference probes",
+          "[dimer][eigenmode][rgsaddle][hvp]") {
+  rgsaddle_version_t stamp{};
+  REQUIRE(rgsaddle_abi_stamp(&stamp) == RGSADDLE_OK);
+  if (stamp.minor < 81) {
+    return;
+  }
+
+  // Quadratic saddle E = -1.5 x^2 + 2.0 y^2 + 3.0 z^2 with non-unit mass
+  // m = 4.0: Cartesian Hessian is diag(-3, 4, 6), mass-weighted Hessian is
+  // diag(-0.75, 1.0, 1.5). Lanczos via rgsaddle_minmode_set_hvp must recover
+  // the exact Cartesian lowest eigenvalue -3.0 with zero FD force calls.
+  class QuadraticHvpPot final : public eonc::Potential {
+  public:
+    QuadraticHvpPot() : Potential(PotType::UNKNOWN) {}
+    mutable size_t hvpCalls{0};
+
+    void force(long nAtoms, const double *positions, const int *atomicNrs,
+               double *forces, double *energy, double *variance,
+               const double *box) override {
+      static_cast<void>(nAtoms);
+      static_cast<void>(atomicNrs);
+      static_cast<void>(box);
+      const double x = positions[0];
+      const double y = positions[1];
+      const double z = positions[2];
+      forces[0] = 3.0 * x;
+      forces[1] = -4.0 * y;
+      forces[2] = -6.0 * z;
+      *energy = -1.5 * x * x + 2.0 * y * y + 3.0 * z * z;
+      if (variance != nullptr) {
+        *variance = 0.0;
+      }
+    }
+
+    bool supportsMassWeightedHessianVectorProduct() const noexcept override {
+      return true;
+    }
+
+    VectorXd massWeightedHessianVectorProduct(
+        const Matter &matter, const VectorXd &direction,
+        const VectorXi &freeAtoms) override {
+      ++hvpCalls;
+      VectorXd out = VectorXd::Zero(direction.size());
+      for (Eigen::Index k = 0; k < freeAtoms.size(); ++k) {
+        const double invM = 1.0 / matter.getMass(freeAtoms(k));
+        out(3 * k + 0) = (-3.0 * invM) * direction(3 * k + 0);
+        out(3 * k + 1) = (4.0 * invM) * direction(3 * k + 1);
+        out(3 * k + 2) = (6.0 * invM) * direction(3 * k + 2);
+      }
+      return out;
+    }
+  };
+
+  Parameters params;
+  ParametersLoadAccess::saddle_search_options(params).minmode_method =
+      LowestEigenmode::MINMODE_LANCZOS;
+  ParametersLoadAccess::lanczos_options(params).max_iterations = 10;
+  ParametersLoadAccess::lanczos_options(params).tolerance = 1e-8;
+  ParametersLoadAccess::lanczos_options(params).quit_early = false;
+
+  auto hvpPot = std::make_shared<QuadraticHvpPot>();
+  auto saddle = std::make_shared<Matter>(hvpPot, params);
+  saddle->resize(1);
+  saddle->setAtomicNr(0, 1);
+  saddle->setMass(0, 4.0);
+  saddle->setCell(Matrix3d::Identity() * 20.0);
+  AtomMatrix pos(1, 3);
+  pos << 0.0, 0.0, 0.0;
+  saddle->setPositions(pos);
+  // Pre-evaluate centre so compute() hands the cached gradient to rgsaddle.
+  static_cast<void>(saddle->getForces());
+
+  AtomMatrix seed(1, 3);
+  seed << 0.5, 0.6, 0.6;
+  seed.normalize();
+
+  const size_t forceCallsBefore = hvpPot->forceCallCounter;
+  XtsciMinMode modeSolver(saddle, params, hvpPot);
+  modeSolver.compute(saddle, seed);
+
+  REQUIRE(hvpPot->hvpCalls > 0);
+  REQUIRE(hvpPot->forceCallCounter == forceCallsBefore);
+  REQUIRE(modeSolver.getEigenvalue() == Catch::Approx(-3.0).margin(1e-8));
+  REQUIRE(std::abs(modeSolver.getEigenvector()(0, 0)) ==
+          Catch::Approx(1.0).margin(1e-6));
+}
+#endif
 #endif
 
 } /* namespace tests */

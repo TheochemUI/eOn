@@ -31,7 +31,85 @@ struct MinModeUser {
   Matter *matter;
   Matter *probe;
   const AtomMatrix *fixed;
+#if RGSADDLE_ABI_MINOR >= 81
+  std::shared_ptr<Potential> pot;
+  VectorXi freeAtoms;
+  std::vector<double> sqrtMasses;
+#endif
 };
+
+#if RGSADDLE_ABI_MINOR >= 81
+int minModeHvpCallback(void *user, int64_t n_dof, const double *position,
+                       const double *vector, double *action) {
+  auto *ctx = static_cast<MinModeUser *>(user);
+  if (ctx == nullptr || ctx->matter == nullptr || ctx->probe == nullptr ||
+      !ctx->pot || position == nullptr || vector == nullptr ||
+      action == nullptr) {
+    return RGSADDLE_SURFACE_FAILED;
+  }
+  try {
+    const auto nAtoms = ctx->matter->numberOfAtoms();
+    if (n_dof != static_cast<int64_t>(3 * nAtoms)) {
+      return RGSADDLE_SHAPE;
+    }
+    AtomMatrix pos = AtomMatrix::Map(position, nAtoms, 3);
+    if (ctx->fixed != nullptr) {
+      for (int j = 0; j < nAtoms; ++j) {
+        if (ctx->matter->getFixed(j)) {
+          pos.row(j) = ctx->fixed->row(j);
+        }
+      }
+    }
+    Matter *at = ctx->matter;
+    if (at->getPositions() != pos) {
+      at = ctx->probe;
+      if (at->getPositions() != pos) {
+        at->setPositions(pos);
+      }
+    }
+    std::fill_n(action, static_cast<size_t>(n_dof), 0.0);
+    const Eigen::Index nFree = ctx->freeAtoms.size();
+    if (nFree == 0) {
+      return RGSADDLE_OK;
+    }
+    // Convert Cartesian v -> mass-weighted u = M^{1/2} v, evaluate
+    // w = M^{-1/2} H M^{-1/2} u, and unpack H v = M^{1/2} w.
+    VectorXd mwDir(3 * nFree);
+    for (Eigen::Index k = 0; k < nFree; ++k) {
+      const long atom = ctx->freeAtoms(k);
+      const double sm = ctx->sqrtMasses[static_cast<size_t>(k)];
+      for (int c = 0; c < 3; ++c) {
+        mwDir(3 * k + c) = sm * vector[3 * atom + c];
+      }
+    }
+    const VectorXd mwAction =
+        ctx->pot->massWeightedHessianVectorProduct(*at, mwDir, ctx->freeAtoms);
+    if (mwAction.size() != 3 * nFree || !mwAction.allFinite()) {
+      return RGSADDLE_SURFACE_FAILED;
+    }
+    for (Eigen::Index k = 0; k < nFree; ++k) {
+      const long atom = ctx->freeAtoms(k);
+      const double sm = ctx->sqrtMasses[static_cast<size_t>(k)];
+      for (int c = 0; c < 3; ++c) {
+        action[3 * atom + c] = sm * mwAction(3 * k + c);
+      }
+    }
+    return RGSADDLE_OK;
+  } catch (...) {
+    return RGSADDLE_SURFACE_FAILED;
+  }
+}
+
+struct ScopedMinModeHvp {
+  RgsaddleMinMode *session{nullptr};
+  ~ScopedMinModeHvp() {
+    if (session != nullptr) {
+      static_cast<void>(
+          rgsaddle_minmode_set_hvp(session, nullptr, nullptr, 0));
+    }
+  }
+};
+#endif
 
 rgsaddle_status_t surfaceCallback(void *user, rgsaddle_surface_request_t *req) {
   auto *ctx = static_cast<MinModeUser *>(user);
@@ -148,7 +226,14 @@ void XtsciMinMode::compute(std::shared_ptr<Matter> matter,
 #endif
 
   Matter probe(*matter);
-  MinModeUser ctx{matter.get(), &probe, &m_fixed};
+  MinModeUser ctx{matter.get(), &probe, &m_fixed
+#if RGSADDLE_ABI_MINOR >= 81
+                  ,
+                  {},
+                  {},
+                  {}
+#endif
+  };
   const size_t callsBefore = matter->getPotentialCalls();
   rgsaddle_report_t report{};
   std::vector<double> mode(static_cast<size_t>(3 * nAtoms), 0.0);
@@ -171,6 +256,46 @@ void XtsciMinMode::compute(std::shared_ptr<Matter> matter,
     checkRgsaddle(rgsaddle_minmode_set_mode(m_session, initialDirection.data()),
                   "rgsaddle_minmode_set_mode");
   }
+#if RGSADDLE_ABI_MINOR >= 81
+  ScopedMinModeHvp hvpGuard;
+  if (stamp.minor >= 81) {
+    auto activePot = matter->getPotential() ? matter->getPotential() : pot;
+    if (activePot && activePot->supportsMassWeightedHessianVectorProduct()) {
+      std::vector<int> freeIdx;
+      std::vector<double> sqrtMass;
+      bool eligible = true;
+      for (long j = 0; j < nAtoms; ++j) {
+        const auto mask = matter->getFixedMask(j);
+        const bool any = mask[0] || mask[1] || mask[2];
+        const bool all = mask[0] && mask[1] && mask[2];
+        if (any != all) {
+          eligible = false;
+          break;
+        }
+        if (!all) {
+          const double m = matter->getMass(j);
+          if (!(m > 0.0) || !std::isfinite(m)) {
+            eligible = false;
+            break;
+          }
+          freeIdx.push_back(static_cast<int>(j));
+          sqrtMass.push_back(std::sqrt(m));
+        }
+      }
+      if (eligible && !freeIdx.empty()) {
+        ctx.pot = std::move(activePot);
+        ctx.freeAtoms = Eigen::Map<const VectorXi>(
+            freeIdx.data(), static_cast<Eigen::Index>(freeIdx.size()));
+        ctx.sqrtMasses = std::move(sqrtMass);
+        checkRgsaddle(
+            rgsaddle_minmode_set_hvp(m_session, minModeHvpCallback, &ctx,
+                                     static_cast<int64_t>(3 * nAtoms)),
+            "rgsaddle_minmode_set_hvp");
+        hvpGuard.session = m_session;
+      }
+    }
+  }
+#endif
   const AtomMatrix gradient = -matter->getForces();
 #if RGSADDLE_ABI_MINOR >= 22
   // From minor 22 a dimer session carries its rotation history across

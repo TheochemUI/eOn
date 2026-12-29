@@ -42,6 +42,12 @@ public:
   [[nodiscard]] static bool carries(const NudgedElasticBand &neb,
                                     const neb_options_t &options);
 
+  /// True when rgsaddle owns the band stepper for `method` under `params`
+  /// (L-BFGS, FIRE, xtsci, and QuickMin from ABI minor 16 unless
+  /// steepest_descent is requested).
+  [[nodiscard]] static bool supportsMethod(OptType method,
+                                           const Parameters &params);
+
   void syncFromPath() override;
   void reset() override;
   void step(double maxMove) override;
@@ -49,6 +55,9 @@ public:
 private:
   friend int xtsciBandSurface(void *user, void *request);
   friend int xtsciSolidBandSurface(void *user, void *request);
+  friend int xtsciBandHvp(void *user, int64_t image, int64_t n_dof,
+                          const double *position, const double *vector,
+                          double *action);
   // Solid-state step (rgsaddle ABI minor 17): positions and cells move.
   void stepSolid();
   // True when the session's band is the host path, bit for bit.
@@ -61,6 +70,8 @@ private:
   std::vector<double> m_cell;
   std::vector<std::array<int, 3>> m_cellSign;
   std::vector<AtomMatrix> m_fixed;
+  VectorXi m_hvpFreeAtoms;
+  std::vector<double> m_hvpSqrtMasses;
   double m_maxMove{0.2};
   // The band carries one cell per image (NEB solid_state).
   bool m_solid{false};

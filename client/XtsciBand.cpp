@@ -35,8 +35,18 @@ namespace eonc {
 
 int xtsciBandSurface(void *user, void *request);
 int xtsciSolidBandSurface(void *user, void *request);
+int xtsciBandHvp(void *user, int64_t image, int64_t n_dof,
+                 const double *position, const double *vector, double *action);
 
 namespace {
+
+#if RGSADDLE_ABI_MINOR >= 81
+int bandHvpCallback(void *user, int64_t image, int64_t n_dof,
+                    const double *position, const double *vector,
+                    double *action) {
+  return xtsciBandHvp(user, image, n_dof, position, vector, action);
+}
+#endif
 
 #if RGSADDLE_ABI_MINOR >= 17
 // Forward from the C callback to the friend that reads the band.
@@ -194,6 +204,11 @@ int32_t methodKind(const Parameters &params) {
   }
 #endif
   const auto nebMethod = params.neb_options().opt_method;
+#if RGSADDLE_ABI_MINOR >= 16
+  if (nebMethod == OptType::QM) {
+    return RGSADDLE_METHOD_QUICKMIN;
+  }
+#endif
   if (nebMethod == OptType::FIRE) {
     return RGSADDLE_METHOD_FIRE;
   }
@@ -416,6 +431,95 @@ bool XtsciBand::carries(const NudgedElasticBand &neb,
          fixedAtomsShareOnePlace(neb);
 }
 
+bool XtsciBand::supportsMethod(OptType method, const Parameters &params) {
+  if (method == OptType::XTSCI || method == OptType::LBFGS ||
+      method == OptType::FIRE) {
+    return true;
+  }
+#if RGSADDLE_ABI_MINOR >= 16
+  if (method == OptType::QM &&
+      !params.optimizer_options().quickmin.steepest_descent) {
+    rgsaddle_version_t stamp{};
+    if (rgsaddle_abi_stamp(&stamp) == RGSADDLE_OK &&
+        stamp.major == RGSADDLE_ABI_MAJOR && stamp.minor >= 16) {
+      return true;
+    }
+  }
+#else
+  static_cast<void>(params);
+#endif
+  return false;
+}
+
+int xtsciBandHvp([[maybe_unused]] void *user, [[maybe_unused]] int64_t image,
+                 [[maybe_unused]] int64_t n_dof,
+                 [[maybe_unused]] const double *position,
+                 [[maybe_unused]] const double *vector,
+                 [[maybe_unused]] double *action) {
+#if RGSADDLE_ABI_MINOR >= 81
+  auto *self = static_cast<XtsciBand *>(user);
+  if (self == nullptr || self->m_neb == nullptr || position == nullptr ||
+      vector == nullptr || action == nullptr) {
+    return RGSADDLE_SURFACE_FAILED;
+  }
+  try {
+    auto *neb = self->m_neb;
+    const auto band = static_cast<int64_t>(neb->numImages + 2);
+    const auto nAtoms = static_cast<int64_t>(neb->atoms);
+    if (image < 0 || image >= band || n_dof != 3 * nAtoms) {
+      return RGSADDLE_SHAPE;
+    }
+    Matter &img = *neb->path[static_cast<size_t>(image)];
+    auto pot = img.getPotential();
+    if (!pot || !pot->supportsMassWeightedHessianVectorProduct()) {
+      return RGSADDLE_SURFACE_FAILED;
+    }
+    AtomMatrix pos = AtomMatrix::Map(position, nAtoms, 3);
+    if (static_cast<size_t>(image) < self->m_fixed.size()) {
+      pinRows(self->m_fixed[static_cast<size_t>(image)], img, &pos);
+    }
+    const Matter *at = &img;
+    Matter probe(img);
+    if (img.getPositions() != pos) {
+      moveTo(probe, pos);
+      at = &probe;
+    }
+    std::fill_n(action, static_cast<size_t>(n_dof), 0.0);
+    const Eigen::Index nFree = self->m_hvpFreeAtoms.size();
+    if (nFree == 0) {
+      return RGSADDLE_OK;
+    }
+    // Convert Cartesian v -> mass-weighted u = M^{1/2} v, evaluate
+    // w = M^{-1/2} H M^{-1/2} u, and unpack H v = M^{1/2} w.
+    VectorXd mwDir(3 * nFree);
+    for (Eigen::Index k = 0; k < nFree; ++k) {
+      const long atom = self->m_hvpFreeAtoms(k);
+      const double sm = self->m_hvpSqrtMasses[static_cast<size_t>(k)];
+      for (int c = 0; c < 3; ++c) {
+        mwDir(3 * k + c) = sm * vector[3 * atom + c];
+      }
+    }
+    const VectorXd mwAction =
+        pot->massWeightedHessianVectorProduct(*at, mwDir, self->m_hvpFreeAtoms);
+    if (mwAction.size() != 3 * nFree || !mwAction.allFinite()) {
+      return RGSADDLE_SURFACE_FAILED;
+    }
+    for (Eigen::Index k = 0; k < nFree; ++k) {
+      const long atom = self->m_hvpFreeAtoms(k);
+      const double sm = self->m_hvpSqrtMasses[static_cast<size_t>(k)];
+      for (int c = 0; c < 3; ++c) {
+        action[3 * atom + c] = sm * mwAction(3 * k + c);
+      }
+    }
+    return RGSADDLE_OK;
+  } catch (...) {
+    return RGSADDLE_SURFACE_FAILED;
+  }
+#else
+  return RGSADDLE_SURFACE_FAILED;
+#endif
+}
+
 XtsciBand::XtsciBand(NudgedElasticBand &neb, const Parameters &params)
     : m_neb{&neb},
       m_maxMove{params.optimizer_options().max_move},
@@ -529,6 +633,20 @@ XtsciBand::XtsciBand(NudgedElasticBand &neb, const Parameters &params)
     if (m_band == nullptr) {
       throw std::runtime_error("rgsaddle_band_create_solid failed");
     }
+#if RGSADDLE_ABI_MINOR >= 16
+    if (stamp.minor >= 16 && config.method == RGSADDLE_METHOD_QUICKMIN) {
+      apply(rgsaddle_band_set_quickmin_variant(m_band, RGSADDLE_QUICKMIN_EON),
+            "rgsaddle_band_set_quickmin_variant");
+      const auto &optOpts = params.optimizer_options();
+      const double dt = optOpts.time_step > 0.0
+                            ? optOpts.time_step
+                            : (optOpts.time_step_input > 0.0
+                                   ? optOpts.time_step_input
+                                   : 0.1);
+      apply(rgsaddle_band_set_time_step(m_band, dt),
+            "rgsaddle_band_set_time_step");
+    }
+#endif
 #if RGSADDLE_ABI_MINOR >= 22
     if (gated) {
       apply(rgsaddle_band_set_force_gate(m_band, gate.norm),
@@ -549,6 +667,20 @@ XtsciBand::XtsciBand(NudgedElasticBand &neb, const Parameters &params)
   if (m_band == nullptr) {
     throw std::runtime_error("rgsaddle_band_create failed");
   }
+#if RGSADDLE_ABI_MINOR >= 16
+  if (stamp.minor >= 16 && config.method == RGSADDLE_METHOD_QUICKMIN) {
+    apply(rgsaddle_band_set_quickmin_variant(m_band, RGSADDLE_QUICKMIN_EON),
+          "rgsaddle_band_set_quickmin_variant");
+    const auto &optOpts = params.optimizer_options();
+    const double dt = optOpts.time_step > 0.0
+                          ? optOpts.time_step
+                          : (optOpts.time_step_input > 0.0
+                                 ? optOpts.time_step_input
+                                 : 0.1);
+    apply(rgsaddle_band_set_time_step(m_band, dt),
+          "rgsaddle_band_set_time_step");
+  }
+#endif
 #if RGSADDLE_ABI_MINOR >= 22
   if (gated) {
     apply(rgsaddle_band_set_force_gate(m_band, gate.norm),
@@ -576,6 +708,35 @@ XtsciBand::XtsciBand(NudgedElasticBand &neb, const Parameters &params)
     apply(rgsaddle_band_set_exp_precon(m_band, 0.0, 0.0, nebOpt.band.precon_mu,
                                        0.0),
           "rgsaddle_band_set_exp_precon");
+  }
+#endif
+#if RGSADDLE_ABI_MINOR >= 81
+  if (stamp.minor >= 81) {
+    const Matter &ref = *neb.path.front();
+    auto refPot = ref.getPotential();
+    if (refPot && refPot->supportsMassWeightedHessianVectorProduct()) {
+      std::vector<int> freeIdx;
+      std::vector<double> sqrtMass;
+      bool validMasses = true;
+      for (long j = 0; j < nAtoms; ++j) {
+        if (!ref.getFixed(j)) {
+          const double m = ref.getMass(j);
+          if (!(m > 0.0) || !std::isfinite(m)) {
+            validMasses = false;
+            break;
+          }
+          freeIdx.push_back(static_cast<int>(j));
+          sqrtMass.push_back(std::sqrt(m));
+        }
+      }
+      if (validMasses && !freeIdx.empty()) {
+        m_hvpFreeAtoms = Eigen::Map<const VectorXi>(
+            freeIdx.data(), static_cast<Eigen::Index>(freeIdx.size()));
+        m_hvpSqrtMasses = std::move(sqrtMass);
+        apply(rgsaddle_band_set_hvp(m_band, bandHvpCallback, this, 3 * nAtoms),
+              "rgsaddle_band_set_hvp");
+      }
+    }
   }
 #endif
 }

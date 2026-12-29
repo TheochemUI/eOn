@@ -77,8 +77,7 @@ std::unique_ptr<BandSession> makeBandSession(NudgedElasticBand &neb,
   }
 #endif
   const auto bandMethod = options.opt_method;
-  if ((bandMethod == OptType::XTSCI || bandMethod == OptType::LBFGS ||
-       bandMethod == OptType::FIRE) &&
+  if (XtsciBand::supportsMethod(bandMethod, params) &&
       XtsciBand::carries(neb, options)) {
     return std::make_unique<XtsciBand>(neb, params);
   }

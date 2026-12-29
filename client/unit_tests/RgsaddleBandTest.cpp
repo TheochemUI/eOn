@@ -33,6 +33,8 @@
 
 namespace eonc {
 int xtsciBandSurface(void *user, void *request);
+int xtsciBandHvp(void *user, int64_t image, int64_t n_dof,
+                 const double *position, const double *vector, double *action);
 } // namespace eonc
 
 namespace tests {
@@ -820,6 +822,157 @@ TEST_CASE("IDPP and S-IDPP delegate to rgsaddle with fixed-atom masks",
       REQUIRE(sidpp[i].getPositions().row(j).isApprox(rPos.row(j), 1e-12));
     }
   }
+}
+#endif
+
+#if RGSADDLE_ABI_MINOR >= 16
+TEST_CASE("QuickMin NEB routes through XtsciBand unless steepest_descent is set",
+          "[neb][rgsaddle][quickmin]") {
+  rgsaddle_version_t stamp{};
+  REQUIRE(rgsaddle_abi_stamp(&stamp) == RGSADDLE_OK);
+  if (stamp.minor < 16) {
+    return;
+  }
+
+  Parameters params;
+  ParametersLoadAccess::potential_options(params).potential = PotType::LJ;
+  ParametersLoadAccess::neb_options(params).opt_method = OptType::QM;
+  ParametersLoadAccess::neb_options(params).image_count = 3;
+  ParametersLoadAccess::neb_options(params).max_iterations = 3;
+  ParametersLoadAccess::neb_options(params).force_tolerance = 1e-12;
+  ParametersLoadAccess::neb_options(params).climbing_image.enabled = false;
+  ParametersLoadAccess::neb_options(params).climbing_image.ocineb.use_mmf = false;
+  ParametersLoadAccess::neb_options(params).initialization.method =
+      NEBInit::LINEAR;
+  ParametersLoadAccess::neb_options(params).endpoints.minimize = false;
+  ParametersLoadAccess::optimizer_options(params).max_move = 0.1;
+  ParametersLoadAccess::optimizer_options(params).time_step = 0.1;
+
+  REQUIRE(eonc::XtsciBand::supportsMethod(OptType::QM, params));
+  ParametersLoadAccess::optimizer_options(params).quickmin.steepest_descent =
+      true;
+  REQUIRE_FALSE(eonc::XtsciBand::supportsMethod(OptType::QM, params));
+  ParametersLoadAccess::optimizer_options(params).quickmin.steepest_descent =
+      false;
+
+  auto pot = eonc::helpers::sharePotential(
+      eonc::helpers::makePotential(PotType::LJ, params));
+  auto reactant = std::make_shared<Matter>(pot, params);
+  auto product = std::make_shared<Matter>(pot, params);
+  reactant->con2matter(std::string("reactant.con"));
+  product->con2matter(std::string("reactant.con"));
+  auto shifted = product->getPositions();
+  shifted(0, 0) += 0.5;
+  product->setPositions(shifted);
+
+  NudgedElasticBand neb(reactant, product, params, pot);
+  const auto beforePos = neb.path[1]->getPositions();
+  const auto status = neb.compute();
+  REQUIRE(status != NudgedElasticBand::NEBStatus::INIT);
+  REQUIRE_FALSE(neb.path[1]->getPositions().isApprox(beforePos, 1e-12));
+  for (const auto &image : neb.path) {
+    REQUIRE(std::isfinite(image->getPotentialEnergy()));
+  }
+}
+#endif
+
+#if RGSADDLE_ABI_MINOR >= 81
+TEST_CASE("XtsciBand analytic HVP callback round-trips non-unit atomic masses",
+          "[neb][rgsaddle][hvp]") {
+  rgsaddle_version_t stamp{};
+  REQUIRE(rgsaddle_abi_stamp(&stamp) == RGSADDLE_OK);
+  if (stamp.minor < 81) {
+    return;
+  }
+
+  // Diagonal quadratic potential: H = diag(-3, 4, 6) on atom 0 (free) and
+  // zero on atom 1 (fixed). With mass m0 = 4.0, the mass-weighted Hessian is
+  // M^{-1/2} H M^{-1/2} = diag(-0.75, 1.0, 1.5); xtsciBandHvp must recover
+  // Cartesian H v = (-3 vx, 4 vy, 6 vz, 0, 0, 0).
+  class AnalyticHvpPot final : public eonc::Potential {
+  public:
+    AnalyticHvpPot() : Potential(PotType::UNKNOWN) {}
+    mutable size_t hvpCalls{0};
+
+    void force(long nAtoms, const double *positions, const int *atomicNrs,
+               double *forces, double *energy, double *variance,
+               const double *box) override {
+      static_cast<void>(atomicNrs);
+      static_cast<void>(box);
+      std::fill_n(forces, static_cast<size_t>(3 * nAtoms), 0.0);
+      const double x = positions[0];
+      const double y = positions[1];
+      const double z = positions[2];
+      forces[0] = 3.0 * x;
+      forces[1] = -4.0 * y;
+      forces[2] = -6.0 * z;
+      *energy = -1.5 * x * x + 2.0 * y * y + 3.0 * z * z;
+      if (variance != nullptr) {
+        *variance = 0.0;
+      }
+    }
+
+    bool supportsMassWeightedHessianVectorProduct() const noexcept override {
+      return true;
+    }
+
+    VectorXd massWeightedHessianVectorProduct(
+        const Matter &matter, const VectorXd &direction,
+        const VectorXi &freeAtoms) override {
+      ++hvpCalls;
+      VectorXd out = VectorXd::Zero(direction.size());
+      for (Eigen::Index k = 0; k < freeAtoms.size(); ++k) {
+        const long atom = freeAtoms(k);
+        if (atom == 0) {
+          const double invM = 1.0 / matter.getMass(atom);
+          out(3 * k + 0) = (-3.0 * invM) * direction(3 * k + 0);
+          out(3 * k + 1) = (4.0 * invM) * direction(3 * k + 1);
+          out(3 * k + 2) = (6.0 * invM) * direction(3 * k + 2);
+        }
+      }
+      return out;
+    }
+  };
+
+  Parameters params;
+  ParametersLoadAccess::neb_options(params).opt_method = OptType::LBFGS;
+  ParametersLoadAccess::neb_options(params).image_count = 3;
+  ParametersLoadAccess::neb_options(params).climbing_image.enabled = false;
+  ParametersLoadAccess::neb_options(params).climbing_image.ocineb.use_mmf = false;
+  ParametersLoadAccess::neb_options(params).initialization.method =
+      NEBInit::LINEAR;
+  ParametersLoadAccess::neb_options(params).endpoints.minimize = false;
+
+  auto pot = std::make_shared<AnalyticHvpPot>();
+  auto makeImg = [&](double x0) {
+    auto m = std::make_shared<Matter>(pot, params);
+    m->resize(2);
+    m->setAtomicNr(0, 1);
+    m->setAtomicNr(1, 1);
+    m->setMass(0, 4.0);
+    m->setMass(1, 9.0);
+    m->setFixed(1, 1);
+    m->setCell(Matrix3d::Identity() * 20.0);
+    AtomMatrix pos(2, 3);
+    pos << x0, 0.1, -0.2, 5.0, 5.0, 5.0;
+    m->setPositions(pos);
+    return m;
+  };
+  NudgedElasticBand neb(makeImg(-0.5), makeImg(0.5), params, pot);
+  eonc::XtsciBand band(neb, params);
+
+  const AtomMatrix p1 = neb.path[1]->getPositions();
+  const std::array<double, 6> vec{1.5, -2.0, 0.5, 7.0, 8.0, 9.0};
+  std::array<double, 6> action{};
+  REQUIRE(eonc::xtsciBandHvp(&band, 1, 6, p1.data(), vec.data(),
+                             action.data()) == RGSADDLE_OK);
+  REQUIRE(pot->hvpCalls == 1);
+  REQUIRE(action[0] == Catch::Approx(-3.0 * 1.5).margin(1e-12));
+  REQUIRE(action[1] == Catch::Approx(4.0 * -2.0).margin(1e-12));
+  REQUIRE(action[2] == Catch::Approx(6.0 * 0.5).margin(1e-12));
+  REQUIRE(action[3] == 0.0);
+  REQUIRE(action[4] == 0.0);
+  REQUIRE(action[5] == 0.0);
 }
 #endif
 
