@@ -32,13 +32,19 @@ def test_origin_entries_are_registered_as_build_only_rpath():
     assert "_pot_install_rpath = ':'.join(['$ORIGIN'] + _runtime_rpath)" in text
 
 
+def _strip_meson_comments(text: str) -> str:
+    return "\n".join(line.split("#", 1)[0] for line in text.splitlines())
+
+
 def test_all_potential_meson_targets_set_build_and_install_rpath():
     pot_files = sorted((ROOT / "client" / "potentials").glob("*/meson.build"))
     assert len(pot_files) >= 12
     for path in pot_files:
-        text = path.read_text(encoding="utf-8")
+        text = _strip_meson_comments(path.read_text(encoding="utf-8"))
         # Match every non-static library()/shared_library() target call.
-        for match in re.finditer(r"(?<!static_)(?:shared_)?library\(", text):
+        matches = list(re.finditer(r"(?<!static_)(?:shared_)?library\(", text))
+        assert matches, f"{path}: expected at least one library() target"
+        for match in matches:
             start = match.start()
             # Scan balanced parentheses for this target call.
             depth = 0
@@ -59,12 +65,18 @@ def test_all_potential_meson_targets_set_build_and_install_rpath():
 
 def test_client_libraries_and_pyeonclient_set_nonempty_install_rpath():
     client_text = CLIENT_MESON.read_text(encoding="utf-8")
-    for target_name in ("'metatomic_pot'", "'eon_ring_lapack'", "'eonclib'", "'eon_relax_engine'"):
-        idx = client_text.find(target_name)
-        assert idx != -1, f"missing target {target_name}"
-        snippet = client_text[idx : idx + 600]
-        assert "build_rpath:" in snippet, f"{target_name}: missing build_rpath"
-        assert "install_rpath:" in snippet, f"{target_name}: missing install_rpath"
+    for target_pattern in (
+        r"metatomic_pot = library\(",
+        r"_ring_module = shared_library\(",
+        r"eclib = library\(",
+        r"eon_relax_engine = shared_library\(",
+        r"metatomic_engine = library\(",
+    ):
+        match = re.search(target_pattern, client_text)
+        assert match is not None, f"missing target {target_pattern}"
+        snippet = client_text[match.start() : match.start() + 600]
+        assert "build_rpath:" in snippet, f"{target_pattern}: missing build_rpath"
+        assert "install_rpath:" in snippet, f"{target_pattern}: missing install_rpath"
 
     py_text = PY_MESON.read_text(encoding="utf-8")
     assert "_pyec_install_rpath_entries = ['$ORIGIN']" in py_text
