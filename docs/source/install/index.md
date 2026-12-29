@@ -33,6 +33,14 @@ micromamba install -c conda-forge eon
 
 Those commands install the release available on conda-forge. For a source build, use the instructions below. `pixi.toml` records version 3.9.0 for this checkout. The conda-forge package does not contain the CPMD engine. It is built without `-Drgpot:with_mpi=enabled`, so it does not ship calculator groups or in-process CPMD.
 
+`conda-forge` ships `eon` only: there are no `conda-forge` feedstocks for `readcon-db`, `amsel`, or `gpridge` (`gpr_optim`). Importing `eon` and reading or writing `.con` files from the `conda-forge` package does not require the Python `readcon_db` package; plain `.con` files remain on disk when `readcon_db` is absent. To enable the Python `readcon-db` corpus in a `conda-forge` environment, install it from PyPI (or install `eon-akmc` from PyPI, which pulls it in automatically):
+
+```{code-block} bash
+pip install 'readcon-db>=0.4.0,<0.5'
+```
+
+`amsel` (`[amsel]` coarse-graining, direction-cover search starts, and `[KDB]` process recycling) is an optional external package not distributed on `conda-forge` or PyPI. `gpridge` (`gpr_optim`, for `min_mode_method = gprdimer`) is built from source via `-Dwith_gprd=auto` as described under Building from source below.
+
 For a fixed-energy LI-NEB calculation on Linux x86-64 or ARM64, follow the
 {ref}`eOn 3.7.1 Pixi installation instructions <lineb-pixi-install>`.
 

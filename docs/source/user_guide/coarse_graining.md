@@ -85,6 +85,14 @@ stops partway leaves the previous counters.
 
 ## amsel discover_decide
 
+```{note}
+`amsel` is an optional external package and is not distributed on `conda-forge`
+(there is no `amsel-feedstock`) or PyPI. In a `conda-forge` `eon` environment
+without a local `amsel` install, enabling `[amsel]` logs
+`amsel discover_decide status=unavailable` and falls back to ordinary kinetic
+Monte Carlo.
+```
+
 `[amsel] discover_decide = true` runs on the current state's process table.
 The state list can hold one state. `use_mcamc` stays off.
 `use_mcamc` is not required. The repeat-count
@@ -324,9 +332,11 @@ that fails or is lost is not tried again. The records are read in work-unit
 order, so the plan does not depend on the order in which several clients
 return.
 
-The corpus needs the `readcon_db` module. `direction_cover` is rejected when
-the configuration is read if the module does not load, and it is rejected with
-`[AKMC] server_side_process_search = true`, which keeps no records.
+The corpus needs the `readcon_db` module. `readcon-db` has no `conda-forge`
+feedstock; install it from PyPI with `pip install 'readcon-db>=0.4.0,<0.5'`.
+`direction_cover` is rejected when the configuration is read if the module does
+not load, and it is rejected with `[AKMC] server_side_process_search = true`,
+which keeps no records.
 
 ```{code-block} ini
 [amsel]
@@ -334,4 +344,5 @@ displacement = direction_cover
 active_atoms = decaf_clustering
 ```
 
-`amsel` has to be built with the `direction-cover` feature.
+`amsel` is not distributed on `conda-forge` or PyPI and has to be built with
+the `direction-cover` feature.

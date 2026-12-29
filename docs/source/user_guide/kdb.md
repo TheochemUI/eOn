@@ -50,8 +50,11 @@ offered once. The next search is a random displacement when none remain.
 With `kdb_only = true` and an empty catalog, no random search is submitted.
 
 `use_kdb = true` does not import the PyPI `kdb` package. It needs
-`amsel` and `readcon-db`. A missing `amsel` logs `amsel is not installed`
-and leaves the state unmarked, so a later iteration can try again.
+`amsel` and `readcon-db`. Neither package has a `conda-forge` feedstock:
+install `readcon-db` from PyPI (`pip install 'readcon-db>=0.4.0,<0.5'`), while
+`amsel` is an optional external package not distributed on `conda-forge` or
+PyPI. A missing `amsel` logs `amsel is not installed` and leaves the state
+unmarked, so a later iteration can try again.
 
 The retired reader imported `aselite` from the `kdb` module of the
 `tsase` package. This catalog does not import that module.
