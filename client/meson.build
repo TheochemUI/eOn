@@ -2973,6 +2973,7 @@ if get_option('with_tests')
         # available CPUs. A one-worker runner needs substantially longer than
         # the usual multi-core run, so retain realistic loaded-CI headroom.
         test_array += [
+            ['test_cuh2', 'cuh2Test.cpp', 'cuh2_neb_test'],
             ['test_cuh2_line_integral', 'CuH2LineIntegralTest.cpp', 'cuh2_neb_test', 7200],
         ]
     endif
@@ -3017,6 +3018,10 @@ if get_option('with_tests')
     endif
     if with_gprd
         test_array += [['test_gpr_helpers', 'GPRHelpersTest.cpp', '']]
+        test_array += [
+            ['test_atoms_configuration', 'AtomsConfigurationTest.cpp', 'Pt_Heptamer_FrozenLayers'],
+            ['test_gpr_dimer', 'GPRDimerTest.cpp', 'saddle_search', 120],
+        ]
         # Frozen GprMeanPotential fixed-point parity between the eonclient
         # LBFGS and the gpr band engine.
         test_array += [['test_gprmean_fixedpoint', 'GprMeanFixedPointTest.cpp', '']]
