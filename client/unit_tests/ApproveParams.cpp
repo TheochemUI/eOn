@@ -518,7 +518,8 @@ std::ostream &operator<<(std::ostream &os, const Parameters &params) {
      << params.neb_options().spring.doubly_nudged << std::endl;
   os << "nebDoublyNudgedSwitching: " << std::boolalpha
      << params.neb_options().spring.use_switching << std::endl;
-  os << "nebOptMethod: " << params.neb_options().opt_method << std::endl;
+  os << "nebOptMethod: "
+     << magic_enum::enum_name(params.neb_options().opt_method) << std::endl;
   os << "nebElasticBand: " << std::boolalpha
      << params.neb_options().spring.use_elastic_band << std::endl;
   os << "nebConvergedForce: " << params.neb_options().force_tolerance
