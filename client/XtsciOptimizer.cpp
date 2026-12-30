@@ -587,6 +587,10 @@ int XtsciOptimizer::step(double a_maxMove) {
   if (status != RGMIN_SUCCESS) {
     throw std::runtime_error(rgmin_last_error());
   }
+  // A rejected line-search or acceptance trial leaves the objective at the
+  // last probed geometry while m_x holds the accepted point. Sync before
+  // checking convergence so the host never observes a refused trial.
+  set_positions_if_changed(m_objf.get(), m_x, &m_cached_x);
   return m_objf->isConverged() ? 1 : 0;
 }
 

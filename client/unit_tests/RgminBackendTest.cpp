@@ -350,6 +350,151 @@ TEST_CASE("opt_method = xtsci still reads [Xtsci] method",
   REQUIRE(rgmin->method() == "fire");
 }
 
+namespace {
+
+/// Starting point x0 has low energy and nonzero gradient (not converged);
+/// every other trial point has high energy (rejected by energy acceptance) and
+/// zero gradient (would falsely report converged if left on the objective).
+class RejectedTrialObjective final : public ObjectiveFunction {
+public:
+  explicit RejectedTrialObjective(const Parameters &a_params)
+      : ObjectiveFunction(a_params),
+        m_x0(6),
+        m_x(6) {
+    m_x0 << 0.0, 0.0, 0.0, 1.5, 0.0, 0.0;
+    m_x = m_x0;
+  }
+  double getEnergy() override { return atStart() ? 0.0 : 100.0; }
+  VectorXd getGradient(bool) override {
+    VectorXd g = VectorXd::Zero(m_x.size());
+    if (atStart()) {
+      g(0) = 1.0;
+      g(3) = -1.0;
+    }
+    return g;
+  }
+  void setPositions(const VectorXd &a_x) override {
+    m_x = a_x;
+    if (!atStart()) {
+      m_probedOther = true;
+    }
+  }
+  VectorXd getPositions() override { return m_x; }
+  int degreesOfFreedom() override { return static_cast<int>(m_x.size()); }
+  bool isConverged() override { return getConvergence() < 1e-3; }
+  double getConvergence() override {
+    return getGradient(false).cwiseAbs().maxCoeff();
+  }
+  VectorXd difference(const VectorXd &a_a, const VectorXd &a_b) override {
+    return a_a - a_b;
+  }
+  [[nodiscard]] const VectorXd &start() const { return m_x0; }
+  [[nodiscard]] bool probedOther() const { return m_probedOther; }
+
+private:
+  [[nodiscard]] bool atStart() const { return (m_x - m_x0).isZero(1e-14); }
+  VectorXd m_x0;
+  VectorXd m_x;
+  bool m_probedOther{false};
+};
+
+/// Steep 2-atom quadratic recording every geometry passed to setPositions so
+/// a test can assert per-atom move caps on both trial probes and accepted
+/// moves.
+class SteepCappedQuadratic final : public ObjectiveFunction {
+public:
+  explicit SteepCappedQuadratic(const Parameters &a_params)
+      : ObjectiveFunction(a_params),
+        m_k(6),
+        m_x(6) {
+    m_k << 100.0, 100.0, 100.0, 1.0, 1.0, 1.0;
+    m_x << 1.0, 0.4, -0.3, 0.2, -0.1, 0.15;
+  }
+  double getEnergy() override { return 0.5 * m_x.dot(m_k.cwiseProduct(m_x)); }
+  VectorXd getGradient(bool) override { return m_k.cwiseProduct(m_x); }
+  void setPositions(const VectorXd &a_x) override {
+    m_x = a_x;
+    m_visited.push_back(a_x);
+  }
+  VectorXd getPositions() override { return m_x; }
+  int degreesOfFreedom() override { return static_cast<int>(m_x.size()); }
+  bool isConverged() override { return getConvergence() < 1e-6; }
+  double getConvergence() override {
+    return getGradient(false).cwiseAbs().maxCoeff();
+  }
+  VectorXd difference(const VectorXd &a_a, const VectorXd &a_b) override {
+    return a_a - a_b;
+  }
+  void clearVisited() { m_visited.clear(); }
+  [[nodiscard]] const std::vector<VectorXd> &visited() const {
+    return m_visited;
+  }
+
+private:
+  VectorXd m_k;
+  VectorXd m_x;
+  std::vector<VectorXd> m_visited;
+};
+
+double maxAtomStep(const VectorXd &a_from, const VectorXd &a_to) {
+  const VectorXd d = a_to - a_from;
+  double worst = 0.0;
+  for (Eigen::Index i = 0; i + 2 < d.size(); i += 3) {
+    worst = std::max(worst, d.segment<3>(i).norm());
+  }
+  return worst;
+}
+
+} // namespace
+
+TEST_CASE("xtsci step restores objective positions after a rejected trial",
+          "[optimizer][rgmin]") {
+  const std::string method = GENERATE(std::string("bb"), std::string("dogleg"));
+  CAPTURE(method);
+  Parameters params = ljParams(OptType::XTSCI, "eon");
+  ParametersLoadAccess::optimizer_options(params).xtsci.method = method;
+  ParametersLoadAccess::optimizer_options(params).xtsci.accept = "energy";
+  ParametersLoadAccess::optimizer_options(params).converged_force = 1e-3;
+  auto obj = std::make_shared<RejectedTrialObjective>(params);
+  auto optim = eonc::helpers::create::mkOptim(obj, OptType::XTSCI, params);
+  REQUIRE(dynamic_cast<XtsciOptimizer *>(optim.get()) != nullptr);
+
+  const int done = optim->step(/*a_maxMove=*/0.2);
+  REQUIRE(obj->probedOther());
+  REQUIRE(done == 0);
+  REQUIRE((obj->getPositions() - obj->start()).cwiseAbs().maxCoeff() == 0.0);
+  REQUIRE_FALSE(obj->isConverged());
+}
+
+TEST_CASE("xtsci lbfgs obeys per-atom max_move across trials and accepted move",
+          "[optimizer][rgmin]") {
+  constexpr double maxMove = 0.05;
+  Parameters params = ljParams(OptType::XTSCI, "eon");
+  ParametersLoadAccess::optimizer_options(params).xtsci.method = "lbfgs";
+  ParametersLoadAccess::optimizer_options(params).max_move = maxMove;
+  ParametersLoadAccess::optimizer_options(params).converged_force = 1e-6;
+  auto obj = std::make_shared<SteepCappedQuadratic>(params);
+  auto optim = eonc::helpers::create::mkOptim(obj, OptType::XTSCI, params);
+  REQUIRE(dynamic_cast<XtsciOptimizer *>(optim.get()) != nullptr);
+
+  const double e0 = obj->getEnergy();
+  for (int it = 0; it < 10; ++it) {
+    const VectorXd before = obj->getPositions();
+    obj->clearVisited();
+    const int done = optim->step(maxMove);
+    const VectorXd after = obj->getPositions();
+    CAPTURE(it, maxAtomStep(before, after));
+    for (const VectorXd &probe : obj->visited()) {
+      REQUIRE(maxAtomStep(before, probe) <= maxMove + 1e-12);
+    }
+    REQUIRE(maxAtomStep(before, after) <= maxMove + 1e-12);
+    if (done != 0) {
+      break;
+    }
+  }
+  REQUIRE(obj->getEnergy() < e0);
+}
+
 #else
 
 TEST_CASE("opt_backend = rgmin without rgmin names the build option",
