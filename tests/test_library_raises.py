@@ -5,7 +5,7 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from eon.akmc import akmc, kmc_step
+from eon.akmc import StopCriterionReached, akmc, get_akmc_metadata, kmc_step
 from eon.config import ConfigClass
 from eon.process_catalog import env_hash, pack_frame_key, unpack_frame_key
 from eon.recycling import SB_Recycling
@@ -80,6 +80,39 @@ def test_energy_above_the_stop_criterion_raises(tmp_path):
     state1 = _State(1, {}, energy=0.0)
     with pytest.raises(RuntimeError, match="exceeds the stop criterion"):
         kmc_step(state0, _States({0: state0, 1: state1}), 0.0, 0.025, None, config=cfg)
+
+
+def test_akmc_persists_post_hop_metadata_and_prng_on_stop_criterion(tmp_path, monkeypatch):
+    from pathlib import Path
+
+    from eon import fileio as io
+    from tests.test_library_bodies import _Comm, _states
+
+    cfg, _states_obj, state, _product, _proc, _reactant = _states(tmp_path)
+    cfg.akmc_max_kmc_steps = 1
+    cfg.recycling_on = False
+    cfg.kdb_on = False
+    cfg.sb_on = False
+    cfg.comm_job_buffer_size = 0
+    cfg.comm_type = "local_inprocess"
+    cfg.debug_use_mean_time = True
+    cfg.debug_stop_criterion = -2.0
+    Path(cfg.path_scratch).mkdir(parents=True, exist_ok=True)
+    Path(cfg.path_jobs_in).mkdir(parents=True, exist_ok=True)
+    for _ in range(100):
+        state.inc_repeats()
+    monkeypatch.setattr("eon.communicator.get_communicator", lambda config: _Comm())
+    with pytest.raises(StopCriterionReached, match="exceeds the stop criterion"):
+        akmc(cfg)
+    dynamics_rows = io.Dynamics(str(Path(cfg.path_results) / "dynamics.txt")).get()
+    assert len(dynamics_rows) == 1
+    assert dynamics_rows[0]["reactant"] == 0
+    assert dynamics_rows[0]["product"] == 1
+    current_num, sim_time, prev_num, _first_run, _prev_temp = get_akmc_metadata(cfg)
+    assert current_num == 1
+    assert prev_num == 0
+    assert sim_time > 0.0
+    assert Path(io.prng_state_path(cfg)).is_file()
 
 
 def test_unknown_recycling_target_names_the_state(tmp_path):

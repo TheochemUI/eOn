@@ -25,6 +25,19 @@ from eon import atoms
 from eon import superbasinscheme
 from eon import askmc
 from eon import movie
+
+
+class StopCriterionReached(RuntimeError):
+    """Raised after a KMC hop whose reactant energy exceeds debug_stop_criterion."""
+
+    def __init__(self, message, *, current_state, previous_state, time, steps):
+        super().__init__(message)
+        self.current_state = current_state
+        self.previous_state = previous_state
+        self.time = time
+        self.steps = steps
+
+
 def akmc(config: ConfigClass = None, steps=0):
     if config is None:
         raise TypeError("akmc requires a ConfigClass instance")
@@ -112,7 +125,17 @@ def akmc(config: ConfigClass = None, steps=0):
     state_explorer.explore()
 
     # Take a KMC step, if it's time.
-    current_state, previous_state, time, steps = kmc_step(current_state, states, time, kT, superbasining, steps, config=config)
+    stop_exc = None
+    try:
+        current_state, previous_state, time, steps = kmc_step(
+            current_state, states, time, kT, superbasining, steps, config=config
+        )
+    except StopCriterionReached as exc:
+        stop_exc = exc
+        current_state = exc.current_state
+        previous_state = exc.previous_state
+        time = exc.time
+        steps = exc.steps
 
     if (config.akmc_confidence_scheme == 'amsel'
             and getattr(config, 'amsel_state_confidence', None) == 'coverage'):
@@ -128,6 +151,9 @@ def akmc(config: ConfigClass = None, steps=0):
     write_akmc_metadata(parser, current_state.number, time, previous_state_num, previous_temperature)
     io.write_info_txt(config, parser)
     io.save_prng_state(io.prng_state_path(config))
+
+    if stop_exc is not None:
+        raise stop_exc
 
     return steps
 
@@ -438,14 +464,22 @@ def kmc_step(current_state, states, time, kT, superbasining, steps=0, config: Co
             dynamics.append_sb(current_state.number, sb_proc_id_out, next_state.number, step_time, time, sb_id, 1.0/mean_time, current_state.get_energy())
             logger.info("SB step from state %i through process %i to state %i ", current_state.number, sb_proc_id_out, next_state.number)
 
-        #criterion used to stop the job: currently an energy limit is used as criterion
-        if current_state.get_energy() > config.debug_stop_criterion:
-            raise RuntimeError(
-                f"energy {current_state.get_energy()} exceeds the stop criterion"
-            )
-
+        # Advance state before checking the stop criterion so metadata and PRNG
+        # persistence reflect the hop already appended to dynamics.txt.
+        stop_energy = current_state.get_energy()
         previous_state = current_state
         current_state = next_state
+
+        if stop_energy > config.debug_stop_criterion:
+            if config.sb_on and superbasining is not None:
+                superbasining.write_data()
+            raise StopCriterionReached(
+                f"energy {stop_energy} exceeds the stop criterion",
+                current_state=current_state,
+                previous_state=previous_state,
+                time=time,
+                steps=steps,
+            )
 
         # The system might be in a superbasin
         if config.sb_on:
