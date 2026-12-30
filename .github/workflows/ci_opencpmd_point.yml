@@ -116,7 +116,7 @@ jobs:
           EXT_POT: ${{ github.workspace }}/examples/opencpmd-h2/ext_pot
           CPMD_WRAPPER: ${{ github.workspace }}/examples/akmc-cpmd-slurm/potfiles/cpmd_extpot.py
           CPMD_PP: 1:H_GTH_BLYP:LMAX=S LOC=S
-          PP_LIBRARY_PATH: ${{ github.workspace }}/examples/opencpmd-h2/pseudo
+          CPMDC_PSEUDO_DIR: ${{ github.workspace }}/examples/opencpmd-h2/pseudo
           CPMD_FUNCTIONAL: BLYP
           # 100 Ry: the five-point quadratic H-H minimum moves by 0.0047 A
           # from 50 to 70 Ry, then by 0.00033 A from 70 to 100 Ry.

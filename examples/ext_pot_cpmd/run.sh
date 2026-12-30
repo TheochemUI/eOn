@@ -13,7 +13,9 @@ set +a
 client=$(command -v "${EON_CLIENT:-eonclient}" || true)
 test -x "$client" || { echo 'eonclient missing; run pixi install or set EON_CLIENT in .env' >&2; exit 2; }
 : "${CPMD_BIN:?Set CPMD_BIN in .env}"
-: "${PP_LIBRARY_PATH:?Set PP_LIBRARY_PATH in .env}"
+CPMDC_PSEUDO_DIR=${CPMDC_PSEUDO_DIR:-${PP_LIBRARY_PATH:-${CPMD_PP_LIBRARY_PATH:-}}}
+: "${CPMDC_PSEUDO_DIR:?Set CPMDC_PSEUDO_DIR in .env}"
+export CPMDC_PSEUDO_DIR
 : "${CPMD_PP:?Set CPMD_PP species mapping in .env}"
 : "${CPMD_MPI_LAUNCH:?Set CPMD_MPI_LAUNCH in .env}"
 test -x "$CPMD_BIN" || { echo "CPMD not executable: $CPMD_BIN" >&2; exit 2; }

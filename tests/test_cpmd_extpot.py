@@ -20,6 +20,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 WRAPPER = ROOT / "examples" / "akmc-cpmd-slurm" / "potfiles" / "cpmd_extpot.py"
+EXT_POT_WRAPPER = ROOT / "examples" / "ext_pot_cpmd" / "cpmd_extpot.py"
 HA_EV = 27.211386245988
 A0_2018 = 0.529177210903
 A0_CPMD = 0.529177210859
@@ -85,19 +86,25 @@ def write_exchange(path, cell, atoms):
     (path / "from_eon_to_extpot").write_text("\n".join(rows) + "\n")
 
 
-def run_wrapper(workdir, **extra):
+def run_wrapper(workdir, wrapper=WRAPPER, **extra):
     env = dict(os.environ)
+    for legacy in ("CPMDC_PSEUDO_DIR", "PP_LIBRARY_PATH", "CPMD_PP_LIBRARY_PATH"):
+        env.pop(legacy, None)
     env.update(
         CPMD_BIN=str(workdir.parent / "cpmd.x"),
         CPMD_LAUNCH="",
-        PP_LIBRARY_PATH=str(workdir.parent),
+        CPMDC_PSEUDO_DIR=str(workdir.parent),
         CPMD_PP="14:Si_MT_BLYP.psp:LMAX=D,7:N_MT_BLYP.psp:LMAX=P",
         CPMD_CUTOFF="70",
     )
     env.pop("CPMD_RESTART_POOL", None)
-    env.update(extra)
+    for key, value in extra.items():
+        if value is None:
+            env.pop(key, None)
+        else:
+            env[key] = value
     return subprocess.run(
-        [sys.executable, str(WRAPPER)], cwd=workdir, env=env,
+        [sys.executable, str(wrapper)], cwd=workdir, env=env,
         capture_output=True, text=True,
     )
 
@@ -180,3 +187,22 @@ def test_zero_cell_is_refused(workdir):
     assert out.returncode != 0
     assert "zero cell" in out.stderr
     assert not (workdir / "from_extpot_to_eon").exists()
+
+
+def test_example_wrappers_match_and_resolve_pseudo_dir(workdir):
+    assert WRAPPER.read_bytes() == EXT_POT_WRAPPER.read_bytes()
+    out = run_wrapper(workdir, wrapper=EXT_POT_WRAPPER)
+    assert out.returncode == 0, out.stderr
+    assert (workdir / "argv").read_text().split() == ["cpmd.inp", str(workdir.parent)]
+
+    legacy = run_wrapper(
+        workdir,
+        CPMDC_PSEUDO_DIR=None,
+        PP_LIBRARY_PATH=str(workdir.parent),
+    )
+    assert legacy.returncode == 0, legacy.stderr
+    assert (workdir / "argv").read_text().split() == ["cpmd.inp", str(workdir.parent)]
+
+    missing = run_wrapper(workdir, CPMDC_PSEUDO_DIR=None)
+    assert missing.returncode != 0
+    assert "CPMDC_PSEUDO_DIR" in missing.stderr

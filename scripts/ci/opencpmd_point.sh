@@ -77,10 +77,13 @@ test -s "$STACK/libcpmdc.so"
 EXT_POT=${EXT_POT:-$KIT/bin/ext_pot}
 CONFIG=${CONFIG:-$KIT/configs/point/config.ini}
 STRUCTURE=${STRUCTURE:-$KIT/structures/si3n4_isomer1.con}
-# Si3N4's ext_pot reads CPMD_PP as a directory. The in-repo H2 wrapper
-# reads CPMD_PP as "Z:file[:options]" and PP_LIBRARY_PATH as the directory.
-export CPMD_PP=${CPMD_PP:-$KIT/pseudo}
-export PP_LIBRARY_PATH=${PP_LIBRARY_PATH:-$KIT/pseudo}
+# Unified pseudopotential directory across eOn, cpmdc, and the kit.
+# Keep a compatibility fallback export of CPMD_PP only for older kit wrappers
+# that do not yet read CPMDC_PSEUDO_DIR.
+export CPMDC_PSEUDO_DIR=${CPMDC_PSEUDO_DIR:-${PP_LIBRARY_PATH:-$KIT/pseudo}}
+if [ -z "${CPMD_PP:-}" ] && ! grep -q CPMDC_PSEUDO_DIR "$EXT_POT"; then
+  export CPMD_PP=$CPMDC_PSEUDO_DIR
+fi
 export CPMD_BIN=$cpmd_bin
 export CPMD_LAUNCH=${CPMD_LAUNCH:-"mpirun -np 4 --bind-to none --map-by :OVERSUBSCRIBE"}
 export CPMDC_LIBRARY=$STACK/libcpmdc.so

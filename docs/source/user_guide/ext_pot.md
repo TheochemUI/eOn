@@ -201,7 +201,7 @@ settings look like:
 ```bash
 EON_CLIENT=eonclient
 CPMD_BIN=$HOME/myCPMD/bin/cpmd4.3-oneAPI-2022-AMD.x
-PP_LIBRARY_PATH=$HOME/pseudo
+CPMDC_PSEUDO_DIR=$HOME/pseudo
 CPMD_PP='14:Si_MT_BLYP.psp:LMAX=D LOC=D,7:N_MT_BLYP.psp:LMAX=P LOC=P'
 CPMD_MPI_LAUNCH='mpirun -np 4'
 CPMD_MODULES='intel/oneAPI-2022 intelmpi/oneAPI-2022'
@@ -440,7 +440,7 @@ is absent. The supplied `.env.example` explicitly sets the cutoff to
 | --- | --- | --- |
 | `CPMD_BIN` | path to `cpmd.x` | required |
 | `CPMD_LAUNCH` | MPI launcher put in front of `cpmd.x` | `mpirun -np 4` |
-| `PP_LIBRARY_PATH` | pseudopotential directory, passed to `cpmd.x` | required |
+| `CPMDC_PSEUDO_DIR` | pseudopotential directory, passed to `cpmd.x` (fallback: `PP_LIBRARY_PATH`) | required |
 | `CPMD_PP` | `Z:file[:options]` per element, comma separated, e.g. `14:Si_MT_BLYP.psp:LMAX=D,7:N_MT_BLYP.psp:LMAX=P` | required |
 | `CPMD_CUTOFF` | plane-wave cutoff in Ry | `30` |
 | `CPMD_FUNCTIONAL` | `&DFT FUNCTIONAL` | `BLYP` |

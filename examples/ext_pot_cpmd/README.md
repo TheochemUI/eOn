@@ -17,7 +17,7 @@ cp .env.example .env
 ```
 
 Edit `.env` with your executable and potential paths: `CPMD_BIN` names
-`cpmd.x`, `PP_LIBRARY_PATH` names its pseudopotential directory, and
+`cpmd.x`, `CPMDC_PSEUDO_DIR` names its pseudopotential directory, and
 `CPMD_PP` maps every element's atomic number to its pseudopotential filename
 and options. For example, a Si/N calculation needs both Si and N entries.
 `CPMD_MPI_LAUNCH` specifies the launcher and ranks appropriate to that CPMD

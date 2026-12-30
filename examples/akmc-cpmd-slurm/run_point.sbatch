@@ -17,7 +17,7 @@ cd "${SLURM_SUBMIT_DIR:-$PWD}"
 EON_REPO=${EON_REPO:-$PWD}
 EON_CLIENT=${EON_CLIENT:-$(command -v eonclient || true)}
 CPMD_BIN=${CPMD_BIN:-$HOME/myCPMD/bin/cpmd4.3-oneAPI-2022-AMD.x}
-PP_LIBRARY_PATH=${PP_LIBRARY_PATH:-$HOME/pseudo}
+CPMDC_PSEUDO_DIR=${CPMDC_PSEUDO_DIR:-${PP_LIBRARY_PATH:-$HOME/pseudo}}
 CPMD_RANKS=${CPMD_RANKS:-${SLURM_NTASKS:-4}}
 source_structure=${1:-$EON_REPO/examples/akmc-cpmd-slurm/pos.con}
 wrapper=$EON_REPO/examples/akmc-cpmd-slurm/potfiles/cpmd_extpot.py
@@ -29,9 +29,9 @@ for file in "$CPMD_BIN" "$source_structure" "$wrapper"; do
   test -f "$file" || { echo "Required file missing: $file" >&2; exit 2; }
 done
 test -x "$CPMD_BIN" || { echo "CPMD is not executable: $CPMD_BIN" >&2; exit 2; }
-test -d "$PP_LIBRARY_PATH" || { echo "Missing pseudopotential directory: $PP_LIBRARY_PATH" >&2; exit 2; }
+test -d "$CPMDC_PSEUDO_DIR" || { echo "Missing pseudopotential directory: $CPMDC_PSEUDO_DIR" >&2; exit 2; }
 CPMD_BIN=$(readlink -f "$CPMD_BIN")
-PP_LIBRARY_PATH=$(readlink -f "$PP_LIBRARY_PATH")
+CPMDC_PSEUDO_DIR=$(readlink -f "$CPMDC_PSEUDO_DIR")
 EON_CLIENT=$(readlink -f "$EON_CLIENT")
 work=$PWD/eon-cpmd-point-$SLURM_JOB_ID
 mkdir "$work"
@@ -59,7 +59,7 @@ job = point
 potential = ext_pot
 ext_pot_path = $work/cpmd_extpot.py
 CONFIG
-export CPMD_BIN PP_LIBRARY_PATH CPMD_RANKS
+export CPMD_BIN CPMDC_PSEUDO_DIR CPMD_RANKS
 export CPMD_LAUNCH="$work/cpmd-launch"
 # Public vacancy example defaults: silicon, BLYP, 20 Ry.
 # Supply a comma-separated Z:file:options map for any other structure.
@@ -70,7 +70,7 @@ export CPMD_CONVERGENCE=${CPMD_CONVERGENCE:-1e-6}
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
 export EON_CLIENT_STANDALONE=1
 printf 'eOn: %s\nCPMD: %s\nPseudopotentials: %s\nRecord: %s\n' \
-  "$EON_CLIENT" "$CPMD_BIN" "$PP_LIBRARY_PATH" "$work"
+  "$EON_CLIENT" "$CPMD_BIN" "$CPMDC_PSEUDO_DIR" "$work"
 printf 'Units: E[eV] = E[Ha] * 27.211386245988\n'
 printf 'Units: F[eV/A] = F[Ha/bohr] * 51.4220674763\n'
 cd "$work"

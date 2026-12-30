@@ -9,7 +9,7 @@ eV/Angstrom, in eOn's atom order).
 Settings come from the environment of the client job:
   CPMD_BIN        cpmd.x
   CPMD_LAUNCH     MPI launcher, default "mpirun -np 4"
-  PP_LIBRARY_PATH pseudopotential directory (CPMD reads it too)
+  CPMDC_PSEUDO_DIR pseudopotential directory (fallback: PP_LIBRARY_PATH)
   CPMD_PP         "Z:file[:options]" entries separated by commas,
                   e.g. "14:Si_MT_BLYP.psp:LMAX=P"
   CPMD_CUTOFF     plane-wave cutoff in Ry, default 30
@@ -68,6 +68,14 @@ def pp_table(spec: str):
         z, fname, *opts = entry.split(":")
         table[int(z)] = (fname, opts[0] if opts else "LMAX=P")
     return table
+
+
+def pseudo_dir() -> str:
+    for name in ("CPMDC_PSEUDO_DIR", "PP_LIBRARY_PATH", "CPMD_PP_LIBRARY_PATH"):
+        value = os.environ.get(name, "").strip()
+        if value:
+            return value
+    raise RuntimeError("CPMDC_PSEUDO_DIR is not set (name the pseudopotential directory)")
 
 
 def species_order(atoms):
@@ -218,7 +226,7 @@ def main() -> int:
     if not restart:
         seeded = restart = seed_from_pool(work, pool, atoms)
     launch = shlex.split(os.environ.get("CPMD_LAUNCH", "mpirun -np 4"))
-    cmd = launch + [os.environ["CPMD_BIN"], "cpmd.inp", os.environ["PP_LIBRARY_PATH"]]
+    cmd = launch + [os.environ["CPMD_BIN"], "cpmd.inp", pseudo_dir()]
 
     def attempt(restart: bool, pcg: bool):
         order = write_input(work / "cpmd.inp", cell, atoms, pps, restart, pcg)
