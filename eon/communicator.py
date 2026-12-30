@@ -413,7 +413,9 @@ class MPI(Communicator):
         self.comm = COMM_WORLD
 
         self.client_ranks = [ int(r) for r in os.environ['EON_CLIENT_RANKS'].split(os.pathsep) ]
-        self.config.comm_job_buffer_size = len(self.client_ranks)
+        # queued_search_count() multiplies busy ranks by bundle_size, so the
+        # buffer limit must count searches rather than ranks.
+        self.config.comm_job_buffer_size = len(self.client_ranks) * self.bundle_size
 
         scratch = Path(self.scratchpath)
         self.resume_jobs = [p.name for p in scratch.iterdir() if p.is_dir()] if scratch.is_dir() else []
