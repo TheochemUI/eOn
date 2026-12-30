@@ -1,0 +1,12 @@
+--- a/meson.build
++++ b/meson.build
+@@ -1211,6 +1211,9 @@
+ engine_abi_stamp_source = files('CppCore/rgpot/engine/EngineAbiStamp.cc')
+ subdir('CppCore')
+ rgpot_has_rpc = _rpc_stack
++# Re-export the parent project's overridden vesin headers when present;
++# pinned gpridge subprojects query rgpot_proj.get_variable('vesin_dep').
++vesin_dep = dependency('eon-vesin-headers', required: false)
+ if get_option('with_rpc_client_only')
+     rgpot_dep = declare_dependency(
+         include_directories: _incdirs,

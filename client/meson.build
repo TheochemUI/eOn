@@ -958,6 +958,16 @@ if get_option('with_xtb')
     endif
 endif
 
+# Header-only vesin override before subproject('rgpot'): rgpot 4.0.0 dropped
+# vesin, while the pinned gpridge checkout still queries
+# rgpot_proj.get_variable('vesin_dep'). eOn builds and links the single
+# vesin_internal archive (or system libvesin) below, after
+# add_project_link_arguments, matching the headers-only minimage overlay.
+meson.override_dependency(
+    'eon-vesin-headers',
+    declare_dependency(include_directories: include_directories('thirdparty/vesin')),
+)
+
 # rgpot resolution starts here because the Rust libraries below depend on
 # it: a wrap-built rgpot opens linkcell and minimage from the directory of
 # the image that holds it, so eOn builds and installs both. The roles the
