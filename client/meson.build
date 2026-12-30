@@ -2919,6 +2919,7 @@ if get_option('with_tests')
         ['test_jobs', 'JobIntegrationTest.cpp', 'neb_morse', 1200],
         ['test_ohtst_scan', 'OHTSTScanTest.cpp', ''],
         ['test_hessian', 'HessianTest.cpp', 'neb_morse'],
+        ['test_pair_hessian', 'PairHessianTest.cpp', ''],
         ['test_reference_hessian', 'ReferenceHessianTest.cpp', 'neb_morse'],
         ['test_harmonic_reference', 'HarmonicReferenceActionTest.cpp', ''],
         ['test_quadratic_bath', 'QuadraticBathTest.cpp', ''],

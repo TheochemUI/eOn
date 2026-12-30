@@ -153,7 +153,9 @@ inline void addModelHess(Eigen::MatrixXd &P, const Eigen::VectorXd &pos,
   const double alpha = A > 0.0 ? A : 1.0;
   const double scale = mu > 0.0 ? mu : 1.0;
   const double r_bond = std::min(rcut, 1.35 * r_nn);
-  const double r_cov = 0.5 * r_nn;
+  // Fischer-Almlof subtracts the sum of covalent radii (r_i^cov + r_j^cov),
+  // approximated by r_nn for a homoatomic nearest-neighbor bond.
+  const double r_cov = r_nn;
   auto mic = [&](int i, int j) {
     Eigen::Vector3d dr = pos.segment<3>(3 * i) - pos.segment<3>(3 * j);
     objf.minimumImage(dr);
@@ -255,7 +257,14 @@ inline void addModelHess(Eigen::MatrixXd &P, const Eigen::VectorXd &pos,
           const double rkl = rklv.norm();
           double ktor = 0.01 * scale;
           if (kind == "fischer") {
-            ktor = 0.0015 * scale;
+            // Fischer-Almlof (1992) Table I: L is the number of bonds attached
+            // to j and k excluding the central j-k bond.
+            const double L = static_cast<double>(nj.size() + nk.size() - 2);
+            const double rr = rjk * r_cov;
+            const double rr2 = rr * rr;
+            const double rr4 = rr2 * rr2;
+            ktor = scale * (0.0015 + 14.0 * std::pow(L, 0.57) / rr4 *
+                                         std::exp(-2.85 * (rjk - r_cov)));
           } else if (kind == "lindh_full" || kind == "swart") {
             ktor = 0.005 * scale * lindhRho(rij, r_nn, alpha) *
                    lindhRho(rjk, r_nn, alpha) * lindhRho(rkl, r_nn, alpha);
@@ -307,7 +316,7 @@ inline Eigen::MatrixXd build(const Eigen::VectorXd &pos,
   if (r_nn <= 0.0) {
     r_nn = 1.0;
   }
-  const double rcut = rcut_in > 0.0 ? rcut_in : 2.5 * r_nn;
+  const double rcut = rcut_in > 0.0 ? rcut_in : 2.0 * r_nn;
   Eigen::MatrixXd P = Eigen::MatrixXd::Zero(n, n);
   if (isModelHess(kind)) {
     addModelHess(P, pos, kind, A, mu, r_nn, rcut, objf);
