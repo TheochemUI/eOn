@@ -518,13 +518,86 @@ def not_TCP_or_BCC(p, cutoff):
     return not_cna
 
 
+def _dfs_mapping(a, b, eps_r, initial_map):
+    """Iterative DFS completing a partial atom mapping from a onto b."""
+    n = len(a)
+    if len(initial_map) == n:
+        return dict(initial_map)
+    mapped_a = dict(initial_map)
+    mapped_b = set(mapped_a.values())
+    mapped_idx = list(mapped_a.keys())
+    b_of_mapped = [mapped_a[i] for i in mapped_idx]
+    remaining = [i for i in range(n) if i not in mapped_a]
+
+    b_by_name = {}
+    for j, name in enumerate(b.names):
+        b_by_name.setdefault(name, []).append(j)
+
+    b_anchor = b_of_mapped[0]
+    b_anchor_dists = np.linalg.norm(
+        np.atleast_2d(pbc(b.r - b.r[b_anchor], b.box)), axis=1
+    )
+
+    def _make_frame(depth):
+        unmapped_a = remaining[depth]
+        diffs = pbc(a.r[unmapped_a] - a.r[mapped_idx], a.box)
+        dists = np.linalg.norm(np.atleast_2d(diffs), axis=1)
+        candidates = iter(b_by_name.get(a.names[unmapped_a], ()))
+        return [unmapped_a, dists, candidates, None]
+
+    stack = [_make_frame(0)]
+    while stack:
+        frame = stack[-1]
+        unmapped_a, dists, candidates, prev_b = frame
+        if prev_b is not None:
+            del mapped_a[unmapped_a]
+            mapped_b.remove(prev_b)
+            mapped_idx.pop()
+            b_of_mapped.pop()
+            frame[3] = None
+
+        dist0 = float(dists[0])
+        matched_b = None
+        for b_atom in candidates:
+            if b_atom in mapped_b:
+                continue
+            if abs(float(b_anchor_dists[b_atom]) - dist0) > eps_r:
+                continue
+            b_diffs = pbc(b.r[b_atom] - b.r[b_of_mapped], b.box)
+            b_dists = np.linalg.norm(np.atleast_2d(b_diffs), axis=1)
+            if np.max(np.abs(dists - b_dists)) <= eps_r:
+                matched_b = b_atom
+                break
+
+        if matched_b is None:
+            stack.pop()
+            continue
+
+        mapped_a[unmapped_a] = matched_b
+        mapped_b.add(matched_b)
+        mapped_idx.append(unmapped_a)
+        b_of_mapped.append(matched_b)
+        frame[3] = matched_b
+
+        if len(mapped_a) == n:
+            return mapped_a
+        stack.append(_make_frame(len(stack)))
+    return None
+
+
 def get_mappings(a, b, eps_r, neighbor_cutoff, mappings=None):
     """Depth-first search for a complete atom mapping from a onto b.
 
     Returns None if no mapping was found, or a dict mapping a indices to b
     indices. Mirror images still map; this does not test proper rotation.
+    Uses an explicit stack so large structures do not hit Python's recursion
+    limit.
     """
-    if mappings is None:
+    if len(a) != len(b):
+        return None
+    if len(a) == 0:
+        return {}
+    if not mappings:
         b_coord = coordination_numbers(b, neighbor_cutoff)
         counts = {}
         for c in b_coord:
@@ -538,35 +611,11 @@ def get_mappings(a, b, eps_r, neighbor_cutoff, mappings=None):
         for i, c in enumerate(b_coord):
             if c != least or a.names[a_atom] != b.names[i]:
                 continue
-            found = get_mappings(a, b, eps_r, neighbor_cutoff, {a_atom: i})
+            found = _dfs_mapping(a, b, eps_r, {a_atom: i})
             if found is not None:
                 return found
         return None
-
-    n = len(a)
-    mapped_a = mappings
-    mapped_b = set(mapped_a.values())
-    unmapped_a = next((i for i in range(n) if i not in mapped_a), n)
-    mapped_idx = list(mapped_a.keys())
-    diffs = pbc(a.r[unmapped_a] - a.r[mapped_idx], a.box)
-    dists = np.linalg.norm(np.atleast_2d(diffs), axis=1)
-    b_of_mapped = [mapped_a[i] for i in mapped_idx]
-    want_name = a.names[unmapped_a]
-    for b_atom in range(len(b)):
-        if b_atom in mapped_b or b.names[b_atom] != want_name:
-            continue
-        b_diffs = pbc(b.r[b_atom] - b.r[b_of_mapped], b.box)
-        b_dists = np.linalg.norm(np.atleast_2d(b_diffs), axis=1)
-        if np.max(np.abs(dists - b_dists)) > eps_r:
-            continue
-        new_map = mapped_a.copy()
-        new_map[unmapped_a] = b_atom
-        if len(new_map) == n:
-            return new_map
-        found = get_mappings(a, b, eps_r, neighbor_cutoff, new_map)
-        if found is not None:
-            return found
-    return None
+    return _dfs_mapping(a, b, eps_r, mappings)
 
 def get_rotation_matrix(axis, theta):
     axis = axis / np.linalg.norm(axis)

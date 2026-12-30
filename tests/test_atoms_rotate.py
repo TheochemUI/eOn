@@ -40,3 +40,56 @@ def test_get_mappings_identity():
     m = get_mappings(p, p.copy(), 1e-6, 2.0)
     assert m is not None
     assert len(m) == 3
+
+
+def test_get_mappings_above_recursion_limit():
+    nx, ny, nz = 11, 10, 10
+    n = nx * ny * nz
+    p = Structure(n)
+    grid = np.mgrid[0:nx, 0:ny, 0:nz].reshape(3, -1).T.astype(float)
+    idx = np.arange(n, dtype=float)
+    # Small deterministic asymmetric offsets keep pairwise distances distinct.
+    jitter = np.column_stack(
+        [0.17 * np.sin(idx * 0.7), 0.19 * np.cos(idx * 1.1), 0.13 * np.sin(idx * 1.9)]
+    )
+    p.r = grid * 3.0 + 2.0 + jitter
+    p.box = np.eye(3) * 40.0
+    p.names = ["H"] * n
+    perm = np.roll(np.arange(n), 7)
+    q = p.copy()
+    q.r = p.r[perm].copy()
+    mapping = get_mappings(p, q, 1e-6, 3.2)
+    assert mapping is not None
+    assert len(mapping) == n
+    assert set(mapping.values()) == set(range(n))
+    for i, j in mapping.items():
+        np.testing.assert_allclose(p.r[i], q.r[j], atol=1e-6)
+
+
+def test_get_mappings_single_atom_and_backtracking():
+    one = Structure(1)
+    one.r = np.array([[1.0, 2.0, 3.0]])
+    one.box = np.eye(3) * 10.0
+    one.names = ["Pt"]
+    assert get_mappings(one, one.copy(), 1e-6, 2.0) == {0: 0}
+
+    # Square with an asymmetric fifth atom forces DFS to backtrack when the
+    # first symmetric corner choice fails to place atom 4.
+    a = Structure(5)
+    a.r = np.array(
+        [
+            [0.0, 0.0, 0.0],
+            [1.0, 0.0, 0.0],
+            [1.0, 1.0, 0.0],
+            [0.0, 1.0, 0.0],
+            [0.2, 0.1, 1.2],
+        ]
+    )
+    a.box = np.eye(3) * 20.0
+    a.names = ["H"] * 5
+    b = a.copy()
+    b.r = a.r[[2, 3, 0, 1, 4]].copy()
+    m = get_mappings(a, b, 1e-6, 1.5)
+    assert m is not None
+    assert len(m) == 5
+    assert set(m.values()) == set(range(5))
