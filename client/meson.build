@@ -2865,7 +2865,7 @@ if get_option('with_tests')
         ['test_pot', 'PotTest.cpp', 'neb_morse'],
         ['test_rgpot_adapter', 'RgpotAdapterTest.cpp', 'neb_morse'],
         ['test_gpr_pot', 'GPRPotTest.cpp', ''],
-        # ['approve_params', 'ApproveParams.cpp', ''], # needs to handle additional parameters
+        ['approve_params', 'ApproveParams.cpp', ''],
         ['test_zbl', 'ZBLPotTest.cpp', 'au_si'],
         ['test_extpot', 'ExtPotTest.cpp', 'extpot'],
         ['test_proj_rot_trans', 'ProjectOutRotTransTest.cpp', ''],
@@ -3006,6 +3006,7 @@ if get_option('with_tests')
     endif
     if with_gprd
         test_array += [['test_gpr_helpers', 'GPRHelpersTest.cpp', '']]
+        test_array += [['test_obs', 'ObsTest.cpp', 'saddle_search']]
         # Frozen GprMeanPotential fixed-point parity between the eonclient
         # LBFGS and the gpr band engine.
         test_array += [['test_gprmean_fixedpoint', 'GprMeanFixedPointTest.cpp', '']]
@@ -3229,12 +3230,16 @@ if get_option('with_tests')
             _case_env.set('EONCLIENT', ec.full_path())
             _case_depends = [ec]
         endif
+        _test_sources = [
+            'unit_tests/' + test.get(1),
+            'thirdparty/catch2/catch_amalgamated.cpp',
+        ]
+        if test.get(0) == 'approve_params'
+            _test_sources += ['unit_tests/TestMain.cpp']
+        endif
         _test_exe = executable(
             test.get(0),
-            sources: [
-                'unit_tests/' + test.get(1),
-                'thirdparty/catch2/catch_amalgamated.cpp',
-            ],
+            sources: _test_sources,
             include_directories: test.get(0) == 'test_relax_engine'
             ? _incdirs + [include_directories('.')]
             : _incdirs,

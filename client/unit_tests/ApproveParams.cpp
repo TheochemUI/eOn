@@ -10,12 +10,17 @@
 ** https://github.com/TheochemUI/eOn
 */
 #include "ApprovalTests.hpp"
+#include "TestUtils.hpp"
 #include "catch2/catch_amalgamated.hpp"
 #include "eon/Parameters.h"
 #include "eonc_test_aliases.hpp"
 #include <iomanip>
 #include <iostream>
 #include <string>
+
+static eonc::helpers::test::QuillTestLogger _quill_setup;
+
+namespace eonc {
 
 std::ostream &operator<<(std::ostream &os, const Parameters &params) {
   os << std::setprecision(18);
@@ -726,11 +731,15 @@ std::ostream &operator<<(std::ostream &os, const Parameters &params) {
   return os;
 }
 
+} // namespace eonc
+
 std::vector<Parameters> getParameters() {
   // Return test data for Parameters
   return {Parameters()};
 }
 
 TEST_CASE("VerifyParameters") {
-  ApprovalTests::Approvals::verifyAll("parameters", getParameters());
+  ApprovalTests::Approvals::verifyAll(
+      "parameters", getParameters(),
+      ApprovalTests::Options(ApprovalTests::TextDiffReporter()));
 }
