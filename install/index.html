@@ -599,14 +599,23 @@ binary is automatically made available in the activated environment.</p>
 <a class="reference external" href="https://github.com/TheochemUI/gpridge">gpridge</a>, named <code class="docutils literal notranslate"><span class="pre">gpr_optim</span></code>
 before, in <code class="docutils literal notranslate"><span class="pre">subprojects/gpr_optim</span></code>. Put it there before <code class="docutils literal notranslate"><span class="pre">meson</span> <span class="pre">setup</span></code>:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">git<span class="w"> </span>clone<span class="w"> </span>https://github.com/TheochemUI/gpridge.git<span class="w"> </span>subprojects/gpr_optim
-</span><span data-line="2">git<span class="w"> </span>-C<span class="w"> </span>subprojects/gpr_optim<span class="w"> </span>checkout<span class="w"> </span>8202d2f973560b7732e67ddb15d65df9f2cbc879
+</span><span data-line="2">git<span class="w"> </span>-C<span class="w"> </span>subprojects/gpr_optim<span class="w"> </span>checkout<span class="w"> </span>569aac8399e49e2ee645e82631fd3ca71b8774d6
 </span></pre></div>
 </div>
-<p>eOn compiles against the C++ headers of this revision, version 0.3.0.
-gpridge 1.5.4 does not configure inside eOn. <code class="docutils literal notranslate"><span class="pre">-Dwith_gprd=auto</span></code> is the
-default: on Linux it links a checkout that configures, and leaves the GP
-dimer off otherwise. <code class="docutils literal notranslate"><span class="pre">-Dwith_gprd=enabled</span></code> stops configuration instead.
-A build directory from eOn 3.4.0 stored <code class="docutils literal notranslate"><span class="pre">with_gprd</span></code> and <code class="docutils literal notranslate"><span class="pre">with_mpi</span></code> as
+<p>eOn compiles against the C++ headers of this revision. The GP dimer fits its
+hyperparameters with the HiGHS solvers of <code class="docutils literal notranslate"><span class="pre">rgmin</span></code>, a Rust library that Meson
+builds along with gpridge. That build needs Rust 1.91.1 or newer and <code class="docutils literal notranslate"><span class="pre">libclang</span></code>.
+The pixi environments <code class="docutils literal notranslate"><span class="pre">dev</span></code>, <code class="docutils literal notranslate"><span class="pre">dev-mta</span></code> and <code class="docutils literal notranslate"><span class="pre">metatomic</span></code> have both. Elsewhere,
+install <code class="docutils literal notranslate"><span class="pre">libclang</span></code> (<code class="docutils literal notranslate"><span class="pre">libclang-dev</span></code> on Debian and Ubuntu, <code class="docutils literal notranslate"><span class="pre">libclang</span></code> on
+conda-forge) and set <code class="docutils literal notranslate"><span class="pre">LIBCLANG_PATH</span></code> to the directory that holds
+<code class="docutils literal notranslate"><span class="pre">libclang.so</span></code> when the build does not find it. A build without the GP dimer
+does not need <code class="docutils literal notranslate"><span class="pre">libclang</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">-Dwith_gprd=auto</span></code> is the default: on Linux it links a checkout that
+configures, and leaves the GP dimer off otherwise. <code class="docutils literal notranslate"><span class="pre">-Dwith_gprd=enabled</span></code>
+stops configuration instead. Install such a build without
+<code class="docutils literal notranslate"><span class="pre">--skip-subprojects</span></code>, because <code class="docutils literal notranslate"><span class="pre">eonclient</span></code> loads the shared libraries of
+gpridge.</p>
+<p>A build directory from eOn 3.4.0 stored <code class="docutils literal notranslate"><span class="pre">with_gprd</span></code> and <code class="docutils literal notranslate"><span class="pre">with_mpi</span></code> as
 <code class="docutils literal notranslate"><span class="pre">true</span></code> or <code class="docutils literal notranslate"><span class="pre">false</span></code> and rejects <code class="docutils literal notranslate"><span class="pre">meson</span> <span class="pre">setup</span> <span class="pre">--reconfigure</span></code>
 (<code class="docutils literal notranslate"><span class="pre">Option</span> <span class="pre">&quot;with_gprd&quot;</span> <span class="pre">value</span> <span class="pre">auto</span> <span class="pre">is</span> <span class="pre">not</span> <span class="pre">boolean</span></code>).
 Run <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">scripts/migrate_with_gprd_option.py</span> <span class="pre">&lt;builddir&gt;</span></code> once. For both
@@ -694,11 +703,13 @@ build finds the library in <code class="docutils literal notranslate"><span clas
 <code class="docutils literal notranslate"><span class="pre">forcefallback</span></code>. For saddle-search methods, select
 <code class="docutils literal notranslate"><span class="pre">-Dwith_rgsaddle=true</span></code>. Both options may be enabled in the same client.</p>
 <p><code class="docutils literal notranslate"><span class="pre">-Dwith_rgsafemath=auto</span></code>, the default, takes vector norms and angles from
-<a class="reference external" href="https://github.com/OmniPotentRPC/rgsafemath">rgsafemath</a> 0.10.1 or newer when
+<a class="reference external" href="https://github.com/OmniPotentRPC/rgsafemath">rgsafemath</a> 0.17.0 or newer when
 pkg-config finds it or <code class="docutils literal notranslate"><span class="pre">subprojects/rgsafemath</span></code> holds a checkout. <code class="docutils literal notranslate"><span class="pre">enabled</span></code>
 also fetches and builds the pinned <code class="docutils literal notranslate"><span class="pre">subprojects/rgsafemath.wrap</span></code>, as every
 build with <code class="docutils literal notranslate"><span class="pre">-Dwrap_mode=forcefallback</span></code> does, the wheels among them. With MSVC
-that build links <code class="docutils literal notranslate"><span class="pre">rgsafemath.dll</span></code> and installs it next to <code class="docutils literal notranslate"><span class="pre">eonclient</span></code>.
+that build links <code class="docutils literal notranslate"><span class="pre">rgsafemath.dll</span></code> and installs it next to <code class="docutils literal notranslate"><span class="pre">eonclient</span></code>. In a
+build with the GP dimer, <code class="docutils literal notranslate"><span class="pre">auto</span></code> ignores the checkout, because gpridge puts one
+there for itself.
 <code class="docutils literal notranslate"><span class="pre">disabled</span></code> keeps eOn’s own formulas. <code class="docutils literal notranslate"><span class="pre">eonclient</span> <span class="pre">--features</span></code> lists
 <code class="docutils literal notranslate"><span class="pre">rgsafemath</span> <span class="pre">norms</span> <span class="pre">and</span> <span class="pre">angles</span></code> when the library is linked.</p>
 <p><code class="docutils literal notranslate"><span class="pre">-Dwith_rgconf=auto</span></code>, the default, links
