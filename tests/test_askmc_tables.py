@@ -88,3 +88,52 @@ def test_edge_helpers_use_numpy_equality(tmp_path):
     assert ask.is_equal(1.0, 1.1) is False
     assert ask.in_array([0, 1], np.array([[2, 3], [0, 1]])) == 1
     assert ask.in_array([4, 5], np.array([[2, 3]])) == 0
+
+
+def test_ratetable_windows_on_unraised_barriers_with_inclusive_cutoff(tmp_path):
+    kT = 0.025
+    thermal_window = 20.0
+    cutoff = 0.1 + kT * thermal_window
+    procs = {
+        1: {
+            "saddle_energy": -0.9,
+            "prefactor": 1.0e12,
+            "product": 1,
+            "product_energy": -1.0,
+            "product_prefactor": 1.0e12,
+            "barrier": 0.1,
+            "rate": 1.0e6,
+        },
+        2: {
+            "saddle_energy": -1.0 + cutoff,
+            "prefactor": 1.0e12,
+            "product": 2,
+            "product_energy": -1.0,
+            "product_prefactor": 1.0e12,
+            "barrier": cutoff,
+            "rate": 1.0e4,
+        },
+        3: {
+            "saddle_energy": -1.0 + cutoff + 0.05,
+            "prefactor": 1.0e12,
+            "product": 3,
+            "product_energy": -1.0,
+            "product_prefactor": 1.0e12,
+            "barrier": cutoff + 0.05,
+            "rate": 1.0e2,
+        },
+    }
+    state_dir = tmp_path / "state_window"
+    state_dir.mkdir()
+    state = _State(0, state_dir, procs)
+    ask = ASKMC(kT, None, 0.9, 1.5, 2.0, False, False, False, tmp_path, thermal_window, None)
+    # Raise process 1 above its original barrier; its unraised barrier must still
+    # anchor the thermal window so process 3 stays excluded and process 2 on the
+    # inclusive boundary stays included.
+    ask.append_modified_process_table(
+        state, 1, -0.5, 1.0e12, 1, -1.0, 1.0e12, 0.5, 5.0e5, 4
+    )
+    table = dict(ask.get_ratetable(state))
+    assert set(table) == {1, 2}
+    assert table[1] == 5.0e5
+    assert table[2] == 1.0e4

@@ -87,20 +87,22 @@ class ASKMC:
         return current_state_procs_compiled
 
     def get_ratetable(self, current_state):
-        """ Generate a rate table according to the kT and thermal_window. """
+        """Generate a rate table according to kT and thermal_window.
+
+        Window membership uses the unraised process barriers with an inclusive
+        cutoff, matching AKMCState.get_ratetable, while emitting the modified
+        AS-KMC rates.
+        """
+        real_procs = self.get_real_process_table(current_state)
+        if not real_procs:
+            return []
         current_state_procs = self.compile_process_table(current_state)
-        # Find the lowest barrier process for the state.
-        lowest = 1e300
-        for process_id in list(current_state_procs.keys()):
-            barrier = current_state_procs[process_id]["barrier"]
-            if barrier < lowest:
-                lowest = barrier
-        # Make the rate table.
+        lowest = min(proc["barrier"] for proc in real_procs.values())
+        max_barrier = lowest + (self.kT * self.thermal_window)
         table = []
-        for process_id in list(current_state_procs.keys()):
-            proc = current_state_procs[process_id]
-            if proc["barrier"] < lowest + (self.kT * self.thermal_window):
-                table.append((process_id, proc["rate"]))
+        for process_id, real_proc in real_procs.items():
+            if real_proc["barrier"] <= max_barrier:
+                table.append((process_id, current_state_procs[process_id]["rate"]))
         return table
 
     def get_askmc_metadata(self):
