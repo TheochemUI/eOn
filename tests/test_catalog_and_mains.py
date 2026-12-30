@@ -2,9 +2,7 @@
 
 import sys
 from pathlib import Path
-from types import ModuleType, SimpleNamespace
 
-import numpy as np
 import pytest
 
 from eon.akmc import kmc_step, main as akmc_main
@@ -15,40 +13,7 @@ from eon.explorer import ClientMinModeExplorer
 from eon.parallelreplica import main as replica_main
 from eon.process_catalog import insert, make_suggestion, query, was_queried
 from eon.superbasin import Superbasin
-from tests.test_library_bodies import _Comm, _atoms, _buf, _config, _states
-
-
-class _Record:
-    def __init__(self, barrier, prefactor, **kwargs):
-        self.barrier_ev = barrier
-        self.prefactor = prefactor
-        for key, value in kwargs.items():
-            setattr(self, key, value)
-
-
-class _Store:
-    _by_path = {}
-
-    def __init__(self, path):
-        self.path = str(path)
-        self.rows = self._by_path.setdefault(self.path, {})
-
-    def lookup(self, env):
-        return list(self.rows.get(bytes(env), []))
-
-    def insert(self, env, record):
-        self.rows.setdefault(bytes(env), []).append(record)
-
-
-def _install_amsel(monkeypatch):
-    module = ModuleType("amsel")
-
-    def _process(env_hash, name, barrier, prefactor, **kwargs):
-        return _Record(barrier, prefactor, **kwargs)
-
-    module.KdbProcess = _process
-    module.KdbStore = _Store
-    monkeypatch.setitem(sys.modules, "amsel", module)
+from tests.test_library_bodies import _Comm, _atoms, _buf, _states
 
 
 def _ini(directory, job, extra=""):
@@ -76,8 +41,8 @@ def _ini(directory, job, extra=""):
     return root, path
 
 
-def test_catalog_stores_and_offers_one_saddle(tmp_path, monkeypatch):
-    _install_amsel(monkeypatch)
+def test_catalog_stores_and_offers_one_saddle(tmp_path):
+    pytest.importorskip("readcon_db")
     cfg, _states_obj, state, _product, proc, _reactant = _states(tmp_path)
     cfg.kdb_on = True
     cfg.kdb_path = str(tmp_path / "kdb")

@@ -209,7 +209,7 @@ def test_explorer_records_a_bad_saddle_and_queues_a_search(tmp_path, monkeypatch
     assert "displacement.con" in comm.submitted[0]
 
 
-def test_catalog_insert_without_the_store_returns_false(tmp_path):
+def test_catalog_insert_without_the_store_returns_false(tmp_path, monkeypatch):
     from pathlib import Path
 
     from eon.process_catalog import insert
@@ -227,6 +227,7 @@ def test_catalog_insert_without_the_store_returns_false(tmp_path):
     )
     state = states.get_state(0)
     proc_id = state.add_process(_result(reactant, saddle, product, -0.7))
+    monkeypatch.setattr("eon.process_catalog._open_store", lambda _config: None)
     assert insert(state, proc_id, cfg) is False
 
 

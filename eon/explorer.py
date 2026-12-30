@@ -142,7 +142,7 @@ class MinModeExplorer(Explorer):
 
         self.reactant = self.state.get_reactant()
         self.displace = displace.DisplacementManager(self.reactant, moved_atoms, config = self.config)
-        if self.config.amsel_displacement == 'direction_cover':
+        if getattr(self.config, "amsel_displacement", None) == 'direction_cover':
             from eon.amsel_search import AmselSearch
             self.amsel_search = AmselSearch(self.state, self.reactant, self.config)
 
@@ -174,7 +174,7 @@ class MinModeExplorer(Explorer):
         if self.config.saddle_method == 'dynamics':
             return None, None, 'dynamics'
 
-        if self.config.amsel_displacement == 'direction_cover':
+        if getattr(self.config, "amsel_displacement", None) == 'direction_cover':
             # None: amsel has no start for this state, and the reason is in
             # the state's info file. The state is then searched like any other.
             start = self.amsel_search.make_displacement(getattr(self, 'wuid', None))

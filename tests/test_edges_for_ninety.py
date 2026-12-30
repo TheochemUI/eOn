@@ -72,16 +72,17 @@ def test_a_broken_store_and_a_reloaded_explorer(tmp_path, monkeypatch):
     cfg, states, state, _product, _proc, reactant = _states(tmp_path)
     cfg.kdb_path = str(tmp_path / "kdb")
     cfg.kdb_scratch_path = str(tmp_path / "scratch")
-    module = ModuleType("amsel")
+    module = ModuleType("readcon_db")
 
-    class _BrokenStore:
+    class _BrokenCorpus:
         def __init__(self, path):
             raise OSError("store down")
 
-    module.KdbStore = _BrokenStore
-    monkeypatch.setitem(sys.modules, "amsel", module)
-    assert _open_store(cfg) is None
-    assert query(state, cfg) is False
+    module.ConCorpus = _BrokenCorpus
+    with monkeypatch.context() as scoped:
+        scoped.setitem(sys.modules, "readcon_db", module)
+        assert _open_store(cfg) is None
+        assert query(state, cfg) is False
     assert _mode_cosine(np.zeros((0, 3)), Structure(0), Structure(0)) == 0.0
 
     cfg.akmc_server_side_process_search = True

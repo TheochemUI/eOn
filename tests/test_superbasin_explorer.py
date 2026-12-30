@@ -1,6 +1,5 @@
 """Superbasin exploration, coarse-grained recycling, and the precision script."""
 
-import sys
 from io import StringIO
 from pathlib import Path
 from types import SimpleNamespace
@@ -14,8 +13,7 @@ from eon.process_catalog import insert
 from eon.recycling import SB_Recycling
 from eon.superbasin import Superbasin
 from eon.superbasinscheme import TransitionCounting
-from tests.test_catalog_and_mains import _Record, _Store
-from tests.test_library_bodies import _Comm, _atoms, _buf, _dat, _states
+from tests.test_library_bodies import _Comm, _atoms, _buf, _states
 
 
 def test_akmc_explores_the_least_confident_basin_state(tmp_path, monkeypatch):
@@ -64,8 +62,7 @@ def test_coarse_grained_recycling_builds_the_next_reactants(tmp_path):
 
 
 def test_client_registers_a_basin_result_and_a_catalog_mode(tmp_path, monkeypatch):
-    from types import ModuleType
-
+    pytest.importorskip("readcon_db")
     cfg, states, state, product, proc, reactant = _states(tmp_path)
     cfg.recycling_on = False
     cfg.kdb_on = True
@@ -78,14 +75,6 @@ def test_client_registers_a_basin_result_and_a_catalog_mode(tmp_path, monkeypatc
     cfg.debug_keep_bad_saddles = True
     Path(cfg.path_scratch).mkdir(parents=True, exist_ok=True)
     Path(cfg.path_jobs_in).mkdir(parents=True, exist_ok=True)
-    module = ModuleType("amsel")
-
-    def _process(*args, **kwargs):
-        return _Record(args[2], args[3], **kwargs)
-
-    module.KdbProcess = _process
-    module.KdbStore = _Store
-    monkeypatch.setitem(sys.modules, "amsel", module)
     assert insert(state, proc, cfg) is True
     root = tmp_path / "basins"
     root.mkdir()

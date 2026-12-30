@@ -2,7 +2,7 @@
 myst:
   html_meta:
     "description": "Guide to using the Kinetic Database (KDB) in eOn to store and reuse information about kinetic processes, speeding up aKMC simulations."
-    "keywords": "eOn Kinetic Database, KDB, aKMC acceleration, process recycling, readcon-db, amsel"
+    "keywords": "eOn Kinetic Database, KDB, aKMC acceleration, process recycling, readcon-db"
 ---
 
 # Kinetic database
@@ -38,10 +38,10 @@ corpus (`readcon.db` next to `config.ini`). The saddle frame carries the
 process mode in its `displacements` section, and the line-2 JSON names
 that section. `readcon` returns the mode as `frame.disp`, an N by 3
 array in file order. The barrier in eV, the prefactor in s^-1, the same
-mode components, and the readcon-db frame keys go into `amsel.KdbStore`.
-The catalog directory is `Paths.kdb` (default `<main_directory>/kdb/`).
-`KdbStore` opens that directory. `mode_<id>.dat` remains the file the
-client wrote beside the process.
+mode components, and the readcon-db frame keys are stored as opaque
+catalog records (`amsel.kinetic-catalog/v1`) in a readcon-db corpus at
+`Paths.kdb` (default `<main_directory>/kdb/`). `mode_<id>.dat` remains
+the file the client wrote beside the process.
 
 A suggestion refines from the stored saddle. The direction is the stored
 mode when its absolute cosine with the reactant-to-saddle vector is at
@@ -49,9 +49,10 @@ least `kdb_mac`, and that vector otherwise. Each stored process is
 offered once. The next search is a random displacement when none remain.
 With `kdb_only = true` and an empty catalog, no random search is submitted.
 
-`use_kdb = true` does not import the PyPI `kdb` package. It needs
-`amsel` and `readcon-db`. A missing `amsel` logs `amsel is not installed`
-and leaves the state unmarked, so a later iteration can try again.
+`use_kdb = true` does not import the PyPI `kdb` package or `amsel`. It
+needs `readcon-db`. A missing `readcon_db` module logs
+`readcon_db is not installed` and leaves the state unmarked, so a later
+iteration can try again.
 
 The retired reader imported `aselite` from the `kdb` module of the
 `tsase` package. This catalog does not import that module.

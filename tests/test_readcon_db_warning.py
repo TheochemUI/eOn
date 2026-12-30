@@ -62,11 +62,13 @@ def test_missing_library_warns_once_at_info(monkeypatch, caplog, tmp_path: Path)
 
 def test_foreign_kdb_import_is_not_a_missing_module(monkeypatch, caplog):
     import builtins
+    import sys
 
     real_import = builtins.__import__
+    monkeypatch.delitem(sys.modules, "readcon_db", raising=False)
 
     def blocked(name, globals=None, locals=None, fromlist=(), level=0):
-        if name == "amsel":
+        if name == "readcon_db":
             raise ImportError("No module named 'irc'", name="irc")
         return real_import(name, globals, locals, fromlist, level)
 
@@ -81,4 +83,4 @@ def test_foreign_kdb_import_is_not_a_missing_module(monkeypatch, caplog):
     assert "irc" in text
     assert "Python module kdb not found" not in text
     assert "not found" not in text.lower()
-    assert "amsel is not installed" not in text
+    assert "readcon_db is not installed" not in text

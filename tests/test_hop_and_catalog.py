@@ -97,10 +97,11 @@ def test_hop_pass_queues_the_reactant(tmp_path, monkeypatch):
     assert Path("wuid.dat").read_text().strip() == "1"
 
 
-def test_catalog_without_a_store_returns_nothing(tmp_path):
+def test_catalog_without_a_store_returns_nothing(tmp_path, monkeypatch):
     cfg = _config(tmp_path)
     cfg.kdb_path = str(tmp_path / "kdb")
     Path(cfg.kdb_path).mkdir()
+    monkeypatch.setattr("eon.process_catalog._open_store", lambda _config: None)
     state = SimpleNamespace(number=0, reactant_path=str(tmp_path / "reactant.con"))
     assert query(state, cfg) is False
     assert make_suggestion(cfg, state) == (None, None)

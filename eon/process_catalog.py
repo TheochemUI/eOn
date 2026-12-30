@@ -3,14 +3,17 @@
 Frames live in the run's readcon-db corpus. The saddle frame carries the
 process mode as its readcon displacements section; the line-2 JSON names
 that section. The barrier, the prefactor, the same mode components, and
-the frame keys live on ``amsel.KdbProcess``. A good saddle is stored when
-it is registered. The next search of a matching state refines from the
-stored saddle, then a random displacement follows when no suggestion
-remains. ``Paths.kdb`` is the directory ``amsel.KdbStore`` opens.
+the frame keys live as opaque catalog records in a readcon-db corpus
+under namespace ``amsel.kinetic-catalog/v1``. A good saddle is stored
+when it is registered. The next search of a matching state refines from
+the stored saddle, then a random displacement follows when no suggestion
+remains. ``Paths.kdb`` is the directory ``ReadconCatalogStore`` opens.
 """
 
 from __future__ import annotations
 
+import base64
+import dataclasses
 import hashlib
 import json
 import logging
@@ -18,11 +21,83 @@ from pathlib import Path
 
 import numpy as np
 
+from eon import concorpus
 from eon import fileio as io
 from eon.concorpus import corpus_dir, store_frame_text
 from eon.structure import structure_order
 
 logger = logging.getLogger("kdb")
+
+CATALOG_NAMESPACE = b"amsel.kinetic-catalog/v1"
+ENV_INDEX_SUBJECT = b"__env-hashes__"
+
+
+@dataclasses.dataclass
+class CatalogProcess:
+    """One cached process stored as an opaque readcon-db catalog record."""
+
+    saddle_con: bytes = b""
+    product_con: bytes = b""
+    barrier_ev: float = 0.0
+    prefactor_inv_s: float = 0.0
+    discovery_temperature: float = 0.0
+    context_signature: bytes = b""
+    usage_hint: str = "RefineFirst"
+    metadata_json: str = "{}"
+    product_env_hash: bytes = b""
+    reactant_frame_key: bytes = b""
+    saddle_frame_key: bytes = b""
+    product_frame_key: bytes = b""
+    mode: list[float] = dataclasses.field(default_factory=list)
+
+
+def _b64(data: bytes) -> str:
+    return base64.b64encode(bytes(data)).decode("ascii")
+
+
+def _unb64(data: str) -> bytes:
+    return base64.b64decode(data.encode("ascii"))
+
+
+def _encode_record(process: CatalogProcess) -> bytes:
+    saddle = b"" if process.saddle_frame_key else bytes(process.saddle_con)
+    product = b"" if process.product_frame_key else bytes(process.product_con)
+    payload = {
+        "version": 1,
+        "saddle_con_b64": _b64(saddle),
+        "product_con_b64": _b64(product),
+        "barrier_ev": float(process.barrier_ev),
+        "prefactor_inv_s": float(process.prefactor_inv_s),
+        "discovery_temperature": float(process.discovery_temperature),
+        "context_signature_b64": _b64(process.context_signature),
+        "usage_hint": str(process.usage_hint),
+        "metadata_json": str(process.metadata_json),
+        "product_env_hash_b64": _b64(process.product_env_hash),
+        "reactant_frame_key_b64": _b64(process.reactant_frame_key),
+        "saddle_frame_key_b64": _b64(process.saddle_frame_key),
+        "product_frame_key_b64": _b64(process.product_frame_key),
+        "mode": [float(value) for value in process.mode],
+    }
+    return json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
+
+
+def _decode_record(payload: bytes) -> CatalogProcess:
+    row = json.loads(payload.decode("utf-8"))
+    return CatalogProcess(
+        saddle_con=_unb64(row.get("saddle_con_b64", "")),
+        product_con=_unb64(row.get("product_con_b64", "")),
+        barrier_ev=float(row["barrier_ev"]),
+        prefactor_inv_s=float(row["prefactor_inv_s"]),
+        discovery_temperature=float(row.get("discovery_temperature", 0.0)),
+        context_signature=_unb64(row.get("context_signature_b64", "")),
+        usage_hint=str(row.get("usage_hint", "RefineFirst")),
+        metadata_json=str(row.get("metadata_json", "{}")),
+        product_env_hash=_unb64(row.get("product_env_hash_b64", "")),
+        reactant_frame_key=_unb64(row.get("reactant_frame_key_b64", "")),
+        saddle_frame_key=_unb64(row.get("saddle_frame_key_b64", "")),
+        product_frame_key=_unb64(row.get("product_frame_key_b64", "")),
+        mode=[float(value) for value in row.get("mode", [])],
+    )
 
 
 def pack_frame_key(traj_id: int, frame_idx: int) -> bytes:
@@ -57,22 +132,42 @@ def _floats(config):
 
 
 def _open_store(config):
-    """Open the catalog at ``config.kdb_path``, or None when amsel is absent."""
+    """Open the catalog at ``config.kdb_path``, or None when readcon_db is absent."""
     try:
-        from amsel import KdbStore
+        from readcon_db import ConCorpus
     except ImportError as exc:
-        # A missing dependency inside amsel is not "the module was not found".
-        if getattr(exc, "name", None) == "amsel":
-            logger.error("amsel is not installed; the process catalog is closed")
+        # A missing dependency inside readcon_db is not "the module was not found".
+        if getattr(exc, "name", None) == "readcon_db":
+            logger.error("readcon_db is not installed; the process catalog is closed")
         else:
             logger.error("process catalog import failed: %s", exc)
         return None
     path = Path(config.kdb_path)
     try:
         path.mkdir(parents=True, exist_ok=True)
-        return KdbStore(str(path))
+        key = str(path.resolve())
+        cached = concorpus._corpora.get(key)
+        if (
+            cached is not None
+            and isinstance(cached, ConCorpus)
+            and (path / "data.mdb").is_file()
+        ):
+            corpus = cached
+        else:
+            corpus = ConCorpus(key)
+            if (path / "data.mdb").is_file():
+                concorpus._corpora[key] = corpus
+        if not hasattr(corpus, "insert_catalog_record") or not hasattr(
+            corpus, "list_catalog_records"
+        ):
+            logger.error(
+                "readcon_db.ConCorpus at %s lacks catalog record support",
+                path,
+            )
+            return None
+        return ReadconCatalogStore(corpus)
     except Exception:
-        logger.exception("amsel.KdbStore failed to open %s", path)
+        logger.exception("readcon_db.ConCorpus failed to open %s", path)
         return None
 
 
@@ -331,20 +426,18 @@ def insert(state, process_id, config) -> bool:
     try:
         existing = store.lookup(env)
     except Exception:
-        logger.exception("amsel.KdbStore lookup failed during insert")
+        logger.exception("readcon-db catalog lookup failed during insert")
         return False
     for process in existing:
         if bytes(process.saddle_frame_key) == saddle_key and abs(
             float(process.barrier_ev) - float(row["barrier"])
         ) < 1e-8:
             return True
-    from amsel import KdbProcess
-
-    record = KdbProcess(
-        b"",
-        b"",
-        float(row["barrier"]),
-        float(row["prefactor"]),
+    record = CatalogProcess(
+        saddle_con=b"",
+        product_con=b"",
+        barrier_ev=float(row["barrier"]),
+        prefactor_inv_s=float(row["prefactor"]),
         discovery_temperature=float(getattr(config, "main_temperature", 0.0)),
         usage_hint="RefineFirst",
         product_env_hash=env_hash(product),
@@ -364,7 +457,7 @@ def insert(state, process_id, config) -> bool:
     try:
         store.insert(env, record)
     except Exception:
-        logger.exception("amsel.KdbStore insert failed")
+        logger.exception("readcon-db catalog insert failed")
         return False
     logger.info(
         "kdb insert barrier=%.4f eV saddle frame %d:%d into readcon.db",
@@ -388,7 +481,7 @@ def _materialize(state, config, store) -> None:
     try:
         processes = store.lookup(env_hash(reactant))
     except Exception:
-        logger.exception("amsel.KdbStore lookup failed")
+        logger.exception("readcon-db catalog lookup failed")
         raise
     directory = _match_dir(config, state)
     directory.mkdir(parents=True, exist_ok=True)
@@ -450,9 +543,9 @@ def make_suggestion(config, state):
     """Return one ``(displacement, mode)`` pair, or ``(None, None)``.
 
     Pending ``SADDLE_`` files for this state are read first. A process
-    stored after the last query is materialized from ``amsel.KdbStore``
-    and the saddle frame is loaded from readcon-db. Each process is
-    offered once; the caller then uses a random displacement.
+    stored after the last query is materialized from the readcon-db
+    catalog and the saddle frame is loaded from readcon-db. Each process
+    is offered once; the caller then uses a random displacement.
     """
     store = _open_store(config)
     if store is None:
@@ -492,3 +585,40 @@ def make_suggestion(config, state):
         frame_idx,
     )
     return displacement, mode
+
+
+class ReadconCatalogStore:
+    """Kinetic process catalog backed by readcon-db opaque catalog records."""
+
+    def __init__(self, corpus, namespace: bytes = CATALOG_NAMESPACE) -> None:
+        self._corpus = corpus
+        self._namespace = bytes(namespace)
+
+    @property
+    def corpus(self):
+        return self._corpus
+
+    def insert(self, env: bytes, process: CatalogProcess) -> None:
+        subject = bytes(env)
+        payload = _encode_record(process)
+        fingerprint = hashlib.sha256(payload).digest()
+        self._corpus.insert_catalog_record(
+            self._namespace,
+            subject,
+            fingerprint,
+            payload,
+        )
+        self._corpus.insert_catalog_record(
+            self._namespace,
+            ENV_INDEX_SUBJECT,
+            subject,
+            subject,
+        )
+
+    def lookup(self, env: bytes) -> list[CatalogProcess]:
+        rows = self._corpus.list_catalog_records(self._namespace, bytes(env))
+        return [_decode_record(bytes(value)) for _fingerprint, value in rows]
+
+    def env_hashes(self) -> list[bytes]:
+        rows = self._corpus.list_catalog_records(self._namespace, ENV_INDEX_SUBJECT)
+        return [bytes(value) for _fingerprint, value in rows]

@@ -1,9 +1,11 @@
-"""Process catalog: frames in readcon-db, rows in amsel.KdbStore."""
+"""Process catalog: frames and catalog records in readcon-db."""
 
 from __future__ import annotations
 
+import hashlib
 import inspect
 import logging
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -169,9 +171,7 @@ def test_kdb_only_does_not_make_a_random_search(tmp_path):
 
 
 def test_first_find_is_suggested_before_confidence(tmp_path, caplog):
-    pytest.importorskip("amsel")
     pytest.importorskip("readcon_db")
-    from amsel import KdbStore
 
     (tmp_path / "config.ini").write_text("[Main]\njob = akmc\n")
     reactant = _pair([0.0, 0.0, 0.0])
@@ -190,13 +190,20 @@ def test_first_find_is_suggested_before_confidence(tmp_path, caplog):
     )
     cfg = _cfg(tmp_path)
     assert catalog.insert(state0, 1, cfg)
-    store = KdbStore(str(cfg.kdb_path))
-    hits = store.lookup(catalog.env_hash(reactant))
+    store = catalog._open_store(cfg)
+    assert store is not None
+    env = catalog.env_hash(reactant)
+    hits = store.lookup(env)
     assert len(hits) == 1
     assert hits[0].barrier_ev == pytest.approx(0.3007)
     assert bytes(hits[0].saddle_con) == b""
     assert len(bytes(hits[0].saddle_frame_key)) == 12
     assert list(hits[0].mode)[0] == pytest.approx(0.5)
+    raw_rows = store.corpus.list_catalog_records(catalog.CATALOG_NAMESPACE, env)
+    assert len(raw_rows) == 1
+    fingerprint, payload = raw_rows[0]
+    assert fingerprint == hashlib.sha256(payload).digest()
+    assert env in store.env_hashes()
     traj_id, frame_idx = catalog.unpack_frame_key(bytes(hits[0].saddle_frame_key))
     from eon.concorpus import corpus_dir, load_frame_text
 
@@ -253,7 +260,6 @@ def test_first_find_is_suggested_before_confidence(tmp_path, caplog):
 
 
 def test_saddle_frame_keeps_a_mode_across_species_grouping(tmp_path):
-    pytest.importorskip("amsel")
     pytest.importorskip("readcon_db")
     import readcon
     from eon.structure import structure_order
@@ -280,10 +286,11 @@ def test_saddle_frame_keeps_a_mode_across_species_grouping(tmp_path):
     state = _write_process(tmp_path / "state_0", reactant, saddle, product, mode)
     cfg = _cfg(tmp_path)
     assert catalog.insert(state, 1, cfg)
-    from amsel import KdbStore
     from eon.concorpus import corpus_dir, load_frame_text
 
-    hits = KdbStore(str(cfg.kdb_path)).lookup(catalog.env_hash(reactant))
+    store = catalog._open_store(cfg)
+    assert store is not None
+    hits = store.lookup(catalog.env_hash(reactant))
     traj_id, frame_idx = catalog.unpack_frame_key(bytes(hits[0].saddle_frame_key))
     text = load_frame_text(
         corpus_dir(tmp_path / "state_0" / "reactant.con"), traj_id, frame_idx
@@ -293,3 +300,104 @@ def test_saddle_frame_keeps_a_mode_across_species_grouping(tmp_path):
     file_ids = np.array([atom.atom_id for atom in parsed[0].atoms], dtype=np.uint64)
     assert not np.array_equal(structure_order(file_ids), np.arange(3))
     assert np.allclose(np.asarray(parsed[0].disp)[structure_order(file_ids)], mode)
+
+
+def test_catalog_does_not_import_amsel(tmp_path, monkeypatch):
+    pytest.importorskip("readcon_db")
+    src = (ROOT / "eon" / "process_catalog.py").read_text(encoding="utf-8")
+    assert "from amsel" not in src
+    assert "import amsel" not in src
+    monkeypatch.setitem(sys.modules, "amsel", None)
+    (tmp_path / "config.ini").write_text("[Main]\njob = akmc\n")
+    reactant = _pair([0.0, 0.0, 0.0])
+    saddle = _pair([0.4, 0.0, 0.0])
+    product = _pair([0.8, 0.0, 0.0])
+    state = _write_process(
+        tmp_path / "state_0", reactant, saddle, product, saddle.r - reactant.r
+    )
+    cfg = _cfg(tmp_path)
+    assert catalog.insert(state, 1, cfg) is True
+    assert catalog.query(state, cfg) is True
+    displacement, mode = catalog.make_suggestion(cfg, state)
+    assert displacement is not None
+    assert mode is not None
+
+
+def test_catalog_shares_corpus_handle_when_kdb_path_is_readcon_db(tmp_path):
+    import json
+
+    pytest.importorskip("readcon_db")
+    (tmp_path / "config.ini").write_text("[Main]\njob = akmc\n")
+    reactant = _pair([0.0, 0.0, 0.0])
+    saddle = _pair([0.4, 0.0, 0.0])
+    product = _pair([0.8, 0.0, 0.0])
+    state = _write_process(
+        tmp_path / "state_0", reactant, saddle, product, saddle.r - reactant.r
+    )
+    cfg = _cfg(tmp_path, kdb_path=tmp_path / "readcon.db")
+    assert catalog.insert(state, 1, cfg) is True
+    assert catalog.insert(state, 1, cfg) is True
+    store = catalog._open_store(cfg)
+    assert store is not None
+    env = catalog.env_hash(reactant)
+    raw_rows = store.corpus.list_catalog_records(catalog.CATALOG_NAMESPACE, env)
+    assert len(raw_rows) == 1
+    payload = json.loads(raw_rows[0][1].decode("utf-8"))
+    assert payload["version"] == 1
+    assert payload["saddle_con_b64"] == ""
+    assert payload["product_con_b64"] == ""
+    assert set(payload) == {
+        "version",
+        "saddle_con_b64",
+        "product_con_b64",
+        "barrier_ev",
+        "prefactor_inv_s",
+        "discovery_temperature",
+        "context_signature_b64",
+        "usage_hint",
+        "metadata_json",
+        "product_env_hash_b64",
+        "reactant_frame_key_b64",
+        "saddle_frame_key_b64",
+        "product_frame_key_b64",
+        "mode",
+    }
+    assert catalog.query(state, cfg) is True
+    displacement, mode = catalog.make_suggestion(cfg, state)
+    assert displacement is not None
+    assert mode is not None
+
+
+def test_missing_or_legacy_readcon_db_returns_none(tmp_path, monkeypatch, caplog):
+    import builtins
+    from types import ModuleType
+
+    cfg = _cfg(tmp_path)
+    real_import = builtins.__import__
+    with monkeypatch.context() as scoped:
+        scoped.delitem(sys.modules, "readcon_db", raising=False)
+
+        def missing(name, globals=None, locals=None, fromlist=(), level=0):
+            if name == "readcon_db":
+                raise ImportError("No module named 'readcon_db'", name="readcon_db")
+            return real_import(name, globals, locals, fromlist, level)
+
+        scoped.setattr(builtins, "__import__", missing)
+        caplog.clear()
+        caplog.set_level(logging.ERROR, logger="kdb")
+        assert catalog._open_store(cfg) is None
+        assert "readcon_db is not installed" in caplog.text
+
+    legacy = ModuleType("readcon_db")
+
+    class _LegacyCorpus:
+        def __init__(self, path):
+            self.path = path
+
+    legacy.ConCorpus = _LegacyCorpus
+    with monkeypatch.context() as scoped:
+        scoped.setitem(sys.modules, "readcon_db", legacy)
+        caplog.clear()
+        caplog.set_level(logging.ERROR, logger="kdb")
+        assert catalog._open_store(cfg) is None
+        assert "lacks catalog record support" in caplog.text
