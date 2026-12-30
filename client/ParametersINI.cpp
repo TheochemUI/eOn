@@ -2179,6 +2179,10 @@ void validate_and_link(Parameters &params) {
       ParametersLoadAccess::replica_exchange_options(params)
           .sampling_time_input /
       tu;
+  ParametersLoadAccess::replica_exchange_options(params).exchange_period =
+      ParametersLoadAccess::replica_exchange_options(params)
+          .exchange_period_input /
+      tu;
   ParametersLoadAccess::replica_exchange_options(params).exchange_trials =
       ParametersLoadAccess::replica_exchange_options(params).replicas;
 

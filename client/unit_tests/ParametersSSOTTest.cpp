@@ -609,6 +609,35 @@ TEST_CASE("opt_backend reads, round-trips and rejects unknown backends",
   REQUIRE_THROWS_AS(eonc::config::from_json(j, badJson), std::invalid_argument);
 }
 
+TEST_CASE("validate_and_link converts replica_exchange exchange_period",
+          "[params][ssot][replica_exchange]") {
+  Parameters defaults;
+  const double tu = defaults.constants().timeUnit;
+  REQUIRE(defaults.replica_exchange_options().exchange_period_input ==
+          Catch::Approx(100.0));
+  REQUIRE(defaults.replica_exchange_options().exchange_period ==
+          Catch::Approx(100.0 / tu));
+  REQUIRE(defaults.replica_exchange_options().sampling_time ==
+          Catch::Approx(1000.0 / tu));
+
+  Parameters fromIni;
+  REQUIRE(fromIni.load_ini_text("[Main]\njob = replica_exchange\n") == 0);
+  REQUIRE(fromIni.replica_exchange_options().exchange_period ==
+          Catch::Approx(defaults.replica_exchange_options().exchange_period));
+
+  Parameters fromJson;
+  REQUIRE(fromJson.load_json(R"({"Main": {"job": "replica_exchange"}})") == 0);
+  REQUIRE(fromJson.replica_exchange_options().exchange_period ==
+          Catch::Approx(100.0 / tu));
+
+  Parameters custom;
+  ParametersLoadAccess::replica_exchange_options(custom).exchange_period_input =
+      250.0;
+  eonc::config::validate_and_link(custom);
+  REQUIRE(custom.replica_exchange_options().exchange_period ==
+          Catch::Approx(250.0 / tu));
+}
+
 #ifndef EON_HAS_RGCONF
 TEST_CASE("rgconf runtime is absent without the C ABI",
           "[params][ssot][rgconf]") {
