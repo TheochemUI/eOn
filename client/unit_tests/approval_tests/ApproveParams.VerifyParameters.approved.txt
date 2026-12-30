@@ -64,7 +64,7 @@ processSearchMinimizationOffset: 0.200000000000000011
 processSearchKnownSaddles: true
 
 [Saddle Search]
-saddleMaxJumpAttempts: 3
+saddleMaxJumpAttempts: 0
 saddleMaxIterations: 1000
 saddleMethod: min_mode
 saddleMinmodeMethod: dimer
@@ -83,7 +83,7 @@ saddleDynamicsTemperature: 0
 saddleDynamicsStateCheckIntervalInput: 100
 saddleDynamicsStateCheckInterval: 9.8226949536052004
 saddleDynamicsRecordIntervalInput: 10
-saddleDynamicsRecordInterval: 0
+saddleDynamicsRecordInterval: 0.982269495360520106
 saddleDynamicsLinearInterpolation: true
 saddleDynamicsMaxInitCurvature: 0
 saddleConfinePositive: false
@@ -104,7 +104,7 @@ optMaxIterations: 1000
 optMaxMove: 0.200000000000000011
 optConvergedForce: 0.0100000000000000002
 optTimeStepInput: 1
-optTimeStep: 0
+optTimeStep: 0.0982269495360520162
 optMaxTimeStepInput: 2.5
 optMaxTimeStep: 0.245567373840130027
 optLBFGSMemory: 20
@@ -155,7 +155,7 @@ gprActiveRadius: 5
 gprDimerSep: 0.0100000000000000002
 gprDimerConvStep: 0.100000000000000006
 gprDimerMaxStep: 0.100000000000000006
-gprForceThreshold: 0.0100000000000000002
+gprForceThreshold: 0
 gprDimerRatioAtLimit: 0.666669999999999985
 gprDimerInitRotGP: false
 gprDimerInitTransGP: false
@@ -245,7 +245,7 @@ nebClimbingImageConvergedOnly: true
 nebOldTangent: false
 nebDoublyNudged: false
 nebDoublyNudgedSwitching: false
-nebOptMethod: 
+nebOptMethod: LBFGS
 nebElasticBand: false
 nebConvergedForce: 0.0100000000000000002
 nebKSPMin: 0.969999999999999973
@@ -287,7 +287,7 @@ thermoNoseMass: 1
 thermoLangevinFrictionInput: 0.0100000000000000002
 thermoLangevinFriction: 0.101805055000000005
 
-[Parallel Replica]
+[Replica Exchange]
 repexcTemperatureDistribution: exponential
 repexcReplicas: 10
 repexcExchangeTrials: 10
@@ -295,12 +295,12 @@ repexcSamplingTimeInput: 1000
 repexcSamplingTime: 98.226949536052004
 repexcTemperatureHigh: 0
 repexcTemperatureLow: 0
-repexcExchangePeriodInput: 0
-repexcExchangePeriod: 100
+repexcExchangePeriodInput: 100
+repexcExchangePeriod: 0
 
 [Hyperdynamics]
 biasPotential: none
-bondBoostBALS: ALL
+bondBoostBALS: All
 bondBoostRMDTimeInput: 100
 bondBoostRMDTime: 9.8226949536052004
 bondBoostDVMAX: 0
@@ -350,5 +350,6 @@ grad2forceconvergence: 0.000100000000000000005
 [Debug]
 writeMovies: false
 writeMoviesInterval: 1
+writeDeprecatedOuts: false
 
 
