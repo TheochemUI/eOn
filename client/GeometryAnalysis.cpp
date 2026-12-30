@@ -392,7 +392,7 @@ bool pairsUp(const std::vector<std::vector<int>> &adj) {
 }
 
 struct Neighbor {
-  int z;
+  long z;
   double r;
 };
 
