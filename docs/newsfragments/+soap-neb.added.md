@@ -1,0 +1,1 @@
+`[SOAP NEB] soap_neb_mode = descriptor_riemannian` takes the tangents and the spring lengths of a nudged elastic band between the SOAP vectors of its images, in an rgsaddle session. The key names are those of the rgconf schema. It needs a client linked to rgsaddle 2.0.0 or newer; other builds refuse it.

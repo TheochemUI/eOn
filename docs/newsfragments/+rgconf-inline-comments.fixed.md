@@ -1,0 +1,1 @@
+With rgconf 0.7.0 or newer a configuration value keeps its `#` and `;`. That version starts a comment at one that stands outside quotes, so `[SocketNWChemPot] unix_socket_path = /tmp/a#b` became `/tmp/a` in a client that was linked with it, and in the fields that the server records. eOn now gives rgconf such a value in quotes.

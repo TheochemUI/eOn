@@ -11,11 +11,13 @@
 #include <memory>
 #include <rgconf.h>
 #endif
+#include <algorithm>
 #include <cctype>
 #include <cerrno>
 #include <cstdlib>
 #include <limits>
 #include <mutex>
+#include <optional>
 #include <stdexcept>
 #include <string>
 #include <string_view>
@@ -79,6 +81,8 @@ JobType job_from_ssot(std::string_view j) {
     return JobType::Instanton;
   if (j == "lineb")
     return JobType::Lineb;
+  if (j == "line_integral_tunneling")
+    return JobType::Line_Integral_Tunneling;
   return JobType::Process_Search;
 }
 
@@ -354,6 +358,26 @@ std::string_view strip_ini_inline_comment(std::string_view text) {
   return trim_ws(text);
 }
 
+// The value as rgconf has to see it. A '#', and a ';' without whitespace
+// before it, belong to an inih value. rgconf 0.7.0 and newer start a comment
+// at one that stands outside quotes, and every version takes a pair of quotes
+// around the value off again. Nothing is returned for a value that has both
+// kinds of quotes itself.
+std::optional<std::string> quote_for_rgconf(const std::string &value) {
+  if (value.find_first_of("#;") == std::string::npos)
+    return value;
+  for (const char quote : {'"', '\''}) {
+    if (value.front() == quote && value.back() == quote &&
+        std::count(value.begin(), value.end(), quote) == 2)
+      return value;
+  }
+  for (const char quote : {'"', '\''}) {
+    if (value.find(quote) == std::string::npos)
+      return quote + value + quote;
+  }
+  return std::nullopt;
+}
+
 // INIReader::GetInteger uses strtol(..., 0): leading zeros are octal, a
 // fractional tail is truncated toward zero, and the conversion stops at the
 // first unconverted character.
@@ -559,6 +583,10 @@ std::string filter_known_ini(const std::string &text,
   for (const auto &slot : kept) {
     if (slot.conflict)
       continue;
+    // The legacy loader keeps a value that rgconf cannot be given.
+    const auto value = quote_for_rgconf(slot.value);
+    if (!value)
+      continue;
     if (!wrote || open_section != slot.section) {
       out.push_back('[');
       out += slot.section;
@@ -568,7 +596,7 @@ std::string filter_known_ini(const std::string &text,
     }
     out += slot.key;
     out += " = ";
-    out += slot.value;
+    out += *value;
     out.push_back('\n');
   }
   return out;
@@ -775,10 +803,6 @@ void validate_lineb_options(const Parameters &params, bool energy_present) {
   }
   if (!std::isfinite(o.energy)) {
     throw std::invalid_argument("[Lineb] energy must be finite");
-  }
-  if (o.adjacent_alignment && !o.molecular) {
-    throw std::invalid_argument(
-        "[Lineb] adjacent_alignment requires molecular");
   }
   if (!(o.opt_tol >= 0.0) || !std::isfinite(o.opt_tol) ||
       !(o.perp_tol >= 0.0) || !std::isfinite(o.perp_tol)) {

@@ -10,7 +10,7 @@ aselite-era mini-Atoms type without requiring ASE.
 
 from __future__ import annotations
 
-import logging
+import math
 from typing import List, Sequence
 
 import numpy as np
@@ -18,7 +18,37 @@ import readcon
 
 from eon.geometry.cell import box_to_length_angle, length_angle_to_box
 
-logger = logging.getLogger("eon.structure")
+# (amu*angstrom^2/eV)^0.5 in seconds. The CON specification fixes the
+# constants to CODATA 2018.
+_NATURAL_TIME = math.sqrt(1.66053906660e-27 * 1e-10 * 1e-10 / 1.602176634e-19)
+_TIME_UNITS = {
+    "fs": 1e-15,
+    "femtosecond": 1e-15,
+    "ps": 1e-12,
+    "picosecond": 1e-12,
+    "ns": 1e-9,
+    "nanosecond": 1e-9,
+    "s": 1.0,
+    "second": 1.0,
+}
+
+
+def _velocity_scale(frame: "readcon.ConFrame") -> float:
+    """Factor from the velocities of a frame to those of :class:`Structure`.
+
+    ``Structure`` holds Angstrom per (amu*Angstrom^2/eV)^0.5. Up to CON
+    version 3 the numbers have that unit whatever ``units.time`` says. From
+    version 4 on ``units.time`` names the unit, and the reader refuses a
+    velocity frame without it.
+    """
+    if frame.spec_version < 4:
+        return 1.0
+    unit = frame.metadata["units"]["time"].replace(" ", "").replace("\t", "")
+    if unit in ("(amu*angstrom^2/eV)^0.5", "(u*\u00c5^2/eV)^0.5"):
+        return 1.0
+    if unit not in _TIME_UNITS:
+        raise ValueError(f"velocities in the time unit {unit!r} of units.time")
+    return _NATURAL_TIME / _TIME_UNITS[unit]
 
 
 def coerce_free(value, n: int) -> np.ndarray:
@@ -103,7 +133,7 @@ class Structure:
     from-scratch ``Structure`` builds them in and the order every index-coupled
     sidecar (``mode.dat``, ``masses.dat``, ``direction.dat``, the Hessian,
     ``Prefactor.movedAtoms``) is written in. ``.con`` files store atoms grouped
-    by species, so :meth:`from_conframe` undoes the grouping through the ids
+    by species and mass, so :meth:`from_conframe` undoes the grouping through the ids
     rather than taking file order as given.
 
     Attributes
@@ -315,6 +345,8 @@ class Structure:
 
         p.forces = _section(("fx", "fy", "fz"))
         p.velocities = _section(("vx", "vy", "vz"))
+        if p.velocities is not None:
+            p.velocities *= _velocity_scale(frame)
         meta = getattr(frame, "metadata", None)
         if meta is not None:
             try:
@@ -332,32 +364,18 @@ class Structure:
     ) -> "readcon.ConFrame":
         """Convert to a readcon ConFrame for writing.
 
-        Atoms go out in Structure order carrying their own ids. The writer
-        groups them by species; the ids are what :meth:`from_conframe` reads
-        the grouping back out of.
+        Atoms go out in Structure order carrying their own ids and masses. The
+        writer groups them by species and mass, so isotopes are separate
+        types; the ids are what :meth:`from_conframe` reads the grouping back
+        out of.
         """
         lengths, angles = box_to_length_angle(self.box)
         atom_ids = self.ids_or_sequential()
         forces = getattr(self, "forces", None)
         velocities = getattr(self, "velocities", None)
-        first_mass: dict[str, float] = {}
         atom_list = []
         for i in range(len(self)):
             fixed = [bool(self._free[i, a] < 0.5) for a in range(3)]
-            symbol = self.names[i]
-            mass = float(self.mass[i])
-            seen = first_mass.get(symbol)
-            if seen is None:
-                first_mass[symbol] = mass
-            elif seen != mass:
-                logger.info(
-                    "Collapsed mass of %s atom %s from %s to %s",
-                    symbol,
-                    i,
-                    mass,
-                    seen,
-                )
-                mass = seen
             kwargs = {}
             if forces is not None:
                 row = np.asarray(forces[i], dtype=float).reshape(3)
@@ -371,13 +389,13 @@ class Structure:
                 kwargs["vz"] = float(row[2])
             atom_list.append(
                 readcon.Atom(
-                    symbol=symbol,
+                    symbol=self.names[i],
                     x=float(self.r[i][0]),
                     y=float(self.r[i][1]),
                     z=float(self.r[i][2]),
                     fixed=fixed,
                     atom_id=int(atom_ids[i]),
-                    mass=mass,
+                    mass=float(self.mass[i]),
                     **kwargs,
                 )
             )

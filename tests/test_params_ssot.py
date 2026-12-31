@@ -107,6 +107,7 @@ def test_python_defaults_main_temperature():
         "Process Search",
         "RgpotPot",
         "Lineb",
+        "GPRPot",
     ],
 )
 def test_parity_yaml_keys_subset_of_ssot(section):
@@ -129,6 +130,7 @@ def test_parity_yaml_keys_subset_of_ssot(section):
         "Process Search",
         "RgpotPot",
         "Lineb",
+        "GPRPot",
     ],
 )
 def test_parity_yaml_defaults_match_ssot(section):
@@ -254,6 +256,8 @@ def test_lineb_is_projected_without_duplicate_adapter_gets():
     }
     assert params_ssot.defaults_for("Lineb")["result_cache"] == ""
     assert params_ssot.defaults_for("Lineb")["beads"] == 0
+    assert params_ssot.defaults_for("Lineb")["molecular"] is False
+    assert params_ssot.defaults_for("Lineb")["adjacent_alignment"] is True
     assert params_ssot.defaults_for("Lineb")["spring"] == 0.1
 
     ini_gen = (

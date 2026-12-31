@@ -67,6 +67,7 @@ public:
   using dftd_options_t = eonc::dftd_options_t;
   using expr_options_t = eonc::expr_options_t;
   using mopac_options_t = eonc::mopac_options_t;
+  using gpr_pot_options_t = eonc::gpr_pot_options_t;
   using socket_nwchem_options_t = eonc::socket_nwchem_options_t;
   using rgpot_options_t = eonc::rgpot_options_t;
   using structure_comparison_options_t = eonc::structure_comparison_options_t;
@@ -102,6 +103,8 @@ public:
   using oh_tst_options_t = eonc::oh_tst_options_t;
   using instanton_options_t = eonc::instanton_options_t;
   using lineb_options_t = eonc::lineb_options_t;
+  using line_integral_tunneling_options_t =
+      eonc::line_integral_tunneling_options_t;
 
   void set_mpi_client_comm(std::uintptr_t raw);
   [[nodiscard]] std::uintptr_t mpi_client_comm() const;
@@ -116,6 +119,7 @@ public:
   const dftd_options_t &dftd_options() const;
   const expr_options_t &expr_options() const;
   const mopac_options_t &mopac_options() const;
+  const gpr_pot_options_t &gpr_pot_options() const;
   const socket_nwchem_options_t &socket_nwchem_options() const;
   const rgpot_options_t &rgpot_options() const;
   const structure_comparison_options_t &structure_comparison_options() const;
@@ -151,6 +155,8 @@ public:
   const oh_tst_options_t &oh_tst_options() const;
   const instanton_options_t &instanton_options() const;
   const lineb_options_t &lineb_options() const;
+  const line_integral_tunneling_options_t &
+  line_integral_tunneling_options() const;
 
   friend int config::load_ini(const ::INIReader &, Parameters &);
   friend void config::apply_ssot_defaults(Parameters &);
@@ -186,6 +192,8 @@ struct ParametersLoadAccess {
   static const expr_options_t &expr_options(const Parameters &p);
   static mopac_options_t &mopac_options(Parameters &p);
   static const mopac_options_t &mopac_options(const Parameters &p);
+  static gpr_pot_options_t &gpr_pot_options(Parameters &p);
+  static const gpr_pot_options_t &gpr_pot_options(const Parameters &p);
   static socket_nwchem_options_t &socket_nwchem_options(Parameters &p);
   static const socket_nwchem_options_t &
   socket_nwchem_options(const Parameters &p);
@@ -268,6 +276,10 @@ struct ParametersLoadAccess {
   static const instanton_options_t &instanton_options(const Parameters &p);
   static lineb_options_t &lineb_options(Parameters &p);
   static const lineb_options_t &lineb_options(const Parameters &p);
+  static line_integral_tunneling_options_t &
+  line_integral_tunneling_options(Parameters &p);
+  static const line_integral_tunneling_options_t &
+  line_integral_tunneling_options(const Parameters &p);
 };
 
 } // namespace eonc

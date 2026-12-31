@@ -17,7 +17,7 @@ Morse, or the Fortran pots is added in rgpot, then selected from eOn.
    into the single `librgpot` SONAME. Fortran kernels use the Fortran
    2018 layout already in that tree and keep their symbols hidden.
 2. Expose a C++ face (`force` / `energy`) and a small config struct.
-   Neighbour finding goes through rgpot's vesin cache, not a private
+   Neighbour finding goes through `rgpot::nlist`, not a private
    pair loop.
 3. Pin a reference energy and force in an rgpot test.
 

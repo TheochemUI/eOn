@@ -612,7 +612,8 @@ void bind_neb(nb::module_ &m) {
         if (!eonc::io::io_ok(eonc::neb::writePathCon(
                 neb.path, neb.tangent, neb.eigenmode_solvers, neb.numImages,
                 params.debug_options().estimate_neb_eigenvalues, nebFilename,
-                std::nullopt, neb.reactantEnergy))) {
+                std::nullopt, neb.reactantEnergy, nullptr, nullptr,
+                neb.solidPath()))) {
           throw std::runtime_error("neb_write_results: failed neb.con");
         }
         returnFiles.push_back(nebFilename);
@@ -634,12 +635,10 @@ void bind_neb(nb::module_ &m) {
               continue;
             double posFraction = neb.extremumPosition[static_cast<size_t>(i)];
             int leftIdx = static_cast<int>(std::floor(posFraction));
-            double f = posFraction - leftIdx;
             if (leftIdx < 0 || leftIdx >= neb.numImages + 1)
               continue;
-            Matter peakPos = eonc::helpers::neb_paths::interpolateImage(
-                *neb.path[static_cast<size_t>(leftIdx)],
-                *neb.path[static_cast<size_t>(leftIdx + 1)], f);
+            Matter peakPos =
+                eonc::neb::interpolatedPeakImage(neb.path, posFraction);
             std::string peakPosFile =
                 std::format("peak{:02d}_pos.con", peakCount);
             if (!eonc::io::io_ok(peakPos.matter2con(peakPosFile)))

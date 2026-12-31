@@ -9,6 +9,7 @@
 */
 #pragma once
 
+#include <cmath>
 #include <functional>
 #include <memory>
 #include <mutex>
@@ -16,6 +17,7 @@
 #include <type_traits>
 #include <vector>
 
+#include "eon/Matter.h"
 #include "eon/Parameters.h"
 #include "eon/Potential.h"
 #include "eon/potentials/PluginLoader.h"
@@ -25,9 +27,45 @@
 #include "eon/potentials/RgpotAdapter/ResultCache.h"
 
 #include "rgpot/ForceStructs.hpp"
+#include "rgpot/HessianVector.hpp"
 #include "rgpot/pot_caps.hpp"
 
+namespace rgpot {
+class GPRPot; // Not in every rgpot this header compiles against.
+} // namespace rgpot
+
 namespace eonc {
+
+/// Whether the images of a band share one kernel that serves one thread at
+/// a time. A PerInstance kernel otherwise gets an instance per image: each
+/// image keeps its own neighbour table, and the images run on threads.
+/// Neither helps a kernel that keeps nothing of the last geometry, takes a
+/// band in one call, and is expensive to construct.
+template <class RPot> struct ImagesShareKernel : std::false_type {};
+
+/// The model is the same at every geometry, and an instance costs a
+/// hyperparameter fit.
+template <> struct ImagesShareKernel<rgpot::GPRPot> : std::true_type {};
+
+/// A kernel that implements rgpot's analytic Hessian-vector product.
+template <class RPot>
+concept HasHessianVectorImpl =
+    requires(const RPot &pot, const rgpot::ForceInput &in, const double *v,
+             double *hv) { pot.hessianVectorImpl(in, v, hv); };
+
+/// Whether @a pot offers that product. rgpot 3.7.0 has no capability bit
+/// for it, so there the member alone decides; a later rgpot can have the
+/// member and still report that this instance does not offer the product.
+template <class RPot>
+[[nodiscard]] bool offersAnalyticHessianVector(const RPot &pot) noexcept {
+  if constexpr (!HasHessianVectorImpl<RPot>) {
+    return false;
+  } else if constexpr (requires { pot.caps().analyticHvp; }) {
+    return pot.caps().analyticHvp;
+  } else {
+    return true;
+  }
+}
 
 /// Recreate an independent kernel with its original construction parameters.
 class RgpotImageProvider {
@@ -126,6 +164,7 @@ public:
                        double *U, double *variance, const double *box,
                        Matrix3d *stress) override {
     rgpot::ForceInput in{static_cast<size_t>(N), R, atomicNrs, box};
+    in.compute_stress = pot_.caps().stress;
     rgpot::ForceOut out{F, 0.0, 0.0};
     evaluateBatch(rgpot::ForceBatch{.nSystems = 1, .in = &in, .out = &out});
     *U = out.energy;
@@ -176,9 +215,11 @@ public:
     std::vector<rgpot::ForceOut> out;
     in.reserve(n);
     out.reserve(n);
+    const bool stress = pot_.caps().stress;
     for (size_t i = 0; i < n; ++i) {
       in.push_back(rgpot::ForceInput{static_cast<size_t>(nAtoms), positions[i],
                                      atomicNrs[i], boxes[i]});
+      in.back().compute_stress = stress;
       out.push_back(rgpot::ForceOut{forces[i], 0.0, 0.0});
     }
 
@@ -213,7 +254,8 @@ public:
   [[nodiscard]] bool needsPerImageInstance() const noexcept override {
     const auto caps = pot_.caps();
     return caps.perImageInstances ||
-           caps.reentrancy == rgpot::Reentrancy::PerInstance;
+           (caps.reentrancy == rgpot::Reentrancy::PerInstance &&
+            !eonc::ImagesShareKernel<RPot>::value);
   }
 
   [[nodiscard]] bool isSharedInstanceThreadSafe() const noexcept override {
@@ -223,20 +265,66 @@ public:
     return eonc::Potential::isSharedInstanceThreadSafe();
   }
 
-  [[nodiscard]] const RPot &kernel() const noexcept { return pot_; }
+  /// Only a kernel with rgpot's analytic product qualifies; rgpot's
+  /// finite-difference schemes are never used here.
+  [[nodiscard]] bool
+  supportsMassWeightedHessianVectorProduct() const noexcept override {
+    return eonc::offersAnalyticHessianVector(pot_);
+  }
 
-  /// Periodic pair kernels (Lennard-Jones and Morse) take one minimum
-  /// image per pair, so their pair cutoff is the distance every
-  /// perpendicular width must exceed. A nonperiodic pair kernel such as
-  /// ZBL, and the many-body and message-passing kernels, report 0.
-  [[nodiscard]] double minimumImageCutoff() const noexcept override {
-    if constexpr (eonc::HessianRangeOf<RPot>::locality ==
-                  eonc::HessianLocality::Pair) {
-      return pot_.caps().periodic ? hessianRange() : 0.0;
+  /// H v in q = sqrt(m) x over the free atoms: the Cartesian direction is
+  /// v / sqrt(m) with the fixed atoms held, and the product is divided by
+  /// sqrt(m) again. The box is the one force() sees, Matter::potentialCell.
+  VectorXd massWeightedHessianVectorProduct(const eonc::Matter &matter,
+                                            const VectorXd &direction,
+                                            const VectorXi &freeAtoms) override {
+    if constexpr (eonc::HasHessianVectorImpl<RPot>) {
+      if (!eonc::offersAnalyticHessianVector(pot_)) {
+        return eonc::Potential::massWeightedHessianVectorProduct(
+            matter, direction, freeAtoms);
+      }
+      if (direction.size() != 3 * freeAtoms.size()) {
+        throw std::invalid_argument(
+            "rgpot Hessian-vector product: direction does not match the free "
+            "atoms");
+      }
+      const long atoms = matter.numberOfAtoms();
+      std::vector<double> cartesian(static_cast<size_t>(3 * atoms), 0.0);
+      std::vector<double> product(cartesian.size());
+      std::vector<double> inverseSqrtMass(static_cast<size_t>(freeAtoms.size()));
+      for (long k = 0; k < freeAtoms.size(); ++k) {
+        const long atom = freeAtoms(k);
+        inverseSqrtMass[static_cast<size_t>(k)] =
+            1.0 / std::sqrt(matter.getMass(atom));
+        for (long axis = 0; axis < 3; ++axis) {
+          cartesian[static_cast<size_t>(3 * atom + axis)] =
+              direction(3 * k + axis) * inverseSqrtMass[static_cast<size_t>(k)];
+        }
+      }
+      const VectorXi numbers = matter.getAtomicNrs();
+      const Matrix3d cell = matter.potentialCell(*this);
+      const rgpot::ForceInput in{static_cast<size_t>(atoms),
+                                 matter.getPositions().data(), numbers.data(),
+                                 cell.data()};
+      rgpot::HessianVectorCache products;
+      products.apply(pot_, in, cartesian.data(), product.data(), 0.0,
+                     rgpot::HvpScheme::Analytic);
+      VectorXd out(direction.size());
+      for (long k = 0; k < freeAtoms.size(); ++k) {
+        const long atom = freeAtoms(k);
+        for (long axis = 0; axis < 3; ++axis) {
+          out(3 * k + axis) = product[static_cast<size_t>(3 * atom + axis)] *
+                              inverseSqrtMass[static_cast<size_t>(k)];
+        }
+      }
+      return out;
     } else {
-      return 0.0;
+      return eonc::Potential::massWeightedHessianVectorProduct(
+          matter, direction, freeAtoms);
     }
   }
+
+  [[nodiscard]] const RPot &kernel() const noexcept { return pot_; }
 
   /// Hessian block range from HessianRangeOf<RPot>, not from whether
   /// the kernel happens to have a cutoff field. 0 leaves coloring off.

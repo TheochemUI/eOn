@@ -16,9 +16,13 @@
 #include "eon/Matter.h"
 
 #include <chrono>
+#include <cmath>
 #include <filesystem>
 #include <fstream>
+#include <memory>
 #include <sstream>
+#include <string>
+#include <string_view>
 
 namespace tests {
 
@@ -33,6 +37,110 @@ static std::pair<std::shared_ptr<Matter>, Parameters> makeLJCluster() {
                             [params](Matter *owned) { delete owned; });
   m->con2matter(std::string("reactant.con"));
   return {m, *params};
+}
+
+// One atom in a double well along x, harmonic around each stationary point,
+// so finite differences give the curvatures to rounding. The side modes have
+// one stiffness at the minima and at the saddle.
+class DoubleWellPot final : public eonc::Potential {
+public:
+  explicit DoubleWellPot(double side)
+      : Potential(PotType::UNKNOWN),
+        side_(side) {}
+
+  void force(long nAtoms, const double *positions, const int *atomicNrs,
+             double *forces, double *energy, double *variance,
+             const double *box) override {
+    static_cast<void>(nAtoms);
+    static_cast<void>(atomicNrs);
+    static_cast<void>(box);
+    const double x = positions[0] - 10.0;
+    const double y = positions[1] - 10.0;
+    const double z = positions[2] - 10.0;
+    const bool top = std::abs(x) < 0.5;
+    const double well = x < 0.0 ? x + 1.0 : x - 1.0;
+    forces[0] = top ? 3.0 * x : -4.0 * well;
+    forces[1] = -side_ * y;
+    forces[2] = -side_ * z;
+    *energy = (top ? 1.0 - 1.5 * x * x : 2.0 * well * well) +
+              0.5 * side_ * (y * y + z * z);
+    if (variance != nullptr) {
+      *variance = 0.0;
+    }
+  }
+
+private:
+  double side_;
+};
+
+// The forward prefactor of the double well. getPrefactors writes its tables
+// into the working directory.
+static double wellPrefactor(std::string_view rate, double temperature,
+                            double side) {
+  namespace fs = std::filesystem;
+  struct Workdir {
+    fs::path original{fs::current_path()};
+    fs::path dir{
+        fs::temp_directory_path() /
+        ("eon_prefactor_well_" +
+         std::to_string(
+             std::chrono::steady_clock::now().time_since_epoch().count()))};
+    Workdir() {
+      fs::create_directories(dir);
+      fs::current_path(dir);
+    }
+    ~Workdir() {
+      std::error_code ec;
+      fs::current_path(original, ec);
+      fs::remove_all(dir, ec);
+    }
+  } workdir;
+
+  Parameters params;
+  ParametersLoadAccess::main_options(params).temperature = temperature;
+  auto &options = ParametersLoadAccess::prefactor_options(params);
+  options.rate = rate;
+  options.filter_scheme = eonc::Prefactor::FILTER_CUTOFF;
+  auto pot = std::make_shared<DoubleWellPot>(side);
+  auto at = [&](double x) {
+    auto matter = std::make_unique<Matter>(pot, params);
+    matter->resize(1);
+    matter->setAtomicNr(0, 1);
+    matter->setMass(0, 1.0);
+    matter->setCell(Matrix3d::Identity() * 20.0);
+    AtomMatrix position(1, 3);
+    position << x, 10.0, 10.0;
+    matter->setPositions(position);
+    return matter;
+  };
+  const auto min1 = at(9.0);
+  const auto saddle = at(10.0);
+  const auto min2 = at(11.0);
+  double pref1 = 0.0;
+  double pref2 = 0.0;
+  REQUIRE(eonc::Prefactor::getPrefactors(params, min1.get(), saddle.get(),
+                                         min2.get(), pref1, pref2) == 0);
+  REQUIRE_THAT(pref2, Catch::Matchers::WithinRel(pref1, 1e-10));
+  return pref1;
+}
+
+TEST_CASE("The quasi-quantum prefactor becomes the harmonic one when hot",
+          "[prefactor]") {
+  // hbar omega / (2 kB T) of the well mode is 0.0075 at 1e5 K, and the ratio
+  // is sinh(x) / x = 1 + 9.4e-6. The side modes cancel.
+  const double quantum = wellPrefactor(eonc::Prefactor::RATE_QQHTST, 1e5, 1.0);
+  const double classical = wellPrefactor(eonc::Prefactor::RATE_HTST, 1e5, 1.0);
+  REQUIRE_THAT(quantum, Catch::Matchers::WithinRel(classical, 1e-5));
+}
+
+TEST_CASE("Modes that the saddle shares cancel from a cold prefactor",
+          "[prefactor]") {
+  // At 2 K, hbar omega / (2 kB T) is 188 for a stiffness of 1 and 1186 for
+  // 40, where sinh is infinite.
+  const double soft = wellPrefactor(eonc::Prefactor::RATE_QQHTST, 2.0, 1.0);
+  const double stiff = wellPrefactor(eonc::Prefactor::RATE_QQHTST, 2.0, 40.0);
+  REQUIRE(std::isfinite(soft));
+  REQUIRE_THAT(stiff, Catch::Matchers::WithinRel(soft, 1e-10));
 }
 
 TEST_CASE("getPrefactors rejects a null Matter", "[prefactor]") {

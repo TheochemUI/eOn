@@ -165,6 +165,26 @@ morse_pt rgpot_name
     assert back["rgpot"]["name"] == "morse_pt"
 
 
+def test_results_dat_adapter_reads_every_string_of_the_client_as_text():
+    """A short commit hash can be all digits and must not become a number."""
+    import re
+    import sys
+
+    sys.path.insert(0, str(ROOT / "packages" / "eon-schema" / "src"))
+    from eon_schema.jobs import results_dat_to_dict
+
+    header = (ROOT / "include" / "eon" / "JobResult.h").read_text(encoding="utf-8")
+    strings = set(re.findall(r'std::string(?:_view)? (\w+)(?: = "[^"]*")?;', header))
+    keys = {
+        key
+        for name, key in re.findall(r'out << (\w+)\s*<< " (\w+)\\n";', header)
+        if name in strings
+    }
+    assert {"engine_build_identity", "termination_reason_text"} <= keys
+    for key in keys:
+        assert results_dat_to_dict(f"12345678 {key}\n") == {key: "12345678"}
+
+
 def test_results_dat_adapter_does_not_upgrade_unknown_compatibility_schema():
     import sys
 

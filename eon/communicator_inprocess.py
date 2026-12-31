@@ -451,6 +451,7 @@ class LocalInProcess(Communicator):
                 )
             except Exception as exc:
                 if cancelled_exc is None or not isinstance(exc, cancelled_exc):
+                    self.jobs_failed += 1
                     raise
                 payload = {
                     "matter": matter,
@@ -499,6 +500,7 @@ class LocalInProcess(Communicator):
                 rec["saddle.con"] = _LazyCon(saddle_structure)
                 rec["_saddle"] = saddle
             self._finished.append(rec)
+            self.jobs_finished += 1
             logger.info(
                 "inprocess job %s type=%s status=%s E=%.6f fcalls=%s",
                 jid,

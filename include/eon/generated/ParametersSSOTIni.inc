@@ -86,4 +86,28 @@ inline void project_ssot_ini(const INIReader &ini, Parameters &params) {
   o.image_hessian_step = ini.GetReal(sec, "image_hessian_step", o.image_hessian_step);
   o.adjacent_alignment = ini.GetBoolean(sec, "adjacent_alignment", o.adjacent_alignment);
   o.search_model = ini.Get(sec, "search_model", o.search_model);
+  if (params.potential_options().potential == PotType::GPR) {
+    auto &o = ParametersLoadAccess::gpr_pot_options(params);
+    const char *sec = "GPRPot";
+    o.model_path = ini.Get(sec, "model_path", o.model_path);
+    o.training_path = ini.Get(sec, "training_path", o.training_path);
+    o.library_path = ini.Get(sec, "library_path", o.library_path);
+    o.process = ini.Get(sec, "process", o.process);
+    o.fit_objective = ini.Get(sec, "fit_objective", o.fit_objective);
+    o.prior_mean = ini.Get(sec, "prior_mean", o.prior_mean);
+    o.likelihood_noise_variance = ini.GetReal(sec, "likelihood_noise_variance", o.likelihood_noise_variance);
+    o.max_iterations = static_cast<int>(ini.GetInteger(sec, "max_iterations", o.max_iterations));
+    o.function_tolerance = ini.GetReal(sec, "function_tolerance", o.function_tolerance);
+    o.solution_tolerance = ini.GetReal(sec, "solution_tolerance", o.solution_tolerance);
+    o.student_t_shape = ini.GetReal(sec, "student_t_shape", o.student_t_shape);
+    o.student_t_scale = ini.GetReal(sec, "student_t_scale", o.student_t_scale);
+    o.frozen_activation_radius = ini.GetReal(sec, "frozen_activation_radius", o.frozen_activation_radius);
+    o.rff_features = static_cast<int>(ini.GetInteger(sec, "rff_features", o.rff_features));
+    o.rff_force_tolerance_fraction = ini.GetReal(sec, "rff_force_tolerance_fraction", o.rff_force_tolerance_fraction);
+    o.use_rigid_null_deflation = ini.GetBoolean(sec, "use_rigid_null_deflation", o.use_rigid_null_deflation);
+    o.posterior_solver = ini.Get(sec, "posterior_solver", o.posterior_solver);
+    o.jitter_variance = ini.GetReal(sec, "jitter_variance", o.jitter_variance);
+    o.answer_outside_support = ini.GetBoolean(sec, "answer_outside_support", o.answer_outside_support);
+    o.predict_variance = ini.GetBoolean(sec, "predict_variance", o.predict_variance);
+  }
 }

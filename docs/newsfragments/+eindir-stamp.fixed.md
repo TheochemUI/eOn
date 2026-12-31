@@ -1,0 +1,1 @@
+`results.dat` names the eindir ABI (`optimizer_eindir_abi_major` and seven more keys) when an optimizer of rgmin runs in a client that links eindir. The keys were in the schema, and no job wrote them.

@@ -31,6 +31,7 @@ struct Parameters::Impl {
   dftd_options_t dftd_options_{};
   expr_options_t expr_options_{};
   mopac_options_t mopac_options_{};
+  gpr_pot_options_t gpr_pot_options_{};
   socket_nwchem_options_t socket_nwchem_options_{};
   rgpot_options_t rgpot_options_{};
   structure_comparison_options_t structure_comparison_options_{};
@@ -66,6 +67,7 @@ struct Parameters::Impl {
   oh_tst_options_t oh_tst_options_{};
   instanton_options_t instanton_options_{};
   lineb_options_t lineb_options_{};
+  line_integral_tunneling_options_t line_integral_tunneling_options_{};
 };
 
 } // namespace eonc

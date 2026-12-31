@@ -35,6 +35,19 @@ def test_parse_results_keeps_dotted_non_float():
     assert d["reactant_path"] == "/tmp/foo.con"
 
 
+def test_parse_results_keeps_a_status_text_of_several_words():
+    text = (
+        "3 termination_reason\n"
+        "Barrier too high termination_reason_text\n"
+        "7 total_force_calls\n"
+    )
+    assert parse_results(__import__("io").StringIO(text)) == {
+        "termination_reason": 3,
+        "termination_reason_text": "Barrier too high",
+        "total_force_calls": 7,
+    }
+
+
 def test_parse_results_nan_inf_and_scientific():
     text = (
         "nan swap_acceptance_ratio\n"

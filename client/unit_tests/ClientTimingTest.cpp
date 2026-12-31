@@ -260,6 +260,24 @@ TEST_CASE("eonclient evaluates, minimizes, and compares a structure",
   REQUIRE(same.first == 0);
   REQUIRE(same.second.find("Structures match") != std::string::npos);
 
+  // Ethanol and a rotated copy with two hydrogen numbers exchanged.
+  const fs::path pair = fs::path(systems) / "../../../tests/comparison";
+  const auto rotated = spawn(
+      {"-c", (pair / "matter1.con").string(), (pair / "matter2.con").string()});
+  REQUIRE(rotated.first == 0);
+  REQUIRE(rotated.second.find("Structures match") != std::string::npos);
+
+  writeText(dir / "config.ini", "[Main]\n"
+                                "job = point\n"
+                                "[Potential]\n"
+                                "potential = lj\n");
+  fs::copy_file(reactant, dir / "pos.con");
+  const auto silent = spawn({"--no-cite"});
+  REQUIRE(silent.first == 0);
+  REQUIRE(silent.second.find("Please cite") == std::string::npos);
+  REQUIRE_FALSE(fs::exists(dir / "eon_citations.bib"));
+  REQUIRE(fs::is_regular_file(dir / "results.dat"));
+
   const auto both = spawn({"-s", "-m", "-p", "lj", "reactant.con"});
   REQUIRE(both.first == 1);
   fs::remove_all(dir, ec);

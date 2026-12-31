@@ -252,6 +252,49 @@ TEST_CASE("safe_angle resolves angles the cosine rounds away", "[safemath]") {
         Catch::Approx(t).epsilon(1e-14));
 }
 
+TEST_CASE("log_two_sinh is ln(2 sinh x) at every size of x", "[safemath]") {
+  // With u = 2^-53 the sum x + ln(1 - exp(-2x)) is off by 2u for the argument
+  // of the logarithm, 2u times the logarithm and u times the result. Where
+  // long double is double, the reference is off by 4u for sinh and 2u times
+  // the result. The logarithm is at most x plus the result.
+  constexpr double u = std::numeric_limits<double>::epsilon() / 2.0;
+  for (const double x : {1e-300, 1e-8, 1e-4, 0.01, 0.3, 0.4812118250596035, 0.7,
+                         1.0, 5.0, 16.0, 19.0, 700.0}) {
+    const long double wide = x;
+    const double exact = static_cast<double>(std::log(2.0L * std::sinh(wide)));
+    INFO("x = " << x << ", exact = " << exact);
+    CHECK(std::abs(eonc::safemath::log_two_sinh(x) - exact) <=
+          6.0 * u * (1.0 + x + std::abs(exact)));
+  }
+  // exp(-2x) is far below the last bit of 1, and nothing overflows.
+  std::feclearexcept(FE_ALL_EXCEPT);
+  CHECK(eonc::safemath::log_two_sinh(800.0) == 800.0);
+  CHECK(eonc::safemath::log_two_sinh(1e300) == 1e300);
+  CHECK(std::fetestexcept(FE_OVERFLOW | FE_INVALID | FE_DIVBYZERO) == 0);
+}
+
+TEST_CASE("log_add_exp adds terms outside the range of a double",
+          "[safemath]") {
+  using eonc::safemath::log_add_exp;
+  constexpr double u = std::numeric_limits<double>::epsilon() / 2.0;
+  constexpr double empty = -std::numeric_limits<double>::infinity();
+  std::feclearexcept(FE_ALL_EXCEPT);
+  // e^s + 3 e^s = 4 e^s
+  for (const double s : {-2000.0, -1.0, 0.0, 2000.0}) {
+    const double sum = log_add_exp(s, s + std::log(3.0));
+    INFO("s = " << s << ", sum = " << sum);
+    CHECK(std::abs(sum - (s + std::log(4.0))) <= 6.0 * u * (2.0 + std::abs(s)));
+    CHECK(log_add_exp(s + std::log(3.0), s) == sum);
+  }
+  // A small term is not lost against 1.
+  CHECK(log_add_exp(0.0, -40.0) == Catch::Approx(std::exp(-40.0)));
+  CHECK(log_add_exp(0.0, -800.0) == 0.0);
+  CHECK(log_add_exp(empty, 3.0) == 3.0);
+  CHECK(log_add_exp(3.0, empty) == 3.0);
+  CHECK(log_add_exp(empty, empty) == empty);
+  CHECK(std::fetestexcept(FE_OVERFLOW | FE_INVALID | FE_DIVBYZERO) == 0);
+}
+
 // Models the LAMMPS worker contract: client main arms traps, the forked pot
 // worker must demote them before any external force eval (PairEAM::compute
 // can raise FE_DIVBYZERO). Without demotion the child re-stormed under the

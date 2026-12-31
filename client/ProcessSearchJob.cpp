@@ -161,9 +161,8 @@ std::vector<std::string> ProcessSearchJob::run() {
 
   if (params.saddle_search_options().method == "min_mode") {
     if (params.saddle_search_options().displace_type ==
-            eonc::EpiCenters::DISP_LOAD &&
-        std::filesystem::exists(modeFilename)) {
-      mode = eonc::helpers::loadMode(modeFilename, initial->numberOfAtoms());
+        eonc::EpiCenters::DISP_LOAD) {
+      mode = eonc::helpers::searchDirection(*saddle, *initial, modeFilename);
     }
 #ifdef WITH_ARTN
     // ARTn as a min-mode drop-in: eOn displaces, seeds the mode, ARTn

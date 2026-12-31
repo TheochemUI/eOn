@@ -106,7 +106,7 @@ def test_workflow_installs_the_wheel_host_before_cibuildwheel():
     assert 'flang = ">=19.1.7,<20"' in pixi
     assert "eigen" in pixi
     assert "capnproto" in pixi
-    assert 'rust = ">=1.88"' in pixi
+    assert 'rust = ">=1.91.1"' in pixi
 
 
 def test_each_windows_build_environment_takes_a_meson_that_accepts_flang():
@@ -120,9 +120,9 @@ def test_each_windows_build_environment_takes_a_meson_that_accepts_flang():
     requires = tomllib.loads(PYPROJECT.read_text(encoding="utf-8"))["build-system"][
         "requires"
     ]
-    assert '"meson>=1.3,<1.13"' in before
-    assert "meson>=1.3,<1.13; platform_system == 'Windows'" in requires
-    assert "meson>=1.3; platform_system != 'Windows'" in requires
+    assert '"meson>=1.8.1,<1.13"' in before
+    assert "meson>=1.8.1,<1.13; platform_system == 'Windows'" in requires
+    assert "meson>=1.8.1; platform_system != 'Windows'" in requires
     metatomic = (ROOT / ".github" / "workflows" / "ci_metatomic.yml").read_text(
         encoding="utf-8"
     )
@@ -156,12 +156,7 @@ def test_windows_client_stays_an_archive_and_ships_wheel_dlls():
     )
     assert "cppc.get_supported_arguments(['-Wno-unused-parameter'])" in py_meson
     wrap = WRAP.read_text(encoding="utf-8")
-    assert "rgpot-windows-link-whole.patch" in wrap
     assert "rgpot-windows-flang-rt.patch" in wrap
-    whole = (
-        ROOT / "subprojects" / "packagefiles" / "rgpot-windows-link-whole.patch"
-    ).read_text(encoding="utf-8")
-    assert "link_whole: [rgpot_core]" in whole
     flang = (
         ROOT / "subprojects" / "packagefiles" / "rgpot-windows-flang-rt.patch"
     ).read_text(encoding="utf-8")

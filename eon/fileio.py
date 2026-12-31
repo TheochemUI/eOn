@@ -582,15 +582,18 @@ def _coerce_results_value(token):
 def parse_results(filein):
     '''
     Reads a results.dat file and gives a dictionary of the values contained therein
+
+    A line is "<value> <key>". The key is the last word, because a status text
+    such as "Barrier too high" has several.
     '''
     results = {}
     with _maybe_open(filein, 'r', 'readline') as f:
         f.seek(0)
         for line in f:
-            line = line.split()
+            line = line.rsplit(None, 1)
             if len(line) < 2:
                 continue
-            results[line[1]] = _coerce_results_value(line[0])
+            results[line[1]] = _coerce_results_value(line[0].strip())
 
     return results
 

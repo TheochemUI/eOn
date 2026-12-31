@@ -122,6 +122,19 @@ def test_rgpot_backend_alias_and_config_are_part_of_identity():
     assert restored["potential_digest"] == other["potential_digest"]
 
 
+def test_gpr_names_its_kernel_and_its_model():
+    first, second = (
+        trajectory_manifest(
+            [_frame(1.0, energy=1.0)],
+            {"potential_type": "gpr", "config": {"model_path": path}},
+            source_run_id="run",
+        )
+        for path in ("first.npz", "second.npz")
+    )
+    assert first["potential"]["kernel"] == "GPRPot"
+    assert first["potential_digest"] != second["potential_digest"]
+
+
 @pytest.mark.parametrize("backend, canonical", [
     ("ORCA", "orca"), ("omol", "uma"), ("umapot", "uma"), ("uma", "uma"),
     ("nwchempot", "nwchemc"), ("cpmdpot", "cpmdc"),

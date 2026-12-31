@@ -1679,13 +1679,59 @@ TEST_CASE_METHOD(HessianScratch,
     }
   }
 }
+TEST_CASE("A Hessian does not depend on the sign of a cell edge",
+          "[hessian][color][cell]") {
+  const PotType type = GENERATE(PotType::LJ, PotType::SW_SI);
+  const int axis = GENERATE(0, 1, 2);
+  const bool netForce = GENERATE(false, true);
+  CAPTURE(static_cast<int>(type), axis, netForce);
+  Parameters params;
+  ParametersLoadAccess::potential_options(params).potential = type;
+  ParametersLoadAccess::potential_options(params).pairCutoff =
+      type == PotType::LJ ? 2.0 : 0.0;
+  ParametersLoadAccess::main_options(params).removeNetForce = netForce;
+  const double bond = type == PotType::LJ ? 1.1 : 2.35;
+  auto hessianOf = [&](double edge) {
+    auto pot =
+        eonc::helpers::sharePotential(eonc::helpers::makePotential(params));
+    Matter matter(pot, params);
+    matter.resize(2);
+    AtomMatrix pos = AtomMatrix::Constant(2, 3, 5.0);
+    pos(0, axis) = -0.5;
+    pos(1, axis) = -40.5 + bond;
+    Matrix3d cell = Matrix3d::Identity() * 40.0;
+    cell(axis, axis) = edge;
+    for (long i = 0; i < 2; ++i) {
+      matter.setAtomicNr(i, 14);
+      matter.setMass(i, 28.0);
+    }
+    matter.setCell(cell);
+    matter.setPositions(pos);
+    VectorXi both(2);
+    both << 0, 1;
+    Hessian hess(params, &matter);
+    return MatrixXd(hess.getHessian(&matter, both));
+  };
+  const MatrixXd expected = hessianOf(40.0);
+  REQUIRE(expected.cwiseAbs().maxCoeff() > 0.1);
+  const MatrixXd turned = hessianOf(-40.0);
+  REQUIRE((turned - expected).cwiseAbs().maxCoeff() <
+          1e-8 * expected.cwiseAbs().maxCoeff());
+}
+
 TEST_CASE("Linkcell cutoff rows preserve periodic atom-image semantics",
           "[Hessian][Linkcell][MinimumImageLibrary]") {
   const bool skew = GENERATE(false, true);
   const bool full = GENERATE(false, true);
+  const int negative = GENERATE(range(0, 8));
+  CAPTURE(skew, full, negative);
   Matrix3d cell = Matrix3d::Identity();
   if (skew)
     cell << 1, 0, 0, .35, 1, 0, .1, .2, 1.1;
+  for (int k = 0; k < 3; ++k) {
+    if (negative & (1 << k))
+      cell.row(k) *= -1.0;
+  }
   AtomMatrix positions(3, 3);
   positions << .02, .03, .04, .93, .04, .05, .4, .7, .2;
   constexpr double cutoff = 1.35;

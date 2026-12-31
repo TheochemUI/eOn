@@ -1,0 +1,1 @@
+`python scripts/migrate_with_gprd_option.py <builddir>` works with meson 1.13 as well as with 1.10 to 1.12. It stopped with `TypeError: load() missing 1 required positional argument: 'env'`, because that meson release needs its environment to read and write the stored options.

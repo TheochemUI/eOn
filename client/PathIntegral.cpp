@@ -40,6 +40,7 @@
 #include <sstream>
 #include <stdexcept>
 #include <utility>
+#include "eon/SafeMath.h"
 
 namespace eonc::pathintegral {
 namespace {
@@ -61,7 +62,7 @@ double ecoResponse(double x) {
         1.0 / 3.0 - z2 / 45.0 + 2.0 * z2 * z2 / 945.0 - z2 * z2 * z2 / 4725.0;
     return 4.0 / denom;
   }
-  return (x * x) / (z / std::tanh(z) - 1.0);
+  return (x * x) / (z / eonc::safemath::tanh(z) - 1.0);
 }
 
 VectorXd ecoFit(long nBeads, double xmax) {
@@ -335,7 +336,7 @@ VectorXd trotterEigenvalues(long nBeads) {
   }
   VectorXd eva(nBeads);
   for (long k = 0; k < nBeads; ++k) {
-    eva[k] = 2.0 * std::sin(kPi * static_cast<double>(k) /
+    eva[k] = 2.0 * eonc::safemath::sin(kPi * static_cast<double>(k) /
                             static_cast<double>(nBeads));
   }
   return eva;
@@ -370,11 +371,11 @@ MatrixXd normalModeMatrix(long nBeads) {
   for (long j = 0; j < nBeads; ++j) {
     b(0, j) = 1.0;
     for (long i = 1; i <= nBeads / 2; ++i) {
-      b(i, j) = std::sqrt(2.0) * std::cos(2.0 * kPi * static_cast<double>(j) *
+      b(i, j) = std::sqrt(2.0) * eonc::safemath::cos(2.0 * kPi * static_cast<double>(j) *
                                           static_cast<double>(i) / n);
     }
     for (long i = nBeads / 2 + 1; i < nBeads; ++i) {
-      b(i, j) = std::sqrt(2.0) * std::sin(2.0 * kPi * static_cast<double>(j) *
+      b(i, j) = std::sqrt(2.0) * eonc::safemath::sin(2.0 * kPi * static_cast<double>(j) *
                                           static_cast<double>(i) / n);
     }
   }
@@ -450,10 +451,10 @@ RingPolymer::RingPolymer(long nAtoms, std::vector<double> masses,
   sinFull_.resize(static_cast<size_t>(nBeads_));
   for (long k = 0; k < nBeads_; ++k) {
     const double w = omegaK_[k];
-    cosHalf_[static_cast<size_t>(k)] = std::cos(w * halfDt_);
-    sinHalf_[static_cast<size_t>(k)] = std::sin(w * halfDt_);
-    cosFull_[static_cast<size_t>(k)] = std::cos(w * opt_.dt);
-    sinFull_[static_cast<size_t>(k)] = std::sin(w * opt_.dt);
+    cosHalf_[static_cast<size_t>(k)] = eonc::safemath::cos(w * halfDt_);
+    sinHalf_[static_cast<size_t>(k)] = eonc::safemath::sin(w * halfDt_);
+    cosFull_[static_cast<size_t>(k)] = eonc::safemath::cos(w * opt_.dt);
+    sinFull_[static_cast<size_t>(k)] = eonc::safemath::sin(w * opt_.dt);
   }
   q_.assign(static_cast<size_t>(nBeads_), VectorXd::Zero(nDof_));
   p_.assign(static_cast<size_t>(nBeads_), VectorXd::Zero(nDof_));
@@ -575,7 +576,7 @@ double RingPolymer::gauss() {
       std::max((rng_ >> 11) * (1.0 / 9007199254740992.0), 1.0e-16);
   rng_ = rng_ * 6364136223846793005ULL + 1ULL;
   const double u2 = (rng_ >> 11) * (1.0 / 9007199254740992.0);
-  return std::sqrt(-2.0 * std::log(u1)) * std::cos(2.0 * kPi * u2);
+  return std::sqrt(-2.0 * eonc::safemath::log(u1)) * eonc::safemath::cos(2.0 * kPi * u2);
 }
 
 void RingPolymer::thermalMomenta() {
@@ -757,7 +758,7 @@ void RingPolymer::thermostat(double h) {
   toNormal(p_, pnm_);
   const double tSim = static_cast<double>(nBeads_) * opt_.kB * opt_.temperature;
   auto langevin = [&](long k, double tau) {
-    const double damp = std::exp(-h / tau);
+    const double damp = eonc::safemath::exp(-h / tau);
     const double noise = std::sqrt(tSim * (1.0 - damp * damp));
     for (long a : freeIndex_) {
       const double sm = std::sqrt(mass_[static_cast<size_t>(a)]);
@@ -846,8 +847,8 @@ void RingPolymer::propagate(double h) {
     qnm_[0][a] += pnm_[0][a] / m * h;
     for (long k = 1; k < nBeads_; ++k) {
       const double omega = omegaK_[k];
-      const double c = cosH != nullptr ? cosH[k] : std::cos(omega * h);
-      const double s = sinH != nullptr ? sinH[k] : std::sin(omega * h);
+      const double c = cosH != nullptr ? cosH[k] : eonc::safemath::cos(omega * h);
+      const double s = sinH != nullptr ? sinH[k] : eonc::safemath::sin(omega * h);
       const double pk = pnm_[static_cast<size_t>(k)][a];
       const double qk = qnm_[static_cast<size_t>(k)][a];
       pnm_[static_cast<size_t>(k)][a] = c * pk - m * omega * s * qk;

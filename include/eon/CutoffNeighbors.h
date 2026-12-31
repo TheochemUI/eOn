@@ -11,7 +11,8 @@ struct CutoffPair {
   std::array<int, 3> shift;
   double distanceSquared;
 };
-// Fully periodic atom-image rows; d = R_j - R_i + shift * cell.
+// Fully periodic atom-image rows; d = R_j - R_i + shift * cell, with the cell
+// as passed, also when it has a negative edge.
 std::vector<CutoffPair> periodicCutoffNeighbors(const double *positions,
                                                 size_t atoms,
                                                 const double *rowMajorCell,

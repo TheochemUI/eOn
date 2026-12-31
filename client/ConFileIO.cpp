@@ -11,6 +11,7 @@
 */
 #include "eon/ConFileIO.h"
 #include "ReadconDbMirror.h"
+#include "eon/CellEdges.h"
 #include "eon/ChemfilesIO.h"
 #include "eon/Eigen.h"
 #include "eon/EonLogger.h"
@@ -86,15 +87,20 @@ void apply_frame_metadata(readcon::ConFrameBuilder &builder,
                           bool with_velocities = false) {
   // eOn writes native Cartesian coordinates in Angstrom and energies in eV.
   // These identifiers make generated frames self-describing to readcon
-  // consumers without changing the CON geometry sections. Keys the caller
-  // already set in raw_json are left as written.
+  // consumers without changing the CON geometry sections. Other keys the
+  // caller set in raw_json are left as written.
   nlohmann::json doc = nlohmann::json::object();
   if (metadata != nullptr && metadata->raw_json &&
       !metadata->raw_json->empty()) {
     doc = nlohmann::json::parse(*metadata->raw_json);
   }
-  if (with_velocities && !doc.contains("units")) {
-    // Spec minor 1 rejects a velocities section that has no units.time.
+  // The builder stamps the CON version it writes. In the metadata of a frame
+  // that was read, minor and patch belong to the version of that frame.
+  doc.erase("con_spec_minor");
+  doc.erase("con_spec_patch");
+  if (with_velocities) {
+    // The units of Matter. Units that raw_json brings along describe the
+    // numbers of another file.
     doc["units"] = {{"energy", "eV"},
                     {"length", "angstrom"},
                     {"mass", "amu"},
@@ -166,12 +172,12 @@ eonc::io::IoStatus write_frames(const fs::path &path,
 
 /// Permutation taking .con file order to Matter order.
 ///
-/// A .con file groups atoms by species, because header lines 7 and 8 are a
-/// type count and per-type counts. A configuration whose species interleave
-/// therefore lands in the file in a different order than the one its
-/// index-coupled sidecars (mode.dat, direction.dat, the Hessian) are written
-/// in. Column 5 is the atom id, which survives the grouping untouched, and
-/// ascending ids put the atoms back.
+/// A .con file groups atoms by species and mass, because header lines 7 to 9
+/// are a type count, per-type counts and per-type masses. A configuration whose
+/// types interleave therefore lands in the file in a different order than the
+/// one its index-coupled sidecars (mode.dat, direction.dat, the Hessian) are
+/// written in. Column 5 is the atom id, which survives the grouping untouched,
+/// and ascending ids put the atoms back.
 ///
 /// Ids that repeat carry no permutation to invert, so file order stands.
 std::vector<size_t> matter_order(const std::vector<readcon::Atom> &atoms) {
@@ -206,6 +212,43 @@ std::vector<size_t> matter_order(const std::vector<readcon::Atom> &atoms) {
   std::stable_sort(order.begin(), order.end(),
                    [&ids](size_t a, size_t b) { return ids[a] < ids[b]; });
   return order;
+}
+
+/// Factor from the velocities of a frame to those of Matter, which are in
+/// Angstrom per (amu*Angstrom^2/eV)^0.5.
+///
+/// Up to CON version 3 the numbers have that unit whatever units.time says.
+/// From version 4 on units.time names the unit, and the reader refuses a
+/// velocity frame without it.
+double velocity_scale(const readcon::ConFrame &frame) {
+  if (!frame.has_velocities() || frame.spec_version() < 4) {
+    return 1.0;
+  }
+  const auto doc = nlohmann::json::parse(frame.metadata_json());
+  std::string unit = doc.at("units").at("time").get<std::string>();
+  std::erase_if(unit, [](char c) { return c == ' ' || c == '\t'; });
+  // The second spelling has the Angstrom letter in UTF-8.
+  if (unit == "(amu*angstrom^2/eV)^0.5" || unit == "(u*\xC3\x85^2/eV)^0.5") {
+    return 1.0;
+  }
+  double seconds = 0.0;
+  if (unit == "fs" || unit == "femtosecond") {
+    seconds = 1e-15;
+  } else if (unit == "ps" || unit == "picosecond") {
+    seconds = 1e-12;
+  } else if (unit == "ns" || unit == "nanosecond") {
+    seconds = 1e-9;
+  } else if (unit == "s" || unit == "second") {
+    seconds = 1.0;
+  } else {
+    throw std::runtime_error(
+        std::format("velocities in the time unit '{}' of units.time", unit));
+  }
+  // The CON specification fixes these to CODATA 2018.
+  constexpr double kAmu = 1.66053906660e-27;        // kg
+  constexpr double kAngstrom = 1e-10;               // m
+  constexpr double kElectronVolt = 1.602176634e-19; // J
+  return std::sqrt(kAmu * kAngstrom * kAngstrom / kElectronVolt) / seconds;
 }
 
 /// On-disk fingerprint of a .con this process wrote. A streaming append
@@ -377,25 +420,12 @@ readcon::ConFrameBuilder seed_builder(eonc::Matter &m,
   if (atom_ids.size() != static_cast<size_t>(n)) {
     throw std::invalid_argument("seed_builder: atom_ids size mismatch");
   }
-  // CON line 9 stores one mass per symbol. Later atoms of that symbol
-  // take the first mass. A collapse is logged so a mixed-mass input is
-  // visible, and build() does not fail with MassMismatch.
-  std::unordered_map<std::string, double> first_mass;
+  // CON line 9 stores one mass per type. The builder gives each mass of a
+  // symbol a type of its own, so isotopes keep their masses.
   for (long i = 0; i < n; ++i) {
-    const std::string symbol = symbol_for_z(m.getAtomicNr(i));
-    const double mass = m.getMass(i);
-    double use = mass;
-    const auto found = first_mass.find(symbol);
-    if (found == first_mass.end()) {
-      first_mass.emplace(symbol, mass);
-    } else if (found->second != mass) {
-      EONC_LOG_INFO("Collapsed mass of {} atom {} from {} to {}", symbol, i,
-                    mass, found->second);
-      use = found->second;
-    }
     const auto mask = m.getFixedMask(i);
-    builder.add_atom(symbol, 0.0, 0.0, 0.0, mask,
-                     atom_ids[static_cast<size_t>(i)], use);
+    builder.add_atom(symbol_for_z(m.getAtomicNr(i)), 0.0, 0.0, 0.0, mask,
+                     atom_ids[static_cast<size_t>(i)], m.getMass(i));
   }
   return builder;
 }
@@ -559,7 +589,14 @@ ConFrameMetadata metadata_from_frame(const readcon::ConFrame &frame) {
 
 std::pair<std::array<double, 3>, std::array<double, 3>>
 cell_to_lengths_angles(const Matter &m) {
-  const Matrix3d cell = m.getCell();
+  // The reader scales unit vectors with a positive diagonal by the lengths,
+  // so a vector that points the other way is a negative length.
+  const Matrix3d stored = m.getCell();
+  const bool lowerTriangular =
+      stored(0, 1) == 0.0 && stored(0, 2) == 0.0 && stored(1, 2) == 0.0;
+  const TurnedCell turned =
+      lowerTriangular ? turnNegativeEdges(stored) : TurnedCell{stored};
+  const Matrix3d &cell = turned.cell;
   std::array<double, 3> lengths;
   lengths[0] = cell.row(0).norm();
   lengths[1] = cell.row(1).norm();
@@ -576,6 +613,9 @@ cell_to_lengths_angles(const Matter &m) {
   angles[2] = eonc::safemath::safe_acos(eonc::safemath::safe_div(
                   cell.row(0).dot(cell.row(1)), lengths[0] * lengths[1])) *
               180.0 / eonc::helpers::pi;
+  for (std::size_t k = 0; k < 3; ++k) {
+    lengths[k] *= turned.sign[k];
+  }
   return {lengths, angles};
 }
 
@@ -736,6 +776,8 @@ single_axis_fixed_warning(const readcon::ConFrame &frame) {
 IoStatus con2matter(Matter &m, const readcon::ConFrame &frame,
                     ConFrameMetadata *out_metadata) {
   try {
+    // An unknown unit throws here, before m changes.
+    const double velocityScale = velocity_scale(frame);
     if (auto warn = single_axis_fixed_warning(frame)) {
       EONC_LOG_WARNING("{}", *warn);
     }
@@ -767,12 +809,12 @@ IoStatus con2matter(Matter &m, const readcon::ConFrame &frame,
 
       Matrix3d cell = Matrix3d::Zero();
       cell(0, 0) = 1.0;
-      cell(1, 0) = cos(gamma);
-      cell(1, 1) = sin(gamma);
-      cell(2, 0) = cos(beta);
-      cell(2, 1) = (cos(alpha) - cell(1, 0) * cell(2, 0)) / cell(1, 1);
-      cell(2, 2) = eonc::safemath::safe_sqrt(1.0 - pow(cell(2, 0), 2) -
-                                             pow(cell(2, 1), 2));
+      cell(1, 0) = eonc::safemath::cos(gamma);
+      cell(1, 1) = eonc::safemath::sin(gamma);
+      cell(2, 0) = eonc::safemath::cos(beta);
+      cell(2, 1) = (eonc::safemath::cos(alpha) - cell(1, 0) * cell(2, 0)) / cell(1, 1);
+      cell(2, 2) = eonc::safemath::safe_sqrt(1.0 - eonc::safemath::pow(cell(2, 0), 2) -
+                                             eonc::safemath::pow(cell(2, 1), 2));
 
       cell(0, 0) *= lengths[0];
       cell(1, 0) *= lengths[1];
@@ -838,6 +880,7 @@ IoStatus con2matter(Matter &m, const readcon::ConFrame &frame,
     if (any_velocity || frame.has_velocities()) {
       // setVelocities() would zero a fixed axis and the atom id would no
       // longer carry the velocity from the file.
+      velocities *= velocityScale;
       m.setVelocitiesRaw(velocities);
     }
 
@@ -1040,6 +1083,7 @@ buildNebPathFrames(const std::vector<std::shared_ptr<Matter>> &path,
   frames.reserve(path.size());
   try {
     auto seed = seed_builder(template_m, prebox, postbox, atom_ids);
+    Matrix3d seed_cell = template_m.getCell();
     for (size_t i = 0; i < path.size(); ++i) {
       Matter &img = *path[i];
       img.applyPeriodicBoundaryIfEnabled();
@@ -1048,6 +1092,11 @@ buildNebPathFrames(const std::vector<std::shared_ptr<Matter>> &path,
             "buildNebPathFrames: image {} atom count {} != template {}", i,
             img.numberOfAtoms(), template_m.numberOfAtoms());
         return {};
+      }
+      // A solid-state band has a cell for each image.
+      if (img.getCell() != seed_cell) {
+        seed_cell = img.getCell();
+        seed = seed_builder(img, prebox, postbox, atom_ids);
       }
       auto builder = seed.clone();
       apply_frame_metadata(builder, &metadata_per_image[i]);

@@ -5,6 +5,8 @@ on:
     workflows: ["Benchmark PR"]
     types: [completed]
 
+permissions: {}
+
 jobs:
   comment:
     if: >-

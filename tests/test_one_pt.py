@@ -135,8 +135,8 @@ def test_morse_pt_gprdimer_matches_dimer_fewer_calls(
     gpr, gpr_err = _run_eonclient(eonclient, gpr_dir)
     assert dimer is not None, dimer_err[-2000:]
     if gpr is None and "with_gprd" in gpr_err:
-        # gpr_optim is private: the GP dimer is built only where a checkout
-        # sits in subprojects/gpr_optim.
+        # eOn has no wrap for gpr_optim: the GP dimer is built only where a
+        # checkout sits in subprojects/gpr_optim.
         checkout = (
             Path(__file__).resolve().parents[1]
             / "subprojects"
@@ -145,8 +145,8 @@ def test_morse_pt_gprdimer_matches_dimer_fewer_calls(
         )
         if sys.platform != "linux" or not checkout.is_file():
             pytest.skip(
-                "GP dimer needs a Linux build with the private gpr_optim "
-                "checkout in subprojects/gpr_optim (-Dwith_gprd=auto)"
+                "GP dimer needs a Linux build with a gpr_optim checkout "
+                "in subprojects/gpr_optim (-Dwith_gprd=auto)"
             )
         pytest.fail(
             "linux eonclient refused min_mode_method=gprdimer although "

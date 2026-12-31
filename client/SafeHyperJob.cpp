@@ -15,6 +15,7 @@
 #include "eon/ForceCallTimer.h"
 
 #include <cmath>
+#include "eon/SafeMath.h"
 
 namespace eonc {
 
@@ -104,7 +105,7 @@ int SafeHyperJob::dynamics() {
       QUILL_LOG_TRACE_L1(log, "step= {} , boost = {:.5f}", step,
                          boostPotential);
       if (Temp > 0.0 && kB > 0.0) {
-        boost = std::exp(boostPotential / kB / Temp);
+        boost = eonc::safemath::exp(boostPotential / kB / Temp);
       } else {
         boost = 1.0;
       }
@@ -186,7 +187,7 @@ int SafeHyperJob::dynamics() {
       transitionTime_pre = transitionTime_current;
       correctedTime =
           (Temp > 0.0 && kB > 0.0)
-              ? transitionTime * std::exp((-1) * transitionPot / kB / Temp)
+              ? transitionTime * eonc::safemath::exp((-1) * transitionPot / kB / Temp)
               : transitionTime;
       sumCorrectedTime += correctedTime;
       if (nState == 1) {

@@ -60,7 +60,7 @@ def test_homepage_command_starts_from_pos_con():
     meson = (ROOT / "client" / "meson.build").read_text(encoding="utf-8")
     requirement = re.search(r"dependency\(\s*'rgpot',\s*version: '(>=.*?)'", meson)
     assert requirement is not None
-    assert requirement.group(1) == ">=3.7.0"
+    assert requirement.group(1) == ">=4.0.0"
     assert f"rgpot{requirement.group(1)}" in page
 
 

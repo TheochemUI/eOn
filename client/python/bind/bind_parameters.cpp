@@ -145,6 +145,200 @@ void bind_parameters(nb::module_ &m) {
           },
           "libmopacc path; empty uses default search")
       .def_prop_rw(
+          "gpr_model_path",
+          [](const eonc::Parameters &s) {
+            return eonc::ParametersLoadAccess::gpr_pot_options(s).model_path;
+          },
+          [](eonc::Parameters &s, const std::string &v) {
+            eonc::ParametersLoadAccess::gpr_pot_options(s).model_path = v;
+          },
+          "Trained state of gpridge (gp-state.npz); fixes the fit")
+      .def_prop_rw(
+          "gpr_training_path",
+          [](const eonc::Parameters &s) {
+            return eonc::ParametersLoadAccess::gpr_pot_options(s).training_path;
+          },
+          [](eonc::Parameters &s, const std::string &v) {
+            eonc::ParametersLoadAccess::gpr_pot_options(s).training_path = v;
+          },
+          "Training archive (.npz with R, E, G = dE/dR, atomic_numbers)")
+      .def_prop_rw(
+          "gpr_library_path",
+          [](const eonc::Parameters &s) {
+            return eonc::ParametersLoadAccess::gpr_pot_options(s).library_path;
+          },
+          [](eonc::Parameters &s, const std::string &v) {
+            eonc::ParametersLoadAccess::gpr_pot_options(s).library_path = v;
+          },
+          "libgpridge path; empty uses GPRIDGE_LIBRARY, then the loader")
+      .def_prop_rw(
+          "gpr_process",
+          [](const eonc::Parameters &s) {
+            return eonc::ParametersLoadAccess::gpr_pot_options(s).process;
+          },
+          [](eonc::Parameters &s, const std::string &v) {
+            eonc::ParametersLoadAccess::gpr_pot_options(s).process = v;
+          },
+          "gaussian | student_t")
+      .def_prop_rw(
+          "gpr_fit_objective",
+          [](const eonc::Parameters &s) {
+            return eonc::ParametersLoadAccess::gpr_pot_options(s).fit_objective;
+          },
+          [](eonc::Parameters &s, const std::string &v) {
+            eonc::ParametersLoadAccess::gpr_pot_options(s).fit_objective = v;
+          },
+          "maximum_a_posteriori | marginal_likelihood")
+      .def_prop_rw(
+          "gpr_prior_mean",
+          [](const eonc::Parameters &s) {
+            return eonc::ParametersLoadAccess::gpr_pot_options(s).prior_mean;
+          },
+          [](eonc::Parameters &s, const std::string &v) {
+            eonc::ParametersLoadAccess::gpr_pot_options(s).prior_mean = v;
+          },
+          "constant | zbl | morse")
+      .def_prop_rw(
+          "gpr_likelihood_noise_variance",
+          [](const eonc::Parameters &s) {
+            return eonc::ParametersLoadAccess::gpr_pot_options(s)
+                .likelihood_noise_variance;
+          },
+          [](eonc::Parameters &s, double v) {
+            eonc::ParametersLoadAccess::gpr_pot_options(s)
+                .likelihood_noise_variance = v;
+          },
+          "eV^2 and (eV/Angstrom)^2")
+      .def_prop_rw(
+          "gpr_max_iterations",
+          [](const eonc::Parameters &s) {
+            return eonc::ParametersLoadAccess::gpr_pot_options(s)
+                .max_iterations;
+          },
+          [](eonc::Parameters &s, int v) {
+            eonc::ParametersLoadAccess::gpr_pot_options(s).max_iterations = v;
+          },
+          "Iteration limit of the hyperparameter fit")
+      .def_prop_rw(
+          "gpr_function_tolerance",
+          [](const eonc::Parameters &s) {
+            return eonc::ParametersLoadAccess::gpr_pot_options(s)
+                .function_tolerance;
+          },
+          [](eonc::Parameters &s, double v) {
+            eonc::ParametersLoadAccess::gpr_pot_options(s).function_tolerance =
+                v;
+          })
+      .def_prop_rw(
+          "gpr_solution_tolerance",
+          [](const eonc::Parameters &s) {
+            return eonc::ParametersLoadAccess::gpr_pot_options(s)
+                .solution_tolerance;
+          },
+          [](eonc::Parameters &s, double v) {
+            eonc::ParametersLoadAccess::gpr_pot_options(s).solution_tolerance =
+                v;
+          })
+      .def_prop_rw(
+          "gpr_student_t_shape",
+          [](const eonc::Parameters &s) {
+            return eonc::ParametersLoadAccess::gpr_pot_options(s)
+                .student_t_shape;
+          },
+          [](eonc::Parameters &s, double v) {
+            eonc::ParametersLoadAccess::gpr_pot_options(s).student_t_shape = v;
+          },
+          "Inverse-gamma prior of the signal variance; student_t only")
+      .def_prop_rw(
+          "gpr_student_t_scale",
+          [](const eonc::Parameters &s) {
+            return eonc::ParametersLoadAccess::gpr_pot_options(s)
+                .student_t_scale;
+          },
+          [](eonc::Parameters &s, double v) {
+            eonc::ParametersLoadAccess::gpr_pot_options(s).student_t_scale = v;
+          })
+      .def_prop_rw(
+          "gpr_frozen_activation_radius",
+          [](const eonc::Parameters &s) {
+            return eonc::ParametersLoadAccess::gpr_pot_options(s)
+                .frozen_activation_radius;
+          },
+          [](eonc::Parameters &s, double v) {
+            eonc::ParametersLoadAccess::gpr_pot_options(s)
+                .frozen_activation_radius = v;
+          },
+          "Angstrom; 0 takes every frozen atom")
+      .def_prop_rw(
+          "gpr_rff_features",
+          [](const eonc::Parameters &s) {
+            return eonc::ParametersLoadAccess::gpr_pot_options(s).rff_features;
+          },
+          [](eonc::Parameters &s, int v) {
+            eonc::ParametersLoadAccess::gpr_pot_options(s).rff_features = v;
+          },
+          "Random features; 0 is the exact posterior, -1 selects a count")
+      .def_prop_rw(
+          "gpr_rff_force_tolerance_fraction",
+          [](const eonc::Parameters &s) {
+            return eonc::ParametersLoadAccess::gpr_pot_options(s)
+                .rff_force_tolerance_fraction;
+          },
+          [](eonc::Parameters &s, double v) {
+            eonc::ParametersLoadAccess::gpr_pot_options(s)
+                .rff_force_tolerance_fraction = v;
+          })
+      .def_prop_rw(
+          "gpr_use_rigid_null_deflation",
+          [](const eonc::Parameters &s) {
+            return eonc::ParametersLoadAccess::gpr_pot_options(s)
+                .use_rigid_null_deflation;
+          },
+          [](eonc::Parameters &s, bool v) {
+            eonc::ParametersLoadAccess::gpr_pot_options(s)
+                .use_rigid_null_deflation = v;
+          })
+      .def_prop_rw(
+          "gpr_posterior_solver",
+          [](const eonc::Parameters &s) {
+            return eonc::ParametersLoadAccess::gpr_pot_options(s)
+                .posterior_solver;
+          },
+          [](eonc::Parameters &s, const std::string &v) {
+            eonc::ParametersLoadAccess::gpr_pot_options(s).posterior_solver = v;
+          },
+          "library_default | hs_svd | cholesky")
+      .def_prop_rw(
+          "gpr_jitter_variance",
+          [](const eonc::Parameters &s) {
+            return eonc::ParametersLoadAccess::gpr_pot_options(s)
+                .jitter_variance;
+          },
+          [](eonc::Parameters &s, double v) {
+            eonc::ParametersLoadAccess::gpr_pot_options(s).jitter_variance = v;
+          },
+          "Fraction of the variance of the training energies")
+      .def_prop_rw(
+          "gpr_answer_outside_support",
+          [](const eonc::Parameters &s) {
+            return eonc::ParametersLoadAccess::gpr_pot_options(s)
+                .answer_outside_support;
+          },
+          [](eonc::Parameters &s, bool v) {
+            eonc::ParametersLoadAccess::gpr_pot_options(s)
+                .answer_outside_support = v;
+          },
+          "Answer geometries far from every training row")
+      .def_prop_rw(
+          "gpr_predict_variance",
+          [](const eonc::Parameters &s) {
+            return eonc::ParametersLoadAccess::gpr_pot_options(s)
+                .predict_variance;
+          },
+          [](eonc::Parameters &s, bool v) {
+            eonc::ParametersLoadAccess::gpr_pot_options(s).predict_variance = v;
+          })
+      .def_prop_rw(
           "temperature",
           [](const eonc::Parameters &s) {
             return eonc::ParametersLoadAccess::main_options(s).temperature;

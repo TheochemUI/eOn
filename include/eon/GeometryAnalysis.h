@@ -36,6 +36,9 @@ VectorXd maxMotionAppliedV(const VectorXd v1, double maxMotion);
 
 bool identical(const Matter &m1, const Matter &m2,
                const double distanceDifference);
+/// True when each atom of m1 gets an atom of m2 with the same element and the
+/// same sorted distances, by element, to all other atoms. A rotation, a
+/// renumbering of like atoms or a reflection changes nothing.
 bool sortedR(const Matter &m1, const Matter &m2,
              const double distanceDifference);
 void pushApart(std::shared_ptr<Matter> m1, double minDistance);

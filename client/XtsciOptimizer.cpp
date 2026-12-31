@@ -337,8 +337,10 @@ XtsciOptimizer::~XtsciOptimizer() {
   m_eindir = nullptr;
 }
 
+// rgmin_solver_set_lbfgs_wolfe came with rgmin 0.6.0, ABI minor 45. rgmin
+// 0.5.0 to 0.5.2 report minor 36 and lack it.
 bool XtsciOptimizer::usesWolfeLbfgs() const {
-#if RGMIN_ABI_VERSION_MINOR >= 34
+#if RGMIN_ABI_VERSION_MINOR >= 45
   const auto &opts = m_optConfig.opts;
   return method_from_name(m_method) == RGMIN_LBFGS &&
          m_objf->gradientMatchesEnergy() &&
@@ -371,9 +373,13 @@ void XtsciOptimizer::ensureSolver(double a_maxMove) {
         "rgmin_solver_set_fire_variant");
   }
 #endif
+  // A band, a saddle search and a collective IDPP path have a tolerance of
+  // their own, and step() asks the objective. A session that finds the force
+  // below its gate takes no further step, so the gate stays open for them.
+  const bool energyTests = m_objf->gradientMatchesEnergy();
   rgmin_control_t control{
       static_cast<size_t>(std::max<long>(1, m_optConfig.opts.max_iterations)),
-      m_optConfig.opts.converged_force,
+      energyTests ? m_optConfig.opts.converged_force : 0.0,
       initial_step(method, m_optConfig.opts, a_maxMove),
       static_cast<size_t>(std::max<long>(0, lbfgs.memory)),
       0.0,
@@ -397,22 +403,26 @@ void XtsciOptimizer::ensureSolver(double a_maxMove) {
   } else {
     rgmin_solver_set_qn_step(m_solver, RGMIN_QN_LBFGS);
   }
-#if RGMIN_ABI_VERSION_MINOR >= 34
+#if RGMIN_ABI_VERSION_MINOR >= 45
   if (usesWolfeLbfgs()) {
     // Compare scalar and exponential inverse-Hessian seeds with the same
     // strong Wolfe search. The host sets the per-atom move limit in step().
     if (rgmin_solver_set_lbfgs_wolfe(m_solver) != 0) {
       throw std::runtime_error(rgmin_last_error());
     }
-#if RGMIN_ABI_VERSION_MINOR >= 36
     rgmin_solver_set_geometry_step(m_solver, 0);
-#endif
   }
 #endif
-  const auto accept = m_objf->gradientMatchesEnergy()
-                          ? resolved_accept(m_optConfig.opts)
-                          : std::string("none");
-  if (accept == "energy") {
+  const auto accept =
+      energyTests ? resolved_accept(m_optConfig.opts) : std::string("none");
+  if (!energyTests && method == RGMIN_LBFGS) {
+    // The energy of a band or a saddle search is not the potential of its
+    // force, so it cannot judge a step. L-BFGS takes one capped step per
+    // force call, with the resets and the first scale of eOn's own L-BFGS.
+    // RGMIN_ACCEPT_NONE would search along the line for a lower energy.
+    rgmin_solver_set_accept(m_solver, RGMIN_ACCEPT_STEP);
+    rgmin_solver_set_lbfgs_neb_guards(m_solver, 1);
+  } else if (accept == "energy") {
     rgmin_solver_set_accept(m_solver, RGMIN_ACCEPT_ENERGY);
   } else if (accept == "nonmonotone") {
     rgmin_solver_set_accept(m_solver, RGMIN_ACCEPT_NONMONOTONE);
@@ -597,9 +607,10 @@ int XtsciOptimizer::run(size_t a_maxIterations, double a_maxMove) {
   // step() stays one session iteration so the host loop keeps its memory.
   // rgmin_minimize_eindir takes no FIRE variant, so fire2 stays on the
   // session. rgmin_exp rebuilds its pair list from step(), so it stays
-  // there too.
-  if (m_eindir != nullptr && !want_hess && method != RGMIN_FIRE2 &&
-      precon != kRgminExp && !usesWolfeLbfgs()) {
+  // there too. So does a force without an energy: the entry takes no
+  // acceptance rule either.
+  if (m_eindir != nullptr && m_objf->gradientMatchesEnergy() && !want_hess &&
+      method != RGMIN_FIRE2 && precon != kRgminExp && !usesWolfeLbfgs()) {
     if (m_x.size() == 0) {
       m_x = m_objf->getPositions();
     }

@@ -14,6 +14,7 @@
 #include "eon/NudgedElasticBand.h"
 #include <cmath>
 #include <cstddef>
+#include "eon/SafeMath.h"
 
 namespace eonc {
 
@@ -104,7 +105,7 @@ double BasinHoppingSaddleSearch::metropolisProbability(double de, double kB,
   if (!(temperature > 0.0) || !(kB > 0.0)) {
     return 0.0;
   }
-  return std::exp(-de / (kB * temperature));
+  return eonc::safemath::exp(-de / (kB * temperature));
 }
 
 double BasinHoppingSaddleSearch::getEigenvalue() { return eigenvalue; }

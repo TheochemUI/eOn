@@ -28,6 +28,8 @@
 #include <shared_mutex>
 #include <sstream>
 #include <string>
+#include <system_error>
+#include <thread>
 #include <unordered_map>
 #include <utility>
 #include <vector>
@@ -140,6 +142,18 @@ int &mirror_epoch() {
   return epoch;
 }
 
+#if !defined(_WIN32)
+/// Set once the thread has destroyed its thread-locals. A bool has no
+/// destructor, so an exit handler can still read it.
+thread_local bool t_locals_destroyed = false;
+
+struct LocalsWatch {
+  bool armed = false;
+  ~LocalsWatch() { t_locals_destroyed = armed; }
+};
+thread_local LocalsWatch t_locals_watch;
+#endif
+
 void release_lib(LibHandle lib, bool from_process) {
   if (lib == nullptr || from_process) {
     return;
@@ -212,6 +226,11 @@ bool resolve_symbols(Api &out, LibHandle handle) {
 }
 
 Api &api() {
+#if !defined(_WIN32)
+  if (!t_locals_destroyed) {
+    t_locals_watch.armed = true;
+  }
+#endif
   static Api out;
   if (out.epoch == mirror_epoch() &&
       (out.lib != nullptr || out.from_process || out.missing)) {
@@ -537,9 +556,9 @@ six_decimal_tokens(std::string_view text) {
   return lines;
 }
 
-/// readcon-db 0.1.6 writes extended frames with six decimals, while a reread
-/// writes round-trip text. Numbers compare at six decimals on both sides, so
-/// a difference below that does not count.
+/// A corpus that readcon-db 0.1.6 wrote holds extended frames with six
+/// decimals, while a reread writes round-trip text. Numbers compare at six
+/// decimals on both sides, so a difference below that does not count.
 bool same_frame(const std::optional<std::string> &stored,
                 const std::string &disk) {
   if (!stored) {
@@ -620,6 +639,30 @@ void resume_generation(const std::string &canonical,
   remember_generation(canonical, tid);
 }
 
+/// exit() destroys the thread-locals of its thread and then runs the handlers.
+/// The library parses with buffers in thread-locals and aborts without them, so
+/// the last frames then go through a thread that has its own. On Windows the
+/// thread-locals of a DLL live until it is detached.
+void flush_corpus_at_exit() {
+#if !defined(_WIN32)
+  if (t_locals_destroyed) {
+    {
+      std::lock_guard<std::mutex> guard(batch_mu());
+      if (batches().empty()) {
+        return;
+      }
+    }
+    try {
+      std::thread(flush_corpus_appends).join();
+    } catch (const std::system_error &) {
+      // The con file holds these frames, and the next append stores them.
+    }
+    return;
+  }
+#endif
+  flush_corpus_appends();
+}
+
 void arm_corpus_flush() {
   // The exit handler must run while these caches are still alive.
   // A handler registered before they are constructed runs after they
@@ -632,7 +675,7 @@ void arm_corpus_flush() {
   static_cast<void>(handles());
   static_cast<void>(api());
   static std::once_flag once;
-  std::call_once(once, [] { std::atexit(flush_corpus_appends); });
+  std::call_once(once, [] { std::atexit(flush_corpus_at_exit); });
 }
 
 bool compressed_con_path(const std::filesystem::path &path) {

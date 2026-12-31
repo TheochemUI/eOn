@@ -1,0 +1,1 @@
+The server reads a status text of several words from `results.dat` under its key. `Barrier too high termination_reason_text` became `{"too": "Barrier"}`, so `termination_reason_text` was missing from the results of every search that ended with such a text.

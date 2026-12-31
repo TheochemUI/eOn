@@ -13,6 +13,7 @@
 #define WIN32_LEAN_AND_MEAN
 #endif
 #include "eon/EonLogger.h"
+#include <linkcell.h>
 #ifdef _WIN32
 #include <windows.h>
 #endif
@@ -59,6 +60,7 @@
 #endif
 
 #ifndef _WIN32
+#include <dlfcn.h>
 #include <sys/resource.h>
 #include <sys/time.h>
 #include <sys/utsname.h>
@@ -92,6 +94,51 @@ void print_memory_usage() {
 }
 #endif
 #endif
+
+// A linked library, xtb for example, can bring a LAPACK into the client. When
+// that is an OpenBLAS with a pthreads pool, the pool starts while the program
+// loads, before [Main] is read. Limit OpenBLAS to the calling thread and end
+// the pool. A width the user has set stays.
+static void keepBlasOnCaller() {
+#ifndef _WIN32
+  if (std::getenv("OPENBLAS_NUM_THREADS") != nullptr) {
+    return;
+  }
+  const auto setThreads = reinterpret_cast<void (*)(int)>(
+      dlsym(RTLD_DEFAULT, "openblas_set_num_threads"));
+  const auto kind =
+      reinterpret_cast<int (*)()>(dlsym(RTLD_DEFAULT, "openblas_get_parallel"));
+  const auto endPool =
+      reinterpret_cast<int (*)()>(dlsym(RTLD_DEFAULT, "blas_thread_shutdown_"));
+  if (setThreads == nullptr) {
+    return;
+  }
+  setThreads(1);
+  constexpr int kPthreads = 1;
+  if (kind != nullptr && kind() == kPthreads && endPool != nullptr) {
+    endPool();
+  }
+#endif
+}
+
+// librgpot opens linkcell on the first neighbour search, and linkcell starts
+// a pool with one thread per core. [Main] parallel = false promises that no
+// worker thread starts. A width the user has set stays.
+static void keepNeighbourSearchOnCaller() {
+  // libgpridge calls eOn's linkcell directly. Rayon's own variable wins.
+  if (std::getenv("RAYON_NUM_THREADS") == nullptr) {
+    lc_set_threads(1);
+  }
+  constexpr const char *key = "RGPOT_LINKCELL_THREADS";
+  if (std::getenv(key) != nullptr) {
+    return;
+  }
+#ifdef _WIN32
+  _putenv_s(key, "1");
+#else
+  setenv(key, "1", 0);
+#endif
+}
 
 void printSystemInfo() {
   auto *log = eonc::log::get();
@@ -141,10 +188,13 @@ static int eonClientMain(int argc, char **argv) {
 #else
   const bool serverRank = false;
 #endif
+  bool noCite = false;
   if (argc > 1 && !serverRank) {
-    eonc::commandLine(argc, argv);
-    eonc::log::shutdown();
-    return 0;
+    noCite = eonc::commandLine(argc, argv);
+    if (!noCite) {
+      eonc::log::shutdown();
+      return 0;
+    }
   }
 
   // A missing parameter file is not a job. Reject it before the log
@@ -178,6 +228,10 @@ static int eonClientMain(int argc, char **argv) {
   // only has to stop.
   auto startLogBackend = [&]() -> bool {
     const auto &mainOpts = parameters.main_options();
+    if (!mainOpts.parallel) {
+      keepBlasOnCaller();
+      keepNeighbourSearchOnCaller();
+    }
     const bool conflict = mainOpts.singleThreadedClient && mainOpts.parallel;
     const auto wanted = mainOpts.singleThreadedClient && !conflict
                             ? eonc::log::BackendMode::Manual
@@ -601,8 +655,8 @@ static int eonClientMain(int argc, char **argv) {
           }
         }
         eonc::cite::emit_citations(std::cerr, std::filesystem::current_path(),
-                                   false);
-        if (!eonc::cite::Registry::is_suppressed(false) &&
+                                   noCite);
+        if (!eonc::cite::Registry::is_suppressed(noCite) &&
             std::filesystem::exists(std::string(eonc::cite::kBibtexFilename))) {
           filenames.push_back(std::string(eonc::cite::kBibtexFilename));
         }

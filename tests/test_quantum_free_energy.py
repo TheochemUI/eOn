@@ -15,7 +15,7 @@ def test_quantum_free_energy_is_wired_through_the_band():
         encoding="utf-8"
     )
     assert "kHbar" in source
-    assert "std::sinh" in source
+    assert "safemath::log_two_sinh(x)" in source
     case = (
         ROOT / "client" / "unit_tests" / "QuantumFreeEnergyTest.cpp"
     ).read_text(encoding="utf-8")

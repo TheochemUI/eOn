@@ -122,7 +122,8 @@ GPSurrogateJob::runFromMatter(std::shared_ptr<Matter> initial,
     if (!eonc::io::io_ok(eonc::neb::writePathCon(
             neb->path, neb->tangent, neb->eigenmode_solvers, neb->numImages,
             params.debug_options().estimate_neb_eigenvalues, nebFilename,
-            static_cast<size_t>(n_gp), neb->reactantEnergy))) {
+            static_cast<size_t>(n_gp), neb->reactantEnergy, nullptr, nullptr,
+            neb->solidPath()))) {
       throw std::runtime_error("Failed to write file: " + nebFilename);
     }
     if (status_neb == NudgedElasticBand::NEBStatus::GOOD &&
@@ -188,7 +189,8 @@ void GPSurrogateJob::saveData(NudgedElasticBand::NEBStatus status,
   if (!eonc::io::io_ok(eonc::neb::writePathCon(
           neb->path, neb->tangent, neb->eigenmode_solvers, neb->numImages,
           params.debug_options().estimate_neb_eigenvalues, nebFilename,
-          std::nullopt, neb->reactantEnergy))) {
+          std::nullopt, neb->reactantEnergy, nullptr, nullptr,
+          neb->solidPath()))) {
     throw std::runtime_error("Failed to write file: " + nebFilename);
   }
 

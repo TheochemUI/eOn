@@ -24,9 +24,7 @@
 #include "eon/RateRingSeed.h"
 #include "eon/ReferenceHessian.h"
 #include "eon/Tunneling.h"
-
-#include <Eigen/QR>
-#include <Eigen/SVD>
+#include "eon/TunnelingJobSupport.h"
 
 #include <algorithm>
 #include <array>
@@ -43,6 +41,7 @@
 #include <stdexcept>
 #include <string>
 #include <vector>
+#include "eon/SafeMath.h"
 
 namespace eonc {
 
@@ -50,188 +49,6 @@ namespace {
 
 /// One unit of imaginary time, sqrt(amu Angstrom^2 / eV), in fs.
 constexpr double kTimeUnitFs = 10.180505717871193;
-
-/// The positions of m with every atom at its minimum image from atom 0. A
-/// cluster that straddles a cell face is wrapped into the cell on read;
-/// whole again, a rotation about its centre of mass is a rotation of it.
-AtomMatrix wholePositions(const Matter &m) {
-  const AtomMatrix r = m.getPositions();
-  AtomMatrix diff = r;
-  diff.rowwise() -= r.row(0);
-  AtomMatrix out = m.pbc(diff);
-  out.rowwise() += r.row(0);
-  return out;
-}
-
-/// Mass-weighted coordinates over the free atoms, measured from a reference
-/// structure under its minimum image.
-class MassWeighted {
-public:
-  explicit MassWeighted(const Matter &reference)
-      : ref_(reference) {
-    for (long i = 0; i < reference.numberOfAtoms(); ++i) {
-      if (reference.getFixed(i)) {
-        continue;
-      }
-      const double m = reference.getMass(i);
-      if (!(m > 0.0)) {
-        throw std::invalid_argument("instanton: a free atom without a mass");
-      }
-      free_.push_back(i);
-      sqrtMass_.push_back(std::sqrt(m));
-    }
-    if (free_.empty()) {
-      throw std::invalid_argument("instanton: every atom is fixed");
-    }
-  }
-  long dimension() const { return 3 * static_cast<long>(free_.size()); }
-  VectorXi freeAtoms() const {
-    VectorXi out(static_cast<long>(free_.size()));
-    for (size_t k = 0; k < free_.size(); ++k) {
-      out(static_cast<long>(k)) = static_cast<int>(free_[k]);
-    }
-    return out;
-  }
-  /// The mean of a set of beads, and the root-mean-square spread of each
-  /// free atom's position about it along x, y and z in Angstrom (row-major
-  /// over every atom of m, zero for a fixed atom).
-  std::vector<double> spreadAbout(const std::vector<VectorXd> &beads,
-                                  VectorXd &centroid, long atoms) const {
-    centroid = VectorXd::Zero(dimension());
-    for (const auto &q : beads) {
-      centroid += q;
-    }
-    centroid /= static_cast<double>(std::max<size_t>(1, beads.size()));
-    std::vector<double> out(static_cast<size_t>(3 * atoms), 0.0);
-    for (size_t k = 0; k < free_.size(); ++k) {
-      for (int c = 0; c < 3; ++c) {
-        const long i = static_cast<long>(3 * k) + c;
-        double ss = 0.0;
-        for (const auto &q : beads) {
-          const double d = q(i) - centroid(i);
-          ss += d * d;
-        }
-        out[static_cast<size_t>(3 * free_[k] + c)] =
-            std::sqrt(ss /
-                      static_cast<double>(std::max<size_t>(1, beads.size()))) /
-            sqrtMass_[k];
-      }
-    }
-    return out;
-  }
-  VectorXd toQ(const Matter &m) const {
-    const AtomMatrix d = ref_.pbc(m.getPositions() - ref_.getPositions());
-    VectorXd q(dimension());
-    for (size_t k = 0; k < free_.size(); ++k) {
-      for (int c = 0; c < 3; ++c) {
-        q(static_cast<long>(3 * k) + c) = sqrtMass_[k] * d(free_[k], c);
-      }
-    }
-    return q;
-  }
-  void place(const VectorXd &q, Matter &m) const {
-    AtomMatrix r = ref_.getPositions();
-    for (size_t k = 0; k < free_.size(); ++k) {
-      for (int c = 0; c < 3; ++c) {
-        r(free_[k], c) += q(static_cast<long>(3 * k) + c) / sqrtMass_[k];
-      }
-    }
-    m.setPositions(r);
-  }
-  /// Three translations, then three rotations about the centre of mass, in
-  /// these coordinates. A rotation column is zero for a linear molecule.
-  MatrixXd rigidGenerators(const Matter &m) const {
-    const long n = dimension();
-    MatrixXd b = MatrixXd::Zero(n, 6);
-    const AtomMatrix r = wholePositions(m);
-    Eigen::RowVector3d com = Eigen::RowVector3d::Zero();
-    double total = 0.0;
-    for (size_t k = 0; k < free_.size(); ++k) {
-      const double w = sqrtMass_[k] * sqrtMass_[k];
-      com += w * r.row(free_[k]);
-      total += w;
-    }
-    com /= total;
-    for (size_t k = 0; k < free_.size(); ++k) {
-      const long i = static_cast<long>(3 * k);
-      const Eigen::Vector3d x = (r.row(free_[k]) - com).transpose();
-      for (int c = 0; c < 3; ++c) {
-        b(i + c, c) = sqrtMass_[k];
-        Eigen::Vector3d e = Eigen::Vector3d::Zero();
-        e(c) = 1.0;
-        b.block(i, 3 + c, 3, 1) = sqrtMass_[k] * e.cross(x);
-      }
-    }
-    return b;
-  }
-  /// Which of the three rotation generators are zero modes of hess, by
-  /// tunneling::rotationZeroModes: the rotation's curvature against the
-  /// softest vibration, not whether the cell is periodic (a cluster in a box
-  /// is periodic and still free to rotate).
-  void markRotationZeroModes(const MatrixXd &hess, const MatrixXd &generators,
-                             double fraction, std::array<bool, 3> &keep,
-                             std::array<double, 3> &residual) const {
-    const tunneling::RotationZeroModes z =
-        tunneling::rotationZeroModes(hess, generators, fraction);
-    keep = z.zero;
-    residual = z.residual;
-  }
-  /// With no atom fixed, an orthonormal basis of the rigid motions of m:
-  /// three translations, plus each rotation `rotations` marks as a zero
-  /// mode. Empty when an atom is fixed. Rank-revealing, so a linear
-  /// molecule keeps two rotations.
-  MatrixXd rigidBasis(const Matter &m,
-                      const std::array<bool, 3> &rotations) const {
-    if (static_cast<long>(free_.size()) != m.numberOfAtoms()) {
-      return {};
-    }
-    const MatrixXd g = rigidGenerators(m);
-    const long n = g.rows();
-    std::vector<int> cols{0, 1, 2};
-    for (int c = 0; c < 3; ++c) {
-      if (rotations[static_cast<size_t>(c)]) {
-        cols.push_back(3 + c);
-      }
-    }
-    MatrixXd b(n, static_cast<long>(cols.size()));
-    for (size_t k = 0; k < cols.size(); ++k) {
-      b.col(static_cast<long>(k)) = g.col(cols[k]);
-    }
-    const Eigen::ColPivHouseholderQR<MatrixXd> qr(b);
-    const long rank = qr.rank();
-    if (rank <= 0) {
-      return {};
-    }
-    return qr.householderQ() * MatrixXd::Identity(n, rank);
-  }
-  const std::vector<double> &sqrtMasses() const { return sqrtMass_; }
-  /// Cartesian positions of the free atoms of the reference, made whole, 3
-  /// per atom.
-  VectorXd referenceFree() const {
-    const AtomMatrix r = wholePositions(ref_);
-    VectorXd out(dimension());
-    for (size_t k = 0; k < free_.size(); ++k) {
-      for (int c = 0; c < 3; ++c) {
-        out(static_cast<long>(3 * k) + c) = r(free_[k], c);
-      }
-    }
-    return out;
-  }
-  VectorXd gradient(const AtomMatrix &forces) const {
-    VectorXd g(dimension());
-    for (size_t k = 0; k < free_.size(); ++k) {
-      for (int c = 0; c < 3; ++c) {
-        g(static_cast<long>(3 * k) + c) = -forces(free_[k], c) / sqrtMass_[k];
-      }
-    }
-    return g;
-  }
-
-private:
-  const Matter &ref_;
-  std::vector<long> free_;
-  std::vector<double> sqrtMass_;
-};
 
 /// Cached path energies must describe the surface used by MassWeighted::place.
 bool cachedProfileMatchesSurface(const Matter &ref, const Matter &image) {
@@ -272,45 +89,6 @@ void requireMatchingReferenceSurface(const Matter &ref, const Matter &image) {
           "instanton: reference surface differs in atomic masses");
     }
   }
-}
-
-/// With no atom fixed, removes the rigid part of m's displacement from
-/// ref: the mass-weighted mean (translation), and with `rotate` the
-/// mass-weighted best rotation (Kabsch). A path that carried either would
-/// pay kinetic action for motion that costs no energy. Whether the
-/// structure turns freely is the reactant Hessian's call (a cluster in a
-/// periodic cell does), not the periodic flag.
-void alignRigid(const Matter &ref, Matter &m, bool rotate) {
-  const long n = ref.numberOfAtoms();
-  for (long i = 0; i < n; ++i) {
-    if (ref.getFixed(i)) {
-      return;
-    }
-  }
-  AtomMatrix d = ref.pbc(m.getPositions() - ref.getPositions());
-  VectorXd w(n);
-  for (long i = 0; i < n; ++i) {
-    w(i) = ref.getMass(i);
-  }
-  const double total = w.sum();
-  const Eigen::RowVector3d shift = (w.transpose() * d) / total;
-  d.rowwise() -= shift;
-  if (rotate) {
-    AtomMatrix x = wholePositions(ref);
-    const Eigen::RowVector3d com = (w.transpose() * x) / total;
-    x.rowwise() -= com;
-    const AtomMatrix y = x + d;
-    const Eigen::Matrix3d h = y.transpose() * w.asDiagonal() * x;
-    Eigen::JacobiSVD<Eigen::Matrix3d> svd(h, Eigen::ComputeFullU |
-                                                 Eigen::ComputeFullV);
-    Eigen::Matrix3d fix = Eigen::Matrix3d::Identity();
-    fix(2, 2) = (svd.matrixV() * svd.matrixU().transpose()).determinant() < 0.0
-                    ? -1.0
-                    : 1.0;
-    const Eigen::Matrix3d rot = svd.matrixV() * fix * svd.matrixU().transpose();
-    d = (y * rot.transpose()) - x;
-  }
-  m.setPositions(ref.getPositions() + d);
 }
 
 /// One frame at the beads' centroid with the readcon spreads section: the
@@ -581,11 +359,8 @@ runRate(const Parameters &params, const std::shared_ptr<Potential> &pot,
   if (!fittedPotential && pot->supportsBatchEvaluation()) {
     const VectorXi rNumbers = reactantReference.getAtomicNrs();
     const VectorXi sNumbers = saddle.getAtomicNrs();
-    const Matrix3d rBox = reactantReference.getPeriodic()
-                              ? reactantReference.getCell()
-                              : Matrix3d::Zero().eval();
-    const Matrix3d sBox =
-        saddle.getPeriodic() ? saddle.getCell() : Matrix3d::Zero().eval();
+    const Matrix3d rBox = reactantReference.potentialCell(*pot);
+    const Matrix3d sBox = saddle.potentialCell(*pot);
     const double *positions[] = {reactantReference.getPositions().data(),
                                  saddle.getPositions().data()};
     const int *numbers[] = {rNumbers.data(), sNumbers.data()};
@@ -900,7 +675,7 @@ runRate(const Parameters &params, const std::shared_ptr<Potential> &pot,
   table << std::setprecision(10);
   table.flush();
   returnFiles.push_back(tableFile);
-  const double logSecond = std::log(tunneling::kTimeUnitSeconds);
+  const double logSecond = eonc::safemath::log(tunneling::kTimeUnitSeconds);
   const double nan = std::numeric_limits<double>::quiet_NaN();
   auto wkbAt = [&](double beta) {
     if (physicalModel)
@@ -970,14 +745,14 @@ runRate(const Parameters &params, const std::shared_ptr<Potential> &pot,
               (physicalModel
                    ? 0.0
                    : tunneling::logRotationalRatio({qSaddle}, freeBodies));
-          const double logPar = logQhtst + std::log(factor);
+          const double logPar = logQhtst + eonc::safemath::log(factor);
           const double logPerSecond = logPar - logSecond;
           if (!std::isfinite(logPerSecond) ||
-              logPerSecond > std::log(std::numeric_limits<double>::max())) {
+              logPerSecond > eonc::safemath::log(std::numeric_limits<double>::max())) {
             throw std::runtime_error(
                 "instanton: non-finite parabolic rate; no rate is recorded");
           }
-          const double kPar = std::exp(logPerSecond);
+          const double kPar = eonc::safemath::exp(logPerSecond);
           EONC_LOG_INFO("[Instanton] {:.4g} K is above the crossover {:.4g} "
                         "K; parabolic factor {:.6g}, ln(k s) = {:.4f}",
                         temperature, tc, factor, logPar - logSecond);
@@ -1316,7 +1091,7 @@ runRate(const Parameters &params, const std::shared_ptr<Potential> &pot,
       files.push_back(name.str());
     }
     if (!inst.beads.empty()) {
-      const double spring = 1 / std::pow(inst.betaN * tunneling::kHbar, 2);
+      const double spring = 1 / eonc::safemath::pow(inst.betaN * tunneling::kHbar, 2);
       const auto fullRing = physicalModel
                                 ? physicalModel->reconstruct(inst.beads, spring)
                                 : inst.beads;
@@ -1381,7 +1156,7 @@ runRate(const Parameters &params, const std::shared_ptr<Potential> &pot,
           last ? "instanton_centroid.con"
                : "instanton_centroid_" +
                      files.back().substr(std::string("instanton_").size());
-      const double spring = 1 / std::pow(inst.betaN * tunneling::kHbar, 2);
+      const double spring = 1 / eonc::safemath::pow(inst.betaN * tunneling::kHbar, 2);
       const auto fullRing = physicalModel
                                 ? physicalModel->reconstruct(inst.beads, spring)
                                 : inst.beads;
@@ -1486,8 +1261,7 @@ std::vector<std::string> InstantonJob::run(void) {
           std::vector<double *> frcPtr;
           for (size_t j = 0; j < q.size(); ++j) {
             nrs[j] = pool[j]->getAtomicNrs();
-            boxes[j] = pool[j]->getPeriodic() ? pool[j]->getCell()
-                                              : Matrix3d::Zero().eval();
+            boxes[j] = pool[j]->potentialCell(*pot);
           }
           for (size_t j = 0; j < q.size(); ++j) {
             posPtr.push_back(pool[j]->getPositions().data());
@@ -1522,13 +1296,21 @@ std::vector<std::string> InstantonJob::run(void) {
   std::array<bool, 3> rotationZero{{false, false, false}};
   std::array<double, 3> rotationResidual{{0.0, 0.0, 0.0}};
   bool rotationsKnown = false;
+  // The forward difference carries an error of first order in the step into
+  // every bead Hessian, and the rate takes the product of all of them.
+  Parameters hessianParams(params);
+  if (hessianParams.hessian_options().fd_scheme.empty()) {
+    ParametersLoadAccess::hessian_options(hessianParams).fd_scheme = "central";
+  }
   auto hessianWith = [&](const VectorXd &q, bool projectRotations,
                          const std::string &filename = std::string{}) {
     Matter m(*reactant);
     mw.place(q, m);
     MatrixXd out;
-    if (filename.empty()) {
-      Hessian h(params, &m);
+    if (filename.empty() && pot->supportsMassWeightedHessianVectorProduct()) {
+      out = massWeightedHessianFromProducts(*pot, m, mw.freeAtoms());
+    } else if (filename.empty()) {
+      Hessian h(hessianParams, &m);
       h.writeHessianFile(false);
       out = h.getHessian(&m, mw.freeAtoms());
     } else {
@@ -1735,7 +1517,7 @@ std::vector<std::string> InstantonJob::run(void) {
       if (splitOk) {
         meta.scalars.push_back({"tunnel_splitting_instanton", inst.delta0});
         meta.scalars.push_back(
-            {"tls_energy_instanton", std::hypot(asymmetryZpe, inst.delta0)});
+            {"tls_energy_instanton", eonc::safemath::hypot(asymmetryZpe, inst.delta0)});
         meta.scalars.push_back({"instanton_zero_mode", inst.zeroMode});
         meta.scalars.push_back(
             {"instanton_mode_separation", inst.modeSeparation});
@@ -1776,7 +1558,7 @@ std::vector<std::string> InstantonJob::run(void) {
   if (splitOk) {
     env.extras.emplace_back("tunnel_splitting_instanton", inst.delta0);
     env.extras.emplace_back("tls_energy_instanton",
-                            std::hypot(asymmetryZpe, inst.delta0));
+                            eonc::safemath::hypot(asymmetryZpe, inst.delta0));
     env.extras.emplace_back("instanton_mode_separation", inst.modeSeparation);
   }
   env.writeResultsDat(resultsFile);

@@ -30,6 +30,8 @@ struct BandWalls;
 
 namespace eonc::neb {
 
+struct SolidStatePath;
+
 struct ExtremaResult {
   long numExtrema{0};
   std::vector<double> positions;
@@ -37,11 +39,32 @@ struct ExtremaResult {
   std::vector<double> curvatures;
 };
 
+/// The energy that the profile of the band shows for one image. A solid-state
+/// band under pressure shows its enthalpy. `solid` is null for a band with a
+/// fixed cell, here and in every function below.
+[[nodiscard]] double
+bandEnergy(const std::vector<std::shared_ptr<Matter>> &path, long imageIndex,
+           const SolidStatePath *solid);
+
+/// Force along the band on one image. `atomicTangent` is the unit tangent of
+/// a band with a fixed cell, and the atomic block of the joint unit tangent
+/// of a solid-state band.
+[[nodiscard]] double
+bandParallelForce(const std::vector<std::shared_ptr<Matter>> &path,
+                  long numImages, long imageIndex,
+                  const AtomMatrix &atomicTangent, const SolidStatePath *solid);
+
 /// Find extrema along the MEP using cubic spline interpolation.
 ExtremaResult
 findSplineExtrema(const std::vector<std::shared_ptr<Matter>> &path,
                   const std::vector<std::shared_ptr<AtomMatrix>> &tangent,
-                  long numImages);
+                  long numImages, const SolidStatePath *solid = nullptr);
+
+/// Structure at a fractional image index inside the path. On a solid-state
+/// band the cell is interpolated with the atoms.
+[[nodiscard]] Matter
+interpolatedPeakImage(const std::vector<std::shared_ptr<Matter>> &path,
+                      double posFraction);
 
 /// Unit tangent at a fractional image index. End intervals use the geometric
 /// endpoint displacement because stored endpoint tangents stay zero.
@@ -57,7 +80,8 @@ void printImageData(
     const std::vector<std::shared_ptr<EigenmodeStrategy>> &eigenmode_solvers,
     long numImages, bool estimateEigenvalues, bool writeToFile, size_t idx,
     eonc::log::Scoped log,
-    double referenceEnergy = std::numeric_limits<double>::quiet_NaN());
+    double referenceEnergy = std::numeric_limits<double>::quiet_NaN(),
+    const SolidStatePath *solid = nullptr);
 
 /// Build stamped ConFrames for a NEB band (same metadata as writePathCon).
 /// Empty on invalid path size. Does not write to disk.
@@ -74,7 +98,8 @@ void printImageData(
     std::optional<size_t> bandIndex = std::nullopt,
     double referenceEnergy = std::numeric_limits<double>::quiet_NaN(),
     const std::vector<double> *quantumFreeEnergy = nullptr,
-    const eonc::tunneling::BandWalls *walls = nullptr);
+    const eonc::tunneling::BandWalls *walls = nullptr,
+    const SolidStatePath *solid = nullptr);
 
 /// Write a NEB band as a multi-frame .con via readcon ConFrameBuilder::clone().
 [[nodiscard]] eonc::io::IoStatus writePathCon(
@@ -85,6 +110,7 @@ void printImageData(
     std::optional<size_t> bandIndex = std::nullopt,
     double referenceEnergy = std::numeric_limits<double>::quiet_NaN(),
     const std::vector<double> *quantumFreeEnergy = nullptr,
-    const eonc::tunneling::BandWalls *walls = nullptr);
+    const eonc::tunneling::BandWalls *walls = nullptr,
+    const SolidStatePath *solid = nullptr);
 
 } // namespace eonc::neb

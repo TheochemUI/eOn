@@ -8,10 +8,9 @@ option('with_rgpot_mpi', type : 'feature', value : 'disabled',
 # auto: Linux links min_mode_method=gprdimer when subprojects/gpr_optim
 # is present and the subproject configures. A failed fetch leaves the
 # dimer off. enabled stops configuration instead.
-# Place the checkout with
-#   rsync -a ../gpr_optim/ subprojects/gpr_optim/
-# A build directory that still stores true or false rejects the feature
-# default auto. Map it once with
+# docs/source/install/index.md names the checkout and its revision.
+# A build directory from eOn 3.4.0 or older stores true or false for
+# with_gprd and with_mpi and rejects the feature values. Map both once with
 #   python scripts/migrate_with_gprd_option.py <builddir>
 option('with_gprd', type : 'feature', value : 'auto',
        description : 'GP dimer (gprdimer). auto enables on Linux when subprojects/gpr_optim configures')
@@ -21,6 +20,8 @@ option('with_cuh2', type : 'boolean', value : true)
 option('with_lapacke', type : 'feature', value : 'auto',
        description : 'Use LAPACKE for large dense symmetric instanton eigensystems')
 option('with_tests', type : 'boolean', value : true)
+option('with_slow_tests', type : 'boolean', value : false,
+       description : 'Register test_cuh2_line_integral, which takes about four CPU hours')
 option('with_gp_surrogate', type : 'boolean', value : false)
 option('with_catlearn', type : 'boolean', value : false)
 # Linked rgpot XTBPot (librgpot built with xtb). Prefer potential=RGPOT
@@ -64,7 +65,7 @@ option('with_pyeonclient', type : 'boolean', value : false,
        description : 'Build pyeonclient (nanobind only; stable ABI abi3 on 3.12+, free-threaded when Py_GIL_DISABLED)')
 # rgmin minimizers: [Optimizer] opt_backend = rgmin, or opt_method = xtsci.
 # auto links an installed rgmin found by pkg-config (cargo cinstall
-# --features capi) and changes no result until a run selects it. There is
+# --features capi,highs) and changes no result until a run selects it. There is
 # no subproject fallback, so a stray subprojects/rgmin.wrap is not built.
 option('with_rgmin', type : 'feature', value : 'auto',
        description : 'Link rgmin for [Optimizer] opt_backend = rgmin and opt_method = xtsci. auto uses an installed rgmin (pkg-config)')
@@ -88,5 +89,5 @@ option('install_eon_server', type : 'boolean', value : true,
 # auto: use chemfiles-lib from the env, else build the CMake wrap.
 option('with_chemfiles', type : 'feature', value : 'auto',
        description : 'Read non-.con structure files through chemfiles. Output stays .con')
-option('with_rgsafemath', type : 'feature', value : 'auto',
-       description : 'Link rgsafemath C ABI for certified SIMD Blue norms and Kahan angles')
+option('with_rgsafemath', type : 'feature', value : 'enabled',
+       description : 'Link rgsafemath C ABI for certified elementary math, exact reductions, SIMD Blue norms, and Kahan angles')

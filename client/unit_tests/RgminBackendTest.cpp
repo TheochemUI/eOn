@@ -22,7 +22,9 @@
 #include <rgmin.h>
 #endif
 
+#include <algorithm>
 #include <cmath>
+#include <limits>
 #include <memory>
 #include <optional>
 #include <stdexcept>
@@ -107,6 +109,108 @@ TEST_CASE("opt_backend = rgmin leaves non-conservative objectives in eOn",
 }
 
 #ifdef WITH_RGMIN
+
+namespace {
+
+/// The force -k_i x_i with a counter in place of an energy, as the projected
+/// force of a band has no potential. The counter rises with every force call,
+/// so a test of the energy refuses every step.
+class ForceOnly final : public ObjectiveFunction {
+public:
+  explicit ForceOnly(const Parameters &a_params)
+      : ObjectiveFunction(a_params),
+        m_k(6),
+        m_x(6) {
+    m_k << 1.0, 3.0, 7.0, 15.0, 28.0, 40.0;
+    m_x << 1.4, -1.2, 1.0, -0.8, 0.6, 0.4;
+  }
+  double getEnergy() override {
+    evaluate();
+    return static_cast<double>(m_calls);
+  }
+  VectorXd getGradient(bool) override {
+    evaluate();
+    return m_g;
+  }
+  void setPositions(const VectorXd &a_x) override {
+    m_x = a_x;
+    m_fresh = false;
+  }
+  VectorXd getPositions() override { return m_x; }
+  int degreesOfFreedom() override { return static_cast<int>(m_x.size()); }
+  // A tenth of [Optimizer] converged_force in ljParams: a band and an IDPP
+  // path have a tolerance of their own, and the solver has to go on to it.
+  bool isConverged() override { return getConvergence() < 1e-3; }
+  double getConvergence() override {
+    return getGradient(false).cwiseAbs().maxCoeff();
+  }
+  VectorXd difference(const VectorXd &a_a, const VectorXd &a_b) override {
+    return a_a - a_b;
+  }
+  bool gradientMatchesEnergy() const override { return false; }
+  bool supportsFiniteDifferenceCurvature() const override { return false; }
+  [[nodiscard]] int forceCalls() const { return m_calls; }
+
+private:
+  void evaluate() {
+    if (!m_fresh) {
+      m_g = m_k.cwiseProduct(m_x);
+      m_fresh = true;
+      ++m_calls;
+    }
+  }
+  VectorXd m_k;
+  VectorXd m_x;
+  VectorXd m_g;
+  bool m_fresh{false};
+  int m_calls{0};
+};
+
+} // namespace
+
+TEST_CASE("the rgmin L-BFGS steps a force without an energy as eOn's does",
+          "[optimizer][rgmin]") {
+  Parameters params = ljParams(OptType::LBFGS, "eon");
+  ParametersLoadAccess::optimizer_options(params).xtsci.method = "lbfgs";
+  // eOn keeps no more pairs than there are coordinates.
+  ParametersLoadAccess::optimizer_options(params).lbfgs.memory = 5;
+  constexpr double maxMove = 0.2;
+  constexpr int most = 200;
+  auto own = std::make_shared<ForceOnly>(params);
+  auto lib = std::make_shared<ForceOnly>(params);
+  auto ownSolver = eonc::helpers::create::mkOptim(own, OptType::LBFGS, params);
+  auto libSolver = eonc::helpers::create::mkOptim(lib, OptType::XTSCI, params);
+  REQUIRE(dynamic_cast<XtsciOptimizer *>(libSolver.get()) != nullptr);
+
+  int steps = 0;
+  int done = 0;
+  double apart = 0.0;
+  while (done == 0 && steps < most) {
+    ++steps;
+    done = ownSolver->step(maxMove);
+    REQUIRE(libSolver->step(maxMove) == done);
+    apart = std::max(
+        apart,
+        (own->getPositions() - lib->getPositions()).cwiseAbs().maxCoeff());
+  }
+  // The two do the same arithmetic in another order. To first order a step
+  // adds the rounding error of a position, eps * 1.4, which the ratio of the
+  // force constants can amplify, and the steps add up: 4e-13 here.
+  const double rounding =
+      steps * 40.0 * std::numeric_limits<double>::epsilon() * 1.4;
+  CAPTURE(steps, apart, rounding, own->forceCalls(), lib->forceCalls());
+  REQUIRE(done == 1);
+  CHECK(apart < rounding);
+  CHECK(own->forceCalls() == steps + 1);
+  CHECK(lib->forceCalls() == steps + 1);
+
+  // run() takes the same steps. It hands an energy to rgmin's own loop.
+  auto whole = std::make_shared<ForceOnly>(params);
+  auto wholeSolver =
+      eonc::helpers::create::mkOptim(whole, OptType::XTSCI, params);
+  CHECK(wholeSolver->run(most, maxMove) == 1);
+  CHECK(whole->forceCalls() == steps + 1);
+}
 
 TEST_CASE("opt_backend = rgmin relaxes a displaced LJ cluster",
           "[optimizer][rgmin][minimization]") {

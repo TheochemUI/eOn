@@ -307,6 +307,114 @@ TEST_CASE("loadOrSynthesizeDisplacement starts from the displacement file",
   std::filesystem::remove(modeFile);
 }
 
+namespace {
+// Three atoms in an 8 A box: free, fixed along x and z, fixed. Every
+// coordinate is a binary fraction, so wrapping and differences are exact.
+struct ThreeAtoms {
+  Parameters params;
+  std::shared_ptr<Potential> pot;
+  Matter initial;
+
+  ThreeAtoms()
+      : pot{eonc::helpers::sharePotential(
+            eonc::helpers::makePotential(PotType::LJ, params))},
+        initial{pot, params} {
+    initial.resize(3);
+    initial.setCell(8.0 * Eigen::Matrix3d::Identity());
+    AtomMatrix pos(3, 3);
+    pos << 7.75, 4.0, 4.0, 2.0, 2.0, 2.0, 6.0, 6.0, 2.0;
+    initial.setPositions(pos);
+    initial.setFixedMask(1, {true, false, true});
+    initial.setFixed(2, 1);
+  }
+
+  Matter moved(const AtomMatrix &by) const {
+    Matter start(initial);
+    start.setPositions(initial.getPositions() + by);
+    return start;
+  }
+};
+
+struct ModeFile {
+  std::filesystem::path path =
+      std::filesystem::temp_directory_path() / "eon_search_direction.dat";
+  explicit ModeFile(const std::string &text) { std::ofstream{path} << text; }
+  ~ModeFile() {
+    std::error_code ec;
+    std::filesystem::remove(path, ec);
+  }
+};
+} // namespace
+
+TEST_CASE("searchDirection points from the minimum to the start",
+          "[helpers][direction]") {
+  const ThreeAtoms system;
+  // The first atom crosses the periodic face at x = 8. The other two are
+  // displaced on fixed axes as well, as a stale displacement.con has them.
+  AtomMatrix by(3, 3);
+  by << 0.375, 0.0, -0.5, 0.75, 1.5, 0.875, 0.5, 0.5, 0.5;
+  const Matter start = system.moved(by);
+  AtomMatrix expected(3, 3);
+  expected << 0.375, 0.0, -0.5, 0.0, 1.5, 0.0, 0.0, 0.0, 0.0;
+  expected /= 1.625; // sqrt(0.375^2 + 0.5^2 + 1.5^2)
+
+  // The norm and the quotient are rounded once each.
+  constexpr double rounding = 1e-15;
+  const AtomMatrix missing = eonc::helpers::searchDirection(
+      start, system.initial, "missing_direction.dat");
+  CHECK((missing - expected).cwiseAbs().maxCoeff() < rounding);
+
+  // A file whose vector lies on fixed axes holds no direction.
+  const ModeFile useless("0 0 0\n1 0 0\n0 0 1\n");
+  const AtomMatrix fromStart = eonc::helpers::searchDirection(
+      start, system.initial, useless.path.string());
+  CHECK((fromStart - expected).cwiseAbs().maxCoeff() < rounding);
+
+  // No file and no displacement: there is no direction to return.
+  CHECK(eonc::helpers::searchDirection(system.initial, system.initial,
+                                       "missing_direction.dat")
+            .norm() == 0.0);
+}
+
+TEST_CASE("searchDirection returns the mode of the file as it is",
+          "[helpers][direction]") {
+  const ThreeAtoms system;
+  AtomMatrix by = AtomMatrix::Zero(3, 3);
+  by(0, 0) = 0.375;
+  const ModeFile file("0 0.6 0\n0 0.25 0\n0 0 0\n");
+  const AtomMatrix mode = eonc::helpers::searchDirection(
+      system.moved(by), system.initial, file.path.string());
+  AtomMatrix expected(3, 3);
+  expected << 0.0, 0.6, 0.0, 0.0, 0.25, 0.0, 0.0, 0.0, 0.0;
+  CHECK((mode - expected).norm() == 0.0);
+}
+
+TEST_CASE("randomDirection follows random_seed and leaves fixed axes alone",
+          "[helpers][direction][rng]") {
+  const ThreeAtoms system;
+  const auto draw = [&](long seed) {
+    eonc::rng::random(seed);
+    return eonc::helpers::randomDirection(system.initial);
+  };
+  const AtomMatrix first = draw(11);
+  CHECK(first.norm() == Catch::Approx(1.0).epsilon(1e-14));
+  for (int axis = 0; axis < 3; ++axis) {
+    CHECK(first(0, axis) != 0.0);
+  }
+  CHECK(first(1, 0) == 0.0);
+  CHECK(first(1, 1) != 0.0);
+  CHECK(first(1, 2) == 0.0);
+  CHECK(first.row(2).norm() == 0.0);
+  CHECK((draw(11) - first).norm() == 0.0);
+  CHECK((draw(12) - first).norm() > 1e-3);
+  CHECK(eonc::helpers::movesFreeAxes(system.initial, first));
+
+  AtomMatrix blocked = AtomMatrix::Zero(3, 3);
+  blocked(1, 0) = 1.0;
+  blocked(2, 2) = 1.0;
+  CHECK_FALSE(eonc::helpers::movesFreeAxes(system.initial, blocked));
+}
+
 TEST_CASE("HelperFunctions: randomDouble(max) respects upper bound",
           "[helpers]") {
   double r = eonc::rng::randomDouble(5.0);

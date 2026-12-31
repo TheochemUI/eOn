@@ -20,6 +20,7 @@
 #include <limits>
 #include <string>
 #include <vector>
+#include "eon/SafeMath.h"
 
 namespace eonc {
 namespace pairhess {
@@ -62,7 +63,7 @@ inline void ljDerivs(double r, double eps, double sigma, double &vp,
 
 inline void morseDerivs(double r, double D, double a, double re, double &vp,
                         double &vpp) {
-  const double e1 = std::exp(-a * (r - re));
+  const double e1 = eonc::safemath::exp(-a * (r - re));
   const double e2 = e1 * e1;
   vp = 2.0 * D * a * (e1 - e2);
   vpp = 2.0 * D * a * a * (2.0 * e2 - e1);
@@ -139,11 +140,11 @@ inline bool torsionGrads(const Eigen::Vector3d &ri, const Eigen::Vector3d &rj,
 }
 
 inline double lindhRho(double r, double r_nn, double alpha) {
-  return std::exp(alpha * (r_nn * r_nn - r * r));
+  return eonc::safemath::exp(alpha * (r_nn * r_nn - r * r));
 }
 
 inline double swartScreen(double r, double r_nn) {
-  return 1.0 / (1.0 + std::exp(12.0 * (r / r_nn - 1.2)));
+  return 1.0 / (1.0 + eonc::safemath::exp(12.0 * (r / r_nn - 1.2)));
 }
 
 inline void addModelHess(Eigen::MatrixXd &P, const Eigen::VectorXd &pos,
@@ -173,7 +174,7 @@ inline void addModelHess(Eigen::MatrixXd &P, const Eigen::VectorXd &pos,
         const double den = std::max(r - 0.45 * r_nn, 0.15);
         k = scale * 1.734 / (den * den * den);
       } else if (kind == "fischer") {
-        k = scale * 0.3601 * std::exp(-1.944 * (r - r_cov));
+        k = scale * 0.3601 * eonc::safemath::exp(-1.944 * (r - r_cov));
       } else {
         k = scale * lindhRho(r, r_nn, alpha);
         if (kind == "swart") {
@@ -210,8 +211,8 @@ inline void addModelHess(Eigen::MatrixXd &P, const Eigen::VectorXd &pos,
         if (kind == "fischer") {
           kang =
               scale *
-              (0.089 + 0.11 * std::pow(r_cov * r_cov, -0.42) *
-                           std::exp(-0.44 * ((rij - r_cov) + (rkj - r_cov))));
+              (0.089 + 0.11 * eonc::safemath::pow(r_cov * r_cov, -0.42) *
+                           eonc::safemath::exp(-0.44 * ((rij - r_cov) + (rkj - r_cov))));
         } else if (kind == "lindh_full" || kind == "swart") {
           kang = 0.15 * scale * lindhRho(rij, r_nn, alpha) *
                  lindhRho(rkj, r_nn, alpha);
@@ -342,14 +343,14 @@ inline Eigen::MatrixXd build(const Eigen::VectorXd &pos,
         addPairBlock(P, i, j, rij, k_par, k_perp);
       } else if (kind == "lindh") {
         const double alpha = A > 0.0 ? A : 1.0;
-        const double k = mu * std::exp(alpha * (r_nn * r_nn - r * r));
+        const double k = mu * eonc::safemath::exp(alpha * (r_nn * r_nn - r * r));
         addPairBlock(P, i, j, rij, k, 0.0);
       } else if (kind == "c1") {
         const double x = r / rcut;
         const double w = mu * (1.0 - x) * (1.0 - x) * (1.0 + 2.0 * x);
         addPairBlock(P, i, j, rij, w, w);
       } else {
-        const double w = mu * std::exp(-A * (r / r_nn - 1.0));
+        const double w = mu * eonc::safemath::exp(-A * (r / r_nn - 1.0));
         addPairBlock(P, i, j, rij, w, w);
       }
     }

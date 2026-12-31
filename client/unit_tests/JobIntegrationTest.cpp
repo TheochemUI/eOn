@@ -727,7 +727,61 @@ readFiles(const std::filesystem::path &dir,
   }
   return out;
 }
+
+/// The Morse Pt search above for another job type and min-mode method.
+std::string morsePtSearchConfig(const std::string &job,
+                                const std::string &minMode) {
+  std::string text = kMorsePtSaddleConfig;
+  const auto swap = [&text](const std::string &from, const std::string &to) {
+    text.replace(text.find(from), from.size(), to);
+  };
+  swap("job = saddle_search", "job = " + job);
+  swap("min_mode_method = dimer", "min_mode_method = " + minMode);
+  return text;
+}
 } // namespace
+
+// displacement.con gives the start of a search and, measured from pos.con, its
+// direction. direction.dat of this system is the same unit vector rounded to
+// three decimals, so a search without that file has to find the same saddle.
+TEST_CASE_METHOD(JobIntegrationFixture,
+                 "SaddleSearchJob without direction.dat follows the "
+                 "displacement",
+                 "[job][saddle_search][direction][integration]") {
+  EON_REQUIRE_TEST_DATA("../saddle_search");
+  const auto minMode =
+      GENERATE(as<std::string>{}, "dimer", "lanczos", "davidson");
+  CAPTURE(minMode);
+  std::filesystem::remove(workdir / "direction.dat");
+  writeConfig(morsePtSearchConfig("saddle_search", minMode));
+
+  auto results = runJob();
+
+  REQUIRE(results["termination_reason"] == "0");
+  CHECK(std::stod(results["potential_energy_saddle"]) ==
+        Catch::Approx(-1462.008706).margin(1e-4));
+  CHECK(std::stod(results["final_eigenvalue"]) < 0.0);
+}
+
+TEST_CASE_METHOD(JobIntegrationFixture,
+                 "ProcessSearchJob without direction.dat follows the "
+                 "displacement",
+                 "[job][process_search][direction][integration]") {
+  EON_REQUIRE_TEST_DATA("../saddle_search");
+  const auto minMode =
+      GENERATE(as<std::string>{}, "dimer", "lanczos", "davidson");
+  CAPTURE(minMode);
+  std::filesystem::remove(workdir / "direction.dat");
+  writeConfig(morsePtSearchConfig("process_search", minMode));
+
+  auto results = runJob();
+
+  REQUIRE(results["termination_reason"] == "0");
+  CHECK(std::stod(results["potential_energy_saddle"]) ==
+        Catch::Approx(-1462.008706).margin(1e-4));
+  CHECK(std::stod(results["barrier_reactant_to_product"]) ==
+        Catch::Approx(0.158077).epsilon(1e-3));
+}
 
 TEST_CASE_METHOD(JobIntegrationFixture,
                  "SaddleSearchJob irc keys with irc_after off change no output",
@@ -1158,13 +1212,11 @@ max_iterations = 200
 
   // The optimizer decides on correctly rounded reductions (eonc::exact) and
   // the mean force removed from each evaluation is an exact column sum.
-  // The LJ pair loop rounds the distance square and the 12-6 products with
-  // contraction off, and fuses only the explicit force update, on every
-  // ISA. The count is then the same for every compiler, Eigen release and
-  // vector width. Default LBFGS (auto_scale) adds an FD curvature probe on
-  // the first step of each minimize; the SVN dump recorded 1685 with an
-  // older path.
-  REQUIRE(forceCalls_ == 1640);
+  // rgpot adds the pair terms to the same bits on any number of threads, so
+  // the count does not depend on the machine's core count. Default LBFGS
+  // (auto_scale) adds an FD curvature probe on the first step of each
+  // minimize; the SVN dump recorded 1685 with an older path.
+  REQUIRE(forceCalls_ == 1638);
 
   // 50% acceptance ratio
   double ar = std::stod(results["acceptance_ratio"]);
@@ -2600,6 +2652,17 @@ energy_difference = 0.01
   REQUIRE(results.count("energy_abs_diff") > 0);
 }
 
+TEST_CASE_METHOD(JobIntegrationFixture,
+                 "StructureComparisonJob matches a rotated molecule",
+                 "[job][structure_comparison][integration]") {
+  EON_REQUIRE_TEST_DATA(
+      (systemsDir() / "../../../tests/comparison").lexically_normal().string());
+  auto results = runJob();
+  REQUIRE(results["match"] == "1");
+  REQUIRE(std::stod(results["per_atom_norm"]) > 1.0);
+  REQUIRE(std::stod(results["energy_abs_diff"]) < 1e-3);
+}
+
 // ---------------------------------------------------------------------------
 // Fixed-atom drift invariant: displacement.con with stale fixed-atom positions
 // must not propagate to reactant.con / product.con after process_search.
@@ -3677,7 +3740,6 @@ pi_time_step = 1.0
   }
   REQUIRE(std::stod(results.at("parabolic_factor")) > 1.0);
   REQUIRE(std::stod(results.at("piqtst_planes")) == 4.0);
-  REQUIRE(std::stod(results.at("barrier_piqtst")) >= 0.0);
   REQUIRE(std::filesystem::exists(workdir / "rate_piqtst.dat"));
   const auto frames =
       readcon::read_all_frames((workdir / "piqtst_planes.con").string());

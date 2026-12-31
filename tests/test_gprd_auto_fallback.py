@@ -134,16 +134,35 @@ def test_enabled_configure_stops_when_minimage_cannot_be_fetched(tmp_path: Path)
     assert "7ce993f" in result.stdout or "buildable" in result.stdout or "Git" in result.stdout
 
 
+def _has_c_compiler() -> bool:
+    names = ("cc", "gcc", "clang", "cl")
+    return bool(os.environ.get("CC")) or any(shutil.which(name) for name in names)
+
+
+@pytest.mark.parametrize(
+    "languages",
+    [
+        "",
+        # A stored compiler refers to the meson environment.
+        pytest.param(
+            "'c', ",
+            marks=pytest.mark.skipif(not _has_c_compiler(), reason="no C compiler"),
+        ),
+    ],
+    ids=["no-language", "c"],
+)
 @pytest.mark.parametrize(
     ("stored", "mapped"),
     [("true", "enabled"), ("false", "disabled")],
 )
 def test_boolean_build_dir_reconfigures_after_migration(
-    tmp_path: Path, stored: str, mapped: str
+    tmp_path: Path, stored: str, mapped: str, languages: str
 ):
     src = tmp_path / "src"
     src.mkdir()
-    (src / "meson.build").write_text("project('bool-gprd', version: '0')\n")
+    (src / "meson.build").write_text(
+        f"project('bool-gprd', {languages}version: '0')\n"
+    )
     (src / "meson_options.txt").write_text(
         f"option('with_gprd', type: 'boolean', value: {stored})\n"
     )
@@ -171,6 +190,106 @@ def test_boolean_build_dir_reconfigures_after_migration(
     options = json.loads(intro.stdout)
     found = [opt for opt in options if opt.get("name") == "with_gprd"]
     assert found and found[0]["value"] == mapped
+
+
+@pytest.mark.parametrize("gprd_is_feature", [False, True])
+def test_migration_covers_with_mpi(tmp_path: Path, gprd_is_feature: bool):
+    src = tmp_path / "src"
+    src.mkdir()
+    (src / "meson.build").write_text("project('bool-mpi', version: '0')\n")
+    gprd = (
+        "option('with_gprd', type: 'feature', value: 'disabled')\n"
+        if gprd_is_feature
+        else "option('with_gprd', type: 'boolean', value: false)\n"
+    )
+    options = src / "meson_options.txt"
+    options.write_text(gprd + "option('with_mpi', type: 'boolean', value: true)\n")
+    build = tmp_path / "bb"
+    setup = _run([*_meson_argv(), "setup", str(build), str(src)], src)
+    assert setup.returncode == 0, setup.stdout
+
+    options.write_text(
+        "option('with_gprd', type: 'feature', value: 'auto')\n"
+        "option('with_mpi', type: 'feature', value: 'disabled')\n"
+    )
+    py = os.environ.get("MESON_PYTHON") or _meson_python()
+    migrated = _run([py, str(MIGRATE), str(build)], src)
+    assert migrated.returncode == 0, migrated.stdout
+    assert "with_mpi boolean mapped to enabled" in migrated.stdout
+
+    again = _run([*_meson_argv(), "setup", "--reconfigure", str(build)], src)
+    assert again.returncode == 0, again.stdout
+    intro = _run([*_meson_argv(), "introspect", "--buildoptions", str(build)], src)
+    assert intro.returncode == 0, intro.stdout
+    values = {opt["name"]: opt["value"] for opt in json.loads(intro.stdout)}
+    assert values["with_gprd"] == "disabled"
+    assert values["with_mpi"] == "enabled"
+
+
+@pytest.mark.parametrize("water", ["true", "false"])
+def test_migration_stores_options_rgpot_gained(tmp_path: Path, water: str):
+    src = tmp_path / "src"
+    rgpot = src / "subprojects" / "rgpot"
+    rgpot.mkdir(parents=True)
+    (src / "meson.build").write_text(
+        "project('old-rgpot', version: '0')\nsubproject('rgpot')\n"
+    )
+    (src / "meson_options.txt").write_text(
+        "option('with_gprd', type: 'feature', value: 'auto')\n"
+        "option('with_mpi', type: 'feature', value: 'disabled')\n"
+        f"option('with_water', type: 'boolean', value: {water})\n"
+    )
+    (rgpot / "meson.build").write_text("project('rgpot', version: '3.3.0')\n")
+    build = tmp_path / "bb"
+    setup = _run([*_meson_argv(), "setup", str(build), str(src)], src)
+    assert setup.returncode == 0, setup.stdout
+
+    (rgpot / "meson_options.txt").write_text(
+        "option('with_eam_table', type: 'boolean', value: false)\n"
+        "option('with_water', type: 'boolean', value: false)\n"
+    )
+    py = os.environ.get("MESON_PYTHON") or _meson_python()
+    migrated = _run([py, str(MIGRATE), str(build)], src)
+    assert migrated.returncode == 0, migrated.stdout
+
+    def stored() -> dict[str, object]:
+        again = _run([*_meson_argv(), "setup", "--reconfigure", str(build)], src)
+        assert again.returncode == 0, again.stdout
+        intro = _run([*_meson_argv(), "introspect", "--buildoptions", str(build)], src)
+        assert intro.returncode == 0, intro.stdout
+        return {opt["name"]: opt["value"] for opt in json.loads(intro.stdout)}
+
+    values = stored()
+    assert values["rgpot:with_eam_table"] is True
+    assert values["rgpot:with_water"] is (water == "true")
+
+    # A value that the build directory already has stays.
+    changed = _run(
+        [*_meson_argv(), "configure", str(build), "-Drgpot:with_eam_table=false"], src
+    )
+    assert changed.returncode == 0, changed.stdout
+    migrated = _run([py, str(MIGRATE), str(build)], src)
+    assert migrated.returncode == 0, migrated.stdout
+    assert stored()["rgpot:with_eam_table"] is False
+
+
+@pytest.mark.parametrize("builddir", ["src/bb", "elsewhere/bb"])
+def test_reconfigure_flag_finds_the_source_directory(tmp_path: Path, builddir: str):
+    src = tmp_path / "src"
+    src.mkdir()
+    (tmp_path / "elsewhere").mkdir()
+    (src / "meson.build").write_text("project('bool-gprd', version: '0')\n")
+    options = src / "meson_options.txt"
+    options.write_text("option('with_gprd', type: 'boolean', value: false)\n")
+    build = tmp_path / builddir
+    setup = _run([*_meson_argv(), "setup", str(build), str(src)], src)
+    assert setup.returncode == 0, setup.stdout
+
+    options.write_text("option('with_gprd', type: 'feature', value: 'auto')\n")
+    py = os.environ.get("MESON_PYTHON") or _meson_python()
+    migrated = _run([py, str(MIGRATE), "--reconfigure", str(build)], tmp_path)
+    assert migrated.returncode == 0, migrated.stdout
+    assert f"Source dir: {src.resolve()}" in migrated.stdout
 
 
 def _meson_python() -> str:

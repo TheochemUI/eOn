@@ -10,13 +10,12 @@
 ** https://github.com/TheochemUI/eOn
 */
 #include "eon/GeometryAnalysis.h"
-#include "eon/EonLogger.h"
 #include "eon/ExactReduction.h"
 #include "eon/Matter.h"
 #include "eon/SafeMath.h"
 
+#include <algorithm>
 #include <cmath>
-#include <set>
 #include <vector>
 
 RotationMatrix eonc::geometry::rotationExtract(const AtomMatrix r1,
@@ -355,21 +354,6 @@ VectorXd eonc::geometry::maxMotionAppliedV(const VectorXd v1,
 }
 
 namespace eonc::geometry {
-struct atom {
-  double r;
-  int z;
-};
-
-struct by_atom {
-  bool operator()(atom const &a, atom const &b) const {
-    if (a.z != b.z) {
-      return a.z < b.z;
-    } else {
-      return a.r < b.r;
-    }
-  }
-};
-
 namespace {
 
 bool pairInside(const Matter &m1, const Matter &m2, const AtomMatrix &r1,
@@ -393,6 +377,44 @@ bool identicalAugment(int left, const std::vector<std::vector<int>> &adj,
     }
   }
   return false;
+}
+
+// True when every left atom gets a right atom of its own.
+bool pairsUp(const std::vector<std::vector<int>> &adj) {
+  std::vector<int> matchRight(adj.size(), -1);
+  for (size_t left = 0; left < adj.size(); left++) {
+    std::vector<char> seen(adj.size(), 0);
+    if (!identicalAugment(static_cast<int>(left), adj, matchRight, seen)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+struct Neighbor {
+  long z;
+  double r;
+};
+
+// Every other atom of the structure, sorted by element and distance. Equal
+// distances stay in the list: rounding splits them in a rotated copy.
+std::vector<std::vector<Neighbor>> neighborLists(const Matter &m) {
+  const int nAtoms = static_cast<int>(m.numberOfAtoms());
+  std::vector<std::vector<Neighbor>> lists(static_cast<size_t>(nAtoms));
+  for (int i = 0; i < nAtoms; i++) {
+    for (int j = i + 1; j < nAtoms; j++) {
+      const double r = m.distance(i, j);
+      lists[static_cast<size_t>(i)].push_back({m.getAtomicNr(j), r});
+      lists[static_cast<size_t>(j)].push_back({m.getAtomicNr(i), r});
+    }
+  }
+  for (auto &list : lists) {
+    std::sort(list.begin(), list.end(),
+              [](const Neighbor &a, const Neighbor &b) {
+                return a.z != b.z ? a.z < b.z : a.r < b.r;
+              });
+  }
+  return lists;
 }
 
 } // namespace
@@ -429,84 +451,33 @@ bool eonc::geometry::identical(const Matter &m1, const Matter &m2,
     }
   }
 
-  std::vector<int> matchRight(static_cast<size_t>(nAtoms), -1);
-  int matched = 0;
-  for (int left = 0; left < nAtoms; left++) {
-    std::vector<char> seen(static_cast<size_t>(nAtoms), 0);
-    if (identicalAugment(left, adj, matchRight, seen)) {
-      matched++;
-    }
-  }
-  return matched == nAtoms;
+  return pairsUp(adj);
 }
 
 bool eonc::geometry::sortedR(const Matter &m1, const Matter &m2,
                              const double distanceDifference) {
-  EONC_LOG_INFO("In sortedR");
-  AtomMatrix r1 = m1.getPositions();
-  AtomMatrix r2 = m2.getPositions();
-  double tolerance = distanceDifference;
-  int matches = 0;
-
-  if (r1.rows() != r2.rows()) {
+  if (m1.numberOfAtoms() != m2.numberOfAtoms()) {
     return false;
   }
+  const auto lists1 = neighborLists(m1);
+  const auto lists2 = neighborLists(m2);
+  const auto close = [distanceDifference](const Neighbor &a,
+                                          const Neighbor &b) {
+    return a.z == b.z && std::fabs(a.r - b.r) < distanceDifference;
+  };
 
-  // Allocate memory for rdf1 and rdf2
-  std::vector<std::set<atom, by_atom>> rdf1(r1.rows());
-  std::vector<std::set<atom, by_atom>> rdf2(r2.rows());
-
-  for (int i2 = 0; i2 < r2.rows(); i2++) {
-    rdf2[i2].clear();
-    for (int j2 = 0; j2 < r2.rows(); j2++) {
-      if (j2 == i2)
-        continue;
-      atom a2;
-      a2.r = m2.distance(i2, j2);
-      a2.z = m2.getAtomicNr(j2);
-      rdf2[i2].insert(a2);
-      rdf2[j2].insert(a2);
-    }
-  }
-
-  for (int i1 = 0; i1 < r1.rows(); i1++) {
-    if (matches == i1 - 2) {
-      return false;
-    }
-    for (int j1 = 0; j1 < r1.rows(); j1++) {
-      if (j1 == i1)
-        continue;
-      atom a;
-      a.r = m1.distance(i1, j1);
-      a.z = m1.getAtomicNr(j1);
-      rdf1[i1].insert(a);
-      rdf1[j1].insert(a);
-    }
-    for (int x = 0; x < r2.rows(); x++) {
-      auto it2 = rdf2[x].begin();
-      auto it = rdf1[i1].begin();
-      int counter = 0;
-      // Shell length is the neighbor set, which is not the atom count.
-      for (; it != rdf1[i1].end() && it2 != rdf2[x].end(); ++it, ++it2) {
-        atom k1 = *it;
-        atom k2 = *it2;
-        if (std::fabs(k1.r - k2.r) < tolerance && k1.z == k2.z) {
-          counter++;
-        } else {
-          EONC_LOG_INFO("No match");
-          break;
-        }
-      }
-      if (static_cast<size_t>(counter) == rdf1[i1].size() &&
-          it2 == rdf2[x].end()) {
-        matches++;
-      } else {
-        EONC_LOG_INFO("No match");
+  std::vector<std::vector<int>> adj(lists1.size());
+  for (size_t left = 0; left < lists1.size(); left++) {
+    for (size_t right = 0; right < lists2.size(); right++) {
+      if (m1.getAtomicNr(static_cast<long>(left)) ==
+              m2.getAtomicNr(static_cast<long>(right)) &&
+          std::equal(lists1[left].begin(), lists1[left].end(),
+                     lists2[right].begin(), close)) {
+        adj[left].push_back(static_cast<int>(right));
       }
     }
   }
-
-  return matches >= r1.rows();
+  return pairsUp(adj);
 }
 
 void eonc::geometry::pushApart(std::shared_ptr<Matter> m1, double minDistance) {

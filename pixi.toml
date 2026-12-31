@@ -35,7 +35,7 @@ fortran-compiler = ">=1.10.0,<2"
 pyyaml = ">=6.0,<7"
 sccache = ">=0.8,<1"
 quill = ">=11.0.2,<12"
-rust = ">=1.88,<2"
+rust = ">=1.91.1,<2"
 # Direct RGPOT (non-Windows) links rgpot's NWChem/CPMD frontends, which need
 # Cap'n Proto. Windows builds leave that arm off.
 capnproto = ">=1.0,<2"
@@ -45,8 +45,8 @@ chemfiles-lib = ">=0.10.4,<0.11"
 [pypi-dependencies]
 towncrier = ">=25.8.0, <26"
 # Same bounds as pyproject.toml, which gives the reason.
-readcon = ">=0.20.0, <0.25"
-readcon-db = ">=0.1.6, <0.3"
+readcon = ">=0.27.4, <0.28"
+readcon-db = ">=0.4.0, <0.5"
 readcon-ops = { git = "https://github.com/lode-org/readcon-ops.git", rev = "4d7881a3cec5952143b8ec9f859f054c5eddfd6e" }
 vesin = ">=0.6.1, <0.7"
 linkcell = ">=0.3.5, <0.4"
@@ -79,12 +79,12 @@ zizmor = { cmd = "uvx zizmor@1.30.1 .github", description = "Static analysis for
 
 [environments]
 cigen = { features = ["cigen"] }
-metatomic = {features = ["metatomic"]}
+metatomic = {features = ["metatomic", "gprd"]}
 dev-lite = {features = ["lint", "develop"]}
 dev-xtb = {features = ["lint", "develop", "xtb"]}
-dev = {features = ["lint", "develop", "nwchem", "metatomic", "xtb"]}
+dev = {features = ["lint", "develop", "nwchem", "metatomic", "xtb", "gprd"]}
 # ams is incompatible with metatomic
-dev-mta = {features = ["lint", "develop", "metatomic"]}
+dev-mta = {features = ["lint", "develop", "metatomic", "gprd"]}
 lammps = {features = ["lammps"]}
 ams = {features = ["ams"]}
 nwchem = {features = ["nwchem"]}
@@ -116,6 +116,15 @@ metatensor-torch = ">=0.10.0, <0.11"
 vesin-torch = ">=0.6.1, <0.7"
 vesin = ">=0.6.1, <0.7"
 metatrain = ">=2026.3, <2027"
+
+# The GP dimer (-Dwith_gprd) compiles rgmin with HiGHS. bindgen reads the HiGHS
+# headers through libclang and does not search the environment by itself.
+[feature.gprd.target.unix.dependencies]
+# 20 fits the libxml2 and the ICU of these environments.
+libclang = "20.*"
+
+[feature.gprd.target.unix.activation.env]
+LIBCLANG_PATH = "$CONDA_PREFIX/lib"
 
 [feature.ams.dependencies]
 boost-cpp = "*"
@@ -225,7 +234,7 @@ cmd = "cd docs/build/html && python -m http.server 8234"
 [feature.release.dependencies]
 
 [feature.xtb.dependencies]
-xtb = "*"
+xtb = ">=6.8.0,<7"
 tblite = "*"
 tblite-python = "*"
 
@@ -258,9 +267,10 @@ cmd = "EON_MTA_BENCH_SKIP_BUILD=1 bash scripts/run_metatomic_backend_bench.sh"
 description = "Regenerate docs figure from committed JSON only (no build)"
 cmd = "python scripts/plot_metatomic_backend_bench.py"
 
-[feature.metatomic.tasks.mkeon]
+[feature.gprd.tasks.mkeon]
 args = ["buildtype"]
-# setupeon lives on this feature. The old environment = "eon" named a
+# setupeon lives on this feature, because it builds the GP dimer and only
+# environments with this feature have libclang. The old environment = "eon" named a
 # feature that was removed; Pixi 0.82.1 rejects that missing environment
 # while reading the manifest, before any install.
 depends-on = [
@@ -271,7 +281,7 @@ meson compile -C bbdir && \
 meson install -C bbdir
 """
 
-[feature.metatomic.tasks.setupeon]
+[feature.gprd.tasks.setupeon]
 # Remember that the mold stuff assumes that the user has a UNIX machine However
 # dropping mold does nothing but leads to slightly longer build times so it
 # isn't an issue

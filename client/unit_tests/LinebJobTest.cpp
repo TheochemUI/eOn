@@ -74,6 +74,121 @@ TEST_CASE("LinebJob refuses a build without the lineb C API", "[lineb]") {
       job.run(), Catch::Matchers::ContainsSubstring("rginstanton_lineb_solve"));
 }
 
+namespace {
+
+// An atom of mass 1.008 swings from one end of a diatomic to the other over a
+// barrier in the angle, in atomic units. No box enters.
+struct SwingPotential final : eonc::Potential {
+  static constexpr double barrier = 0.05;
+  static constexpr double energy = 0.2 * barrier;
+  static constexpr double dalton = 1822.888;
+  // The least action over the internal coordinates at `energy`.
+  static constexpr double leastAction = 45.38555;
+
+  SwingPotential()
+      : Potential(eonc::PotType::LJ) {}
+
+  [[nodiscard]] bool requiresIsolatedMoleculeLayout() const noexcept override {
+    return true;
+  }
+
+  void force(long, const double *positions, const int *, double *forces,
+             double *value, double *variance, const double *) override {
+    const Eigen::Map<const AtomMatrix> x(positions, 3, 3);
+    const double a = 12.0 / 26.0, b = 14.0 / 26.0;
+    const Eigen::RowVector3d bond = x.row(1) - x.row(0);
+    const Eigen::RowVector3d arm = x.row(2) - a * x.row(0) - b * x.row(1);
+    const double r = bond.norm(), q = arm.norm();
+    const double c = bond.dot(arm) / (r * q);
+    *value = 0.5 * std::pow(r - 2.2, 2) + 0.2 * std::pow(q - 2.6, 2) +
+             barrier * (1.0 - c * c);
+    const double turn = -2.0 * barrier * c;
+    const Eigen::RowVector3d alongBond =
+        bond * ((r - 2.2) / r - turn * c / (r * r)) + arm * (turn / (r * q));
+    const Eigen::RowVector3d alongArm =
+        arm * (0.4 * (q - 2.6) / q - turn * c / (q * q)) +
+        bond * (turn / (r * q));
+    Eigen::Map<AtomMatrix> f(forces, 3, 3);
+    f.row(0) = alongBond + a * alongArm;
+    f.row(1) = b * alongArm - alongBond;
+    f.row(2) = -alongArm;
+    if (variance != nullptr) {
+      *variance = 0.0;
+    }
+  }
+};
+
+} // namespace
+
+TEST_CASE("a molecule that turns far along the band takes the least action",
+          "[lineb][rginstanton][integration]") {
+  if (!eonc::linebAvailable()) {
+    SKIP("rginstanton without rginstanton_lineb_solve");
+  }
+  constexpr int images = 17;
+  constexpr double pi = 3.14159265358979323846;
+  Parameters params;
+  ParametersLoadAccess::main_options(params).job = JobType::Lineb;
+  ParametersLoadAccess::main_options(params).parallel = false;
+  auto &lineb = ParametersLoadAccess::lineb_options(params);
+  const double width = 5.0 * std::sqrt(SwingPotential::dalton);
+  const double root = std::sqrt(SwingPotential::energy);
+  lineb.initial_path = "swing.con";
+  lineb.energy = SwingPotential::energy;
+  lineb.opt_tol = lineb.perp_tol = 1e-5 * root;
+  lineb.spring = lineb.endpoint_scale = 0.3 * root / width;
+  lineb.time_step = 0.1 * std::sqrt(width / root);
+  lineb.max_move = 0.05 * width;
+  lineb.max_steps = 1000;
+  lineb.endpoint_convergence = true;
+  lineb.hbar = 1.0;
+  lineb.boltzmann = 3.166811563e-6;
+  lineb.molecular = true;
+
+  auto pot = std::make_shared<SwingPotential>();
+  std::vector<std::shared_ptr<Matter>> seed;
+  for (int i = 0; i < images; ++i) {
+    auto image = std::make_shared<Matter>(pot, params);
+    image->resize(3);
+    image->setCell(20.0 * Matrix3d::Identity());
+    const std::array<int, 3> numbers{6, 7, 1};
+    const std::array<double, 3> masses{12.0, 14.0, 1.008};
+    for (int atom = 0; atom < 3; ++atom) {
+      image->setAtomicNr(atom, numbers[static_cast<size_t>(atom)]);
+      image->setMass(atom, SwingPotential::dalton *
+                               masses[static_cast<size_t>(atom)]);
+    }
+    const double t = 0.1 + (pi - 0.2) * i / (images - 1);
+    AtomMatrix x(3, 3);
+    x << -1.1, 0, 0, 1.1, 0, 0, 2.6 * std::cos(t), 2.6 * std::sin(t), 0;
+    image->setPositions(x);
+    seed.push_back(std::move(image));
+  }
+  REQUIRE(eonc::io::io_ok(eonc::io::writeNebPath(
+      "swing.con", seed,
+      std::vector<eonc::io::ConFrameMetadata>(seed.size()))));
+
+  const auto run = [&] {
+    eonc::LinebJob(pot, params).run();
+    const auto frame = readcon::read_first_frame("lineb.con");
+    return nlohmann::json::parse(frame.metadata_json()).at("lineb");
+  };
+  const auto result = run();
+  CHECK(result.at("adjacent_alignment") == true);
+  CHECK(result.at("action").get<double>() ==
+        Catch::Approx(SwingPotential::leastAction).margin(1e-3));
+  lineb.adjacent_alignment = false;
+  try {
+    const auto first = run();
+    CHECK(first.at("adjacent_alignment") == false);
+    CHECK(first.at("action").get<double>() > SwingPotential::leastAction + 1.0);
+  } catch (const std::runtime_error &unconverged) {
+    // rginstanton 0.1.0 finds no path with this fit.
+    CHECK_THAT(unconverged.what(),
+               Catch::Matchers::ContainsSubstring("lineb: rginstanton"));
+  }
+}
+
 TEST_CASE("LinebJob runs a fixed-energy seeded Morse band when available",
           "[lineb][rginstanton][integration]") {
   if (!eonc::linebAvailable()) {
@@ -164,6 +279,7 @@ TEST_CASE("LinebJob runs a fixed-energy seeded Morse band when available",
     const auto metadata = nlohmann::json::parse(frame.metadata_json());
     REQUIRE(metadata.at("lineb").at("spectrum").is_null());
     REQUIRE(metadata.at("lineb").at("replica_clock") == "quadrature");
+    REQUIRE(metadata.at("lineb").at("adjacent_alignment") == false);
 #ifdef WITH_RGINSTANTON
     lineb.beads = 8;
     eonc::LinebJob rateJob(pot, params);

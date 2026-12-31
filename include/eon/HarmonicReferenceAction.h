@@ -11,6 +11,9 @@
 #include <limits>
 #include <stdexcept>
 
+#include "SafeMath.h"
+#include "eon/SafeMath.h"
+
 namespace eonc::tunneling {
 
 /// Exact nonnegative harmonic-reference links in mass-weighted coordinates.
@@ -53,11 +56,10 @@ public:
         b[i] = ratio / tau / tau;
         logRatio = -z2 / 6.0 + z2 * z2 / 180.0;
       } else {
-        logRatio =
-            std::log(2.0) + std::log(z) - z - std::log(-std::expm1(-2 * z));
-        b[i] = std::exp(logRatio) / tau / tau;
+        logRatio = eonc::safemath::log(2.0) + eonc::safemath::log(z) - safemath::log_two_sinh(z);
+        b[i] = eonc::safemath::exp(logRatio) / tau / tau;
       }
-      d[i] = 2 * omega * std::tanh(z / 2) / tau;
+      d[i] = 2 * omega * eonc::safemath::tanh(z / 2) / tau;
       logMeasurePerBead_ += 0.5 * logRatio;
     }
     b_ = eig.eigenvectors() * b.asDiagonal() * eig.eigenvectors().transpose();

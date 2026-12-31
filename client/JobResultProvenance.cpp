@@ -26,6 +26,9 @@
 #include "eon/Optimizer.h"
 #include <rgmin.h>
 #endif
+#ifdef WITH_EINDIR
+#include <eindir-core.h>
+#endif
 
 namespace eonc {
 namespace {
@@ -65,6 +68,19 @@ JobResultProvenance provenanceForJob(const Parameters &params,
     provenance.xts_abi_major = stamp.abi_major;
     provenance.xts_abi_minor = stamp.abi_minor;
     provenance.xts_abi_layout = stamp.layout_revision;
+#ifdef WITH_EINDIR
+    // Such an optimizer reads the objective through an eindir handle.
+    const auto eindir = eindir_core_abi_stamp();
+    provenance.has_eindir = true;
+    provenance.eindir_abi_major = eindir.abi_major;
+    provenance.eindir_abi_minor = eindir.abi_minor;
+    provenance.eindir_objective_layout = eindir.objective_layout;
+    provenance.eindir_objective_size = eindir.objective_size;
+    provenance.eindir_objective_align = eindir.objective_align;
+    provenance.eindir_dlpack_major = eindir.dlpack_major;
+    provenance.eindir_dlpack_minor = eindir.dlpack_minor;
+    provenance.eindir_features = eindir.features;
+#endif
   }
 #endif
   return provenance;

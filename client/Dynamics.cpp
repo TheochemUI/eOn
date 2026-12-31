@@ -16,6 +16,7 @@
 
 #include <cmath>
 #include <stdexcept>
+#include "eon/SafeMath.h"
 
 namespace eonc {
 
@@ -140,8 +141,7 @@ void Dynamics::runPathIntegral() {
   const AtomMatrix pos = matter->getPositions();
   ring.setAllBeads(pos.data());
   ring.thermalMomenta();
-  const Matrix3d box =
-      matter->getPeriodic() ? matter->getCell() : Matrix3d::Zero().eval();
+  const Matrix3d box = matter->potentialCell(*pot);
   // The first half of the run equilibrates; the second half averages the
   // centroid-virial kinetic energy, the quantum kinetic energy of the
   // N-bead ring.
@@ -238,7 +238,7 @@ void Dynamics::run() {
 void Dynamics::andersenCollision() {
   double alpha = m_config.andersen_alpha;
   double tCol = m_config.andersen_tcol;
-  double pCol = 1.0 - std::exp(-m_config.time_step / tCol);
+  double pCol = 1.0 - eonc::safemath::exp(-m_config.time_step / tCol);
 
   AtomMatrix velocity = matter->getVelocities();
   auto mass = matter->getMasses();
@@ -302,17 +302,17 @@ void Dynamics::nhcChainHalfStep(AtomMatrix &vel, double &kinE) {
   auto g1 = [&]() { return (2.0 * kinE - nFreeCoords * Temp) / q1; };
 
   vxi2 += g2() * dt4;
-  vxi1 *= std::exp(-vxi2 * dt8);
+  vxi1 *= eonc::safemath::exp(-vxi2 * dt8);
   vxi1 += g1() * dt4;
-  vxi1 *= std::exp(-vxi2 * dt8);
+  vxi1 *= eonc::safemath::exp(-vxi2 * dt8);
   xi1 += vxi1 * dt2;
   xi2 += vxi2 * dt2;
-  const double s = std::exp(-vxi1 * dt2);
+  const double s = eonc::safemath::exp(-vxi1 * dt2);
   vel *= s;
   kinE *= s * s;
-  vxi1 *= std::exp(-vxi2 * dt8);
+  vxi1 *= eonc::safemath::exp(-vxi2 * dt8);
   vxi1 += g1() * dt4;
-  vxi1 *= std::exp(-vxi2 * dt8);
+  vxi1 *= eonc::safemath::exp(-vxi2 * dt8);
   vxi2 += g2() * dt4;
 }
 

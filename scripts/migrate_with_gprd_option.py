@@ -1,10 +1,15 @@
 #!/usr/bin/env python3
-"""Map a stored boolean ``with_gprd`` onto the feature option.
+"""Map stored boolean ``with_gprd`` and ``with_mpi`` onto feature options.
 
-Meson applies the new default ``auto`` to the boolean stored in
+Both options were booleans up to eOn 3.4.0. Meson applies the new
+default, such as ``auto``, to the boolean stored in
 ``meson-private/coredata.dat`` and rejects it (``value auto is not
 boolean``) before ``meson.build`` runs. ``true`` becomes ``enabled``
 and ``false`` becomes ``disabled``. A feature value is left as it is.
+
+Meson applies the options that eOn sets for a subproject only when it
+configures the subproject for the first time. The script stores those
+that rgpot gained since, unless the build directory already has them.
 
 ``python scripts/migrate_with_gprd_option.py <builddir>`` rewrites the
 build directory. Pass ``--reconfigure`` to run ``meson setup
@@ -13,11 +18,14 @@ build directory. Pass ``--reconfigure`` to run ``meson setup
 
 from __future__ import annotations
 
+import inspect
 import os
 import shutil
 import subprocess
 import sys
 from pathlib import Path
+
+OPTIONS = ("with_gprd", "with_mpi")
 
 
 def _meson_python() -> str:
@@ -48,38 +56,77 @@ def _reexec_under_meson() -> None:
         os.execv(py, [py, *sys.argv])
 
 
-def migrate(builddir: Path) -> str:
-    from mesonbuild import coredata
-    from mesonbuild.options import UserBooleanOption, UserFeatureOption
+def _missing_rgpot_options(store) -> dict[str, str]:
+    """Options that client/meson.build needs and an older rgpot did not have."""
+    missing = {"with_eam_table": "reads EAM tables"}
+    for key, option in store.options.items():
+        if key.name == "with_water" and key.subproject == "" and option.value:
+            missing["with_water"] = "builds the flexible water kernels"
+    for key in store.options:
+        if key.subproject == "rgpot":
+            missing.pop(key.name, None)
+    return missing
 
-    core = coredata.load(str(builddir))
+
+def migrate(builddir: Path) -> tuple[list[str], str]:
+    """Rewrite the stored options.
+
+    Returns one line for each of them, and the source directory.
+    """
+    from mesonbuild import build, coredata
+    from mesonbuild.options import OptionKey, UserBooleanOption, UserFeatureOption
+
+    env = build.load(str(builddir)).environment
+    core = env.coredata
     store = core.optstore
-    key = None
-    for candidate in store.options:
-        if candidate.name == "with_gprd" and candidate.subproject == "":
-            key = candidate
-            break
-    if key is None:
-        raise SystemExit(f"no project option with_gprd in {builddir}")
-    old = store.options[key]
-    if isinstance(old, UserFeatureOption):
-        return "feature"
-    if not isinstance(old, UserBooleanOption):
-        raise SystemExit(
-            f"with_gprd is {type(old).__name__}, not a boolean or a feature"
+    keys = {
+        key.name: key
+        for key in store.options
+        if key.name in OPTIONS and key.subproject == ""
+    }
+    if not keys:
+        raise SystemExit(f"no project option {' or '.join(OPTIONS)} in {builddir}")
+    lines = []
+    changed = False
+    for name in OPTIONS:
+        if name not in keys:
+            continue
+        old = store.options[keys[name]]
+        if isinstance(old, UserFeatureOption):
+            lines.append(f"{name} is already a feature")
+            continue
+        if not isinstance(old, UserBooleanOption):
+            raise SystemExit(
+                f"{name} is {type(old).__name__}, not a boolean or a feature"
+            )
+        mapped = "enabled" if old.value else "disabled"
+        store.options[keys[name]] = UserFeatureOption(
+            old.name,
+            old.description,
+            mapped,
+            yielding=old.yielding,
+            deprecated=old.deprecated,
+            readonly=old.readonly,
         )
-    mapped = "enabled" if old.value else "disabled"
-    updated = UserFeatureOption(
-        old.name,
-        old.description,
-        mapped,
-        yielding=old.yielding,
-        deprecated=old.deprecated,
-        readonly=old.readonly,
-    )
-    store.options[key] = updated
-    coredata.save(core, str(builddir))
-    return mapped
+        lines.append(f"{name} boolean mapped to {mapped}")
+        changed = True
+    if "rgpot" in core.initialized_subprojects:
+        for name, description in _missing_rgpot_options(store).items():
+            store.add_project_option(
+                OptionKey(name, subproject="rgpot"),
+                UserBooleanOption(name, description, True),
+            )
+            lines.append(f"rgpot:{name} set to true")
+            changed = True
+    if not changed:
+        return lines, env.get_source_dir()
+    # From 1.13 on, meson stores references to the environment by name and
+    # needs the environment itself to write them.
+    if "env" in inspect.signature(coredata.save).parameters:
+        coredata.save(core, str(builddir), env)
+    else:
+        coredata.save(core, str(builddir))
+    return lines, env.get_source_dir()
 
 
 def main(argv: list[str]) -> int:
@@ -98,18 +145,16 @@ def main(argv: list[str]) -> int:
     builddir = Path(args[0]).resolve()
     if not (builddir / "meson-private" / "coredata.dat").is_file():
         raise SystemExit(f"no meson build directory at {builddir}")
-    mapped = migrate(builddir)
-    if mapped == "feature":
-        print(f"{builddir}: with_gprd is already a feature")
-    else:
-        print(f"{builddir}: with_gprd boolean mapped to {mapped}")
+    lines, sourcedir = migrate(builddir)
+    for line in lines:
+        print(f"{builddir}: {line}")
     if reconfigure:
         meson = shutil.which("meson")
         if meson is None:
             raise SystemExit("meson is not on PATH")
+        sys.stdout.flush()
         subprocess.check_call(
-            [meson, "setup", "--reconfigure", str(builddir)],
-            cwd=builddir.parent,
+            [meson, "setup", "--reconfigure", str(builddir), sourcedir]
         )
     return 0
 

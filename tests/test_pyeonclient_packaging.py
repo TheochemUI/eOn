@@ -229,16 +229,14 @@ def test_base_wheel_build_and_import(tmp_path):
     if not BUILD_SCRIPT.is_file():
         pytest.skip("build script missing")
 
-    # Require build tools
-    for tool in ("meson", "ninja"):
-        if shutil.which(tool) is None:
-            # may be available via python -m
-            pass
-
+    # The script upgrades meson, numpy and other tools of the `python` on PATH.
+    # In the developer's own environment a newer meson then refuses the build
+    # directory of the client.
+    tools = tmp_path / "tools"
+    subprocess.run([sys.executable, "-m", "venv", str(tools)], check=True)
     env = os.environ.copy()
+    env["PATH"] = os.pathsep.join([str(tools / "bin"), env.get("PATH", "")])
     env["PYEONCLIENT_VARIANT"] = "base"
-    # build in-repo dist/
-    dist_before = set((ROOT / "dist").glob("*.whl")) if (ROOT / "dist").is_dir() else set()
     proc = subprocess.run(
         ["bash", str(BUILD_SCRIPT)],
         cwd=str(ROOT),
@@ -247,7 +245,6 @@ def test_base_wheel_build_and_import(tmp_path):
         text=True,
         timeout=int(os.environ.get("PYEONCLIENT_WHEEL_BUILD_TIMEOUT", "3600")),
     )
-    # always keep log for auditors
     log_path = Path(
         os.environ.get(
             "PYEONCLIENT_WHEEL_BUILD_LOG",
@@ -258,7 +255,6 @@ def test_base_wheel_build_and_import(tmp_path):
         f"exit={proc.returncode}\n--- stdout ---\n{proc.stdout}\n--- stderr ---\n{proc.stderr}\n"
     )
     if proc.returncode != 0:
-        # surface tail of log for pytest
         pytest.fail(
             f"base wheel build failed rc={proc.returncode}\n"
             f"{(proc.stdout + proc.stderr)[-4000:]}"
@@ -282,7 +278,7 @@ def test_base_wheel_build_and_import(tmp_path):
         # dependencies (libkj, libkj-async) live in the environment's lib
         # directory, so without a search path it reports "cannot resolve
         # NEEDED libkj-async" and leaves them out of the wheel.
-        repair_env = os.environ.copy()
+        repair_env = env.copy()
         prefix = os.environ.get("CONDA_PREFIX")
         if prefix:
             search = os.pathsep.join(
@@ -316,7 +312,6 @@ def test_base_wheel_build_and_import(tmp_path):
         [str(pip), "install", "-q", "--upgrade", "pip"],
         check=True,
     )
-    # wheel may need numpy/readcon
     subprocess.run(
         [str(pip), "install", "-q", str(whl), "numpy", "readcon"],
         check=True,

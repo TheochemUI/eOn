@@ -1,8 +1,8 @@
 [wrap-file]
-directory = rginstanton-0.1.0
-source_url = https://github.com/lode-org/rginstanton/archive/refs/tags/v0.1.0.tar.gz
-source_filename = rginstanton-0.1.0.tar.gz
-source_hash = 86870d0a8b28ec7fd3ec1228a1eb551cc5a9e744a6cec6d4d499ffa7701e1787
+directory = rginstanton-0.7.0
+source_url = https://github.com/lode-org/rginstanton/archive/refs/tags/v0.7.0.tar.gz
+source_filename = rginstanton-0.7.0.tar.gz
+source_hash = 97b024a1599c3f14d50061424ed4b9debc82d22fe061084dc83938d5cdd08765
 patch_directory = rginstanton
 
 [provide]

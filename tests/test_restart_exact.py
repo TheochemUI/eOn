@@ -107,6 +107,63 @@ def test_savecon_matches_velocity_golden(tmp_path: Path):
     assert out.read_bytes() == golden.read_bytes()
 
 
+def _convel_text(version: int, time: str) -> str:
+    """One free Cu atom with the velocity (0.1, -0.2, 0.3)."""
+    return (
+        f'unit\n{{"con_spec_version":{version},"sections":["velocities"],'
+        f'"units":{{"energy":"eV","length":"angstrom","time":"{time}"}}}}\n'
+        "10.0 10.0 10.0\n90.0 90.0 90.0\n\n\n1\n1\n63.546\n"
+        "Cu\nCoordinates of Component 1\n1.0 2.0 3.0 0 1\n\n"
+        "Cu\nVelocities of Component 1\n0.1 -0.2 0.3 0 1\n"
+    )
+
+
+# CON-units.18: the natural time unit is 10.180505710759414 fs.
+@pytest.mark.parametrize(
+    "version, unit, factor",
+    [
+        (4, "fs", 10.180505710759414),
+        (4, "femtosecond", 10.180505710759414),
+        (4, "ps", 10.180505710759414e-3),
+        (4, "picosecond", 10.180505710759414e-3),
+        (4, "ns", 10.180505710759414e-6),
+        (4, "nanosecond", 10.180505710759414e-6),
+        (4, "s", 10.180505710759414e-15),
+        (4, "second", 10.180505710759414e-15),
+        (4, "(u*\u00c5^2/eV)^0.5", 1.0),
+        (4, "(amu*angstrom^2/eV)^0.5", 1.0),
+        (4, "(amu * angstrom^2 / eV) ^0.5", 1.0),
+        # Before version 4 the label does not count (CON-units.9).
+        (3, "fs", 1.0),
+    ],
+)
+def test_velocities_come_in_the_unit_the_frame_names(version, unit, factor):
+    import readcon
+
+    frame = readcon.read_con_string(_convel_text(version, unit))[0]
+    got = Structure.from_conframe(frame).velocities[0]
+    expect = np.array([0.1, -0.2, 0.3]) * factor
+    if factor == 1.0:
+        assert got.tolist() == expect.tolist()
+    else:
+        # Fewer than 13 roundings of at most 2^-53 separate the two sides.
+        np.testing.assert_allclose(got, expect, rtol=13 * 2.0**-53, atol=0.0)
+
+
+def test_velocities_in_an_unknown_time_unit_are_refused():
+    import readcon
+
+    frame = readcon.read_con_string(_convel_text(4, "(u*bohr^2/hartree)^0.5"))[0]
+    with pytest.raises(ValueError, match="bohr"):
+        Structure.from_conframe(frame)
+
+
+def test_velocities_keep_their_bits_through_a_frame_in_memory():
+    structure = _restart_structure(velocities=True)
+    again = Structure.from_conframe(structure.to_conframe())
+    assert _u64(again.velocities).tolist() == _u64(structure.velocities).tolist()
+
+
 def test_from_conframe_xyz_keeps_signed_zero_and_subnormal():
     import readcon
 
@@ -128,16 +185,31 @@ def test_loaded_golden_rewrites_the_same_bytes(tmp_path: Path):
     assert out.read_bytes() == golden
 
 
-def test_two_cu_masses_collapse_to_the_first(caplog: pytest.LogCaptureFixture):
-    structure = Structure(2)
-    structure.names = ["Cu", "Cu"]
-    structure.mass[:] = [63.5, 62.0]
+def test_isotopes_keep_their_masses_and_order(tmp_path: Path):
+    """H and D interleave, so the file has them in another order."""
+    structure = Structure(4)
+    structure.names = ["H", "H", "O", "H"]
+    structure.mass[:] = [2.014, 1.008, 15.995, 2.014]
+    structure.r[:, 0] = [0.0, 1.0, 2.0, 3.0]
     structure.box = np.eye(3) * 10.0
-    with caplog.at_level("INFO", logger="eon.structure"):
-        frame = structure.to_conframe()
-    assert frame.atoms[0].mass == 63.5
-    assert frame.atoms[1].mass == 63.5
-    assert any("Collapsed mass" in rec.message for rec in caplog.records)
+    path = tmp_path / "isotopes.con"
+    io.savecon(str(path), structure)
+    lines = path.read_text(encoding="utf-8").splitlines()
+    assert [int(word) for word in lines[7].split()] == [2, 1, 1]
+    assert [float(word) for word in lines[8].split()] == [2.014, 1.008, 15.995]
+    again = io.loadcon(str(path))
+    assert list(again.names) == structure.names
+    assert again.mass.tolist() == structure.mass.tolist()
+    assert again.r[:, 0].tolist() == structure.r[:, 0].tolist()
+
+
+def test_a_missing_mass_beside_a_mass_is_refused(tmp_path: Path):
+    structure = Structure(2)
+    structure.names = ["H", "H"]
+    structure.mass[:] = [1.008, 0.0]
+    structure.box = np.eye(3) * 10.0
+    with pytest.raises(ValueError, match="mass"):
+        io.savecon(str(tmp_path / "missing.con"), structure)
 
 
 def test_generation_zero_is_the_blob_and_later_ones_add_the_number():

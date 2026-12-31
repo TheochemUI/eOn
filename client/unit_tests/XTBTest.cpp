@@ -82,11 +82,8 @@ TEST_CASE_METHOD(PotTest, "XTB", "[PotTest]") {
   SECTION("Force Matrix Check") {
     REQUIRE(f_mta.allFinite());
     REQUIRE_THAT(f_mta.colwise().sum().norm(), WithinAbs(0.0, 1e-2));
-    // The MinGW xtb 6.7.1 build returns a different closed force set.
-#ifndef _WIN32
     REQUIRE_THAT(f_mta,
                  eonc::helpers::test::IsApprox(expected_forces, threshold));
-#endif
   }
   // Call again to see that update works
   pot->force(m1->numberOfAtoms(), m1->getPositions().data(),
@@ -98,10 +95,8 @@ TEST_CASE_METHOD(PotTest, "XTB", "[PotTest]") {
   SECTION("Force Matrix Check") {
     REQUIRE(f_mta.allFinite());
     REQUIRE_THAT(f_mta.colwise().sum().norm(), WithinAbs(0.0, 1e-2));
-#ifndef _WIN32
     REQUIRE_THAT(f_mta,
                  eonc::helpers::test::IsApprox(expected_forces, threshold));
-#endif
   }
   TearDown();
 }

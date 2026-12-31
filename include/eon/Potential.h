@@ -154,10 +154,10 @@ public:
   }
 
   /// Whether this potential's force() can be called from multiple threads
-  /// on the SAME instance. Python-based potentials return false.
-  /// Potentials with internal mutex (MetatomicPotential) return true but
-  /// serialize internally -- use needsPerImageInstance() to check if
-  /// separate instances would enable true parallelism.
+  /// on the SAME instance. Python-based potentials and the rgpot kernels
+  /// return false. A potential that serializes behind a mutex may return
+  /// true -- use needsPerImageInstance() to check if separate instances
+  /// would enable true parallelism.
   [[nodiscard]] virtual bool isThreadSafe() const noexcept { return true; }
 
   /// How the pot is executed. Combine with bitwise or.
@@ -181,10 +181,9 @@ public:
   }
 
   /// Whether NEB should create separate Potential instances per image
-  /// for true parallel force evaluation. When true, NEB calls
-  /// makePotential() once per image instead of sharing one instance.
-  /// Override in potentials that use internal mutexes (e.g.
-  /// MetatomicPotential).
+  /// for true parallel force evaluation. When true, NEB takes one
+  /// instance per image from makeImagePotential() instead of sharing one.
+  /// Override in potentials that keep state per geometry or per call.
   [[nodiscard]] virtual bool needsPerImageInstance() const noexcept {
     return false;
   }
@@ -256,16 +255,6 @@ public:
     }
   }
 
-  /// Cutoff of a kernel that sums one minimum image per atom pair, in
-  /// position length units. The energy stays continuous, but a half-cell
-  /// tie is an energy cusp: the force jumps and is not the energy
-  /// gradient, unless twice this cutoff is strictly inside every
-  /// perpendicular width of the cell. 0 means the potential has no such
-  /// limit.
-  [[nodiscard]] virtual double minimumImageCutoff() const noexcept {
-    return 0.0;
-  }
-
   /// Distance beyond which every Hessian block between two atoms is
   /// exactly zero, in position length units.
   ///
@@ -293,6 +282,26 @@ public:
 #pragma GCC diagnostic pop
 #endif
     return range;
+  }
+
+  /// True when this potential exposes an exact mass-weighted Hessian-vector
+  /// product in the free-atom coordinate basis.
+  [[nodiscard]] virtual bool
+  supportsMassWeightedHessianVectorProduct() const noexcept {
+    return false;
+  }
+
+  /// Exact mass-weighted Hessian-vector product in free-atom coordinates.
+  /// Direction and return size are 3*freeAtoms.size(). Implementations must
+  /// not approximate this with finite differences.
+  virtual VectorXd massWeightedHessianVectorProduct(const Matter &matter,
+                                                    const VectorXd &direction,
+                                                    const VectorXi &freeAtoms) {
+    (void)matter;
+    (void)direction;
+    (void)freeAtoms;
+    throw std::logic_error(
+        "Potential::massWeightedHessianVectorProduct is not implemented");
   }
 };
 

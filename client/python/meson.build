@@ -4,7 +4,7 @@
 #   * Nanobind only for server-facing client bindings.
 #   * Stable ABI (abi3 / Py_LIMITED_API 3.12) on GIL builds with Python >= 3.12.
 #   * Free-threaded (NB_FREE_THREADED) when the build interpreter has
-#     Py_GIL_DISABLED (CPython >= 3.13t). No stable ABI for free-threaded yet
+#     Py_GIL_DISABLED (CPython >= 3.14t). No stable ABI for free-threaded yet
 #     (nanobind ignores STABLE_ABI in that case; we detect and choose one path).
 #
 # Note: pybind11 remains only for embedding ASE pots inside eonclient C++
@@ -219,7 +219,8 @@ if _bundle_rgpot_runtime
     endforeach
 endif
 
-foreach _dll_name, _dll : rust_runtime_dlls
+# librgpot opens linkcell and minimage from the directory it is loaded from.
+foreach _dll_name, _dll : rust_runtime_dlls + rgpot_neighbour_libs
     custom_target(
         'pyeonclient-' + _dll_name,
         input: _dll,

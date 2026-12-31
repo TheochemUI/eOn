@@ -1,0 +1,1 @@
+The GP dimer workflow checks out its gpr_optim pin on every run, builds `min_mode_method = gprdimer` and runs the Morse Pt test. Without an access token it used to build nothing and still pass. The pin is now a commit on the library's `main` branch, with the same build files and C++ sources as before.

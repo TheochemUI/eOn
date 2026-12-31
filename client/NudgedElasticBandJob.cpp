@@ -232,7 +232,9 @@ void NudgedElasticBandJob::saveData(NudgedElasticBand::NEBStatus status,
   // take are in results.dat.
   std::optional<eonc::tunneling::BandWalls> walls;
   if (const long points = params.neb_options().tunnel_wall_points;
-      points > 0 && status == NudgedElasticBand::NEBStatus::GOOD) {
+      points > 0 && neb->solidState()) {
+    QUILL_LOG_WARNING(m_log, "No tunnelling walls for a solid-state band");
+  } else if (points > 0 && status == NudgedElasticBand::NEBStatus::GOOD) {
     try {
       const std::vector<std::shared_ptr<Matter>> band(
           neb->path.begin(),
@@ -313,7 +315,7 @@ void NudgedElasticBandJob::saveData(NudgedElasticBand::NEBStatus status,
           neb->path, neb->tangent, neb->eigenmode_solvers, neb->numImages,
           params.debug_options().estimate_neb_eigenvalues, nebFilename,
           std::nullopt, neb->reactantEnergy, quantumPtr,
-          walls ? &*walls : nullptr))) {
+          walls ? &*walls : nullptr, neb->solidPath()))) {
     QUILL_LOG_ERROR(m_log, "Failed to write {}", nebFilename);
   }
 
@@ -338,14 +340,13 @@ void NudgedElasticBandJob::saveData(NudgedElasticBand::NEBStatus status,
           relativeEnergy > params.neb_options().mmf_peaks.tolerance) {
         double posFraction = neb->extremumPosition[i];
         int leftIdx = static_cast<int>(std::floor(posFraction));
-        double f = posFraction - leftIdx;
 
         if (leftIdx < 0 || leftIdx >= neb->numImages + 1)
           continue;
 
         // 1. Write Interpolated Position (.con)
-        Matter peakPos = eonc::helpers::neb_paths::interpolateImage(
-            *neb->path[leftIdx], *neb->path[leftIdx + 1], f);
+        Matter peakPos =
+            eonc::neb::interpolatedPeakImage(neb->path, posFraction);
         std::string peakPosFile = std::format("peak{:02d}_pos.con", peakCount);
         if (!eonc::io::io_ok(peakPos.matter2con(peakPosFile))) {
           QUILL_LOG_ERROR(m_log, "Failed to write {}", peakPosFile);

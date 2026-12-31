@@ -1,0 +1,1 @@
+An initial path with the ZBL repulsion (`sidpp_zbl`, or `use_zbl` in the Python functions for collective and sequential IDPP) is no longer relaxed with energy tests under `opt_backend = rgmin` or `[LBFGS] lbfgs_accept`. The energy of that objective is constant and the repulsion acts on the force alone, so the energy says nothing about a step.

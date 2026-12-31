@@ -1,0 +1,1 @@
+`[Optimizer] lbfgs_angle_reset` tests the sign of the correctly rounded product of step and force. The arccosine it replaces rounds to 90 degrees for a cosine between -1.1e-16 and 0, so the reset could depend on the math library.

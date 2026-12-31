@@ -19,6 +19,7 @@ COVERED_YAML_SECTIONS = frozenset(
         "Process Search",
         "RgpotPot",
         "Lineb",
+        "GPRPot",
     }
 )
 

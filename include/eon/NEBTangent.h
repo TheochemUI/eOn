@@ -18,8 +18,7 @@
 namespace eonc::neb {
 
 /// Mills, Jonsson, Schenter, Surf. Sci. 324:305, 1995.
-/// Simple forward-difference tangent: uses only the direction to the next
-/// image.
+/// Central difference R(i+1) - R(i-1), normalized. The energies are not read.
 struct SimpleTangent {
   AtomMatrix compute(const AtomMatrix &posDiffNext,
                      const AtomMatrix &posDiffPrev, double energy,

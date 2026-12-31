@@ -58,6 +58,49 @@ def test_mopac_pot_type_and_params():
     assert params.mopac_model == 4
 
 
+def test_gpr_params_are_the_keys_of_the_ini_section():
+    every = {
+        "model_path": "gp-state.npz",
+        "training_path": "rows.npz",
+        "library_path": "libgpridge.so",
+        "process": "student_t",
+        "fit_objective": "marginal_likelihood",
+        "prior_mean": "morse",
+        "likelihood_noise_variance": 1.0e-6,
+        "max_iterations": 50,
+        "function_tolerance": 2.0e-3,
+        "solution_tolerance": 3.0e-3,
+        "student_t_shape": 4.0,
+        "student_t_scale": 5.0,
+        "frozen_activation_radius": 6.0,
+        "rff_features": -1,
+        "rff_force_tolerance_fraction": 0.07,
+        "use_rigid_null_deflation": True,
+        "posterior_solver": "hs_svd",
+        "jitter_variance": 8.0e-5,
+        "answer_outside_support": True,
+        "predict_variance": False,
+    }
+    assert every.keys() == {
+        name.removeprefix("gpr_")
+        for name in dir(pyec.Parameters)
+        if name.startswith("gpr_")
+    }
+
+    from_ini = pyec.Parameters()
+    from_ini.load_ini_text(
+        "[Potential]\npotential = gpr\n[GPRPot]\n"
+        + "".join(f"{key} = {value}\n" for key, value in every.items())
+    )
+    assert from_ini.potential == pyec.PotType.GPR
+    assigned = pyec.Parameters()
+    for key, value in every.items():
+        assert getattr(assigned, f"gpr_{key}") != value, key
+        setattr(assigned, f"gpr_{key}", value)
+        assert getattr(assigned, f"gpr_{key}") == value, key
+        assert getattr(from_ini, f"gpr_{key}") == value, key
+
+
 def test_opt_max_iterations_rejects_negative():
     params = pyec.Parameters()
     with pytest.raises(ValueError, match="non-negative"):

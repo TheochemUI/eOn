@@ -111,14 +111,17 @@ def test_a_compressed_append_stays_out_of_the_corpus(tmp_path: Path):
         structure.r[:] = np.random.default_rng(seed).uniform(0.0, 10.0, (32, 3))
         return structure
 
+    # Three frames, so that the compressed file is longer than the text of the
+    # last one.
     (tmp_path / "config.ini").write_text("[Main]\n")
     dest = tmp_path / "movie.con.gz"
     io.savecon(str(dest), _scattered(0))
     io.savecon(str(dest), _scattered(1), "a")
+    io.savecon(str(dest), _scattered(2), "a")
     flush_corpus_appends()
-    frame_text = readcon.write_con_string([_scattered(1).to_conframe()])
+    frame_text = readcon.write_con_string([_scattered(2).to_conframe()])
     assert dest.stat().st_size > len(frame_text.encode())
-    assert len(readcon.read_con(str(dest))) == 2
+    assert len(readcon.read_con(str(dest))) == 3
     assert not (tmp_path / "readcon.db").exists()
 
 
@@ -225,30 +228,36 @@ def test_an_append_in_a_new_process_extends_the_generation_on_disk(
     monkeypatch.setattr(concorpus, "_generations", {})
     io.savecon(str(dest), _cu_atom(xs[-1]), "a")
     assert _held_generation(dest) == generation_id(str(dest.resolve()), first)
-    assert _xs(generation_frame_texts(dest)) == pytest.approx(list(xs), abs=1e-6)
+    assert _disk_xs(dest) == list(xs)
+    assert _xs(generation_frame_texts(dest)) == list(xs)
 
 
 def test_a_resume_matches_frames_readcon_db_wrote_with_six_decimals(
     tmp_path: Path, monkeypatch
 ):
     from eon import concorpus
-    from eon.concorpus import generation_id, load_frame_text
+    from eon.concorpus import generation_frame_texts, generation_id, load_frame_text
 
     (tmp_path / "config.ini").write_text("[Main]\n")
     dest = tmp_path / "movie.con"
-    io.savecon(str(dest), _cu_atom(1.0))
-    first = dest.read_text()
-    io.savecon(str(dest), _cu_atom(2.123456789), "a")
-    concorpus.flush_corpus_appends()
-    tid = generation_id(str(dest.resolve()), first)
-    stored = load_frame_text(corpus_dir(dest), tid, 1)
-    disk = readcon.write_con_string(readcon.read_con(str(dest))[1:2])
-    assert "2.123457" in stored and "2.123456789" in disk
+    one, two = (_cu_atom(x).to_conframe() for x in (1.0, 2.123456789))
+    first = readcon.write_con_string([one])
+    dest.write_text(first + readcon.write_con_string([two]))
+    # readcon-db 0.1.6 kept the first frame as it was written and gave every
+    # appended frame six decimals.
+    rounded = readcon.write_con_string([two], precision=6)
+    assert "2.123457 " in rounded
+    resolved = str(dest.resolve())
+    tid = generation_id(resolved, first)
+    db = concorpus._corpus(corpus_dir(dest))
+    assert db is not None
+    db.append_trajectory_str(tid, first + rounded, source=resolved)
     monkeypatch.setattr(concorpus, "_generations", {})
-    io.savecon(str(dest), _cu_atom(3.0), "a")
+    io.savecon(str(dest), _cu_atom(3.987654321), "a")
     assert _held_generation(dest) == tid
-    assert load_frame_text(corpus_dir(dest), generation_id(
-        str(dest.resolve()), first, 1), 0) is None
+    assert _disk_xs(dest) == [1.0, 2.123456789, 3.987654321]
+    assert _xs(generation_frame_texts(dest)) == [1.0, 2.123457, 3.987654321]
+    assert load_frame_text(corpus_dir(dest), generation_id(resolved, first, 1), 0) is None
 
 
 def test_a_file_shorter_than_its_generation_starts_a_new_one(

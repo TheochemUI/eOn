@@ -12,6 +12,8 @@
 #include "eon/SolidStateNEB.h"
 #include "TestUtils.hpp"
 #include "catch2/catch_amalgamated.hpp"
+#include "eon/CellEdges.h"
+#include "eon/NEBSplineExtrema.h"
 #include "eon/NudgedElasticBand.h"
 #ifdef WITH_RGSADDLE
 #include "eon/XtsciBand.h"
@@ -20,6 +22,7 @@
 
 #include <cmath>
 #include <memory>
+#include <vector>
 
 namespace tests {
 namespace {
@@ -27,7 +30,7 @@ namespace {
 static eonc::helpers::test::QuillTestLogger quillSetup;
 
 // E = 0.5*kp*(sx-0.5)^2 + 0.5*kc*(Lx - L0 - gamma*4*sx*(1-sx))^2
-// sx = x/Lx of atom 0. The preferred length is longest at sx = 0.5.
+// sx = x/|Lx| of atom 0, in [0, 1). The preferred length is longest at 0.5.
 struct BreathPot final : eonc::Potential {
   double kp{20.0};
   double kc{5.0};
@@ -49,9 +52,10 @@ struct BreathPot final : eonc::Potential {
     if (nAtoms < 1) {
       throw std::invalid_argument("BreathPot needs one atom");
     }
-    const Matrix3d cell = Matrix3d::Map(box);
+    const Matrix3d cell = eonc::turnNegativeEdges(Matrix3d::Map(box)).cell;
     const Vector3d cartesian(positions[0], positions[1], positions[2]);
-    const double sx = (cell.inverse().transpose() * cartesian)(0);
+    const double fraction = (cell.inverse().transpose() * cartesian)(0);
+    const double sx = fraction - std::floor(fraction);
     const double length = cell(0, 0);
     const double g = 4.0 * sx * (1.0 - sx);
     const double u = sx - 0.5;
@@ -175,6 +179,13 @@ TEST_CASE("lower-triangular orientation keeps fractional coordinates",
   REQUIRE(diagonal(0, 0) == Catch::Approx(5.0));
   REQUIRE(diagonal(1, 1) == Catch::Approx(4.0));
   REQUIRE(diagonal(2, 2) == Catch::Approx(6.0));
+
+  diagonal(0, 0) = -5.0;
+  diagonal(2, 2) = -6.0;
+  const Matrix3d given = diagonal;
+  REQUIRE(eonc::neb::orientCellLowerTriangular(diagonal, held));
+  REQUIRE(diagonal == given);
+  REQUIRE(held == expect);
 }
 
 TEST_CASE("finite-difference stress matches the analytic Cauchy stress",
@@ -404,6 +415,37 @@ TEST_CASE("the rgsaddle band moves the cells and refreshes the force",
 }
 #endif
 
+#if defined(WITH_RGSADDLE) && RGSADDLE_ABI_MINOR >= 17
+TEST_CASE("the rgsaddle band moves the cells with a negative edge",
+          "[neb][solid_state][rgsaddle][cell]") {
+  auto run = [](double sign) {
+    Band solid(true, 0.4);
+    ParametersLoadAccess::neb_options(solid.params).opt_method =
+        eonc::OptType::LBFGS;
+    for (auto &end : {solid.reactant, solid.product}) {
+      Matrix3d cell = end->getCell();
+      cell.row(0) *= sign;
+      const AtomMatrix positions = end->getPositions();
+      end->setCell(cell);
+      end->setPositions(positions);
+    }
+    auto neb = solid.neb();
+    REQUIRE(neb->compute() == eonc::NudgedElasticBand::NEBStatus::GOOD);
+    return neb;
+  };
+  const auto expected = run(1.0);
+  const auto turned = run(-1.0);
+  for (size_t i = 0; i < expected->path.size(); ++i) {
+    CAPTURE(i);
+    CHECK(turned->path[i]->getPotentialEnergy() ==
+          Catch::Approx(expected->path[i]->getPotentialEnergy()).margin(1e-8));
+    Matrix3d cell = turned->path[i]->getCell();
+    cell.row(0) *= -1.0;
+    CHECK((cell - expected->path[i]->getCell()).cwiseAbs().maxCoeff() < 1e-8);
+  }
+}
+#endif
+
 #ifdef WITH_RGSADDLE_BAND_PRECON
 TEST_CASE("the rgsaddle band refuses the exp metric on a solid-state band",
           "[neb][solid_state][rgsaddle][band_precon]") {
@@ -416,6 +458,42 @@ TEST_CASE("the rgsaddle band refuses the exp metric on a solid-state band",
                       Catch::Matchers::ContainsSubstring("solid_state"));
 }
 #endif
+
+TEST_CASE("the peak image of a band with moving cells has a cell of its own",
+          "[neb][solid_state][peak]") {
+  Parameters params;
+  auto pot = std::make_shared<BreathPot>();
+  const double fractional[2] = {0.95, 0.15};
+  const double edge[2] = {5.0, 6.0};
+  std::vector<std::shared_ptr<eonc::Matter>> path;
+  for (int i = 0; i < 2; ++i) {
+    auto image = std::make_shared<eonc::Matter>(pot, params);
+    image->resize(1);
+    image->setAtomicNr(0, 18);
+    Matrix3d cell = 4.0 * Matrix3d::Identity();
+    cell(0, 0) = edge[i];
+    cell(1, 0) = 0.4 * i;
+    image->setCell(cell);
+    image->setPeriodic(true);
+    AtomMatrix at(1, 3);
+    at << fractional[i], 0.25, 0.5;
+    image->setPositions(at * cell);
+    path.push_back(std::move(image));
+  }
+  const eonc::Matter peak = eonc::neb::interpolatedPeakImage(path, 0.25);
+  const Matrix3d cell = peak.getCell();
+  REQUIRE_THAT(cell(0, 0), Catch::Matchers::WithinAbs(5.25, 1e-12));
+  REQUIRE_THAT(cell(1, 0), Catch::Matchers::WithinAbs(0.1, 1e-12));
+  // 0.95 to 0.15 crosses the face, so a quarter of the way is 1.0.
+  const AtomMatrix at = peak.getPositions() * cell.inverse();
+  REQUIRE_THAT(at(0, 0) - std::round(at(0, 0)),
+               Catch::Matchers::WithinAbs(0.0, 1e-12));
+  REQUIRE_THAT(at(0, 1), Catch::Matchers::WithinAbs(0.25, 1e-12));
+
+  path[1]->setCell(path[0]->getCell());
+  REQUIRE(eonc::neb::interpolatedPeakImage(path, 0.25).getCell() ==
+          path[0]->getCell());
+}
 
 TEST_CASE("solid_state refuses a potential that does not report stress",
           "[neb][solid_state]") {

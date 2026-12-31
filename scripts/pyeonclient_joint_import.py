@@ -2,11 +2,11 @@
 """Import pip rgpot and a bundled pyeonclient wheel in one process.
 
 pyeonclient vendors librgpot as libeon_rgpot.so.N. N is the SONAME
-rgpot was linked with. rgpot 3.7.0 is libeon_rgpot.so.6. The rgpot
+rgpot was linked with. rgpot 4.0.0 is libeon_rgpot.so.12. The rgpot
 wheel keeps the public librgpot SONAME. Both imports must succeed,
 and neither package may satisfy the other's NEEDED entry.
 
-With rgpot 3.7.0 _core.abi3.so does not NEED librgpot itself;
+_core.abi3.so does not NEED librgpot itself;
 libeonclib.so does, and the repair step rewrites that entry and leaves
 _core alone. So the check walks the NEEDED closure of the pyeonclient
 extension modules through the libraries the wheel ships, including

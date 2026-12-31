@@ -304,6 +304,55 @@ bool eonc::helpers::applyClientDisplacement(Matter &target,
   return true;
 }
 
+bool eonc::helpers::movesFreeAxes(const Matter &matter,
+                                  const AtomMatrix &direction) {
+  if (direction.rows() != matter.numberOfAtoms()) {
+    return false;
+  }
+  // The improved dimer calls anything shorter a zero direction.
+  constexpr double shortest = 1e-10;
+  return (direction.array() * matter.getFree().array()).matrix().norm() >
+         shortest;
+}
+
+AtomMatrix eonc::helpers::searchDirection(const Matter &start,
+                                          const Matter &initial,
+                                          const std::string &modePath) {
+  if (existsFile(modePath)) {
+    AtomMatrix mode =
+        loadMode(modePath, static_cast<int>(start.numberOfAtoms()));
+    if (movesFreeAxes(start, mode)) {
+      return mode;
+    }
+    EONC_LOG_WARNING("{} moves no free atom", modePath);
+  }
+  AtomMatrix displacement =
+      start.pbc(start.getPositions() - initial.getPositions());
+  displacement.array() *= start.getFree().array();
+  if (!movesFreeAxes(start, displacement)) {
+    return AtomMatrix::Zero(start.numberOfAtoms(), 3);
+  }
+  EONC_LOG_INFO("No direction from {}: the search starts along the "
+                "displacement of {:.6g} A from the initial structure",
+                modePath, displacement.norm());
+  eonc::safemath::safe_normalize_inplace(displacement);
+  return displacement;
+}
+
+AtomMatrix eonc::helpers::randomDirection(const Matter &matter) {
+  const AtomMatrix free = matter.getFree();
+  AtomMatrix direction = AtomMatrix::Zero(matter.numberOfAtoms(), 3);
+  for (long i = 0; i < direction.rows(); ++i) {
+    for (int axis = 0; axis < 3; ++axis) {
+      if (free(i, axis) > 0.5) {
+        direction(i, axis) = eonc::rng::gaussRandom(0.0, 1.0);
+      }
+    }
+  }
+  eonc::safemath::safe_normalize_inplace(direction);
+  return direction;
+}
+
 void eonc::helpers::saveMode(FILE *modeFile, std::shared_ptr<Matter> matter,
                              AtomMatrix mode) {
   const AtomMatrix free = matter->getFree();

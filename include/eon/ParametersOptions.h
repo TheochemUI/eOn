@@ -194,6 +194,34 @@ struct mopac_options_t {
   std::string engine_path;
 };
 
+// [GPRPot]: the Gaussian-process model of rgpot (GPRPot over libgpridge).
+// Names and defaults are those of rgpot::GPRConfig.
+struct gpr_pot_options_t {
+  /// Trained state written by gpridge. Fixes every key of the fit.
+  std::string model_path;
+  /// Training archive (.npz) to fit a model to. One of the two is set.
+  std::string training_path;
+  /// libgpridge; empty takes GPRIDGE_LIBRARY, then the loader path.
+  std::string library_path;
+  std::string process{"gaussian"};
+  std::string fit_objective{"maximum_a_posteriori"};
+  std::string prior_mean{"constant"};
+  double likelihood_noise_variance{1.0e-4};
+  int max_iterations{400};
+  double function_tolerance{1.0e-3};
+  double solution_tolerance{1.0e-3};
+  double student_t_shape{1.0e-20};
+  double student_t_scale{1.0e-20};
+  double frozen_activation_radius{0.0};
+  int rff_features{0};
+  double rff_force_tolerance_fraction{0.0};
+  bool use_rigid_null_deflation{false};
+  std::string posterior_solver{"library_default"};
+  double jitter_variance{1.0e-4};
+  bool answer_outside_support{false};
+  bool predict_variance{true};
+};
+
 // [SocketNWChemPot] //
 struct socket_nwchem_options_t {
   std::string host{"127.0.0.1"};
@@ -600,11 +628,13 @@ struct prefactor_options_t {
 struct hessian_options_t {
   std::string phva_atoms{"All"};
   double zero_freq_value{1e-6};
-  // FD scheme: "one_sided" (default), "central", or "fourth"
+  // FD scheme: "one_sided", "central", or "fourth"
   // (aliases fourth_order, central4). Fourth-order is real central
   // differences for this Hessian and for Lanczos/Davidson products.
+  // Empty means not set: the job picks, "central" for the instanton and
+  // line-integral tunnelling jobs and "one_sided" for every other one.
   // Step size is Main.finite_difference (dx).
-  std::string fd_scheme{"one_sided"};
+  std::string fd_scheme{};
   // If true and checkpoint_path is set, resume FD columns from checkpoint.
   bool resume{false};
   // Column checkpoint file (e.g. hessian.ckpt). Cleared on successful finish.
@@ -735,6 +765,31 @@ struct neb_options_t {
     double precon_mu{0.0};
     std::string stepper{"auto"};
   } band;
+
+  /// [SOAP NEB]: where the band measures distance. "euclidean" is the
+  /// Cartesian band. "descriptor_riemannian" takes tangents and springs
+  /// between the SOAP vectors of the images (rgsaddle 2.0.0 or newer).
+  /// Lengths are in Angstrom.
+  struct soap_options_t {
+    std::string mode{"euclidean"};
+    /// Tikhonov lambda added to J^T J, relative to the mean squared
+    /// singular value of the descriptor Jacobian J. Zero takes the
+    /// oracle-approximating shrinkage estimate instead.
+    double damping{0.01};
+    /// The rgsaddle band always projects; false is refused.
+    bool project_tangent{true};
+    /// Start from a geodesic in descriptor space; true is refused.
+    bool geodesic_init{false};
+    /// Largest displacement of one atom in one band step.
+    double max_move{0.05};
+    double cutoff{4.0};
+    /// Width of the cosine that closes the cutoff; rgsaddle takes 0.5 only.
+    double smoothing_width{0.5};
+    /// Width of the Gaussian on each neighbour.
+    double density_width{0.3};
+    long max_radial{6};
+    long max_angular{4};
+  } soap;
 
   /// Temperature in kelvin for the harmonic quantum free-energy profile.
   /// Zero leaves the band on the potential energy.
@@ -1066,11 +1121,51 @@ struct lineb_options_t {
   // false: expand atom masses to coordinates (adsorbate / fixed field).
   // true: molecule alignment; every atom must be free.
   bool molecular{false};
-  // With molecular: false fits every image to the first image, true fits
-  // each image to its neighbour along the band.
-  bool adjacent_alignment{false};
+  // With molecular: true fits each image to the one before it, false fits every
+  // image to the first one, which gives too large an action for a molecule that
+  // turns far along the band. Without molecular it does nothing.
+  bool adjacent_alignment{true};
   std::string search_model{"direct"};
   std::string resolved_search_fields;
+};
+
+// [Line Integral Tunneling] //
+// Energy-continuation LI-NEB paths and the harmonic quantum transition-state
+// rate of Asgeirsson, Arnaldsson and Jonsson, JCP 148, 102334 (2018).
+struct line_integral_tunneling_options_t {
+  std::string reactant_filename{"reactant.con"};
+  std::string saddle_filename{"saddle.con"};
+  std::string mep_filename{"neb.con"};
+  long images{10};
+  long replicas{128};
+  double energy_offset{0.01}; // eV below the saddle for the first path
+  // Continue toward lower energy until the orbit reaches this temperature
+  // (K). The final path is the first at or below the requested temperature.
+  double lowest_temperature{50.0};
+  // Maximum energy decrease (eV) between continuation paths. The actual
+  // decrease may be smaller to limit the predicted change in ln(k).
+  double energy_step{0.01};
+  // Positive bound on the magnitude of the ln(k) change between paths.
+  double log_rate_tolerance{0.5};
+  // The spring spaces images by mass-weighted path length
+  // (sqrt(amu) Angstrom).
+  double spring{20.0};
+  // The endpoint contour force uses mass-weighted path length
+  // (sqrt(amu) Angstrom).
+  double contour{1000.0};
+  double force_tolerance{0.01};
+  long max_iterations{5000};
+  // LI-NEB velocity-projection velocity Verlet step in
+  // sqrt(amu) Angstrom / sqrt(eV).
+  double li_neb_time_step{0.01};
+  // Absolute imaginary-time period quadrature tolerance in the internal
+  // sqrt(amu) Angstrom / sqrt(eV) time unit.
+  double period_tolerance{0.01};
+  // Stopping target for the estimated ln k error from the stochastic ring
+  // and reactant log-determinants. This is not a certified error bound.
+  double determinant_estimated_error{0.1};
+  // "velocity_verlet", or an OptType token such as FIRE, LBFGS, CG, QM, SD.
+  std::string optimizer{"velocity_verlet"};
 };
 
 // [OH_TST] //

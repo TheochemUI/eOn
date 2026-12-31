@@ -12,7 +12,6 @@
 #pragma once
 
 #include <span>
-#include <string>
 #include <vector>
 
 #include "Eigen.h"
@@ -34,23 +33,14 @@ bool orientCellLowerTriangular(Matrix3d &cell, AtomMatrix &positions);
 
 void orientSolidStateMatter(Matter &image);
 
-/// Smallest distance between opposite faces of the cell, which is the
-/// smallest perpendicular width of the periodic box. A zero or singular
-/// cell has no perpendicular width and returns 0.
-double minimumPerpendicularWidth(const Matrix3d &cell);
-
-/// A kernel that sums one minimum image per pair is differentiable only
-/// when twice its cutoff is strictly inside every perpendicular width. At
-/// a tie the energy has a cusp, the force jumps, and a band optimizer is
-/// handed a surface it cannot descend. Throws std::invalid_argument naming
-/// `label` then. A cutoff of 0 means the potential has no such limit and
-/// is accepted.
-void requireMinimumImageCell(const Matrix3d &cell, double cutoff,
-                             const std::string &label);
-
 /// Replace interior images by a fractional linear interpolation of the
 /// oriented endpoints. `images` includes the endpoints.
 void interpolateSolidStateLinear(std::vector<Matter> &images);
+
+/// The image at `fraction` of the way between two oriented images, with the
+/// cell and the fractional coordinates interpolated.
+Matter interpolateSolidStateImage(const Matter &from, const Matter &to,
+                                  double fraction);
 
 struct JointBlock {
   AtomMatrix atomic;
@@ -65,6 +55,15 @@ JointBlock jointDisplacement(const Matter &from, const Matter &to,
                              double jacobian);
 
 double jointNorm(const JointBlock &block);
+
+/// What the energy profile of a solid-state band needs besides its images.
+struct SolidStatePath {
+  double jacobian{1.0};
+  double pressure{0.0};
+  /// Cell block of the unit joint tangent of each image. The end images keep
+  /// zero, like their atomic tangents.
+  std::vector<Matrix3d> tangentCell;
+};
 
 /// NEB force on the Jacobian-scaled strain.
 /// Cauchy stress uses sigma = (1/V) dE/dε for h <- h (I+ε) at fixed
@@ -84,8 +83,9 @@ std::vector<Matrix3d>
 finiteDifferenceCauchyStresses(std::span<const Matter *const> images,
                                double strainStep);
 
-/// Potential energy plus P : (h0^{-1} (h-h0)) * V0. Pressure is hydrostatic,
-/// in eV/Angstrom^3. A zero pressure returns the potential energy.
+/// Potential energy plus P (V-V0), whose slope is the cell force of
+/// cellNebForce. Pressure is hydrostatic, in eV/Angstrom^3. A zero pressure
+/// returns the potential energy.
 double solidStateEnthalpy(const Matter &image, const Matter &reference,
                           double pressure);
 

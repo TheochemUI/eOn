@@ -39,6 +39,7 @@ class MainConfig(BaseModel):
         "hessian",
         "instanton",
         "lineb",
+        "line_integral_tunneling",
         "minimization",
         "monte_carlo",
         "molecular_dynamics",
@@ -694,7 +695,8 @@ class PotentialConfig(BaseModel):
        expression and comma-separated terms: lj, morse, zbl, d3, d4).
      - ``ext_pot``: External potential with system call interface.
      - ``fehe``: Potential for iron-hydrogen systems.
-     - ``gpr``: Gaussian process regression potential.
+     - ``gpr``: Gaussian-process model of one set of atoms, through rgpot and
+       libgpridge (``[GPRPot]``).
      - ``lammps``: The LAMMPS potentials.
      - ``lenosky_si``: Lenosky potential, for silicon.
      - ``lj``: Lennard-Jones potential in reduced units (served by rgpot).
@@ -776,6 +778,150 @@ class ZBLPot(BaseModel):
     )
     cut_global: float = Field(
         default=2.5, description="Global cutoff for the ZBL interaction."
+    )
+
+
+class GPRPot(BaseModel):
+    """Gaussian-process model of a potential energy surface (``potential = gpr``)."""
+
+    model_config = ConfigDict(use_attribute_docstrings=True)
+
+    model_path: str = Field(
+        default="",
+        description=(
+            "Trained state written by gpridge (``gp-state.npz``). It fixes the"
+            " fit, so the keys from ``process`` to ``use_rigid_null_deflation``"
+            " keep their defaults. Exactly one of ``model_path`` and"
+            " ``training_path`` is set."
+        ),
+    )
+    training_path: str = Field(
+        default="",
+        description=(
+            "NumPy ``.npz`` archive to fit a model to: ``R`` (n x 3N, Angstrom),"
+            " ``E`` (n, eV), ``G`` = dE/dR (n x 3N, eV/Angstrom) and"
+            " ``atomic_numbers`` (N); optional ``is_frozen`` and ``atom_types``."
+        ),
+    )
+    library_path: str = Field(
+        default="",
+        description=(
+            "The ``libgpridge`` to open. Empty takes the environment variable"
+            " ``GPRIDGE_LIBRARY``, then the search path of the loader."
+        ),
+    )
+    process: Literal["gaussian", "student_t"] = Field(
+        default="gaussian",
+        description=(
+            "``student_t`` marginalizes the signal variance over an"
+            " inverse-gamma prior."
+        ),
+    )
+    fit_objective: Literal["maximum_a_posteriori", "marginal_likelihood"] = Field(
+        default="maximum_a_posteriori",
+        description=(
+            "Objective of the hyperparameter fit: the marginal likelihood with"
+            " the length-scale priors, or alone. The second also fits the noise."
+        ),
+    )
+    prior_mean: Literal["constant", "zbl", "morse"] = Field(
+        default="constant",
+        description=(
+            "Mean the process corrects: the mean of the training energies, the"
+            " Ziegler-Biersack-Littmark repulsion, or Morse pair terms."
+        ),
+    )
+    likelihood_noise_variance: float = Field(
+        default=1.0e-4,
+        gt=0.0,
+        description=(
+            "Noise variance of an energy (eV^2) and of a gradient component"
+            " ((eV/Angstrom)^2)."
+        ),
+    )
+    max_iterations: int = Field(
+        default=400,
+        ge=1,
+        description=(
+            "Iteration limit of the hyperparameter fit. A fit that reaches it is"
+            " used."
+        ),
+    )
+    function_tolerance: float = Field(
+        default=1.0e-3, gt=0.0, description="Tolerance of the fit on the objective."
+    )
+    solution_tolerance: float = Field(
+        default=1.0e-3,
+        gt=0.0,
+        description="Tolerance of the fit on the logarithms of the hyperparameters.",
+    )
+    student_t_shape: float = Field(
+        default=1.0e-20,
+        gt=0.0,
+        description=(
+            "Shape of the inverse-gamma prior of the signal variance. Only with"
+            " ``process = student_t``."
+        ),
+    )
+    student_t_scale: float = Field(
+        default=1.0e-20,
+        gt=0.0,
+        description="Scale of that prior. Only with ``process = student_t``.",
+    )
+    frozen_activation_radius: float = Field(
+        default=0.0,
+        ge=0.0,
+        description=(
+            "Frozen atoms closer than this (Angstrom) to a moving atom in any"
+            " training row enter the model. 0 takes every frozen atom."
+        ),
+    )
+    rff_features: int = Field(
+        default=0,
+        ge=-1,
+        description=(
+            "Random Fourier features behind the posterior. 0 keeps the exact"
+            " posterior, and -1 selects the count on held-out rows."
+        ),
+    )
+    rff_force_tolerance_fraction: float = Field(
+        default=0.0,
+        ge=0.0,
+        lt=1.0,
+        description=(
+            "Held-out force error that the selection accepts, as a fraction. 0"
+            " derives it from the noise. Only with ``rff_features = -1``."
+        ),
+    )
+    use_rigid_null_deflation: bool = Field(
+        default=False,
+        description=(
+            "Deflate rigid motions from the training factorization. Only for"
+            " ``process = gaussian`` without frozen atoms."
+        ),
+    )
+    posterior_solver: Literal["library_default", "hs_svd", "cholesky"] = Field(
+        default="library_default",
+        description="Factorization behind the predictions.",
+    )
+    jitter_variance: float = Field(
+        default=1.0e-4,
+        ge=0.0,
+        description=(
+            "Added to the covariance diagonal, as a fraction of the variance of"
+            " the training energies."
+        ),
+    )
+    answer_outside_support: bool = Field(
+        default=False,
+        description=(
+            "Answer a geometry that no training row is close to. By default such"
+            " a call stops with an error."
+        ),
+    )
+    predict_variance: bool = Field(
+        default=True,
+        description="Return the predictive variance of the energy with each call.",
     )
 
 
@@ -2318,7 +2464,7 @@ class XtsciConfig(BaseModel):
         default="euclidean",
         description="Embedded manifold (rgmin_manifold_t).",
     )
-    """
+    r"""
     Euclidean is the default. Isolated molecules use
     ``rigid_quotient`` (Sella Cartesian \(R^{3N}/SE(3)\)) or
     ``mw_rigid`` (Page-McIver / Sella IRC Eckart). ``sphere`` is
@@ -2542,8 +2688,9 @@ class NudgedElasticBandConfig(BaseModel):
     """
     The cell of each interior image moves with the atoms. The cell stays
     lower triangular: the first lattice vector lies on x and the second lies
-    in the xy plane, so the band cannot rotate as a rigid body. Atomic
-    displacements and cell strain share one Jacobian
+    in the xy plane, so the band cannot rotate as a rigid body. A cell that
+    is already lower triangular is left as written, including the sign of
+    each edge. Atomic displacements and cell strain share one Jacobian
     (doi:10.1063/1.3684549). Periodic boundaries are required. A potential
     that does not report the Cauchy stress is refused.
     ``ci_mmf``, ``zoom_neb``, ``onsager_machlup``, ``neb_doubly_nudged``,
@@ -2673,10 +2820,11 @@ class NudgedElasticBandConfig(BaseModel):
     2016) in the band projection, as Makri, Ortner and Kermode (2019)
     write it. The spring constant is then the dimensionless
     ``kappa = spring / mu``. Needs the rgsaddle band (``opt_method`` lbfgs,
-    fire or xtsci on a build linked to rgsaddle 0.3.0 or newer). Refused with
-    ``solid_state``, with one atom per image, and with ``energy_weighted``
-    or ``onsager_machlup``. Also refused when any atom is fixed, until
-    rgsaddle offers a fixed-atom mask for the metric. Experimental: it does
+    fire or xtsci on a build linked to rgsaddle 0.3.0 or newer) with a
+    uniform spring and the improved tangent. Refused with ``solid_state``
+    and with one atom per image. With fixed atoms it needs rgsaddle 0.5.0 or
+    newer and acts on the free atoms. Each fixed atom is then fixed on all
+    three axes and sits at one place in every image. Experimental: it does
     not yet reproduce the 2019 method.
     """
     band_precon_mu: float = Field(
@@ -2836,6 +2984,94 @@ class NudgedElasticBandConfig(BaseModel):
     )
 
 
+class SoapNebConfig(BaseModel):
+    """config.ini [SOAP NEB] section: the space a nudged elastic band measures
+    distance in. ``soap_neb_mode = descriptor_riemannian`` takes the tangents
+    and the spring lengths between the SOAP vectors of the images and steps
+    the images in Cartesian coordinates. It needs a client built with rgsaddle
+    2.0.0 or newer. ``soap_neb_mode = euclidean`` reads nothing else here."""
+
+    model_config = ConfigDict(use_attribute_docstrings=True, allow_inf_nan=False)
+
+    soap_neb_mode: Literal["euclidean", "descriptor_riemannian"] = Field(
+        default="euclidean",
+        description=(
+            "euclidean is the Cartesian band of [Nudged Elastic Band]. "
+            "descriptor_riemannian measures the band in SOAP space."
+        ),
+    )
+    tikhonov_lambda: float = Field(
+        default=0.01,
+        ge=0,
+        description=(
+            "Damping added to the pullback metric J^T J, relative to its mean "
+            "eigenvalue. 0 takes the shrinkage estimate of "
+            "doi:10.1109/TSP.2010.2053029 instead."
+        ),
+    )
+    max_move: float = Field(
+        default=0.05,
+        gt=0,
+        description=(
+            "Largest displacement of one atom in one band step, in Angstrom. "
+            "The descriptor band does not read [Optimizer] max_move."
+        ),
+    )
+    cutoff_radius: float = Field(
+        default=4.0,
+        gt=0,
+        description="Radius of the SOAP neighbourhood, in Angstrom.",
+    )
+    density_width: float = Field(
+        default=0.3,
+        gt=0,
+        description="Width of the Gaussian on each neighbour, in Angstrom.",
+    )
+    max_radial: int = Field(
+        default=6, ge=1, description="Radial basis functions per species."
+    )
+    max_angular: int = Field(
+        default=4, ge=0, description="Highest angular momentum of the expansion."
+    )
+    smoothing_width: float = Field(
+        default=0.5,
+        description=(
+            "Width of the cosine that closes the cutoff, in Angstrom. The "
+            "descriptor band takes 0.5 only."
+        ),
+    )
+    project_tangent_to_manifold: bool = Field(
+        default=True,
+        description=(
+            "Project the tangent onto the tangent space of the descriptor map. "
+            "The descriptor band always does; false is refused."
+        ),
+    )
+    geodesic_descriptor_init: bool = Field(
+        default=False,
+        description=(
+            "Start from a geodesic in descriptor space. The band starts from "
+            "the [Nudged Elastic Band] initializer; true is refused."
+        ),
+    )
+
+    @model_validator(mode="after")
+    def refuse_what_the_descriptor_band_cannot_do(self):
+        if self.soap_neb_mode == "euclidean":
+            return self
+        if self.smoothing_width != 0.5:
+            raise ValueError("descriptor_riemannian takes smoothing_width = 0.5 only")
+        if not self.project_tangent_to_manifold:
+            raise ValueError(
+                "descriptor_riemannian needs project_tangent_to_manifold = true"
+            )
+        if self.geodesic_descriptor_init:
+            raise ValueError(
+                "descriptor_riemannian needs geodesic_descriptor_init = false"
+            )
+        return self
+
+
 class LanczosConfig(BaseModel):
     model_config = ConfigDict(use_attribute_docstrings=True)
 
@@ -2979,16 +3215,20 @@ class HessianConfig(BaseModel):
     zero_freq_value: float = Field(
         default=1e-6, description="The value assigned to zero frequencies."
     )
-    fd_scheme: Literal[
-        "one_sided", "central", "fourth", "fourth_order", "central4"
+    fd_scheme: Optional[
+        Literal["one_sided", "central", "fourth", "fourth_order", "central4"]
     ] = Field(
-        default="one_sided",
+        default=None,
         description=(
-            "Finite-difference stencil of the assembled Hessian and of the"
-            " Lanczos and Davidson Hessian-vector products: one_sided,"
-            " central, or fourth (fourth_order, central4). min_mode_method ="
-            " xtsci takes forward differences for one_sided and central"
-            " differences for central and fourth."
+            "Finite-difference stencil of the assembled Hessian: one_sided,"
+            " central, or fourth (fourth_order, central4). When it is not set,"
+            " the instanton and line-integral tunnelling jobs use central and"
+            " every other job one_sided."
+            " Lanczos and Davidson Hessian-vector products use the"
+            " fourth-order stencil for fourth, and forward differences for"
+            " one_sided and central. min_mode_method = xtsci takes forward"
+            " differences for one_sided and central differences for central"
+            " and fourth."
         ),
     )
     write_modes: bool = Field(
@@ -3016,10 +3256,6 @@ class LinebConfig(BaseModel):
         allow_inf_nan=False,
         json_schema_extra={
             "allOf": [
-                {
-                    "if": {"required": ["adjacent_alignment"], "properties": {"adjacent_alignment": {"const": True}}},
-                    "then": {"required": ["molecular"], "properties": {"molecular": {"const": True}}},
-                },
                 {
                     "if": {"required": ["image_hessian_step"], "properties": {"image_hessian_step": {"exclusiveMinimum": 0}}},
                     "then": {"required": ["interpolated_hessian"], "properties": {"interpolated_hessian": {"const": True}}},
@@ -3108,15 +3344,19 @@ class LinebConfig(BaseModel):
     molecular: bool = Field(
         default=False,
         description=(
-            "false expands atom masses to coordinates. true uses molecule"
-            " alignment and needs every atom free."
+            "false expands atom masses to coordinates. true is for a free"
+            " molecule: it takes out rotation and translation by a fit of each"
+            " image to the one before it (see adjacent_alignment), and needs"
+            " every atom free."
         ),
     )
     adjacent_alignment: bool = Field(
-        default=False,
+        default=True,
         description=(
-            "With molecular = true, false fits every image to the first image"
-            " and true fits each image to its neighbour along the band."
+            "With molecular = true, true fits each image to the one before it"
+            " and false fits every image to the first one. false gives too large"
+            " an action and too low a rate for a molecule that turns far along"
+            " the band. The key does nothing with molecular = false."
         ),
     )
 
@@ -3124,12 +3364,6 @@ class LinebConfig(BaseModel):
     def validate_image_hessian_step(self):
         if self.image_hessian_step > 0 and not self.interpolated_hessian:
             raise ValueError("image_hessian_step requires interpolated_hessian")
-        return self
-
-    @model_validator(mode="after")
-    def validate_adjacent_alignment(self):
-        if self.adjacent_alignment and not self.molecular:
-            raise ValueError("adjacent_alignment requires molecular")
         return self
 
     @validator("beads")
@@ -3461,6 +3695,94 @@ class InstantonConfig(BaseModel):
     )
 
 
+class LineIntegralTunnelingConfig(BaseModel):
+    model_config = ConfigDict(use_attribute_docstrings=True)
+
+    reactant_filename: str = Field(
+        default="reactant.con", description="Reactant minimum."
+    )
+    saddle_filename: str = Field(
+        default="saddle.con", description="First-order saddle."
+    )
+    mep_filename: str = Field(
+        default="neb.con",
+        description="Multi-frame minimum-energy path crossing the saddle.",
+    )
+    images: int = Field(
+        default=10, ge=3, description="Images on each optimal tunnelling path."
+    )
+    replicas: int = Field(
+        default=128,
+        ge=4,
+        description="Equally spaced imaginary-time replicas for HQTST.",
+    )
+    energy_offset: float = Field(
+        default=0.01,
+        gt=0.0,
+        description="First path energy below the saddle, in eV.",
+    )
+    lowest_temperature: float = Field(
+        default=50.0,
+        gt=0.0,
+        description="Lowest requested continuation temperature, in K.",
+    )
+    energy_step: float = Field(
+        default=0.01,
+        gt=0.0,
+        description="Maximum energy decrease between continuation paths, in eV.",
+    )
+    log_rate_tolerance: float = Field(
+        default=0.5,
+        gt=0.0,
+        description="Largest allowed change in ln(k) between continuation paths.",
+    )
+    spring: float = Field(
+        default=20.0,
+        gt=0.0,
+        description="LI-NEB spacing spring constant, in inverse Angstrom squared.",
+    )
+    contour: float = Field(
+        default=1000.0,
+        gt=0.0,
+        description="Endpoint energy-contour parameter, in inverse eV Angstrom.",
+    )
+    force_tolerance: float = Field(
+        default=0.01,
+        gt=0.0,
+        description="Largest interior perpendicular or endpoint force.",
+    )
+    max_iterations: int = Field(
+        default=5000, ge=1, description="LI-NEB optimizer iterations."
+    )
+    li_neb_time_step: float = Field(
+        default=0.01,
+        gt=0.0,
+        description="Velocity-projection velocity Verlet step.",
+    )
+    period_tolerance: float = Field(
+        default=0.01,
+        gt=0.0,
+        description=(
+            "Absolute tolerance for the imaginary-time period quadrature, "
+            "in the internal mass-weighted time unit."
+        ),
+    )
+    determinant_estimated_error: float = Field(
+        default=0.1,
+        gt=0.0,
+        description=(
+            "Stopping target for the estimated ln k error from the stochastic "
+            "ring and reactant log-determinants; not a certified error bound."
+        ),
+    )
+    optimizer: Literal[
+        "velocity_verlet", "fire", "lbfgs", "cg", "qm", "sd", "xtsci"
+    ] = Field(
+        default="velocity_verlet",
+        description="LI-NEB optimizer; velocity_verlet is the paper default.",
+    )
+
+
 class DynamicsConfig(BaseModel):
     model_config = ConfigDict(use_attribute_docstrings=True)
 
@@ -3708,11 +4030,15 @@ class Config(BaseModel):
     paths: PathsConfig
     dimer: DimerConfig
     neb: NudgedElasticBandConfig
+    soap_neb: SoapNebConfig = Field(default_factory=SoapNebConfig)
     lanczos: LanczosConfig
     davidson: DavidsonConfig
     hessian: HessianConfig
     instanton: InstantonConfig = Field(default_factory=InstantonConfig)
     lineb: LinebConfig = Field(default_factory=LinebConfig)
+    line_integral_tunneling: LineIntegralTunnelingConfig = Field(
+        default_factory=LineIntegralTunnelingConfig
+    )
     communicator: CommunicatorConfig
     process_search: ProcessSearchConfig
     prefactor: PrefactorConfig

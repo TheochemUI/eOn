@@ -1,6 +1,7 @@
 #include "eon/QuantumFreeEnergy.h"
 
 #include "eon/Hessian.h"
+#include "eon/SafeMath.h"
 #include "eon/Tunneling.h"
 
 #include <Eigen/Eigenvalues>
@@ -11,16 +12,6 @@
 
 namespace eonc {
 namespace {
-
-double lnTwoSinh(double x) {
-  if (!(x > 0.0) || !std::isfinite(x)) {
-    throw std::invalid_argument("the sinh argument must be positive");
-  }
-  if (x > 16.0) {
-    return x + std::log1p(-std::exp(-2.0 * x));
-  }
-  return std::log(2.0 * std::sinh(x));
-}
 
 Eigen::VectorXi mobileAtoms(const Matter &matter) {
   const long n = matter.numberOfAtoms();
@@ -120,7 +111,10 @@ double harmonicModeFreeEnergy(double hbarOmegaEv, double temperature) {
     return 0.5 * hbarOmegaEv;
   }
   const double x = hbarOmegaEv / (2.0 * tunneling::kBoltzmann * temperature);
-  return tunneling::kBoltzmann * temperature * lnTwoSinh(x);
+  if (!(x > 0.0) || !std::isfinite(x)) {
+    throw std::invalid_argument("the sinh argument must be positive");
+  }
+  return tunneling::kBoltzmann * temperature * safemath::log_two_sinh(x);
 }
 
 Eigen::VectorXd complementEigenvalues(const Eigen::MatrixXd &hessian,

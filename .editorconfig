@@ -1,0 +1,29 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 2
+
+[*.{py,rs}]
+indent_size = 4
+
+[*.md]
+trim_trailing_whitespace = false
+
+[{Makefile,Makefile.*,*.mk}]
+indent_style = tab
+
+# A blank context line of a unified diff is one space.
+[*.{diff,patch}]
+trim_trailing_whitespace = false
+insert_final_newline = unset
+
+# Input decks and recorded output are compared as they are.
+[*.{con,convel,dat,orig,approved.txt}]
+end_of_line = unset
+trim_trailing_whitespace = false
+insert_final_newline = unset

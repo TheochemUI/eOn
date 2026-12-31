@@ -454,6 +454,63 @@ Nudged Elastic Band:
 
 ################################################################################
 
+SOAP NEB:
+
+    options:
+
+        # descriptor_riemannian measures the band in SOAP space and needs a
+        # client built with rgsaddle 2.0.0 or newer.
+        soap_neb_mode:
+            kind: string
+            default: euclidean
+            values:
+                - euclidean
+                - descriptor_riemannian
+
+        # Relative to the mean eigenvalue of J^T J; 0 takes the shrinkage
+        # estimate.
+        tikhonov_lambda:
+            kind: float
+            default: 0.01
+
+        # Angstrom, the largest displacement of one atom in one band step.
+        max_move:
+            kind: float
+            default: 0.05
+
+        cutoff_radius:
+            kind: float
+            default: 4.0
+
+        density_width:
+            kind: float
+            default: 0.3
+
+        max_radial:
+            kind: int
+            default: 6
+
+        max_angular:
+            kind: int
+            default: 4
+
+        # The descriptor band takes 0.5 only.
+        smoothing_width:
+            kind: float
+            default: 0.5
+
+        # The descriptor band always projects; false is refused.
+        project_tangent_to_manifold:
+            kind: boolean
+            default: True
+
+        # true is refused: the band starts from the initializer path.
+        geodesic_descriptor_init:
+            kind: boolean
+            default: False
+
+################################################################################
+
 Distributed Replica:
 
     options:
@@ -1203,10 +1260,12 @@ Hessian:
 
         fd_scheme:
             kind: string
-            default: one_sided
-            # one_sided (default), central, or fourth (fourth_order,
-            # central4). fourth is a real fourth-order central stencil
-            # for the assembled Hessian and for Lanczos/Davidson products.
+            default: ""
+            # one_sided, central, or fourth (fourth_order, central4). Empty
+            # is central for the instanton and line-integral tunnelling jobs
+            # and one_sided for every other one. fourth is a real fourth-order
+            # central stencil for the assembled Hessian and for
+            # Lanczos/Davidson products.
 
         resume:
             kind: bool
@@ -1498,6 +1557,103 @@ Instanton:
 
 ################################################################################
 
+Line Integral Tunneling:
+    options:
+        # Reactant minimum.
+        reactant_filename:
+            kind: string
+            default: reactant.con
+
+        # First-order saddle.
+        saddle_filename:
+            kind: string
+            default: saddle.con
+
+        # Multi-frame minimum-energy path crossing the saddle.
+        mep_filename:
+            kind: string
+            default: neb.con
+
+        # Images on each optimal tunnelling path, at least 3.
+        images:
+            kind: int
+            default: 10
+
+        # Equally spaced imaginary-time replicas for HQTST, at least 4.
+        replicas:
+            kind: int
+            default: 128
+
+        # First path energy below the saddle, eV.
+        energy_offset:
+            kind: float
+            default: 0.01
+
+        # Lowest requested continuation temperature, K.
+        lowest_temperature:
+            kind: float
+            default: 50.0
+
+        # Maximum energy decrease between continuation paths, eV.
+        energy_step:
+            kind: float
+            default: 0.01
+
+        # Largest allowed change in ln(k) between continuation paths.
+        log_rate_tolerance:
+            kind: float
+            default: 0.5
+
+        # LI-NEB spacing spring constant, inverse Angstrom squared.
+        spring:
+            kind: float
+            default: 20.0
+
+        # Endpoint energy-contour parameter, inverse eV Angstrom.
+        contour:
+            kind: float
+            default: 1000.0
+
+        # Largest interior perpendicular or endpoint force.
+        force_tolerance:
+            kind: float
+            default: 0.01
+
+        # LI-NEB optimizer iterations.
+        max_iterations:
+            kind: int
+            default: 5000
+
+        # Velocity-projection velocity Verlet step.
+        li_neb_time_step:
+            kind: float
+            default: 0.01
+
+        # Absolute tolerance of the imaginary-time period quadrature, internal time unit.
+        period_tolerance:
+            kind: float
+            default: 0.01
+
+        # Stopping target for the estimated ln k error of the stochastic log-determinants; not a certified bound.
+        determinant_estimated_error:
+            kind: float
+            default: 0.1
+
+        # LI-NEB optimizer; velocity_verlet is the paper default.
+        optimizer:
+            kind: string
+            default: velocity_verlet
+            values:
+                - velocity_verlet
+                - fire
+                - lbfgs
+                - cg
+                - qm
+                - sd
+                - xtsci
+
+################################################################################
+
 Lineb:
 
     options:
@@ -1604,17 +1760,20 @@ Lineb:
             kind: int
             default: 0
 
-        # false: expand atom masses to coordinates. true: molecule alignment;
-        # every atom must be free.
+        # false: expand atom masses to coordinates. true: a free molecule, each
+        # image is fitted to the one before it (see adjacent_alignment); every
+        # atom must be free.
         molecular:
             kind: bool
             default: false
 
-        # With molecular = true: false fits every image to the first image,
-        # true fits each image to its neighbour along the band.
+        # With molecular = true: true fits each image to the one before it,
+        # false fits every image to the first one. false gives too large an
+        # action for a molecule that turns far along the band. Without
+        # molecular the key does nothing.
         adjacent_alignment:
             kind: bool
-            default: false
+            default: true
 
         search_model:
             kind: string
@@ -2613,6 +2772,105 @@ ZBLPot:
         cut_global:
             kind: float
             default: 2.5
+
+################################################################################
+
+GPRPot:
+    options:
+        # Exactly one of model_path and training_path is set.
+        model_path:
+            kind: string
+            default: ""
+
+        training_path:
+            kind: string
+            default: ""
+
+        library_path:
+            kind: string
+            default: ""
+
+        process:
+            kind: string
+            default: "gaussian"
+            values:
+                - gaussian
+                - student_t
+
+        fit_objective:
+            kind: string
+            default: "maximum_a_posteriori"
+            values:
+                - maximum_a_posteriori
+                - marginal_likelihood
+
+        prior_mean:
+            kind: string
+            default: "constant"
+            values:
+                - constant
+                - zbl
+                - morse
+
+        likelihood_noise_variance:
+            kind: float
+            default: 0.0001
+
+        max_iterations:
+            kind: int
+            default: 400
+
+        function_tolerance:
+            kind: float
+            default: 0.001
+
+        solution_tolerance:
+            kind: float
+            default: 0.001
+
+        student_t_shape:
+            kind: float
+            default: 1.0e-20
+
+        student_t_scale:
+            kind: float
+            default: 1.0e-20
+
+        frozen_activation_radius:
+            kind: float
+            default: 0.0
+
+        rff_features:
+            kind: int
+            default: 0
+
+        rff_force_tolerance_fraction:
+            kind: float
+            default: 0.0
+
+        use_rigid_null_deflation:
+            kind: boolean
+            default: False
+
+        posterior_solver:
+            kind: string
+            default: "library_default"
+            values:
+                - library_default
+                - hs_svd
+                - cholesky
+
+        jitter_variance:
+            kind: float
+            default: 0.0001
+
+        answer_outside_support:
+            kind: boolean
+            default: False
+
+        predict_variance:
+            kind: boolean
+            default: True
 
 ################################################################################
 

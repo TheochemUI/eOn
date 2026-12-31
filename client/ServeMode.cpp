@@ -25,6 +25,7 @@
  */
 
 #include "eon/ServeMode.h"
+#include "eon/CellEdges.h"
 #include "eon/EonLogger.h"
 #include "eon/Potential.h"
 #include "eon/ServeRpcServer.h"
@@ -45,6 +46,11 @@ ForceCallback makeForceCallback(std::shared_ptr<Potential> pot) {
                                 const int *atomicNrs, double *forces,
                                 double *energy, const double *box) {
     double variance = 0.0;
+    Matrix3d cell;
+    if (box != nullptr && !pot->forwardsStoredCell()) {
+      cell = turnNegativeEdges(Matrix3d::Map(box)).cell;
+      box = cell.data();
+    }
     pot->force(nAtoms, positions, atomicNrs, forces, energy, &variance, box);
   };
 }

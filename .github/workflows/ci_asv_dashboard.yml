@@ -234,4 +234,5 @@ jobs:
         with:
           name: asv-html
           path: src/.asv/html/
+          include-hidden-files: true
           retention-days: 30

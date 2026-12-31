@@ -1,0 +1,1 @@
+`ln_k_wkb_path_per_s` in `rate_instanton.dat` stays finite when the reactant mode has hbar omega above 1420 k_B T, for example 0.4 eV below 3.3 K. The hyperbolic sine in the reactant partition function overflowed there, and the column was infinite.

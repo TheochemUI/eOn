@@ -11,11 +11,12 @@
 */
 #pragma once
 
+#include "BandSession.h"
 #include "Eigen.h"
 #include "Parameters.h"
 
+#include <array>
 #include <cstdint>
-#include <string>
 #include <vector>
 
 struct RgsaddleBand;
@@ -26,20 +27,24 @@ class NudgedElasticBand;
 
 /// One rgsaddle band step. Matter owns positions; the session owns the
 /// projected-force assembly and the inner stepper.
-class XtsciBand {
+class XtsciBand final : public BandSession {
 public:
+  /// Throws std::invalid_argument for a band that carries() turns down.
   XtsciBand(NudgedElasticBand &neb, const Parameters &params);
-  ~XtsciBand();
+  ~XtsciBand() override;
 
-  XtsciBand(const XtsciBand &) = delete;
-  XtsciBand &operator=(const XtsciBand &) = delete;
+  /// True when the session assembles the force that eOn projects for
+  /// `options`: a uniform spring, the improved tangent, the doubly nudged
+  /// force with its switching function, and every fixed atom held on all
+  /// three axes at one place in every image. A solid-state band with a
+  /// climbing image needs rgsaddle 0.6.0. An eOn optimizer steps any other
+  /// band.
+  [[nodiscard]] static bool carries(const NudgedElasticBand &neb,
+                                    const neb_options_t &options);
 
-  /// Copy the current path into the session.
-  void syncFromPath();
-  /// Drop stepper history after a host reparameterization.
-  void reset();
-  /// Assemble the band force and take one stepper step.
-  void step(double maxMove);
+  void syncFromPath() override;
+  void reset() override;
+  void step(double maxMove) override;
 
 private:
   friend int xtsciBandSurface(void *user, void *request);
@@ -53,17 +58,14 @@ private:
 
   NudgedElasticBand *m_neb;
   RgsaddleBand *m_band{nullptr};
-  std::vector<double> m_springKs;
   std::vector<double> m_cell;
+  std::vector<std::array<int, 3>> m_cellSign;
   std::vector<AtomMatrix> m_fixed;
   double m_maxMove{0.2};
   // The band carries one cell per image (NEB solid_state).
   bool m_solid{false};
   // [Main] parallel: the surface evaluates its images on the image pool.
   bool m_threads{false};
-  // Reason from the last solid-state trial cell the minimum-image check
-  // refused. Empty when that callback did not refuse a cell.
-  std::string m_surfaceError;
 };
 
 } // namespace eonc

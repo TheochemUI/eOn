@@ -1,0 +1,1 @@
+An atom fixed on one or two axes keeps those coordinates in a nudged elastic band. The spring force moved it along its fixed axes. The net force is removed only along the axes on which no atom is fixed.

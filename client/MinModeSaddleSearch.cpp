@@ -354,7 +354,14 @@ MinModeSaddleSearch::MinModeSaddleSearch(std::shared_ptr<Matter> matterPassed,
   eonc::requirePrfoRefine(params);
   reactantEnergy = reactantEnergyPassed;
   mode = modePassed;
-  initialTangent_ = modePassed;
+  // Without a direction Lanczos, Davidson and the classic dimer report a
+  // curvature of zero, and the translation then relaxes to a minimum.
+  if (!eonc::helpers::movesFreeAxes(*matter, mode)) {
+    mode = eonc::helpers::randomDirection(*matter);
+    QUILL_LOG_WARNING(log, "[Saddle Search] no start direction given, the "
+                           "search starts along a random one");
+  }
+  initialTangent_ = mode;
   status = STATUS_GOOD;
   iteration = 0;
 

@@ -86,9 +86,9 @@ def test_readcon_version_and_chemfiles_status():
     """Record readcon pin; eOn server I/O does not require chemfiles extra."""
     ver = getattr(readcon, "__version__", None)
     assert ver is not None
-    # Lockstep with the C++ wrap: readcon-core 0.20.0.
+    # Releases from 0.25 on write the CON version of the C++ wrap.
     parts = _version_tuple(ver)
-    assert parts >= (0, 20, 0), ver
+    assert parts >= (0, 25, 0), ver
     has_cf = readcon.has_chemfiles_support()
     # Default install (no [chemfiles] extra): False. Document either way.
     assert isinstance(has_cf, bool)

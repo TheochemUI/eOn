@@ -12,6 +12,7 @@
 #include "eon/ParametersJSON.h"
 #include "eon/ChemfilesIO.h"
 #include "eon/HelperFunctions.h"
+#include "eon/LineIntegralTunneling.h"
 #include "eon/PIQTST.h"
 #include "eon/Parameters.h"
 #include "eon/ParametersINI.h"
@@ -256,6 +257,23 @@ json to_json(const Parameters &p) {
     };
   }
 
+  // [SOAP NEB]
+  {
+    const auto &soap = ParametersLoadAccess::neb_options(p).soap;
+    j["SOAP NEB"] = {
+        {"soap_neb_mode", soap.mode},
+        {"tikhonov_lambda", soap.damping},
+        {"project_tangent_to_manifold", soap.project_tangent},
+        {"geodesic_descriptor_init", soap.geodesic_init},
+        {"max_move", soap.max_move},
+        {"cutoff_radius", soap.cutoff},
+        {"smoothing_width", soap.smoothing_width},
+        {"density_width", soap.density_width},
+        {"max_radial", soap.max_radial},
+        {"max_angular", soap.max_angular},
+    };
+  }
+
   // [Dimer]
   j["Dimer"] = {
       {"rotation_angle", ParametersLoadAccess::dimer_options(p).rotation_angle},
@@ -331,12 +349,16 @@ json to_json(const Parameters &p) {
       {"phva_atoms", ParametersLoadAccess::hessian_options(p).phva_atoms},
       {"zero_freq_value",
        ParametersLoadAccess::hessian_options(p).zero_freq_value},
-      {"fd_scheme", ParametersLoadAccess::hessian_options(p).fd_scheme},
       {"resume", ParametersLoadAccess::hessian_options(p).resume},
       {"checkpoint_path",
        ParametersLoadAccess::hessian_options(p).checkpoint_path},
       {"write_modes", ParametersLoadAccess::hessian_options(p).write_modes},
   };
+  // Left out when not set, so that a reload still gets the job's own default.
+  if (!ParametersLoadAccess::hessian_options(p).fd_scheme.empty()) {
+    j["Hessian"]["fd_scheme"] =
+        ParametersLoadAccess::hessian_options(p).fd_scheme;
+  }
 
   // [Instanton]
   {
@@ -394,6 +416,29 @@ json to_json(const Parameters &p) {
   }
 
   // [Lineb] is projected from schema/eon_params.capnp.
+  // [Line Integral Tunneling]
+  {
+    const auto &o = ParametersLoadAccess::line_integral_tunneling_options(p);
+    j["Line Integral Tunneling"] = {
+        {"reactant_filename", o.reactant_filename},
+        {"saddle_filename", o.saddle_filename},
+        {"mep_filename", o.mep_filename},
+        {"images", o.images},
+        {"replicas", o.replicas},
+        {"energy_offset", o.energy_offset},
+        {"lowest_temperature", o.lowest_temperature},
+        {"energy_step", o.energy_step},
+        {"log_rate_tolerance", o.log_rate_tolerance},
+        {"spring", o.spring},
+        {"contour", o.contour},
+        {"force_tolerance", o.force_tolerance},
+        {"max_iterations", o.max_iterations},
+        {"li_neb_time_step", o.li_neb_time_step},
+        {"period_tolerance", o.period_tolerance},
+        {"determinant_estimated_error", o.determinant_estimated_error},
+        {"optimizer", o.optimizer},
+    };
+  }
 
   // [Debug]
   j["Debug"] = {
@@ -797,6 +842,22 @@ void from_json(const json &j, Parameters &p) {
     }
   }
 
+  // [SOAP NEB]
+  if (j.contains("SOAP NEB")) {
+    auto &s = j.at("SOAP NEB");
+    auto &soap = ParametersLoadAccess::neb_options(p).soap;
+    JSON_OPT(s, "soap_neb_mode", soap.mode);
+    JSON_OPT(s, "tikhonov_lambda", soap.damping);
+    JSON_OPT(s, "project_tangent_to_manifold", soap.project_tangent);
+    JSON_OPT(s, "geodesic_descriptor_init", soap.geodesic_init);
+    JSON_OPT(s, "max_move", soap.max_move);
+    JSON_OPT(s, "cutoff_radius", soap.cutoff);
+    JSON_OPT(s, "smoothing_width", soap.smoothing_width);
+    JSON_OPT(s, "density_width", soap.density_width);
+    JSON_OPT(s, "max_radial", soap.max_radial);
+    JSON_OPT(s, "max_angular", soap.max_angular);
+  }
+
   // [Dimer]
   if (j.contains("Dimer")) {
     auto &s = j.at("Dimer");
@@ -1046,6 +1107,31 @@ void from_json(const json &j, Parameters &p) {
     JSON_OPT(s, "pi_recrossing_time", o.pi_recrossing_time);
     JSON_OPT(s, "pi_recrossing_spacing", o.pi_recrossing_spacing);
     eonc::piqtst::validateOptions(o);
+  }
+
+  // [Line Integral Tunneling]
+  if (j.contains("Line Integral Tunneling")) {
+    const auto &s = j.at("Line Integral Tunneling");
+    auto &o = ParametersLoadAccess::line_integral_tunneling_options(p);
+    JSON_OPT(s, "reactant_filename", o.reactant_filename);
+    JSON_OPT(s, "saddle_filename", o.saddle_filename);
+    JSON_OPT(s, "mep_filename", o.mep_filename);
+    JSON_OPT(s, "images", o.images);
+    JSON_OPT(s, "replicas", o.replicas);
+    JSON_OPT(s, "energy_offset", o.energy_offset);
+    JSON_OPT(s, "lowest_temperature", o.lowest_temperature);
+    JSON_OPT(s, "energy_step", o.energy_step);
+    JSON_OPT(s, "log_rate_tolerance", o.log_rate_tolerance);
+    JSON_OPT(s, "spring", o.spring);
+    JSON_OPT(s, "contour", o.contour);
+    JSON_OPT(s, "force_tolerance", o.force_tolerance);
+    JSON_OPT(s, "max_iterations", o.max_iterations);
+    JSON_OPT(s, "li_neb_time_step", o.li_neb_time_step);
+    JSON_OPT(s, "period_tolerance", o.period_tolerance);
+    JSON_OPT(s, "determinant_estimated_error", o.determinant_estimated_error);
+    JSON_OPT(s, "optimizer", o.optimizer);
+    o.optimizer = lowerCopy(o.optimizer);
+    eonc::tunneling::validateOptions(o);
   }
 
   // The ini loader derives these from the femtosecond inputs whether or

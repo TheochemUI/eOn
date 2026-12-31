@@ -1,0 +1,1 @@
+The corpus `readcon.db` uses readcon-db 0.4 on both sides. It keeps every digit of an appended frame, where 0.1.6 rounded to six decimals. A corpus of an earlier release stays readable and grows on. eOn 3.9.0 and older still read the frames that they stored in it, and stop with an error at a frame that this release has added.

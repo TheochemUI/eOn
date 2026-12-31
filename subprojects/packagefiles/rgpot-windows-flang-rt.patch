@@ -1,8 +1,8 @@
 --- a/meson.build
 +++ b/meson.build
-@@ -287,6 +287,22 @@
-             endif
-         endforeach
+@@ -546,6 +546,22 @@ if has_fortran or _dftd_needs_fortran
+             'gfortran_runtime=compiler-file: the compiler did not print an absolute gfortran library path. Use auto or linker-name.',
+         )
      endif
 +    # Meson 1.12 passes -Werror=implicit-function-declaration to flang-new.
 +    # flang 19 rejects that flag, so find_library never sees the runtime

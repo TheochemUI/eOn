@@ -15,12 +15,11 @@
 #include "eon/HelperFunctions.h"
 #include "eon/SafeMath.h"
 
-#include <rgsaddle.h>
+#include "RgsaddleStatus.h"
 
 #include <algorithm>
 #include <cmath>
 #include <stdexcept>
-#include <string>
 #include <vector>
 
 namespace eonc {
@@ -73,15 +72,6 @@ rgsaddle_status_t surfaceCallback(void *user, rgsaddle_surface_request_t *req) {
   }
 }
 
-void checkStatus(int rc, const char *what) {
-  if (rc == RGSADDLE_OK) {
-    return;
-  }
-  throw std::runtime_error(
-      std::string(what) + ": " +
-      rgsaddle_status_name(static_cast<rgsaddle_status_t>(rc)));
-}
-
 } // namespace
 
 XtsciMinMode::XtsciMinMode(std::shared_ptr<Matter> matter,
@@ -99,7 +89,7 @@ void XtsciMinMode::compute(std::shared_ptr<Matter> matter,
     throw std::runtime_error("xtsci min-mode requires a geometry");
   }
   rgsaddle_version_t stamp{};
-  checkStatus(rgsaddle_abi_stamp(&stamp), "rgsaddle_abi_stamp");
+  checkRgsaddle(rgsaddle_abi_stamp(&stamp), "rgsaddle_abi_stamp");
   if (stamp.major != RGSADDLE_ABI_MAJOR) {
     throw std::runtime_error("incompatible rgsaddle ABI");
   }
@@ -178,8 +168,8 @@ void XtsciMinMode::compute(std::shared_ptr<Matter> matter,
     }
     m_sessionAtoms = nAtoms;
   } else if (initialDirection != m_eigenvector) {
-    checkStatus(rgsaddle_minmode_set_mode(m_session, initialDirection.data()),
-                "rgsaddle_minmode_set_mode");
+    checkRgsaddle(rgsaddle_minmode_set_mode(m_session, initialDirection.data()),
+                  "rgsaddle_minmode_set_mode");
   }
   const AtomMatrix gradient = -matter->getForces();
 #if RGSADDLE_ABI_MINOR >= 22
@@ -187,15 +177,15 @@ void XtsciMinMode::compute(std::shared_ptr<Matter> matter,
   // translations. eOn's dimer starts each rotation afresh; the reset
   // drops that history and keeps the mode.
   if (!lanczos) {
-    checkStatus(rgsaddle_minmode_reset(m_session), "rgsaddle_minmode_reset");
+    checkRgsaddle(rgsaddle_minmode_reset(m_session), "rgsaddle_minmode_reset");
   }
 #endif
-  checkStatus(
+  checkRgsaddle(
       rgsaddle_minmode_set_position(m_session, saved.data(), gradient.data()),
       "rgsaddle_minmode_set_position");
   const int rc =
       xts_minmode_estimate(m_session, surfaceCallback, &ctx, &report);
-  checkStatus(rc, "rgsaddle_minmode_estimate");
+  checkRgsaddle(rc, "rgsaddle_minmode_estimate");
 #if RGSADDLE_ABI_MINOR >= 22
   // From minor 22 a Lanczos estimate is one Hessian action and the host
   // repeats it. The loop stops as eOn's Lanczos does: the curvature
@@ -210,13 +200,14 @@ void XtsciMinMode::compute(std::shared_ptr<Matter> matter,
         eonc::safemath::safe_div(std::fabs(report.curvature - m_eigenvalue),
                                  std::fabs(m_eigenvalue), 1.0) <= lz.tolerance;
     if (early) {
-      checkStatus(rgsaddle_minmode_set_mode(m_session, initialDirection.data()),
-                  "rgsaddle_minmode_set_mode");
+      checkRgsaddle(
+          rgsaddle_minmode_set_mode(m_session, initialDirection.data()),
+          "rgsaddle_minmode_set_mode");
     }
     int32_t rotations = report.rotations;
     for (long k = 1; !early && k < std::max(1L, lz.max_iterations); ++k) {
       const double previous = report.curvature;
-      checkStatus(
+      checkRgsaddle(
           xts_minmode_estimate(m_session, surfaceCallback, &ctx, &report),
           "rgsaddle_minmode_estimate");
       rotations += report.rotations;
@@ -228,8 +219,8 @@ void XtsciMinMode::compute(std::shared_ptr<Matter> matter,
     report.rotations = rotations;
   }
 #endif
-  checkStatus(rgsaddle_minmode_mode(m_session, mode.data()),
-              "rgsaddle_minmode_mode");
+  checkRgsaddle(rgsaddle_minmode_mode(m_session, mode.data()),
+                "rgsaddle_minmode_mode");
 #else
   RgsaddleMinMode *session = rgsaddle_minmode_create(
       &config, nAtoms, saved.data(), initialDirection.data());
@@ -239,8 +230,8 @@ void XtsciMinMode::compute(std::shared_ptr<Matter> matter,
   const int rc = rgsaddle_minmode_step(session, surfaceCallback, &ctx, &report);
   const int modeRc = rgsaddle_minmode_mode(session, mode.data());
   rgsaddle_minmode_free(session);
-  checkStatus(rc, "rgsaddle_minmode_step");
-  checkStatus(modeRc, "rgsaddle_minmode_mode");
+  checkRgsaddle(rc, "rgsaddle_minmode_step");
+  checkRgsaddle(modeRc, "rgsaddle_minmode_mode");
 #endif
   m_eigenvector = AtomMatrix::Map(mode.data(), nAtoms, 3);
   m_eigenvector = m_eigenvector.array() * matter->getFree().array();
@@ -252,8 +243,8 @@ void XtsciMinMode::compute(std::shared_ptr<Matter> matter,
   }
 #if RGSADDLE_ABI_MINOR >= 5
   if (m_session != nullptr && modeNorm > 1.0e-14) {
-    checkStatus(rgsaddle_minmode_set_mode(m_session, m_eigenvector.data()),
-                "rgsaddle_minmode_set_mode");
+    checkRgsaddle(rgsaddle_minmode_set_mode(m_session, m_eigenvector.data()),
+                  "rgsaddle_minmode_set_mode");
   }
 #endif
   m_eigenvalue = report.curvature;

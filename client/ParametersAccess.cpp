@@ -104,6 +104,10 @@ const Parameters::mopac_options_t &Parameters::mopac_options() const {
   return impl_->mopac_options_;
 }
 
+const Parameters::gpr_pot_options_t &Parameters::gpr_pot_options() const {
+  return impl_->gpr_pot_options_;
+}
+
 const Parameters::socket_nwchem_options_t &
 Parameters::socket_nwchem_options() const {
   return impl_->socket_nwchem_options_;
@@ -255,6 +259,11 @@ const Parameters::lineb_options_t &Parameters::lineb_options() const {
   return impl_->lineb_options_;
 }
 
+const Parameters::line_integral_tunneling_options_t &
+Parameters::line_integral_tunneling_options() const {
+  return impl_->line_integral_tunneling_options_;
+}
+
 void Parameters::set_mpi_client_comm(std::uintptr_t raw) {
   ensure_impl().potential_options_.MPIClientComm = raw;
 }
@@ -339,6 +348,15 @@ mopac_options_t &ParametersLoadAccess::mopac_options(Parameters &p) {
 const mopac_options_t &
 ParametersLoadAccess::mopac_options(const Parameters &p) {
   return p.impl_->mopac_options_;
+}
+
+gpr_pot_options_t &ParametersLoadAccess::gpr_pot_options(Parameters &p) {
+  return p.ensure_impl().gpr_pot_options_;
+}
+
+const gpr_pot_options_t &
+ParametersLoadAccess::gpr_pot_options(const Parameters &p) {
+  return p.impl_->gpr_pot_options_;
 }
 
 socket_nwchem_options_t &
@@ -660,6 +678,16 @@ lineb_options_t &ParametersLoadAccess::lineb_options(Parameters &p) {
 const lineb_options_t &
 ParametersLoadAccess::lineb_options(const Parameters &p) {
   return p.impl_->lineb_options_;
+}
+
+line_integral_tunneling_options_t &
+ParametersLoadAccess::line_integral_tunneling_options(Parameters &p) {
+  return p.ensure_impl().line_integral_tunneling_options_;
+}
+
+const line_integral_tunneling_options_t &
+ParametersLoadAccess::line_integral_tunneling_options(const Parameters &p) {
+  return p.impl_->line_integral_tunneling_options_;
 }
 
 } // namespace eonc

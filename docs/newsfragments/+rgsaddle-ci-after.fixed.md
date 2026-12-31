@@ -1,0 +1,1 @@
+On the rgsaddle band, `ci_after` and `ci_after_rel` are values of `[Optimizer] convergence_metric`, as on eOn's own band. The session compared them with the largest force component whatever the metric was, and so could start to climb too early. This needs rgsaddle 0.3.0 or newer.

@@ -72,6 +72,31 @@ inline void project_ssot_json_write(json &j, const Parameters &p) {
         {"search_model", o.search_model}
     };
   }
+  {
+    const auto &o = ParametersLoadAccess::gpr_pot_options(p);
+    j["GPRPot"] = {
+        {"model_path", o.model_path},
+        {"training_path", o.training_path},
+        {"library_path", o.library_path},
+        {"process", o.process},
+        {"fit_objective", o.fit_objective},
+        {"prior_mean", o.prior_mean},
+        {"likelihood_noise_variance", o.likelihood_noise_variance},
+        {"max_iterations", o.max_iterations},
+        {"function_tolerance", o.function_tolerance},
+        {"solution_tolerance", o.solution_tolerance},
+        {"student_t_shape", o.student_t_shape},
+        {"student_t_scale", o.student_t_scale},
+        {"frozen_activation_radius", o.frozen_activation_radius},
+        {"rff_features", o.rff_features},
+        {"rff_force_tolerance_fraction", o.rff_force_tolerance_fraction},
+        {"use_rigid_null_deflation", o.use_rigid_null_deflation},
+        {"posterior_solver", o.posterior_solver},
+        {"jitter_variance", o.jitter_variance},
+        {"answer_outside_support", o.answer_outside_support},
+        {"predict_variance", o.predict_variance}
+    };
+  }
 }
 
 inline void project_ssot_json_read(const json &j, Parameters &p) {
@@ -156,5 +181,29 @@ inline void project_ssot_json_read(const json &j, Parameters &p) {
     if (s.contains("image_hessian_step")) o.image_hessian_step = s.at("image_hessian_step").get<decltype(o.image_hessian_step)>();
     if (s.contains("adjacent_alignment")) o.adjacent_alignment = s.at("adjacent_alignment").get<decltype(o.adjacent_alignment)>();
     if (s.contains("search_model")) o.search_model = s.at("search_model").get<decltype(o.search_model)>();
+  }
+  if (j.contains("GPRPot")) {
+    auto &s = j.at("GPRPot");
+    auto &o = ParametersLoadAccess::gpr_pot_options(p);
+    if (s.contains("model_path")) o.model_path = s.at("model_path").get<decltype(o.model_path)>();
+    if (s.contains("training_path")) o.training_path = s.at("training_path").get<decltype(o.training_path)>();
+    if (s.contains("library_path")) o.library_path = s.at("library_path").get<decltype(o.library_path)>();
+    if (s.contains("process")) o.process = s.at("process").get<decltype(o.process)>();
+    if (s.contains("fit_objective")) o.fit_objective = s.at("fit_objective").get<decltype(o.fit_objective)>();
+    if (s.contains("prior_mean")) o.prior_mean = s.at("prior_mean").get<decltype(o.prior_mean)>();
+    if (s.contains("likelihood_noise_variance")) o.likelihood_noise_variance = s.at("likelihood_noise_variance").get<decltype(o.likelihood_noise_variance)>();
+    if (s.contains("max_iterations")) o.max_iterations = s.at("max_iterations").get<decltype(o.max_iterations)>();
+    if (s.contains("function_tolerance")) o.function_tolerance = s.at("function_tolerance").get<decltype(o.function_tolerance)>();
+    if (s.contains("solution_tolerance")) o.solution_tolerance = s.at("solution_tolerance").get<decltype(o.solution_tolerance)>();
+    if (s.contains("student_t_shape")) o.student_t_shape = s.at("student_t_shape").get<decltype(o.student_t_shape)>();
+    if (s.contains("student_t_scale")) o.student_t_scale = s.at("student_t_scale").get<decltype(o.student_t_scale)>();
+    if (s.contains("frozen_activation_radius")) o.frozen_activation_radius = s.at("frozen_activation_radius").get<decltype(o.frozen_activation_radius)>();
+    if (s.contains("rff_features")) o.rff_features = s.at("rff_features").get<decltype(o.rff_features)>();
+    if (s.contains("rff_force_tolerance_fraction")) o.rff_force_tolerance_fraction = s.at("rff_force_tolerance_fraction").get<decltype(o.rff_force_tolerance_fraction)>();
+    if (s.contains("use_rigid_null_deflation")) o.use_rigid_null_deflation = s.at("use_rigid_null_deflation").get<decltype(o.use_rigid_null_deflation)>();
+    if (s.contains("posterior_solver")) o.posterior_solver = s.at("posterior_solver").get<decltype(o.posterior_solver)>();
+    if (s.contains("jitter_variance")) o.jitter_variance = s.at("jitter_variance").get<decltype(o.jitter_variance)>();
+    if (s.contains("answer_outside_support")) o.answer_outside_support = s.at("answer_outside_support").get<decltype(o.answer_outside_support)>();
+    if (s.contains("predict_variance")) o.predict_variance = s.at("predict_variance").get<decltype(o.predict_variance)>();
   }
 }

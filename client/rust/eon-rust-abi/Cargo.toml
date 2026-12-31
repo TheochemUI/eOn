@@ -2,6 +2,7 @@
 name = "eon-rust-abi"
 version = "0.1.0"
 edition = "2021"
+license = "BSD-3-Clause"
 publish = false
 description = "One staticlib re-exporting the readcon-core, linkcell, and minimage C ABIs"
 
@@ -21,8 +22,11 @@ lto = false
 [dependencies]
 # default-features off: the client meson forwards no cargo features, and a
 # future default (chemfiles, cuda) must not appear only in this archive.
-readcon-core = { path = "../../../subprojects/readcon-core", default-features = false }
-linkcell = { path = "../../../subprojects/linkcell", features = ["capi", "parallel"] }
+# capi compiles the rkr_* symbols.
+readcon-core = { path = "../../../subprojects/readcon-core", default-features = false, features = ["capi"] }
+# librgpot builds its neighbour grid through the Cap'n Proto request of
+# linkcell and refuses a library without it.
+linkcell = { path = "../../../subprojects/linkcell", default-features = false, features = ["capi", "parallel", "request"] }
 minimage = { path = "../../../subprojects/minimage", features = ["capi"] }
 
 # linkcell depends on minimage from crates.io with the C ABI off. One path

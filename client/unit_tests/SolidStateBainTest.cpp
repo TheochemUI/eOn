@@ -34,7 +34,9 @@
 // runs the same band.
 #include "TestUtils.hpp"
 #include "catch2/catch_amalgamated.hpp"
+#include "eon/NEBSplineExtrema.h"
 #include "eon/NudgedElasticBand.h"
+#include "eon/SolidStateNEB.h"
 
 #include <algorithm>
 #include <cmath>
@@ -184,6 +186,34 @@ TEST_CASE("LatticeLJ stress is the strain derivative of its energy",
   }
 }
 
+TEST_CASE("the cell force under pressure is the slope of the enthalpy",
+          "[neb][solid_state][bain]") {
+  const Parameters params;
+  const auto pot = std::make_shared<LatticeLJ>();
+  eonc::Matter reactant(pot, params);
+  eonc::Matter image(pot, params);
+  place(reactant, kBccA, kBccA);
+  place(image, 1.02 * kFccA, 0.93 * kFccC);
+  const double pressure = 2.0, jacobian = 1.7, step = 1e-6;
+  const Matrix3d h = image.getCell();
+  const Matrix3d force =
+      eonc::neb::cellNebForce(image.cauchyStress(), std::abs(h.determinant()),
+                              jacobian, Matrix3d::Identity() * pressure);
+  for (int axis = 0; axis < 3; ++axis) {
+    const auto strained = [&](double strain) {
+      Matrix3d grow = Matrix3d::Identity();
+      grow(axis, axis) += strain;
+      eonc::Matter moved(image);
+      moved.setCell(h * grow);
+      moved.setPositions(image.getPositions() * grow);
+      return eonc::neb::solidStateEnthalpy(moved, reactant, pressure);
+    };
+    const double slope = (strained(step) - strained(-step)) / (2.0 * step);
+    REQUIRE_THAT(-force(axis, axis) * jacobian,
+                 Catch::Matchers::WithinAbs(slope, 1e-6));
+  }
+}
+
 TEST_CASE("the solid-state band climbs the Bain path of an LJ crystal",
           "[neb][solid_state][bain]") {
   Parameters params;
@@ -246,6 +276,34 @@ TEST_CASE("the solid-state band climbs the Bain path of an LJ crystal",
   REQUIRE(ci <= band.numImages);
   REQUIRE(std::abs(q - kSaddleQ) <= kScanSpacing);
   REQUIRE(std::abs(barrier - kBarrier) <= kBarrierTol);
+
+  // The profile counts the cell: one barrier is one maximum, and the band
+  // pulls back to the end it came from on either side of it.
+  band.findExtrema();
+  long maxima = 0;
+  for (long i = 0; i < band.numExtrema; ++i) {
+    const auto k = static_cast<size_t>(i);
+    const double at = band.extremumPosition[k];
+    if (band.extremumCurvature[k] < 0.0 && at > 0.5 &&
+        at < static_cast<double>(band.numImages) + 0.5) {
+      ++maxima;
+      REQUIRE_THAT(at,
+                   Catch::Matchers::WithinAbs(static_cast<double>(ci), 1e-2));
+      REQUIRE_THAT((band.extremumEnergy[k] - e0) / 2.0,
+                   Catch::Matchers::WithinAbs(barrier, 1e-6));
+    }
+  }
+  REQUIRE(maxima == 1);
+  for (long i = 1; i <= band.numImages; ++i) {
+    const double along = eonc::neb::bandParallelForce(
+        band.path, band.numImages, i, *band.tangent[static_cast<size_t>(i)],
+        band.solidPath());
+    if (i == ci) {
+      REQUIRE(std::abs(along) < 1e-3);
+    } else {
+      REQUIRE(along * static_cast<double>(i - ci) > 1e-2);
+    }
+  }
 
   // No rotation, no shear drift, a square base, and no atom off its
   // site: up to the lattice translation that wrapping into the cell adds

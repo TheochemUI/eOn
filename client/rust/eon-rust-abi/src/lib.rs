@@ -8,7 +8,7 @@
 
 #[used]
 static EON_RUST_ABI_KEEP: [extern "C" fn() -> *const std::ffi::c_char; 3] = [
-    minimage::mi_version,
+    minimage::minimage_version,
     linkcell::lc_version,
     readcon_core::ffi::rkr_library_version,
 ];

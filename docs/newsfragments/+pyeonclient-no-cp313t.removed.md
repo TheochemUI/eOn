@@ -1,0 +1,1 @@
+pyeonclient has no wheel for free-threaded Python 3.13 any more, because readcon 0.27.4 and newer don't support that Python. Its users stay on pyeonclient 0.5.1, which `pip install --only-binary=:all: pyeonclient` installs there; without that option pip picks packages that don't build. Free-threaded 3.14 works.

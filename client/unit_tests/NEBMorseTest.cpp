@@ -19,6 +19,7 @@
 #include "eon/NEBOcinebController.h"
 #include "eon/NEBSplineExtrema.h"
 #include "eon/NudgedElasticBand.h"
+#include "eon/Optimizer.h"
 #include "eon/PotCapabilities.h"
 #include "eon/PotRegistry.h"
 #include "eon/Potential.h"
@@ -720,11 +721,21 @@ TEST_CASE("Potential isThreadSafe defaults to true",
   REQUIRE(eonc::potAllowsSharedInstance(*pot));
 }
 
-TEST_CASE("rgpot LJ asks for an instance per thread",
+TEST_CASE("rgpot LJ serves several threads from one instance",
           "[potential][thread_safety]") {
   Parameters params;
   auto pot = eonc::helpers::sharePotential(
       eonc::helpers::makePotential(PotType::LJ, params));
+  REQUIRE(pot->isThreadSafe());
+  REQUIRE(pot->isSharedInstanceThreadSafe());
+  REQUIRE_FALSE(pot->needsPerImageInstance());
+}
+
+TEST_CASE("rgpot Morse asks for an instance per thread",
+          "[potential][thread_safety]") {
+  Parameters params;
+  auto pot = eonc::helpers::sharePotential(
+      eonc::helpers::makePotential(PotType::MORSE_PT, params));
   REQUIRE(pot->isThreadSafe() == false);
   REQUIRE(pot->isSharedInstanceThreadSafe() == false);
   REQUIRE(pot->needsPerImageInstance());
@@ -1089,6 +1100,18 @@ TEST_CASE("Collective IDPP lastMaxForce ignores frozen atoms",
   REQUIRE(g.size() == 3);
   REQUIRE(of.getConvergence() ==
           Catch::Approx(g.lpNorm<Eigen::Infinity>()).margin(1e-12));
+
+  // The energy of the band stays at zero while its force does not, with the
+  // repulsion on top as well. No energy test may judge a step of either.
+  auto idpp = std::make_shared<CollectiveIDPPObjectiveFunction>(path, params);
+  ZBLRepulsiveIDPPObjective repulsive(
+      idpp, eonc::helpers::neb_paths::createZBLPotential(), path, params);
+  REQUIRE(repulsive.getGradient().norm() > 0.0);
+  REQUIRE(repulsive.getEnergy() == 0.0);
+  ParametersLoadAccess::optimizer_options(params).backend = "rgmin";
+  using eonc::helpers::create::rgminMethodFor;
+  CHECK_FALSE(rgminMethodFor(*idpp, OptType::LBFGS, params));
+  CHECK_FALSE(rgminMethodFor(repulsive, OptType::LBFGS, params));
 }
 
 TEST_CASE_METHOD(NEBLJFixture, "NEB with OCINEB hybrid dimer",

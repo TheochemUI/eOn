@@ -13,9 +13,8 @@
 
 #include <algorithm>
 #include <cmath>
-#include <format>
-#include <limits>
 #include <stdexcept>
+#include "eon/SafeMath.h"
 
 namespace eonc::neb {
 namespace {
@@ -46,10 +45,16 @@ double solidStateJacobian(double meanVolume, int nAtoms, double weight) {
         "solid-state Jacobian needs a positive volume, atom count, and weight");
   }
   const double n = static_cast<double>(nAtoms);
-  return std::cbrt(meanVolume / n) * std::sqrt(n) * weight;
+  return eonc::safemath::cbrt(meanVolume / n) * std::sqrt(n) * weight;
 }
 
 bool orientCellLowerTriangular(Matrix3d &cell, AtomMatrix &positions) {
+  // Already in form. The rotation below would make a negative edge positive
+  // and turn the structure with it.
+  if (cell(0, 1) == 0.0 && cell(0, 2) == 0.0 && cell(1, 2) == 0.0 &&
+      std::abs(cell.determinant()) > 1e-18) {
+    return true;
+  }
   const Vector3d a = cell.row(0);
   const Vector3d b = cell.row(1);
   const double na = a.norm();
@@ -93,72 +98,33 @@ void orientSolidStateMatter(Matter &image) {
   }
 }
 
+Matter interpolateSolidStateImage(const Matter &from, const Matter &to,
+                                  double fraction) {
+  const AtomMatrix start = fractionalCoordinates(from);
+  AtomMatrix shift = fractionalCoordinates(to) - start;
+  for (int atom = 0; atom < shift.rows(); ++atom) {
+    for (int axis = 0; axis < 3; ++axis) {
+      shift(atom, axis) = wrapFrac(shift(atom, axis));
+    }
+  }
+  Matrix3d cell = (1.0 - fraction) * from.getCell() + fraction * to.getCell();
+  zeroUpper(cell);
+  Matter image(from);
+  image.setCell(cell);
+  image.setPositions((start + fraction * shift) * cell);
+  return image;
+}
+
 void interpolateSolidStateLinear(std::vector<Matter> &images) {
   const auto n = static_cast<long>(images.size());
   if (n < 3) {
     throw std::invalid_argument(
         "solid_state interpolation needs two endpoints and one image");
   }
-  const Matrix3d h0 = images.front().getCell();
-  const Matrix3d h1 = images.back().getCell();
-  const AtomMatrix s0 = fractionalCoordinates(images.front());
-  AtomMatrix ds = fractionalCoordinates(images.back()) - s0;
-  for (int atom = 0; atom < ds.rows(); ++atom) {
-    for (int axis = 0; axis < 3; ++axis) {
-      ds(atom, axis) = wrapFrac(ds(atom, axis));
-    }
-  }
   const double denom = static_cast<double>(n - 1);
   for (long i = 1; i < n - 1; ++i) {
-    const double t = static_cast<double>(i) / denom;
-    Matrix3d h = (1.0 - t) * h0 + t * h1;
-    zeroUpper(h);
-    const AtomMatrix fractional = s0 + t * ds;
-    images[static_cast<size_t>(i)].setCell(h);
-    images[static_cast<size_t>(i)].setPositions(fractional * h);
-  }
-}
-
-double minimumPerpendicularWidth(const Matrix3d &cell) {
-  const double volume = std::abs(cell.determinant());
-  // A zero or singular cell makes volume / |b x c| a 0/0 NaN. std::min
-  // then keeps the other argument, so the width would come back infinite
-  // and a direct check would accept the cell.
-  if (!(volume > 0.0)) {
-    return 0.0;
-  }
-  double width = std::numeric_limits<double>::infinity();
-  for (int axis = 0; axis < 3; ++axis) {
-    const Vector3d b = cell.row((axis + 1) % 3);
-    const Vector3d c = cell.row((axis + 2) % 3);
-    const double span = b.cross(c).norm();
-    if (!(span > 0.0)) {
-      return 0.0;
-    }
-    const double face = volume / span;
-    if (!std::isfinite(face)) {
-      return 0.0;
-    }
-    width = std::min(width, face);
-  }
-  return width;
-}
-
-void requireMinimumImageCell(const Matrix3d &cell, double cutoff,
-                             const std::string &label) {
-  if (!(cutoff > 0.0)) {
-    return;
-  }
-  const double width = minimumPerpendicularWidth(cell);
-  // The pair list keeps a pair at r^2 <= cutoff^2, so a half-cell
-  // separation equal to the cutoff is still a tie. Equality is refused.
-  if (!(2.0 * cutoff < width)) {
-    throw std::invalid_argument(std::format(
-        "solid_state NEB: the potential sums one minimum image out to a "
-        "cutoff of {:.4f} Angstrom, but the {} has a perpendicular cell "
-        "width of {:.4f} Angstrom. The cell must be wider than twice the "
-        "cutoff. Lower [Potential] pair_cutoff or use a larger cell.",
-        cutoff, label, width));
+    images[static_cast<size_t>(i)] = interpolateSolidStateImage(
+        images.front(), images.back(), static_cast<double>(i) / denom);
   }
 }
 
@@ -186,7 +152,7 @@ JointBlock jointDisplacement(const Matter &from, const Matter &to,
 }
 
 double jointNorm(const JointBlock &block) {
-  return std::hypot(block.atomic.norm(), block.cell.norm());
+  return eonc::safemath::hypot(block.atomic.norm(), block.cell.norm());
 }
 
 Matrix3d cellNebForce(const Matrix3d &cauchy, double volume, double jacobian,
@@ -268,10 +234,9 @@ double solidStateEnthalpy(const Matter &image, const Matter &reference,
   if (pressure == 0.0) {
     return energy;
   }
-  const Matrix3d h0 = reference.getCell();
-  const Matrix3d strain = h0.inverse() * (image.getCell() - h0);
-  const double volume = std::abs(h0.determinant());
-  return energy + pressure * strain.trace() * volume;
+  const double volume = std::abs(image.getCell().determinant());
+  const double volume0 = std::abs(reference.getCell().determinant());
+  return energy + pressure * (volume - volume0);
 }
 
 CartesianStep solidStateCartesianStep(const Matter &image,

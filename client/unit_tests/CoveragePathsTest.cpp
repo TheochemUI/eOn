@@ -22,6 +22,7 @@
 #include "eon/GeometryAnalysis.h"
 #include "eon/GlobalOptimizationJob.h"
 #include "eon/HelperFunctions.h"
+#include "eon/Hessian.h"
 #include "eon/IRACompare.h"
 #include "eon/ImprovedDimer.h"
 #include "eon/InstantonJob.h"
@@ -32,6 +33,7 @@
 #include "eon/NEBForceProjection.h"
 #include "eon/NEBInitialPaths.hpp"
 #include "eon/NEBOcinebController.h"
+#include "eon/NEBTangent.h"
 #include "eon/NudgedElasticBand.h"
 #include "eon/NudgedElasticBandJob.h"
 #include "eon/OHTSTJob.h"
@@ -1132,10 +1134,10 @@ TEST_CASE("band tangents and a transition refine stay finite",
   next.col(0).setLinSpaced(0.2, 0.8);
   prev.col(1).setLinSpaced(0.1, 0.4);
   const AtomMatrix tangent =
-      eonc::neb::computeTangent(next, prev, 1.2, 0.4, 0.9, false);
+      eonc::neb::ImprovedTangent{}.compute(next, prev, 1.2, 0.4, 0.9);
   REQUIRE(tangent.allFinite());
   const AtomMatrix oldTangent =
-      eonc::neb::computeTangent(next, prev, 1.2, 0.4, 0.9, true);
+      eonc::neb::SimpleTangent{}.compute(next, prev, 1.2, 0.4, 0.9);
   REQUIRE(oldTangent.allFinite());
   AtomMatrix force = AtomMatrix::Ones(4, 3);
   const AtomMatrix perp = eonc::neb::forcePerp(force, tangent);
@@ -1686,6 +1688,7 @@ TEST_CASE("const parameter views are readable", "[parameters][coverage]") {
   static_cast<void>(view.dftd_options());
   static_cast<void>(view.expr_options());
   static_cast<void>(view.mopac_options());
+  static_cast<void>(view.gpr_pot_options());
   static_cast<void>(view.socket_nwchem_options());
   static_cast<void>(view.rgpot_options());
   static_cast<void>(view.structure_comparison_options());
@@ -1806,6 +1809,83 @@ TEST_CASE("rate instanton climbs a short bead ladder", "[job][instanton]") {
   eonc::InstantonJob job(std::move(owned), runtime);
   const auto files = job.run();
   REQUIRE_FALSE(files.empty());
+}
+
+namespace {
+
+/// The reactant Hessian a rate job retains, with `scheme` as fd_scheme.
+std::vector<double> instantonReactantHessian(Parameters params,
+                                             const std::string &scheme) {
+  ParametersLoadAccess::hessian_options(params).fd_scheme = scheme;
+  std::filesystem::remove("instanton_reactant_hessian.dat");
+  eonc::Runtime runtime;
+  eonc::InstantonJob job(std::make_unique<Parameters>(params), runtime);
+  static_cast<void>(job.run());
+  std::ifstream in("instanton_reactant_hessian.dat");
+  std::vector<double> entries;
+  for (double value = 0.0; in >> value;) {
+    entries.push_back(value);
+  }
+  return entries;
+}
+
+} // namespace
+
+TEST_CASE("an instanton takes central differences unless fd_scheme is set",
+          "[job][instanton][hessian]") {
+  Workdir work;
+  static_cast<void>(work);
+  Parameters params;
+  // LJ has an analytic product since rgpot 3.8.0 and then takes no differences.
+  ParametersLoadAccess::potential_options(params).potential =
+      PotType::LJCLUSTER;
+  auto pot = eonc::helpers::sharePotential(
+      eonc::helpers::makePotential(PotType::LJCLUSTER, params));
+  REQUIRE_FALSE(pot->supportsMassWeightedHessianVectorProduct());
+  auto reactant = loadReactant(params, pot);
+  auto saddle = std::make_shared<Matter>(*reactant);
+  auto pos = saddle->getPositions();
+  pos(0, 0) += 0.8;
+  saddle->setPositions(pos);
+  REQUIRE(eonc::io::io_ok(reactant->matter2con("reactant.con", false)));
+  REQUIRE(eonc::io::io_ok(saddle->matter2con("saddle.con", false)));
+  ParametersLoadAccess::main_options(params).job = JobType::Instanton;
+  ParametersLoadAccess::instanton_options(params).mode = "rate";
+  ParametersLoadAccess::instanton_options(params).temperature = 200.0;
+  ParametersLoadAccess::instanton_options(params).beads = 4;
+  ParametersLoadAccess::instanton_options(params).max_iterations = 1;
+  ParametersLoadAccess::instanton_options(params).force_tolerance = 10.0;
+
+  REQUIRE(params.hessian_options().fd_scheme.empty());
+  const auto unset = instantonReactantHessian(params, "");
+  REQUIRE_FALSE(unset.empty());
+  REQUIRE(unset == instantonReactantHessian(params, "central"));
+  REQUIRE(unset != instantonReactantHessian(params, "one_sided"));
+  REQUIRE(unset != instantonReactantHessian(params, "fourth"));
+}
+
+TEST_CASE("a Hessian outside the instanton job stays one-sided when fd_scheme "
+          "is not set",
+          "[hessian]") {
+  Workdir work;
+  static_cast<void>(work);
+  Parameters params = ljParams();
+  auto pot = eonc::helpers::sharePotential(
+      eonc::helpers::makePotential(PotType::LJ, params));
+  auto matter = loadReactant(params, pot);
+  VectorXi atoms(1);
+  atoms << 0;
+  auto hessianWith = [&](const std::string &scheme) {
+    Parameters p(params);
+    ParametersLoadAccess::hessian_options(p).fd_scheme = scheme;
+    eonc::Hessian hessian(p, matter.get());
+    hessian.writeHessianFile(false);
+    return MatrixXd(hessian.getHessian(matter.get(), atoms));
+  };
+  const MatrixXd unset = hessianWith("");
+  REQUIRE(unset.rows() == 3);
+  REQUIRE(unset == hessianWith("one_sided"));
+  REQUIRE(unset != hessianWith("central"));
 }
 
 TEST_CASE("a recorded replica buffer refines the crossing",
@@ -3111,6 +3191,9 @@ TEST_CASE("a bare path is evaluated and the crossover temperature is recorded",
   ParametersLoadAccess::instanton_options(params).max_iterations = 1;
   ParametersLoadAccess::instanton_options(params).force_tolerance = 10.0;
   ParametersLoadAccess::instanton_options(params).hessian_stride = 2;
+  // The atom sits at x = 0 and a backward step wraps to the far side of the
+  // cell, where this potential, which is not periodic, has another force.
+  ParametersLoadAccess::hessian_options(params).fd_scheme = "one_sided";
   eonc::InstantonJob job(pot, params);
   try {
     const auto files = job.run();

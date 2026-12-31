@@ -14,60 +14,48 @@
 
 #include <algorithm>
 #include <cmath>
+#include <stdexcept>
+#include "eon/SafeMath.h"
 
 namespace eonc::neb {
 
-// matDot is now in Eigen.h (shared across all files)
-
-AtomMatrix computeTangent(const AtomMatrix &posDiffNext,
-                          const AtomMatrix &posDiffPrev, double energy,
-                          double energyPrev, double energyNext,
-                          bool use_old_tangent) {
-  AtomMatrix tang;
-
+VectorXd computeTangent(const VectorXd &posDiffNext,
+                        const VectorXd &posDiffPrev, double energy,
+                        double energyPrev, double energyNext,
+                        bool use_old_tangent) {
+  VectorXd tangent;
   if (use_old_tangent) {
-    tang = posDiffNext;
+    tangent = posDiffNext;
+  } else if (energyNext > energy && energy > energyPrev) {
+    tangent = posDiffNext;
+  } else if (energy > energyNext && energyPrev > energy) {
+    tangent = posDiffPrev;
   } else {
-    // Improved tangent scheme
-    if (energyNext > energy && energy > energyPrev) {
-      tang = posDiffNext;
-    } else if (energy > energyNext && energyPrev > energy) {
-      tang = posDiffPrev;
+    const double energyDiffPrev = energyPrev - energy;
+    const double energyDiffNext = energyNext - energy;
+    const double minDiffEnergy =
+        std::min(std::abs(energyDiffPrev), std::abs(energyDiffNext));
+    const double maxDiffEnergy =
+        std::max(std::abs(energyDiffPrev), std::abs(energyDiffNext));
+    if (energyDiffPrev > energyDiffNext) {
+      tangent = posDiffNext * minDiffEnergy + posDiffPrev * maxDiffEnergy;
     } else {
-      // Extremum: energy-weighted combination
-      double energyDiffPrev = energyPrev - energy;
-      double energyDiffNext = energyNext - energy;
-      double minDiffEnergy =
-          std::min(std::abs(energyDiffPrev), std::abs(energyDiffNext));
-      double maxDiffEnergy =
-          std::max(std::abs(energyDiffPrev), std::abs(energyDiffNext));
-
-      if (energyDiffPrev > energyDiffNext) {
-        tang = posDiffNext * minDiffEnergy + posDiffPrev * maxDiffEnergy;
-      } else {
-        tang = posDiffNext * maxDiffEnergy + posDiffPrev * minDiffEnergy;
-      }
+      tangent = posDiffNext * maxDiffEnergy + posDiffPrev * minDiffEnergy;
     }
   }
-
-  // Normalize with safety check
-  double norm = tang.norm();
-  if (norm > 1e-10) {
-    tang /= norm;
-  } else {
-    // Fallback: use direction to next image
-    tang = posDiffNext;
-    norm = tang.norm();
-    if (norm > 1e-10) {
-      tang /= norm;
-    }
+  const double norm = tangent.norm();
+  if (!(norm > 0.0)) {
+    throw std::invalid_argument("NEB tangent has zero length");
   }
-
-  return tang;
+  return tangent / norm;
 }
 
 AtomMatrix forcePerp(const AtomMatrix &force, const AtomMatrix &tangent) {
   return force - matDot(force, tangent) * tangent;
+}
+
+VectorXd forcePerp(const VectorXd &force, const VectorXd &tangent) {
+  return force - force.dot(tangent) * tangent;
 }
 
 AtomMatrix climbingImageForce(const AtomMatrix &force,
@@ -92,7 +80,7 @@ AtomMatrix computeDNEB(const AtomMatrix &forceSpring, const AtomMatrix &tangent,
 
     if (useSwitching) {
       double switching = 2.0 / eonc::helpers::pi *
-                         std::atan(forcePerpNorm * forcePerpNorm /
+                         eonc::safemath::atan(forcePerpNorm * forcePerpNorm /
                                    (forceSpringPerpNorm * forceSpringPerpNorm));
       dneb *= switching;
     }
@@ -102,13 +90,14 @@ AtomMatrix computeDNEB(const AtomMatrix &forceSpring, const AtomMatrix &tangent,
   return AtomMatrix::Zero(tangent.rows(), tangent.cols());
 }
 
-void zeroTranslation(AtomMatrix &projectedForce, int nFreeAtoms, int nAtoms) {
-  if (nFreeAtoms == nAtoms && projectedForce.rows() > 1) {
-    for (int j = 0; j <= 2; j++) {
-      double translationMag = projectedForce.col(j).sum();
-      int natoms = projectedForce.col(j).size();
-      projectedForce.col(j).array() -=
-          translationMag / static_cast<double>(natoms);
+void constrainForce(AtomMatrix &force, const AtomMatrix &free) {
+  force.array() *= free.array();
+  if (force.rows() < 2) {
+    return;
+  }
+  for (int axis = 0; axis < 3; ++axis) {
+    if (free.col(axis).minCoeff() > 0.5) {
+      force.col(axis).array() -= force.col(axis).mean();
     }
   }
 }

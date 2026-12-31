@@ -13,6 +13,8 @@
 
 namespace eonc {
 
-void commandLine(int argc, char **argv);
+/// Runs what the arguments ask for. True when the only argument is --no-cite:
+/// the caller then runs the job in config.ini without the citation block.
+bool commandLine(int argc, char **argv);
 
 } // namespace eonc

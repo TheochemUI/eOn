@@ -17,6 +17,7 @@
 #include "eon/HessianJob.h"
 #include "eon/InstantonJob.h"
 #include "eon/JobRegistry.h"
+#include "eon/LineIntegralTunnelingJob.h"
 #include "eon/LinebJob.h"
 #include "eon/MinimizationJob.h"
 #include "eon/MonteCarloJob.h"
@@ -90,6 +91,7 @@ EON_REG_JOB(GP_Surrogate, GPSurrogateJob);
 EON_REG_JOB(OH_TST, OHTSTJob);
 EON_REG_JOB(Instanton, InstantonJob);
 EON_REG_JOB(Lineb, LinebJob);
+EON_REG_JOB(Line_Integral_Tunneling, LineIntegralTunnelingJob);
 EON_REG_JOB(Test, TestJob);
 
 #undef EON_REG_JOB

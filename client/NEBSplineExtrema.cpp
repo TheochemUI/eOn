@@ -11,6 +11,8 @@
 */
 #include "eon/NEBSplineExtrema.h"
 #include "eon/ConFileIO.h"
+#include "eon/NEBInitialPaths.hpp"
+#include "eon/SolidStateNEB.h"
 #include "eon/Tunneling.h"
 #include <algorithm>
 #include <cmath>
@@ -31,26 +33,75 @@ void normalizeOrZero(AtomMatrix &v) {
   }
 }
 
+// The atomic step between neighbouring images. Positions of two cells have no
+// common Cartesian frame, so the step is taken in fractional coordinates.
+AtomMatrix atomicStep(const Matter &from, const Matter &to) {
+  if (from.getCell() != to.getCell()) {
+    return jointDisplacement(from, to, 1.0).atomic;
+  }
+  return from.pbc(to.getPositions() - from.getPositions());
+}
+
 // Stored endpoint tangents are left at zero. The band direction there is the
 // normalized minimum-image step to the neighboring image.
 AtomMatrix
 storedOrEndpointTangent(const std::vector<std::shared_ptr<Matter>> &path,
                         const std::vector<std::shared_ptr<AtomMatrix>> &tangent,
                         long numImages, long imageIndex) {
-  AtomMatrix tang;
-  if (imageIndex == 0) {
-    tang = path[0]->pbc(path[1]->getPositions() - path[0]->getPositions());
-    normalizeOrZero(tang);
-    return tang;
+  if (imageIndex != 0 && imageIndex != numImages + 1) {
+    return *tangent[static_cast<size_t>(imageIndex)];
   }
-  if (imageIndex == numImages + 1) {
-    tang = path[numImages]->pbc(path[numImages + 1]->getPositions() -
-                                path[numImages]->getPositions());
-    normalizeOrZero(tang);
-    return tang;
-  }
-  return *tangent[static_cast<size_t>(imageIndex)];
+  const size_t first = imageIndex == 0 ? 0 : static_cast<size_t>(numImages);
+  AtomMatrix tang = atomicStep(*path[first], *path[first + 1]);
+  normalizeOrZero(tang);
+  return tang;
 }
+
+// Length, energy and force along the band. The cell of a solid-state band is
+// part of all three.
+double segmentLength(Matter &here, const Matter &there,
+                     const SolidStatePath *solid) {
+  return solid != nullptr
+             ? jointNorm(jointDisplacement(here, there, solid->jacobian))
+             : here.distanceTo(there);
+}
+
+} // namespace
+
+double bandEnergy(const std::vector<std::shared_ptr<Matter>> &path,
+                  long imageIndex, const SolidStatePath *solid) {
+  const Matter &image = *path[static_cast<size_t>(imageIndex)];
+  return solid != nullptr ? solidStateEnthalpy(image, *path[0], solid->pressure)
+                          : image.getPotentialEnergy();
+}
+
+double bandParallelForce(const std::vector<std::shared_ptr<Matter>> &path,
+                         long numImages, long imageIndex,
+                         const AtomMatrix &atomicTangent,
+                         const SolidStatePath *solid) {
+  Matter &image = *path[static_cast<size_t>(imageIndex)];
+  if (solid == nullptr) {
+    return matDot(image.getForces(), atomicTangent);
+  }
+  JointBlock along{atomicTangent,
+                   solid->tangentCell.at(static_cast<size_t>(imageIndex))};
+  if (imageIndex == 0 || imageIndex == numImages + 1) {
+    const size_t first = imageIndex == 0 ? 0 : static_cast<size_t>(numImages);
+    along = jointDisplacement(*path[first], *path[first + 1], solid->jacobian);
+    const double length = jointNorm(along);
+    if (length > 1e-10) {
+      along.atomic /= length;
+      along.cell /= length;
+    }
+  }
+  const Matrix3d cellForce = cellNebForce(
+      image.cauchyStress(), std::abs(image.getCell().determinant()),
+      solid->jacobian, Matrix3d::Identity() * solid->pressure);
+  return matDot(image.getForces(), along.atomic) +
+         cellForce.cwiseProduct(along.cell).sum();
+}
+
+namespace {
 
 // NaN means path[0]; see pathToConFrames.
 double referenceOrFirst(const std::vector<std::shared_ptr<Matter>> &path,
@@ -65,22 +116,22 @@ eonc::io::ConFrameMetadata neb_frame_metadata(
     const std::vector<std::shared_ptr<EigenmodeStrategy>> &eigenmode_solvers,
     long numImages, bool estimateEigenvalues, long imageIndex,
     double reactionCoordinate, std::optional<size_t> bandIndex,
-    double referenceEnergy) {
-  AtomMatrix tang;
-  if (imageIndex == 0) {
-    tang = path[0]->pbc(path[1]->getPositions() - path[0]->getPositions());
-  } else if (imageIndex == numImages + 1) {
-    tang = path[numImages]->pbc(path[numImages + 1]->getPositions() -
-                                path[numImages]->getPositions());
-  } else {
-    tang = *tangent[imageIndex];
+    double referenceEnergy, const SolidStatePath *solid) {
+  // The atomic block of a joint tangent is shorter than a unit vector, and
+  // the parallel force needs it unscaled.
+  const AtomMatrix stored =
+      storedOrEndpointTangent(path, tangent, numImages, imageIndex);
+  AtomMatrix tang = stored;
+  if (imageIndex != 0 && imageIndex != numImages + 1) {
+    normalizeOrZero(tang);
   }
-  normalizeOrZero(tang);
 
   const double reference_energy = referenceOrFirst(path, referenceEnergy);
   const double absolute_energy = path[imageIndex]->getPotentialEnergy();
-  const double relative_energy = absolute_energy - reference_energy;
-  const double parallel_force = matDot(path[imageIndex]->getForces(), tang);
+  const double relative_energy =
+      bandEnergy(path, imageIndex, solid) - reference_energy;
+  const double parallel_force = bandParallelForce(
+      path, numImages, imageIndex, solid != nullptr ? stored : tang, solid);
 
   eonc::io::ConFrameMetadata metadata;
   metadata.frame_index = static_cast<uint64_t>(imageIndex);
@@ -111,36 +162,26 @@ eonc::io::ConFrameMetadata neb_frame_metadata(
 ExtremaResult
 findSplineExtrema(const std::vector<std::shared_ptr<Matter>> &path,
                   const std::vector<std::shared_ptr<AtomMatrix>> &tangent,
-                  long numImages) {
+                  long numImages, const SolidStatePath *solid) {
 
   auto *log = eonc::log::get();
 
   // Calculate cubic parameters for each interval
-  AtomMatrix tangentEndpoint;
   std::vector<double> a(numImages + 1), b(numImages + 1), c(numImages + 1),
       d(numImages + 1);
   double F1, F2, U1, U2, dist;
+  const auto force = [&](long i) {
+    return bandParallelForce(
+        path, numImages, i,
+        storedOrEndpointTangent(path, tangent, numImages, i), solid);
+  };
 
   for (long i = 0; i <= numImages; i++) {
-    dist = path[i]->distanceTo(*path[i + 1]);
-    if (i == 0) {
-      tangentEndpoint =
-          path[i]->pbc(path[1]->getPositions() - path[0]->getPositions());
-      normalizeOrZero(tangentEndpoint);
-      F1 = matDot(path[i]->getForces(), tangentEndpoint) * dist;
-    } else {
-      F1 = matDot(path[i]->getForces(), *tangent[i]) * dist;
-    }
-    if (i == numImages) {
-      tangentEndpoint = path[i + 1]->pbc(path[numImages + 1]->getPositions() -
-                                         path[numImages]->getPositions());
-      normalizeOrZero(tangentEndpoint);
-      F2 = matDot(path[i + 1]->getForces(), tangentEndpoint) * dist;
-    } else {
-      F2 = matDot(path[i + 1]->getForces(), *tangent[i + 1]) * dist;
-    }
-    U1 = path[i]->getPotentialEnergy();
-    U2 = path[i + 1]->getPotentialEnergy();
+    dist = segmentLength(*path[i], *path[i + 1], solid);
+    F1 = force(i) * dist;
+    F2 = force(i + 1) * dist;
+    U1 = bandEnergy(path, i, solid);
+    U2 = bandEnergy(path, i + 1, solid);
     a[i] = U1;
     b[i] = -F1;
     c[i] = 3. * (U2 - U1) + 2. * F1 + F2;
@@ -205,6 +246,18 @@ findSplineExtrema(const std::vector<std::shared_ptr<Matter>> &path,
   return result;
 }
 
+Matter interpolatedPeakImage(const std::vector<std::shared_ptr<Matter>> &path,
+                             double posFraction) {
+  const auto left = static_cast<size_t>(std::floor(posFraction));
+  const double fraction = posFraction - std::floor(posFraction);
+  const Matter &from = *path.at(left);
+  const Matter &to = *path.at(left + 1);
+  if (from.getCell() != to.getCell()) {
+    return interpolateSolidStateImage(from, to, fraction);
+  }
+  return eonc::helpers::neb_paths::interpolateImage(from, to, fraction);
+}
+
 AtomMatrix
 interpolatedPeakMode(const std::vector<std::shared_ptr<Matter>> &path,
                      const std::vector<std::shared_ptr<AtomMatrix>> &tangent,
@@ -228,14 +281,10 @@ void printImageData(
     const std::vector<std::shared_ptr<AtomMatrix>> &tangent,
     const std::vector<std::shared_ptr<EigenmodeStrategy>> &eigenmode_solvers,
     long numImages, bool estimateEigenvalues, bool writeToFile, size_t idx,
-    eonc::log::Scoped log, double referenceEnergy) {
+    eonc::log::Scoped log, double referenceEnergy,
+    const SolidStatePath *solid) {
 
   double dist, distTotal = 0;
-  AtomMatrix tangentStart =
-      path[0]->pbc(path[1]->getPositions() - path[0]->getPositions());
-  AtomMatrix tangentEnd = path[numImages]->pbc(
-      path[numImages + 1]->getPositions() - path[numImages]->getPositions());
-  AtomMatrix tang;
   std::string header;
   if (estimateEigenvalues) {
     header = std::format("{:>3s} {:>12s} {:>12s} {:>12s} {:>12s}", "img",
@@ -244,9 +293,6 @@ void printImageData(
     header = std::format("{:>3s} {:>12s} {:>12s} {:>12s}", "img", "rxn_coord",
                          "energy", "f_para");
   }
-
-  normalizeOrZero(tangentStart);
-  normalizeOrZero(tangentEnd);
 
   std::ofstream fileLogger;
   if (writeToFile) {
@@ -267,21 +313,16 @@ void printImageData(
   const double energy_reactant = referenceOrFirst(path, referenceEnergy);
 
   for (long i = 0; i <= numImages + 1; i++) {
-    if (i == 0) {
-      tang = tangentStart;
-    } else if (i == numImages + 1) {
-      tang = tangentEnd;
-    } else {
-      tang = *tangent[i];
-    }
+    const AtomMatrix tang =
+        storedOrEndpointTangent(path, tangent, numImages, i);
 
     if (i > 0) {
-      dist = path[i]->distanceTo(*path[i - 1]);
+      dist = segmentLength(*path[i], *path[i - 1], solid);
       distTotal += dist;
     }
 
-    double relative_energy = path[i]->getPotentialEnergy() - energy_reactant;
-    double parallel_force = matDot(path[i]->getForces(), tang);
+    double relative_energy = bandEnergy(path, i, solid) - energy_reactant;
+    double parallel_force = bandParallelForce(path, numImages, i, tang, solid);
 
     if (estimateEigenvalues) {
       eonc::eigenmodeCompute(*eigenmode_solvers[i], path[i], tang);
@@ -314,7 +355,7 @@ std::vector<readcon::ConFrame> pathToConFrames(
     const std::vector<std::shared_ptr<EigenmodeStrategy>> &eigenmode_solvers,
     long numImages, bool estimateEigenvalues, std::optional<size_t> bandIndex,
     double referenceEnergy, const std::vector<double> *quantumFreeEnergy,
-    const eonc::tunneling::BandWalls *walls) {
+    const eonc::tunneling::BandWalls *walls, const SolidStatePath *solid) {
   const size_t nframes = static_cast<size_t>(numImages) + 2;
   if (path.size() < nframes) {
     return {};
@@ -326,12 +367,13 @@ std::vector<readcon::ConFrame> pathToConFrames(
 
   // The mass-weighted arc length rides beside the Cartesian one: it is the
   // coordinate a tunnelling integral along the band runs over. A structure
-  // without masses leaves it out rather than failing the write.
+  // without masses leaves it out rather than failing the write. So does a
+  // solid-state band: a change of the cell has no mass here.
   double distMw = 0.0;
-  bool haveMw = true;
+  bool haveMw = solid == nullptr;
   for (long i = 0; i <= numImages + 1; i++) {
     if (i > 0) {
-      distTotal += path[i]->distanceTo(*path[i - 1]);
+      distTotal += segmentLength(*path[i], *path[i - 1], solid);
       if (haveMw) {
         try {
           distMw +=
@@ -341,9 +383,9 @@ std::vector<readcon::ConFrame> pathToConFrames(
         }
       }
     }
-    metas.push_back(neb_frame_metadata(path, tangent, eigenmode_solvers,
-                                       numImages, estimateEigenvalues, i,
-                                       distTotal, bandIndex, referenceEnergy));
+    metas.push_back(neb_frame_metadata(
+        path, tangent, eigenmode_solvers, numImages, estimateEigenvalues, i,
+        distTotal, bandIndex, referenceEnergy, solid));
     if (haveMw) {
       metas.back().scalars.push_back({"reaction_coordinate_mw", distMw});
     }
@@ -403,10 +445,10 @@ eonc::io::IoStatus writePathCon(
     long numImages, bool estimateEigenvalues, std::string filename,
     std::optional<size_t> bandIndex, double referenceEnergy,
     const std::vector<double> *quantumFreeEnergy,
-    const eonc::tunneling::BandWalls *walls) {
+    const eonc::tunneling::BandWalls *walls, const SolidStatePath *solid) {
   auto frames = pathToConFrames(path, tangent, eigenmode_solvers, numImages,
                                 estimateEigenvalues, bandIndex, referenceEnergy,
-                                quantumFreeEnergy, walls);
+                                quantumFreeEnergy, walls, solid);
   if (frames.empty()) {
     return eonc::io::IoStatus::InvalidArgument;
   }

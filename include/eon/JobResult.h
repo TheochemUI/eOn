@@ -54,8 +54,10 @@ struct JobResultProvenance {
   std::uint32_t eindir_dlpack_minor{0};
   std::uint64_t eindir_features{0};
 
-  static constexpr std::uint16_t readcon_spec_version = 3;
-  static constexpr std::string_view readcon_min_version = "0.14.9";
+  static constexpr std::uint16_t readcon_spec_version = 4;
+  static_assert(readcon_spec_version == RKR_CON_SPEC_VERSION,
+                "the CON version that the linked readcon-core writes");
+  static constexpr std::string_view readcon_min_version = "0.25.0";
   static constexpr std::string_view eon_schema_min_version = "0.2.3";
   static constexpr std::string_view rgpycrumbs_min_version = "1.10.4";
   static constexpr std::string_view chemparseplot_min_version = "1.9.17";

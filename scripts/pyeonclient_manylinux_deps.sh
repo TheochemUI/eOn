@@ -27,10 +27,29 @@ fi
 
 export CARGO_HOME="${CARGO_HOME:-${HOME}/.cargo}"
 export PATH="${CARGO_HOME}/bin:${PATH}"
-if ! command -v rustc >/dev/null 2>&1; then
-  curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
+# readcon-core 0.27.4 needs rustc 1.91.1. A distribution rustc that is already
+# on PATH can be older, so install rustup whenever the compiler in use is too old.
+rustc_minor_ok() {
+  command -v rustc >/dev/null 2>&1 || return 1
+  local ver major minor patch
+  ver="$(rustc --version 2>/dev/null | awk '{print $2}')"
+  major="${ver%%.*}"
+  minor="${ver#*.}"
+  patch="${minor#*.}"
+  minor="${minor%%.*}"
+  patch="${patch%%[!0-9]*}"
+  [[ "$major" =~ ^[0-9]+$ && "$minor" =~ ^[0-9]+$ && "$patch" =~ ^[0-9]+$ ]] || return 1
+  (( major > 1 || (major == 1 && minor > 91) || (major == 1 && minor == 91 && patch >= 1) ))
+}
+if ! rustc_minor_ok; then
+  if ! command -v rustup >/dev/null 2>&1; then
+    curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
+  fi
   # shellcheck disable=SC1091
   source "${CARGO_HOME}/env"
+  rustup default stable
+  hash -r
+  rustc_minor_ok || { echo "pyeonclient_manylinux_deps: rustc 1.91.1 or newer is required" >&2; exit 1; }
 fi
 command -v cbindgen >/dev/null 2>&1 || cargo install cbindgen
 

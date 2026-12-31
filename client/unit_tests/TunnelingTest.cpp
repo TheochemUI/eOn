@@ -216,6 +216,21 @@ TEST_CASE("The one-dimensional WKB rate falls as the barrier grows",
                     std::invalid_argument);
 }
 
+TEST_CASE("The WKB rate of a stiff reactant mode is finite near 3 K",
+          "[Tunneling]") {
+  // beta = 4000 per eV is 2.9 K. A mode of 0.4 eV needs sinh(800) there,
+  // which no double holds, and one of 2.5 meV needs sinh(5). The rest of
+  // the two rates is the same integral along the path.
+  const Profile band = quarticBand(0.3, 1.0, 201);
+  const double beta = 4000.0;
+  const double stiff = wkbLogRateAlongPath(band, beta, 0.4);
+  const double soft = wkbLogRateAlongPath(band, beta, 0.0025);
+  const double expected = 800.0 - std::log(2.0 * std::sinh(5.0));
+  // Four roundings of numbers below 1024, at most 2^-44 each.
+  REQUIRE_THAT(stiff - soft, Catch::Matchers::WithinAbs(
+                                 expected, 4.0 * std::ldexp(1.0, -44)));
+}
+
 TEST_CASE("The WKB action lands in sollya's certified enclosures",
           "[Tunneling]") {
   // Enclosures from data/tunneling/wkb_quartic.sollya (diam = 1e-5).

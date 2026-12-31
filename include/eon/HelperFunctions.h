@@ -69,6 +69,17 @@ bool loadOrSynthesizeDisplacement(Matter &target, const Matter &initial,
 // load (caller uses loadOrSynthesizeDisplacement) or an unknown type.
 bool applyClientDisplacement(Matter &target, const Matter &initial,
                              const Parameters &params, AtomMatrix *modeOut);
+/// True when direction has a component on an axis matter can move along.
+bool movesFreeAxes(const Matter &matter, const AtomMatrix &direction);
+/// First direction of a min-mode search that starts at start: the mode in
+/// modePath when that file moves a free atom, otherwise the unit vector from
+/// initial to start on the free axes. Zero when start is initial;
+/// MinModeSaddleSearch then draws one.
+AtomMatrix searchDirection(const Matter &start, const Matter &initial,
+                           const std::string &modePath);
+/// Unit vector on the free axes of matter with one Gaussian number per axis,
+/// drawn from the stream that [Main] random_seed starts.
+AtomMatrix randomDirection(const Matter &matter);
 /// Write a mode; constrained axes are emitted as 0.
 void saveMode(FILE *modeFile, std::shared_ptr<Matter> matter, AtomMatrix mode);
 void saveMode(const std::string &filename, std::shared_ptr<Matter> matter,

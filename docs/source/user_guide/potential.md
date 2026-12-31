@@ -51,6 +51,11 @@ SocketNWChem
 : Socket oriented communicator for efficient integration with NWChem {cite:p}`pot-apraNWChemPresentFuture2020`. {bdg-success}`conda-forge`
 ```
 
+GPR {cite:p}`pot-koistinenNudgedElasticBand2019`
+: Gaussian-process model of the energy surface of one set of atoms, evaluated
+  by `rgpot` with the gpridge library. `potential = gpr` with `[GPRPot]`,
+  see {ref}`gpr-potential`.
+
 ### Vendored
 
 CuH2
@@ -68,7 +73,7 @@ EMT
 
 LJ {cite:p}`pot-jonesDeterminationMolecularFields1924`
 : Lennard-Jones in reduced units, served by `rgpot`. Neighbor pairs via
-  [vesin](neighbor_lists.md); timed by ASV
+  [linkcell](neighbor_lists.md); timed by ASV
   `TimeMinimizationLJCluster` (ljcluster).
 
 LJCluster {cite:p}`pot-jonesDeterminationMolecularFields1924`
@@ -76,7 +81,7 @@ LJCluster {cite:p}`pot-jonesDeterminationMolecularFields1924`
 
 Morse_Pt
 : Hard sphere morse potential for Platinum, served by `rgpot`. Neighbor
-  pairs via [vesin](neighbor_lists.md); timed by ASV `TimePointMorsePt` /
+  pairs via [linkcell](neighbor_lists.md); timed by ASV `TimePointMorsePt` /
   saddle / NEB Morse fixtures.
 
 ZBL
@@ -152,9 +157,8 @@ The default 0 keeps the shifted truncation. A width must lie in
 surface, so results with and without it do not compare directly.
 
 `pair_cutoff` sets that cutoff, in Angstrom, for the same potentials. The
-default 0 keeps each potential's own. A periodic cell finds pairs by the
-minimum image, so every cell width must exceed twice the cutoff; at 15
-Angstrom that rules out any cell narrower than 30 Angstrom. LJ cut at 2.2
+default 0 keeps each potential's own. A periodic cell may be smaller than
+twice the cutoff: every image within the cutoff counts. LJ cut at 2.2
 Angstrom with a 0.2 Angstrom switch:
 
 ```{code-block} ini
@@ -190,6 +194,74 @@ Several potentials have additional configuration stanzas.
 
 ```{eval-rst}
 .. autopydantic_model:: eon.schema.ZBLPot
+```
+
+(gpr-potential)=
+### GPR
+
+`potential = gpr` evaluates a Gaussian-process model of the energy surface of
+one set of atoms. The model is fitted to energies and forces together, and its
+covariance is the squared exponential of the differences between inverse
+interatomic distances {cite:p}`pot-koistinenNudgedElasticBand2019`.
+
+```{code-block} ini
+[Potential]
+potential = gpr
+
+[GPRPot]
+training_path = rows.npz
+```
+
+The model comes from one of two files:
+
+- `training_path` names a NumPy archive of evaluated geometries. The client
+  fits the hyperparameters when it starts.
+- `model_path` names a trained state that gpridge has written
+  (`gp-state.npz`). Nothing is fitted, so every client that reads the file has
+  the same model.
+
+An archive for `training_path` holds one row per geometry:
+
+```{code-block} python
+import numpy as np
+
+np.savez(
+    "rows.npz",
+    R=positions.reshape(n_rows, -1),   # Angstrom
+    E=energies,                        # eV
+    G=-forces.reshape(n_rows, -1),     # eV/Angstrom
+    atomic_numbers=atomic_numbers,     # one set of atoms for every row
+)
+```
+
+Keep some geometries out of the archive and compare the model with them before
+using it. If the rows scatter around one minimum,
+`fit_objective = marginal_likelihood` follows them more closely than the
+default. It leaves out the length-scale priors, and the fit takes longer.
+
+- The atoms of a run are those of the training rows, in the same order. Frozen
+  atoms of the archive stay where the training rows have them.
+- The model sees interatomic distances only. The cell and periodic images do
+  not enter.
+- A geometry that no training row is close to stops the run with an error.
+  `answer_outside_support = true` takes the prediction anyway.
+- With `predict_variance`, each prediction carries the variance of its energy.
+  `Matter.energy_variance` returns it in Python.
+- The images of a band share one model, and one call evaluates them.
+
+The potential is `GPRPot` of rgpot, which eOn requires at 4.0.0 or newer. That
+version has it.
+
+The client opens the gpridge library at run time: `library_path`, then the
+environment variable `GPRIDGE_LIBRARY`, then the search path of the loader. The
+`gpridge` wheel carries the library as `gpridge/libgpr_engine.so`:
+
+```{code-block} bash
+export GPRIDGE_LIBRARY=$(python -c "import gpridge, pathlib; print(pathlib.Path(gpridge.__file__).with_name('libgpr_engine.so'))")
+```
+
+```{eval-rst}
+.. autopydantic_model:: eon.schema.GPRPot
 ```
 
 ### NWChem

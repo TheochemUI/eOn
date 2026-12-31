@@ -15,6 +15,7 @@
 #include "eon/ConFileIO.h"
 #include "eon/EpiCenters.h"
 #include "eon/HelperFunctions.h"
+#include "eon/LineIntegralTunneling.h"
 #include "eon/Parameters.h"
 #include "eon/ParametersSSOT.h"
 #include "magic_enum/magic_enum.hpp"
@@ -1278,6 +1279,26 @@ int load_ini(const INIReader &ini, Parameters &params) {
           neb_section, "minimize_endpoints_for_ipath",
           ParametersLoadAccess::neb_options(params).endpoints.use_path_file);
 
+  // [SOAP NEB] //
+
+  const std::string soap_section = "SOAP NEB";
+  auto &soap = ParametersLoadAccess::neb_options(params).soap;
+  soap.mode = toLowerCase(ini.Get(soap_section, "soap_neb_mode", soap.mode));
+  soap.damping = ini.GetReal(soap_section, "tikhonov_lambda", soap.damping);
+  soap.project_tangent = ini.GetBoolean(
+      soap_section, "project_tangent_to_manifold", soap.project_tangent);
+  soap.geodesic_init = ini.GetBoolean(soap_section, "geodesic_descriptor_init",
+                                      soap.geodesic_init);
+  soap.max_move = ini.GetReal(soap_section, "max_move", soap.max_move);
+  soap.cutoff = ini.GetReal(soap_section, "cutoff_radius", soap.cutoff);
+  soap.smoothing_width =
+      ini.GetReal(soap_section, "smoothing_width", soap.smoothing_width);
+  soap.density_width =
+      ini.GetReal(soap_section, "density_width", soap.density_width);
+  soap.max_radial = ini.GetInteger(soap_section, "max_radial", soap.max_radial);
+  soap.max_angular =
+      ini.GetInteger(soap_section, "max_angular", soap.max_angular);
+
   // [Dynamics] //
 
   ParametersLoadAccess::dynamics_options(params).time_step_input = ini.GetReal(
@@ -2013,6 +2034,38 @@ int load_ini(const INIReader &ini, Parameters &params) {
     resolve_lineb_search_fields(params, sections);
   } else {
     ParametersLoadAccess::lineb_options(params).resolved_search_fields.clear();
+  }
+
+  // [Line Integral Tunneling] //
+  {
+    auto &o = ParametersLoadAccess::line_integral_tunneling_options(params);
+    constexpr const char *section = "Line Integral Tunneling";
+    o.reactant_filename =
+        ini.Get(section, "reactant_filename", o.reactant_filename);
+    o.saddle_filename = ini.Get(section, "saddle_filename", o.saddle_filename);
+    o.mep_filename = ini.Get(section, "mep_filename", o.mep_filename);
+    o.images = ini.GetInteger(section, "images", o.images);
+    o.replicas = ini.GetInteger(section, "replicas", o.replicas);
+    o.energy_offset = ini.GetReal(section, "energy_offset", o.energy_offset);
+    o.lowest_temperature =
+        ini.GetReal(section, "lowest_temperature", o.lowest_temperature);
+    o.energy_step = ini.GetReal(section, "energy_step", o.energy_step);
+    o.log_rate_tolerance =
+        ini.GetReal(section, "log_rate_tolerance", o.log_rate_tolerance);
+    o.spring = ini.GetReal(section, "spring", o.spring);
+    o.contour = ini.GetReal(section, "contour", o.contour);
+    o.force_tolerance =
+        ini.GetReal(section, "force_tolerance", o.force_tolerance);
+    o.max_iterations =
+        ini.GetInteger(section, "max_iterations", o.max_iterations);
+    o.li_neb_time_step =
+        ini.GetReal(section, "li_neb_time_step", o.li_neb_time_step);
+    o.period_tolerance =
+        ini.GetReal(section, "period_tolerance", o.period_tolerance);
+    o.determinant_estimated_error = ini.GetReal(
+        section, "determinant_estimated_error", o.determinant_estimated_error);
+    o.optimizer = toLowerCase(ini.Get(section, "optimizer", o.optimizer));
+    eonc::tunneling::validateOptions(o);
   }
 
   // [OH_TST] //

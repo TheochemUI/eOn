@@ -1,0 +1,1 @@
+eOn needs meson 1.8.1 or newer, and `meson setup` with an older one says so. `meson.build` allowed 1.8.0, which stopped with `Unhandled python exception`. The pyeonclient build requirements name the same minimum in place of 1.3.

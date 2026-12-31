@@ -22,6 +22,7 @@
 #include <format>
 #include <fstream>
 #include <memory>
+#include "eon/SafeMath.h"
 
 namespace eonc {
 
@@ -113,7 +114,7 @@ ParallelReplicaJob::runFromMatter(std::shared_ptr<Matter> initial) {
         Hyperdynamics::BOND_BOOST) {
       double boostPotential = bondBoost.boost();
       double kB = params.constants().kB;
-      boost = std::exp(boostPotential / kB / params.main_options().temperature);
+      boost = eonc::safemath::exp(boostPotential / kB / params.main_options().temperature);
       simulationTime += params.dynamics_options().time_step * boost;
     } else {
       simulationTime += params.dynamics_options().time_step;
