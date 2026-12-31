@@ -6,7 +6,7 @@ var searchData=
   ['validate_5fand_5flink_3',['validate_and_link',['../namespaceeonc_1_1config.html#a78d7cf925cc0890b91729530015d1018',1,'eonc::config']]],
   ['validate_5flineb_5foptions_4',['validate_lineb_options',['../namespaceeonc_1_1config.html#abe16ada10faf5a6639e6f9fec9b89096',1,'eonc::config']]],
   ['validatecaps_5',['validateCaps',['../classRgpotAdapter.html#a5d9f82311bf9a6e71a55e9d7debaecbf',1,'RgpotAdapter']]],
-  ['validateoptions_6',['validateOptions',['../namespaceeonc_1_1piqtst.html#af62d0dd293ea266ba7f2e194e28157f8',1,'eonc::piqtst']]],
+  ['validateoptions_6',['validateOptions',['../namespaceeonc_1_1tunneling.html#ad4d6b7868f74ba8cf162e8dc2f7a205e',1,'eonc::tunneling::validateOptions()'],['../namespaceeonc_1_1piqtst.html#af62d0dd293ea266ba7f2e194e28157f8',1,'eonc::piqtst::validateOptions()']]],
   ['value_7',['value',['../classeonc_1_1tunneling_1_1EnergyBias.html#aa4397107fe985114a8ccf79c69b7adc6',1,'eonc::tunneling::EnergyBias']]],
   ['vasp_8',['VASP',['../classVASP.html#af47ae4d0da03317dbf33d29364052ff1',1,'VASP']]],
   ['vasprunning_9',['vaspRunning',['../classVASP.html#abc1179999b1b57e9e402be2cd2bbd8f3',1,'VASP']]],

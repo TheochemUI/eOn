@@ -17,8 +17,11 @@ var searchData=
   ['hessianrangeof_3c_20rgpot_3a_3aljpot_20_3e_14',['HessianRangeOf&lt; rgpot::LJPot &gt;',['../structeonc_1_1HessianRangeOf_3_01rgpot_1_1LJPot_01_4.html',1,'eonc']]],
   ['hessianrangeof_3c_20rgpot_3a_3amorsepot_20_3e_15',['HessianRangeOf&lt; rgpot::MorsePot &gt;',['../structeonc_1_1HessianRangeOf_3_01rgpot_1_1MorsePot_01_4.html',1,'eonc']]],
   ['hessianrangeof_3c_20rgpot_3a_3azblpot_20_3e_16',['HessianRangeOf&lt; rgpot::ZBLPot &gt;',['../structeonc_1_1HessianRangeOf_3_01rgpot_1_1ZBLPot_01_4.html',1,'eonc']]],
-  ['hostsurfacepotential_17',['HostSurfacePotential',['../classeonc_1_1HostSurfacePotential.html',1,'eonc']]],
-  ['hybrid_5fdimer_5ft_18',['hybrid_dimer_t',['../structeonc_1_1neb__options__t_1_1climbing__image__options__t_1_1hybrid__dimer__t.html',1,'eonc::neb_options_t::climbing_image_options_t']]],
-  ['hyperdynamics_19',['Hyperdynamics',['../classeonc_1_1Hyperdynamics.html',1,'eonc']]],
-  ['hyperdynamics_5foptions_5ft_20',['hyperdynamics_options_t',['../structeonc_1_1hyperdynamics__options__t.html',1,'eonc']]]
+  ['hessianvectorproductunavailableerror_17',['HessianVectorProductUnavailableError',['../classeonc_1_1HessianVectorProductUnavailableError.html',1,'eonc']]],
+  ['hostsurfacepotential_18',['HostSurfacePotential',['../classeonc_1_1HostSurfacePotential.html',1,'eonc']]],
+  ['hqtstoptions_19',['HqtstOptions',['../structeonc_1_1tunneling_1_1HqtstOptions.html',1,'eonc::tunneling']]],
+  ['hqtstproducts_20',['HqtstProducts',['../structeonc_1_1tunneling_1_1HqtstProducts.html',1,'eonc::tunneling']]],
+  ['hybrid_5fdimer_5ft_21',['hybrid_dimer_t',['../structeonc_1_1neb__options__t_1_1climbing__image__options__t_1_1hybrid__dimer__t.html',1,'eonc::neb_options_t::climbing_image_options_t']]],
+  ['hyperdynamics_22',['Hyperdynamics',['../classeonc_1_1Hyperdynamics.html',1,'eonc']]],
+  ['hyperdynamics_5foptions_5ft_23',['hyperdynamics_options_t',['../structeonc_1_1hyperdynamics__options__t.html',1,'eonc']]]
 ];

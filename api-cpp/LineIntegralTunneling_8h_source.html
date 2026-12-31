@@ -1,0 +1,499 @@
+<!-- Copyright 2020–2026 Rohit Goswami <rog32@hi.is>
+     Licensed under the Apache License, Version 2.0 (the "License");
+     you may not use this file except in compliance with the License.
+     You may obtain a copy of the License at
+     http://www.apache.org/licenses/LICENSE-2.0
+     Unless required by applicable law or agreed to in writing, software
+     distributed under the License is distributed on an "AS IS" BASIS,
+     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+     See the License for the specific language governing permissions and
+     limitations under the License. -->
+<!-- HTML header for doxygen >= 1.17 (tested with 1.17.0 and 1.18.0) -->
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="generator" content="Doxygen 1.17.0"/>
+<title>eOn: /home/runner/work/eOn/eOn/include/eon/LineIntegralTunneling.h Source File</title>
+<link href="tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="dynsections.js"></script>
+<script type="text/javascript" src="codefolding.js"></script>
+<link href="navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+<script type="text/javascript" src="cookie.js"></script>
+<link href="search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="search/searchdata.js"></script>
+<script type="text/javascript" src="search/search.js"></script>
+<script type="module">
+import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+const theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'default';
+mermaid.initialize({ startOnLoad: true, theme: theme });
+</script>
+
+<!-- doxyYoda owns presentation; stock doxygen.css is not linked (theme SCSS covers Doxygen classes). -->
+<link href="doxyYoda.min.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript">
+/* doxyYoda theme boot: apply stored or OS preference before first paint */
+(function () {
+  try {
+    var stored = localStorage.getItem("doxyYoda-theme");
+    var root = document.documentElement;
+    if (stored === "dark") {
+      root.classList.add("dark");
+      root.classList.add("dark-mode");
+    } else if (stored === "light") {
+      root.classList.add("light");
+    } else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+      root.classList.add("dark");
+      root.classList.add("dark-mode");
+    }
+  } catch (e) { /* private mode */ }
+})();
+</script>
+<!-- Antics analytics -->
+<script defer src="https://antics-api.turtletech.us/antics.js" data-token="9438f6ddcb728b6a45c626bf18d27dba" data-errors="true"></script>
+<script>window.antics=window.antics||{event:function(){}};document.addEventListener('click',function(e){var a=e.target.closest('a');if(a&&a.hostname&&a.hostname!==location.hostname)antics.event('Outbound Link',{url:a.href})});</script>
+<script defer src="https://snapper.turtletech.us/sembr.js" data-sembr-engine="wasm"></script>
+<style>
+.manual-services{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.5rem 1rem;padding:1rem 0;max-width:100%;box-sizing:border-box}
+.manual-services a{display:inline-flex;align-items:center;min-height:44px;max-width:100%}
+.manual-services img{max-width:100%;height:auto}
+html:not([data-sembr]) .manual-services .sembr-toggle{display:none}
+.manual-services button.sembr-toggle{min-height:44px;white-space:normal;color:inherit}
+.manual-services :focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.manual-services .service-provider{font-size:.9em;text-decoration:underline}
+@media(max-width:44rem){
+  article,main,.document,.navigation-next,.navigation-prev,.rgdesc-hero span,.rgdesc-btn{min-width:0;overflow-wrap:anywhere}
+  :is(article,main,.document) :is(code,.literal,.sig,.sig-param,.pre):not(pre *){white-space:normal;overflow-wrap:anywhere}
+  .navigation-next,.navigation-prev,.navigation-title,.navigation-prev span,.navigation-next span{min-width:0;white-space:normal;overflow-wrap:anywhere}
+  :is(article,main,.document) pre{max-width:100%;overflow-x:auto}
+  :is(article,main,.document) table{display:block;max-width:100%;overflow-x:auto}
+}
+</style></head>
+<body>
+<div class="grid-contents">
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<nav class="title_area" aria-label="Project">
+<div class="title_area__start"></div>
+<div class="title_area__center">
+<span class="project_info">eOn 3.2.0</span>
+<span class="project_brief">Long-timescale dynamics: aKMC, NEB, parallel replica</span>
+</div>
+<div class="title_area__end">
+<button type="button" class="dark-mode-toggle" id="darkModeToggle" title="Toggle dark mode" aria-label="Toggle dark mode" aria-pressed="false">&#9790;</button>
+</div>
+</nav>
+<!-- end header part -->
+<script type="text/javascript">
+/* doxyYoda interactive: foldable fragments, copy buttons, dark-mode toggle */
+document.addEventListener("DOMContentLoaded", function () {
+  function prefersDark() {
+    return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+  }
+  function isDarkMode() {
+    var root = document.documentElement;
+    if (root.classList.contains("dark") || root.classList.contains("dark-mode")) return true;
+    if (root.classList.contains("light")) return false;
+    return prefersDark();
+  }
+  // Optional folding: wrap .fragment in open <details class="code-details">.
+  // Skip fragments already inside details and native Doxygen .foldopen listings.
+  document.querySelectorAll(".fragment").forEach(function (frag) {
+    if (frag.closest("details.code-details")) return;
+    if (frag.querySelector(".foldopen")) return;
+    var details = document.createElement("details");
+    details.className = "code-details";
+    details.open = true;
+    var summary = document.createElement("summary");
+    summary.textContent = "Code";
+    frag.parentNode.insertBefore(details, frag);
+    details.appendChild(summary);
+    details.appendChild(frag);
+  });
+  // Copy-to-clipboard on div.fragment (themed .copy-btn only)
+  document.querySelectorAll("div.fragment").forEach(function (frag) {
+    if (frag.querySelector(".copy-btn")) return;
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "copy-btn";
+    btn.textContent = "Copy";
+    btn.setAttribute("aria-label", "Copy code");
+    btn.addEventListener("click", function (ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      var clone = frag.cloneNode(true);
+      var extra = clone.querySelector(".copy-btn");
+      if (extra) extra.remove();
+      var lines = clone.querySelectorAll(".line");
+      var text = lines.length
+        ? Array.prototype.map.call(lines, function (l) { return l.textContent; }).join("\n")
+        : clone.textContent;
+      var done = function () {
+        btn.textContent = "Copied!";
+        setTimeout(function () { btn.textContent = "Copy"; }, 2000);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(function () {
+          /* ignore */
+        });
+      }
+    });
+    frag.appendChild(btn);
+  });
+  // Dark mode toggle
+  var toggle = document.getElementById("darkModeToggle");
+  if (toggle) {
+    function updateIcon() {
+      var dark = isDarkMode();
+      toggle.innerHTML = dark ? "&#9788;" : "&#9790;";
+      toggle.setAttribute("aria-pressed", dark ? "true" : "false");
+    }
+    updateIcon();
+    toggle.addEventListener("click", function () {
+      var root = document.documentElement;
+      var nextDark = !isDarkMode();
+      root.classList.toggle("dark", nextDark);
+      root.classList.toggle("dark-mode", nextDark);
+      root.classList.toggle("light", !nextDark);
+      try {
+        localStorage.setItem("doxyYoda-theme", nextDark ? "dark" : "light");
+      } catch (e) { /* private mode */ }
+      updateIcon();
+    });
+  }
+});
+</script>
+<!-- Generated by Doxygen 1.17.0 -->
+<script type="text/javascript">
+let searchBox = new SearchBox("searchBox", "search/",'.html');
+</script>
+<script type="text/javascript">
+document.addEventListener('DOMContentLoaded', codefold.init);
+</script>
+<script type="text/javascript" src="menudata.js"></script>
+<script type="text/javascript" src="menu.js"></script>
+<script type="text/javascript">
+document.addEventListener('DOMContentLoaded', () => {
+  initMenu('',true);
+  init_search();
+});
+</script>
+<div id="main-nav-mobile">
+<div class="sm sm-dox"><input id="main-menu-state" type="checkbox"/>
+<label class="main-menu-btn" for="main-menu-state">
+<span class="main-menu-btn-icon"></span> Toggle main menu visibility</label>
+<span id="searchBoxPos1" style="position:absolute;right:8px;top:8px;height:36px;"></span>
+</div>
+</div><!-- main-nav-mobile -->
+<div id="main-nav">
+  <ul class="sm sm-dox" id="main-menu">
+    <li id="searchBoxPos2" style="float:right">
+        <div id="MSearchBox" class="MSearchBoxInactive">
+        <span class="left">
+          <span id="MSearchSelect" class="search-icon" onmouseover="return searchBox.OnSearchSelectShow()" onmouseout="return searchBox.OnSearchSelectHide()"><span class="search-icon-dropdown"></span></span>
+          <input type="text" id="MSearchField" value="" placeholder="Search" accesskey="S"
+               onfocus="searchBox.OnSearchFieldFocus(true)" 
+               onblur="searchBox.OnSearchFieldFocus(false)" 
+               onkeyup="searchBox.OnSearchFieldChange(event)"/>
+          </span><span class="right">
+            <a id="MSearchClose" href="javascript:searchBox.CloseResultsWindow()"><div id="MSearchCloseImg" class="close-icon"></div></a>
+          </span>
+        </div>
+    </li>
+  </ul>
+</div><!-- main-nav -->
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+document.addEventListener('DOMContentLoaded',() => { initNavTree('LineIntegralTunneling_8h_source.html','',''); });
+</script>
+<div id="container">
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<div id="MSearchResults">
+<div class="SRPage">
+<div id="SRIndex">
+<div id="SRResults"></div>
+<div class="SRStatus" id="Loading">Loading...</div>
+<div class="SRStatus" id="Searching">Searching...</div>
+<div class="SRStatus" id="NoMatches">No Matches</div>
+</div>
+</div>
+</div>
+</div>
+
+<div class="header">
+  <div class="headertitle"><div class="title">LineIntegralTunneling.h</div></div>
+</div><!--header-->
+<div class="contents">
+<a href="LineIntegralTunneling_8h.html">Go to the documentation of this file.</a><div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span><span class="comment">/*</span></div>
+<div class="line"><a id="l00002" name="l00002"></a><span class="lineno">    2</span><span class="comment">** This file is part of eOn.</span></div>
+<div class="line"><a id="l00003" name="l00003"></a><span class="lineno">    3</span><span class="comment">**</span></div>
+<div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="comment">** SPDX-License-Identifier: BSD-3-Clause</span></div>
+<div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="comment">**</span></div>
+<div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span><span class="comment">** Copyright (c) 2010--present, eOn Development Team</span></div>
+<div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span><span class="comment">** All rights reserved.</span></div>
+<div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span><span class="comment">**</span></div>
+<div class="line"><a id="l00009" name="l00009"></a><span class="lineno">    9</span><span class="comment">** Repo:</span></div>
+<div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span><span class="comment">** https://github.com/TheochemUI/eOn</span></div>
+<div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span><span class="comment">*/</span></div>
+<div class="line"><a id="l00012" name="l00012"></a><span class="lineno">   12</span><span class="preprocessor">#pragma once</span></div>
+<div class="line"><a id="l00013" name="l00013"></a><span class="lineno">   13</span> </div>
+<div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span><span class="preprocessor">#include &quot;<a class="code" href="BaseStructures_8h.html">BaseStructures.h</a>&quot;</span></div>
+<div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span><span class="preprocessor">#include &quot;<a class="code" href="Eigen_8h.html">Eigen.h</a>&quot;</span></div>
+<div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span><span class="preprocessor">#include &quot;<a class="code" href="Parameters_8h.html">Parameters.h</a>&quot;</span></div>
+<div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span><span class="preprocessor">#include &quot;<a class="code" href="RingDeterminant_8h.html">RingDeterminant.h</a>&quot;</span></div>
+<div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span><span class="preprocessor">#include &quot;<a class="code" href="Tunneling_8h.html">Tunneling.h</a>&quot;</span></div>
+<div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span> </div>
+<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span><span class="preprocessor">#include &lt;cstdint&gt;</span></div>
+<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span><span class="preprocessor">#include &lt;functional&gt;</span></div>
+<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span><span class="preprocessor">#include &lt;stdexcept&gt;</span></div>
+<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span><span class="preprocessor">#include &lt;vector&gt;</span></div>
+<div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span> </div>
+<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span><span class="keyword">namespace </span><a class="code hl_namespace" href="namespaceeonc_1_1tunneling.html">eonc::tunneling</a> {</div>
+<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span></div>
+<div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span><span class="keywordtype">void</span> <a class="code hl_function" href="namespaceeonc_1_1tunneling.html#ad4d6b7868f74ba8cf162e8dc2f7a205e">validateOptions</a>(<span class="keyword">const</span> line_integral_tunneling_options_t &amp;options);</div>
+<div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span> </div>
+<div class="foldopen" id="foldopen00031" data-start="{" data-end="};">
+<div class="line"><a id="l00031" name="l00031"></a><span class="lineno"><a class="line" href="structeonc_1_1tunneling_1_1LineIntegralOptions.html">   31</a></span><span class="keyword">struct </span><a class="code hl_struct" href="structeonc_1_1tunneling_1_1LineIntegralOptions.html">LineIntegralOptions</a> {</div>
+<div class="line"><a id="l00032" name="l00032"></a><span class="lineno"><a class="line" href="structeonc_1_1tunneling_1_1LineIntegralOptions.html#a3e2c80c7c472ba0a19fc94a93b04cef2">   32</a></span>  <span class="keywordtype">long</span> <a class="code hl_variable" href="structeonc_1_1tunneling_1_1LineIntegralOptions.html#a3e2c80c7c472ba0a19fc94a93b04cef2">images</a>{10};</div>
+<div class="line"><a id="l00033" name="l00033"></a><span class="lineno"><a class="line" href="structeonc_1_1tunneling_1_1LineIntegralOptions.html#ac17cb34039af47197594896dc7d574b1">   33</a></span>  <span class="keywordtype">double</span> <a class="code hl_variable" href="structeonc_1_1tunneling_1_1LineIntegralOptions.html#ac17cb34039af47197594896dc7d574b1">spring</a>{20.0};</div>
+<div class="line"><a id="l00034" name="l00034"></a><span class="lineno"><a class="line" href="structeonc_1_1tunneling_1_1LineIntegralOptions.html#a2360b3497a62a63f51fe116d9f7adcc2">   34</a></span>  <span class="keywordtype">double</span> <a class="code hl_variable" href="structeonc_1_1tunneling_1_1LineIntegralOptions.html#a2360b3497a62a63f51fe116d9f7adcc2">contour</a>{1000.0};</div>
+<div class="line"><a id="l00035" name="l00035"></a><span class="lineno"><a class="line" href="structeonc_1_1tunneling_1_1LineIntegralOptions.html#aa8d0121a8581002bcd2d39aee8ea1ca2">   35</a></span>  <span class="keywordtype">double</span> <a class="code hl_variable" href="structeonc_1_1tunneling_1_1LineIntegralOptions.html#aa8d0121a8581002bcd2d39aee8ea1ca2">forceTolerance</a>{0.01};</div>
+<div class="line"><a id="l00036" name="l00036"></a><span class="lineno"><a class="line" href="structeonc_1_1tunneling_1_1LineIntegralOptions.html#a1bae34ed404fd778fb51fcd8fd5cd6cd">   36</a></span>  <span class="keywordtype">long</span> <a class="code hl_variable" href="structeonc_1_1tunneling_1_1LineIntegralOptions.html#a1bae34ed404fd778fb51fcd8fd5cd6cd">maxIterations</a>{5000};</div>
+<div class="line"><a id="l00037" name="l00037"></a><span class="lineno"><a class="line" href="structeonc_1_1tunneling_1_1LineIntegralOptions.html#a4ce89c28106742971c57cb6408cc39e0">   37</a></span>  <span class="keywordtype">double</span> <a class="code hl_variable" href="structeonc_1_1tunneling_1_1LineIntegralOptions.html#a4ce89c28106742971c57cb6408cc39e0">timeStep</a>{0.01};</div>
+<div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span>};</div>
+</div>
+<div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span> </div>
+<div class="line"><a id="l00040" name="l00040"></a><span class="lineno"><a class="line" href="namespaceeonc_1_1tunneling.html#acae65670aef0cc68e889842a9fa45601">   40</a></span><span class="keyword">using </span><a class="code hl_typedef" href="namespaceeonc_1_1tunneling.html#acae65670aef0cc68e889842a9fa45601">PathAlignment</a> = std::function&lt;void(std::vector&lt;VectorXd&gt; &amp;)&gt;;</div>
+<div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span> </div>
+<div class="foldopen" id="foldopen00042" data-start="{" data-end="};">
+<div class="line"><a id="l00042" name="l00042"></a><span class="lineno"><a class="line" href="structeonc_1_1tunneling_1_1LineIntegralPath.html">   42</a></span><span class="keyword">struct </span><a class="code hl_struct" href="structeonc_1_1tunneling_1_1LineIntegralPath.html">LineIntegralPath</a> {</div>
+<div class="line"><a id="l00043" name="l00043"></a><span class="lineno"><a class="line" href="structeonc_1_1tunneling_1_1LineIntegralPath.html#ae1fcd35785933f504c3e4a9f152f9f93">   43</a></span>  std::vector&lt;VectorXd&gt; <a class="code hl_variable" href="structeonc_1_1tunneling_1_1LineIntegralPath.html#ae1fcd35785933f504c3e4a9f152f9f93">images</a>;</div>
+<div class="line"><a id="l00044" name="l00044"></a><span class="lineno"><a class="line" href="structeonc_1_1tunneling_1_1LineIntegralPath.html#acfbfe013c26e6830b5a0795db8134ff5">   44</a></span>  std::vector&lt;double&gt; <a class="code hl_variable" href="structeonc_1_1tunneling_1_1LineIntegralPath.html#acfbfe013c26e6830b5a0795db8134ff5">energies</a>;</div>
+<div class="line"><a id="l00045" name="l00045"></a><span class="lineno"><a class="line" href="structeonc_1_1tunneling_1_1LineIntegralPath.html#a6283df75e285822e420b5982231ca701">   45</a></span>  std::vector&lt;VectorXd&gt; <a class="code hl_variable" href="structeonc_1_1tunneling_1_1LineIntegralPath.html#a6283df75e285822e420b5982231ca701">gradients</a>;</div>
+<div class="line"><a id="l00046" name="l00046"></a><span class="lineno"><a class="line" href="structeonc_1_1tunneling_1_1LineIntegralPath.html#a8d149c35c7ee15cdd0802d79a6232a98">   46</a></span>  <span class="keywordtype">double</span> <a class="code hl_variable" href="structeonc_1_1tunneling_1_1LineIntegralPath.html#a8d149c35c7ee15cdd0802d79a6232a98">energy</a>{0.0};</div>
+<div class="line"><a id="l00047" name="l00047"></a><span class="lineno"><a class="line" href="structeonc_1_1tunneling_1_1LineIntegralPath.html#a54a21a82e0d7f398b022f867a339a055">   47</a></span>  <span class="keywordtype">double</span> <a class="code hl_variable" href="structeonc_1_1tunneling_1_1LineIntegralPath.html#a54a21a82e0d7f398b022f867a339a055">action</a>{0.0};</div>
+<div class="line"><a id="l00048" name="l00048"></a><span class="lineno"><a class="line" href="structeonc_1_1tunneling_1_1LineIntegralPath.html#af25da8482923215cb901bd1cc5ac232a">   48</a></span>  <span class="keywordtype">double</span> <a class="code hl_variable" href="structeonc_1_1tunneling_1_1LineIntegralPath.html#af25da8482923215cb901bd1cc5ac232a">interiorGradient</a>{0.0};</div>
+<div class="line"><a id="l00049" name="l00049"></a><span class="lineno"><a class="line" href="structeonc_1_1tunneling_1_1LineIntegralPath.html#a08bfefbbb02d4f326fda2439feaebf24">   49</a></span>  <span class="keywordtype">double</span> <a class="code hl_variable" href="structeonc_1_1tunneling_1_1LineIntegralPath.html#a08bfefbbb02d4f326fda2439feaebf24">endpointGradient</a>{0.0};</div>
+<div class="line"><a id="l00050" name="l00050"></a><span class="lineno"><a class="line" href="structeonc_1_1tunneling_1_1LineIntegralPath.html#a54a1e4d44d7d8984270bc1ac361558e0">   50</a></span>  <span class="keywordtype">long</span> <a class="code hl_variable" href="structeonc_1_1tunneling_1_1LineIntegralPath.html#a54a1e4d44d7d8984270bc1ac361558e0">iterations</a>{0};</div>
+<div class="line"><a id="l00051" name="l00051"></a><span class="lineno"><a class="line" href="structeonc_1_1tunneling_1_1LineIntegralPath.html#a2f7fad2d4b8b0dc70bdb1ef77f47c1bc">   51</a></span>  <span class="keywordtype">bool</span> <a class="code hl_variable" href="structeonc_1_1tunneling_1_1LineIntegralPath.html#a2f7fad2d4b8b0dc70bdb1ef77f47c1bc">converged</a>{<span class="keyword">false</span>};</div>
+<div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span>};</div>
+</div>
+<div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span></div>
+<div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span>std::vector&lt;VectorXd&gt; <a class="code hl_function" href="namespaceeonc_1_1tunneling.html#a792b471108e9a2fba25260f4c78a63eb">lineIntegralSeed</a>(<span class="keyword">const</span> std::vector&lt;VectorXd&gt; &amp;mep,</div>
+<div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span>                                       <span class="keyword">const</span> std::vector&lt;double&gt; &amp;energies,</div>
+<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span>                                       <span class="keywordtype">double</span> energy, <span class="keywordtype">long</span> images);</div>
+<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span></div>
+<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span>std::vector&lt;VectorXd&gt; <a class="code hl_function" href="namespaceeonc_1_1tunneling.html#a261ee39a7719cf0e3ace95717142fe7b">lineIntegralContinuation</a>(</div>
+<div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span>    <span class="keyword">const</span> std::vector&lt;VectorXd&gt; &amp;mep, <span class="keyword">const</span> std::vector&lt;double&gt; &amp;energies,</div>
+<div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span>    <span class="keyword">const</span> LineIntegralPath &amp;previous, <span class="keywordtype">double</span> energy, <span class="keywordtype">long</span> images);</div>
+<div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span></div>
+<div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span>std::vector&lt;VectorXd&gt;</div>
+<div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span><a class="code hl_function" href="namespaceeonc_1_1tunneling.html#a61ba15e225ba49e13ce7832114cb12df">resampleLineIntegralPath</a>(<span class="keyword">const</span> std::vector&lt;VectorXd&gt; &amp;path, <span class="keywordtype">long</span> images);</div>
+<div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span> </div>
+<div class="foldopen" id="foldopen00070" data-start="{" data-end="};">
+<div class="line"><a id="l00070" name="l00070"></a><span class="lineno"><a class="line" href="structeonc_1_1tunneling_1_1LineIntegralContinuationPoint.html">   70</a></span><span class="keyword">struct </span><a class="code hl_struct" href="structeonc_1_1tunneling_1_1LineIntegralContinuationPoint.html">LineIntegralContinuationPoint</a> {</div>
+<div class="line"><a id="l00071" name="l00071"></a><span class="lineno"><a class="line" href="structeonc_1_1tunneling_1_1LineIntegralContinuationPoint.html#a8623eca50591ac9779cf61dd5ff6c346">   71</a></span>  <span class="keywordtype">double</span> <a class="code hl_variable" href="structeonc_1_1tunneling_1_1LineIntegralContinuationPoint.html#a8623eca50591ac9779cf61dd5ff6c346">energy</a>;</div>
+<div class="line"><a id="l00072" name="l00072"></a><span class="lineno"><a class="line" href="structeonc_1_1tunneling_1_1LineIntegralContinuationPoint.html#ac9e6ab3223974a9113fbb237d3793e3f">   72</a></span>  <span class="keywordtype">double</span> <a class="code hl_variable" href="structeonc_1_1tunneling_1_1LineIntegralContinuationPoint.html#ac9e6ab3223974a9113fbb237d3793e3f">temperature</a>;</div>
+<div class="line"><a id="l00073" name="l00073"></a><span class="lineno"><a class="line" href="structeonc_1_1tunneling_1_1LineIntegralContinuationPoint.html#a9f43a52c2b3ae9df879a425ffeb72f71">   73</a></span>  <span class="keywordtype">double</span> <a class="code hl_variable" href="structeonc_1_1tunneling_1_1LineIntegralContinuationPoint.html#a9f43a52c2b3ae9df879a425ffeb72f71">logRate</a>;</div>
+<div class="line"><a id="l00074" name="l00074"></a><span class="lineno">   74</span>};</div>
+</div>
+<div class="line"><a id="l00075" name="l00075"></a><span class="lineno">   75</span></div>
+<div class="line"><a id="l00078" name="l00078"></a><span class="lineno">   78</span><span class="keywordtype">double</span></div>
+<div class="line"><a id="l00079" name="l00079"></a><span class="lineno">   79</span><a class="code hl_function" href="namespaceeonc_1_1tunneling.html#a1530af06c38cf3ccf256412d0576308e">nextLineIntegralEnergy</a>(<span class="keyword">const</span> std::vector&lt;LineIntegralContinuationPoint&gt; &amp;points,</div>
+<div class="line"><a id="l00080" name="l00080"></a><span class="lineno">   80</span>                       <span class="keywordtype">double</span> maximumEnergyStep, <span class="keywordtype">double</span> logRateTolerance,</div>
+<div class="line"><a id="l00081" name="l00081"></a><span class="lineno">   81</span>                       <span class="keywordtype">double</span> lowestTemperature);</div>
+<div class="line"><a id="l00082" name="l00082"></a><span class="lineno">   82</span></div>
+<div class="line"><a id="l00084" name="l00084"></a><span class="lineno">   84</span><a class="code hl_struct" href="structeonc_1_1tunneling_1_1LineIntegralPath.html">LineIntegralPath</a> <a class="code hl_function" href="namespaceeonc_1_1tunneling.html#a218bf9179d64264760c78c789fb721e6">optimizeLineIntegralPath</a>(std::vector&lt;VectorXd&gt; guess,</div>
+<div class="line"><a id="l00085" name="l00085"></a><span class="lineno">   85</span>                                          <span class="keywordtype">double</span> energy,</div>
+<div class="line"><a id="l00086" name="l00086"></a><span class="lineno">   86</span>                                          <span class="keyword">const</span> <a class="code hl_typedef" href="namespaceeonc_1_1tunneling.html#aacc3b89ec36323376a67187b2be323a2">BatchPotential</a> &amp;potential,</div>
+<div class="line"><a id="l00087" name="l00087"></a><span class="lineno">   87</span>                                          <span class="keyword">const</span> <a class="code hl_struct" href="structeonc_1_1tunneling_1_1LineIntegralOptions.html">LineIntegralOptions</a> &amp;options,</div>
+<div class="line"><a id="l00088" name="l00088"></a><span class="lineno">   88</span>                                          <span class="keyword">const</span> <a class="code hl_typedef" href="namespaceeonc_1_1tunneling.html#acae65670aef0cc68e889842a9fa45601">PathAlignment</a> &amp;align = {});</div>
+<div class="line"><a id="l00089" name="l00089"></a><span class="lineno">   89</span></div>
+<div class="line"><a id="l00091" name="l00091"></a><span class="lineno">   91</span>LineIntegralPath <a class="code hl_function" href="namespaceeonc_1_1tunneling.html#a218bf9179d64264760c78c789fb721e6">optimizeLineIntegralPath</a>(</div>
+<div class="line"><a id="l00092" name="l00092"></a><span class="lineno">   92</span>    std::vector&lt;VectorXd&gt; guess, <span class="keywordtype">double</span> energy, <span class="keyword">const</span> <a class="code hl_typedef" href="namespaceeonc_1_1tunneling.html#aacc3b89ec36323376a67187b2be323a2">BatchPotential</a> &amp;potential,</div>
+<div class="line"><a id="l00093" name="l00093"></a><span class="lineno">   93</span>    <span class="keyword">const</span> LineIntegralOptions &amp;options, <span class="keyword">const</span> <a class="code hl_class" href="classeonc_1_1Parameters.html">Parameters</a> &amp;parameters,</div>
+<div class="line"><a id="l00094" name="l00094"></a><span class="lineno">   94</span>    <a class="code hl_enumeration" href="namespaceeonc.html#a0776629ae76e653dba046116f845ac56">OptType</a> optimizer, <span class="keyword">const</span> <a class="code hl_typedef" href="namespaceeonc_1_1tunneling.html#acae65670aef0cc68e889842a9fa45601">PathAlignment</a> &amp;align = {});</div>
+<div class="line"><a id="l00095" name="l00095"></a><span class="lineno">   95</span> </div>
+<div class="foldopen" id="foldopen00096" data-start="{" data-end="};">
+<div class="line"><a id="l00096" name="l00096"></a><span class="lineno"><a class="line" href="structeonc_1_1tunneling_1_1LineIntegralOrbit.html">   96</a></span><span class="keyword">struct </span><a class="code hl_struct" href="structeonc_1_1tunneling_1_1LineIntegralOrbit.html">LineIntegralOrbit</a> {</div>
+<div class="line"><a id="l00097" name="l00097"></a><span class="lineno"><a class="line" href="structeonc_1_1tunneling_1_1LineIntegralOrbit.html#aef4750dc8544ae7137445a1709b8c56a">   97</a></span>  std::vector&lt;VectorXd&gt; <a class="code hl_variable" href="structeonc_1_1tunneling_1_1LineIntegralOrbit.html#aef4750dc8544ae7137445a1709b8c56a">replicas</a>;</div>
+<div class="line"><a id="l00098" name="l00098"></a><span class="lineno"><a class="line" href="structeonc_1_1tunneling_1_1LineIntegralOrbit.html#aeb849a65ea8c93fb15677eda3638d9ca">   98</a></span>  std::vector&lt;double&gt; <a class="code hl_variable" href="structeonc_1_1tunneling_1_1LineIntegralOrbit.html#aeb849a65ea8c93fb15677eda3638d9ca">energies</a>;</div>
+<div class="line"><a id="l00099" name="l00099"></a><span class="lineno"><a class="line" href="structeonc_1_1tunneling_1_1LineIntegralOrbit.html#a13b2814970ba8c2e01ad40f4cb32a057">   99</a></span>  std::vector&lt;double&gt; <a class="code hl_variable" href="structeonc_1_1tunneling_1_1LineIntegralOrbit.html#a13b2814970ba8c2e01ad40f4cb32a057">coordinate</a>;</div>
+<div class="line"><a id="l00100" name="l00100"></a><span class="lineno"><a class="line" href="structeonc_1_1tunneling_1_1LineIntegralOrbit.html#ae5b55c82c4e28f289ffe3071f0c0f57b">  100</a></span>  <span class="keywordtype">double</span> <a class="code hl_variable" href="structeonc_1_1tunneling_1_1LineIntegralOrbit.html#ae5b55c82c4e28f289ffe3071f0c0f57b">period</a>{0.0};</div>
+<div class="line"><a id="l00101" name="l00101"></a><span class="lineno"><a class="line" href="structeonc_1_1tunneling_1_1LineIntegralOrbit.html#a89ff3573e21e001c077c8c0971ed4a51">  101</a></span>  <span class="keywordtype">double</span> <a class="code hl_variable" href="structeonc_1_1tunneling_1_1LineIntegralOrbit.html#a89ff3573e21e001c077c8c0971ed4a51">periodError</a>{0.0};</div>
+<div class="line"><a id="l00102" name="l00102"></a><span class="lineno"><a class="line" href="structeonc_1_1tunneling_1_1LineIntegralOrbit.html#aad747cb7791875ebe7492b8f9e05b405">  102</a></span>  <span class="keywordtype">double</span> <a class="code hl_variable" href="structeonc_1_1tunneling_1_1LineIntegralOrbit.html#aad747cb7791875ebe7492b8f9e05b405">temperature</a>{0.0};</div>
+<div class="line"><a id="l00103" name="l00103"></a><span class="lineno"><a class="line" href="structeonc_1_1tunneling_1_1LineIntegralOrbit.html#a9683f6ec88a7d83061789f43c5255c5a">  103</a></span>  <span class="keywordtype">double</span> <a class="code hl_variable" href="structeonc_1_1tunneling_1_1LineIntegralOrbit.html#a9683f6ec88a7d83061789f43c5255c5a">energy</a>{0.0};</div>
+<div class="line"><a id="l00104" name="l00104"></a><span class="lineno"><a class="line" href="structeonc_1_1tunneling_1_1LineIntegralOrbit.html#ab6c926045aa60fe560b6e2b5bb4f5336">  104</a></span>  <span class="keywordtype">double</span> <a class="code hl_variable" href="structeonc_1_1tunneling_1_1LineIntegralOrbit.html#ab6c926045aa60fe560b6e2b5bb4f5336">action</a>{0.0};</div>
+<div class="line"><a id="l00105" name="l00105"></a><span class="lineno">  105</span>};</div>
+</div>
+<div class="line"><a id="l00106" name="l00106"></a><span class="lineno">  106</span> </div>
+<div class="foldopen" id="foldopen00107" data-start="{" data-end="};">
+<div class="line"><a id="l00107" name="l00107"></a><span class="lineno"><a class="line" href="classeonc_1_1tunneling_1_1CrossoverTemperatureError.html">  107</a></span><span class="keyword">class </span><a class="code hl_class" href="classeonc_1_1tunneling_1_1CrossoverTemperatureError.html">CrossoverTemperatureError</a> : <span class="keyword">public</span> std::domain_error {</div>
+<div class="line"><a id="l00108" name="l00108"></a><span class="lineno">  108</span><span class="keyword">public</span>:</div>
+<div class="line"><a id="l00109" name="l00109"></a><span class="lineno">  109</span>  <span class="keyword">using </span>std::domain_error::domain_error;</div>
+<div class="line"><a id="l00110" name="l00110"></a><span class="lineno">  110</span>};</div>
+</div>
+<div class="line"><a id="l00111" name="l00111"></a><span class="lineno">  111</span></div>
+<div class="line"><a id="l00114" name="l00114"></a><span class="lineno">  114</span><a class="code hl_struct" href="structeonc_1_1tunneling_1_1LineIntegralOrbit.html">LineIntegralOrbit</a> <a class="code hl_function" href="namespaceeonc_1_1tunneling.html#ab7230cef88ebc85769a504b7775ef210">lineIntegralOrbit</a>(<span class="keyword">const</span> <a class="code hl_struct" href="structeonc_1_1tunneling_1_1LineIntegralPath.html">LineIntegralPath</a> &amp;path, <span class="keywordtype">long</span> replicas,</div>
+<div class="line"><a id="l00115" name="l00115"></a><span class="lineno">  115</span>                                    <span class="keywordtype">double</span> periodTolerance,</div>
+<div class="line"><a id="l00116" name="l00116"></a><span class="lineno">  116</span>                                    <span class="keywordtype">double</span> crossoverPeriod);</div>
+<div class="line"><a id="l00117" name="l00117"></a><span class="lineno">  117</span></div>
+<div class="foldopen" id="foldopen00119" data-start="{" data-end="};">
+<div class="line"><a id="l00119" name="l00119"></a><span class="lineno"><a class="line" href="structeonc_1_1tunneling_1_1HqtstProducts.html">  119</a></span><span class="keyword">struct </span><a class="code hl_struct" href="structeonc_1_1tunneling_1_1HqtstProducts.html">HqtstProducts</a> {</div>
+<div class="line"><a id="l00121" name="l00121"></a><span class="lineno"><a class="line" href="structeonc_1_1tunneling_1_1HqtstProducts.html#a9565fb14e178ce0adc9f73c2d6fb2c64">  121</a></span>  <a class="code hl_typedef" href="namespaceeonc_1_1tunneling.html#a4b2310049dda1d2509e15e0ef51b9a35">RingHessianProducts</a> <a class="code hl_variable" href="structeonc_1_1tunneling_1_1HqtstProducts.html#a9565fb14e178ce0adc9f73c2d6fb2c64">ring</a>;</div>
+<div class="line"><a id="l00123" name="l00123"></a><span class="lineno"><a class="line" href="structeonc_1_1tunneling_1_1HqtstProducts.html#a3c6ba6062a7f05787ba1405c5b1a9b48">  123</a></span>  <a class="code hl_typedef" href="namespaceeonc_1_1tunneling.html#a2bd3f3a2fc17513cb2b05ded3a10a997">HessianProduct</a> <a class="code hl_variable" href="structeonc_1_1tunneling_1_1HqtstProducts.html#a3c6ba6062a7f05787ba1405c5b1a9b48">reactant</a>;</div>
+<div class="line"><a id="l00124" name="l00124"></a><span class="lineno">  124</span>};</div>
+</div>
+<div class="line"><a id="l00125" name="l00125"></a><span class="lineno">  125</span> </div>
+<div class="foldopen" id="foldopen00126" data-start="{" data-end="};">
+<div class="line"><a id="l00126" name="l00126"></a><span class="lineno"><a class="line" href="structeonc_1_1tunneling_1_1HqtstOptions.html">  126</a></span><span class="keyword">struct </span><a class="code hl_struct" href="structeonc_1_1tunneling_1_1HqtstOptions.html">HqtstOptions</a> {</div>
+<div class="line"><a id="l00129" name="l00129"></a><span class="lineno"><a class="line" href="structeonc_1_1tunneling_1_1HqtstOptions.html#afafcbc9cc273c0bbac51567c901da619">  129</a></span>  <span class="keywordtype">double</span> <a class="code hl_variable" href="structeonc_1_1tunneling_1_1HqtstOptions.html#afafcbc9cc273c0bbac51567c901da619">estimatedLogRateErrorTarget</a>{0.1};</div>
+<div class="line"><a id="l00130" name="l00130"></a><span class="lineno"><a class="line" href="structeonc_1_1tunneling_1_1HqtstOptions.html#aa4e1a59a9ed9c65d19522e6d38ba137e">  130</a></span>  std::uint64_t <a class="code hl_variable" href="structeonc_1_1tunneling_1_1HqtstOptions.html#aa4e1a59a9ed9c65d19522e6d38ba137e">seed</a>{0};</div>
+<div class="line"><a id="l00131" name="l00131"></a><span class="lineno">  131</span>};</div>
+</div>
+<div class="line"><a id="l00132" name="l00132"></a><span class="lineno">  132</span></div>
+<div class="line"><a id="l00140" name="l00140"></a><span class="lineno">  140</span>RateInstanton <a class="code hl_function" href="namespaceeonc_1_1tunneling.html#a5ac1757552343577b8041acf9f0030b0">hqtstRate</a>(<span class="keyword">const</span> LineIntegralOrbit &amp;orbit,</div>
+<div class="line"><a id="l00141" name="l00141"></a><span class="lineno">  141</span>                        <span class="keyword">const</span> HqtstProducts &amp;products, <span class="keywordtype">double</span> reactantEnergy,</div>
+<div class="line"><a id="l00142" name="l00142"></a><span class="lineno">  142</span>                        <span class="keyword">const</span> <a class="code hl_typedef" href="Eigen_8h.html#a45bb4cbce093fca4dfb193d3f649da30">MatrixXd</a> &amp;reactantRigid,</div>
+<div class="line"><a id="l00143" name="l00143"></a><span class="lineno">  143</span>                        <span class="keyword">const</span> HqtstOptions &amp;options,</div>
+<div class="line"><a id="l00144" name="l00144"></a><span class="lineno">  144</span>                        <span class="keyword">const</span> RingRigidBodies &amp;rigidBodies = {});</div>
+<div class="line"><a id="l00145" name="l00145"></a><span class="lineno">  145</span> </div>
+<div class="line"><a id="l00146" name="l00146"></a><span class="lineno">  146</span>} <span class="comment">// namespace eonc::tunneling</span></div>
+<div class="ttc" id="aBaseStructures_8h_html"><div class="ttname"><a href="BaseStructures_8h.html">BaseStructures.h</a></div></div>
+<div class="ttc" id="aEigen_8h_html"><div class="ttname"><a href="Eigen_8h.html">Eigen.h</a></div></div>
+<div class="ttc" id="aEigen_8h_html_a45bb4cbce093fca4dfb193d3f649da30"><div class="ttname"><a href="Eigen_8h.html#a45bb4cbce093fca4dfb193d3f649da30">MatrixXd</a></div><div class="ttdeci">Eigen::Matrix&lt; double, Eigen::Dynamic, Eigen::Dynamic, eOnStorageOrder &gt; MatrixXd</div><div class="ttdef"><b>Definition</b> <a href="Eigen_8h_source.html#l00033">Eigen.h:33</a></div></div>
+<div class="ttc" id="aParameters_8h_html"><div class="ttname"><a href="Parameters_8h.html">Parameters.h</a></div></div>
+<div class="ttc" id="aRingDeterminant_8h_html"><div class="ttname"><a href="RingDeterminant_8h.html">RingDeterminant.h</a></div></div>
+<div class="ttc" id="aTunneling_8h_html"><div class="ttname"><a href="Tunneling_8h.html">Tunneling.h</a></div></div>
+<div class="ttc" id="aclasseonc_1_1Parameters_html"><div class="ttname"><a href="classeonc_1_1Parameters.html">eonc::Parameters</a></div><div class="ttdef"><b>Definition</b> <a href="Parameters_8h_source.html#l00035">Parameters.h:35</a></div></div>
+<div class="ttc" id="aclasseonc_1_1tunneling_1_1CrossoverTemperatureError_html"><div class="ttname"><a href="classeonc_1_1tunneling_1_1CrossoverTemperatureError.html">eonc::tunneling::CrossoverTemperatureError</a></div><div class="ttdef"><b>Definition</b> <a href="#l00107">LineIntegralTunneling.h:107</a></div></div>
+<div class="ttc" id="anamespaceeonc_1_1tunneling_html"><div class="ttname"><a href="namespaceeonc_1_1tunneling.html">eonc::tunneling</a></div><div class="ttdef"><b>Definition</b> <a href="LineIntegralTunneling_8cpp_source.html#l00028">LineIntegralTunneling.cpp:28</a></div></div>
+<div class="ttc" id="anamespaceeonc_1_1tunneling_html_a1530af06c38cf3ccf256412d0576308e"><div class="ttname"><a href="namespaceeonc_1_1tunneling.html#a1530af06c38cf3ccf256412d0576308e">eonc::tunneling::nextLineIntegralEnergy</a></div><div class="ttdeci">double nextLineIntegralEnergy(const std::vector&lt; LineIntegralContinuationPoint &gt; &amp;points, double maximumEnergyStep, double logRateTolerance, double lowestTemperature)</div><div class="ttdoc">Select the next lower energy from the local changes in temperature and log rate.</div><div class="ttdef"><b>Definition</b> <a href="LineIntegralTunneling_8cpp_source.html#l00883">LineIntegralTunneling.cpp:883</a></div></div>
+<div class="ttc" id="anamespaceeonc_1_1tunneling_html_a218bf9179d64264760c78c789fb721e6"><div class="ttname"><a href="namespaceeonc_1_1tunneling.html#a218bf9179d64264760c78c789fb721e6">eonc::tunneling::optimizeLineIntegralPath</a></div><div class="ttdeci">LineIntegralPath optimizeLineIntegralPath(std::vector&lt; VectorXd &gt; guess, double energy, const BatchPotential &amp;potential, const LineIntegralOptions &amp;options, const PathAlignment &amp;align)</div><div class="ttdoc">LI-NEB minimization with velocity-projection velocity Verlet.</div><div class="ttdef"><b>Definition</b> <a href="LineIntegralTunneling_8cpp_source.html#l00921">LineIntegralTunneling.cpp:921</a></div></div>
+<div class="ttc" id="anamespaceeonc_1_1tunneling_html_a261ee39a7719cf0e3ace95717142fe7b"><div class="ttname"><a href="namespaceeonc_1_1tunneling.html#a261ee39a7719cf0e3ace95717142fe7b">eonc::tunneling::lineIntegralContinuation</a></div><div class="ttdeci">std::vector&lt; VectorXd &gt; lineIntegralContinuation(const std::vector&lt; VectorXd &gt; &amp;mep, const std::vector&lt; double &gt; &amp;energies, const LineIntegralPath &amp;previous, double energy, long images)</div><div class="ttdoc">Lower-energy continuation seed: attach the newly exposed MEP pieces to the previous optimal path,...</div><div class="ttdef"><b>Definition</b> <a href="LineIntegralTunneling_8cpp_source.html#l00849">LineIntegralTunneling.cpp:849</a></div></div>
+<div class="ttc" id="anamespaceeonc_1_1tunneling_html_a2bd3f3a2fc17513cb2b05ded3a10a997"><div class="ttname"><a href="namespaceeonc_1_1tunneling.html#a2bd3f3a2fc17513cb2b05ded3a10a997">eonc::tunneling::HessianProduct</a></div><div class="ttdeci">std::function&lt; VectorXd(const VectorXd &amp;v)&gt; HessianProduct</div><div class="ttdoc">H v for the mass-weighted Hessian at one structure.</div><div class="ttdef"><b>Definition</b> <a href="RingDeterminant_8h_source.html#l00028">RingDeterminant.h:28</a></div></div>
+<div class="ttc" id="anamespaceeonc_1_1tunneling_html_a4b2310049dda1d2509e15e0ef51b9a35"><div class="ttname"><a href="namespaceeonc_1_1tunneling.html#a4b2310049dda1d2509e15e0ef51b9a35">eonc::tunneling::RingHessianProducts</a></div><div class="ttdeci">std::function&lt; void(const std::vector&lt; VectorXd &gt; &amp;v, std::vector&lt; VectorXd &gt; &amp;out)&gt; RingHessianProducts</div><div class="ttdoc">out[j] = H(q_j) v[j]: the mass-weighted Hessian of every ring bead applied to that bead&#39;s part of a r...</div><div class="ttdef"><b>Definition</b> <a href="RingDeterminant_8h_source.html#l00024">RingDeterminant.h:24</a></div></div>
+<div class="ttc" id="anamespaceeonc_1_1tunneling_html_a5ac1757552343577b8041acf9f0030b0"><div class="ttname"><a href="namespaceeonc_1_1tunneling.html#a5ac1757552343577b8041acf9f0030b0">eonc::tunneling::hqtstRate</a></div><div class="ttdeci">RateInstanton hqtstRate(const LineIntegralOrbit &amp;orbit, const HqtstProducts &amp;products, double reactantEnergy, const MatrixXd &amp;reactantRigid, const HqtstOptions &amp;options, const RingRigidBodies &amp;rigidBodies)</div><div class="ttdoc">Ásgeirsson-Arnaldsson-Jónsson harmonic quantum TST with the partition functions of InstantonJob,...</div><div class="ttdef"><b>Definition</b> <a href="LineIntegralTunneling_8cpp_source.html#l01067">LineIntegralTunneling.cpp:1067</a></div></div>
+<div class="ttc" id="anamespaceeonc_1_1tunneling_html_a61ba15e225ba49e13ce7832114cb12df"><div class="ttname"><a href="namespaceeonc_1_1tunneling.html#a61ba15e225ba49e13ce7832114cb12df">eonc::tunneling::resampleLineIntegralPath</a></div><div class="ttdeci">std::vector&lt; VectorXd &gt; resampleLineIntegralPath(const std::vector&lt; VectorXd &gt; &amp;path, long images)</div><div class="ttdoc">Resample an existing path to a different evenly spaced image count.</div><div class="ttdef"><b>Definition</b> <a href="LineIntegralTunneling_8cpp_source.html#l00878">LineIntegralTunneling.cpp:878</a></div></div>
+<div class="ttc" id="anamespaceeonc_1_1tunneling_html_a792b471108e9a2fba25260f4c78a63eb"><div class="ttname"><a href="namespaceeonc_1_1tunneling.html#a792b471108e9a2fba25260f4c78a63eb">eonc::tunneling::lineIntegralSeed</a></div><div class="ttdeci">std::vector&lt; VectorXd &gt; lineIntegralSeed(const std::vector&lt; VectorXd &gt; &amp;mep, const std::vector&lt; double &gt; &amp;energies, double energy, long images)</div><div class="ttdoc">Points on the MEP between its two crossings of energy, resampled to an evenly spaced path.</div><div class="ttdef"><b>Definition</b> <a href="LineIntegralTunneling_8cpp_source.html#l00836">LineIntegralTunneling.cpp:836</a></div></div>
+<div class="ttc" id="anamespaceeonc_1_1tunneling_html_aacc3b89ec36323376a67187b2be323a2"><div class="ttname"><a href="namespaceeonc_1_1tunneling.html#aacc3b89ec36323376a67187b2be323a2">eonc::tunneling::BatchPotential</a></div><div class="ttdeci">std::function&lt; void(const std::vector&lt; VectorXd &gt; &amp;q, std::vector&lt; double &gt; &amp;v, std::vector&lt; VectorXd &gt; &amp;grad)&gt; BatchPotential</div><div class="ttdoc">V (eV) and dV/dq (eV / (amu^0.5 Angstrom)) at every point of q, all in one call so a potential can sp...</div><div class="ttdef"><b>Definition</b> <a href="Tunneling_8h_source.html#l00238">Tunneling.h:238</a></div></div>
+<div class="ttc" id="anamespaceeonc_1_1tunneling_html_ab7230cef88ebc85769a504b7775ef210"><div class="ttname"><a href="namespaceeonc_1_1tunneling.html#ab7230cef88ebc85769a504b7775ef210">eonc::tunneling::lineIntegralOrbit</a></div><div class="ttdeci">LineIntegralOrbit lineIntegralOrbit(const LineIntegralPath &amp;path, long replicas, double periodTolerance, double crossoverPeriod)</div><div class="ttdoc">Integrate imaginary time along the cubic path and mirror that half orbit onto P equally spaced replic...</div><div class="ttdef"><b>Definition</b> <a href="LineIntegralTunneling_8cpp_source.html#l00966">LineIntegralTunneling.cpp:966</a></div></div>
+<div class="ttc" id="anamespaceeonc_1_1tunneling_html_acae65670aef0cc68e889842a9fa45601"><div class="ttname"><a href="namespaceeonc_1_1tunneling.html#acae65670aef0cc68e889842a9fa45601">eonc::tunneling::PathAlignment</a></div><div class="ttdeci">std::function&lt; void(std::vector&lt; VectorXd &gt; &amp;)&gt; PathAlignment</div><div class="ttdef"><b>Definition</b> <a href="#l00040">LineIntegralTunneling.h:40</a></div></div>
+<div class="ttc" id="anamespaceeonc_1_1tunneling_html_ad4d6b7868f74ba8cf162e8dc2f7a205e"><div class="ttname"><a href="namespaceeonc_1_1tunneling.html#ad4d6b7868f74ba8cf162e8dc2f7a205e">eonc::tunneling::validateOptions</a></div><div class="ttdeci">void validateOptions(const line_integral_tunneling_options_t &amp;o)</div><div class="ttdoc">Validate the shared INI/JSON line-integral job options.</div><div class="ttdef"><b>Definition</b> <a href="LineIntegralTunneling_8cpp_source.html#l00030">LineIntegralTunneling.cpp:30</a></div></div>
+<div class="ttc" id="anamespaceeonc_html_a0776629ae76e653dba046116f845ac56"><div class="ttname"><a href="namespaceeonc.html#a0776629ae76e653dba046116f845ac56">eonc::OptType</a></div><div class="ttdeci">OptType</div><div class="ttdef"><b>Definition</b> <a href="BaseStructures_8h_source.html#l00105">BaseStructures.h:105</a></div></div>
+<div class="ttc" id="astructeonc_1_1tunneling_1_1HqtstOptions_html"><div class="ttname"><a href="structeonc_1_1tunneling_1_1HqtstOptions.html">eonc::tunneling::HqtstOptions</a></div><div class="ttdef"><b>Definition</b> <a href="#l00126">LineIntegralTunneling.h:126</a></div></div>
+<div class="ttc" id="astructeonc_1_1tunneling_1_1HqtstOptions_html_aa4e1a59a9ed9c65d19522e6d38ba137e"><div class="ttname"><a href="structeonc_1_1tunneling_1_1HqtstOptions.html#aa4e1a59a9ed9c65d19522e6d38ba137e">eonc::tunneling::HqtstOptions::seed</a></div><div class="ttdeci">std::uint64_t seed</div><div class="ttdef"><b>Definition</b> <a href="#l00130">LineIntegralTunneling.h:130</a></div></div>
+<div class="ttc" id="astructeonc_1_1tunneling_1_1HqtstOptions_html_afafcbc9cc273c0bbac51567c901da619"><div class="ttname"><a href="structeonc_1_1tunneling_1_1HqtstOptions.html#afafcbc9cc273c0bbac51567c901da619">eonc::tunneling::HqtstOptions::estimatedLogRateErrorTarget</a></div><div class="ttdeci">double estimatedLogRateErrorTarget</div><div class="ttdoc">Stopping threshold for the estimated ln k error from the two stochastic log-determinants; ln k carrie...</div><div class="ttdef"><b>Definition</b> <a href="#l00129">LineIntegralTunneling.h:129</a></div></div>
+<div class="ttc" id="astructeonc_1_1tunneling_1_1HqtstProducts_html"><div class="ttname"><a href="structeonc_1_1tunneling_1_1HqtstProducts.html">eonc::tunneling::HqtstProducts</a></div><div class="ttdoc">The exact Hessian-vector products HQTST is evaluated from.</div><div class="ttdef"><b>Definition</b> <a href="#l00119">LineIntegralTunneling.h:119</a></div></div>
+<div class="ttc" id="astructeonc_1_1tunneling_1_1HqtstProducts_html_a3c6ba6062a7f05787ba1405c5b1a9b48"><div class="ttname"><a href="structeonc_1_1tunneling_1_1HqtstProducts.html#a3c6ba6062a7f05787ba1405c5b1a9b48">eonc::tunneling::HqtstProducts::reactant</a></div><div class="ttdeci">HessianProduct reactant</div><div class="ttdoc">H v at the reactant minimum.</div><div class="ttdef"><b>Definition</b> <a href="#l00123">LineIntegralTunneling.h:123</a></div></div>
+<div class="ttc" id="astructeonc_1_1tunneling_1_1HqtstProducts_html_a9565fb14e178ce0adc9f73c2d6fb2c64"><div class="ttname"><a href="structeonc_1_1tunneling_1_1HqtstProducts.html#a9565fb14e178ce0adc9f73c2d6fb2c64">eonc::tunneling::HqtstProducts::ring</a></div><div class="ttdeci">RingHessianProducts ring</div><div class="ttdoc">H(q_j) v_j at every orbit replica.</div><div class="ttdef"><b>Definition</b> <a href="#l00121">LineIntegralTunneling.h:121</a></div></div>
+<div class="ttc" id="astructeonc_1_1tunneling_1_1LineIntegralContinuationPoint_html"><div class="ttname"><a href="structeonc_1_1tunneling_1_1LineIntegralContinuationPoint.html">eonc::tunneling::LineIntegralContinuationPoint</a></div><div class="ttdef"><b>Definition</b> <a href="#l00070">LineIntegralTunneling.h:70</a></div></div>
+<div class="ttc" id="astructeonc_1_1tunneling_1_1LineIntegralContinuationPoint_html_a8623eca50591ac9779cf61dd5ff6c346"><div class="ttname"><a href="structeonc_1_1tunneling_1_1LineIntegralContinuationPoint.html#a8623eca50591ac9779cf61dd5ff6c346">eonc::tunneling::LineIntegralContinuationPoint::energy</a></div><div class="ttdeci">double energy</div><div class="ttdef"><b>Definition</b> <a href="#l00071">LineIntegralTunneling.h:71</a></div></div>
+<div class="ttc" id="astructeonc_1_1tunneling_1_1LineIntegralContinuationPoint_html_a9f43a52c2b3ae9df879a425ffeb72f71"><div class="ttname"><a href="structeonc_1_1tunneling_1_1LineIntegralContinuationPoint.html#a9f43a52c2b3ae9df879a425ffeb72f71">eonc::tunneling::LineIntegralContinuationPoint::logRate</a></div><div class="ttdeci">double logRate</div><div class="ttdef"><b>Definition</b> <a href="#l00073">LineIntegralTunneling.h:73</a></div></div>
+<div class="ttc" id="astructeonc_1_1tunneling_1_1LineIntegralContinuationPoint_html_ac9e6ab3223974a9113fbb237d3793e3f"><div class="ttname"><a href="structeonc_1_1tunneling_1_1LineIntegralContinuationPoint.html#ac9e6ab3223974a9113fbb237d3793e3f">eonc::tunneling::LineIntegralContinuationPoint::temperature</a></div><div class="ttdeci">double temperature</div><div class="ttdef"><b>Definition</b> <a href="#l00072">LineIntegralTunneling.h:72</a></div></div>
+<div class="ttc" id="astructeonc_1_1tunneling_1_1LineIntegralOptions_html"><div class="ttname"><a href="structeonc_1_1tunneling_1_1LineIntegralOptions.html">eonc::tunneling::LineIntegralOptions</a></div><div class="ttdef"><b>Definition</b> <a href="#l00031">LineIntegralTunneling.h:31</a></div></div>
+<div class="ttc" id="astructeonc_1_1tunneling_1_1LineIntegralOptions_html_a1bae34ed404fd778fb51fcd8fd5cd6cd"><div class="ttname"><a href="structeonc_1_1tunneling_1_1LineIntegralOptions.html#a1bae34ed404fd778fb51fcd8fd5cd6cd">eonc::tunneling::LineIntegralOptions::maxIterations</a></div><div class="ttdeci">long maxIterations</div><div class="ttdef"><b>Definition</b> <a href="#l00036">LineIntegralTunneling.h:36</a></div></div>
+<div class="ttc" id="astructeonc_1_1tunneling_1_1LineIntegralOptions_html_a2360b3497a62a63f51fe116d9f7adcc2"><div class="ttname"><a href="structeonc_1_1tunneling_1_1LineIntegralOptions.html#a2360b3497a62a63f51fe116d9f7adcc2">eonc::tunneling::LineIntegralOptions::contour</a></div><div class="ttdeci">double contour</div><div class="ttdef"><b>Definition</b> <a href="#l00034">LineIntegralTunneling.h:34</a></div></div>
+<div class="ttc" id="astructeonc_1_1tunneling_1_1LineIntegralOptions_html_a3e2c80c7c472ba0a19fc94a93b04cef2"><div class="ttname"><a href="structeonc_1_1tunneling_1_1LineIntegralOptions.html#a3e2c80c7c472ba0a19fc94a93b04cef2">eonc::tunneling::LineIntegralOptions::images</a></div><div class="ttdeci">long images</div><div class="ttdef"><b>Definition</b> <a href="#l00032">LineIntegralTunneling.h:32</a></div></div>
+<div class="ttc" id="astructeonc_1_1tunneling_1_1LineIntegralOptions_html_a4ce89c28106742971c57cb6408cc39e0"><div class="ttname"><a href="structeonc_1_1tunneling_1_1LineIntegralOptions.html#a4ce89c28106742971c57cb6408cc39e0">eonc::tunneling::LineIntegralOptions::timeStep</a></div><div class="ttdeci">double timeStep</div><div class="ttdef"><b>Definition</b> <a href="#l00037">LineIntegralTunneling.h:37</a></div></div>
+<div class="ttc" id="astructeonc_1_1tunneling_1_1LineIntegralOptions_html_aa8d0121a8581002bcd2d39aee8ea1ca2"><div class="ttname"><a href="structeonc_1_1tunneling_1_1LineIntegralOptions.html#aa8d0121a8581002bcd2d39aee8ea1ca2">eonc::tunneling::LineIntegralOptions::forceTolerance</a></div><div class="ttdeci">double forceTolerance</div><div class="ttdef"><b>Definition</b> <a href="#l00035">LineIntegralTunneling.h:35</a></div></div>
+<div class="ttc" id="astructeonc_1_1tunneling_1_1LineIntegralOptions_html_ac17cb34039af47197594896dc7d574b1"><div class="ttname"><a href="structeonc_1_1tunneling_1_1LineIntegralOptions.html#ac17cb34039af47197594896dc7d574b1">eonc::tunneling::LineIntegralOptions::spring</a></div><div class="ttdeci">double spring</div><div class="ttdef"><b>Definition</b> <a href="#l00033">LineIntegralTunneling.h:33</a></div></div>
+<div class="ttc" id="astructeonc_1_1tunneling_1_1LineIntegralOrbit_html"><div class="ttname"><a href="structeonc_1_1tunneling_1_1LineIntegralOrbit.html">eonc::tunneling::LineIntegralOrbit</a></div><div class="ttdef"><b>Definition</b> <a href="#l00096">LineIntegralTunneling.h:96</a></div></div>
+<div class="ttc" id="astructeonc_1_1tunneling_1_1LineIntegralOrbit_html_a13b2814970ba8c2e01ad40f4cb32a057"><div class="ttname"><a href="structeonc_1_1tunneling_1_1LineIntegralOrbit.html#a13b2814970ba8c2e01ad40f4cb32a057">eonc::tunneling::LineIntegralOrbit::coordinate</a></div><div class="ttdeci">std::vector&lt; double &gt; coordinate</div><div class="ttdef"><b>Definition</b> <a href="#l00099">LineIntegralTunneling.h:99</a></div></div>
+<div class="ttc" id="astructeonc_1_1tunneling_1_1LineIntegralOrbit_html_a89ff3573e21e001c077c8c0971ed4a51"><div class="ttname"><a href="structeonc_1_1tunneling_1_1LineIntegralOrbit.html#a89ff3573e21e001c077c8c0971ed4a51">eonc::tunneling::LineIntegralOrbit::periodError</a></div><div class="ttdeci">double periodError</div><div class="ttdef"><b>Definition</b> <a href="#l00101">LineIntegralTunneling.h:101</a></div></div>
+<div class="ttc" id="astructeonc_1_1tunneling_1_1LineIntegralOrbit_html_a9683f6ec88a7d83061789f43c5255c5a"><div class="ttname"><a href="structeonc_1_1tunneling_1_1LineIntegralOrbit.html#a9683f6ec88a7d83061789f43c5255c5a">eonc::tunneling::LineIntegralOrbit::energy</a></div><div class="ttdeci">double energy</div><div class="ttdef"><b>Definition</b> <a href="#l00103">LineIntegralTunneling.h:103</a></div></div>
+<div class="ttc" id="astructeonc_1_1tunneling_1_1LineIntegralOrbit_html_aad747cb7791875ebe7492b8f9e05b405"><div class="ttname"><a href="structeonc_1_1tunneling_1_1LineIntegralOrbit.html#aad747cb7791875ebe7492b8f9e05b405">eonc::tunneling::LineIntegralOrbit::temperature</a></div><div class="ttdeci">double temperature</div><div class="ttdef"><b>Definition</b> <a href="#l00102">LineIntegralTunneling.h:102</a></div></div>
+<div class="ttc" id="astructeonc_1_1tunneling_1_1LineIntegralOrbit_html_ab6c926045aa60fe560b6e2b5bb4f5336"><div class="ttname"><a href="structeonc_1_1tunneling_1_1LineIntegralOrbit.html#ab6c926045aa60fe560b6e2b5bb4f5336">eonc::tunneling::LineIntegralOrbit::action</a></div><div class="ttdeci">double action</div><div class="ttdef"><b>Definition</b> <a href="#l00104">LineIntegralTunneling.h:104</a></div></div>
+<div class="ttc" id="astructeonc_1_1tunneling_1_1LineIntegralOrbit_html_ae5b55c82c4e28f289ffe3071f0c0f57b"><div class="ttname"><a href="structeonc_1_1tunneling_1_1LineIntegralOrbit.html#ae5b55c82c4e28f289ffe3071f0c0f57b">eonc::tunneling::LineIntegralOrbit::period</a></div><div class="ttdeci">double period</div><div class="ttdef"><b>Definition</b> <a href="#l00100">LineIntegralTunneling.h:100</a></div></div>
+<div class="ttc" id="astructeonc_1_1tunneling_1_1LineIntegralOrbit_html_aeb849a65ea8c93fb15677eda3638d9ca"><div class="ttname"><a href="structeonc_1_1tunneling_1_1LineIntegralOrbit.html#aeb849a65ea8c93fb15677eda3638d9ca">eonc::tunneling::LineIntegralOrbit::energies</a></div><div class="ttdeci">std::vector&lt; double &gt; energies</div><div class="ttdef"><b>Definition</b> <a href="#l00098">LineIntegralTunneling.h:98</a></div></div>
+<div class="ttc" id="astructeonc_1_1tunneling_1_1LineIntegralOrbit_html_aef4750dc8544ae7137445a1709b8c56a"><div class="ttname"><a href="structeonc_1_1tunneling_1_1LineIntegralOrbit.html#aef4750dc8544ae7137445a1709b8c56a">eonc::tunneling::LineIntegralOrbit::replicas</a></div><div class="ttdeci">std::vector&lt; VectorXd &gt; replicas</div><div class="ttdef"><b>Definition</b> <a href="#l00097">LineIntegralTunneling.h:97</a></div></div>
+<div class="ttc" id="astructeonc_1_1tunneling_1_1LineIntegralPath_html"><div class="ttname"><a href="structeonc_1_1tunneling_1_1LineIntegralPath.html">eonc::tunneling::LineIntegralPath</a></div><div class="ttdef"><b>Definition</b> <a href="#l00042">LineIntegralTunneling.h:42</a></div></div>
+<div class="ttc" id="astructeonc_1_1tunneling_1_1LineIntegralPath_html_a08bfefbbb02d4f326fda2439feaebf24"><div class="ttname"><a href="structeonc_1_1tunneling_1_1LineIntegralPath.html#a08bfefbbb02d4f326fda2439feaebf24">eonc::tunneling::LineIntegralPath::endpointGradient</a></div><div class="ttdeci">double endpointGradient</div><div class="ttdef"><b>Definition</b> <a href="#l00049">LineIntegralTunneling.h:49</a></div></div>
+<div class="ttc" id="astructeonc_1_1tunneling_1_1LineIntegralPath_html_a2f7fad2d4b8b0dc70bdb1ef77f47c1bc"><div class="ttname"><a href="structeonc_1_1tunneling_1_1LineIntegralPath.html#a2f7fad2d4b8b0dc70bdb1ef77f47c1bc">eonc::tunneling::LineIntegralPath::converged</a></div><div class="ttdeci">bool converged</div><div class="ttdef"><b>Definition</b> <a href="#l00051">LineIntegralTunneling.h:51</a></div></div>
+<div class="ttc" id="astructeonc_1_1tunneling_1_1LineIntegralPath_html_a54a1e4d44d7d8984270bc1ac361558e0"><div class="ttname"><a href="structeonc_1_1tunneling_1_1LineIntegralPath.html#a54a1e4d44d7d8984270bc1ac361558e0">eonc::tunneling::LineIntegralPath::iterations</a></div><div class="ttdeci">long iterations</div><div class="ttdef"><b>Definition</b> <a href="#l00050">LineIntegralTunneling.h:50</a></div></div>
+<div class="ttc" id="astructeonc_1_1tunneling_1_1LineIntegralPath_html_a54a21a82e0d7f398b022f867a339a055"><div class="ttname"><a href="structeonc_1_1tunneling_1_1LineIntegralPath.html#a54a21a82e0d7f398b022f867a339a055">eonc::tunneling::LineIntegralPath::action</a></div><div class="ttdeci">double action</div><div class="ttdef"><b>Definition</b> <a href="#l00047">LineIntegralTunneling.h:47</a></div></div>
+<div class="ttc" id="astructeonc_1_1tunneling_1_1LineIntegralPath_html_a6283df75e285822e420b5982231ca701"><div class="ttname"><a href="structeonc_1_1tunneling_1_1LineIntegralPath.html#a6283df75e285822e420b5982231ca701">eonc::tunneling::LineIntegralPath::gradients</a></div><div class="ttdeci">std::vector&lt; VectorXd &gt; gradients</div><div class="ttdef"><b>Definition</b> <a href="#l00045">LineIntegralTunneling.h:45</a></div></div>
+<div class="ttc" id="astructeonc_1_1tunneling_1_1LineIntegralPath_html_a8d149c35c7ee15cdd0802d79a6232a98"><div class="ttname"><a href="structeonc_1_1tunneling_1_1LineIntegralPath.html#a8d149c35c7ee15cdd0802d79a6232a98">eonc::tunneling::LineIntegralPath::energy</a></div><div class="ttdeci">double energy</div><div class="ttdef"><b>Definition</b> <a href="#l00046">LineIntegralTunneling.h:46</a></div></div>
+<div class="ttc" id="astructeonc_1_1tunneling_1_1LineIntegralPath_html_acfbfe013c26e6830b5a0795db8134ff5"><div class="ttname"><a href="structeonc_1_1tunneling_1_1LineIntegralPath.html#acfbfe013c26e6830b5a0795db8134ff5">eonc::tunneling::LineIntegralPath::energies</a></div><div class="ttdeci">std::vector&lt; double &gt; energies</div><div class="ttdef"><b>Definition</b> <a href="#l00044">LineIntegralTunneling.h:44</a></div></div>
+<div class="ttc" id="astructeonc_1_1tunneling_1_1LineIntegralPath_html_ae1fcd35785933f504c3e4a9f152f9f93"><div class="ttname"><a href="structeonc_1_1tunneling_1_1LineIntegralPath.html#ae1fcd35785933f504c3e4a9f152f9f93">eonc::tunneling::LineIntegralPath::images</a></div><div class="ttdeci">std::vector&lt; VectorXd &gt; images</div><div class="ttdef"><b>Definition</b> <a href="#l00043">LineIntegralTunneling.h:43</a></div></div>
+<div class="ttc" id="astructeonc_1_1tunneling_1_1LineIntegralPath_html_af25da8482923215cb901bd1cc5ac232a"><div class="ttname"><a href="structeonc_1_1tunneling_1_1LineIntegralPath.html#af25da8482923215cb901bd1cc5ac232a">eonc::tunneling::LineIntegralPath::interiorGradient</a></div><div class="ttdeci">double interiorGradient</div><div class="ttdef"><b>Definition</b> <a href="#l00048">LineIntegralTunneling.h:48</a></div></div>
+</div><!-- fragment --></div><!-- contents -->
+<footer>    <div class="manual-services" role="group" aria-label="Reading, citations and statistics">
+      <a href="https://antics.turtletech.us/share/77d22360-dabe-4cf4-aeb5-287b1bd3b71f">
+        <img src="../_static/badges/antics-badge.svg" alt="Stats by Antics" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <a href="https://scimap.rgoswami.me/reports/eOn#adoption">
+        <img src="../_static/badges/meerkat-badge.svg" alt="Tracked with Meerkat" width="188" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <a href="https://scimap.rgoswami.me/reports/eOn#citation">
+        <img src="../_static/badges/ookcite-badge.svg" alt="Cite with OokCite" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <a href="https://snapper.turtletech.us/community/">
+        <img src="../_static/badges/snapper-badge.svg" alt="Read with Snapper" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <button type="button" class="sembr-toggle" aria-pressed="false">
+        One sentence per line <span class="sembr-state">off</span>
+      </button>
+      <a class="service-provider" href="https://turtletech.us/">TurtleTech ehf</a>
+      <a class="service-provider" href="https://www.netlify.com/">Hosted by Netlify</a>
+    </div></footer></div><!-- doc-content -->
+</div><!-- container -->
+<!-- Copyright 2020–2026 Rohit Goswami <rog32@hi.is>
+     Licensed under the Apache License, Version 2.0 (the "License");
+     you may not use this file except in compliance with the License.
+     You may obtain a copy of the License at
+     http://www.apache.org/licenses/LICENSE-2.0
+     Unless required by applicable law or agreed to in writing, software
+     distributed under the License is distributed on an "AS IS" BASIS,
+     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+     See the License for the specific language governing permissions and
+     limitations under the License. -->
+<!-- HTML footer for doxygen >= 1.17 (tested with 1.17.0 and 1.18.0) -->
+<!-- Doxygen already closed #doc-content and #container before this template. -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a href="dir_d44c64559bbebec7f509842c48db8b23.html">include</a></li><li class="navelem"><a href="dir_2527c5cc2e6dc8ce970a4d420439d1d9.html">eon</a></li><li class="navelem"><a href="LineIntegralTunneling_8h.html">LineIntegralTunneling.h</a></li>
+    <li class="footer">Generated by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.17.0 </li>
+  </ul>
+</div>
+<div class="doxyyoda-attrib" role="contentinfo">
+  <span class="doxyyoda-attrib__item">
+    <span>Generated by <a href="https://www.doxygen.org/index.html">Doxygen 1.17.0</a></span>
+  </span>
+  <span class="doxyyoda-attrib__item">
+    <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7,20H4V4h3V20z M14,20h-3V12h3V20z M21,20h-3V8h3V20z"/></svg>
+    <span>Analytics by <a href="https://antics.turtletech.us/" target="_blank" rel="noopener noreferrer">Antics</a></span>
+  </span>
+  <span class="doxyyoda-attrib__item">
+    <span>provided by</span>
+    <span class="doxyyoda-attrib__brand">
+      <svg xmlns="http://www.w3.org/2000/svg" width="1.4em" height="1.4em" viewBox="0 0 64 64" aria-hidden="true"><g fill-rule="evenodd"><ellipse cx="32" cy="11" fill="#80D25B" rx="7" ry="9"/><path fill="#80D25B" d="M20.3,46c0,0-3.2,9.9.3,13.8c3.5,3.9 6.1,3.4 6.1-6C26.8,44.3 20.3,46 20.3,46Z"/><path fill="#80D25B" d="M38.3,46c0,0-3.2,9.9.4,13.8c3.5,3.9 6.1,3.4 6.1-6C44.8,44.3 38.3,46 38.3,46Z" transform="matrix(-1 0 0 1 81.8 0)"/><path fill="#80D25B" d="M20.6,21.2c0,0-6.7-5.8-10.5-5.2C6.2,16.7 6,22.2 6,24c0,1.8 1.8,13.3 3.8,12.5c2-0.8 4-8.5 4-8.5c1.9,2.3 4.8,2.5 4.8,2.5L20.6,21.2Z"/><path fill="#80D25B" d="M57.6,21.2c0,0-6.6-5.8-10.5-5.2C43.2,16.7 43,22.2 43,24c0,1.8 1.8,13.3 3.8,12.5c2-0.8 4-8.5 4-8.5c1.9,2.3 4.8,2.5 4.8,2.5L57.6,21.2Z" transform="matrix(-1 0 0 1 100.623 0)"/><path fill="#BD7575" stroke="#595959" stroke-linecap="round" stroke-width="2" d="M32,53C40.8,53 48,44.5 48,34C48,23.5 46.7,17 32,17C17.3,17 16,23.5 16,34C16,44.5 23.2,53 32,53Z"/><polygon fill="#BD7575" stroke="#595959" stroke-linecap="round" stroke-width="2" points="32 22 38.9 26 38.9 34 32 38 25.1 34 25.1 26"/><path stroke="#595959" stroke-linecap="round" stroke-width="2" d="M30,8C28.9,8 28,8.9 28,10"/><path stroke="#595959" stroke-linecap="round" stroke-width="2" d="M36,8C34.9,8 34,8.9 34,10" transform="matrix(-1 0 0 1 70 0)"/><path stroke="#595959" stroke-linecap="round" stroke-width="2" d="M32.1,38.2L32.1,52.4M32,21.7L32,17M25.2,26L17.7,23.1M25.1,34.2L16.8,38.9"/><path stroke="#595959" stroke-linecap="round" stroke-width="2" d="M46.2,26L38.7,23.1" transform="matrix(-1 0 0 1 84.951 0)"/><path stroke="#595959" stroke-linecap="round" stroke-width="2" d="M47.1,34.2L38.8,38.9" transform="matrix(-1 0 0 1 85.891 0)"/></g></svg>
+      <a href="https://turtletech.us/" target="_blank" rel="noopener noreferrer">TurtleTech ehf</a>
+    </span>
+  </span>
+</div>
+</div><!-- close .grid-contents (opened in header.html) -->
+</body>
+</html>

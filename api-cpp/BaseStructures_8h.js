@@ -29,7 +29,8 @@ var BaseStructures_8h =
       [ "eonc::JobType::GP_Surrogate", "namespaceeonc.html#adebcdc96c8ae2e669e84843e070fc379aaff099e938d23e84611548dcfd6be790", null ],
       [ "eonc::JobType::OH_TST", "namespaceeonc.html#adebcdc96c8ae2e669e84843e070fc379ac293911fe4119863c48c2c41e7cf1b6e", null ],
       [ "eonc::JobType::Instanton", "namespaceeonc.html#adebcdc96c8ae2e669e84843e070fc379ae9f086a13f4f6c7b47b2e6b9ea36f476", null ],
-      [ "eonc::JobType::Lineb", "namespaceeonc.html#adebcdc96c8ae2e669e84843e070fc379a5591e32201ead50b22826d626a890975", null ]
+      [ "eonc::JobType::Lineb", "namespaceeonc.html#adebcdc96c8ae2e669e84843e070fc379a5591e32201ead50b22826d626a890975", null ],
+      [ "eonc::JobType::Line_Integral_Tunneling", "namespaceeonc.html#adebcdc96c8ae2e669e84843e070fc379a68f5a94cce2602f21792d5c64dedc3d3", null ]
     ] ],
     [ "eonc::NEBInit", "namespaceeonc.html#a323be6616e43feab55a65202288b9459", [
       [ "eonc::NEBInit::LINEAR", "namespaceeonc.html#a323be6616e43feab55a65202288b9459aaac544aacc3615aada24897a215f5046", null ],
@@ -90,6 +91,7 @@ var BaseStructures_8h =
     [ "eonc::RunStatus", "namespaceeonc.html#a848a1af56249f0cafd872ca8b59fc459", [
       [ "eonc::RunStatus::GOOD", "namespaceeonc.html#a848a1af56249f0cafd872ca8b59fc459a45802158e78dd9584161629098018fe8", null ],
       [ "eonc::RunStatus::FAIL_MAX_ITERATIONS", "namespaceeonc.html#a848a1af56249f0cafd872ca8b59fc459a9d50412b69404284d20de2af7e4206dc", null ],
-      [ "eonc::RunStatus::FAIL_POTENTIAL_FAILED", "namespaceeonc.html#a848a1af56249f0cafd872ca8b59fc459ad0a9f0540a833cc97bd3921d0de2d9b5", null ]
+      [ "eonc::RunStatus::FAIL_POTENTIAL_FAILED", "namespaceeonc.html#a848a1af56249f0cafd872ca8b59fc459ad0a9f0540a833cc97bd3921d0de2d9b5", null ],
+      [ "eonc::RunStatus::FAIL_ESTIMATED_ERROR_TARGET", "namespaceeonc.html#a848a1af56249f0cafd872ca8b59fc459aa8f8a2d38c0c38a870c4ace90ad3f73c", null ]
     ] ]
 ];

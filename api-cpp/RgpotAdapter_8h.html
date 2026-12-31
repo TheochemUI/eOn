@@ -254,12 +254,14 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('RgpotAdapter_8
   <div class="headertitle"><div class="title">RgpotAdapter.h File Reference</div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><code>#include &lt;functional&gt;</code><br />
+<div class="textblock"><code>#include &lt;cmath&gt;</code><br />
+<code>#include &lt;functional&gt;</code><br />
 <code>#include &lt;memory&gt;</code><br />
 <code>#include &lt;mutex&gt;</code><br />
 <code>#include &lt;stdexcept&gt;</code><br />
 <code>#include &lt;type_traits&gt;</code><br />
 <code>#include &lt;vector&gt;</code><br />
+<code>#include &quot;<a class="el" href="Matter_8h_source.html">eon/Matter.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="Parameters_8h_source.html">eon/Parameters.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="Potential_8h_source.html">eon/Potential.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="PluginLoader_8h_source.html">eon/potentials/PluginLoader.h</a>&quot;</code><br />
@@ -267,12 +269,17 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('RgpotAdapter_8
 <code>#include &quot;<a class="el" href="ProcessMutex_8h_source.html">eon/potentials/RgpotAdapter/ProcessMutex.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="ResultCache_8h_source.html">eon/potentials/RgpotAdapter/ResultCache.h</a>&quot;</code><br />
 <code>#include &quot;rgpot/ForceStructs.hpp&quot;</code><br />
+<code>#include &quot;rgpot/HessianVector.hpp&quot;</code><br />
 <code>#include &quot;rgpot/pot_caps.hpp&quot;</code><br />
 </div>
 <p><a href="RgpotAdapter_8h_source.html">Go to the source code of this file.</a></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
+<tr class="memitem:eonc_3A_3AImagesShareKernel_3C_20RPot_20_3E" id="r_eonc_3A_3AImagesShareKernel_3C_20RPot_20_3E"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structeonc_1_1ImagesShareKernel.html">eonc::ImagesShareKernel&lt; RPot &gt;</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether the images of a band share one kernel that serves one thread at a time.  <a href="structeonc_1_1ImagesShareKernel.html#details">More...</a><br /></td></tr>
+<tr class="memitem:eonc_3A_3AImagesShareKernel_3C_20rgpot_3A_3AGPRPot_20_3E" id="r_eonc_3A_3AImagesShareKernel_3C_20rgpot_3A_3AGPRPot_20_3E"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structeonc_1_1ImagesShareKernel_3_01rgpot_1_1GPRPot_01_4.html">eonc::ImagesShareKernel&lt; rgpot::GPRPot &gt;</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">The model is the same at every geometry, and an instance costs a hyperparameter fit.  <a href="structeonc_1_1ImagesShareKernel_3_01rgpot_1_1GPRPot_01_4.html#details">More...</a><br /></td></tr>
 <tr class="memitem:eonc_3A_3ARgpotImageProvider" id="r_eonc_3A_3ARgpotImageProvider"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classeonc_1_1RgpotImageProvider.html">eonc::RgpotImageProvider</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Recreate an independent kernel with its original construction parameters.  <a href="classeonc_1_1RgpotImageProvider.html#details">More...</a><br /></td></tr>
 <tr class="memitem:RgpotAdapter_3C_20RPot_20_3E" id="r_RgpotAdapter_3C_20RPot_20_3E"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classRgpotAdapter.html">RgpotAdapter&lt; RPot &gt;</a></td></tr>
@@ -280,11 +287,20 @@ Classes</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-namespaces" class="groupheader"><a id="namespaces" name="namespaces"></a>
 Namespaces</h2></td></tr>
+<tr class="memitem:rgpot" id="r_rgpot"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespacergpot.html">rgpot</a></td></tr>
 <tr class="memitem:eonc" id="r_eonc"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespaceeonc.html">eonc</a></td></tr>
 <tr class="memdesc:namespaceeonc"><td class="mdescLeft">&#160;</td><td class="mdescRight">RAII resource manager for the ARTn C library with global synchronization. <br /></td></tr>
 </table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-concepts" class="groupheader"><a id="concepts" name="concepts"></a>
+Concepts</h2></td></tr>
+<tr class="memitem:eonc_3A_3AHasHessianVectorImpl" id="r_eonc_3A_3AHasHessianVectorImpl"><td class="memItemLeft">concept &#160;</td><td class="memItemRight"><a class="el" href="concepteonc_1_1HasHessianVectorImpl.html">eonc::HasHessianVectorImpl</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A kernel that implements rgpot's analytic Hessian-vector product. <br /></td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
+<tr class="memitem:ac64b1c042ecd33c264d2255915d5b377" id="r_ac64b1c042ecd33c264d2255915d5b377"><td class="memTemplParams" colspan="2">template&lt;class RPot&gt; </td></tr>
+<tr class="memitem:ac64b1c042ecd33c264d2255915d5b377 template"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="namespaceeonc.html#ac64b1c042ecd33c264d2255915d5b377">eonc::offersAnalyticHessianVector</a> (const RPot &amp;pot) noexcept</td></tr>
+<tr class="memdesc:ac64b1c042ecd33c264d2255915d5b377"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether <em class="arg">pot</em> offers that product.  <br /></td></tr>
 <tr class="memitem:aa5bc625b13853a9d79c76056236f65c1" id="r_aa5bc625b13853a9d79c76056236f65c1"><td class="memTemplParams" colspan="2">template&lt;class RPot&gt; </td></tr>
 <tr class="memitem:aa5bc625b13853a9d79c76056236f65c1 template"><td class="memItemLeft">std::unique_ptr&lt; <a class="el" href="classeonc_1_1Potential.html">eonc::Potential</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#aa5bc625b13853a9d79c76056236f65c1">makeRgpotDefault</a> (<a class="el" href="namespaceeonc.html#a175de7946a44a0ade4cdbc0c762661d2">eonc::PotType</a> ptype, const <a class="el" href="classeonc_1_1Parameters.html">eonc::Parameters</a> &amp;params)</td></tr>
 <tr class="memdesc:aa5bc625b13853a9d79c76056236f65c1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Factory arm helper for kernels whose parameters are fixed tabulated data with no eOn-side configuration surface.  <br /></td></tr>
@@ -321,10 +337,10 @@ template&lt;class RPot, class Cfg&gt; </div>
 
 <p>Factory arm helper: construct the kernel from its config and wrap it. </p>
 
-<p class="definition">Definition at line <a class="el" href="RgpotAdapter_8h_source.html#l00313">313</a> of file <a class="el" href="RgpotAdapter_8h_source.html">RgpotAdapter.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  313</span>                                                                           {</div>
-<div class="line"><span class="lineno">  314</span>  <span class="keywordflow">return</span> std::make_unique&lt;RgpotAdapter&lt;RPot&gt;&gt;(ptype, params, cfg);</div>
-<div class="line"><span class="lineno">  315</span>}</div>
+<p class="definition">Definition at line <a class="el" href="RgpotAdapter_8h_source.html#l00401">401</a> of file <a class="el" href="RgpotAdapter_8h_source.html">RgpotAdapter.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  401</span>                                                                           {</div>
+<div class="line"><span class="lineno">  402</span>  <span class="keywordflow">return</span> std::make_unique&lt;RgpotAdapter&lt;RPot&gt;&gt;(ptype, params, cfg);</div>
+<div class="line"><span class="lineno">  403</span>}</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -351,10 +367,10 @@ template&lt;class RPot&gt; </div>
 
 <p>Factory arm helper for kernels whose parameters are fixed tabulated data with no eOn-side configuration surface. </p>
 
-<p class="definition">Definition at line <a class="el" href="RgpotAdapter_8h_source.html#l00306">306</a> of file <a class="el" href="RgpotAdapter_8h_source.html">RgpotAdapter.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  306</span>                                                                  {</div>
-<div class="line"><span class="lineno">  307</span>  <span class="keywordflow">return</span> std::make_unique&lt;RgpotAdapter&lt;RPot&gt;&gt;(ptype, params);</div>
-<div class="line"><span class="lineno">  308</span>}</div>
+<p class="definition">Definition at line <a class="el" href="RgpotAdapter_8h_source.html#l00394">394</a> of file <a class="el" href="RgpotAdapter_8h_source.html">RgpotAdapter.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  394</span>                                                                  {</div>
+<div class="line"><span class="lineno">  395</span>  <span class="keywordflow">return</span> std::make_unique&lt;RgpotAdapter&lt;RPot&gt;&gt;(ptype, params);</div>
+<div class="line"><span class="lineno">  396</span>}</div>
 </div><!-- fragment -->
 </div>
 </div>
