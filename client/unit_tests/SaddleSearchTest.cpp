@@ -146,9 +146,14 @@ TEST_CASE_METHOD(SaddleSearchFixture,
   REQUIRE(jump.rowwise().norm().maxCoeff() > 50.0);
   REQUIRE(edge->getPotentialEnergy() ==
           Catch::Approx(matter->getPotentialEnergy()).margin(1e-4));
-  const AtomMatrix apart =
-      edge->pbc(edge->getPositions() + shift - matter->getPositions());
-  REQUIRE(apart.rowwise().norm().maxCoeff() < 0.05);
+  // The free cluster can turn as a whole from rounding alone, so compare its
+  // shape and not the positions.
+  for (int i = 0; i < matter->numberOfAtoms(); ++i) {
+    for (int j = 0; j < i; ++j) {
+      REQUIRE(edge->distance(i, j) ==
+              Catch::Approx(matter->distance(i, j)).margin(0.01));
+    }
+  }
 
   // A real move past the limit still ends the search.
   options.nonlocal_distance_abort = 0.01;
