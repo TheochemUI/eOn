@@ -461,7 +461,7 @@ double dot(const double *x, const double *y, std::size_t n) {
   if (n == 0 || x == nullptr || y == nullptr) {
     return 0.0;
   }
-  const double res = rgsafemath_exact_dot(x, y, n);
+  const double res = rgsafemath_repro_dot(x, y, n);
   return res == 0.0 ? 0.0 : res;
 #else
   double certified;
@@ -532,7 +532,7 @@ double sum(const double *x, std::size_t n) {
   if (n == 0 || x == nullptr) {
     return 0.0;
   }
-  const double res = rgsafemath_exact_sum(x, n);
+  const double res = rgsafemath_repro_sum(x, n);
   return res == 0.0 ? 0.0 : res;
 #else
   return sumStrided(x, n, 1);
