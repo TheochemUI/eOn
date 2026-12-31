@@ -826,7 +826,7 @@ double NudgedElasticBand::convergenceForce() {
     const double cellNorm =
         solidState_ ? projectedCellForce[static_cast<size_t>(i)].norm() : 0.0;
     if (params.optimizer_options().convergence_metric == "norm") {
-      return std::hypot(projectedForce[i]->norm(), cellNorm);
+      return eonc::safemath::hypot(projectedForce[i]->norm(), cellNorm);
     }
     if (params.optimizer_options().convergence_metric == "max_atom") {
       // Every image shares the reactant constraint mask.

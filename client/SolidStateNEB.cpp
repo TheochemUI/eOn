@@ -14,6 +14,7 @@
 #include <algorithm>
 #include <cmath>
 #include <stdexcept>
+#include "eon/SafeMath.h"
 
 namespace eonc::neb {
 namespace {
@@ -44,7 +45,7 @@ double solidStateJacobian(double meanVolume, int nAtoms, double weight) {
         "solid-state Jacobian needs a positive volume, atom count, and weight");
   }
   const double n = static_cast<double>(nAtoms);
-  return std::cbrt(meanVolume / n) * std::sqrt(n) * weight;
+  return eonc::safemath::cbrt(meanVolume / n) * std::sqrt(n) * weight;
 }
 
 bool orientCellLowerTriangular(Matrix3d &cell, AtomMatrix &positions) {
@@ -151,7 +152,7 @@ JointBlock jointDisplacement(const Matter &from, const Matter &to,
 }
 
 double jointNorm(const JointBlock &block) {
-  return std::hypot(block.atomic.norm(), block.cell.norm());
+  return eonc::safemath::hypot(block.atomic.norm(), block.cell.norm());
 }
 
 Matrix3d cellNebForce(const Matrix3d &cauchy, double volume, double jacobian,

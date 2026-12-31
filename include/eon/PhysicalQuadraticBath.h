@@ -13,6 +13,7 @@
 #include <numbers>
 #include <stdexcept>
 #include <vector>
+#include "eon/SafeMath.h"
 
 namespace eonc::tunneling {
 
@@ -273,17 +274,17 @@ struct PhysicalQuadraticBath {
     const double rootSpring = std::sqrt(c);
     for (long a = 0; a < b; ++a) {
       const double frequency = std::sqrt(curvatures[a]);
-      double alpha = 2 * std::asinh(frequency / (2 * rootSpring));
+      double alpha = 2 * eonc::safemath::asinh(frequency / (2 * rootSpring));
       if (!std::isfinite(alpha))
-        alpha = std::log(curvatures[a]) - std::log(c);
-      const double periodic = -std::expm1(-n * alpha);
+        alpha = eonc::safemath::log(curvatures[a]) - eonc::safemath::log(c);
+      const double periodic = -eonc::safemath::expm1(-n * alpha);
       const double scale =
-          1 / frequency / std::hypot(frequency, 2 * rootSpring) / periodic;
+          1 / frequency / eonc::safemath::hypot(frequency, 2 * rootSpring) / periodic;
       out.bathLogDeterminant +=
-          n * (std::log(c) + alpha) + 2 * std::log(periodic);
+          n * (eonc::safemath::log(c) + alpha) + 2 * eonc::safemath::log(periodic);
       for (long lag = 0; lag < n; ++lag)
         inverse[lag][a] =
-            scale * (std::exp(-lag * alpha) + std::exp(-(n - lag) * alpha));
+            scale * (eonc::safemath::exp(-lag * alpha) + eonc::safemath::exp(-(n - lag) * alpha));
     }
     for (long j = 0; j < n; ++j) {
       Eigen::VectorXd y = Eigen::VectorXd::Zero(b);
