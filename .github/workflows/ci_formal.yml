@@ -1,0 +1,107 @@
+name: Formal and symbolic verification
+
+on:
+  push:
+    branches: [main, develop]
+    paths:
+      - '.github/workflows/ci_formal.yml'
+      - 'formal/**'
+      - 'client/validation/**'
+      - 'client/unit_tests/data/tunneling/*.sollya'
+      - 'scripts/verify_rot_trans_projection.py'
+  pull_request:
+    paths:
+      - '.github/workflows/ci_formal.yml'
+      - 'formal/**'
+      - 'client/validation/**'
+      - 'client/unit_tests/data/tunneling/*.sollya'
+      - 'scripts/verify_rot_trans_projection.py'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: formal-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  lean:
+    name: Lean proofs (EonFormal)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install elan
+        run: |
+          set -euo pipefail
+          curl -sSfL https://github.com/leanprover/elan/releases/download/v4.2.4/elan-x86_64-unknown-linux-gnu.tar.gz | tar xz
+          ./elan-init -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Cache Lake artifacts
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: formal/.lake
+          key: eon-lake-${{ hashFiles('formal/lean-toolchain', 'formal/lake-manifest.json') }}
+
+      - name: Fetch mathlib cache and build EonFormal
+        working-directory: formal
+        run: |
+          set -euo pipefail
+          lake exe cache get || true
+          lake build
+
+  sollya:
+    name: Sollya error bounds
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Sollya
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y sollya
+
+      - name: Run Sollya scripts
+        run: |
+          set -euo pipefail
+          sollya client/unit_tests/data/tunneling/wkb_quartic.sollya
+          sollya client/validation/dimer_interpolation.sollya
+          sollya client/validation/exact_reduction_bounds.sollya
+
+  sympy:
+    name: SymPy symbolic checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
+
+      - name: Run SymPy validation scripts
+        run: |
+          set -euo pipefail
+          for script in \
+            client/validation/neb_spring_fixed_point.py \
+            client/validation/instanton_references.py \
+            client/validation/exact_reduction_derivations.py \
+            client/validation/dimer_rotation.py \
+            client/validation/cpmd_units.py \
+            scripts/verify_rot_trans_projection.py; do
+            echo "== $script"
+            uv run --no-project --with sympy --with mpmath --with numpy --with scipy python "$script"
+          done
