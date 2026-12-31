@@ -14,6 +14,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
+#include <limits>
 #include <type_traits>
 
 #ifdef EON_HAS_RGSAFEMATH
@@ -127,7 +128,10 @@ inline constexpr double eps = 1e-300;
 
 [[nodiscard]] inline double acos(double x) {
 #ifdef EON_HAS_RGSAFEMATH
-  return rgsafemath_acos_certified(x);
+  if (!(x >= -1.0 && x <= 1.0)) {
+    return std::numeric_limits<double>::quiet_NaN();
+  }
+  return rgsafemath_atan2_certified(std::sqrt((1.0 - x) * (1.0 + x)), x);
 #else
   return std::acos(x);
 #endif
