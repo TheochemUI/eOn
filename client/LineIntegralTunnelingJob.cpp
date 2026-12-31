@@ -28,6 +28,7 @@
 #include <numbers>
 #include <sstream>
 #include <stdexcept>
+#include "eon/SafeMath.h"
 
 namespace eonc {
 namespace {
@@ -52,7 +53,7 @@ void writePath(const std::string &filename,
                const Matter &reference, const ForceCalls &calls) {
   Matter frame(reference);
   const double logRateSeconds =
-      rate.logRate - std::log(tunneling::kTimeUnitSeconds);
+      rate.logRate - eonc::safemath::log(tunneling::kTimeUnitSeconds);
   for (size_t i = 0; i < path.images.size(); ++i) {
     mw.place(path.images[i], frame);
     io::ConFrameMetadata metadata;
@@ -298,7 +299,7 @@ std::vector<std::string> LineIntegralTunnelingJob::run() {
           "mode");
     }
     const double logRateSeconds =
-        rate.logRate - std::log(tunneling::kTimeUnitSeconds);
+        rate.logRate - eonc::safemath::log(tunneling::kTimeUnitSeconds);
     const std::string pathFile = pathFilename(level);
     writePath(pathFile, path, orbit, rate, mw, reactant, calls);
     returnFiles.push_back(pathFile);
@@ -347,7 +348,7 @@ std::vector<std::string> LineIntegralTunnelingJob::run() {
       {"line_integral_period_error", lastOrbit.periodError},
       {"line_integral_log_rate_internal", lastRate.logRate},
       {"line_integral_log_rate_per_s",
-       lastRate.logRate - std::log(tunneling::kTimeUnitSeconds)},
+       lastRate.logRate - eonc::safemath::log(tunneling::kTimeUnitSeconds)},
       {"line_integral_rate_per_s", lastRate.rate},
       {"line_integral_log_rate_error", lastRate.logRateError},
       {"line_integral_determinant_estimated_error_target_satisfied",

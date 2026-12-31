@@ -351,7 +351,7 @@ int LBFGS::update(const Eigen::VectorXd &a_r1, const Eigen::VectorXd &a_r0,
     // Li and Fukushima, J. Comput. Appl. Math. 129, 15 (2001).
     const double thresh =
         cfg.cautious_eps * ss *
-        std::pow(std::max(gnorm, 1.0e-30), cfg.cautious_alpha);
+        eonc::safemath::pow(std::max(gnorm, 1.0e-30), cfg.cautious_alpha);
     if (sy < thresh) {
       QUILL_LOG_DEBUG(m_log, "[LBFGS] Li-Fukushima skip, s·y={:.4e} < {:.4e}",
                       sy, thresh);

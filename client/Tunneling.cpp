@@ -202,7 +202,7 @@ double Splitting::asymmetry() const {
   return delta + 0.5 * (hwProduct - hwReactant);
 }
 
-double Splitting::tlsEnergy() const { return std::hypot(asymmetry(), delta0); }
+double Splitting::tlsEnergy() const { return eonc::safemath::hypot(asymmetry(), delta0); }
 
 Splitting wkbSplitting(const Profile &p, double hwReactant, double hwProduct) {
   const auto &v = p.v();
@@ -216,7 +216,7 @@ Splitting wkbSplitting(const Profile &p, double hwReactant, double hwProduct) {
       std::max(v.front() + 0.5 * hwReactant, v.back() + 0.5 * hwProduct);
   out.action = wkbAction(p, out.referenceEnergy);
   const double hw = std::sqrt(hwReactant * hwProduct);
-  out.delta0 = hw / std::numbers::pi * std::exp(-out.action);
+  out.delta0 = hw / std::numbers::pi * eonc::safemath::exp(-out.action);
   out.deepWells =
       (top - v.front()) > hwReactant && (top - v.back()) > hwProduct;
   return out;
@@ -292,15 +292,15 @@ double halfPeriod(const Profile &p, double sMinus, double sPlus, double energy,
   for (int k = 0; k < panels; ++k) {
     const double phi =
         std::numbers::pi * (static_cast<double>(k) + 0.5) / panels;
-    const double s = mid - half * std::cos(phi);
+    const double s = mid - half * eonc::safemath::cos(phi);
     const double under = 2.0 * (p(s) - energy);
     const double integrand =
-        half * std::sin(phi) / std::sqrt(std::max(under, 1e-300));
+        half * eonc::safemath::sin(phi) / std::sqrt(std::max(under, 1e-300));
     total += integrand * std::numbers::pi / panels;
     if (cumulative != nullptr) {
       cumulative->push_back(total);
       positions->push_back(
-          mid - half * std::cos(std::numbers::pi * (k + 1.0) / panels));
+          mid - half * eonc::safemath::cos(std::numbers::pi * (k + 1.0) / panels));
     }
   }
   return total;
@@ -396,9 +396,9 @@ std::vector<VectorXd> ringFromPath(const std::vector<VectorXd> &path,
   for (int k = 0; k <= kHalf; ++k) {
     const double u = static_cast<double>(k) / kHalf;
     levels[static_cast<size_t>(k)] =
-        vTop - span * std::pow(10.0, -9.0 + u * (9.0 + std::log10(0.5)));
+        vTop - span * eonc::safemath::pow(10.0, -9.0 + u * (9.0 + eonc::safemath::log10(0.5)));
     levels[static_cast<size_t>(kScan - k)] =
-        vLow + span * std::pow(10.0, -14.0 + u * (14.0 + std::log10(0.5)));
+        vLow + span * eonc::safemath::pow(10.0, -14.0 + u * (14.0 + eonc::safemath::log10(0.5)));
   }
   for (int k = 0; k <= kScan; ++k) {
     gap[static_cast<size_t>(k)] =
@@ -523,17 +523,17 @@ double wkbLogRateAlongPath(const Profile &profile, double beta,
       theta = -std::numbers::pi * (energy - barrier) / hwBarrier;
     }
     const double logP =
-        theta > 20.0 ? -2.0 * theta : -std::log1p(std::exp(2.0 * theta));
+        theta > 20.0 ? -2.0 * theta : -eonc::safemath::log1p(eonc::safemath::exp(2.0 * theta));
     const double logF = logP - beta * energy;
     if (k > 0) {
-      const double segment = std::log(0.5 * (energy - prevE)) +
+      const double segment = eonc::safemath::log(0.5 * (energy - prevE)) +
                              safemath::log_add_exp(prevLog, logF);
       logTerms = safemath::log_add_exp(logTerms, segment);
     }
     prevLog = logF;
     prevE = energy;
   }
-  const double logFlux = logTerms - std::log(2.0 * std::numbers::pi * kHbar);
+  const double logFlux = logTerms - eonc::safemath::log(2.0 * std::numbers::pi * kHbar);
   return logFlux + safemath::log_two_sinh(0.5 * beta * hwReactant);
 }
 
@@ -855,7 +855,7 @@ public:
           throw std::runtime_error("instanton: singular chain Hessian block");
         }
         sign_ *= u < 0.0 ? -1 : 1;
-        logAbsDet_ += std::log(std::abs(u));
+        logAbsDet_ += eonc::safemath::log(std::abs(u));
       }
     }
   }
@@ -949,7 +949,7 @@ public:
           if (lam < 0.0) {
             ++negative_;
           }
-          logAbsDet_ += std::log(std::abs(lam));
+          logAbsDet_ += eonc::safemath::log(std::abs(lam));
         }
       }
       lu_.emplace_back(ColMajorXd(d));
@@ -1101,7 +1101,7 @@ Instanton optimizeInstanton(const VectorXd &start, const VectorXd &end,
   std::vector<VectorXd> x(static_cast<size_t>(P - 1));
   for (long j = 1; j < P; ++j) {
     const double tau = static_cast<double>(j) * dtau - 0.5 * betaHbar;
-    const double f = 0.5 * (1.0 + std::tanh(tau / width));
+    const double f = 0.5 * (1.0 + eonc::safemath::tanh(tau / width));
     x[static_cast<size_t>(j - 1)] = alongPolyline(guess, cum, f);
   }
 
@@ -1265,14 +1265,14 @@ void instantonSplitting(Instanton &inst, const BeadHessian &hessian,
         "(a negative mode besides the kink's translation)");
   }
   inst.zeroMode = 1.0 / vJv;
-  const double logDetPrime = chain.logAbsDet() + std::log(std::abs(vJv));
+  const double logDetPrime = chain.logAbsDet() + eonc::safemath::log(std::abs(vJv));
 
   // Next eigenvalue: inverse iteration orthogonal to v.
   std::vector<VectorXd> w(v.size());
   for (size_t k = 0; k < w.size(); ++k) {
     w[k].resize(n);
     for (long i = 0; i < n; ++i) {
-      w[k](i) = std::sin(0.7 * static_cast<double>(k) +
+      w[k](i) = eonc::safemath::sin(0.7 * static_cast<double>(k) +
                          1.3 * static_cast<double>(i) + 0.1);
     }
   }
@@ -1291,7 +1291,7 @@ void instantonSplitting(Instanton &inst, const BeadHessian &hessian,
 
   inst.delta0 = 2.0 * kHbar *
                 std::sqrt(inst.s0 / (2.0 * std::numbers::pi * kHbar * dtau)) *
-                std::exp(0.5 * (logDetWell - logDetPrime) - inst.action);
+                eonc::safemath::exp(0.5 * (logDetWell - logDetPrime) - inst.action);
 }
 
 double zeroPointDifference(const MatrixXd &hessStart, const MatrixXd &hessEnd,
@@ -1404,15 +1404,15 @@ void addFrictionBath(const std::vector<VectorXd> &q, double &u,
   const double scale = 1.0 / std::sqrt(static_cast<double>(n));
   for (size_t k = 1; k < n; ++k) {
     const double omega =
-        2.0 * std::abs(std::sin(std::numbers::pi * static_cast<double>(k) /
+        2.0 * std::abs(eonc::safemath::sin(std::numbers::pi * static_cast<double>(k) /
                                 static_cast<double>(n)));
     VectorXd real = VectorXd::Zero(f);
     VectorXd imag = VectorXd::Zero(f);
     for (size_t j = 0; j < n; ++j) {
       const double ang = -2.0 * std::numbers::pi * static_cast<double>(k * j) /
                          static_cast<double>(n);
-      real += std::cos(ang) * g[j];
-      imag += std::sin(ang) * g[j];
+      real += eonc::safemath::cos(ang) * g[j];
+      imag += eonc::safemath::sin(ang) * g[j];
     }
     real *= scale;
     imag *= scale;
@@ -1420,7 +1420,7 @@ void addFrictionBath(const std::vector<VectorXd> &q, double &u,
     for (size_t j = 0; j < n; ++j) {
       const double ang = -2.0 * std::numbers::pi * static_cast<double>(k * j) /
                          static_cast<double>(n);
-      dUdg[j] += omega * scale * (std::cos(ang) * real + std::sin(ang) * imag);
+      dUdg[j] += omega * scale * (eonc::safemath::cos(ang) * real + eonc::safemath::sin(ang) * imag);
     }
   }
   for (size_t j = n - 1; j >= 1; --j) {
@@ -1827,7 +1827,7 @@ struct CyclicFactor {
     corner.topRightCorner(f, f) -= eye / c;
     corner.bottomLeftCorner(f, f) -= eye / c;
     cornerLu.compute(ColMajorXd(corner));
-    logAbs = open.logAbsDet() + 2.0 * static_cast<double>(f) * std::log(c);
+    logAbs = open.logAbsDet() + 2.0 * static_cast<double>(f) * eonc::safemath::log(c);
     const MatrixXd &upper = cornerLu.matrixLU();
     // A pivot at round-off of the corner's own scale is a singular ring: a
     // zero mode leaves exactly that, never an exact zero.
@@ -1839,7 +1839,7 @@ struct CyclicFactor {
         logAbs = -std::numeric_limits<double>::infinity();
         return;
       }
-      logAbs += std::log(std::abs(pivot));
+      logAbs += eonc::safemath::log(std::abs(pivot));
     }
   }
 
@@ -1918,7 +1918,7 @@ public:
           logAbsDet_ = -std::numeric_limits<double>::infinity();
           return;
         }
-        logDet += std::log(std::abs(u));
+        logDet += eonc::safemath::log(std::abs(u));
       }
       logAbsDet_ = chain_.logAbsDet() + logDet;
       // neg(J) = neg(T) + neg(S) - neg(-K^{-1}), S = -K^{-1} - G^T T^{-1} G.
@@ -2115,7 +2115,7 @@ RingSpectrum ringSpectrum(const std::vector<MatrixXd> &beadHessians, double c,
   RingSpectrum out;
   out.zeroEigenvalue = dot(tau, applyDiagonal(diag, c, true, tau));
   out.logDetPrime =
-      ring.logAbsDet() - std::log(std::abs(c + out.zeroEigenvalue));
+      ring.logAbsDet() - eonc::safemath::log(std::abs(c + out.zeroEigenvalue));
   out.negativeModes = ring.negative();
   return out;
 }
@@ -2371,7 +2371,7 @@ std::vector<VectorXd> cosineSeed(const VectorXd &saddle, const VectorXd &dir,
   double time = 0.0;
   for (long j = 0; j < nBeads; ++j) {
     const double ct =
-        std::cos(2.0 * std::numbers::pi * time / static_cast<double>(nBeads));
+        eonc::safemath::cos(2.0 * std::numbers::pi * time / static_cast<double>(nBeads));
     guess[static_cast<size_t>(j)] =
         saddle + dir * (ct >= 0.0 ? sPlus * ct : sMinus * ct);
     time += weight.empty() ? 1.0 : weight[static_cast<size_t>(j)];
@@ -4338,7 +4338,7 @@ RateInstanton optimizeRateInstanton(const VectorXd &saddle,
     guess.resize(static_cast<size_t>(N));
     for (long j = 0; j < N; ++j) {
       const double ct =
-          std::cos(2.0 * std::numbers::pi * static_cast<double>(j) /
+          eonc::safemath::cos(2.0 * std::numbers::pi * static_cast<double>(j) /
                    static_cast<double>(N));
       guess[static_cast<size_t>(j)] =
           saddle + dir * (ct >= 0.0 ? sPlus * ct : sMinus * ct);
@@ -4502,7 +4502,7 @@ double logRotationalRatio(const std::vector<VectorXd> &beads,
   }
   double out = 0.0;
   for (size_t i = 0; i < ring.size(); ++i) {
-    out += 0.5 * (std::log(ring[i]) - std::log(reactant[i]));
+    out += 0.5 * (eonc::safemath::log(ring[i]) - eonc::safemath::log(reactant[i]));
   }
   return out;
 }
@@ -4602,12 +4602,12 @@ void bathFluctuations(RateInstanton &inst,
         throw std::runtime_error(
             "instantonRate: bath reactant curvature is not positive");
       }
-      reactantLogDet += std::log(curvature + mu);
+      reactantLogDet += eonc::safemath::log(curvature + mu);
       ++reactantDim;
     }
   }
   inst.bathReactantLogAbsDet = reactantLogDet;
-  inst.logZr = -inst.beta * vReactant - reactantDim * std::log(bnh) -
+  inst.logZr = -inst.beta * vReactant - reactantDim * eonc::safemath::log(bnh) -
                0.5 * reactantLogDet;
 
   ColMajorXd full = ColMajorXd::Zero(dim, dim);
@@ -4712,13 +4712,13 @@ void bathFluctuations(RateInstanton &inst,
   inst.bathLogAbsDet = 0.0;
   for (long i = 0; i < values.size(); ++i) {
     if (std::abs(values(i)) > zeroTol) {
-      inst.bathLogAbsDet += std::log(std::abs(values(i)));
+      inst.bathLogAbsDet += eonc::safemath::log(std::abs(values(i)));
     }
   }
   // This absolute Gaussian integral excludes contour and rate normalization.
   inst.logAbsoluteGaussianWeight =
       nulls == 0 ? -inst.betaN * inst.ringPotential -
-                       values.size() * std::log(bnh) - 0.5 * inst.bathLogAbsDet
+                       values.size() * eonc::safemath::log(bnh) - 0.5 * inst.bathLogAbsDet
                  : std::numeric_limits<double>::quiet_NaN();
   inst.rateValid =
       inst.converged && inst.phaseZeroVerified && inst.negativeModes == 1;
@@ -4741,15 +4741,15 @@ void bathFluctuations(RateInstanton &inst,
     return;
   }
   const long kept = values.size() - 1;
-  const double logProd = kept * std::log(bnh) + 0.5 * inst.bathLogAbsDet;
-  inst.logRateTimesZr = -std::log(bnh) +
-                        0.5 * std::log(inst.bN / (2.0 * std::numbers::pi *
+  const double logProd = kept * eonc::safemath::log(bnh) + 0.5 * inst.bathLogAbsDet;
+  inst.logRateTimesZr = -eonc::safemath::log(bnh) +
+                        0.5 * eonc::safemath::log(inst.bN / (2.0 * std::numbers::pi *
                                                   inst.betaN * kHbar * kHbar)) -
                         logProd - inst.betaN * inst.ringPotential;
   inst.logRate = inst.logRateTimesZr - inst.logZr;
-  inst.rate = std::exp(inst.logRate) / kTimeUnitSeconds;
+  inst.rate = eonc::safemath::exp(inst.logRate) / kTimeUnitSeconds;
   inst.effectiveBarrier =
-      -std::log(2.0 * std::numbers::pi * kHbar * inst.beta) / inst.beta -
+      -eonc::safemath::log(2.0 * std::numbers::pi * kHbar * inst.beta) / inst.beta -
       inst.logRate / inst.beta;
   if (!std::isfinite(inst.logRateTimesZr) || !std::isfinite(inst.logZr) ||
       !std::isfinite(inst.logRate)) {
@@ -4837,12 +4837,12 @@ void physicalBathFluctuations(RateInstanton &inst,
   double logPrime = 0;
   for (long k = 0; k < dim; ++k)
     if (k != phase)
-      logPrime += std::log(std::abs(values[k]));
+      logPrime += eonc::safemath::log(std::abs(values[k]));
   const double referenceDet = er.eigenvalues().array().log().sum();
   const double fullDimension = n * (f + inst.physicalBath->curvatures.size());
-  const double logMeasure = fullDimension * std::log(inst.betaN * kHbar);
+  const double logMeasure = fullDimension * eonc::safemath::log(inst.betaN * kHbar);
   inst.bathLogAbsDet =
-      logPrime + bath.bathLogDeterminant + std::log(phaseMetric);
+      logPrime + bath.bathLogDeterminant + eonc::safemath::log(phaseMetric);
   inst.bathReactantLogAbsDet = referenceDet + referenceBath.bathLogDeterminant;
   inst.logZr =
       -inst.beta * vReactant - logMeasure - 0.5 * inst.bathReactantLogAbsDet;
@@ -4852,7 +4852,7 @@ void physicalBathFluctuations(RateInstanton &inst,
   // and the phase-eigenvector metric are distinct quadratures.
   inst.logRateTimesZr =
       -logMeasure +
-      0.5 * std::log(fullBN /
+      0.5 * eonc::safemath::log(fullBN /
                      (2 * std::numbers::pi * inst.betaN * kHbar * kHbar)) -
       0.5 * inst.bathLogAbsDet - inst.betaN * inst.ringPotential;
   inst.rateValid =
@@ -4871,9 +4871,9 @@ void physicalBathFluctuations(RateInstanton &inst,
     return;
   }
   inst.logRate = inst.logRateTimesZr - inst.logZr;
-  inst.rate = std::exp(inst.logRate) / kTimeUnitSeconds;
+  inst.rate = eonc::safemath::exp(inst.logRate) / kTimeUnitSeconds;
   inst.effectiveBarrier =
-      -std::log(2 * std::numbers::pi * kHbar * inst.beta) / inst.beta -
+      -eonc::safemath::log(2 * std::numbers::pi * kHbar * inst.beta) / inst.beta -
       inst.logRate / inst.beta;
   inst.classicalRate = inst.classicalLogRate =
       std::numeric_limits<double>::quiet_NaN();
@@ -5009,7 +5009,7 @@ void instantonRate(RateInstanton &inst, const RingBeadHessian &hessian,
         inst.classicalLogRate +=
             logRotationalRatio({rigidBodies.saddle}, rigidBodies);
       }
-      inst.classicalRate = std::exp(inst.classicalLogRate) / kTimeUnitSeconds;
+      inst.classicalRate = eonc::safemath::exp(inst.classicalLogRate) / kTimeUnitSeconds;
     }
     return;
   }
@@ -5124,8 +5124,8 @@ void instantonRate(RateInstanton &inst, const RingBeadHessian &hessian,
     long negative = 0;
     for (long i = 0; i < dim; ++i) {
       const double l = std::abs(lam(i));
-      dense += std::log(l);
-      scaleSum += std::abs(std::log(l));
+      dense += eonc::safemath::log(l);
+      scaleSum += std::abs(eonc::safemath::log(l));
       negative += lam(i) < -inertiaTol ? 1 : 0;
     }
     if (!(std::abs(dense - logAbsDet) <= 1e-6 * std::max(1.0, scaleSum))) {
@@ -5187,13 +5187,13 @@ void instantonRate(RateInstanton &inst, const RingBeadHessian &hessian,
   // as c + lambda_0 for the cycle (lambda_0 is not zero on a discrete ring)
   // and as c for the exact rigid zeros.
   const double logDetPrime = logAbsDet -
-                             std::log(std::abs(c + inst.zeroEigenvalue)) -
-                             static_cast<double>(nDrop - 1) * std::log(c);
+                             eonc::safemath::log(std::abs(c + inst.zeroEigenvalue)) -
+                             static_cast<double>(nDrop - 1) * eonc::safemath::log(c);
   const double logProd =
-      static_cast<double>(N * f - nDrop) * std::log(bnh) + 0.5 * logDetPrime;
+      static_cast<double>(N * f - nDrop) * eonc::safemath::log(bnh) + 0.5 * logDetPrime;
 
-  inst.logRateTimesZr = -std::log(bnh) +
-                        0.5 * std::log(inst.bN / (2.0 * std::numbers::pi *
+  inst.logRateTimesZr = -eonc::safemath::log(bnh) +
+                        0.5 * eonc::safemath::log(inst.bN / (2.0 * std::numbers::pi *
                                                   inst.betaN * kHbar * kHbar)) -
                         logProd - inst.betaN * inst.ringPotential;
   inst.logRotationRatio = logRotationalRatio(inst.beads, rigidBodies);
@@ -5210,14 +5210,14 @@ void instantonRate(RateInstanton &inst, const RingBeadHessian &hessian,
   // k > 0.
   double logZr = -inst.beta * vReactant;
   for (long k = 0; k < N; ++k) {
-    const double sk = std::sin(std::numbers::pi * static_cast<double>(k) /
+    const double sk = eonc::safemath::sin(std::numbers::pi * static_cast<double>(k) /
                                static_cast<double>(N));
     for (long m = 0; m < lr.size(); ++m) {
       if (k == 0 && rigidR[static_cast<size_t>(m)]) {
         continue;
       }
       const double l = rigidR[static_cast<size_t>(m)] ? 0.0 : lr(m);
-      logZr -= std::log(bnh) + 0.5 * std::log(l + 4.0 * c * sk * sk);
+      logZr -= eonc::safemath::log(bnh) + 0.5 * eonc::safemath::log(l + 4.0 * c * sk * sk);
     }
   }
   inst.logZr = logZr;
@@ -5227,9 +5227,9 @@ void instantonRate(RateInstanton &inst, const RingBeadHessian &hessian,
                           : (inst.negativeModes == 1 ? "collective_coordinate"
                                                      : "non_index_one_ring");
   inst.logRate = inst.logRateTimesZr - logZr;
-  inst.rate = std::exp(inst.logRate) / kTimeUnitSeconds;
+  inst.rate = eonc::safemath::exp(inst.logRate) / kTimeUnitSeconds;
   inst.effectiveBarrier =
-      -std::log(2.0 * std::numbers::pi * kHbar * inst.beta) / inst.beta -
+      -eonc::safemath::log(2.0 * std::numbers::pi * kHbar * inst.beta) / inst.beta -
       inst.logRate / inst.beta;
   // An unconverged index-one input retains its numerical prefactor
   // diagnostic; rateValid prevents its use as a stationary physical rate.
@@ -5246,7 +5246,7 @@ void instantonRate(RateInstanton &inst, const RingBeadHessian &hessian,
       inst.classicalLogRate +=
           logRotationalRatio({rigidBodies.saddle}, rigidBodies);
     }
-    inst.classicalRate = std::exp(inst.classicalLogRate) / kTimeUnitSeconds;
+    inst.classicalRate = eonc::safemath::exp(inst.classicalLogRate) / kTimeUnitSeconds;
   }
 }
 
@@ -5358,7 +5358,7 @@ double parabolicFactor(double temperature, double crossover) {
   }
   // beta hbar omega_b / 2 = pi T_c / T, since T_c = hbar omega_b / (2 pi kB).
   const double phase = std::numbers::pi * crossover / temperature;
-  const double s = std::sin(phase);
+  const double s = eonc::safemath::sin(phase);
   if (!(s > 0.0)) {
     throw std::invalid_argument(
         "parabolicFactor: the sine of the barrier phase is not positive");
@@ -5447,16 +5447,16 @@ double harmonicTstLogRate(const MatrixXd &hessReactant,
   double logRatio = 0.0;
   for (long m = 0; m < lr.size(); ++m) {
     if (!spectrum.rigidReactant[static_cast<size_t>(m)]) {
-      logRatio += 0.5 * std::log(lr(m));
+      logRatio += 0.5 * eonc::safemath::log(lr(m));
     }
   }
   // Eigenvalue 0 is the unstable mode, the most negative.
   for (long m = 1; m < ls.size(); ++m) {
     if (!spectrum.rigidSaddle[static_cast<size_t>(m)]) {
-      logRatio -= 0.5 * std::log(ls(m));
+      logRatio -= 0.5 * eonc::safemath::log(ls(m));
     }
   }
-  return finiteHarmonicLogRate(logRatio - std::log(2.0 * std::numbers::pi) -
+  return finiteHarmonicLogRate(logRatio - eonc::safemath::log(2.0 * std::numbers::pi) -
                                beta * barrier);
 }
 
@@ -5493,8 +5493,8 @@ double quantumHarmonicTstLogRate(const MatrixXd &hessReactant,
       logRatio -= logTwoSinhHalf(std::sqrt(ls(m)));
     }
   }
-  return finiteHarmonicLogRate(logRatio - std::log(2.0 * std::numbers::pi) -
-                               std::log(bh) - beta * barrier);
+  return finiteHarmonicLogRate(logRatio - eonc::safemath::log(2.0 * std::numbers::pi) -
+                               eonc::safemath::log(bh) - beta * barrier);
 }
 
 } // namespace eonc::tunneling

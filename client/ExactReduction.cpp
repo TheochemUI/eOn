@@ -25,6 +25,10 @@
 #include <cstdint>
 #include <cstring>
 
+#ifdef EON_HAS_RGSAFEMATH
+#include <rgsafemath.h>
+#endif
+
 #if defined(_MSC_VER) && !defined(__SIZEOF_INT128__) && defined(_M_X64)
 #include <intrin.h>
 #endif
@@ -68,6 +72,7 @@ inline bool decode(double v, Decoded &d) {
   return true;
 }
 
+#ifndef EON_HAS_RGSAFEMATH
 // Full 128-bit product of two significands, as (hi, lo).
 inline void mul64(uint64_t a, uint64_t b, uint64_t &hi, uint64_t &lo) {
 #if defined(__SIZEOF_INT128__)
@@ -85,6 +90,7 @@ inline void mul64(uint64_t a, uint64_t b, uint64_t &hi, uint64_t &lo) {
   hi = p11 + (p01 >> 32) + (p10 >> 32) + (mid >> 32);
 #endif
 }
+#endif
 
 class Accumulator {
 public:
@@ -271,6 +277,7 @@ private:
 
 } // namespace
 
+#ifndef EON_HAS_RGSAFEMATH
 // Consecutive products usually land on the same words, so one accumulator
 // chains a read-modify-write through memory per product. Four accumulators
 // take the products in turn and break that chain; integer addition makes
@@ -447,8 +454,16 @@ bool certifiedDot(const double *x, const double *y, std::size_t n,
 #endif
 
 } // namespace
+#endif // !EON_HAS_RGSAFEMATH
 
 double dot(const double *x, const double *y, std::size_t n) {
+#ifdef EON_HAS_RGSAFEMATH
+  if (n == 0 || x == nullptr || y == nullptr) {
+    return 0.0;
+  }
+  const double res = rgsafemath_repro_dot(x, y, n);
+  return res == 0.0 ? 0.0 : res;
+#else
   double certified;
   if (certifiedDot(x, y, n, certified)) {
     return certified;
@@ -478,6 +493,7 @@ double dot(const double *x, const double *y, std::size_t n) {
     acc[0].absorb(acc[k]);
   }
   return acc[0].round();
+#endif
 }
 
 double orderedDot(const double *x, const double *y, std::size_t n) {
@@ -511,7 +527,17 @@ double orderedDot(const double *x, const double *y, std::size_t n) {
   return (l0 + l1) + (l2 + l3);
 }
 
-double sum(const double *x, std::size_t n) { return sumStrided(x, n, 1); }
+double sum(const double *x, std::size_t n) {
+#ifdef EON_HAS_RGSAFEMATH
+  if (n == 0 || x == nullptr) {
+    return 0.0;
+  }
+  const double res = rgsafemath_repro_sum(x, n);
+  return res == 0.0 ? 0.0 : res;
+#else
+  return sumStrided(x, n, 1);
+#endif
+}
 
 double sumStrided(const double *x, std::size_t n, std::size_t stride) {
   Accumulator acc;

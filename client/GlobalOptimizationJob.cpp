@@ -20,6 +20,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include "eon/SafeMath.h"
 
 namespace eonc {
 
@@ -235,7 +236,7 @@ void GlobalOptimizationJob::acceptRejectBoltzmann(Matter &matter_cur,
   } else if (!(T > 0.0) || !(kB > 0.0)) {
     p = 0.0;
   } else {
-    p = std::exp(-deltaE / (kB * T));
+    p = eonc::safemath::exp(-deltaE / (kB * T));
   }
 
   if (eonc::rng::randomDouble(1.0) < p) {

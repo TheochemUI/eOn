@@ -14,6 +14,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
+#include <limits>
 #include <type_traits>
 
 #ifdef EON_HAS_RGSAFEMATH
@@ -37,8 +38,211 @@ inline constexpr double eps = 1e-300;
   return safe_div(1.0, x, fallback);
 }
 
+[[nodiscard]] inline double exp(double x) {
+#ifdef EON_HAS_RGSAFEMATH
+  return rgsafemath_exp_certified(x);
+#else
+  return std::exp(x);
+#endif
+}
+
+[[nodiscard]] inline double expm1(double x) {
+#ifdef EON_HAS_RGSAFEMATH
+  return rgsafemath_expm1_certified(x);
+#else
+  return std::expm1(x);
+#endif
+}
+
+[[nodiscard]] inline double log(double x) {
+#ifdef EON_HAS_RGSAFEMATH
+  return rgsafemath_ln_certified(x);
+#else
+  return std::log(x);
+#endif
+}
+
+[[nodiscard]] inline double log1p(double x) {
+#ifdef EON_HAS_RGSAFEMATH
+  return rgsafemath_ln1p_certified(x);
+#else
+  return std::log1p(x);
+#endif
+}
+
+[[nodiscard]] inline double log2(double x) {
+#ifdef EON_HAS_RGSAFEMATH
+  return rgsafemath_log2_certified(x);
+#else
+  return std::log2(x);
+#endif
+}
+
+[[nodiscard]] inline double log10(double x) {
+#ifdef EON_HAS_RGSAFEMATH
+  return rgsafemath_log10_certified(x);
+#else
+  return std::log10(x);
+#endif
+}
+
+[[nodiscard]] inline double pow(double x, double y) {
+#ifdef EON_HAS_RGSAFEMATH
+  return rgsafemath_pow_certified(x, y);
+#else
+  return std::pow(x, y);
+#endif
+}
+
+[[nodiscard]] inline double sin(double x) {
+#ifdef EON_HAS_RGSAFEMATH
+  return rgsafemath_sin_certified(x);
+#else
+  return std::sin(x);
+#endif
+}
+
+[[nodiscard]] inline double cos(double x) {
+#ifdef EON_HAS_RGSAFEMATH
+  return rgsafemath_cos_certified(x);
+#else
+  return std::cos(x);
+#endif
+}
+
+[[nodiscard]] inline double tan(double x) {
+#ifdef EON_HAS_RGSAFEMATH
+  return rgsafemath_tan_certified(x);
+#else
+  return std::tan(x);
+#endif
+}
+
+[[nodiscard]] inline double asin(double x) {
+#ifdef EON_HAS_RGSAFEMATH
+  return rgsafemath_asin_certified(x);
+#else
+  return std::asin(x);
+#endif
+}
+
+[[nodiscard]] inline double acos(double x) {
+#ifdef EON_HAS_RGSAFEMATH
+  if (!(x >= -1.0 && x <= 1.0)) {
+    return std::numeric_limits<double>::quiet_NaN();
+  }
+  return rgsafemath_atan2_certified(std::sqrt((1.0 - x) * (1.0 + x)), x);
+#else
+  return std::acos(x);
+#endif
+}
+
+[[nodiscard]] inline double atan(double x) {
+#ifdef EON_HAS_RGSAFEMATH
+  return rgsafemath_atan_certified(x);
+#else
+  return std::atan(x);
+#endif
+}
+
+[[nodiscard]] inline double atan2(double y, double x) {
+#ifdef EON_HAS_RGSAFEMATH
+  return rgsafemath_atan2_certified(y, x);
+#else
+  return std::atan2(y, x);
+#endif
+}
+
+[[nodiscard]] inline double sinh(double x) {
+#ifdef EON_HAS_RGSAFEMATH
+  return rgsafemath_sinh_certified(x);
+#else
+  return std::sinh(x);
+#endif
+}
+
+[[nodiscard]] inline double cosh(double x) {
+#ifdef EON_HAS_RGSAFEMATH
+  return rgsafemath_cosh_certified(x);
+#else
+  return std::cosh(x);
+#endif
+}
+
+[[nodiscard]] inline double tanh(double x) {
+#ifdef EON_HAS_RGSAFEMATH
+  return rgsafemath_tanh_certified(x);
+#else
+  return std::tanh(x);
+#endif
+}
+
+[[nodiscard]] inline double asinh(double x) {
+#ifdef EON_HAS_RGSAFEMATH
+  return rgsafemath_asinh_certified(x);
+#else
+  return std::asinh(x);
+#endif
+}
+
+[[nodiscard]] inline double acosh(double x) {
+#ifdef EON_HAS_RGSAFEMATH
+  return rgsafemath_acosh_certified(x);
+#else
+  return std::acosh(x);
+#endif
+}
+
+[[nodiscard]] inline double atanh(double x) {
+#ifdef EON_HAS_RGSAFEMATH
+  return rgsafemath_atanh_certified(x);
+#else
+  return std::atanh(x);
+#endif
+}
+
+[[nodiscard]] inline double erf(double x) {
+#ifdef EON_HAS_RGSAFEMATH
+  return rgsafemath_erf_certified(x);
+#else
+  return std::erf(x);
+#endif
+}
+
+[[nodiscard]] inline double erfc(double x) {
+#ifdef EON_HAS_RGSAFEMATH
+  return rgsafemath_erfc_certified(x);
+#else
+  return std::erfc(x);
+#endif
+}
+
+[[nodiscard]] inline double lgamma(double x) {
+#ifdef EON_HAS_RGSAFEMATH
+  return rgsafemath_ln_gamma_certified(x);
+#else
+  return std::lgamma(x);
+#endif
+}
+
+[[nodiscard]] inline double cbrt(double x) {
+#ifdef EON_HAS_RGSAFEMATH
+  return rgsafemath_cbrt_certified(x);
+#else
+  return std::cbrt(x);
+#endif
+}
+
+[[nodiscard]] inline double hypot(double x, double y) {
+#ifdef EON_HAS_RGSAFEMATH
+  return rgsafemath_hypot_certified(x, y);
+#else
+  return std::hypot(x, y);
+#endif
+}
+
 [[nodiscard]] inline double safe_acos(double x) {
-  return std::acos(std::clamp(x, -1.0, 1.0));
+  return eonc::safemath::acos(std::clamp(x, -1.0, 1.0));
 }
 
 [[nodiscard]] inline double safe_sqrt(double x) {
@@ -50,7 +254,7 @@ inline constexpr double eps = 1e-300;
   if ((denom < 0.0 ? -denom : denom) < eps) [[unlikely]] {
     return fallback;
   }
-  return std::atan(num / denom);
+  return eonc::safemath::atan(num / denom);
 }
 
 /// ln(2 sinh x) for x > 0, finite for every finite x. The sinh itself
@@ -200,8 +404,8 @@ template <typename DerivedA, typename DerivedB>
   }
   const auto ua = (a / na).eval();
   const auto ub = (b / nb).eval();
-  return 2.0 * std::atan2(detail::blue_norm2(ua - ub),
-                          detail::blue_norm2(ua + ub));
+  return 2.0 * eonc::safemath::atan2(detail::blue_norm2(ua - ub),
+                                     detail::blue_norm2(ua + ub));
 }
 
 /// Kahan §12 singularity-free acute axis angle in [0, pi/2] between unsigned directions.
@@ -253,7 +457,8 @@ template <typename DerivedA, typename DerivedB>
   const auto ub = (b / nb).eval();
   const double nd = detail::blue_norm2(ua - ub);
   const double ns = detail::blue_norm2(ua + ub);
-  return (nd <= ns) ? (2.0 * std::atan2(nd, ns)) : (2.0 * std::atan2(ns, nd));
+  return (nd <= ns) ? (2.0 * eonc::safemath::atan2(nd, ns))
+                    : (2.0 * eonc::safemath::atan2(ns, nd));
 }
 
 } // namespace eonc::safemath

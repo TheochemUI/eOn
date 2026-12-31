@@ -18,6 +18,7 @@
 #include <random>
 #include <stdexcept>
 #include <string>
+#include "eon/SafeMath.h"
 
 namespace eonc::tunneling {
 namespace {
@@ -51,11 +52,11 @@ private:
       cached_ = false;
       return spare_;
     }
-    const double radius = std::sqrt(-2.0 * std::log(1.0 - uniform()));
+    const double radius = std::sqrt(-2.0 * eonc::safemath::log(1.0 - uniform()));
     const double angle = 2.0 * std::numbers::pi * uniform();
-    spare_ = radius * std::sin(angle);
+    spare_ = radius * eonc::safemath::sin(angle);
     cached_ = true;
-    return radius * std::cos(angle);
+    return radius * eonc::safemath::cos(angle);
   }
 
   std::mt19937_64 engine_;
@@ -289,14 +290,14 @@ public:
     nu_(0) = 0.0;
     long col = 1;
     for (long k = 1; 2 * k < beads; ++k) {
-      const double s = std::sin(std::numbers::pi * static_cast<double>(k) /
+      const double s = eonc::safemath::sin(std::numbers::pi * static_cast<double>(k) /
                                 static_cast<double>(beads));
       for (long j = 0; j < beads; ++j) {
         const double angle = 2.0 * std::numbers::pi *
                              static_cast<double>(k * j) /
                              static_cast<double>(beads);
-        fourier_(j, col) = pair * std::cos(angle);
-        fourier_(j, col + 1) = pair * std::sin(angle);
+        fourier_(j, col) = pair * eonc::safemath::cos(angle);
+        fourier_(j, col + 1) = pair * eonc::safemath::sin(angle);
       }
       nu_(col) = nu_(col + 1) = 4.0 * c * s * s;
       col += 2;
@@ -568,13 +569,13 @@ ringLogDetPrime(const RingHessianProducts &products, double c, double shift,
         residual.dot(ring.inverse(residual)) / (gamma * std::abs(zero));
     const double modeError = (d == space) ? 0.0
                              : reach < 1.0
-                                 ? -std::log1p(-reach)
+                                 ? -eonc::safemath::log1p(-reach)
                                  : std::numeric_limits<double>::infinity();
     long negative = 0;
     double logDetT = 0.0;
     for (long i = 0; i < d; ++i) {
       negative += theta(i) < 0.0 ? 1 : 0;
-      logDetT += std::log(std::abs(theta(i)));
+      logDetT += eonc::safemath::log(std::abs(theta(i)));
     }
 
     result.deflated = d;
@@ -584,7 +585,7 @@ ringLogDetPrime(const RingHessianProducts &products, double c, double shift,
     result.modeError = modeError;
     result.exhausted = d == space;
     const double fixed =
-        ring.logDetM() - logDetRigid + logDetT - std::log(std::abs(zero));
+        ring.logDetM() - logDetRigid + logDetT - eonc::safemath::log(std::abs(zero));
     if (result.exhausted) {
       result.value = fixed;
       result.standardError = 0.0;
@@ -612,7 +613,7 @@ ringLogDetPrime(const RingHessianProducts &products, double c, double shift,
       y -= coupling * (inverseTheta.asDiagonal() * (coupling.transpose() * w));
       return y;
     };
-    auto logarithm = [](double value) { return std::log(value); };
+    auto logarithm = [](double value) { return eonc::safemath::log(value); };
     ProbeMean mean;
     bool indefinite = false;
     bool grow = false;
@@ -692,7 +693,7 @@ StochasticLogDet wellLogDet(const HessianProduct &product, long freedom,
   auto shifted = [&](double value) {
     double sum = 0.0;
     for (const double s : shifts) {
-      sum += std::log(value + s);
+      sum += eonc::safemath::log(value + s);
     }
     return sum;
   };

@@ -22,6 +22,7 @@
 #include "eon/GleThermostat.h"
 #include "eon/HelperFunctions.h"
 #include "eon/OHTSTJob.h"
+#include "eon/SafeMath.h"
 
 namespace eonc {
 
@@ -62,10 +63,10 @@ double OHTSTJob::gaussDraw() {
   }
   double u1 = std::max(uniformDraw(), 1e-12);
   double u2 = uniformDraw();
-  double r = std::sqrt(-2.0 * std::log(u1));
-  m_gaussSpare = r * std::sin(2.0 * helpers::pi * u2);
+  double r = std::sqrt(-2.0 * eonc::safemath::log(u1));
+  m_gaussSpare = r * eonc::safemath::sin(2.0 * helpers::pi * u2);
   m_gaussHave = true;
-  return r * std::cos(2.0 * helpers::pi * u2);
+  return r * eonc::safemath::cos(2.0 * helpers::pi * u2);
 }
 
 AtomMatrix minImageRemoveRigidDrift(const Matter &reference, AtomMatrix diff,
@@ -720,7 +721,7 @@ std::vector<std::string> OHTSTJob::run(void) {
   const double qRatio = reactantQRatio(rWalker, gammaR, u);
 
   // Rate in internal units (1/internal-time), then SI.
-  const double kInternal = vFlux * qRatio * std::exp(-aBest / m_kbt);
+  const double kInternal = vFlux * qRatio * eonc::safemath::exp(-aBest / m_kbt);
   const double kSI = kInternal / (params.constants().timeUnit * 1.0e-15);
 
   std::vector<std::string> returnFiles;
