@@ -617,7 +617,7 @@ int MinModeSaddleSearch::run(long max_iterations_override) {
 
         if (params.saddle_search_options().nonlocal_count_abort != 0) {
           long nm = eonc::geometry::numAtomsMoved(
-              initialPosition - matter->getPositions(),
+              matter->pbc(matter->getPositions() - initialPosition),
               params.saddle_search_options().nonlocal_distance_abort);
           if (nm >= params.saddle_search_options().nonlocal_count_abort) {
             status = STATUS_NONLOCAL_ABORT;
