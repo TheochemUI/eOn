@@ -1,1 +1,0 @@
-The setup commands on the install page and the structure input page configure eOn in the default and `dev-lite` pixi environments. They passed `-Drgpot:with_mpi=enabled`, which needs an MPI library that neither environment has. The install page names the option as an extra.

@@ -1,1 +1,0 @@
-The client and its tests compile again on macOS and Windows. The tunnelling code used `std::jthread`, which Apple's libc++ lacks, and mixed `long` with Eigen's index type, which differ on Windows. No released version has the fault.

@@ -1830,9 +1830,10 @@ package:
   manager: pip
   platform: linux-64
   dependencies:
-    pydantic: '>=2.0'
+    pydantic: '>=2.0 ; extra == ''pydantic'''
     typing-extensions: '>=4.0'
     rgpycrumbs: '>=1.10.4 ; extra == ''rgpycrumbs'''
+    rgconf: '>=0.6.0 ; extra == ''rgconf'''
   url: ./packages/eon-schema
   hash: {}
   category: main
@@ -1878,17 +1879,6 @@ package:
     babel: '>=2.7 ; extra == ''i18n'''
   url: https://download.pytorch.org/whl/jinja2-3.1.6-py3-none-any.whl
   hash: {}
-  category: main
-  optional: false
-- name: readcon
-  version: 0.27.4
-  manager: pip
-  platform: linux-64
-  dependencies:
-    readcon-chemfiles: ==0.27.4 ; extra == 'chemfiles'
-  url: https://files.pythonhosted.org/packages/f5/0f/66e0d16c4078fb7c500a97a84324d557f79870887df9c98119d3e1233357/readcon-0.27.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
-  hash:
-    sha256: 535800d1c3076e3e1a64ec4c5cd36fa29c02e5fbe0b216536795d739a84df5f6
   category: main
   optional: false
 - name: xxhash
@@ -1976,6 +1966,17 @@ package:
     sha256: 481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8
   category: main
   optional: false
+- name: readcon-db
+  version: 0.4.0
+  manager: pip
+  platform: linux-64
+  dependencies:
+    readcon: '>=0.27.3,<0.28'
+  url: https://files.pythonhosted.org/packages/4c/43/cc26294a05eb9a78476342735ac30f30fb5a79493512d5e450ae2d25f766/readcon_db-0.4.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
+  hash:
+    sha256: bfb0a789073f76a2b564824b7f1ef91af9190a6c8a7d2ad100b4685389ace1c5
+  category: main
+  optional: false
 - name: pydantic-core
   version: 2.46.4
   manager: pip
@@ -2025,17 +2026,6 @@ package:
     sha256: 65b8397ba37ccbce054456aaccddfc91e6e3083c92824df348d96ca832f3f147
   category: main
   optional: false
-- name: readcon-db
-  version: 0.4.0
-  manager: pip
-  platform: linux-64
-  dependencies:
-    readcon: '>=0.27.3,<0.28'
-  url: https://files.pythonhosted.org/packages/4c/43/cc26294a05eb9a78476342735ac30f30fb5a79493512d5e450ae2d25f766/readcon_db-0.4.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
-  hash:
-    sha256: bfb0a789073f76a2b564824b7f1ef91af9190a6c8a7d2ad100b4685389ace1c5
-  category: main
-  optional: false
 - name: annotated-types
   version: 0.8.0
   manager: pip
@@ -2056,6 +2046,17 @@ package:
   url: https://files.pythonhosted.org/packages/b6/24/ef992ce7a8491b8f1e223febce36ebe1221f24bf5f60f62aa3dba69ae43b/vesin-0.6.1-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
   hash:
     sha256: 27c4d838bbe315837cf7ca62597b94581235c269dce4d1d3600749f64396e746
+  category: main
+  optional: false
+- name: readcon
+  version: 0.27.4
+  manager: pip
+  platform: linux-64
+  dependencies:
+    readcon-chemfiles: ==0.27.4 ; extra == 'chemfiles'
+  url: https://files.pythonhosted.org/packages/f5/0f/66e0d16c4078fb7c500a97a84324d557f79870887df9c98119d3e1233357/readcon-0.27.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
+  hash:
+    sha256: 535800d1c3076e3e1a64ec4c5cd36fa29c02e5fbe0b216536795d739a84df5f6
   category: main
   optional: false
 - name: pydantic
@@ -3768,9 +3769,10 @@ package:
   manager: pip
   platform: osx-64
   dependencies:
-    pydantic: '>=2.0'
+    pydantic: '>=2.0 ; extra == ''pydantic'''
     typing-extensions: '>=4.0'
     rgpycrumbs: '>=1.10.4 ; extra == ''rgpycrumbs'''
+    rgconf: '>=0.6.0 ; extra == ''rgconf'''
   url: ./packages/eon-schema
   hash: {}
   category: main
@@ -3828,6 +3830,17 @@ package:
   url: https://files.pythonhosted.org/packages/08/4d/17f68f88beb833943de29c7bc43fc734a346f74b612d1736eef7974f18da/linkcell-0.3.8.tar.gz
   hash:
     sha256: ed3578082465ae63aa03a74d20f89002705a11201456b843080ab3196ba6eb57
+  category: main
+  optional: false
+- name: readcon
+  version: 0.27.4
+  manager: pip
+  platform: osx-64
+  dependencies:
+    readcon-chemfiles: ==0.27.4 ; extra == 'chemfiles'
+  url: https://files.pythonhosted.org/packages/16/45/31b1cb49b73c7b8307f0a09003f60ee1ffb315678d19ef885cc490967f70/readcon-0.27.4-cp312-cp312-macosx_10_12_x86_64.whl
+  hash:
+    sha256: f8f9027a070c9b8593593df3dc51256d55f7b5af68dae1cde1895339f0459c51
   category: main
   optional: false
 - name: nanobind
@@ -3889,17 +3902,6 @@ package:
   url: https://files.pythonhosted.org/packages/67/81/4add07e5172b7ac40d8ed5ff580409a7801a4fe26d529bdd915401dabfbe/typing_inspection-0.4.4-py3-none-any.whl
   hash:
     sha256: 65b8397ba37ccbce054456aaccddfc91e6e3083c92824df348d96ca832f3f147
-  category: main
-  optional: false
-- name: readcon
-  version: 0.27.4
-  manager: pip
-  platform: osx-64
-  dependencies:
-    readcon-chemfiles: ==0.27.4 ; extra == 'chemfiles'
-  url: https://files.pythonhosted.org/packages/16/45/31b1cb49b73c7b8307f0a09003f60ee1ffb315678d19ef885cc490967f70/readcon-0.27.4-cp312-cp312-macosx_10_12_x86_64.whl
-  hash:
-    sha256: f8f9027a070c9b8593593df3dc51256d55f7b5af68dae1cde1895339f0459c51
   category: main
   optional: false
 - name: annotated-types
@@ -5791,9 +5793,10 @@ package:
   manager: pip
   platform: osx-arm64
   dependencies:
-    pydantic: '>=2.0'
+    pydantic: '>=2.0 ; extra == ''pydantic'''
     typing-extensions: '>=4.0'
     rgpycrumbs: '>=1.10.4 ; extra == ''rgpycrumbs'''
+    rgconf: '>=0.6.0 ; extra == ''rgconf'''
   url: ./packages/eon-schema
   hash: {}
   category: main
@@ -5862,17 +5865,6 @@ package:
     sha256: 9268d7201eaf5519ae61b7a83175f2af77088cb4b99dd3ce5b00550f697da7b7
   category: main
   optional: false
-- name: readcon-db
-  version: 0.4.0
-  manager: pip
-  platform: osx-arm64
-  dependencies:
-    readcon: '>=0.27.3,<0.28'
-  url: https://files.pythonhosted.org/packages/b0/fc/122a4b23581083515d9962c458864ed992251f851f57bebc68cafe9be6ee/readcon_db-0.4.0-cp312-cp312-macosx_11_0_arm64.whl
-  hash:
-    sha256: ca55d0824bfbfe03228efa306bf29743bf34975c6033d787e2085fa7721dadac
-  category: main
-  optional: false
 - name: towncrier
   version: 25.8.0
   manager: pip
@@ -5891,17 +5883,6 @@ package:
   url: https://files.pythonhosted.org/packages/42/06/8ba22ec32c74ac1be3baa26116e3c28bc0e76a5387476921d20b6fdade11/towncrier-25.8.0-py3-none-any.whl
   hash:
     sha256: b953d133d98f9aeae9084b56a3563fd2519dfc6ec33f61c9cd2c61ff243fb513
-  category: main
-  optional: false
-- name: readcon
-  version: 0.27.4
-  manager: pip
-  platform: osx-arm64
-  dependencies:
-    readcon-chemfiles: ==0.27.4 ; extra == 'chemfiles'
-  url: https://files.pythonhosted.org/packages/af/cc/e797985a8915a5d3f0f2c94a1a357f1c74a9bfc73f96b5e8da691e19fdd3/readcon-0.27.4-cp312-cp312-macosx_11_0_arm64.whl
-  hash:
-    sha256: 567ff5d061cdaf28b0a7a8bbb2d65e042f46c3f3118ba46ac3c81be210ef4008
   category: main
   optional: false
 - name: typing-extensions
@@ -5994,6 +5975,28 @@ package:
   url: https://files.pythonhosted.org/packages/99/91/8acff4f5e50511b911bbccb72b8628a49c68ce14148cd9f6431094859a90/annotated_types-0.8.0-py3-none-any.whl
   hash:
     sha256: f072f4d804ea359e4eaf198b1af7a8b0943881a87f31bb764f8bf219bb9419e0
+  category: main
+  optional: false
+- name: readcon
+  version: 0.27.4
+  manager: pip
+  platform: osx-arm64
+  dependencies:
+    readcon-chemfiles: ==0.27.4 ; extra == 'chemfiles'
+  url: https://files.pythonhosted.org/packages/af/cc/e797985a8915a5d3f0f2c94a1a357f1c74a9bfc73f96b5e8da691e19fdd3/readcon-0.27.4-cp312-cp312-macosx_11_0_arm64.whl
+  hash:
+    sha256: 567ff5d061cdaf28b0a7a8bbb2d65e042f46c3f3118ba46ac3c81be210ef4008
+  category: main
+  optional: false
+- name: readcon-db
+  version: 0.4.0
+  manager: pip
+  platform: osx-arm64
+  dependencies:
+    readcon: '>=0.27.3,<0.28'
+  url: https://files.pythonhosted.org/packages/b0/fc/122a4b23581083515d9962c458864ed992251f851f57bebc68cafe9be6ee/readcon_db-0.4.0-cp312-cp312-macosx_11_0_arm64.whl
+  hash:
+    sha256: ca55d0824bfbfe03228efa306bf29743bf34975c6033d787e2085fa7721dadac
   category: main
   optional: false
 - name: psutil

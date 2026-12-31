@@ -1,1 +1,0 @@
-A build with `--default-library=static` runs the potentials that search for neighbours again: eOn installs `linkcell` and `minimage` for it too, and `eonclient` finds them when the shell starts it from `PATH`. The Windows builds with xtb and of the Python wheels link again. No released version has these faults.
