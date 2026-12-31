@@ -10,5 +10,5 @@ var searchData=
   ['optimizer_7',['Optimizer',['../classeonc_1_1Optimizer.html',1,'eonc::Optimizer'],['../classOptimizer.html',1,'Optimizer']]],
   ['optimizer_5foptions_5ft_8',['optimizer_options_t',['../structeonc_1_1optimizer__options__t.html',1,'eonc']]],
   ['optimizerconfig_9',['OptimizerConfig',['../structeonc_1_1OptimizerConfig.html',1,'eonc']]],
-  ['options_10',['Options',['../structeonc_1_1pathintegral_1_1Options.html',1,'eonc::pathintegral::Options'],['../structeonc_1_1TunnelingJobContext_1_1Options.html',1,'eonc::TunnelingJobContext::Options'],['../structeonc_1_1VesinNeighbors_1_1Options.html',1,'eonc::VesinNeighbors::Options']]]
+  ['options_10',['Options',['../structeonc_1_1pathintegral_1_1Options.html',1,'eonc::pathintegral::Options'],['../structeonc_1_1VesinNeighbors_1_1Options.html',1,'eonc::VesinNeighbors::Options']]]
 ];

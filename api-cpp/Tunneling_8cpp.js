@@ -25,7 +25,6 @@ var Tunneling_8cpp =
     [ "eonc::tunneling::quantumHarmonicTstLogRate", "namespaceeonc_1_1tunneling.html#ab6203baa5614410a417747c74d5da0b1", null ],
     [ "eonc::tunneling::ringChannel", "namespaceeonc_1_1tunneling.html#a8699228b396da3224770a3758e25b1a6", null ],
     [ "eonc::tunneling::ringFromPath", "namespaceeonc_1_1tunneling.html#ac78012ce57ddd9afa1f62208984a342c", null ],
-    [ "eonc::tunneling::ringRigidMotions", "namespaceeonc_1_1tunneling.html#ae9762b4ef78b23afee19e2ce49ac7ae4", null ],
     [ "eonc::tunneling::ringSpectrum", "namespaceeonc_1_1tunneling.html#a1089a42ba25794895fbe87015363c185", null ],
     [ "eonc::tunneling::rotationZeroModes", "namespaceeonc_1_1tunneling.html#ae557ba00e3ff17943fe8c4f65ad1aa1d", null ],
     [ "eonc::tunneling::singleBarrier", "namespaceeonc_1_1tunneling.html#a73cb9eac7e58b11242acca588a05a28b", null ],

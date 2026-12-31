@@ -10,20 +10,15 @@ myst:
 ## The client decides a match
 
 `job = structure_comparison` reads `matter1.con` and `matter2.con`. It
-writes `results.dat` with `match`, `distance`, and `per_atom_norm`. It also
-writes the energies of both structures and their difference, so `config.ini`
-needs a `[Potential]` section.
+writes `results.dat` with `match`, `distance`, and `per_atom_norm`.
 
 `match` follows this section. Leave `check_rotation` off and set
 `indistinguishable_atoms`. Same-element atoms may then pair in any order
 inside `distance_difference`. The pairing is one-to-one. A crossed pair
 can match. Two atoms cannot take one site. Set `check_rotation` alone
 and the client removes the centroids. It then rotates with its Kabsch
-routine and compares atoms in file order. A comparison in file order also
-needs the same element at each position. Set both flags and the client
-sorts, for each atom, the distances to all other atoms by element. Each atom
-needs a partner with the same element and the same distances. Mirror images
-have the same distances, so they match too.
+routine and compares atoms in file order. Set both flags and the client
+compares sorted neighbor-distance lists.
 
 `remove_translation` defaults to true. Leave `check_rotation` off. Leave
 no atom fixed on all three Cartesian components. The client then shifts

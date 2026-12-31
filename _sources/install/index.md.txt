@@ -90,54 +90,33 @@ This is the installation path that fails least often:
 # $CONDA_PREFIX/lib/x86_64-linux-gnu
 # without --libdir
 meson setup bbdir --prefix=$CONDA_PREFIX --libdir=lib --buildtype=release \
-  --force-fallback-for=nlohmann_json,hwy
+  --force-fallback-for=nlohmann_json,hwy \
+  -Drgpot:with_mpi=enabled
 meson compile -C bbdir
 meson test -C bbdir --suite eon
 meson install -C bbdir
 ```
 
-With an MPI library installed, add `-Drgpot:with_mpi=enabled` to the setup line to turn on calculator groups. The default and `dev-lite` environments have no MPI library, so setup with this option stops there with `Dependency "mpi" not found`. The `dev` environment has Open MPI on Linux and macOS. eOn's own `-Dwith_mpi` is the AKMC client, not those groups. In-process CPMD also needs `libcpmdc` on the loader path. The client tests skip that engine when the library is absent.
+`-Drgpot:with_mpi=enabled` turns on calculator groups. eOn's own `-Dwith_mpi` is the AKMC client, not those groups. In-process CPMD also needs `libcpmdc` on the loader path. The client tests skip that engine when the library is absent.
 
 `min_mode_method = gprdimer` links the GP dimer from a checkout of
-[gpridge](https://github.com/TheochemUI/gpridge), named `gpr_optim`
-before, in `subprojects/gpr_optim`. Put it there before `meson setup`:
+[gpr_optim](https://github.com/TheochemUI/gpr_optim) in
+`subprojects/gpr_optim`. `-Dwith_gprd=auto` is the default. On Linux
+that checkout is linked when it is present. `-Dwith_gprd=enabled`
+stops configuration when the checkout is absent.
+A build directory that stored `with_gprd` as `true` or `false` rejects
+`meson setup --reconfigure` (`Option "with_gprd" value auto is not boolean`).
+Run `python scripts/migrate_with_gprd_option.py <builddir>` once: `true`
+becomes `enabled` and `false` becomes `disabled`.
+Copy a sibling checkout into place with:
 
 ```{code-block} bash
-git clone https://github.com/TheochemUI/gpridge.git subprojects/gpr_optim
-git -C subprojects/gpr_optim checkout 569aac8399e49e2ee645e82631fd3ca71b8774d6
+rsync -a ../gpr_optim/ subprojects/gpr_optim/
 ```
 
-eOn compiles against the C++ headers of this revision. The GP dimer fits its
-hyperparameters with the HiGHS solvers of `rgmin`, a Rust library that Meson
-builds along with gpridge. That build needs Rust 1.91.1 or newer and `libclang`.
-The pixi environments `dev`, `dev-mta` and `metatomic` have both. Elsewhere,
-install `libclang` (`libclang-dev` on Debian and Ubuntu, `libclang` on
-conda-forge) and set `LIBCLANG_PATH` to the directory that holds
-`libclang.so` when the build does not find it. A build without the GP dimer
-does not need `libclang`.
-
-`-Dwith_gprd=auto` is the default: on Linux it links a checkout that
-configures, and leaves the GP dimer off otherwise. `-Dwith_gprd=enabled`
-stops configuration instead. Install such a build without
-`--skip-subprojects`, because `eonclient` loads the shared libraries of
-gpridge.
-
-A build directory from eOn 3.4.0 stored `with_gprd` and `with_mpi` as
-`true` or `false` and rejects `meson setup --reconfigure`
-(`Option "with_gprd" value auto is not boolean`).
-Run `python scripts/migrate_with_gprd_option.py <builddir>` once. For both
-options, `true` becomes `enabled` and `false` becomes `disabled`. The script
-also stores the rgpot options that eOn needs and that rgpot gained since, so
-run it for a build directory from 3.5.0 or 3.6.0 too. Set up a new build
-directory in place of one from before 3.4.0.
-
-In a build without the GP dimer, asking for `gprdimer` stops the job, and
-the message names `-Dwith_gprd=enabled` and this checkout.
-
-The GP library's default `-march=x86-64-v3` is left off. Passed through, it
-compiles the rest of eOn for AVX2, and other jobs then round differently than
-in a build without the GP dimer. `-Dgpr_optim:simd_baseline=x86-64-v3` brings
-that baseline back.
+A build configured with `-Dwith_gprd=disabled` has no GP dimer. Asking
+for `gprdimer` then stops, and the message names `-Dwith_gprd=enabled`
+and that `rsync`.
 
 The setup line already passes `--force-fallback-for=nlohmann_json,hwy`. The rolling distro section below says why a host `nlohmann_json` breaks the conda compiler, and why the Highway name is `hwy` rather than `libhwy`. The test line should finish with a fail count of 0.
 
@@ -217,8 +196,7 @@ For a native build of the fixed-energy job, install the rginstanton C library an
 configure eOn with `-Dwith_rginstanton=true`. The
 {doc}`LI-NEB tutorial <../tutorials/lineb>` gives the dependency build
 commands and a Morse example. The PyPI `eon-akmc` build already passes that
-option. It needs Rust 1.91.1 or newer, compiles the pinned
-`subprojects/rginstanton.wrap` source and
+option. It compiles the pinned `subprojects/rginstanton.wrap` source and
 installs `librginstanton` next to `libeonclib`, which is the library the
 installed `eonclient` loads for `job = lineb`. A `pip install` of that
 build finds the library in `site-packages/.eon_akmc.mesonpy.libs`. A build that finds
@@ -227,13 +205,11 @@ build finds the library in `site-packages/.eon_akmc.mesonpy.libs`. A build that 
 `-Dwith_rgsaddle=true`. Both options may be enabled in the same client.
 
 `-Dwith_rgsafemath=auto`, the default, takes vector norms and angles from
-[rgsafemath](https://github.com/OmniPotentRPC/rgsafemath) 0.17.0 or newer when
+[rgsafemath](https://github.com/OmniPotentRPC/rgsafemath) 0.10.1 or newer when
 pkg-config finds it or `subprojects/rgsafemath` holds a checkout. `enabled`
 also fetches and builds the pinned `subprojects/rgsafemath.wrap`, as every
 build with `-Dwrap_mode=forcefallback` does, the wheels among them. With MSVC
-that build links `rgsafemath.dll` and installs it next to `eonclient`. In a
-build with the GP dimer, `auto` ignores the checkout, because gpridge puts one
-there for itself.
+that build links `rgsafemath.dll` and installs it next to `eonclient`.
 `disabled` keeps eOn's own formulas. `eonclient --features` lists
 `rgsafemath norms and angles` when the library is linked.
 

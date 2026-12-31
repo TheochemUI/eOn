@@ -195,7 +195,6 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l2 _expand"><a class="reference internal" href="../../user_guide/finite_difference.html">Finite-difference curvature</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../../user_guide/lineb.html">Line-integral NEB (LI-NEB)</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../../user_guide/instanton.html">Tunnelling splittings</a></li>
-<li class="toctree-l2 _expand"><a class="reference internal" href="../../user_guide/line_integral_tunneling.html">Line-integral tunnelling</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../../user_guide/prefactor.html">Prefactor</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../../user_guide/akmc.html">Adaptive kinetic Monte Carlo</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../../user_guide/saddle_search.html">Saddle search</a></li>
@@ -424,7 +423,6 @@ data-aria-dark="Switch to auto color mode">
 <li><a class="reference internal" href="#functions">Functions</a></li>
 <li><a class="reference internal" href="#api">API</a><ul>
 <li><a class="reference internal" href="#eon.geometry.cell.length_angle_to_box"><code class="docutils literal notranslate"><span class="pre">length_angle_to_box()</span></code></a></li>
-<li><a class="reference internal" href="#eon.geometry.cell.turn_negative_edges"><code class="docutils literal notranslate"><span class="pre">turn_negative_edges()</span></code></a></li>
 <li><a class="reference internal" href="#eon.geometry.cell.box_to_length_angle"><code class="docutils literal notranslate"><span class="pre">box_to_length_angle()</span></code></a></li>
 </ul>
 </li>
@@ -506,10 +504,7 @@ data-aria-dark="Switch to auto color mode">
 <tr class="row-odd"><td><p><a class="reference internal" href="#eon.geometry.cell.length_angle_to_box" title="eon.geometry.cell.length_angle_to_box"><code class="xref py py-obj docutils literal notranslate"><span class="pre">length_angle_to_box</span></code></a></p></td>
 <td><p>Convert cell lengths + CON angles (degrees) to a 3×3 row-vector box.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#eon.geometry.cell.turn_negative_edges" title="eon.geometry.cell.turn_negative_edges"><code class="xref py py-obj docutils literal notranslate"><span class="pre">turn_negative_edges</span></code></a></p></td>
-<td><p>Turn each lattice vector whose diagonal entry is negative.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#eon.geometry.cell.box_to_length_angle" title="eon.geometry.cell.box_to_length_angle"><code class="xref py py-obj docutils literal notranslate"><span class="pre">box_to_length_angle</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#eon.geometry.cell.box_to_length_angle" title="eon.geometry.cell.box_to_length_angle"><code class="xref py py-obj docutils literal notranslate"><span class="pre">box_to_length_angle</span></code></a></p></td>
 <td><p>Inverse of :func:<code class="docutils literal notranslate"><span class="pre">length_angle_to_box</span></code>: lengths and (alpha, beta, gamma).</p></td>
 </tr>
 </tbody>
@@ -528,23 +523,12 @@ alpha = angle(b, c), beta = angle(a, c), gamma = angle(a, b). Vector
 </dd></dl>
 
 <dl class="py function">
-<dt class="sig sig-object py" id="eon.geometry.cell.turn_negative_edges">
-<span class="sig-prename descclassname"><span class="pre">eon.geometry.cell.</span></span><span class="sig-name descname"><span class="pre">turn_negative_edges</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">box</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">numpy.ndarray</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">numpy.ndarray</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../../_modules/eon/geometry/cell.html#turn_negative_edges"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#eon.geometry.cell.turn_negative_edges" title="Link to this definition">¶</a></dt>
-<dd><p>Turn each lattice vector whose diagonal entry is negative.</p>
-<p>Returns the turned box and the sign of each row. A vector and its
-negative span the same lattice. linkcell 0.3.5 to 0.6.0 returns no row
-for a pair that crosses the face of a negative edge. A box that would
-come out left-handed or flat is returned as it is.</p>
-</dd></dl>
-
-<dl class="py function">
 <dt class="sig sig-object py" id="eon.geometry.cell.box_to_length_angle">
 <span class="sig-prename descclassname"><span class="pre">eon.geometry.cell.</span></span><span class="sig-name descname"><span class="pre">box_to_length_angle</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">box</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">numpy.ndarray</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">numpy.ndarray</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../../_modules/eon/geometry/cell.html#box_to_length_angle"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#eon.geometry.cell.box_to_length_angle" title="Link to this definition">¶</a></dt>
 <dd><p>Inverse of :func:<code class="docutils literal notranslate"><span class="pre">length_angle_to_box</span></code>: lengths and (alpha, beta, gamma).</p>
 <p>The cosine is the raw dot product over the product of the lengths,
 clamped to [-1, 1], then <code class="docutils literal notranslate"><span class="pre">libm</span></code> <code class="docutils literal notranslate"><span class="pre">acos</span></code>. That is the same map the
-C++ writer uses, so both sides spell the same angle bytes. A vector
-with a negative diagonal entry comes back as a negative length.</p>
+C++ writer uses, so both sides spell the same angle bytes.</p>
 </dd></dl>
 
 </section>

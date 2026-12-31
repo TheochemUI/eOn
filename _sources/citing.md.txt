@@ -56,10 +56,6 @@ If you use one of the methods below, please also cite the paper behind it.
 - Metatomic potentials in eOn, including the NEB runs:
   {cite:t}`cite-bigiMetatensorMetatomicFoundational2026`.
 
-`eonclient` prints the papers for the job it ran and writes them to
-`eon_citations.bib`. `eonclient --no-cite` or the environment variable
-`EON_NO_CITE=1` turns both off.
-
 ## Older papers
 
 These describe the original EON code and the methods it started from, oldest

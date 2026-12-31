@@ -195,7 +195,6 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l2 _expand"><a class="reference internal" href="../user_guide/finite_difference.html">Finite-difference curvature</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../user_guide/lineb.html">Line-integral NEB (LI-NEB)</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../user_guide/instanton.html">Tunnelling splittings</a></li>
-<li class="toctree-l2 _expand"><a class="reference internal" href="../user_guide/line_integral_tunneling.html">Line-integral tunnelling</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../user_guide/prefactor.html">Prefactor</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../user_guide/akmc.html">Adaptive kinetic Monte Carlo</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../user_guide/saddle_search.html">Saddle search</a></li>
@@ -448,7 +447,7 @@ data-aria-dark="Switch to auto color mode">
     </span>
   </span>
 </a><div class="edit-this-page">
-  <a href="https://github.com/TheochemUI/eOn/blob/develop/docs/source/devdocs/pyeonclient-pypi.md">Edit this page</a>
+  <a href="https://github.com/TheochemUI/eOn/blob/main/docs/source/devdocs/pyeonclient-pypi.md">Edit this page</a>
 </div><div id="ethical-ad-placement" data-ea-publisher="readthedocs"></div></div>
   </aside>
   <div class="rside-overlay js-menu" role="button" aria-label="Close Table of Contents" aria-controls="rside" aria-expanded="false"></div>
@@ -587,17 +586,18 @@ against <strong>PyPI torch</strong>.</p>
 <tr class="row-even"><td><p>Stable ABI base</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">cp312-abi3-manylinux_*</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p>Free-threaded 3.14t</p></td>
+<tr class="row-odd"><td><p>Free-threaded 3.13t</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cp313t-manylinux_*</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Free-threaded 3.14t</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">cp314t-manylinux_*</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p>Metatomic (optional CI)</p></td>
+<tr class="row-odd"><td><p>Metatomic (optional CI)</p></td>
 <td><p>same abi3 tag, built with <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">torch</span></code> in manylinux</p></td>
 </tr>
 </tbody>
 </table>
 </div>
-<p>There is no wheel for free-threaded 3.13, because readcon 0.27.4 and newer don’t support it.
-pyeonclient 0.5.1 is the last version for that Python: <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">--only-binary=:all:</span> <span class="pre">pyeonclient</span></code> installs it there.</p>
 </section>
 <section id="files">
 <h2>Files<a class="headerlink" href="#files" title="Link to this heading">¶</a></h2>
@@ -645,7 +645,7 @@ reads it from there and defines <code class="docutils literal notranslate"><span
 (engine may be produced by a metatomic-variant build).</p></li>
 </ul>
 <p>Neither path requires conda-forge.</p>
-<p>The base wheel bundles <code class="docutils literal notranslate"><span class="pre">librgpot</span></code> as <code class="docutils literal notranslate"><span class="pre">libeon_rgpot.so.N</span></code>, where N is the SONAME the build linked. rgpot 4.0.0 is <code class="docutils literal notranslate"><span class="pre">libeon_rgpot.so.12</span></code>. <code class="docutils literal notranslate"><span class="pre">liblinkcell.so</span></code> and <code class="docutils literal notranslate"><span class="pre">libminimage.so</span></code> sit in the same directory, because <code class="docutils literal notranslate"><span class="pre">librgpot</span></code> opens both from there at run time. It does not link the <code class="docutils literal notranslate"><span class="pre">rgpot</span></code> wheel. CI installs both packages and imports them in one process.</p>
+<p>The base wheel bundles <code class="docutils literal notranslate"><span class="pre">librgpot</span></code> as <code class="docutils literal notranslate"><span class="pre">libeon_rgpot.so.N</span></code>, where N is the SONAME the build linked. rgpot 3.7.0 is <code class="docutils literal notranslate"><span class="pre">libeon_rgpot.so.6</span></code>. It does not link the <code class="docutils literal notranslate"><span class="pre">rgpot</span></code> wheel. CI installs both packages and imports them in one process.</p>
 </section>
 </section>
 

@@ -195,7 +195,6 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l2 _expand"><a class="reference internal" href="user_guide/finite_difference.html">Finite-difference curvature</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="user_guide/lineb.html">Line-integral NEB (LI-NEB)</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="user_guide/instanton.html">Tunnelling splittings</a></li>
-<li class="toctree-l2 _expand"><a class="reference internal" href="user_guide/line_integral_tunneling.html">Line-integral tunnelling</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="user_guide/prefactor.html">Prefactor</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="user_guide/akmc.html">Adaptive kinetic Monte Carlo</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="user_guide/saddle_search.html">Saddle search</a></li>
@@ -420,11 +419,8 @@ data-aria-dark="Switch to auto color mode">
       <i class="i-lucide close"></i>
     </button>
     <div class="sy-scrollbar sy-rside-inner px-6 xl:top-16 xl:sticky xl:pl-0 pt-6 pb-4"><div class="localtoc"><h3>On this page</h3><ul>
-<li><a class="reference internal" href="#">eOn: long timescale dynamics software</a><ul>
 <li><a class="reference internal" href="#supported-systems">Supported systems</a></li>
 <li><a class="reference internal" href="#interatomic-interactions">Interatomic interactions</a></li>
-</ul>
-</li>
 <li><a class="reference internal" href="#getting-started">Getting started</a><ul>
 <li><a class="reference internal" href="#getting-help">Getting help</a></li>
 <li><a class="reference internal" href="#supporting-packages">Supporting packages</a></li>
@@ -458,7 +454,7 @@ data-aria-dark="Switch to auto color mode">
     </span>
   </span>
 </a><div class="edit-this-page">
-  <a href="https://github.com/TheochemUI/eOn/blob/develop/docs/source/index.md">Edit this page</a>
+  <a href="https://github.com/TheochemUI/eOn/blob/main/docs/source/index.md">Edit this page</a>
 </div><div id="ethical-ad-placement" data-ea-publisher="readthedocs"></div></div>
   </aside>
   <div class="rside-overlay js-menu" role="button" aria-label="Close Table of Contents" aria-controls="rside" aria-expanded="false"></div>
@@ -568,12 +564,11 @@ interface to the VASP density functional theory code.</p>
 </ul>
 </div>
 </section>
-</section>
 <section id="getting-started">
-<h1>Getting started<a class="headerlink" href="#getting-started" title="Link to this heading">¶</a></h1>
+<h2>Getting started<a class="headerlink" href="#getting-started" title="Link to this heading">¶</a></h2>
 <p><strong>Python client (pip):</strong> install <code class="docutils literal notranslate"><span class="pre">pyeonclient</span></code> and drive Matter / NEB in-process —
 see <a class="reference internal" href="user_guide/pyeonclient.html"><span class="std std-doc">the Python API guide</span></a>.</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">pip<span class="w"> </span>install<span class="w"> </span>pyeonclient<span class="w"> </span><span class="s1">&#39;rgpot&gt;=4.0.0&#39;</span><span class="w"> </span><span class="s1">&#39;pyeonclient[ase,metatomic]&#39;</span>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">pip<span class="w"> </span>install<span class="w"> </span>pyeonclient<span class="w"> </span><span class="s1">&#39;rgpot&gt;=3.7.0&#39;</span><span class="w"> </span><span class="s1">&#39;pyeonclient[ase,metatomic]&#39;</span>
 </span></pre></div>
 </div>
 <p><strong>Full eOn (conda):</strong> server + <code class="docutils literal notranslate"><span class="pre">eonclient</span></code> binary — see <a class="reference internal" href="install/index.html"><span class="std std-doc">installation</span></a>.</p>
@@ -586,7 +581,7 @@ see <a class="reference internal" href="user_guide/pyeonclient.html"><span class
 </span></pre></div>
 </div>
 <section id="getting-help">
-<h2>Getting help<a class="headerlink" href="#getting-help" title="Link to this heading">¶</a></h2>
+<h3>Getting help<a class="headerlink" href="#getting-help" title="Link to this heading">¶</a></h3>
 <p>We support a variety of methods to provide assistance:</p>
 <ul class="simple">
 <li><p><strong>Github Issues</strong> :: For bug reports and software errors, <a class="reference external" href="https://github.com/TheochemUI/eOn/issues">open issues</a></p></li>
@@ -594,7 +589,7 @@ see <a class="reference internal" href="user_guide/pyeonclient.html"><span class
 </ul>
 </section>
 <section id="supporting-packages">
-<h2>Supporting packages<a class="headerlink" href="#supporting-packages" title="Link to this heading">¶</a></h2>
+<h3>Supporting packages<a class="headerlink" href="#supporting-packages" title="Link to this heading">¶</a></h3>
 <p>Additional visualization and parsing may be found in the <code class="docutils literal notranslate"><span class="pre">rgpycrumbs</span></code> diagnostic
 suite (<a class="reference external" href="https://rgpycrumbs.rgoswami.me/tools/eon/index.html">Home</a>,
 <a class="reference external" href="https://github.com/HaoZeke/rgpycrumbs">Github</a>,
@@ -605,14 +600,14 @@ suite (<a class="reference external" href="https://rgpycrumbs.rgoswami.me/tools/
 </section>
 </section>
 <section id="c-api">
-<h1>C++ API<a class="headerlink" href="#c-api" title="Link to this heading">¶</a></h1>
+<h2>C++ API<a class="headerlink" href="#c-api" title="Link to this heading">¶</a></h2>
 <p>Python bindings are documented in this book under <a class="reference internal" href="apidocs/index.html"><span class="doc">API Reference</span></a>.
 The C++ <code class="docutils literal notranslate"><span class="pre">client/</span></code> tree has a sibling <a class="reference external" href="https://eondocs.org/api-cpp/">doxyYoda HTML site</a>
 (inline source, treeview). Locally that is <code class="docutils literal notranslate"><span class="pre">api-cpp/index.html</span></code> under
 <code class="docutils literal notranslate"><span class="pre">docs/build/html</span></code> after <code class="docutils literal notranslate"><span class="pre">pixi</span> <span class="pre">run</span> <span class="pre">-e</span> <span class="pre">docs</span> <span class="pre">install-doxyhtml</span></code>.</p>
 </section>
 <section id="user-guide">
-<h1>User guide<a class="headerlink" href="#user-guide" title="Link to this heading">¶</a></h1>
+<h2>User guide<a class="headerlink" href="#user-guide" title="Link to this heading">¶</a></h2>
 <div class="toctree-wrapper compound">
 <p class="caption" role="heading"><span class="caption-text">Contents</span></p>
 <ul>
@@ -659,7 +654,6 @@ The C++ <code class="docutils literal notranslate"><span class="pre">client/</sp
 <li class="toctree-l2"><a class="reference internal" href="user_guide/finite_difference.html">Finite-difference curvature</a></li>
 <li class="toctree-l2"><a class="reference internal" href="user_guide/lineb.html">Line-integral NEB (LI-NEB)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="user_guide/instanton.html">Tunnelling splittings</a></li>
-<li class="toctree-l2"><a class="reference internal" href="user_guide/line_integral_tunneling.html">Line-integral tunnelling</a></li>
 <li class="toctree-l2"><a class="reference internal" href="user_guide/prefactor.html">Prefactor</a></li>
 <li class="toctree-l2"><a class="reference internal" href="user_guide/akmc.html">Adaptive kinetic Monte Carlo</a></li>
 <li class="toctree-l2"><a class="reference internal" href="user_guide/saddle_search.html">Saddle search</a></li>
@@ -744,12 +738,13 @@ The C++ <code class="docutils literal notranslate"><span class="pre">client/</sp
 </ul>
 </div>
 <section id="indices-and-tables">
-<h2>Indices and tables<a class="headerlink" href="#indices-and-tables" title="Link to this heading">¶</a></h2>
+<h3>Indices and tables<a class="headerlink" href="#indices-and-tables" title="Link to this heading">¶</a></h3>
 <ul class="simple">
 <li><p><a class="reference internal" href="genindex.html"><span class="std std-ref">Index</span></a></p></li>
 <li><p><a class="reference internal" href="py-modindex.html"><span class="std std-ref">Module Index</span></a></p></li>
 <li><p><a class="reference internal" href="search.html"><span class="std std-ref">Search Page</span></a></p></li>
 </ul>
+</section>
 </section>
 </section>
 

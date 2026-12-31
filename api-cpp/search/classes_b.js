@@ -7,15 +7,8 @@ var searchData=
   ['lbfgs_4',['LBFGS',['../classeonc_1_1LBFGS.html',1,'eonc']]],
   ['lbfgs_5ft_5',['lbfgs_t',['../structeonc_1_1optimizer__options__t_1_1lbfgs__t.html',1,'eonc::optimizer_options_t']]],
   ['levels_6',['Levels',['../structeonc_1_1tunneling_1_1Levels.html',1,'eonc::tunneling']]],
-  ['line_5fintegral_5ftunneling_5foptions_5ft_7',['line_integral_tunneling_options_t',['../structeonc_1_1line__integral__tunneling__options__t.html',1,'eonc']]],
-  ['lineb_5foptions_5ft_8',['lineb_options_t',['../structeonc_1_1lineb__options__t.html',1,'eonc']]],
-  ['linebjob_9',['LinebJob',['../classeonc_1_1LinebJob.html',1,'eonc']]],
-  ['lineintegralcontinuationpoint_10',['LineIntegralContinuationPoint',['../structeonc_1_1tunneling_1_1LineIntegralContinuationPoint.html',1,'eonc::tunneling']]],
-  ['lineintegraloptions_11',['LineIntegralOptions',['../structeonc_1_1tunneling_1_1LineIntegralOptions.html',1,'eonc::tunneling']]],
-  ['lineintegralorbit_12',['LineIntegralOrbit',['../structeonc_1_1tunneling_1_1LineIntegralOrbit.html',1,'eonc::tunneling']]],
-  ['lineintegralpath_13',['LineIntegralPath',['../structeonc_1_1tunneling_1_1LineIntegralPath.html',1,'eonc::tunneling']]],
-  ['lineintegraltunnelingjob_14',['LineIntegralTunnelingJob',['../classeonc_1_1LineIntegralTunnelingJob.html',1,'eonc']]],
-  ['lorrotation_15',['LORRotation',['../classeonc_1_1LORRotation.html',1,'eonc']]],
-  ['lowesteigenmode_16',['LowestEigenmode',['../classeonc_1_1LowestEigenmode.html',1,'eonc']]],
-  ['lowestmode_17',['LowestMode',['../structeonc_1_1TunnelingJobContext_1_1LowestMode.html',1,'eonc::TunnelingJobContext']]]
+  ['lineb_5foptions_5ft_7',['lineb_options_t',['../structeonc_1_1lineb__options__t.html',1,'eonc']]],
+  ['linebjob_8',['LinebJob',['../classeonc_1_1LinebJob.html',1,'eonc']]],
+  ['lorrotation_9',['LORRotation',['../classeonc_1_1LORRotation.html',1,'eonc']]],
+  ['lowesteigenmode_10',['LowestEigenmode',['../classeonc_1_1LowestEigenmode.html',1,'eonc']]]
 ];

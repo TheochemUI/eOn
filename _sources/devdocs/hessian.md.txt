@@ -71,7 +71,6 @@ The classes below were checked at the current rgpot pin and at rgpot release `v3
 | `D3Pot` | wrapped when built | same | unknown | disabled |
 | `D4Pot` | wrapped when built | same | unknown | disabled |
 | `MOPACPot` | wrapped | wrapped | unknown | disabled |
-| `GPRPot` | wrapped when rgpot has it | not in this release | unknown | disabled |
 | `ExprPot` | wrapped when built | same | unknown | disabled |
 | `UmaPot` | header, not a factory arm | same, and `config().cutoff` | message passing | disabled |
 | `TIP4PPot` | not in this pin | header | molecular site | disabled |
@@ -109,7 +108,7 @@ Cell-list EAM on `v3.5.0`. `EAMCellConfig` is empty. `EAM/Parameters.h` lists `r
 
 EMT on `v3.5.0`. `EMTConfig` is a parameter-set flag and has no cutoff. `EMTDefaultParameterProvider::calc_cutoff` builds a cutoff from the elements in the system, and the weight is a Fermi function. There is no single distance that is exact for every system, so the class is recorded and the range stays `0`.
 
-`XTBPot`, `D3Pot`, `D4Pot`, `MOPACPot`, `GPRPot` and `ExprPot` use the primary template. D3 and D4 do not expose a cutoff on their config, the covariance of `GPRPot` couples every pair of atoms, and an expression is only as local as its terms.
+`XTBPot`, `D3Pot`, `D4Pot`, `MOPACPot` and `ExprPot` use the primary template. D3 and D4 do not expose a cutoff on their config, and an expression is only as local as its terms.
 
 ## Checked zig-zags
 

@@ -87,7 +87,6 @@ var classeonc_1_1Matter =
     [ "pdistance", "classeonc_1_1Matter.html#a2cc11be648d378164ba755e80c7e4719", null ],
     [ "perAtomNorm", "classeonc_1_1Matter.html#a71f7a62f601bc1ccce4cb0a90a5a45ed", null ],
     [ "pollCancel", "classeonc_1_1Matter.html#a037574b0b16676b3cd5313b0464bbd8e", null ],
-    [ "potentialCell", "classeonc_1_1Matter.html#aefb1ae93238a7fc1f12feb5eb246a844", null ],
     [ "relax", "classeonc_1_1Matter.html#a25abf714e57724766dedf90408598b8c", null ],
     [ "resetForceCalls", "classeonc_1_1Matter.html#a0edfcd1aaee41bc9df75d4c5e1570db6", null ],
     [ "resize", "classeonc_1_1Matter.html#a7b74bf87e3bcea63f9be761ee4ba1a62", null ],

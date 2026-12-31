@@ -523,315 +523,319 @@ Additional Inherited Members</h2></td></tr>
 <div class="line"><span class="lineno">  262</span><span class="preprocessor">#endif</span></div>
 <div class="line"><span class="lineno">  263</span>  <span class="keyword">const</span> <span class="keyword">auto</span> solveStart = <a class="code hl_variable" href="classeonc_1_1Job.html#a948da0de6ec2575bd6ac975fedaad0c9">pot</a>-&gt;forceCallCounter.load();</div>
 <div class="line"><span class="lineno">  264</span>  rginstanton_lineb_result_t result{};</div>
-<div class="line"><span class="lineno">  265</span>  <span class="keyword">const</span> int32_t massMode =</div>
-<div class="line"><span class="lineno">  266</span>      o.molecular</div>
-<div class="line"><span class="lineno">  267</span>          ? (o.adjacent_alignment ? RGINSTANTON_LINEB_MASSES_MOLECULE_ADJACENT</div>
-<div class="line"><span class="lineno">  268</span>                                  : RGINSTANTON_LINEB_MASSES_MOLECULE)</div>
-<div class="line"><span class="lineno">  269</span>          : RGINSTANTON_LINEB_MASSES_COORDINATES;</div>
-<div class="line"><span class="lineno">  270</span>  uint32_t options =</div>
-<div class="line"><span class="lineno">  271</span>      (o.linear_seed ? RGINSTANTON_LINEB_LINEAR_SEED : 0u) |</div>
-<div class="line"><span class="lineno">  272</span>      (o.endpoint_convergence ? RGINSTANTON_LINEB_ENDPOINT_CONVERGENCE : 0u);</div>
-<div class="line"><span class="lineno">  273</span>  <span class="keywordflow">if</span> (o.projected_verlet) {</div>
-<div class="line"><span class="lineno">  274</span>    options |= RGINSTANTON_LINEB_PROJECTED_VERLET;</div>
-<div class="line"><span class="lineno">  275</span>  }</div>
-<div class="line"><span class="lineno">  276</span>  <span class="keywordflow">if</span> (o.interpolated_force_clock) {</div>
-<div class="line"><span class="lineno">  277</span>    options |= RGINSTANTON_LINEB_INTERPOLATED_FORCE_CLOCK;</div>
-<div class="line"><span class="lineno">  278</span>  }</div>
-<div class="line"><span class="lineno">  279</span>  rginstanton_lineb_counts_t counts{};</div>
-<div class="line"><span class="lineno">  280</span>  int64_t negativeModes = -1;</div>
-<div class="line"><span class="lineno">  281</span>  int64_t retainedModes = -1;</div>
-<div class="line"><span class="lineno">  282</span>  <span class="keyword">const</span> <span class="keywordtype">size_t</span> width = 3 * freeAtoms.size();</div>
-<div class="line"><span class="lineno">  283</span>  <span class="keywordflow">if</span> (<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(o.beads) &gt; std::vector&lt;double&gt;().max_size() / width) {</div>
-<div class="line"><span class="lineno">  284</span>    <span class="keywordflow">throw</span> std::length_error(<span class="stringliteral">&quot;lineb: orbit exceeds addressable memory&quot;</span>);</div>
-<div class="line"><span class="lineno">  285</span>  }</div>
-<div class="line"><span class="lineno">  286</span>  std::vector&lt;double&gt; orbitPositions(<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(o.beads) * width);</div>
-<div class="line"><span class="lineno">  287</span>  std::vector&lt;double&gt; orbitGradients(orbitPositions.size());</div>
-<div class="line"><span class="lineno">  288</span>  rginstanton_lineb_orbit_t orbit{};</div>
-<div class="line"><span class="lineno">  289</span>  orbit.capacity = orbitPositions.size();</div>
-<div class="line"><span class="lineno">  290</span>  orbit.positions = orbitPositions.data();</div>
-<div class="line"><span class="lineno">  291</span>  orbit.gradients = orbitGradients.data();</div>
-<div class="line"><span class="lineno">  292</span>  rginstanton_lineb_turning_t turning{};</div>
-<div class="line"><span class="lineno">  293</span>  <span class="keywordflow">if</span> (o.interpolated_hessian) {</div>
-<div class="line"><span class="lineno">  294</span>    options |= RGINSTANTON_LINEB_INTERPOLATED_HESSIAN;</div>
-<div class="line"><span class="lineno">  295</span>  }</div>
-<div class="line"><span class="lineno">  296</span>  rginstanton_lineb_rate_diagnostics_t rateDiagnostics{};</div>
-<div class="line"><span class="lineno">  297</span>  <span class="keyword">const</span> <span class="keyword">auto</span> solve = [&amp;](<span class="keyword">auto</span> call, <span class="keyword">auto</span>... extras) {</div>
-<div class="line"><span class="lineno">  298</span>    <span class="keywordflow">return</span> call(&amp;cfg, <span class="keyword">static_cast&lt;</span>int64_t<span class="keyword">&gt;</span>(band.size()),</div>
-<div class="line"><span class="lineno">  299</span>                <span class="keyword">static_cast&lt;</span>int64_t<span class="keyword">&gt;</span>(freeAtoms.size()), positions.data(),</div>
-<div class="line"><span class="lineno">  300</span>                masses.data(), massMode, o.energy, o.max_steps, o.beads,</div>
-<div class="line"><span class="lineno">  301</span>                surfaceCallback, &amp;ctx, optimized.data(), &amp;result,</div>
-<div class="line"><span class="lineno">  302</span>                o.endpoint_kappa &gt; 0.0 ? &amp;o.endpoint_kappa : <span class="keyword">nullptr</span>, options,</div>
-<div class="line"><span class="lineno">  303</span>                &amp;counts, &amp;negativeModes, &amp;retainedModes,</div>
-<div class="line"><span class="lineno">  304</span>                o.beads ? &amp;orbit : <span class="keyword">nullptr</span>, &amp;turning,</div>
-<div class="line"><span class="lineno">  305</span>                o.image_hessian_step &gt; 0 ? &amp;o.image_hessian_step : <span class="keyword">nullptr</span>,</div>
-<div class="line"><span class="lineno">  306</span>                &amp;rateDiagnostics, extras...);</div>
-<div class="line"><span class="lineno">  307</span>  };</div>
-<div class="line"><span class="lineno">  308</span><span class="preprocessor">#ifdef WITH_RGINSTANTON_SEARCH</span></div>
-<div class="line"><span class="lineno">  309</span>  rginstanton_lineb_search_diagnostics_t search{};</div>
-<div class="line"><span class="lineno">  310</span>  std::vector&lt;int32_t&gt; atomicNumbers;</div>
-<div class="line"><span class="lineno">  311</span>  std::vector&lt;int32_t&gt; frozenNumbers;</div>
-<div class="line"><span class="lineno">  312</span>  std::vector&lt;double&gt; frozenPositions;</div>
-<div class="line"><span class="lineno">  313</span>  <span class="keywordflow">if</span> (o.search_model == <span class="stringliteral">&quot;gpridge&quot;</span>) {</div>
-<div class="line"><span class="lineno">  314</span>    <span class="keyword">const</span> <span class="keyword">auto</span> &amp;reference = *band.front();</div>
-<div class="line"><span class="lineno">  315</span>    <span class="keyword">const</span> <span class="keyword">auto</span> geometry = reference.getPositions();</div>
-<div class="line"><span class="lineno">  316</span>    <span class="keywordflow">for</span> (<span class="keywordtype">long</span> atom = 0; atom &lt; reference.numberOfAtoms(); ++atom) {</div>
-<div class="line"><span class="lineno">  317</span>      <span class="keyword">const</span> <span class="keyword">auto</span> number = <span class="keyword">static_cast&lt;</span>int32_t<span class="keyword">&gt;</span>(reference.getAtomicNr(atom));</div>
-<div class="line"><span class="lineno">  318</span>      <span class="keywordflow">if</span> (reference.getFixed(atom)) {</div>
-<div class="line"><span class="lineno">  319</span>        frozenNumbers.push_back(number);</div>
-<div class="line"><span class="lineno">  320</span>        <span class="keywordflow">for</span> (<span class="keywordtype">int</span> axis = 0; axis &lt; 3; ++axis)</div>
-<div class="line"><span class="lineno">  321</span>          frozenPositions.push_back(geometry(atom, axis));</div>
-<div class="line"><span class="lineno">  322</span>      } <span class="keywordflow">else</span> {</div>
-<div class="line"><span class="lineno">  323</span>        atomicNumbers.push_back(number);</div>
-<div class="line"><span class="lineno">  324</span>      }</div>
-<div class="line"><span class="lineno">  325</span>    }</div>
-<div class="line"><span class="lineno">  326</span>  }</div>
-<div class="line"><span class="lineno">  327</span>  <span class="keyword">const</span> <span class="keyword">auto</span> rc =</div>
-<div class="line"><span class="lineno">  328</span>      o.search_model == <span class="stringliteral">&quot;gpridge&quot;</span></div>
-<div class="line"><span class="lineno">  329</span>          ? solve(rginstanton_lineb_solve_configured,</div>
-<div class="line"><span class="lineno">  330</span>                  o.resolved_search_fields.c_str(), atomicNumbers.data(),</div>
-<div class="line"><span class="lineno">  331</span>                  <span class="keyword">static_cast&lt;</span>int64_t<span class="keyword">&gt;</span>(frozenNumbers.size()),</div>
-<div class="line"><span class="lineno">  332</span>                  frozenNumbers.data(), frozenPositions.data(), &amp;search)</div>
-<div class="line"><span class="lineno">  333</span>          : solve(rginstanton_lineb_solve_counted_rate);</div>
-<div class="line"><span class="lineno">  334</span><span class="preprocessor">#else</span></div>
-<div class="line"><span class="lineno">  335</span>  <span class="keywordflow">if</span> (o.search_model == <span class="stringliteral">&quot;gpridge&quot;</span>)</div>
-<div class="line"><span class="lineno">  336</span>    <span class="keywordflow">throw</span> std::runtime_error(<span class="stringliteral">&quot;lineb: configured search support is unavailable&quot;</span>);</div>
-<div class="line"><span class="lineno">  337</span>  <span class="keyword">const</span> <span class="keyword">auto</span> rc = solve(rginstanton_lineb_solve_counted_rate);</div>
-<div class="line"><span class="lineno">  338</span><span class="preprocessor">#endif</span></div>
-<div class="line"><span class="lineno">  339</span> </div>
-<div class="line"><span class="lineno">  340</span>  <span class="keywordflow">if</span> (rc != RGINSTANTON_OK) {</div>
-<div class="line"><span class="lineno">  341</span>    <span class="keyword">const</span> <span class="keywordtype">char</span> *solver = o.search_model == <span class="stringliteral">&quot;gpridge&quot;</span></div>
-<div class="line"><span class="lineno">  342</span>                             ? <span class="stringliteral">&quot;rginstanton_lineb_solve_configured&quot;</span></div>
-<div class="line"><span class="lineno">  343</span>                             : <span class="stringliteral">&quot;rginstanton_lineb_solve_counted_rate&quot;</span>;</div>
-<div class="line"><span class="lineno">  344</span>    std::string message =</div>
-<div class="line"><span class="lineno">  345</span>        std::string(<span class="stringliteral">&quot;lineb: &quot;</span>) + solver + <span class="stringliteral">&quot;: &quot;</span> + rginstanton_status_name(rc);</div>
-<div class="line"><span class="lineno">  346</span>    <span class="keyword">const</span> <span class="keywordtype">char</span> *detail = rginstanton_last_error();</div>
-<div class="line"><span class="lineno">  347</span>    <span class="keywordflow">if</span> (detail &amp;&amp; *detail) {</div>
-<div class="line"><span class="lineno">  348</span>      message += std::string(<span class="stringliteral">&quot; (&quot;</span>) + detail + <span class="stringliteral">&quot;)&quot;</span>;</div>
-<div class="line"><span class="lineno">  349</span>    }</div>
-<div class="line"><span class="lineno">  350</span>    <span class="keywordflow">if</span> (ctx.failure) {</div>
-<div class="line"><span class="lineno">  351</span>      <span class="keywordflow">try</span> {</div>
-<div class="line"><span class="lineno">  352</span>        std::rethrow_exception(ctx.failure);</div>
-<div class="line"><span class="lineno">  353</span>      } <span class="keywordflow">catch</span> (<span class="keyword">const</span> std::exception &amp;e) {</div>
-<div class="line"><span class="lineno">  354</span>        message += std::string(<span class="stringliteral">&quot;: &quot;</span>) + e.what();</div>
-<div class="line"><span class="lineno">  355</span>      } <span class="keywordflow">catch</span> (...) {</div>
-<div class="line"><span class="lineno">  356</span>        message += <span class="stringliteral">&quot;: unknown potential exception&quot;</span>;</div>
-<div class="line"><span class="lineno">  357</span>      }</div>
-<div class="line"><span class="lineno">  358</span>    }</div>
-<div class="line"><span class="lineno">  359</span>    <span class="keywordflow">throw</span> std::runtime_error(message);</div>
-<div class="line"><span class="lineno">  360</span>  }</div>
-<div class="line"><span class="lineno">  361</span> </div>
-<div class="line"><span class="lineno">  362</span><span class="preprocessor">#ifdef RGPOT_HAS_CACHE</span></div>
-<div class="line"><span class="lineno">  363</span>  <span class="keyword">const</span> <span class="keyword">auto</span> cacheAtOutput = cacheCounts();</div>
-<div class="line"><span class="lineno">  364</span><span class="preprocessor">#endif</span></div>
-<div class="line"><span class="lineno">  365</span>  <span class="keyword">const</span> <span class="keyword">auto</span> solveEnd = <a class="code hl_variable" href="classeonc_1_1Job.html#a948da0de6ec2575bd6ac975fedaad0c9">pot</a>-&gt;forceCallCounter.load();</div>
-<div class="line"><span class="lineno">  366</span>  unpackPositions(optimized, freeAtoms, band);</div>
-<div class="line"><span class="lineno">  367</span> </div>
-<div class="line"><span class="lineno">  368</span>  <span class="keyword">const</span> std::string pathFile = <span class="stringliteral">&quot;lineb.con&quot;</span>;</div>
-<div class="line"><span class="lineno">  369</span>  <span class="keyword">const</span> std::string resultsFile = <span class="stringliteral">&quot;results.dat&quot;</span>;</div>
-<div class="line"><span class="lineno">  370</span>  std::vector&lt;io::ConFrameMetadata&gt; metas(band.size());</div>
-<div class="line"><span class="lineno">  371</span>  <span class="keywordflow">for</span> (<span class="keywordtype">size_t</span> i = 0; i &lt; band.size(); ++i) {</div>
-<div class="line"><span class="lineno">  372</span>    metas[i].energy = band[i]-&gt;getPotentialEnergy();</div>
-<div class="line"><span class="lineno">  373</span>  }</div>
-<div class="line"><span class="lineno">  374</span>  std::map&lt;std::string, int64_t&gt; solverCalls{</div>
-<div class="line"><span class="lineno">  375</span>      {<span class="stringliteral">&quot;seed&quot;</span>, counts.seed},</div>
-<div class="line"><span class="lineno">  376</span>      {<span class="stringliteral">&quot;optimization&quot;</span>, counts.optimizer},</div>
-<div class="line"><span class="lineno">  377</span>      {<span class="stringliteral">&quot;path_preparation&quot;</span>, counts.preparation},</div>
-<div class="line"><span class="lineno">  378</span>      {<span class="stringliteral">&quot;quadrature&quot;</span>, counts.quadrature},</div>
-<div class="line"><span class="lineno">  379</span>      {<span class="stringliteral">&quot;dynamics&quot;</span>, counts.dynamics},</div>
-<div class="line"><span class="lineno">  380</span>      {<span class="stringliteral">&quot;rate&quot;</span>, counts.rate}};</div>
-<div class="line"><span class="lineno">  381</span>  int64_t classified = 0;</div>
-<div class="line"><span class="lineno">  382</span>  <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span> &amp;entry : solverCalls)</div>
-<div class="line"><span class="lineno">  383</span>    classified += entry.second;</div>
-<div class="line"><span class="lineno">  384</span>  <span class="keywordflow">if</span> (classified != ctx.surfaceRows)</div>
-<div class="line"><span class="lineno">  385</span>    <span class="keywordflow">throw</span> std::runtime_error(<span class="stringliteral">&quot;lineb: solver counts disagree with observed &quot;</span></div>
-<div class="line"><span class="lineno">  386</span>                             <span class="stringliteral">&quot;configuration evaluations&quot;</span>);</div>
-<div class="line"><span class="lineno">  387</span>  solverCalls.emplace(<span class="stringliteral">&quot;total&quot;</span>, ctx.surfaceRows);</div>
-<div class="line"><span class="lineno">  388</span>  <span class="keyword">const</span> <span class="keyword">auto</span> outputEnd = <a class="code hl_variable" href="classeonc_1_1Job.html#a948da0de6ec2575bd6ac975fedaad0c9">pot</a>-&gt;forceCallCounter.load();</div>
-<div class="line"><span class="lineno">  389</span>  <span class="keyword">const</span> std::map&lt;std::string, size_t&gt; potentialCalls{</div>
-<div class="line"><span class="lineno">  390</span>      {<span class="stringliteral">&quot;setup&quot;</span>, solveStart - jobStart},</div>
-<div class="line"><span class="lineno">  391</span>      {<span class="stringliteral">&quot;solve&quot;</span>, solveEnd - solveStart},</div>
-<div class="line"><span class="lineno">  392</span>      {<span class="stringliteral">&quot;output&quot;</span>, outputEnd - solveEnd},</div>
-<div class="line"><span class="lineno">  393</span>      {<span class="stringliteral">&quot;total&quot;</span>, outputEnd - jobStart}};</div>
-<div class="line"><span class="lineno">  394</span>  <span class="keyword">const</span> <span class="keyword">auto</span> <a class="code hl_function" href="namespaceeonc_1_1xtsci__eindir.html#ad1789a61a0f84471614496d67f3d58fe">provenance</a> = <a class="code hl_function" href="namespaceeonc.html#a322a9699c5acfa6ff263a68e76c3011c">provenanceForJob</a>(<a class="code hl_variable" href="classeonc_1_1Job.html#a9f0bfab75a98f383ba58f1c592fd2500">params</a>, <a class="code hl_variable" href="classeonc_1_1Job.html#a948da0de6ec2575bd6ac975fedaad0c9">pot</a>.get());</div>
-<div class="line"><span class="lineno">  395</span>  nlohmann::json metadata = {</div>
-<div class="line"><span class="lineno">  396</span>      {<span class="stringliteral">&quot;evaluation_counts&quot;</span>,</div>
-<div class="line"><span class="lineno">  397</span>       {{<span class="stringliteral">&quot;scope&quot;</span>, <span class="stringliteral">&quot;job&quot;</span>},</div>
-<div class="line"><span class="lineno">  398</span>        {<span class="stringliteral">&quot;boundary&quot;</span>, <span class="stringliteral">&quot;solver_callback_geometry&quot;</span>},</div>
-<div class="line"><span class="lineno">  399</span>        {<span class="stringliteral">&quot;surface_calls&quot;</span>, solverCalls},</div>
-<div class="line"><span class="lineno">  400</span>        {<span class="stringliteral">&quot;potential_calls&quot;</span>, potentialCalls},</div>
-<div class="line"><span class="lineno">  401</span>        {<span class="stringliteral">&quot;driver_rows_by_provider&quot;</span>,</div>
-<div class="line"><span class="lineno">  402</span>         {{<a class="code hl_function" href="namespaceeonc_1_1xtsci__eindir.html#ad1789a61a0f84471614496d67f3d58fe">provenance</a>.rgpot_name, outputEnd - jobStart}}}}},</div>
-<div class="line"><span class="lineno">  403</span>      {<span class="stringliteral">&quot;lineb&quot;</span>,</div>
-<div class="line"><span class="lineno">  404</span>       {{<span class="stringliteral">&quot;scope&quot;</span>, <span class="stringliteral">&quot;job&quot;</span>},</div>
-<div class="line"><span class="lineno">  405</span>        {<span class="stringliteral">&quot;energy&quot;</span>, o.energy},</div>
-<div class="line"><span class="lineno">  406</span>        {<span class="stringliteral">&quot;hbar&quot;</span>, o.hbar},</div>
-<div class="line"><span class="lineno">  407</span>        {<span class="stringliteral">&quot;boltzmann&quot;</span>, o.boltzmann},</div>
-<div class="line"><span class="lineno">  408</span>        {<span class="stringliteral">&quot;molecular&quot;</span>, o.molecular},</div>
-<div class="line"><span class="lineno">  409</span>        {<span class="stringliteral">&quot;adjacent_alignment&quot;</span>, o.molecular &amp;&amp; o.adjacent_alignment},</div>
-<div class="line"><span class="lineno">  410</span>        {<span class="stringliteral">&quot;beads&quot;</span>, o.beads},</div>
-<div class="line"><span class="lineno">  411</span>        {<span class="stringliteral">&quot;iterations&quot;</span>, result.iterations},</div>
-<div class="line"><span class="lineno">  412</span>        {<span class="stringliteral">&quot;action&quot;</span>, result.action},</div>
-<div class="line"><span class="lineno">  413</span>        {<span class="stringliteral">&quot;temperature&quot;</span>, result.temperature},</div>
-<div class="line"><span class="lineno">  414</span>        {<span class="stringliteral">&quot;temperature_dynamics&quot;</span>, result.temperature_dynamics},</div>
-<div class="line"><span class="lineno">  415</span>        {<span class="stringliteral">&quot;half_period&quot;</span>, result.half_period},</div>
-<div class="line"><span class="lineno">  416</span>        {<span class="stringliteral">&quot;half_period_dynamics&quot;</span>, result.half_period_dynamics},</div>
-<div class="line"><span class="lineno">  417</span>        {<span class="stringliteral">&quot;log_rate_over_reactant&quot;</span>,</div>
-<div class="line"><span class="lineno">  418</span>         o.beads ? nlohmann::json(result.log_rate_over_reactant)</div>
-<div class="line"><span class="lineno">  419</span>                 : nlohmann::<a class="code hl_typedef" href="ParametersJSON_8cpp.html#ab701e3ac61a85b337ec5c1abaad6742d">json</a>(nullptr)},</div>
-<div class="line"><span class="lineno">  420</span>        {<span class="stringliteral">&quot;optimizer&quot;</span>, o.projected_verlet ? <span class="stringliteral">&quot;projected_verlet&quot;</span> : <span class="stringliteral">&quot;fire&quot;</span>},</div>
-<div class="line"><span class="lineno">  421</span>        {<span class="stringliteral">&quot;replica_clock&quot;</span>, o.interpolated_force_clock</div>
-<div class="line"><span class="lineno">  422</span>                              ? <span class="stringliteral">&quot;interpolated_force_verlet&quot;</span></div>
-<div class="line"><span class="lineno">  423</span>                              : <span class="stringliteral">&quot;quadrature&quot;</span>},</div>
-<div class="line"><span class="lineno">  424</span>        {<span class="stringliteral">&quot;surface_call_unit&quot;</span>, <span class="stringliteral">&quot;configuration&quot;</span>},</div>
-<div class="line"><span class="lineno">  425</span>        {<span class="stringliteral">&quot;surface_calls&quot;</span>, solverCalls},</div>
-<div class="line"><span class="lineno">  426</span>        {<span class="stringliteral">&quot;potential_calls&quot;</span>, potentialCalls}}}};</div>
-<div class="line"><span class="lineno">  427</span>  metadata[<span class="stringliteral">&quot;lineb&quot;</span>][<span class="stringliteral">&quot;search_model&quot;</span>] = o.search_model;</div>
-<div class="line"><span class="lineno">  428</span><span class="preprocessor">#ifdef WITH_RGINSTANTON_SEARCH</span></div>
-<div class="line"><span class="lineno">  429</span>  <span class="keywordflow">if</span> (o.search_model == <span class="stringliteral">&quot;gpridge&quot;</span>) {</div>
-<div class="line"><span class="lineno">  430</span>    metadata[<span class="stringliteral">&quot;lineb&quot;</span>][<span class="stringliteral">&quot;search_counts&quot;</span>] = {</div>
-<div class="line"><span class="lineno">  431</span>        {<span class="stringliteral">&quot;training_evaluations&quot;</span>, search.training_evaluations},</div>
-<div class="line"><span class="lineno">  432</span>        {<span class="stringliteral">&quot;training_rows&quot;</span>, search.training_rows},</div>
-<div class="line"><span class="lineno">  433</span>        {<span class="stringliteral">&quot;audit_evaluations&quot;</span>, search.audit_evaluations},</div>
-<div class="line"><span class="lineno">  434</span>        {<span class="stringliteral">&quot;model_fits&quot;</span>, search.model_fits},</div>
-<div class="line"><span class="lineno">  435</span>        {<span class="stringliteral">&quot;model_predictions&quot;</span>, search.model_predictions},</div>
-<div class="line"><span class="lineno">  436</span>        {<span class="stringliteral">&quot;proposal_iterations&quot;</span>, search.proposal_iterations},</div>
-<div class="line"><span class="lineno">  437</span>        {<span class="stringliteral">&quot;accepted_proposals&quot;</span>, search.accepted_proposals}};</div>
-<div class="line"><span class="lineno">  438</span>  }</div>
-<div class="line"><span class="lineno">  439</span><span class="preprocessor">#endif</span></div>
-<div class="line"><span class="lineno">  440</span>  <span class="keywordflow">if</span> (o.interpolated_force_clock &amp;&amp; turning.launch_image &gt;= 0) {</div>
-<div class="line"><span class="lineno">  441</span>    metadata[<span class="stringliteral">&quot;lineb&quot;</span>][<span class="stringliteral">&quot;turning&quot;</span>] = {</div>
-<div class="line"><span class="lineno">  442</span>        {<span class="stringliteral">&quot;launch_image&quot;</span>, turning.launch_image},</div>
-<div class="line"><span class="lineno">  443</span>        {<span class="stringliteral">&quot;path_arc_length&quot;</span>, turning.path_arc_length},</div>
-<div class="line"><span class="lineno">  444</span>        {<span class="stringliteral">&quot;return_arc&quot;</span>, turning.return_arc},</div>
-<div class="line"><span class="lineno">  445</span>        {<span class="stringliteral">&quot;max_cartesian_displacement_angstrom&quot;</span>,</div>
-<div class="line"><span class="lineno">  446</span>         turning.max_cartesian_displacement},</div>
-<div class="line"><span class="lineno">  447</span>        {<span class="stringliteral">&quot;return_energy_minus_target_eV&quot;</span>, turning.energy_residual},</div>
-<div class="line"><span class="lineno">  448</span>        {<span class="stringliteral">&quot;return_energy_minus_opposite_image_eV&quot;</span>,</div>
-<div class="line"><span class="lineno">  449</span>         turning.endpoint_energy_difference}};</div>
-<div class="line"><span class="lineno">  450</span>  }</div>
-<div class="line"><span class="lineno">  451</span>  <span class="keywordflow">if</span> (o.beads &gt; 0) {</div>
-<div class="line"><span class="lineno">  452</span>    metadata[<span class="stringliteral">&quot;lineb&quot;</span>][<span class="stringliteral">&quot;hessian&quot;</span>] =</div>
-<div class="line"><span class="lineno">  453</span>        o.interpolated_hessian ? <span class="stringliteral">&quot;interpolated_images&quot;</span> : <span class="stringliteral">&quot;beads&quot;</span>;</div>
-<div class="line"><span class="lineno">  454</span>    metadata[<span class="stringliteral">&quot;lineb&quot;</span>][<span class="stringliteral">&quot;rate_calls&quot;</span>] = {</div>
-<div class="line"><span class="lineno">  455</span>        {<span class="stringliteral">&quot;curvature&quot;</span>, rateDiagnostics.curvature_evaluations},</div>
-<div class="line"><span class="lineno">  456</span>        {<span class="stringliteral">&quot;bead&quot;</span>, rateDiagnostics.bead_evaluations}};</div>
-<div class="line"><span class="lineno">  457</span>    <span class="keywordflow">if</span> (o.interpolated_hessian) {</div>
-<div class="line"><span class="lineno">  458</span>      metadata[<span class="stringliteral">&quot;lineb&quot;</span>][<span class="stringliteral">&quot;image_hessian_step_angstrom&quot;</span>] =</div>
-<div class="line"><span class="lineno">  459</span>          rateDiagnostics.image_hessian_step;</div>
-<div class="line"><span class="lineno">  460</span>    }</div>
-<div class="line"><span class="lineno">  461</span>  }</div>
-<div class="line"><span class="lineno">  462</span>  <span class="keywordflow">if</span> (!<a class="code hl_function" href="namespaceeonc_1_1xtsci__eindir.html#ad1789a61a0f84471614496d67f3d58fe">provenance</a>.rgpot_backend.empty()) {</div>
-<div class="line"><span class="lineno">  463</span>    metadata[<span class="stringliteral">&quot;potential&quot;</span>] = {{<span class="stringliteral">&quot;schema&quot;</span>, <span class="stringliteral">&quot;eon.rgpot.v1&quot;</span>},</div>
-<div class="line"><span class="lineno">  464</span>                             {<span class="stringliteral">&quot;provider&quot;</span>, <span class="stringliteral">&quot;rgpot&quot;</span>},</div>
-<div class="line"><span class="lineno">  465</span>                             {<span class="stringliteral">&quot;potential_type&quot;</span>, <a class="code hl_function" href="namespaceeonc_1_1xtsci__eindir.html#ad1789a61a0f84471614496d67f3d58fe">provenance</a>.rgpot_name},</div>
-<div class="line"><span class="lineno">  466</span>                             {<span class="stringliteral">&quot;kernel&quot;</span>, <span class="stringliteral">&quot;RgpotPot&quot;</span>},</div>
-<div class="line"><span class="lineno">  467</span>                             {<span class="stringliteral">&quot;backend&quot;</span>, <a class="code hl_function" href="namespaceeonc_1_1xtsci__eindir.html#ad1789a61a0f84471614496d67f3d58fe">provenance</a>.rgpot_backend},</div>
-<div class="line"><span class="lineno">  468</span>                             {<span class="stringliteral">&quot;revision&quot;</span>, <span class="stringliteral">&quot;&quot;</span>}};</div>
-<div class="line"><span class="lineno">  469</span>    metadata[<span class="stringliteral">&quot;potential&quot;</span>][<span class="stringliteral">&quot;linked_version&quot;</span>] = <a class="code hl_function" href="namespaceeonc_1_1xtsci__eindir.html#ad1789a61a0f84471614496d67f3d58fe">provenance</a>.rgpot_version;</div>
-<div class="line"><span class="lineno">  470</span>    <span class="keywordflow">if</span> (!<a class="code hl_function" href="namespaceeonc_1_1xtsci__eindir.html#ad1789a61a0f84471614496d67f3d58fe">provenance</a>.rgpot_engine_version.empty())</div>
-<div class="line"><span class="lineno">  471</span>      metadata[<span class="stringliteral">&quot;potential&quot;</span>][<span class="stringliteral">&quot;engine_version&quot;</span>] = <a class="code hl_function" href="namespaceeonc_1_1xtsci__eindir.html#ad1789a61a0f84471614496d67f3d58fe">provenance</a>.rgpot_engine_version;</div>
-<div class="line"><span class="lineno">  472</span>  }</div>
-<div class="line"><span class="lineno">  473</span>  <span class="keyword">auto</span> &amp;spectrum = metadata[<span class="stringliteral">&quot;lineb&quot;</span>][<span class="stringliteral">&quot;spectrum&quot;</span>];</div>
-<div class="line"><span class="lineno">  474</span>  spectrum = <span class="keyword">nullptr</span>;</div>
-<div class="line"><span class="lineno">  475</span>  <span class="keywordflow">if</span> (negativeModes &gt;= 0 &amp;&amp; retainedModes &gt;= 0) {</div>
-<div class="line"><span class="lineno">  476</span>    spectrum = {{<span class="stringliteral">&quot;negative_modes&quot;</span>, negativeModes}, {<span class="stringliteral">&quot;modes&quot;</span>, retainedModes}};</div>
-<div class="line"><span class="lineno">  477</span>  }</div>
-<div class="line"><span class="lineno">  478</span>  <span class="keyword">auto</span> &amp;providerResults = metadata[<span class="stringliteral">&quot;evaluation_counts&quot;</span>][<span class="stringliteral">&quot;rgpot_results&quot;</span>];</div>
-<div class="line"><span class="lineno">  479</span>  providerResults = <span class="keyword">nullptr</span>;</div>
-<div class="line"><span class="lineno">  480</span><span class="preprocessor">#ifdef RGPOT_HAS_CACHE</span></div>
-<div class="line"><span class="lineno">  481</span>  <span class="keywordflow">if</span> (resultCache) {</div>
-<div class="line"><span class="lineno">  482</span>    <span class="keyword">const</span> <span class="keyword">auto</span> end = cacheCounts();</div>
-<div class="line"><span class="lineno">  483</span>    <span class="keyword">const</span> <span class="keyword">auto</span> delta = [](<span class="keyword">auto</span> first, <span class="keyword">auto</span> last) {</div>
-<div class="line"><span class="lineno">  484</span>      <span class="keywordflow">return</span> nlohmann::json{{<span class="stringliteral">&quot;computed&quot;</span>, last.computed - first.computed},</div>
-<div class="line"><span class="lineno">  485</span>                            {<span class="stringliteral">&quot;served&quot;</span>, last.served - first.served}};</div>
-<div class="line"><span class="lineno">  486</span>    };</div>
-<div class="line"><span class="lineno">  487</span>    providerResults = delta(cacheAtStart, end);</div>
-<div class="line"><span class="lineno">  488</span>    providerResults[<span class="stringliteral">&quot;scope&quot;</span>] = <span class="stringliteral">&quot;job&quot;</span>;</div>
-<div class="line"><span class="lineno">  489</span>    providerResults[<span class="stringliteral">&quot;phases&quot;</span>] = {{<span class="stringliteral">&quot;setup&quot;</span>, delta(cacheAtStart, cacheAtSolve)},</div>
-<div class="line"><span class="lineno">  490</span>                                 {<span class="stringliteral">&quot;solve&quot;</span>, delta(cacheAtSolve, cacheAtOutput)},</div>
-<div class="line"><span class="lineno">  491</span>                                 {<span class="stringliteral">&quot;output&quot;</span>, delta(cacheAtOutput, end)}};</div>
-<div class="line"><span class="lineno">  492</span>  }</div>
-<div class="line"><span class="lineno">  493</span><span class="preprocessor">#endif</span></div>
-<div class="line"><span class="lineno">  494</span>  std::vector&lt;std::string&gt; files{resultsFile, pathFile};</div>
-<div class="line"><span class="lineno">  495</span>  <span class="keywordflow">if</span> (o.beads &gt; 0) {</div>
-<div class="line"><span class="lineno">  496</span>    <span class="keyword">const</span> <span class="keyword">auto</span> component = <span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(orbit.max_coordinate);</div>
-<div class="line"><span class="lineno">  497</span>    <span class="keyword">const</span> <span class="keywordtype">long</span> atom = freeAtoms.at(component / 3);</div>
-<div class="line"><span class="lineno">  498</span>    metadata[<span class="stringliteral">&quot;lineb&quot;</span>][<span class="stringliteral">&quot;stationarity&quot;</span>] = {</div>
-<div class="line"><span class="lineno">  499</span>        {<span class="stringliteral">&quot;discretization&quot;</span>, <span class="stringliteral">&quot;ring_polymer&quot;</span>},</div>
-<div class="line"><span class="lineno">  500</span>        {<span class="stringliteral">&quot;max_abs_eV_per_angstrom&quot;</span>, orbit.max_abs_residual},</div>
-<div class="line"><span class="lineno">  501</span>        {<span class="stringliteral">&quot;rms_eV_per_angstrom&quot;</span>, orbit.rms_residual},</div>
-<div class="line"><span class="lineno">  502</span>        {<span class="stringliteral">&quot;max_bead&quot;</span>, orbit.max_bead},</div>
-<div class="line"><span class="lineno">  503</span>        {<span class="stringliteral">&quot;max_atom_id&quot;</span>, band.front()-&gt;getAtomIndex(atom)},</div>
-<div class="line"><span class="lineno">  504</span>        {<span class="stringliteral">&quot;max_axis&quot;</span>, component % 3}};</div>
-<div class="line"><span class="lineno">  505</span>    files.emplace_back(<span class="stringliteral">&quot;lineb-orbit.con&quot;</span>);</div>
-<div class="line"><span class="lineno">  506</span>    writeRateOrbit(files.back(), *band.front(), freeAtoms, orbitPositions,</div>
-<div class="line"><span class="lineno">  507</span>                   orbitGradients, metadata);</div>
-<div class="line"><span class="lineno">  508</span>  }</div>
-<div class="line"><span class="lineno">  509</span>  <span class="keyword">const</span> <span class="keyword">auto</span> metadataJson = metadata.dump();</div>
-<div class="line"><span class="lineno">  510</span>  <span class="keywordflow">for</span> (<span class="keywordtype">size_t</span> i = 0; i &lt; metas.size(); ++i) {</div>
-<div class="line"><span class="lineno">  511</span>    metas[i].neb_bead = i;</div>
-<div class="line"><span class="lineno">  512</span>    metas[i].raw_json = metadataJson;</div>
-<div class="line"><span class="lineno">  513</span>  }</div>
-<div class="line"><span class="lineno">  514</span>  <span class="keywordflow">if</span> (!io::io_ok(io::writeNebPath(pathFile, band, metas))) {</div>
-<div class="line"><span class="lineno">  515</span>    <span class="keywordflow">throw</span> std::runtime_error(<span class="stringliteral">&quot;lineb: cannot write &quot;</span> + pathFile);</div>
-<div class="line"><span class="lineno">  516</span>  }</div>
-<div class="line"><span class="lineno">  517</span> </div>
-<div class="line"><span class="lineno">  518</span>  <span class="keyword">auto</span> env = JobResultEnvelope::fromMinimization(</div>
-<div class="line"><span class="lineno">  519</span>      RunStatus::GOOD, params.potential_options().potential,</div>
-<div class="line"><span class="lineno">  520</span>      pot-&gt;forceCallCounter.load(), <span class="keyword">true</span>,</div>
-<div class="line"><span class="lineno">  521</span>      band[band.size() / 2]-&gt;getPotentialEnergy());</div>
-<div class="line"><span class="lineno">  522</span>  env.provenance = <a class="code hl_function" href="namespaceeonc_1_1xtsci__eindir.html#ad1789a61a0f84471614496d67f3d58fe">provenance</a>;</div>
-<div class="line"><span class="lineno">  523</span>  env.job_type = <span class="stringliteral">&quot;lineb&quot;</span>;</div>
-<div class="line"><span class="lineno">  524</span>  env.extras.emplace_back(<span class="stringliteral">&quot;action&quot;</span>, result.action);</div>
-<div class="line"><span class="lineno">  525</span>  env.extras.emplace_back(<span class="stringliteral">&quot;half_period&quot;</span>, result.half_period);</div>
-<div class="line"><span class="lineno">  526</span>  env.extras.emplace_back(<span class="stringliteral">&quot;half_period_dynamics&quot;</span>, result.half_period_dynamics);</div>
-<div class="line"><span class="lineno">  527</span>  env.extras.emplace_back(<span class="stringliteral">&quot;temperature&quot;</span>, result.temperature);</div>
-<div class="line"><span class="lineno">  528</span>  env.extras.emplace_back(<span class="stringliteral">&quot;temperature_dynamics&quot;</span>, result.temperature_dynamics);</div>
-<div class="line"><span class="lineno">  529</span>  env.extras.emplace_back(<span class="stringliteral">&quot;log_rate_over_reactant&quot;</span>,</div>
-<div class="line"><span class="lineno">  530</span>                          result.log_rate_over_reactant);</div>
-<div class="line"><span class="lineno">  531</span>  env.extras.emplace_back(<span class="stringliteral">&quot;iterations&quot;</span>, <span class="keyword">static_cast&lt;</span><span class="keywordtype">double</span><span class="keyword">&gt;</span>(result.iterations));</div>
-<div class="line"><span class="lineno">  532</span>  env.extras.emplace_back(<span class="stringliteral">&quot;optimizer_calls&quot;</span>,</div>
-<div class="line"><span class="lineno">  533</span>                          <span class="keyword">static_cast&lt;</span><span class="keywordtype">double</span><span class="keyword">&gt;</span>(result.optimizer_calls));</div>
-<div class="line"><span class="lineno">  534</span>  env.extras.emplace_back(<span class="stringliteral">&quot;measure_calls&quot;</span>,</div>
-<div class="line"><span class="lineno">  535</span>                          <span class="keyword">static_cast&lt;</span><span class="keywordtype">double</span><span class="keyword">&gt;</span>(result.measure_calls));</div>
-<div class="line"><span class="lineno">  536</span>  env.extras.emplace_back(<span class="stringliteral">&quot;dynamics_calls&quot;</span>,</div>
-<div class="line"><span class="lineno">  537</span>                          <span class="keyword">static_cast&lt;</span><span class="keywordtype">double</span><span class="keyword">&gt;</span>(result.dynamics_calls));</div>
-<div class="line"><span class="lineno">  538</span>  env.extras.emplace_back(<span class="stringliteral">&quot;rate_calls&quot;</span>, <span class="keyword">static_cast&lt;</span><span class="keywordtype">double</span><span class="keyword">&gt;</span>(result.rate_calls));</div>
-<div class="line"><span class="lineno">  539</span>  <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span> &amp;[phase, count] : solverCalls) {</div>
-<div class="line"><span class="lineno">  540</span>    env.extras.emplace_back(<span class="stringliteral">&quot;surface_calls_&quot;</span> + phase,</div>
-<div class="line"><span class="lineno">  541</span>                            <span class="keyword">static_cast&lt;</span><span class="keywordtype">double</span><span class="keyword">&gt;</span>(count));</div>
-<div class="line"><span class="lineno">  542</span>  }</div>
-<div class="line"><span class="lineno">  543</span>  <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span> &amp;[phase, count] : potentialCalls) {</div>
-<div class="line"><span class="lineno">  544</span>    env.extras.emplace_back(<span class="stringliteral">&quot;potential_calls_&quot;</span> + phase,</div>
+<div class="line"><span class="lineno">  265</span>  <span class="keywordflow">if</span> (o.adjacent_alignment &amp;&amp; !o.molecular) {</div>
+<div class="line"><span class="lineno">  266</span>    <span class="keywordflow">throw</span> std::runtime_error(</div>
+<div class="line"><span class="lineno">  267</span>        <span class="stringliteral">&quot;lineb: adjacent_alignment requires molecular = true&quot;</span>);</div>
+<div class="line"><span class="lineno">  268</span>  }</div>
+<div class="line"><span class="lineno">  269</span>  <span class="keyword">const</span> int32_t massMode =</div>
+<div class="line"><span class="lineno">  270</span>      o.molecular</div>
+<div class="line"><span class="lineno">  271</span>          ? (o.adjacent_alignment ? RGINSTANTON_LINEB_MASSES_MOLECULE_ADJACENT</div>
+<div class="line"><span class="lineno">  272</span>                                  : RGINSTANTON_LINEB_MASSES_MOLECULE)</div>
+<div class="line"><span class="lineno">  273</span>          : RGINSTANTON_LINEB_MASSES_COORDINATES;</div>
+<div class="line"><span class="lineno">  274</span>  uint32_t options =</div>
+<div class="line"><span class="lineno">  275</span>      (o.linear_seed ? RGINSTANTON_LINEB_LINEAR_SEED : 0u) |</div>
+<div class="line"><span class="lineno">  276</span>      (o.endpoint_convergence ? RGINSTANTON_LINEB_ENDPOINT_CONVERGENCE : 0u);</div>
+<div class="line"><span class="lineno">  277</span>  <span class="keywordflow">if</span> (o.projected_verlet) {</div>
+<div class="line"><span class="lineno">  278</span>    options |= RGINSTANTON_LINEB_PROJECTED_VERLET;</div>
+<div class="line"><span class="lineno">  279</span>  }</div>
+<div class="line"><span class="lineno">  280</span>  <span class="keywordflow">if</span> (o.interpolated_force_clock) {</div>
+<div class="line"><span class="lineno">  281</span>    options |= RGINSTANTON_LINEB_INTERPOLATED_FORCE_CLOCK;</div>
+<div class="line"><span class="lineno">  282</span>  }</div>
+<div class="line"><span class="lineno">  283</span>  rginstanton_lineb_counts_t counts{};</div>
+<div class="line"><span class="lineno">  284</span>  int64_t negativeModes = -1;</div>
+<div class="line"><span class="lineno">  285</span>  int64_t retainedModes = -1;</div>
+<div class="line"><span class="lineno">  286</span>  <span class="keyword">const</span> <span class="keywordtype">size_t</span> width = 3 * freeAtoms.size();</div>
+<div class="line"><span class="lineno">  287</span>  <span class="keywordflow">if</span> (<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(o.beads) &gt; std::vector&lt;double&gt;().max_size() / width) {</div>
+<div class="line"><span class="lineno">  288</span>    <span class="keywordflow">throw</span> std::length_error(<span class="stringliteral">&quot;lineb: orbit exceeds addressable memory&quot;</span>);</div>
+<div class="line"><span class="lineno">  289</span>  }</div>
+<div class="line"><span class="lineno">  290</span>  std::vector&lt;double&gt; orbitPositions(<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(o.beads) * width);</div>
+<div class="line"><span class="lineno">  291</span>  std::vector&lt;double&gt; orbitGradients(orbitPositions.size());</div>
+<div class="line"><span class="lineno">  292</span>  rginstanton_lineb_orbit_t orbit{};</div>
+<div class="line"><span class="lineno">  293</span>  orbit.capacity = orbitPositions.size();</div>
+<div class="line"><span class="lineno">  294</span>  orbit.positions = orbitPositions.data();</div>
+<div class="line"><span class="lineno">  295</span>  orbit.gradients = orbitGradients.data();</div>
+<div class="line"><span class="lineno">  296</span>  rginstanton_lineb_turning_t turning{};</div>
+<div class="line"><span class="lineno">  297</span>  <span class="keywordflow">if</span> (o.interpolated_hessian) {</div>
+<div class="line"><span class="lineno">  298</span>    options |= RGINSTANTON_LINEB_INTERPOLATED_HESSIAN;</div>
+<div class="line"><span class="lineno">  299</span>  }</div>
+<div class="line"><span class="lineno">  300</span>  rginstanton_lineb_rate_diagnostics_t rateDiagnostics{};</div>
+<div class="line"><span class="lineno">  301</span>  <span class="keyword">const</span> <span class="keyword">auto</span> solve = [&amp;](<span class="keyword">auto</span> call, <span class="keyword">auto</span>... extras) {</div>
+<div class="line"><span class="lineno">  302</span>    <span class="keywordflow">return</span> call(&amp;cfg, <span class="keyword">static_cast&lt;</span>int64_t<span class="keyword">&gt;</span>(band.size()),</div>
+<div class="line"><span class="lineno">  303</span>                <span class="keyword">static_cast&lt;</span>int64_t<span class="keyword">&gt;</span>(freeAtoms.size()), positions.data(),</div>
+<div class="line"><span class="lineno">  304</span>                masses.data(), massMode, o.energy, o.max_steps, o.beads,</div>
+<div class="line"><span class="lineno">  305</span>                surfaceCallback, &amp;ctx, optimized.data(), &amp;result,</div>
+<div class="line"><span class="lineno">  306</span>                o.endpoint_kappa &gt; 0.0 ? &amp;o.endpoint_kappa : <span class="keyword">nullptr</span>, options,</div>
+<div class="line"><span class="lineno">  307</span>                &amp;counts, &amp;negativeModes, &amp;retainedModes,</div>
+<div class="line"><span class="lineno">  308</span>                o.beads ? &amp;orbit : <span class="keyword">nullptr</span>, &amp;turning,</div>
+<div class="line"><span class="lineno">  309</span>                o.image_hessian_step &gt; 0 ? &amp;o.image_hessian_step : <span class="keyword">nullptr</span>,</div>
+<div class="line"><span class="lineno">  310</span>                &amp;rateDiagnostics, extras...);</div>
+<div class="line"><span class="lineno">  311</span>  };</div>
+<div class="line"><span class="lineno">  312</span><span class="preprocessor">#ifdef WITH_RGINSTANTON_SEARCH</span></div>
+<div class="line"><span class="lineno">  313</span>  rginstanton_lineb_search_diagnostics_t search{};</div>
+<div class="line"><span class="lineno">  314</span>  std::vector&lt;int32_t&gt; atomicNumbers;</div>
+<div class="line"><span class="lineno">  315</span>  std::vector&lt;int32_t&gt; frozenNumbers;</div>
+<div class="line"><span class="lineno">  316</span>  std::vector&lt;double&gt; frozenPositions;</div>
+<div class="line"><span class="lineno">  317</span>  <span class="keywordflow">if</span> (o.search_model == <span class="stringliteral">&quot;gpridge&quot;</span>) {</div>
+<div class="line"><span class="lineno">  318</span>    <span class="keyword">const</span> <span class="keyword">auto</span> &amp;reference = *band.front();</div>
+<div class="line"><span class="lineno">  319</span>    <span class="keyword">const</span> <span class="keyword">auto</span> geometry = reference.getPositions();</div>
+<div class="line"><span class="lineno">  320</span>    <span class="keywordflow">for</span> (<span class="keywordtype">long</span> atom = 0; atom &lt; reference.numberOfAtoms(); ++atom) {</div>
+<div class="line"><span class="lineno">  321</span>      <span class="keyword">const</span> <span class="keyword">auto</span> number = <span class="keyword">static_cast&lt;</span>int32_t<span class="keyword">&gt;</span>(reference.getAtomicNr(atom));</div>
+<div class="line"><span class="lineno">  322</span>      <span class="keywordflow">if</span> (reference.getFixed(atom)) {</div>
+<div class="line"><span class="lineno">  323</span>        frozenNumbers.push_back(number);</div>
+<div class="line"><span class="lineno">  324</span>        <span class="keywordflow">for</span> (<span class="keywordtype">int</span> axis = 0; axis &lt; 3; ++axis)</div>
+<div class="line"><span class="lineno">  325</span>          frozenPositions.push_back(geometry(atom, axis));</div>
+<div class="line"><span class="lineno">  326</span>      } <span class="keywordflow">else</span> {</div>
+<div class="line"><span class="lineno">  327</span>        atomicNumbers.push_back(number);</div>
+<div class="line"><span class="lineno">  328</span>      }</div>
+<div class="line"><span class="lineno">  329</span>    }</div>
+<div class="line"><span class="lineno">  330</span>  }</div>
+<div class="line"><span class="lineno">  331</span>  <span class="keyword">const</span> <span class="keyword">auto</span> rc =</div>
+<div class="line"><span class="lineno">  332</span>      o.search_model == <span class="stringliteral">&quot;gpridge&quot;</span></div>
+<div class="line"><span class="lineno">  333</span>          ? solve(rginstanton_lineb_solve_configured,</div>
+<div class="line"><span class="lineno">  334</span>                  o.resolved_search_fields.c_str(), atomicNumbers.data(),</div>
+<div class="line"><span class="lineno">  335</span>                  <span class="keyword">static_cast&lt;</span>int64_t<span class="keyword">&gt;</span>(frozenNumbers.size()),</div>
+<div class="line"><span class="lineno">  336</span>                  frozenNumbers.data(), frozenPositions.data(), &amp;search)</div>
+<div class="line"><span class="lineno">  337</span>          : solve(rginstanton_lineb_solve_counted_rate);</div>
+<div class="line"><span class="lineno">  338</span><span class="preprocessor">#else</span></div>
+<div class="line"><span class="lineno">  339</span>  <span class="keywordflow">if</span> (o.search_model == <span class="stringliteral">&quot;gpridge&quot;</span>)</div>
+<div class="line"><span class="lineno">  340</span>    <span class="keywordflow">throw</span> std::runtime_error(<span class="stringliteral">&quot;lineb: configured search support is unavailable&quot;</span>);</div>
+<div class="line"><span class="lineno">  341</span>  <span class="keyword">const</span> <span class="keyword">auto</span> rc = solve(rginstanton_lineb_solve_counted_rate);</div>
+<div class="line"><span class="lineno">  342</span><span class="preprocessor">#endif</span></div>
+<div class="line"><span class="lineno">  343</span> </div>
+<div class="line"><span class="lineno">  344</span>  <span class="keywordflow">if</span> (rc != RGINSTANTON_OK) {</div>
+<div class="line"><span class="lineno">  345</span>    <span class="keyword">const</span> <span class="keywordtype">char</span> *solver = o.search_model == <span class="stringliteral">&quot;gpridge&quot;</span></div>
+<div class="line"><span class="lineno">  346</span>                             ? <span class="stringliteral">&quot;rginstanton_lineb_solve_configured&quot;</span></div>
+<div class="line"><span class="lineno">  347</span>                             : <span class="stringliteral">&quot;rginstanton_lineb_solve_counted_rate&quot;</span>;</div>
+<div class="line"><span class="lineno">  348</span>    std::string message =</div>
+<div class="line"><span class="lineno">  349</span>        std::string(<span class="stringliteral">&quot;lineb: &quot;</span>) + solver + <span class="stringliteral">&quot;: &quot;</span> + rginstanton_status_name(rc);</div>
+<div class="line"><span class="lineno">  350</span>    <span class="keyword">const</span> <span class="keywordtype">char</span> *detail = rginstanton_last_error();</div>
+<div class="line"><span class="lineno">  351</span>    <span class="keywordflow">if</span> (detail &amp;&amp; *detail) {</div>
+<div class="line"><span class="lineno">  352</span>      message += std::string(<span class="stringliteral">&quot; (&quot;</span>) + detail + <span class="stringliteral">&quot;)&quot;</span>;</div>
+<div class="line"><span class="lineno">  353</span>    }</div>
+<div class="line"><span class="lineno">  354</span>    <span class="keywordflow">if</span> (ctx.failure) {</div>
+<div class="line"><span class="lineno">  355</span>      <span class="keywordflow">try</span> {</div>
+<div class="line"><span class="lineno">  356</span>        std::rethrow_exception(ctx.failure);</div>
+<div class="line"><span class="lineno">  357</span>      } <span class="keywordflow">catch</span> (<span class="keyword">const</span> std::exception &amp;e) {</div>
+<div class="line"><span class="lineno">  358</span>        message += std::string(<span class="stringliteral">&quot;: &quot;</span>) + e.what();</div>
+<div class="line"><span class="lineno">  359</span>      } <span class="keywordflow">catch</span> (...) {</div>
+<div class="line"><span class="lineno">  360</span>        message += <span class="stringliteral">&quot;: unknown potential exception&quot;</span>;</div>
+<div class="line"><span class="lineno">  361</span>      }</div>
+<div class="line"><span class="lineno">  362</span>    }</div>
+<div class="line"><span class="lineno">  363</span>    <span class="keywordflow">throw</span> std::runtime_error(message);</div>
+<div class="line"><span class="lineno">  364</span>  }</div>
+<div class="line"><span class="lineno">  365</span> </div>
+<div class="line"><span class="lineno">  366</span><span class="preprocessor">#ifdef RGPOT_HAS_CACHE</span></div>
+<div class="line"><span class="lineno">  367</span>  <span class="keyword">const</span> <span class="keyword">auto</span> cacheAtOutput = cacheCounts();</div>
+<div class="line"><span class="lineno">  368</span><span class="preprocessor">#endif</span></div>
+<div class="line"><span class="lineno">  369</span>  <span class="keyword">const</span> <span class="keyword">auto</span> solveEnd = <a class="code hl_variable" href="classeonc_1_1Job.html#a948da0de6ec2575bd6ac975fedaad0c9">pot</a>-&gt;forceCallCounter.load();</div>
+<div class="line"><span class="lineno">  370</span>  unpackPositions(optimized, freeAtoms, band);</div>
+<div class="line"><span class="lineno">  371</span> </div>
+<div class="line"><span class="lineno">  372</span>  <span class="keyword">const</span> std::string pathFile = <span class="stringliteral">&quot;lineb.con&quot;</span>;</div>
+<div class="line"><span class="lineno">  373</span>  <span class="keyword">const</span> std::string resultsFile = <span class="stringliteral">&quot;results.dat&quot;</span>;</div>
+<div class="line"><span class="lineno">  374</span>  std::vector&lt;io::ConFrameMetadata&gt; metas(band.size());</div>
+<div class="line"><span class="lineno">  375</span>  <span class="keywordflow">for</span> (<span class="keywordtype">size_t</span> i = 0; i &lt; band.size(); ++i) {</div>
+<div class="line"><span class="lineno">  376</span>    metas[i].energy = band[i]-&gt;getPotentialEnergy();</div>
+<div class="line"><span class="lineno">  377</span>  }</div>
+<div class="line"><span class="lineno">  378</span>  std::map&lt;std::string, int64_t&gt; solverCalls{</div>
+<div class="line"><span class="lineno">  379</span>      {<span class="stringliteral">&quot;seed&quot;</span>, counts.seed},</div>
+<div class="line"><span class="lineno">  380</span>      {<span class="stringliteral">&quot;optimization&quot;</span>, counts.optimizer},</div>
+<div class="line"><span class="lineno">  381</span>      {<span class="stringliteral">&quot;path_preparation&quot;</span>, counts.preparation},</div>
+<div class="line"><span class="lineno">  382</span>      {<span class="stringliteral">&quot;quadrature&quot;</span>, counts.quadrature},</div>
+<div class="line"><span class="lineno">  383</span>      {<span class="stringliteral">&quot;dynamics&quot;</span>, counts.dynamics},</div>
+<div class="line"><span class="lineno">  384</span>      {<span class="stringliteral">&quot;rate&quot;</span>, counts.rate}};</div>
+<div class="line"><span class="lineno">  385</span>  int64_t classified = 0;</div>
+<div class="line"><span class="lineno">  386</span>  <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span> &amp;entry : solverCalls)</div>
+<div class="line"><span class="lineno">  387</span>    classified += entry.second;</div>
+<div class="line"><span class="lineno">  388</span>  <span class="keywordflow">if</span> (classified != ctx.surfaceRows)</div>
+<div class="line"><span class="lineno">  389</span>    <span class="keywordflow">throw</span> std::runtime_error(<span class="stringliteral">&quot;lineb: solver counts disagree with observed &quot;</span></div>
+<div class="line"><span class="lineno">  390</span>                             <span class="stringliteral">&quot;configuration evaluations&quot;</span>);</div>
+<div class="line"><span class="lineno">  391</span>  solverCalls.emplace(<span class="stringliteral">&quot;total&quot;</span>, ctx.surfaceRows);</div>
+<div class="line"><span class="lineno">  392</span>  <span class="keyword">const</span> <span class="keyword">auto</span> outputEnd = <a class="code hl_variable" href="classeonc_1_1Job.html#a948da0de6ec2575bd6ac975fedaad0c9">pot</a>-&gt;forceCallCounter.load();</div>
+<div class="line"><span class="lineno">  393</span>  <span class="keyword">const</span> std::map&lt;std::string, size_t&gt; potentialCalls{</div>
+<div class="line"><span class="lineno">  394</span>      {<span class="stringliteral">&quot;setup&quot;</span>, solveStart - jobStart},</div>
+<div class="line"><span class="lineno">  395</span>      {<span class="stringliteral">&quot;solve&quot;</span>, solveEnd - solveStart},</div>
+<div class="line"><span class="lineno">  396</span>      {<span class="stringliteral">&quot;output&quot;</span>, outputEnd - solveEnd},</div>
+<div class="line"><span class="lineno">  397</span>      {<span class="stringliteral">&quot;total&quot;</span>, outputEnd - jobStart}};</div>
+<div class="line"><span class="lineno">  398</span>  <span class="keyword">const</span> <span class="keyword">auto</span> <a class="code hl_function" href="namespaceeonc_1_1xtsci__eindir.html#ad1789a61a0f84471614496d67f3d58fe">provenance</a> = <a class="code hl_function" href="namespaceeonc.html#a322a9699c5acfa6ff263a68e76c3011c">provenanceForJob</a>(<a class="code hl_variable" href="classeonc_1_1Job.html#a9f0bfab75a98f383ba58f1c592fd2500">params</a>, <a class="code hl_variable" href="classeonc_1_1Job.html#a948da0de6ec2575bd6ac975fedaad0c9">pot</a>.get());</div>
+<div class="line"><span class="lineno">  399</span>  nlohmann::json metadata = {</div>
+<div class="line"><span class="lineno">  400</span>      {<span class="stringliteral">&quot;evaluation_counts&quot;</span>,</div>
+<div class="line"><span class="lineno">  401</span>       {{<span class="stringliteral">&quot;scope&quot;</span>, <span class="stringliteral">&quot;job&quot;</span>},</div>
+<div class="line"><span class="lineno">  402</span>        {<span class="stringliteral">&quot;boundary&quot;</span>, <span class="stringliteral">&quot;solver_callback_geometry&quot;</span>},</div>
+<div class="line"><span class="lineno">  403</span>        {<span class="stringliteral">&quot;surface_calls&quot;</span>, solverCalls},</div>
+<div class="line"><span class="lineno">  404</span>        {<span class="stringliteral">&quot;potential_calls&quot;</span>, potentialCalls},</div>
+<div class="line"><span class="lineno">  405</span>        {<span class="stringliteral">&quot;driver_rows_by_provider&quot;</span>,</div>
+<div class="line"><span class="lineno">  406</span>         {{<a class="code hl_function" href="namespaceeonc_1_1xtsci__eindir.html#ad1789a61a0f84471614496d67f3d58fe">provenance</a>.rgpot_name, outputEnd - jobStart}}}}},</div>
+<div class="line"><span class="lineno">  407</span>      {<span class="stringliteral">&quot;lineb&quot;</span>,</div>
+<div class="line"><span class="lineno">  408</span>       {{<span class="stringliteral">&quot;scope&quot;</span>, <span class="stringliteral">&quot;job&quot;</span>},</div>
+<div class="line"><span class="lineno">  409</span>        {<span class="stringliteral">&quot;energy&quot;</span>, o.energy},</div>
+<div class="line"><span class="lineno">  410</span>        {<span class="stringliteral">&quot;hbar&quot;</span>, o.hbar},</div>
+<div class="line"><span class="lineno">  411</span>        {<span class="stringliteral">&quot;boltzmann&quot;</span>, o.boltzmann},</div>
+<div class="line"><span class="lineno">  412</span>        {<span class="stringliteral">&quot;molecular&quot;</span>, o.molecular},</div>
+<div class="line"><span class="lineno">  413</span>        {<span class="stringliteral">&quot;adjacent_alignment&quot;</span>, o.adjacent_alignment},</div>
+<div class="line"><span class="lineno">  414</span>        {<span class="stringliteral">&quot;beads&quot;</span>, o.beads},</div>
+<div class="line"><span class="lineno">  415</span>        {<span class="stringliteral">&quot;iterations&quot;</span>, result.iterations},</div>
+<div class="line"><span class="lineno">  416</span>        {<span class="stringliteral">&quot;action&quot;</span>, result.action},</div>
+<div class="line"><span class="lineno">  417</span>        {<span class="stringliteral">&quot;temperature&quot;</span>, result.temperature},</div>
+<div class="line"><span class="lineno">  418</span>        {<span class="stringliteral">&quot;temperature_dynamics&quot;</span>, result.temperature_dynamics},</div>
+<div class="line"><span class="lineno">  419</span>        {<span class="stringliteral">&quot;half_period&quot;</span>, result.half_period},</div>
+<div class="line"><span class="lineno">  420</span>        {<span class="stringliteral">&quot;half_period_dynamics&quot;</span>, result.half_period_dynamics},</div>
+<div class="line"><span class="lineno">  421</span>        {<span class="stringliteral">&quot;log_rate_over_reactant&quot;</span>,</div>
+<div class="line"><span class="lineno">  422</span>         o.beads ? nlohmann::json(result.log_rate_over_reactant)</div>
+<div class="line"><span class="lineno">  423</span>                 : nlohmann::<a class="code hl_typedef" href="ParametersJSON_8cpp.html#ab701e3ac61a85b337ec5c1abaad6742d">json</a>(nullptr)},</div>
+<div class="line"><span class="lineno">  424</span>        {<span class="stringliteral">&quot;optimizer&quot;</span>, o.projected_verlet ? <span class="stringliteral">&quot;projected_verlet&quot;</span> : <span class="stringliteral">&quot;fire&quot;</span>},</div>
+<div class="line"><span class="lineno">  425</span>        {<span class="stringliteral">&quot;replica_clock&quot;</span>, o.interpolated_force_clock</div>
+<div class="line"><span class="lineno">  426</span>                              ? <span class="stringliteral">&quot;interpolated_force_verlet&quot;</span></div>
+<div class="line"><span class="lineno">  427</span>                              : <span class="stringliteral">&quot;quadrature&quot;</span>},</div>
+<div class="line"><span class="lineno">  428</span>        {<span class="stringliteral">&quot;surface_call_unit&quot;</span>, <span class="stringliteral">&quot;configuration&quot;</span>},</div>
+<div class="line"><span class="lineno">  429</span>        {<span class="stringliteral">&quot;surface_calls&quot;</span>, solverCalls},</div>
+<div class="line"><span class="lineno">  430</span>        {<span class="stringliteral">&quot;potential_calls&quot;</span>, potentialCalls}}}};</div>
+<div class="line"><span class="lineno">  431</span>  metadata[<span class="stringliteral">&quot;lineb&quot;</span>][<span class="stringliteral">&quot;search_model&quot;</span>] = o.search_model;</div>
+<div class="line"><span class="lineno">  432</span><span class="preprocessor">#ifdef WITH_RGINSTANTON_SEARCH</span></div>
+<div class="line"><span class="lineno">  433</span>  <span class="keywordflow">if</span> (o.search_model == <span class="stringliteral">&quot;gpridge&quot;</span>) {</div>
+<div class="line"><span class="lineno">  434</span>    metadata[<span class="stringliteral">&quot;lineb&quot;</span>][<span class="stringliteral">&quot;search_counts&quot;</span>] = {</div>
+<div class="line"><span class="lineno">  435</span>        {<span class="stringliteral">&quot;training_evaluations&quot;</span>, search.training_evaluations},</div>
+<div class="line"><span class="lineno">  436</span>        {<span class="stringliteral">&quot;training_rows&quot;</span>, search.training_rows},</div>
+<div class="line"><span class="lineno">  437</span>        {<span class="stringliteral">&quot;audit_evaluations&quot;</span>, search.audit_evaluations},</div>
+<div class="line"><span class="lineno">  438</span>        {<span class="stringliteral">&quot;model_fits&quot;</span>, search.model_fits},</div>
+<div class="line"><span class="lineno">  439</span>        {<span class="stringliteral">&quot;model_predictions&quot;</span>, search.model_predictions},</div>
+<div class="line"><span class="lineno">  440</span>        {<span class="stringliteral">&quot;proposal_iterations&quot;</span>, search.proposal_iterations},</div>
+<div class="line"><span class="lineno">  441</span>        {<span class="stringliteral">&quot;accepted_proposals&quot;</span>, search.accepted_proposals}};</div>
+<div class="line"><span class="lineno">  442</span>  }</div>
+<div class="line"><span class="lineno">  443</span><span class="preprocessor">#endif</span></div>
+<div class="line"><span class="lineno">  444</span>  <span class="keywordflow">if</span> (o.interpolated_force_clock &amp;&amp; turning.launch_image &gt;= 0) {</div>
+<div class="line"><span class="lineno">  445</span>    metadata[<span class="stringliteral">&quot;lineb&quot;</span>][<span class="stringliteral">&quot;turning&quot;</span>] = {</div>
+<div class="line"><span class="lineno">  446</span>        {<span class="stringliteral">&quot;launch_image&quot;</span>, turning.launch_image},</div>
+<div class="line"><span class="lineno">  447</span>        {<span class="stringliteral">&quot;path_arc_length&quot;</span>, turning.path_arc_length},</div>
+<div class="line"><span class="lineno">  448</span>        {<span class="stringliteral">&quot;return_arc&quot;</span>, turning.return_arc},</div>
+<div class="line"><span class="lineno">  449</span>        {<span class="stringliteral">&quot;max_cartesian_displacement_angstrom&quot;</span>,</div>
+<div class="line"><span class="lineno">  450</span>         turning.max_cartesian_displacement},</div>
+<div class="line"><span class="lineno">  451</span>        {<span class="stringliteral">&quot;return_energy_minus_target_eV&quot;</span>, turning.energy_residual},</div>
+<div class="line"><span class="lineno">  452</span>        {<span class="stringliteral">&quot;return_energy_minus_opposite_image_eV&quot;</span>,</div>
+<div class="line"><span class="lineno">  453</span>         turning.endpoint_energy_difference}};</div>
+<div class="line"><span class="lineno">  454</span>  }</div>
+<div class="line"><span class="lineno">  455</span>  <span class="keywordflow">if</span> (o.beads &gt; 0) {</div>
+<div class="line"><span class="lineno">  456</span>    metadata[<span class="stringliteral">&quot;lineb&quot;</span>][<span class="stringliteral">&quot;hessian&quot;</span>] =</div>
+<div class="line"><span class="lineno">  457</span>        o.interpolated_hessian ? <span class="stringliteral">&quot;interpolated_images&quot;</span> : <span class="stringliteral">&quot;beads&quot;</span>;</div>
+<div class="line"><span class="lineno">  458</span>    metadata[<span class="stringliteral">&quot;lineb&quot;</span>][<span class="stringliteral">&quot;rate_calls&quot;</span>] = {</div>
+<div class="line"><span class="lineno">  459</span>        {<span class="stringliteral">&quot;curvature&quot;</span>, rateDiagnostics.curvature_evaluations},</div>
+<div class="line"><span class="lineno">  460</span>        {<span class="stringliteral">&quot;bead&quot;</span>, rateDiagnostics.bead_evaluations}};</div>
+<div class="line"><span class="lineno">  461</span>    <span class="keywordflow">if</span> (o.interpolated_hessian) {</div>
+<div class="line"><span class="lineno">  462</span>      metadata[<span class="stringliteral">&quot;lineb&quot;</span>][<span class="stringliteral">&quot;image_hessian_step_angstrom&quot;</span>] =</div>
+<div class="line"><span class="lineno">  463</span>          rateDiagnostics.image_hessian_step;</div>
+<div class="line"><span class="lineno">  464</span>    }</div>
+<div class="line"><span class="lineno">  465</span>  }</div>
+<div class="line"><span class="lineno">  466</span>  <span class="keywordflow">if</span> (!<a class="code hl_function" href="namespaceeonc_1_1xtsci__eindir.html#ad1789a61a0f84471614496d67f3d58fe">provenance</a>.rgpot_backend.empty()) {</div>
+<div class="line"><span class="lineno">  467</span>    metadata[<span class="stringliteral">&quot;potential&quot;</span>] = {{<span class="stringliteral">&quot;schema&quot;</span>, <span class="stringliteral">&quot;eon.rgpot.v1&quot;</span>},</div>
+<div class="line"><span class="lineno">  468</span>                             {<span class="stringliteral">&quot;provider&quot;</span>, <span class="stringliteral">&quot;rgpot&quot;</span>},</div>
+<div class="line"><span class="lineno">  469</span>                             {<span class="stringliteral">&quot;potential_type&quot;</span>, <a class="code hl_function" href="namespaceeonc_1_1xtsci__eindir.html#ad1789a61a0f84471614496d67f3d58fe">provenance</a>.rgpot_name},</div>
+<div class="line"><span class="lineno">  470</span>                             {<span class="stringliteral">&quot;kernel&quot;</span>, <span class="stringliteral">&quot;RgpotPot&quot;</span>},</div>
+<div class="line"><span class="lineno">  471</span>                             {<span class="stringliteral">&quot;backend&quot;</span>, <a class="code hl_function" href="namespaceeonc_1_1xtsci__eindir.html#ad1789a61a0f84471614496d67f3d58fe">provenance</a>.rgpot_backend},</div>
+<div class="line"><span class="lineno">  472</span>                             {<span class="stringliteral">&quot;revision&quot;</span>, <span class="stringliteral">&quot;&quot;</span>}};</div>
+<div class="line"><span class="lineno">  473</span>    metadata[<span class="stringliteral">&quot;potential&quot;</span>][<span class="stringliteral">&quot;linked_version&quot;</span>] = <a class="code hl_function" href="namespaceeonc_1_1xtsci__eindir.html#ad1789a61a0f84471614496d67f3d58fe">provenance</a>.rgpot_version;</div>
+<div class="line"><span class="lineno">  474</span>    <span class="keywordflow">if</span> (!<a class="code hl_function" href="namespaceeonc_1_1xtsci__eindir.html#ad1789a61a0f84471614496d67f3d58fe">provenance</a>.rgpot_engine_version.empty())</div>
+<div class="line"><span class="lineno">  475</span>      metadata[<span class="stringliteral">&quot;potential&quot;</span>][<span class="stringliteral">&quot;engine_version&quot;</span>] = <a class="code hl_function" href="namespaceeonc_1_1xtsci__eindir.html#ad1789a61a0f84471614496d67f3d58fe">provenance</a>.rgpot_engine_version;</div>
+<div class="line"><span class="lineno">  476</span>  }</div>
+<div class="line"><span class="lineno">  477</span>  <span class="keyword">auto</span> &amp;spectrum = metadata[<span class="stringliteral">&quot;lineb&quot;</span>][<span class="stringliteral">&quot;spectrum&quot;</span>];</div>
+<div class="line"><span class="lineno">  478</span>  spectrum = <span class="keyword">nullptr</span>;</div>
+<div class="line"><span class="lineno">  479</span>  <span class="keywordflow">if</span> (negativeModes &gt;= 0 &amp;&amp; retainedModes &gt;= 0) {</div>
+<div class="line"><span class="lineno">  480</span>    spectrum = {{<span class="stringliteral">&quot;negative_modes&quot;</span>, negativeModes}, {<span class="stringliteral">&quot;modes&quot;</span>, retainedModes}};</div>
+<div class="line"><span class="lineno">  481</span>  }</div>
+<div class="line"><span class="lineno">  482</span>  <span class="keyword">auto</span> &amp;providerResults = metadata[<span class="stringliteral">&quot;evaluation_counts&quot;</span>][<span class="stringliteral">&quot;rgpot_results&quot;</span>];</div>
+<div class="line"><span class="lineno">  483</span>  providerResults = <span class="keyword">nullptr</span>;</div>
+<div class="line"><span class="lineno">  484</span><span class="preprocessor">#ifdef RGPOT_HAS_CACHE</span></div>
+<div class="line"><span class="lineno">  485</span>  <span class="keywordflow">if</span> (resultCache) {</div>
+<div class="line"><span class="lineno">  486</span>    <span class="keyword">const</span> <span class="keyword">auto</span> end = cacheCounts();</div>
+<div class="line"><span class="lineno">  487</span>    <span class="keyword">const</span> <span class="keyword">auto</span> delta = [](<span class="keyword">auto</span> first, <span class="keyword">auto</span> last) {</div>
+<div class="line"><span class="lineno">  488</span>      <span class="keywordflow">return</span> nlohmann::json{{<span class="stringliteral">&quot;computed&quot;</span>, last.computed - first.computed},</div>
+<div class="line"><span class="lineno">  489</span>                            {<span class="stringliteral">&quot;served&quot;</span>, last.served - first.served}};</div>
+<div class="line"><span class="lineno">  490</span>    };</div>
+<div class="line"><span class="lineno">  491</span>    providerResults = delta(cacheAtStart, end);</div>
+<div class="line"><span class="lineno">  492</span>    providerResults[<span class="stringliteral">&quot;scope&quot;</span>] = <span class="stringliteral">&quot;job&quot;</span>;</div>
+<div class="line"><span class="lineno">  493</span>    providerResults[<span class="stringliteral">&quot;phases&quot;</span>] = {{<span class="stringliteral">&quot;setup&quot;</span>, delta(cacheAtStart, cacheAtSolve)},</div>
+<div class="line"><span class="lineno">  494</span>                                 {<span class="stringliteral">&quot;solve&quot;</span>, delta(cacheAtSolve, cacheAtOutput)},</div>
+<div class="line"><span class="lineno">  495</span>                                 {<span class="stringliteral">&quot;output&quot;</span>, delta(cacheAtOutput, end)}};</div>
+<div class="line"><span class="lineno">  496</span>  }</div>
+<div class="line"><span class="lineno">  497</span><span class="preprocessor">#endif</span></div>
+<div class="line"><span class="lineno">  498</span>  std::vector&lt;std::string&gt; files{resultsFile, pathFile};</div>
+<div class="line"><span class="lineno">  499</span>  <span class="keywordflow">if</span> (o.beads &gt; 0) {</div>
+<div class="line"><span class="lineno">  500</span>    <span class="keyword">const</span> <span class="keyword">auto</span> component = <span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(orbit.max_coordinate);</div>
+<div class="line"><span class="lineno">  501</span>    <span class="keyword">const</span> <span class="keywordtype">long</span> atom = freeAtoms.at(component / 3);</div>
+<div class="line"><span class="lineno">  502</span>    metadata[<span class="stringliteral">&quot;lineb&quot;</span>][<span class="stringliteral">&quot;stationarity&quot;</span>] = {</div>
+<div class="line"><span class="lineno">  503</span>        {<span class="stringliteral">&quot;discretization&quot;</span>, <span class="stringliteral">&quot;ring_polymer&quot;</span>},</div>
+<div class="line"><span class="lineno">  504</span>        {<span class="stringliteral">&quot;max_abs_eV_per_angstrom&quot;</span>, orbit.max_abs_residual},</div>
+<div class="line"><span class="lineno">  505</span>        {<span class="stringliteral">&quot;rms_eV_per_angstrom&quot;</span>, orbit.rms_residual},</div>
+<div class="line"><span class="lineno">  506</span>        {<span class="stringliteral">&quot;max_bead&quot;</span>, orbit.max_bead},</div>
+<div class="line"><span class="lineno">  507</span>        {<span class="stringliteral">&quot;max_atom_id&quot;</span>, band.front()-&gt;getAtomIndex(atom)},</div>
+<div class="line"><span class="lineno">  508</span>        {<span class="stringliteral">&quot;max_axis&quot;</span>, component % 3}};</div>
+<div class="line"><span class="lineno">  509</span>    files.emplace_back(<span class="stringliteral">&quot;lineb-orbit.con&quot;</span>);</div>
+<div class="line"><span class="lineno">  510</span>    writeRateOrbit(files.back(), *band.front(), freeAtoms, orbitPositions,</div>
+<div class="line"><span class="lineno">  511</span>                   orbitGradients, metadata);</div>
+<div class="line"><span class="lineno">  512</span>  }</div>
+<div class="line"><span class="lineno">  513</span>  <span class="keyword">const</span> <span class="keyword">auto</span> metadataJson = metadata.dump();</div>
+<div class="line"><span class="lineno">  514</span>  <span class="keywordflow">for</span> (<span class="keywordtype">size_t</span> i = 0; i &lt; metas.size(); ++i) {</div>
+<div class="line"><span class="lineno">  515</span>    metas[i].neb_bead = i;</div>
+<div class="line"><span class="lineno">  516</span>    metas[i].raw_json = metadataJson;</div>
+<div class="line"><span class="lineno">  517</span>  }</div>
+<div class="line"><span class="lineno">  518</span>  <span class="keywordflow">if</span> (!io::io_ok(io::writeNebPath(pathFile, band, metas))) {</div>
+<div class="line"><span class="lineno">  519</span>    <span class="keywordflow">throw</span> std::runtime_error(<span class="stringliteral">&quot;lineb: cannot write &quot;</span> + pathFile);</div>
+<div class="line"><span class="lineno">  520</span>  }</div>
+<div class="line"><span class="lineno">  521</span> </div>
+<div class="line"><span class="lineno">  522</span>  <span class="keyword">auto</span> env = JobResultEnvelope::fromMinimization(</div>
+<div class="line"><span class="lineno">  523</span>      RunStatus::GOOD, params.potential_options().potential,</div>
+<div class="line"><span class="lineno">  524</span>      pot-&gt;forceCallCounter.load(), <span class="keyword">true</span>,</div>
+<div class="line"><span class="lineno">  525</span>      band[band.size() / 2]-&gt;getPotentialEnergy());</div>
+<div class="line"><span class="lineno">  526</span>  env.provenance = <a class="code hl_function" href="namespaceeonc_1_1xtsci__eindir.html#ad1789a61a0f84471614496d67f3d58fe">provenance</a>;</div>
+<div class="line"><span class="lineno">  527</span>  env.job_type = <span class="stringliteral">&quot;lineb&quot;</span>;</div>
+<div class="line"><span class="lineno">  528</span>  env.extras.emplace_back(<span class="stringliteral">&quot;action&quot;</span>, result.action);</div>
+<div class="line"><span class="lineno">  529</span>  env.extras.emplace_back(<span class="stringliteral">&quot;half_period&quot;</span>, result.half_period);</div>
+<div class="line"><span class="lineno">  530</span>  env.extras.emplace_back(<span class="stringliteral">&quot;half_period_dynamics&quot;</span>, result.half_period_dynamics);</div>
+<div class="line"><span class="lineno">  531</span>  env.extras.emplace_back(<span class="stringliteral">&quot;temperature&quot;</span>, result.temperature);</div>
+<div class="line"><span class="lineno">  532</span>  env.extras.emplace_back(<span class="stringliteral">&quot;temperature_dynamics&quot;</span>, result.temperature_dynamics);</div>
+<div class="line"><span class="lineno">  533</span>  env.extras.emplace_back(<span class="stringliteral">&quot;log_rate_over_reactant&quot;</span>,</div>
+<div class="line"><span class="lineno">  534</span>                          result.log_rate_over_reactant);</div>
+<div class="line"><span class="lineno">  535</span>  env.extras.emplace_back(<span class="stringliteral">&quot;iterations&quot;</span>, <span class="keyword">static_cast&lt;</span><span class="keywordtype">double</span><span class="keyword">&gt;</span>(result.iterations));</div>
+<div class="line"><span class="lineno">  536</span>  env.extras.emplace_back(<span class="stringliteral">&quot;optimizer_calls&quot;</span>,</div>
+<div class="line"><span class="lineno">  537</span>                          <span class="keyword">static_cast&lt;</span><span class="keywordtype">double</span><span class="keyword">&gt;</span>(result.optimizer_calls));</div>
+<div class="line"><span class="lineno">  538</span>  env.extras.emplace_back(<span class="stringliteral">&quot;measure_calls&quot;</span>,</div>
+<div class="line"><span class="lineno">  539</span>                          <span class="keyword">static_cast&lt;</span><span class="keywordtype">double</span><span class="keyword">&gt;</span>(result.measure_calls));</div>
+<div class="line"><span class="lineno">  540</span>  env.extras.emplace_back(<span class="stringliteral">&quot;dynamics_calls&quot;</span>,</div>
+<div class="line"><span class="lineno">  541</span>                          <span class="keyword">static_cast&lt;</span><span class="keywordtype">double</span><span class="keyword">&gt;</span>(result.dynamics_calls));</div>
+<div class="line"><span class="lineno">  542</span>  env.extras.emplace_back(<span class="stringliteral">&quot;rate_calls&quot;</span>, <span class="keyword">static_cast&lt;</span><span class="keywordtype">double</span><span class="keyword">&gt;</span>(result.rate_calls));</div>
+<div class="line"><span class="lineno">  543</span>  <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span> &amp;[phase, count] : solverCalls) {</div>
+<div class="line"><span class="lineno">  544</span>    env.extras.emplace_back(<span class="stringliteral">&quot;surface_calls_&quot;</span> + phase,</div>
 <div class="line"><span class="lineno">  545</span>                            <span class="keyword">static_cast&lt;</span><span class="keywordtype">double</span><span class="keyword">&gt;</span>(count));</div>
 <div class="line"><span class="lineno">  546</span>  }</div>
-<div class="line"><span class="lineno">  547</span>  env.extras.emplace_back(<span class="stringliteral">&quot;energy&quot;</span>, o.energy);</div>
-<div class="line"><span class="lineno">  548</span>  env.extras.emplace_back(<span class="stringliteral">&quot;beads&quot;</span>, <span class="keyword">static_cast&lt;</span><span class="keywordtype">double</span><span class="keyword">&gt;</span>(o.beads));</div>
-<div class="line"><span class="lineno">  549</span>  env.extras.emplace_back(<span class="stringliteral">&quot;molecular&quot;</span>, o.molecular ? 1.0 : 0.0);</div>
-<div class="line"><span class="lineno">  550</span>  env.extras.emplace_back(<span class="stringliteral">&quot;n_images&quot;</span>, <span class="keyword">static_cast&lt;</span><span class="keywordtype">double</span><span class="keyword">&gt;</span>(band.size()));</div>
-<div class="line"><span class="lineno">  551</span>  env.extras.emplace_back(<span class="stringliteral">&quot;n_free_atoms&quot;</span>,</div>
-<div class="line"><span class="lineno">  552</span>                          <span class="keyword">static_cast&lt;</span><span class="keywordtype">double</span><span class="keyword">&gt;</span>(freeAtoms.size()));</div>
-<div class="line"><span class="lineno">  553</span>  env.writeResultsDat(resultsFile);</div>
-<div class="line"><span class="lineno">  554</span> </div>
-<div class="line"><span class="lineno">  555</span>  <a class="code hl_define" href="EonLogger_8h.html#afba240899b90f3996875577cc095dc00">EONC_LOG_INFO</a>(</div>
-<div class="line"><span class="lineno">  556</span>      <span class="stringliteral">&quot;[Lineb] action {:.6g}, T {:.4g} K (dynamics {:.4g} K), {} steps&quot;</span>,</div>
-<div class="line"><span class="lineno">  557</span>      result.action, result.temperature, result.temperature_dynamics,</div>
-<div class="line"><span class="lineno">  558</span>      result.iterations);</div>
-<div class="line"><span class="lineno">  559</span> </div>
-<div class="line"><span class="lineno">  560</span>  <span class="keywordflow">return</span> files;</div>
-<div class="line"><span class="lineno">  561</span><span class="preprocessor">#else</span></div>
-<div class="line"><span class="lineno">  562</span>  <span class="keywordflow">return</span> {};</div>
-<div class="line"><span class="lineno">  563</span><span class="preprocessor">#endif</span></div>
-<div class="line"><span class="lineno">  564</span>}</div>
+<div class="line"><span class="lineno">  547</span>  <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span> &amp;[phase, count] : potentialCalls) {</div>
+<div class="line"><span class="lineno">  548</span>    env.extras.emplace_back(<span class="stringliteral">&quot;potential_calls_&quot;</span> + phase,</div>
+<div class="line"><span class="lineno">  549</span>                            <span class="keyword">static_cast&lt;</span><span class="keywordtype">double</span><span class="keyword">&gt;</span>(count));</div>
+<div class="line"><span class="lineno">  550</span>  }</div>
+<div class="line"><span class="lineno">  551</span>  env.extras.emplace_back(<span class="stringliteral">&quot;energy&quot;</span>, o.energy);</div>
+<div class="line"><span class="lineno">  552</span>  env.extras.emplace_back(<span class="stringliteral">&quot;beads&quot;</span>, <span class="keyword">static_cast&lt;</span><span class="keywordtype">double</span><span class="keyword">&gt;</span>(o.beads));</div>
+<div class="line"><span class="lineno">  553</span>  env.extras.emplace_back(<span class="stringliteral">&quot;molecular&quot;</span>, o.molecular ? 1.0 : 0.0);</div>
+<div class="line"><span class="lineno">  554</span>  env.extras.emplace_back(<span class="stringliteral">&quot;n_images&quot;</span>, <span class="keyword">static_cast&lt;</span><span class="keywordtype">double</span><span class="keyword">&gt;</span>(band.size()));</div>
+<div class="line"><span class="lineno">  555</span>  env.extras.emplace_back(<span class="stringliteral">&quot;n_free_atoms&quot;</span>,</div>
+<div class="line"><span class="lineno">  556</span>                          <span class="keyword">static_cast&lt;</span><span class="keywordtype">double</span><span class="keyword">&gt;</span>(freeAtoms.size()));</div>
+<div class="line"><span class="lineno">  557</span>  env.writeResultsDat(resultsFile);</div>
+<div class="line"><span class="lineno">  558</span> </div>
+<div class="line"><span class="lineno">  559</span>  <a class="code hl_define" href="EonLogger_8h.html#afba240899b90f3996875577cc095dc00">EONC_LOG_INFO</a>(</div>
+<div class="line"><span class="lineno">  560</span>      <span class="stringliteral">&quot;[Lineb] action {:.6g}, T {:.4g} K (dynamics {:.4g} K), {} steps&quot;</span>,</div>
+<div class="line"><span class="lineno">  561</span>      result.action, result.temperature, result.temperature_dynamics,</div>
+<div class="line"><span class="lineno">  562</span>      result.iterations);</div>
+<div class="line"><span class="lineno">  563</span> </div>
+<div class="line"><span class="lineno">  564</span>  <span class="keywordflow">return</span> files;</div>
+<div class="line"><span class="lineno">  565</span><span class="preprocessor">#else</span></div>
+<div class="line"><span class="lineno">  566</span>  <span class="keywordflow">return</span> {};</div>
+<div class="line"><span class="lineno">  567</span><span class="preprocessor">#endif</span></div>
+<div class="line"><span class="lineno">  568</span>}</div>
 <div class="ttc" id="aEonLogger_8h_html_afba240899b90f3996875577cc095dc00"><div class="ttname"><a href="EonLogger_8h.html#afba240899b90f3996875577cc095dc00">EONC_LOG_INFO</a></div><div class="ttdeci">#define EONC_LOG_INFO(...)</div><div class="ttdef"><b>Definition</b> <a href="EonLogger_8h_source.html#l00460">EonLogger.h:460</a></div></div>
-<div class="ttc" id="aParametersJSON_8cpp_html_ab701e3ac61a85b337ec5c1abaad6742d"><div class="ttname"><a href="ParametersJSON_8cpp.html#ab701e3ac61a85b337ec5c1abaad6742d">json</a></div><div class="ttdeci">nlohmann::json json</div><div class="ttdef"><b>Definition</b> <a href="ParametersJSON_8cpp_source.html#l00031">ParametersJSON.cpp:31</a></div></div>
+<div class="ttc" id="aParametersJSON_8cpp_html_ab701e3ac61a85b337ec5c1abaad6742d"><div class="ttname"><a href="ParametersJSON_8cpp.html#ab701e3ac61a85b337ec5c1abaad6742d">json</a></div><div class="ttdeci">nlohmann::json json</div><div class="ttdef"><b>Definition</b> <a href="ParametersJSON_8cpp_source.html#l00030">ParametersJSON.cpp:30</a></div></div>
 <div class="ttc" id="aclasseonc_1_1Job_html_a948da0de6ec2575bd6ac975fedaad0c9"><div class="ttname"><a href="classeonc_1_1Job.html#a948da0de6ec2575bd6ac975fedaad0c9">eonc::Job::pot</a></div><div class="ttdeci">std::shared_ptr&lt; Potential &gt; pot</div><div class="ttdoc">Set when one Potential is shared across Matters, images, or a caller.</div><div class="ttdef"><b>Definition</b> <a href="Job_8h_source.html#l00066">Job.h:66</a></div></div>
 <div class="ttc" id="aclasseonc_1_1Job_html_a9f0bfab75a98f383ba58f1c592fd2500"><div class="ttname"><a href="classeonc_1_1Job.html#a9f0bfab75a98f383ba58f1c592fd2500">eonc::Job::params</a></div><div class="ttdeci">Parameters params</div><div class="ttdef"><b>Definition</b> <a href="Job_8h_source.html#l00058">Job.h:58</a></div></div>
 <div class="ttc" id="anamespaceeonc_1_1lineb_html_a51d2a48c2f7fcf5c76ba55005d547e52"><div class="ttname"><a href="namespaceeonc_1_1lineb.html#a51d2a48c2f7fcf5c76ba55005d547e52">eonc::lineb::collectFreeAtoms</a></div><div class="ttdeci">void collectFreeAtoms(const Matter &amp;m, std::vector&lt; long &gt; &amp;freeAtoms, std::vector&lt; double &gt; &amp;masses)</div><div class="ttdoc">Free atoms that are free on every axis. Partial per-axis freezes throw.</div><div class="ttdef"><b>Definition</b> <a href="LinebSeed_8cpp_source.html#l00069">LinebSeed.cpp:69</a></div></div>
 <div class="ttc" id="anamespaceeonc_1_1lineb_html_abf4def61e1c485b61a08a4958388eae8"><div class="ttname"><a href="namespaceeonc_1_1lineb.html#abf4def61e1c485b61a08a4958388eae8">eonc::lineb::packSeedCartesian</a></div><div class="ttdeci">void packSeedCartesian(const std::vector&lt; std::shared_ptr&lt; Matter &gt; &gt; &amp;band, const std::vector&lt; long &gt; &amp;freeAtoms, bool molecular, std::vector&lt; double &gt; &amp;out)</div><div class="ttdoc">Pack free-atom coordinates into a flat [image][atom][xyz] buffer for the lineb C API.</div><div class="ttdef"><b>Definition</b> <a href="LinebSeed_8cpp_source.html#l00098">LinebSeed.cpp:98</a></div></div>
 <div class="ttc" id="anamespaceeonc_1_1lineb_html_ace2671e73bd6cde4153d55f10cfe207d"><div class="ttname"><a href="namespaceeonc_1_1lineb.html#ace2671e73bd6cde4153d55f10cfe207d">eonc::lineb::loadSeedBand</a></div><div class="ttdeci">std::vector&lt; std::shared_ptr&lt; Matter &gt; &gt; loadSeedBand(const Parameters &amp;params, const std::shared_ptr&lt; Potential &gt; &amp;pot, const std::string &amp;path)</div><div class="ttdoc">Load a multi-frame seed and enforce identity, masses, masks, frozen substrate, and finite positions.</div><div class="ttdef"><b>Definition</b> <a href="LinebSeed_8cpp_source.html#l00170">LinebSeed.cpp:170</a></div></div>
 <div class="ttc" id="anamespaceeonc_1_1xtsci__eindir_html_ad1789a61a0f84471614496d67f3d58fe"><div class="ttname"><a href="namespaceeonc_1_1xtsci__eindir.html#ad1789a61a0f84471614496d67f3d58fe">eonc::xtsci_eindir::provenance</a></div><div class="ttdeci">const std::string &amp; provenance()</div><div class="ttdoc">Stamp text from the last successful eindir bind. Empty when unused.</div><div class="ttdef"><b>Definition</b> <a href="XtsciEindir_8cpp_source.html#l00187">XtsciEindir.cpp:187</a></div></div>
-<div class="ttc" id="anamespaceeonc_html_a322a9699c5acfa6ff263a68e76c3011c"><div class="ttname"><a href="namespaceeonc.html#a322a9699c5acfa6ff263a68e76c3011c">eonc::provenanceForJob</a></div><div class="ttdeci">JobResultProvenance provenanceForJob(const Parameters &amp;params, const Potential *potential)</div><div class="ttdoc">Optimizer backend, engine identity, rgpot pin, and xts ABI from a job.</div><div class="ttdef"><b>Definition</b> <a href="JobResultProvenance_8cpp_source.html#l00045">JobResultProvenance.cpp:45</a></div></div>
+<div class="ttc" id="anamespaceeonc_html_a322a9699c5acfa6ff263a68e76c3011c"><div class="ttname"><a href="namespaceeonc.html#a322a9699c5acfa6ff263a68e76c3011c">eonc::provenanceForJob</a></div><div class="ttdeci">JobResultProvenance provenanceForJob(const Parameters &amp;params, const Potential *potential)</div><div class="ttdoc">Optimizer backend, engine identity, rgpot pin, and xts ABI from a job.</div><div class="ttdef"><b>Definition</b> <a href="JobResultProvenance_8cpp_source.html#l00042">JobResultProvenance.cpp:42</a></div></div>
 <div class="ttc" id="anamespaceeonc_html_af4de4551154bb90f15a4861055cebfa9"><div class="ttname"><a href="namespaceeonc.html#af4de4551154bb90f15a4861055cebfa9">eonc::linebAvailable</a></div><div class="ttdeci">bool linebAvailable()</div><div class="ttdoc">True when the linked rginstanton library matches the configured ABI major.</div><div class="ttdef"><b>Definition</b> <a href="LinebJob_8cpp_source.html#l00039">LinebJob.cpp:39</a></div></div>
 </div><!-- fragment -->
 </div>

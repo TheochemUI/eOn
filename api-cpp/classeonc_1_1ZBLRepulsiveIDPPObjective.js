@@ -7,7 +7,6 @@ var classeonc_1_1ZBLRepulsiveIDPPObjective =
     [ "getEnergy", "classeonc_1_1ZBLRepulsiveIDPPObjective.html#a260d15f235d06ae312d14edebedad6c7", null ],
     [ "getGradient", "classeonc_1_1ZBLRepulsiveIDPPObjective.html#ad74a5737ea8d57236b8b5e0ac4221ebd", null ],
     [ "getPositions", "classeonc_1_1ZBLRepulsiveIDPPObjective.html#ade4690f7ad170f9285ccee04fe5b9924", null ],
-    [ "gradientMatchesEnergy", "classeonc_1_1ZBLRepulsiveIDPPObjective.html#a04c8ad56f2fa01a646594a8c6c4d2ed4", null ],
     [ "isConverged", "classeonc_1_1ZBLRepulsiveIDPPObjective.html#ace18e728f5424264c53ac7b9e7a84d73", null ],
     [ "setPositions", "classeonc_1_1ZBLRepulsiveIDPPObjective.html#a40a01577f1935accb593eca541e0653a", null ],
     [ "idpp_obj", "classeonc_1_1ZBLRepulsiveIDPPObjective.html#a731ba6e0e25013e977ae9c21594cbd69", null ],

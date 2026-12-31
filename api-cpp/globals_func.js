@@ -4,7 +4,6 @@ var globals_func =
     [ "c", "globals_func_c.html", null ],
     [ "e", "globals_func_e.html", null ],
     [ "f", "globals_func_f.html", null ],
-    [ "k", "globals_func_k.html", null ],
     [ "l", "globals_func_l.html", null ],
     [ "m", "globals_func_m.html", null ],
     [ "n", "globals_func_n.html", null ],

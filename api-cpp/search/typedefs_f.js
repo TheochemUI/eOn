@@ -9,6 +9,5 @@ var searchData=
   ['rgpotxtbconfig_6',['RgpotXtbConfig',['../xtb__c__abi_8h.html#a1786d9f1df089ee1d5b41e1389567afe',1,'xtb_c_abi.h']]],
   ['rgpotxtbpot_7',['RgpotXtbPot',['../xtb__c__abi_8h.html#a37b502b1326e503b40aced0b4726dffb',1,'xtb_c_abi.h']]],
   ['ringbeadhessian_8',['RingBeadHessian',['../namespaceeonc_1_1tunneling.html#a63563861887dd81f627f90f407e06314',1,'eonc::tunneling']]],
-  ['ringhessianproducts_9',['RingHessianProducts',['../namespaceeonc_1_1tunneling.html#a4b2310049dda1d2509e15e0ef51b9a35',1,'eonc::tunneling']]],
-  ['rotationmatrix_10',['RotationMatrix',['../Eigen_8h.html#a0ce991ec8b4bfd6bccc9a2ebd756f9c7',1,'Eigen.h']]]
+  ['rotationmatrix_9',['RotationMatrix',['../Eigen_8h.html#a0ce991ec8b4bfd6bccc9a2ebd756f9c7',1,'Eigen.h']]]
 ];

@@ -13,7 +13,7 @@
 
 - **Stable ABI (abi3)** for normal CPython ≥ 3.12.
 - **Free-threaded** (`NB_FREE_THREADED`) when the build interpreter has
-  `Py_GIL_DISABLED` (CPython ≥ 3.14t). There is no stable ABI for free-threaded
+  `Py_GIL_DISABLED` (CPython ≥ 3.13t). There is no stable ABI for free-threaded
   CPython yet (nanobind / PEP 803); the build picks free-threaded and skips
   abi3 in that case.
 

@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['rgpot_0',['rgpot',['../namespacergpot.html',1,'']]]
+  ['tests_0',['tests',['../namespacetests.html',1,'']]]
 ];

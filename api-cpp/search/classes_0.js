@@ -11,5 +11,6 @@ var searchData=
   ['ase_5forca_5foptions_5ft_8',['ase_orca_options_t',['../structeonc_1_1ase__orca__options__t.html',1,'eonc']]],
   ['asenwchempot_9',['ASENwchemPot',['../classASENwchemPot.html',1,'']]],
   ['aseorcapot_10',['ASEOrcaPot',['../classASEOrcaPot.html',1,'']]],
-  ['atomicgpdimer_11',['AtomicGPDimer',['../classeonc_1_1AtomicGPDimer.html',1,'eonc']]]
+  ['atom_11',['atom',['../structeonc_1_1geometry_1_1atom.html',1,'eonc::geometry']]],
+  ['atomicgpdimer_12',['AtomicGPDimer',['../classeonc_1_1AtomicGPDimer.html',1,'eonc']]]
 ];

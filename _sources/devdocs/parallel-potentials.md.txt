@@ -33,16 +33,14 @@ on each backend; the free functions are a C++20 concept-constrained
 adapter so a later trait cut does not touch those TUs. The header is
 header-only (no extra object file).
 
-Three virtual methods on `Potential` control the behavior:
+Two virtual methods on `Potential` control the behavior:
 
 ### `isThreadSafe()`
 
 Returns whether the *same* potential instance can be called from multiple
-threads concurrently. The base class returns `true`. The rgpot kernels
-(LJ, Morse, EMT, EAM, SW and the others) return `false`: each one holds a
-pair list or a workspace. Python-based potentials (ASE, CatLearn) return
-`false` because CPython has the GIL, and potentials that drive one
-external program (VASP, AMS, the NWChem socket) return `false` too.
+threads concurrently. Most empirical potentials (LJ, Morse, SW, etc.)
+return `true` (default). Python-based potentials (ASE, CatLearn) return
+`false` because CPython has the GIL.
 
 When `true`, NEB spawns one thread per image and all threads call
 `force()` on the shared potential instance.
@@ -56,13 +54,12 @@ image via `makePotential()`. Needed for potentials where:
 - But separate instances CAN run in parallel (each has its own state)
 
 Examples:
-- **LJ, Morse, EAM-Al**: `RgpotAdapter` over the rgpot kernel. Each image
-  owns the kernel's pair list.
+- **MetatomicPotential**: PyTorch model has internal caches. Same instance
+  needs a mutex; separate instances run independently. Returns
+  `needsPerImageInstance() = true`.
 - **XTB**: `RgpotAdapter` over `rgpot::XTBPot`. The kernel's caps are
   per-instance, so `isThreadSafe()` is false and `needsPerImageInstance()`
   is true. Each image owns its own xtb handles.
-- **ASE**: calculators are independent objects, and most of them start a
-  program of their own.
 
 When `needsPerImageInstance()` is `true`, NEB gives each interior image
 its own instance at construction time, whether or not `[Main] parallel`
@@ -78,45 +75,30 @@ which clones the job's potential or builds a new one from the parameters
 inside a `PotentialConstructionScope` on the job's registry. The force
 calls of every image are then part of `total_force_calls`.
 
-### `supportsBatchEvaluation()`
-
-Returns whether `forceBatch()` takes several structures in one call. When
-`true`, NEB hands every image that moved to the job's instance in one
-call and starts no threads, whatever the other two methods return.
-MetatomicPotential and `potential = gpr` work this way: one model evaluates
-the whole band. An ASE calculator with a batch call and `[RgpotPot]` with
-calculator groups do the same.
-
 ## Decision table
-
-For a potential without a batch call:
 
 | `isThreadSafe()` | `needsPerImageInstance()` | Behavior | Examples |
 |:-:|:-:|:--|:--|
-| `false` | `true` | Per-image instances, parallel threads | LJ, LJCluster, Morse, EMT, EAM-Al, FeHe, CuH2, SW, EDIP, Lenosky, Tersoff, TIP4P, SPC/E, ZBL, XTB, D3, D4, ASE, EXT_POT |
-| `true` | `true` | Per-image instances, parallel threads | LAMMPS |
-| `true` | `false` | Shared instance, parallel threads | a potential that keeps the base-class answers |
-| `false` | `false` | Sequential evaluation | MOPAC, VASP, AMS, CatLearn, the NWChem socket |
+| `true` | `false` | Shared instance, parallel threads | LJ, Morse, LJCluster, EMT |
+| `false` | `true` | Per-image instances, parallel threads | ASE, CatLearn |
+| `true` | `true` | Per-image instances, parallel threads | MetatomicPotential (mutex fallback) |
+| `false` | `false` | Sequential evaluation | XTB (`restart.f90` units), SW, EDIP, Lenosky, Tersoff, EAM-Al, FeHe, CuH2, TIP4P-H |
 
 ### Where the answers come from
 
-Potentials that reach eOn through `RgpotAdapter` take all three answers
-from `caps()` on the rgpot kernel, so the answer lives next to the physics.
-A `reentrancy` of `SharedInstance` maps to `isThreadSafe()`, `PerInstance`
-to `needsPerImageInstance()`, and `ProcessSerial` to neither, which is the
-last row above. `perImageInstances` also asks for an instance per image,
-and `batched` maps to `supportsBatchEvaluation()`.
+Potentials that reach eOn through `RgpotAdapter` take both flags from
+`caps().reentrancy` on the rgpot kernel, so the answer lives next to the
+physics.
+`SharedInstance` maps to `isThreadSafe()`, `PerInstance` to
+`needsPerImageInstance()`, and `ProcessSerial` to neither, which is the
+last row above.
 
-`rgpot::GPRPot` is `PerInstance` and `batched`, and its images share one
-instance all the same. `ImagesShareKernel` in `RgpotAdapter.h` names the
-kernels whose only state is a model that every image reads, so
-`needsPerImageInstance()` is `false` for them and a band loads and trains
-the model once.
-
-The Fortran kernels declare `PerInstance` and `perImageInstances`: they
-carry no mutable module state, and each instance owns its neighbour
-workspace. Of the kernels that `makePotential` builds, only MOPAC is
-`ProcessSerial`.
+The Fortran kernels all declare `ProcessSerial` today. That matches how
+they were treated before the port -- they were on the old hard-coded
+thread-safety blacklist -- and it is deliberately the conservative
+starting point. The kernels
+carry no mutable module state any more, so promoting one is a per-kernel
+exercise in checking the kernel and adding a test.
 
 The parallel check in NEB is:
 ```cpp
@@ -147,9 +129,7 @@ and iteration counts do not depend on the number of threads.
 With the Morse empirical potential (337-atom Pt, 5 NEB images), parallel
 force evaluation gives a **2.3x speedup** over SVN sequential.
 
-With PET-MAD-S ML potential (14-atom Claisen, 10 NEB images), measured
-when MetatomicPotential created one model per image, before it took a band
-in one batch:
+With PET-MAD-S ML potential (14-atom Claisen, 10 NEB images):
 - Mutex-serialized (shared instance): 192 seconds
 - Per-image instances (lock-free): 69 seconds (**2.8x speedup**)
 
@@ -163,9 +143,6 @@ same instance but supports independent instances:
 2. Override `needsPerImageInstance()` to return `true`
 3. The constructor (called by `makePotential()`) must create an
    independent instance (no shared static state)
-
-A kernel that lives in rgpot states the same in its `caps()`, and
-`makePotential()` builds it through `makeRgpot`.
 
 The `[Main] parallel = true` config option (default) enables threading.
 Set `parallel = false` to force sequential evaluation.

@@ -292,8 +292,8 @@ Public Attributes</h2></td></tr>
 
 <p>vesin pair-search algorithm (auto / brute-force MIC / cell list). </p>
 
-<p class="definition">Definition at line <a class="el" href="VesinNeighbors_8h_source.html#l00045">45</a> of file <a class="el" href="VesinNeighbors_8h_source.html">VesinNeighbors.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">   45</span>{VesinAutoAlgorithm};</div>
+<p class="definition">Definition at line <a class="el" href="VesinNeighbors_8h_source.html#l00046">46</a> of file <a class="el" href="VesinNeighbors_8h_source.html">VesinNeighbors.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">   46</span>{VesinAutoAlgorithm};</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -347,8 +347,8 @@ Public Attributes</h2></td></tr>
 
 <p>Threads for the vesin build; 1 keeps small builds deterministic and spawn-free, 0 defers to OMP_NUM_THREADS / core count. </p>
 
-<p class="definition">Definition at line <a class="el" href="VesinNeighbors_8h_source.html#l00043">43</a> of file <a class="el" href="VesinNeighbors_8h_source.html">VesinNeighbors.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">   43</span>{1};</div>
+<p class="definition">Definition at line <a class="el" href="VesinNeighbors_8h_source.html#l00044">44</a> of file <a class="el" href="VesinNeighbors_8h_source.html">VesinNeighbors.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">   44</span>{1};</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -433,10 +433,10 @@ Public Attributes</h2></td></tr>
 </div><div class="memdoc">
 
 <p>vesin 0.6 native Verlet skin: &gt; 0 lets vesin cache the topology in this list until an atom moves more than <span class="tt">skin/2</span>. </p>
-<p>Single-geometry consumers only. </p>
+<p>Single-geometry consumers only — multi-image callers go through <span class="tt">rgpot::nlist::PairListCache</span>. </p>
 
-<p class="definition">Definition at line <a class="el" href="VesinNeighbors_8h_source.html#l00040">40</a> of file <a class="el" href="VesinNeighbors_8h_source.html">VesinNeighbors.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">   40</span>{0.0};</div>
+<p class="definition">Definition at line <a class="el" href="VesinNeighbors_8h_source.html#l00041">41</a> of file <a class="el" href="VesinNeighbors_8h_source.html">VesinNeighbors.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">   41</span>{0.0};</div>
 </div><!-- fragment -->
 </div>
 </div>
