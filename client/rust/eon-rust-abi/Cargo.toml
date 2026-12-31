@@ -2,6 +2,7 @@
 name = "eon-rust-abi"
 version = "0.1.0"
 edition = "2021"
+license = "BSD-3-Clause"
 publish = false
 description = "One staticlib re-exporting the readcon-core, linkcell, and minimage C ABIs"
 
