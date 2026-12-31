@@ -66,7 +66,7 @@ interface to the VASP density functional theory code.
 * via an I/O and server-client interface, Amsterdam Modeling Suite (AMS) potentials
 ```
 
-# Getting started
+## Getting started
 
 **Python client (pip):** install `pyeonclient` and drive Matter / NEB in-process —
 see [the Python API guide](user_guide/pyeonclient.md).
@@ -86,14 +86,14 @@ eonclient # reads config.ini and runs
 python -m eon.server
 ```
 
-## Getting help
+### Getting help
 
 We support a variety of methods to provide assistance:
 
 - **Github Issues** :: For bug reports and software errors, [open issues](https://github.com/TheochemUI/eOn/issues)
 - **Community Forum** :: eOn has a section on the [Materials Science Community Discourse](https://matsci.org/c/eon/)
 
-## Supporting packages
+### Supporting packages
 
 Additional visualization and parsing may be found in the `rgpycrumbs` diagnostic
 suite ([Home](https://rgpycrumbs.rgoswami.me/tools/eon/index.html),
@@ -104,14 +104,14 @@ To schedule `eonclient` on a laptop or a Slurm login node, install
 [aiida-eon](https://pypi.org/project/aiida-eon/) and see
 {doc}`user_guide/aiida`.
 
-# C++ API
+## C++ API
 
 Python bindings are documented in this book under {doc}`apidocs/index`.
 The C++ `client/` tree has a sibling [doxyYoda HTML site](https://eondocs.org/api-cpp/)
 (inline source, treeview). Locally that is `api-cpp/index.html` under
 `docs/build/html` after `pixi run -e docs install-doxyhtml`.
 
-# User guide
+## User guide
 
 ```{toctree}
 :maxdepth: 2
@@ -129,7 +129,7 @@ releases/index
 glossary
 ```
 
-## Indices and tables
+### Indices and tables
 
 - [](genindex)
 - [](modindex)
