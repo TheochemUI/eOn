@@ -104,7 +104,7 @@ before, in `subprojects/gpr_optim`. Put it there before `meson setup`:
 
 ```{code-block} bash
 git clone https://github.com/TheochemUI/gpridge.git subprojects/gpr_optim
-git -C subprojects/gpr_optim checkout 569aac8399e49e2ee645e82631fd3ca71b8774d6
+git -C subprojects/gpr_optim checkout 486f2485e74b3a24a21a4c1baec57cc8c84051c9
 ```
 
 eOn compiles against the C++ headers of this revision. The GP dimer fits its
@@ -227,7 +227,7 @@ build finds the library in `site-packages/.eon_akmc.mesonpy.libs`. A build that 
 `-Dwith_rgsaddle=true`. Both options may be enabled in the same client.
 
 `-Dwith_rgsafemath=auto`, the default, takes vector norms and angles from
-[rgsafemath](https://github.com/OmniPotentRPC/rgsafemath) 0.17.0 or newer when
+[rgsafemath](https://github.com/OmniPotentRPC/rgsafemath) 0.20.0 or newer when
 pkg-config finds it or `subprojects/rgsafemath` holds a checkout. `enabled`
 also fetches and builds the pinned `subprojects/rgsafemath.wrap`, as every
 build with `-Dwrap_mode=forcefallback` does, the wheels among them. With MSVC

@@ -401,7 +401,7 @@ _rgsm_defaults = ['build_fortran=false', 'build_tests=false', 'with_highway=disa
 # would configure the wrap without the library, so this comes before rgpot.
 if _gprd_try and not dependency(
     'rgsafemath',
-    version: '>=0.17.0',
+    version: '>=0.20.0',
     method: 'pkg-config',
     required: false,
     allow_fallback: false,
@@ -423,7 +423,7 @@ if not _rgsafemath_opt.disabled()
     else
         rgsafemath_dep = dependency(
             'rgsafemath',
-            version: '>=0.17.0',
+            version: '>=0.20.0',
             method: 'pkg-config',
             required: false,
             allow_fallback: false,
@@ -482,7 +482,7 @@ if not _rgsafemath_opt.disabled()
         _deps += rgsafemath_dep
         _args += ['-DEON_HAS_RGSAFEMATH']
     elif _rgsafemath_opt.enabled()
-        error('with_rgsafemath=enabled but rgsafemath >= 0.17.0 was not found via pkg-config or subprojects/rgsafemath.')
+        error('with_rgsafemath=enabled but rgsafemath >= 0.20.0 was not found via pkg-config or subprojects/rgsafemath.')
     endif
 endif
 

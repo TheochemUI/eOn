@@ -33,7 +33,7 @@ on:
 permissions:
   contents: read
 env:
-  GPR_OPTIM_REV: 569aac8399e49e2ee645e82631fd3ca71b8774d6
+  GPR_OPTIM_REV: 486f2485e74b3a24a21a4c1baec57cc8c84051c9
 jobs:
   gprd-integration:
     runs-on: ubuntu-latest

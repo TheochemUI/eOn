@@ -1,0 +1,1 @@
+The bundled rgsafemath is 0.20.2 instead of 0.10.1. An installed one has to be 0.20.0 or newer, which gpridge 2.2.0 needs. In a build with the GP dimer, `-Dwith_rgsafemath=auto` no longer takes the checkout that gpridge fetches into `subprojects/rgsafemath`, which changed the rounding of the other jobs from the second `meson setup` on.
