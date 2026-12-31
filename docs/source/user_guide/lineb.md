@@ -113,6 +113,7 @@ The force tolerances `opt_tol` and `perp_tol` and the displacement cap
 endpoint scale, time step, `hbar` and `boltzmann` must be positive.
 The turning width is a fraction strictly between zero and one.
 The numeric controls and the target energy must be finite.
+`beads` is zero or from 2 to 65536, and `quadrature_pairs` is from 1 to 4096.
 
 Frozen atoms are dropped from the path degrees of freedom when
 `molecular = false`. A per-axis freeze (only some of x, y, z fixed) is
@@ -130,6 +131,13 @@ images, and the rate is too low, or it finds no path. This was the default up to
 eOn 3.9.0. Set the key to `false` only to repeat such a result. Keep
 `molecular = false` for atoms on a fixed surface, where a rotation of the band
 is not free.
+
+The rate of a free molecule needs `molecular = true`. With `false` its
+translations and rotations count as vibrations of almost no frequency, and
+`log_rate_over_reactant` has no meaning. A linear molecule has two rotations,
+also when its atoms are a little off the line. Up to eOn 3.9.0 a third rotation
+took the place of a bend, and its rate was too low, for H + H₂ by a factor of 2
+with 8 beads and of up to 30 with 64.
 
 Set `endpoint_kappa` to a positive value for the fixed turning-surface force
 coefficient in Eqs. (19) and (21) of the paper. The coefficient multiplies
@@ -165,7 +173,12 @@ Cartesian Hessians by central differences at the optimized path images
 and interpolates them to the rate beads. The default computes the
 curvature at the beads. The choice is independent of the orbit clock.
 Set `image_hessian_step` to a positive displacement in Å to control
-the finite differences at the images. Zero selects the solver default.
+the finite differences at the images. Zero selects the solver default,
+about 6e-6 times the length of the path. A step that short needs forces that are
+exact to many digits. For forces from an electronic-structure code, or from any
+other potential with noise, set `interpolated_hessian = true` and a step such as
+0.005 Å. With the default the noise can make the rate wrong by many orders of
+magnitude.
 
 The job records the chosen method in `lineb.hessian`. With the counted
 rate interface, `lineb.rate_calls.curvature` and `lineb.rate_calls.bead`
@@ -197,6 +210,19 @@ potential selection and its inputs unchanged for a direct comparison.
 The CON header records search training and audit evaluations alongside
 fit and prediction counts in `lineb.search_counts`. Training and audit
 calls also contribute to the solver phase totals.
+
+### Runs that the solver refuses
+
+The error text names the cause. These need a change of the input:
+
+| Cause | What to do |
+|---|---|
+| `molecular = true`, but the energy changes when the whole molecule moves or turns | Set `molecular = false`. The surface or an outer field holds the molecule. |
+| The work of the forces along the path differs from the change of the energy by more than 20 % | Check the units and the sign of the forces. |
+| `image_hessian_step` is below 1e-11 of the largest coordinate | Take a longer step. |
+| `opt_tol` is far below the noise of the forces | Take a larger tolerance, or converge the electronic structure further. |
+| The noise of the energy is larger than its rise beside a turning point | Converge the electronic structure further, or take fewer images. |
+| It is open whether a molecule is linear | Take a longer `image_hessian_step` for forces with noise, or put the atoms of a linear molecule on one line. |
 
 ## Outputs
 

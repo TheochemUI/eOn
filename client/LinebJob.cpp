@@ -16,6 +16,7 @@
 #include "eon/JobResult.h"
 #include "eon/LinebSeed.h"
 #include "eon/Matter.h"
+#include "eon/ParametersSSOT.h"
 #include "eon/PotRegistry.h"
 #include "eon/Potential.h"
 #include "eon/potentials/RgpotAdapter/ResultCache.h"
@@ -47,6 +48,12 @@ bool linebAvailable() {
 namespace {
 
 #ifdef WITH_RGINSTANTON
+
+#ifdef RGINSTANTON_LINEB_MAX_BEADS
+static_assert(config::kLinebMaxBeads == RGINSTANTON_LINEB_MAX_BEADS);
+static_assert(config::kLinebMaxQuadraturePairs ==
+              RGINSTANTON_LINEB_MAX_QUADRATURE_PAIRS);
+#endif
 
 struct LinebSurface {
   Matter *probe = nullptr;
