@@ -45,6 +45,17 @@ bool linebAvailable() {
 #endif
 }
 
+std::string linebModeWarning(int64_t negativeModes) {
+  if (negativeModes == 1) {
+    return {};
+  }
+  return "[Lineb] The orbit has " + std::to_string(negativeModes) +
+         " negative modes and an instanton has one, so log_rate_over_reactant "
+         "is not a tunneling rate. Common causes are noise in the forces, a "
+         "free molecule with molecular = false, and an energy at which the "
+         "period grows with the energy.";
+}
+
 namespace {
 
 #ifdef WITH_RGINSTANTON
@@ -563,6 +574,12 @@ std::vector<std::string> LinebJob::run(void) {
       "[Lineb] action {:.6g}, T {:.4g} K (dynamics {:.4g} K), {} steps",
       result.action, result.temperature, result.temperature_dynamics,
       result.iterations);
+  if (o.beads > 0) {
+    if (const auto warning = linebModeWarning(negativeModes);
+        !warning.empty()) {
+      EONC_LOG_WARNING("{}", warning);
+    }
+  }
 
   return files;
 #else
