@@ -1,0 +1,18 @@
+-----BEGIN PGP SIGNED MESSAGE-----
+Hash: SHA512
+
+Contact: mailto:security@turtletech.us
+Contact: mailto:rog32@hi.is
+Expires: 2027-12-31T23:59:59.000Z
+Encryption: openpgp4fpr:74b1f67d8e43a94a755407689ccce36402cb49a6
+Preferred-Languages: en
+Canonical: https://eondocs.org/.well-known/security.txt
+Policy: https://github.com/TheochemUI/eOn/security/policy
+
+-----BEGIN PGP SIGNATURE-----
+
+iHUEARYKAB0WIQTLWnIjE7Jxfx+YNxaG0nKo6W94UwUCazciGAAKCRCG0nKo6W94
+U3HnAP4xYAqNRRWtLbRjFWxIPZQQ/5bRvnZA3zktqSKXJ1jocgD6As8gCwYQS6PV
+lWmg5xkcaAOT7/T9zemoD7mIJXykDAc=
+=CcEb
+-----END PGP SIGNATURE-----
