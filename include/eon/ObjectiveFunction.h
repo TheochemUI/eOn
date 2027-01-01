@@ -12,6 +12,7 @@
 #pragma once
 
 #include "Matter.h"
+#include "RigidMotions.h"
 
 #include <optional>
 
@@ -58,6 +59,11 @@ public:
   virtual void minimumImage(Eigen::Ref<Eigen::Vector3d> /*dr*/) const {}
   // Per-atom masses of the free atoms (length N, not 3N). Empty if unknown.
   virtual VectorXd getMasses() const { return VectorXd(); }
+  // The shifts and turns of all atoms that leave the energy unchanged, for
+  // lbfgs_project_rigid. None by default.
+  virtual RigidMotions rigidMotions() { return {}; }
+  // The force of the potential. The force of a saddle search is not it.
+  virtual VectorXd potentialForce() { return -getGradient(); }
   // True when the geometry uses periodic boundaries (Sella proj_rot off).
   virtual bool getPeriodic() const { return false; }
 };

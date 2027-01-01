@@ -30,6 +30,7 @@ public:
                  const Parameters &a_params, std::string a_method = {})
       : Optimizer(a_objf, OptType::XTSCI,
                   OptimizerConfig::fromParams(a_params)),
+        m_rigid{m_optConfig.opts.lbfgs.project_rigid},
         m_method(a_method.empty() ? m_optConfig.opts.xtsci.method
                                   : std::move(a_method)) {}
   ~XtsciOptimizer() override;
@@ -43,6 +44,8 @@ public:
   const std::string &method() const { return m_method; }
 
 private:
+  RigidRemoval m_rigid;
+  RigidRemoval::Kind m_rigidKind{RigidRemoval::Kind::None};
   std::string m_method;
   // Opaque rgmin session. L-BFGS pairs / NLCG directions live here.
   rgmin_solver_t *m_solver{nullptr};
@@ -61,6 +64,7 @@ private:
   bool usesWolfeLbfgs() const;
   void ensureSolver(double a_maxMove);
   void refreshExpPrecon();
+  void refreshRigidRemoval();
 };
 
 } // namespace eonc

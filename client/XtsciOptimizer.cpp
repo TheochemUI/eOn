@@ -429,7 +429,7 @@ void XtsciOptimizer::ensureSolver(double a_maxMove) {
   } else {
     rgmin_solver_set_accept(m_solver, RGMIN_ACCEPT_NONE);
   }
-  rgmin_solver_set_project_rigid(m_solver, lbfgs.project_rigid ? 1 : 0);
+  rgmin_solver_set_project_rigid(m_solver, 0);
   rgmin_solver_set_extra_updates(
       m_solver, static_cast<size_t>(std::max<long>(0, lbfgs.extra_updates)));
   if (lbfgs.curvature == "cautious") {
@@ -536,6 +536,27 @@ void XtsciOptimizer::refreshExpPrecon() {
 #endif
 }
 
+// rgmin removes all shifts with or without all turns. It gets the coordinates
+// of the free atoms only, so it cannot tell which turns go about a frozen atom.
+void XtsciOptimizer::refreshRigidRemoval() {
+  m_rigid.prepare(*m_objf);
+  const RigidRemoval::Kind kind = m_rigid.kind();
+  if (kind == m_rigidKind) {
+    return;
+  }
+  m_rigidKind = kind;
+  if (kind == RigidRemoval::Kind::ShiftsAndTurns) {
+    rgmin_solver_set_project_rigid(m_solver, 1);
+    return;
+  }
+  rgmin_solver_set_project_rigid(m_solver, 0);
+#if RGMIN_ABI_VERSION_MINOR >= 35
+  if (kind == RigidRemoval::Kind::Shifts) {
+    rgmin_solver_set_rigid_mode(m_solver, RGMIN_RIGID_TRANSLATION);
+  }
+#endif
+}
+
 int XtsciOptimizer::step(double a_maxMove) {
   if (m_objf->degreesOfFreedom() <= 0) {
     return m_objf->isConverged() ? 1 : 0;
@@ -544,6 +565,7 @@ int XtsciOptimizer::step(double a_maxMove) {
   if (m_solver == nullptr) {
     return m_objf->isConverged() ? 1 : 0;
   }
+  refreshRigidRemoval();
   // Native LBFGS clips by the largest per-atom move, not ||d||_2.
   rgmin_solver_set_maxmove(m_solver, 0.0);
   rgmin_solver_set_atom_maxmove(m_solver, std::max(a_maxMove, 0.0));

@@ -31,6 +31,7 @@ and `-Dwith_slow_tests=true` registers it.
 | `test_gpr_pot` | `GPRPotTest.cpp` | -- | `[GPRPot]` options, and one kernel for the images of a band |
 | `test_extpot` | `ExtPotTest.cpp` | `extpot` | External potential file interface |
 | `test_proj_rot_trans` | `ProjectOutRotTransTest.cpp` | -- | Rotation/translation projection |
+| `test_rigid_motions` | `RigidMotionsTest.cpp` | -- | What `lbfgs_project_rigid` removes with frozen atoms and in a cell |
 | `test_epicenters` | `EpiCentersTest.cpp` | `Pt_Heptamer_FrozenLayers` | Displacement epicenter selection |
 | `test_storage_order` | `StorageOrderTest.cpp` | -- | Eigen storage order verification |
 | `test_pot_registry` | `PotRegistryTest.cpp` | -- | Force call tracking registry |

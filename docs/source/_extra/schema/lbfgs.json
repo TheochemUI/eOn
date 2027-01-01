@@ -49,7 +49,7 @@
     },
     "lbfgs_project_rigid": {
       "default": false,
-      "description": "Project translation and rotation out of the L-BFGS force and step. Isolated clusters only.",
+      "description": "Take the shifts and turns of all atoms out of the L-BFGS force and step. Only those go that leave the energy unchanged: none that moves a frozen atom, and no turns in a crystal.",
       "type": "boolean"
     },
     "lbfgs_secant": {
