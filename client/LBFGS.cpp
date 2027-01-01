@@ -54,16 +54,6 @@ void mulAddInto(Eigen::VectorXd &y, double a, const Eigen::VectorXd &x) {
   return out;
 }
 
-void maybeProjectRigid(Eigen::VectorXd &vec, const Eigen::VectorXd &pos,
-                       bool enabled) {
-  if (!enabled || pos.size() < 6 || pos.size() % 3 != 0) {
-    return;
-  }
-  const long nat = pos.size() / 3;
-  const AtomMatrix coords = Eigen::Map<const AtomMatrix>(pos.data(), nat, 3);
-  eonc::geometry::projectOutRotTrans(vec, coords);
-}
-
 std::vector<int> twoLoopIndex(int nPairs, int extra) {
   std::vector<int> idx;
   idx.reserve(static_cast<size_t>(nPairs + std::max(extra, 0)));
@@ -123,7 +113,8 @@ Eigen::VectorXd LBFGS::hessianStep(double a_maxMove,
     return eonc::geometry::maxAtomMotionAppliedV(
         m_optConfig.opts.lbfgs.inverse_curvature * f, a_maxMove);
   }
-  maybeProjectRigid(f, r, m_optConfig.opts.lbfgs.project_rigid);
+  m_rigid.prepare(*m_objf);
+  m_rigid.apply(f);
   const Eigen::VectorXd g = -f;
   Eigen::MatrixXd H = buildPrecon(r);
   Eigen::VectorXd d;
@@ -157,7 +148,7 @@ Eigen::VectorXd LBFGS::hessianStep(double a_maxMove,
     d = -es.eigenvectors() *
         (es.eigenvectors().transpose() * g).cwiseQuotient(ev);
   }
-  maybeProjectRigid(d, r, m_optConfig.opts.lbfgs.project_rigid);
+  m_rigid.apply(d);
   return eonc::geometry::maxAtomMotionAppliedV(d, a_maxMove);
 }
 
@@ -169,7 +160,8 @@ Eigen::VectorXd LBFGS::getStep(double a_maxMove, const Eigen::VectorXd &a_f) {
   double H0 = m_optConfig.opts.lbfgs.inverse_curvature;
   Eigen::VectorXd r = m_objf->getPositions();
   Eigen::VectorXd f = a_f;
-  maybeProjectRigid(f, r, m_optConfig.opts.lbfgs.project_rigid);
+  m_rigid.prepare(*m_objf);
+  m_rigid.apply(f);
 
   if (m_iteration > 0) {
     Eigen::VectorXd dr = m_objf->difference(r, m_rPrev);
@@ -300,7 +292,7 @@ Eigen::VectorXd LBFGS::getStep(double a_maxMove, const Eigen::VectorXd &a_f) {
     return eonc::geometry::maxAtomMotionAppliedV(H0 * f, a_maxMove);
   }
 
-  maybeProjectRigid(d, r, m_optConfig.opts.lbfgs.project_rigid);
+  m_rigid.apply(d);
   return eonc::geometry::maxAtomMotionAppliedV(d, a_maxMove);
 }
 

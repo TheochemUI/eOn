@@ -486,6 +486,9 @@ public:
     }
     return out;
   }
+  eonc::RigidMotions rigidMotions() override {
+    return eonc::rigidMotions(m_matter, true);
+  }
   bool getPeriodic() const override { return m_matter.getPeriodic(); }
   void minimumImage(Eigen::Ref<Eigen::Vector3d> dr) const override {
     AtomMatrix m(1, 3);

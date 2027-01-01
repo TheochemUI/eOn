@@ -123,18 +123,12 @@ bool eonc::geometry::rotationMatch(const Matter &m1, const Matter &m2,
   return true;
 }
 
-// Project out rigid-body translation and rotation from a displacement vector.
-// Uses infinitesimal-rotation basis vectors and modified Gram-Schmidt
-// orthonormalization, following the approach in:
-//   R. Goswami and H. Jonsson, "Adaptive Pruning for Increased Robustness and
-//   Reduced Computational Overhead in Gaussian Process Accelerated Saddle Point
-//   Searches," ChemPhysChem, Nov. 2025, doi: 10.1002/cphc.202500730.
-void eonc::geometry::projectOutRotTrans(Eigen::VectorXd &step,
-                                        const AtomMatrix &positions) {
+std::vector<Eigen::VectorXd>
+eonc::geometry::shiftsAndTurns(const AtomMatrix &positions) {
   long nAtoms = positions.rows();
   long dof = nAtoms * 3;
 
-  // 1. Compute center of mass (unweighted geometric center)
+  // Compute center of mass (unweighted geometric center)
   Eigen::Vector3d com = Eigen::Vector3d::Zero();
   for (long i = 0; i < nAtoms; ++i) {
     com(0) += positions(i, 0);
@@ -143,7 +137,7 @@ void eonc::geometry::projectOutRotTrans(Eigen::VectorXd &step,
   }
   com /= static_cast<double>(nAtoms);
 
-  // 2. Construct 6 basis vectors for rigid-body translation and rotation
+  // Construct 6 basis vectors for rigid-body translation and rotation
   std::vector<Eigen::VectorXd> basis;
   basis.reserve(6);
 
@@ -178,25 +172,39 @@ void eonc::geometry::projectOutRotTrans(Eigen::VectorXd &step,
   basis.push_back(rx);
   basis.push_back(ry);
   basis.push_back(rz);
+  return basis;
+}
 
-  // 3. Modified Gram-Schmidt orthonormalization
+// Modified Gram-Schmidt
+std::vector<Eigen::VectorXd>
+eonc::geometry::orthonormalized(const std::vector<Eigen::VectorXd> &vectors,
+                                double smallest) {
   std::vector<Eigen::VectorXd> ortho;
-  ortho.reserve(6);
+  ortho.reserve(vectors.size());
 
-  for (auto &v : basis) {
+  for (const auto &v : vectors) {
     Eigen::VectorXd u = v;
     for (const auto &e : ortho) {
       u -= u.dot(e) * e;
     }
     // Handles linear molecules where one rotational mode is degenerate
-    if (u.norm() > 1e-9) {
+    if (u.norm() > smallest) {
       u.normalize();
       ortho.push_back(u);
     }
   }
+  return ortho;
+}
 
-  // 4. Project out rigid-body components from step
-  for (const auto &e : ortho) {
+// Project out rigid-body translation and rotation from a displacement vector.
+// Uses infinitesimal-rotation basis vectors and modified Gram-Schmidt
+// orthonormalization, following the approach in:
+//   R. Goswami and H. Jonsson, "Adaptive Pruning for Increased Robustness and
+//   Reduced Computational Overhead in Gaussian Process Accelerated Saddle Point
+//   Searches," ChemPhysChem, Nov. 2025, doi: 10.1002/cphc.202500730.
+void eonc::geometry::projectOutRotTrans(Eigen::VectorXd &step,
+                                        const AtomMatrix &positions) {
+  for (const auto &e : orthonormalized(shiftsAndTurns(positions))) {
     step -= step.dot(e) * e;
   }
 }
