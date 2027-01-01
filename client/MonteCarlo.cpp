@@ -11,9 +11,9 @@
 */
 #include "eon/MonteCarlo.h"
 
+#include "eon/SafeMath.h"
 #include <cmath>
 #include <stdexcept>
-#include "eon/SafeMath.h"
 
 namespace eonc {
 
@@ -56,7 +56,8 @@ void MonteCarlo::run(int numSteps, double temperature, double stepSize) {
     bool accept = de <= 0.0;
     if (!accept) {
       const double arg = -de / (kB * temperature);
-      accept = (arg >= -50.0) && (eonc::rng::randomDouble() < eonc::safemath::exp(arg));
+      accept = (arg >= -50.0) &&
+               (eonc::rng::randomDouble() < eonc::safemath::exp(arg));
     }
     if (accept) {
       ++accepts;

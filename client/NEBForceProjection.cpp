@@ -12,10 +12,10 @@
 #include "eon/NEBForceProjection.h"
 #include "eon/HelperFunctions.h"
 
+#include "eon/SafeMath.h"
 #include <algorithm>
 #include <cmath>
 #include <stdexcept>
-#include "eon/SafeMath.h"
 
 namespace eonc::neb {
 
@@ -79,9 +79,10 @@ AtomMatrix computeDNEB(const AtomMatrix &forceSpring, const AtomMatrix &tangent,
         matDot(forceSpringPerp, forcePerpNormalized) * forcePerpNormalized;
 
     if (useSwitching) {
-      double switching = 2.0 / eonc::helpers::pi *
-                         eonc::safemath::atan(forcePerpNorm * forcePerpNorm /
-                                   (forceSpringPerpNorm * forceSpringPerpNorm));
+      double switching =
+          2.0 / eonc::helpers::pi *
+          eonc::safemath::atan(forcePerpNorm * forcePerpNorm /
+                               (forceSpringPerpNorm * forceSpringPerpNorm));
       dneb *= switching;
     }
     return dneb;

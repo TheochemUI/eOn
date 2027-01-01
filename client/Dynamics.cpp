@@ -14,9 +14,9 @@
 #include "eon/PathIntegral.h"
 #include "eon/Tunneling.h"
 
+#include "eon/SafeMath.h"
 #include <cmath>
 #include <stdexcept>
-#include "eon/SafeMath.h"
 
 namespace eonc {
 

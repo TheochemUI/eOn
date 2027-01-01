@@ -18,9 +18,9 @@
 #include <memory>
 #include <stdexcept>
 
+#include "eon/SafeMath.h"
 #include <algorithm>
 #include <cmath>
-#include "eon/SafeMath.h"
 
 namespace eonc {
 

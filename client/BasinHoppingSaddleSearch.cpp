@@ -12,9 +12,9 @@
 #include "eon/BasinHoppingSaddleSearch.h"
 #include "eon/MinModeSaddleSearch.h"
 #include "eon/NudgedElasticBand.h"
+#include "eon/SafeMath.h"
 #include <cmath>
 #include <cstddef>
-#include "eon/SafeMath.h"
 
 namespace eonc {
 

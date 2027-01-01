@@ -20,6 +20,7 @@
 
 #include "magic_enum/magic_enum.hpp"
 
+#include "eon/SafeMath.h"
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -28,7 +29,6 @@
 #include <numbers>
 #include <sstream>
 #include <stdexcept>
-#include "eon/SafeMath.h"
 
 namespace eonc {
 namespace {

@@ -346,7 +346,8 @@ void ImprovedDimer::compute(std::shared_ptr<Matter> matter,
 
       // Trial rotation to phi_prime
       x0_r = x0->getPositionsV();
-      tau_prime = tau * eonc::safemath::cos(phi_prime) + theta * eonc::safemath::sin(phi_prime);
+      tau_prime = tau * eonc::safemath::cos(phi_prime) +
+                  theta * eonc::safemath::sin(phi_prime);
       tau_prime = eonc::safemath::safe_normalized(tau_prime);
       x1_rp = x0_r + tau_prime * delta;
 
@@ -384,7 +385,8 @@ void ImprovedDimer::compute(std::shared_ptr<Matter> matter,
       statsAngle = phi_min * (180.0 / eonc::helpers::pi);
 
       // Apply optimal rotation
-      tau = tau * eonc::safemath::cos(phi_min) + theta * eonc::safemath::sin(phi_min);
+      tau = tau * eonc::safemath::cos(phi_min) +
+            theta * eonc::safemath::sin(phi_min);
       tau = eonc::safemath::safe_normalized(tau);
       x1_r = x0_r + tau * delta;
 
@@ -404,11 +406,13 @@ void ImprovedDimer::compute(std::shared_ptr<Matter> matter,
 
       // Interpolate g1 at phi_min from g1 and g1_prime (saves one force call)
       double sin_pp = eonc::safemath::sin(phi_prime);
-      g1 = g1 * eonc::safemath::safe_div(eonc::safemath::sin(phi_prime - phi_min), sin_pp,
-                                         0.0) +
-           g1_prime * eonc::safemath::safe_div(eonc::safemath::sin(phi_min), sin_pp, 0.0) +
+      g1 = g1 * eonc::safemath::safe_div(
+                    eonc::safemath::sin(phi_prime - phi_min), sin_pp, 0.0) +
+           g1_prime * eonc::safemath::safe_div(eonc::safemath::sin(phi_min),
+                                               sin_pp, 0.0) +
            g0 * (1.0 - eonc::safemath::cos(phi_min) -
-                 eonc::safemath::sin(phi_min) * eonc::safemath::tan(phi_prime * 0.5));
+                 eonc::safemath::sin(phi_min) *
+                     eonc::safemath::tan(phi_prime * 0.5));
 
       statsTorque = eonc::safemath::safe_div(F_R.norm(), 2.0 * delta, 0.0);
       statsRotations += 1;

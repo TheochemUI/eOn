@@ -11,10 +11,10 @@
 */
 #include "eon/SolidStateNEB.h"
 
+#include "eon/SafeMath.h"
 #include <algorithm>
 #include <cmath>
 #include <stdexcept>
-#include "eon/SafeMath.h"
 
 namespace eonc::neb {
 namespace {

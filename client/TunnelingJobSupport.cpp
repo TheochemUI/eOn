@@ -18,11 +18,11 @@
 #include <Eigen/QR>
 #include <Eigen/SVD>
 
+#include "eon/SafeMath.h"
 #include <algorithm>
 #include <cmath>
 #include <limits>
 #include <stdexcept>
-#include "eon/SafeMath.h"
 
 namespace eonc {
 namespace {
