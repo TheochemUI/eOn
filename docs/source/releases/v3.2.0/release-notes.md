@@ -21,11 +21,11 @@ What this means in practice:
   through it are the ones to check.
 - Reading older spec-2 files is unaffected; the change is on the write side.
 
-## Constraints are stored per Cartesian axis
+## Constraints are stored per Cartesian direction
 
 `Matter` holds the CON column-4 bitmask as an `N x 3` matrix rather than one
-flag per atom, and `getFree()` derives the optimizer mask per axis instead of
-broadcasting. A slab or reaction coordinate fixed along one axis keeps the two
+flag per atom, and `getFree()` derives the optimizer mask per coordinate instead of
+broadcasting. A slab or reaction coordinate fixed along one direction keeps the two
 degrees of freedom it declared free.
 
 This depends on readcon 0.14.5: the 0.13 decoder read column-4 value 1 as
@@ -33,7 +33,7 @@ fully fixed, so an x-only constraint could not survive a write and read
 (readcon-core #24, fixed in #25). eOn 3.2.0 round-trips every mask value.
 
 `getFixed(atom)` keeps its whole-atom meaning and now answers 1 only when all
-three axes are fixed. Code branching on it for a partially constrained atom
+three coordinates are fixed. Code branching on it for a partially constrained atom
 sees a different answer than it did in 3.1.x.
 
 ## Movie writers no longer grow quadratically
@@ -42,7 +42,7 @@ Appending a frame to a `.con` serializes that frame and concatenates it
 instead of reading and rewriting the whole file. An N-frame trajectory costs N
 frame writes rather than N(N+1)/2. `dynamics.con`, `movie.con` and the basin
 hopping trial movies are the visible beneficiaries. Output bytes are
-unchanged. Gzip and zstd targets keep the rewrite path, because a compressed
+unchanged. Gzip and zstd targets keep the rewrite path; a compressed
 member cannot be extended in place.
 
 ## External-program potentials check their IO
@@ -79,7 +79,7 @@ correctly. Requires rgpot carrying `ForceBatch`.
 CI before, which is why several of the fixes in this release are for defects
 that existed for some time: `test_one_pt` died at collection on a shell
 builtin, and `min_mode_method = gprdimer` in a build without `-Dwith_gprd`
-silently fell through to ImprovedDimer and reported a nonnegative-mode abort
+fell through to ImprovedDimer without warning and reported a nonnegative-mode abort
 rather than refusing.
 
 ## Upgrade checklist

@@ -21,7 +21,7 @@ cut has one place to link from the GitHub Release and feedstock PR.
 Potential type **`RGPOT`** (build with `-Dwith_rgpot=true`) runs
 [rgpot](https://github.com/OmniPotentRPC/rgpot)'s `NWChemPot` / `CPMDPot`
 frontends inside `eonclient` and `dlopen`s the `libnwchemc` / `libcpmdc`
-engine libraries -- no sockets, no potserv. Configuration lives in the
+engine libraries, without sockets or potserv. Configuration lives in the
 `[RgpotPot]` INI section and the matching Python `RgpotPot` schema model
 (backend, basis/theory/scf_type for NWChem, functional/cutoff_ry for CPMD,
 charge, multiplicity, engine paths, input_block). Engine-path environment

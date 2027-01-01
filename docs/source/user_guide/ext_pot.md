@@ -79,7 +79,7 @@ with Path("from_extpot_to_eon").open("w") as output:
         output.write(" ".join(f"{value:.15g}" for value in force) + "\n")
 ```
 
-Create `pos.con`, with one silicon atom at (1, 0, 0) Angstrom in a 20 Angstrom
+Create `pos.con`, with one silicon atom at (1, 0, 0) Å in a 20 Å
 cube. The two blank lines between the cell angles and component count are
 part of this structure format:
 
@@ -115,7 +115,7 @@ cat results.dat
 ```
 
 The `potential_energy` result is **0.5 eV**. The wrapper returns one force,
-**(-1, 0, 0) eV/Angstrom**. This potential is a protocol demonstration:
+**(-1, 0, 0) eV/Å**. This potential is a protocol example:
 its origin is fixed and it does not model periodic interatomic interactions.
 The exact result-file formatting depends on the installed eOn release.
 
@@ -214,7 +214,7 @@ Replace the paths, module names, pseudopotential mapping and ranks with
 the actual CPMD installation. The executable and licensed pseudopotentials
 are supplied by your group, not downloaded by Pixi. Every element in the
 structure needs a mapping in `CPMD_PP`. Its third field is CPMD's
-angular-momentum/options line; the wrapper uses Kleinman–Bylander
+angular-momentum/options line; the wrapper uses Kleinman-Bylander
 pseudopotentials.
 
 Leave `CPMD_MODULES=''` on a workstation where the compatible runtime is
@@ -278,8 +278,8 @@ pixi run uv run --script xyz_to_con.py /absolute/path/input.xyz /tmp/input.con
 
 Set `XYZ_FRAME=-1` for the last frame, or a zero-based nonnegative frame
 index. `XYZ_UNITS=angstrom` is the default; `XYZ_UNITS=bohr` converts
-coordinates and a metadata cell to Angstrom. An explicit
-`CELL_ANGSTROM='9.984 19.968 14.976'` is always in Angstrom. Edit these
+coordinates and a metadata cell to Å. An explicit
+`CELL_ANGSTROM='9.984 19.968 14.976'` is always in Å. Edit these
 values in `.env` before launching.
 
 A positive cell in extended XYZ metadata is preserved unless
@@ -369,7 +369,7 @@ directory in the environment variable `EON_EXTPOT_RUN_DIR`.
 
 ### Input file (`from_eon_to_extpot`)
 
-Positions and box vectors are in Angstrom. The first three lines are the
+Positions and box vectors are in Å. The first three lines are the
 3x3 box matrix (one lattice vector per row, tab-separated).
 Each subsequent line contains one atom: `atomic_number  x  y  z`
 (tab-separated, double precision).
@@ -385,7 +385,7 @@ box_20  box_21  box_22
 ### Output file (`from_extpot_to_eon`)
 
 The first line is the total energy in eV (scalar).
-Each subsequent line contains the force on one atom in eV/Angstrom: `fx  fy  fz`
+Each subsequent line contains the force on one atom in eV/Å: `fx  fy  fz`
 (space-separated). The atom order must match the input.
 
 ```
@@ -413,7 +413,7 @@ configuration into per-job scratch directories. Use **absolute paths** for
 ### Units and force sign
 
 The external interface expects the **total energy in eV**, positions and box
-vectors in **Angstrom**, and forces in **eV/Angstrom**. For CPMD:
+vectors in **Å**, and forces in **eV/Å**. For CPMD:
 
 ```text
 energy_eV       = energy_Hartree * 27.211386245988
@@ -422,7 +422,7 @@ force           = -gradient
 ```
 
 The last line applies when the source quantity is an energy gradient.
-CPMD's `GEOMETRY` columns 4–6 already contain the ionic **force** `fion`:
+CPMD's `GEOMETRY` columns 4-6 already contain the ionic **force** `fion`:
 convert the units without negating them. Returning a positive gradient as
 a force drives minimization uphill. The header `GRADIENTS (-FORCES)` in
 the printed CPMD table does not change what `fion` contains.

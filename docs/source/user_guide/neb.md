@@ -28,8 +28,8 @@ Please cite the eOn Zenodo record {cite:p}`neb-goswamiTheochemUIEOn2026` and
 
 ```{tip}
 **Python API.** Prefer {doc}`pyeonclient` for in-process NEB: build a
-`list[Matter]` from ASE images, then `NudgedElasticBand(path, params, pot).compute()`
-— same shape as ASE's `NEB` + `LBFGS`, without a workdir.
+`list[Matter]` from ASE images, then `NudgedElasticBand(path, params, pot).compute()`,
+matching the shape of ASE's `NEB` + `LBFGS` without a workdir.
 
 For a full walkthrough (ASE NEB vs eOn energy-weighted springs + OCI dimer), see
 the [atomistic-cookbook PET-MAD example](https://atomistic-cookbook.org/examples/eon-pet-neb/eon-pet-neb.html).
@@ -220,7 +220,7 @@ While climbing is on, that image stays put while its energy is above both neighb
 
 An rgsaddle session climbs with the highest interior image and picks it again
 at every evaluation. On a fixed-cell band that image climbs below a higher
-endpoint as well, because a saddle lies between it and an endpoint that is a
+endpoint as well; a saddle lies between it and an endpoint that is a
 minimum. The session keeps the spring on it when an endpoint at or above it is
 not a minimum: when the force on that endpoint, along the vector to its
 neighbour image, is larger than `converged_force`. A solid-state session wants
@@ -351,8 +351,8 @@ to the same path. See the reference case below for one that does not.
 
 `client/unit_tests/SolidStateBainTest.cpp` runs the band on a transformation
 whose saddle is known without a band. The case is the Bain path from bcc to
-fcc of LJ (u0 1 eV, psi 1 Angstrom), switched to zero over [2.0, 2.2]
-Angstrom. Both atoms of the body-centred tetragonal cell diag(a, a, c) sit on
+fcc of LJ (u0 1 eV, psi 1 Å), switched to zero over [2.0, 2.2]
+Å. Both atoms of the body-centred tetragonal cell diag(a, a, c) sit on
 inversion centres, so the atomic force vanishes at any cell. A relaxed scan of
 the energy over c/a (`validation/bain_lj_reference.py` in rgsaddle, spacing
 2.5e-4) puts the saddle at c/a 1.09331985, 0.0590356373 eV/atom above bcc.
@@ -482,7 +482,7 @@ from the first step, without `ew_trigger`. `[SOAP NEB] max_move` caps the
 step in place of `[Optimizer] max_move`. `opt_method` is `lbfgs`, `fire` or
 `xtsci`. The job refuses `elastic_band`, `doubly_nudged`, `onsager_machlup`,
 `geometric_spring`, `old_tangent`, `band_precon`, `band_stepper`, `ci_mmf`,
-`zoom_neb` and `solid_state`, and an atom that is fixed on one or two axes.
+`zoom_neb` and `solid_state`, and an atom that is fixed along one or two Cartesian coordinates.
 
 GFN2-xTB gives the same saddle on both bands:
 

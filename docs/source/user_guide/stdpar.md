@@ -30,7 +30,7 @@ PGICompiler has `get_pic_args` and no `get_pie_args`, so Highway's
 on `nvidia_hpc`/`pgi`. The PGI linker also has no `link_whole`, so the
 configure must be `-Ddefault_library=static`. The login-node probe needs
 `libatomic.so.1` from GCCcore on `LD_LIBRARY_PATH`. Put the build dir on
-a local disk: NFS home on Elja stamps files ~100 s in the future and
+a local disk: NFS home on Elja sets file timestamps ~100 s in the future and
 Meson then refuses `coredata.dat`.
 
 The default GPU arch list is `cc80,cc90` (A100 and H100, the Snellius/Elja

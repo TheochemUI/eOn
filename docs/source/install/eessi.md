@@ -32,7 +32,7 @@ module load EESSI-extend
 
 Some sites set `LMOD_EXACT_MATCH=yes`; Snellius is one. A short name then fails with "These module(s) or extension(s) exist but cannot be loaded". Use full names, such as `EESSI-extend/2026.06-easybuild`, or run `export LMOD_EXACT_MATCH=no` before the loads on this page.
 
-A user prefix sets `EASYBUILD_UMASK` to `077`. Lmod, running as root, then reports the new module as unknown, because the module directory is not searchable by others. Pass `--umask=022` on every `eb` command.
+A user prefix sets `EASYBUILD_UMASK` to `077`. Lmod, running as root, then reports the new module as unknown; the module directory is not searchable by others. Pass `--umask=022` on every `eb` command.
 
 A shell with nounset (`set -u`) aborts during this load. `EESSI-extend` reads `LD_LIBRARY_PATH`, and the stack leaves that variable unset. Load the module with nounset off.
 

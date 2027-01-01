@@ -3,7 +3,7 @@
 `libeon_relax_engine` lets a host that owns a surface, such as a
 Gaussian-process model, run eOn's nudged elastic band or saddle search
 against that surface. The host supplies energies, forces and variances
-for a batch of images. eOn owns the band, the optimizer and the
+for a batch of images. eOn manages the band, the optimizer and the
 convergence logic. Each image's cell is passed back in row-major order,
 the same layout the host stored, including when the image is not
 periodic. `eon_relax_run` reports `MAX_UNCERTAINTY` when any image
@@ -24,7 +24,7 @@ engine, here the host calls eOn.
 `RelaxEngineParams` lives in `schema/eon_relax_engine.capnp`. Its `kind`
 field is `neb` or `saddle`, and `NebParams` and `SaddleParams` carry
 the image count, iteration cap and force tolerance. `surfaceEpoch`
-tells the engine which generation of the host surface the call belongs
+tells the engine which generation of the host potential the call belongs
 to.
 
 Return values are three-valued. Zero means the call completed and the

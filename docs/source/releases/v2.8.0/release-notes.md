@@ -22,8 +22,8 @@ interfaces, and a Meson build that runs on Linux, macOS, and Windows.
     current models from the [metatensor
     ecosystem](https://docs.metatensor.org/latest/index.html).
     ([\#201](https://github.com/theochemui/eongit/issues/201))
-  * **Expanded Potential Interfaces**: Drastically increased interoperability by
-    adding direct interfaces for a wide range of popular computational chemistry
+  * **Expanded Potential Interfaces**: Increased interoperability by
+    adding direct interfaces for five computational chemistry
     packages:
       * **NWChem**: High-performance, socket-based interface for large-scale
         calculations. ([\#244](https://github.com/theochemui/eongit/issues/244))

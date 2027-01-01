@@ -213,8 +213,8 @@ energy, use the preceding optimized band to seed the search and extend it
 along the reaction path far enough to bracket the new turning surfaces.
 
 The following entries supplement `initial_path` and `energy` in the
-molecular job. They express the paper’s dimensionless-action controls
-using a reference mass of 1 amu and eOn’s default `hbar = 0.06466`.
+molecular job. They express the paper's dimensionless-action controls
+using a reference mass of 1 amu and eOn's default `hbar = 0.06466`.
 Section II.B aligns each molecular image with its preceding neighbor
 by a mass-weighted rigid fit. eOn does the same when `molecular = true`.
 Releases up to 3.9.0 need `adjacent_alignment = true` for it, so the example
@@ -256,7 +256,7 @@ at 0.05 eV below the barrier.
 
 For a frozen Cu substrate with two mobile hydrogen atoms of mass
 1.00793 amu, the paper uses a spring of 20 Å⁻² and an endpoint coefficient
-of 1000 eV⁻¹ Å⁻¹ for the dimensionless action. With eOn’s default
+of 1000 eV⁻¹ Å⁻¹ for the dimensionless action. With eOn's default
 `hbar`, the corresponding inputs for projected velocity Verlet are
 
 ```ini
@@ -290,7 +290,7 @@ when an electronic-structure calculation starts from a different orbital
 guess. If both endpoint energies are at or above the target, rginstanton
 treats the input as a prepared band and relaxes its endpoints toward
 the turning surfaces. If one end is above and the other below, the
-prepared-band restart requires both gaps to fit within the solver’s
+prepared-band restart requires both gaps to fit within the solver's
 energy roundoff tolerance. A seed extending below the target on both
 sides lets the solver locate both crossings around the barrier.
 
@@ -356,7 +356,7 @@ The fields `temperature_K` and `tau_over_beta` give the temperature and
 the bead's imaginary time as a fraction of the full period.
 The second-line JSON records the energy gradients of the mobile atoms at
 those coordinates, in the order of their CON atom IDs. Returning replicas
-repeat their outbound partner’s coordinates exactly. The image-Hessian
+repeat their outbound partner's coordinates exactly. The image-Hessian
 rate requests all bead gradients and an rgpot cache can serve the repeated
 geometries. The direct bead-Hessian rate reuses its outbound measurements. The diagnostic
 uses the potential evaluations already counted in the rate.

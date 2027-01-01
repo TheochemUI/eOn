@@ -2,14 +2,14 @@
 
 > User guide for the eOn algorithms and job types, and the config.ini section schemas.
 
-The pages below are the user guide. Each JSON Schema file is the copy of record
+These pages form the user guide. Each JSON Schema file is the copy of record
 for one config.ini section: keys, defaults, and allowed values.
 
 ## User guide
 
 - [User guide](https://eondocs.org/user_guide/index.html): User guide for eOn: algorithms, configuration settings, and job types. Schema: [Main](https://eondocs.org/schema/main.json).
 - [pyeonclient](https://eondocs.org/user_guide/pyeonclient.html): pyeonclient Python API: Matter, min-mode (Dimer/Lanczos/Davidson), MinModeSaddleSearch, NEB, Hessian, Prefactor.
-- [Neighbor lists](https://eondocs.org/user_guide/neighbor_lists.html): Neighbor lists in eOn: linkcell cutoff pairs, vesin on an open axis, and the ASV eonclient suite.
+- [Neighbor lists](https://eondocs.org/user_guide/neighbor_lists.html): Neighbor lists in eOn: linkcell cutoff pairs, vesin on an open boundary, and the ASV eonclient suite.
 - [AiiDA (`aiida-eon`)](https://eondocs.org/user_guide/aiida.html): Run eonclient jobs under AiiDA with the aiida-eon plugin.
 - [External Potential](https://eondocs.org/user_guide/ext_pot.html): Guide to using the external potential (ext_pot) interface in eOn for wrapping arbitrary calculators via file-based communication. Schema: [Main](https://eondocs.org/schema/main.json), [Potential](https://eondocs.org/schema/potential.json).
 - [LAMMPS Potential](https://eondocs.org/user_guide/lammps_pot.html): Using LAMMPS potentials with eOn via runtime dynamic loading. Schema: [Main](https://eondocs.org/schema/main.json), [Potential](https://eondocs.org/schema/potential.json).

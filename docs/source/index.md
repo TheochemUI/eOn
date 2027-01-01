@@ -54,8 +54,8 @@ island forms after `65720` transitions in a time scale of a `ms` at `300K`.
 
 ## Interatomic interactions
 
-There are a variety of empirical potentials included with `eOn`. You can also
-use the potentials built into the LAMMPS library. `eOn` also provides an
+There are a variety of empirical potentials included with `eOn`. `eOn` also
+supports potentials built into the LAMMPS library and provides an
 interface to the VASP density functional theory code.
 
 ```{versionadded} 2.0
@@ -68,14 +68,14 @@ interface to the VASP density functional theory code.
 
 ## Getting started
 
-**Python client (pip):** install `pyeonclient` and drive Matter / NEB in-process —
+**Python client (pip):** install `pyeonclient` and drive Matter / NEB in-process;
 see [the Python API guide](user_guide/pyeonclient.md).
 
 ```{code-block} bash
 pip install pyeonclient 'rgpot>=4.0.0' 'pyeonclient[ase,metatomic]'
 ```
 
-**Full eOn (conda):** server + `eonclient` binary — see [installation](install/index.md).
+**Full eOn (conda):** server + `eonclient` binary; see [installation](install/index.md).
 
 ```{code-block} bash
 micromamba install -c conda-forge eon

@@ -36,7 +36,7 @@ Cap'n Proto messages passed into the C ABI. The `rgpot` Meson subproject is
 built with `-Dwith_eam_table=true`. The Meson wrap is the fallback, and it
 turns that option on. A CPMD run that splits ranks uses the flag in the CPMD
 section. The calculator-group entry points `cpmdc_bind_calculator` and
-`rgpot::bindCalculators` first shipped in rgpot 3.3.0.
+`rgpot::bindCalculators` were added in rgpot 3.3.0.
 
 ## Configuration
 
@@ -143,7 +143,7 @@ neighbor_skin = 1.0
 `table_path` is a LAMMPS table file. `table_format` is `funcfl` (alias `eam`),
 `setfl` (aliases `eam/alloy`, `alloy`), or `fs` (aliases `eam/fs`,
 `finnis-sinclair`). `neighbor_skin` is the Verlet skin of the pair list in
-angstrom. It changes when the list is rebuilt, not the result. Energies are in
+Å. It changes when the list is rebuilt, not the result. Energies are in
 the units of the table, eV for the LAMMPS metal files. A relative `table_path`
 is resolved against the directory of the `config.ini` it was read from when
 that file is loaded, so changing the working directory afterwards does not
@@ -205,7 +205,7 @@ device = cpu
 
 `engine_path` may point at `libuma_engine.so`. The client also reads
 `RGPOT_UMA_ENGINE`. A molecule whose `.con` file carries no cell gets a
-25 angstrom diagonal box.
+25 Å diagonal box.
 
 ## CPMD
 
@@ -233,7 +233,7 @@ grouped exit handler below. eOn loads it only under an MPI launcher,
 from `EON_RGPOT_MPI_LIBRARY`, the directory of `librgpot_pot`, or the
 linker path. rgpot finds `librgpot_mpi.so.3` the same way: from
 `RGPOT_MPI_LIBRARY`, the directory of `librgpot`, or the linker path.
-Set both variables when the libraries sit outside those directories. It builds when rgpot has MPI: the wrap with
+Set both variables when the libraries sit outside those directories. This library is built when rgpot has MPI: the wrap with
 `-Drgpot:with_mpi=enabled`, or an installed rgpot whose `rgpot.pc`
 defines `RGPOT_HAS_MPI`; eOn's `-Dwith_mpi=enabled` also builds it.
 After a failed engine call rgpot asks for `MPI_Abort` at exit, and the
@@ -461,14 +461,14 @@ own orbitals of the previous step.
 
 libcpmdc starts an SCF from stored orbitals only when they converged
 within `CPMDC_WARM_RMSD` of the new geometry: the root-mean-square
-distance per atom, 0.15 Angstrom by default. It takes the nearest stored
+distance per atom, 0.15 Å by default. It takes the nearest stored
 orbitals of any key on that group; past the limit the SCF starts from the
 deck's atomic guess. On the Si3N4 band below, neighbouring images lie
-0.47 Angstrom apart, and starting an image from its neighbour's orbitals
+0.47 Å apart, and starting an image from its neighbour's orbitals
 took 5 to 19 more SCF steps than the guess. Starting an interior image
 from an endpoint's orbitals took 31 to 283 steps, where the guess takes
 25 to 52. A band
-step moves an atom at most `max_move` (0.1 Angstrom), so an image that
+step moves an atom at most `max_move` (0.1 Å), so an image that
 returns to its own key stays inside the limit. One group (`ranks_per_image = 0`) batches as well, so the
 keys apply there too. The engine needs `cpmdc_session_select_orbitals`.
 An older libcpmdc keeps one stored copy per group, and so does rgpot

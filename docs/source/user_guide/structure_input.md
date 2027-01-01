@@ -56,7 +56,7 @@ The job writes `min.con` as before.
 2. With no cell in the file, `[Main] cell` supplies one: three numbers
    `a b c` for an orthorhombic box, or nine for the lattice vectors as rows.
    `[Main] pbc` (default `true`) sets periodicity.
-3. With neither, eOn logs a warning that names the file and these keys, then
+3. With neither, eOn logs a warning listing the file and these keys, then
    builds a non-periodic orthorhombic box around the atoms with
    `[Main] default_vacuum` (default 10 Å) on every side and shifts the atoms
    into it.

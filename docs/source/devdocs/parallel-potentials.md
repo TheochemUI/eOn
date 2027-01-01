@@ -57,7 +57,7 @@ image via `makePotential()`. Needed for potentials where:
 
 Examples:
 - **LJ, Morse, EAM-Al**: `RgpotAdapter` over the rgpot kernel. Each image
-  owns the kernel's pair list.
+  holds its own kernel pair list.
 - **XTB**: `RgpotAdapter` over `rgpot::XTBPot`. The kernel's caps are
   per-instance, so `isThreadSafe()` is false and `needsPerImageInstance()`
   is true. Each image owns its own xtb handles.

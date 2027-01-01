@@ -74,7 +74,7 @@ process wrote and nobody touched since are extended without a re-parse.
 `eonc::io::resetConAppendState()` drops that bookkeeping for a file replaced
 with same-sized content inside one filesystem timestamp tick.
 
-Gzip and zstd targets keep the read-all-and-rewrite path, because the writer
+Gzip and zstd targets keep the read-all-and-rewrite path; the writer
 does not open them for appending.
 
 NEB path writers use a small helper wrapper so that per-image metadata stays
@@ -121,11 +121,11 @@ the C++ client for trajectory outputs and downstream visualization tooling.
 
 ## Fixed-atom column bitmask (`con_spec_version >= 2`)
 
-Classic (spec-1) `.con` files store a binary flag in column 4: `0` for free and
+Classic (spec-1) `.con` files store a binary flag in column 4: `0` for unfixed and
 `1` for all three coordinates fixed. Under `con_spec_version >= 2` (signaled by
-a JSON object on line 2), column 4 is a 3-bit xyz bitmask:
+a JSON object in the second header line), column 4 is a 3-bit xyz bitmask:
 
-| Value | Binary | Fixed axes | Meaning |
+| Value | Binary | Fixed coordinates | Meaning |
 | --- | --- | --- | --- |
 | `0` | `000` | none | free atom |
 | `1` | `001` | `x` | x-only fixed (y and z remain free) |
@@ -203,7 +203,7 @@ and `client/meson.build` asks for `>=0.27.4` on both resolution paths.
 `pyproject-pyeonclient.toml`, `pixi.toml` and `environment.yml` ask for
 `>=0.27.4,<0.28`.
 
-The bounds keep the two sides on one CON version, because a CON file goes both
+The bounds keep the two sides on one CON version; a CON file goes both
 ways: the client reads the `pos.con` of the server, and the server reads the
 results of the client. The wrap and readcon 0.27 write version 4. A
 newer readcon can write a version that the wrap refuses. Move the bound in

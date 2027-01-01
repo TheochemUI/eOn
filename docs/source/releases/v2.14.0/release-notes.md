@@ -57,7 +57,7 @@ namelist filename. Empty (the default) preserves the post
 and every parameter comes from the eOn INI. Setting `filin` to a
 path wires that file into pARTn setup; eOn now checks the file
 exists up front and aborts with a clear message before `setup_artn`
-runs, instead of letting the failure hide inside pARTn's generic
+runs, instead of reporting only pARTn's generic
 `ERR_FILE` code.
 
 See the [ARTn user guide](project:../../user_guide/artn.md).

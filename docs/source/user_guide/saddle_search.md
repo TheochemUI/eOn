@@ -19,7 +19,7 @@ started in the right part of configuration space.
 
 ### Epicenters and Weight-Based Selection
 
-Each saddle search begins by choosing an **epicenter** — a single atom around
+Each saddle search begins by choosing an **epicenter**: a single atom around
 which the initial displacement is constructed. The epicenter is selected
 probabilistically from several strategies, each controlled by a relative weight:
 
@@ -28,7 +28,7 @@ probabilistically from several strategies, each controlled by a relative weight:
 | `displace_random_weight`               | Pick any atom at random                                        |
 | `displace_least_coordinated_weight`    | Pick an atom with the lowest coordination number               |
 | `displace_not_FCC_HCP_weight`          | Pick an atom whose local environment is neither FCC nor HCP    |
-| `displace_under_coordinated_weight`    | Pick an atom with coordination ≤ `displace_max_coordination`   |
+| `displace_under_coordinated_weight`    | Pick an atom with coordination <= `displace_max_coordination`  |
 | `displace_listed_atom_weight`          | Pick an atom from `displace_atom_list`                         |
 | `displace_listed_type_weight`          | Pick an atom whose type is in `displace_type_list`             |
 
@@ -76,16 +76,16 @@ The `client_displace_type` option selects how the **client** (C++ code) picks
 the epicenter when the displacement is performed client-side rather than by the
 server:
 
-- `random` — uniform random atom
-- `last_atom` — the last atom in the configuration
-- `least_coordinated` — the atom with the fewest neighbours
-- `not_fcc_hcp_coordinated` — an atom whose local structure is neither FCC nor HCP
-- `listed_atoms` — pick via `listedAtomEpiCenter` from `displace_atom_list`
+- `random`: uniform random atom
+- `last_atom`: the last atom in the configuration
+- `least_coordinated`: the atom with the fewest neighbours
+- `not_fcc_hcp_coordinated`: an atom whose local structure is neither FCC nor HCP
+- `listed_atoms`: pick via `listedAtomEpiCenter` from `displace_atom_list`
   (CON file-order, remapped; lone `-1` is every free atom) and apply a
   `displace_radius` / `displace_magnitude` kick. No server displacement
   file needed. `random`, `last_atom`, and `least_coordinated` use the
   same client helper.
-- `load` — read the displaced structure from `displacement.con` and the start
+- `load`: read the displaced structure from `displacement.con` and the start
   direction from `direction.dat`, the two files the server writes. Without
   `direction.dat`, or with one that moves no free atom, the search starts
   along the displacement from `pos.con` to `displacement.con`.
@@ -135,7 +135,7 @@ the classical dimer angle.
 `min_mode_method = gprdimer` runs the Gaussian process dimer of
 {cite:t}`ss-goswamiEfficientImplementationGaussian2025`, with the adaptive
 pruning of {cite:t}`ss-goswamiAdaptivePruningIncreased2025b` under `use_prune`.
-It builds from a checkout of gpridge in `subprojects/gpr_optim`;
+This method builds from a checkout of gpridge in `subprojects/gpr_optim`;
 {doc}`../install/index` has the commands and the revision. Under
 `-Dwith_gprd=auto` (the default) a Linux build links a checkout that
 configures and leaves the dimer off otherwise. `-Dwith_gprd=enabled` stops
@@ -253,7 +253,7 @@ The refinement follows these rules.
   It updates the model with the TS-BFGS update (a Broyden-Fletcher-Goldfarb-Shanno variant for transition states).
 - Only free atoms move.
   A fixed coordinate of a partly fixed atom keeps its starting value.
-  There is no projection of rigid-body motion, because a periodic cell or a slab with fixed atoms has none to remove.
+  There is no projection of rigid-body motion; a periodic cell or a slab with fixed atoms has none to remove.
 - The refinement stops when the max-atom force is at most `prfo_refine_force`, or after `prfo_refine_max_iterations` steps.
   At the pinned rgsaddle each step costs one force call.
   rgsaddle 0.3.2 also spends force calls on Hessian-vector products when it refreshes its curvature estimate, so some steps cost three.

@@ -98,6 +98,6 @@ Contributing fragment: `docs/newsfragments/343.dev.md` (release-process PR).
 1. Pre-release checks in {doc}`/devdocs/release` §1 (CI green, fragments, cookbook if
    blocking, incomplete-`2.14.0` decision recorded).
 2. `cog bump --version 2.15.0` (or `--auto` if commit log warrants) on `main`.
-3. `git push origin main --follow-tags` → `release.yml` (from `ci/gha/release.ncl`).
+3. `git push origin main --follow-tags` -> `release.yml` (from `ci/gha/release.ncl`).
 4. Feedstock PR with `eon-v2.15.0.tar.xz` sha256 (template in process PR scratch /
    release.md §4).

@@ -1,4 +1,4 @@
-# eOn — Full Reference
+# eOn: Full Reference
 
 > Long-timescale atomic dynamics, transition-state search, nudged elastic band, ring-polymer instanton, adaptive kinetic Monte Carlo (aKMC), and `pyeonclient` Python bindings.
 

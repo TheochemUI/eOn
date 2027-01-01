@@ -14,4 +14,4 @@ See monorepo `CHANGELOG.md` section 2.17.0 for the full fragment list.
 | pyeonclient | 0.3.2 | `pyeonclient-v0.3.2` |
 | eon / eon-akmc | 2.17.0 | `v2.17.0` |
 
-Publish order: eon-schema → pyeonclient → monorepo fat tag.
+Publish order: eon-schema -> pyeonclient -> monorepo fat tag.

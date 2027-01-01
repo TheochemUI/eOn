@@ -62,8 +62,8 @@ uvx --from "asv-spyglass @ git+https://github.com/HaoZeke/asv_spyglass.git@enh-m
 ```
 
 ASV auto-discovers the `benchmarks.json` metadata file from the results
-directory; it supplies units and parameter names. You can also export a single
-result to a DataFrame:
+directory; it supplies units and parameter names. Export a single
+result to a DataFrame with:
 
 ```bash
 uvx asv-spyglass to-df .asv/results/$MACHINE/<hash>*.json --csv results.csv

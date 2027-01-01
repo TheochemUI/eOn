@@ -8,9 +8,8 @@ myst:
 # Tracking changes
 
 `towncrier` is used to automate the generation and maintenance of the
-`CHANGELOG.md` file. This ensures that all changes are properly attributed and
-formatted, creating a consistent and readable history of the project's
-evolution.
+`CHANGELOG.md` file. Every change is attributed and formatted consistently
+in the project's history.
 
 ## Usage
 

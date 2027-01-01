@@ -1,7 +1,7 @@
 ---
 myst:
   html_meta:
-    "description": "Neighbor lists in eOn: linkcell cutoff pairs, vesin on an open axis, and the ASV eonclient suite."
+    "description": "Neighbor lists in eOn: linkcell cutoff pairs, vesin on an open boundary, and the ASV eonclient suite."
     "keywords": "eOn, linkcell, vesin, neighbor list, ASV, Morse, LJ, rgpot"
 ---
 
@@ -9,19 +9,19 @@ myst:
 
 A periodic cutoff list is
 [linkcell](https://github.com/d-SEAMS/linkcell) `pairs_within`: one row
-per atom-image, with the caller's shift. An open axis uses
-[vesin](https://luthaf.fr/vesin/), which accepts per-axis periodicity.
+per atom-image, with the caller's shift. An open boundary uses
+[vesin](https://luthaf.fr/vesin/), which accepts per-direction periodicity.
 `knearest` is the k-nearest list.
 
 ## Layers
 
 | Layer | API | Backend |
 |-------|-----|---------|
-| Python server geometry | `eon.geometry.neighbors.neighbor_list` | `linkcell.pairs_within` when every axis is periodic; vesin when one is open |
+| Python server geometry | `eon.geometry.neighbors.neighbor_list` | `linkcell.pairs_within` when every direction is periodic; vesin when one is open |
 | Process-atom shells / displace | `eon.atoms` / `get_process_atoms` | same |
 | Classical C++ pair pots (LJ, Morse, LJCluster, ZBL) | `rgpot::nlist` in [rgpot](https://github.com/OmniPotentRPC/rgpot) | linkcell and minimage, opened by `librgpot` at run time |
 | Metatomic | pot-local call into vesin C | same `libvesin` / vendored TU |
-| External engines (LAMMPS, VASP, ASE, …) | engine-owned | engine NL |
+| External engines (LAMMPS, VASP, ASE, ...) | engine-owned | engine NL |
 | Fortran pots (SW, EDIP, Lenosky, EAM-Al, CuH2, FeHe, Tersoff, TIP4P-H) | `rgpot_neighbors`, CSR full-list table in rgpot | linkcell and minimage, opened by `librgpot` at run time |
 
 ## Python
@@ -76,7 +76,7 @@ opens both libraries at run time: from `RGPOT_LINKCELL_LIBRARY` and
 holds `librgpot`. An eOn build puts both there. The search lists every periodic
 image within the cutoff, so a cell may be smaller than twice the cutoff.
 
-`eonc::VesinNeighbors` (vesin convention `r_ij = r_j − r_i + S·H`) is the RAII
+`eonc::VesinNeighbors` (vesin convention `r_ij = r_j - r_i + S * H`) is the RAII
 wrapper for consumers that need vesin's own buffers:
 
 ```cpp
@@ -110,8 +110,8 @@ Wall-clock timing for client changes goes through the ASV suite under
 
 1. PR: the `Benchmark PR` workflow builds `eonclient` at the base SHA and the
    head SHA with the PR's `benchmarks/` tree, runs
-   `asv run --set-commit-hash … --quick`, then asv-perch comments the
-   `main`→PR comparison.
+   `asv run --set-commit-hash ... --quick`, then asv-perch comments the
+   `main` -> PR comparison.
 2. `main`: the `ASV dashboard` workflow restores the orphan branch
    `asv-results`, runs history, and publishes with asv-tachyon to
    [eondocs.org/bench](https://eondocs.org/bench/) and

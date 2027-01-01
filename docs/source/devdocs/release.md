@@ -50,7 +50,7 @@ python3 scripts/release_assert.py 2.14.0 --notes /tmp/release_notes.md
 | [cocogitto](https://docs.cocogitto.io) (`cog`) 7+ | Bump, version commit, annotated tag |
 | [towncrier](https://towncrier.readthedocs.io) | `CHANGELOG.md` from `docs/newsfragments/` |
 | `scripts/release_assert.py` | Lockstep + optional CHANGELOG section check (rgpot `potctl release assert` analogue) |
-| `.github/workflows/release.yml` | On `v*`: `release_assert` → tarball → GH release → PyPI (stable only) |
+| `.github/workflows/release.yml` | On `v*`: `release_assert` -> tarball -> GH release -> PyPI (stable only) |
 | `.github/workflows/release-prepare.yml` | Advisory dry-run on PRs / `workflow_dispatch` |
 | `.github/workflows/towncrier.yml` | `towncrier check` when listed paths change |
 | `SECURITY.md` | Supported versions + report path |
@@ -60,10 +60,10 @@ python3 scripts/release_assert.py 2.14.0 --notes /tmp/release_notes.md
 
 Release-related Actions workflows are **authored in Nickel** under `ci/gha/` and
 exported to `.github/workflows/` (same contract as rgpot's `ci/gha/workflow.ncl`
-→ `build.yml`; eOn applies it to **release** workflows since we do not yet own
+-> `build.yml`; eOn applies it to **release** workflows since we do not yet own
 a combinatorial build matrix in Nickel). Internal write-up context:
 rgpot `release_process_v1.2.0_lockstep_potctl_cog_towncrier.org` (Nickel section:
-matrix is Nickel-owned; release publish can stay YAML in rgpot — here release
+matrix is Nickel-owned; release publish can stay YAML in rgpot, while here release
 publish is Nickel-owned so the process PR cannot drift from hand-edited YAML).
 
 | Nickel | Generated (commit the Nickel source and the YAML together) |
@@ -88,7 +88,7 @@ Do once per GitHub repo (Settings):
 
 | Secret / config | Used by |
 |-----------------|---------|
-| `PYPI_API_TOKEN` or trusted publisher (PyPI → GitHub, environment `release`) | `release.yml` job `pypi` |
+| `PYPI_API_TOKEN` or trusted publisher (PyPI -> GitHub, environment `release`) | `release.yml` job `pypi` |
 | Optional environment `release` with required reviewers | Required reviewers before publish |
 | GPG/signing keys on maintainer machines | Prefer `git tag -s` / signed commits. GHA signing is a separate channel. |
 
@@ -122,7 +122,7 @@ One monorepo, two distribution shapes (both can publish from the same tag train)
 | Shape | Artifact | Primary consumer |
 |-------|----------|------------------|
 | **Fat tree** | `eon-vX.Y.Z.tar.xz` (`git archive` of the full tag) | **conda-forge `eon-feedstock`**, EasyBuild, source builds |
-| **Splits** | PyPI `eon-akmc`, `pyeonclient`, `eon-schema`, … | pip/uv focused installs |
+| **Splits** | PyPI `eon-akmc`, `pyeonclient`, `eon-schema`, ... | pip/uv focused installs |
 
 Schema/package layout may be cleaned up over time. The release rule is:
 **always produce one complete fat archive for the conda-forge recipe**, and
@@ -130,14 +130,14 @@ Schema/package layout may be cleaned up over time. The release rule is:
 
 ### Fat tarball (feedstock path)
 
-- Built by `release.yml`: `git archive --format=tar "$TAG" | xz -9 > eon-v….tar.xz`
+- Built by `release.yml`: `git archive --format=tar "$TAG" | xz -9 > eon-v....tar.xz`
 - Must be a **complete monorepo** snapshot the feedstock can build (`schema/`,
   `eon/`, `client/`, tools, meson, and any `packages/` the tree uses).
-- Cap’n Proto **authoring:** `schema/eon_params.capnp`. After edits:
+- Cap'n Proto **authoring:** `schema/eon_params.capnp`. After edits:
   `python tools/params_ssot/codegen.py` then
   `./packages/eon-schema/scripts/sync_ssot_into_package.sh` (vendors into the
   split for PyPI). Commit generated outputs so the fat archive is self-contained.
-- Feedstock continues to use only the fat tarball URL + sha256 — **no new
+- Feedstock continues to use only the fat tarball URL + sha256; **no new
   conda package required** when adding PyPI splits.
 
 ### Split PyPI packages
@@ -189,7 +189,7 @@ feedstock `build.bat`, and [Windows Compatibility and Scientific Computing](http
 Before invoking `cog bump`, verify:
 
 - [ ] Every PR intended for the release is merged into `main`.
-- [ ] `CHANGELOG.md` is up to date *through the previous release only* —
+- [ ] `CHANGELOG.md` is up to date *through the previous release only*;
   towncrier will prepend the new section from `docs/newsfragments/*`. If
   fragments are missing for user-facing changes, add them first
   (`uvx towncrier create` or see `docs/newsfragments/README.md`).
@@ -197,7 +197,7 @@ Before invoking `cog bump`, verify:
   `pixi r -e dev towncrier build --draft` if the env has towncrier).
 - [ ] `docs/source/releases/v<X.Y.Z>/release-notes.md` and `index.md` exist
   and are linked from `docs/source/releases/index.md` (cog cannot generate
-  these — they are curated).
+  these; they are curated).
 - [ ] CI is green on `main` (build, docs, pre-commit, serve/xtb/metatomic as
   relevant).
 - [ ] `pixi install --locked` succeeds cleanly (so the lockfile regeneration
@@ -206,7 +206,7 @@ Before invoking `cog bump`, verify:
   you are about to let cog set both).
 - [ ] PyPI dry-run considered: `python3 -m build && twine check dist/*` on a
   clean tree (optional but recommended before first-ever PyPI cut).
-- [ ] **Incomplete prior release reconciled** — see
+- [ ] **Incomplete prior release reconciled**: see
   {ref}`§ Incomplete / stuck releases <incomplete-stuck-releases>`. Reconcile
   `vN.M.P` (finalize or supersede) before a new semver if the GH asset, PyPI,
   or feedstock is still unfinished.
@@ -237,7 +237,7 @@ See CHANGELOG.md.'
 Override inference with `--minor`, `--major`, or `--version X.Y.Z` when needed
 (e.g. only `feat(docs)` since last tag but you want a patch).
 
-Dry-run first (also available via Actions → **Release prepare** workflow
+Dry-run first (also available via Actions -> **Release prepare** workflow
 dispatch):
 
 ```bash
@@ -296,9 +296,9 @@ Defined in `cog.toml`:
 3. **GitHub Actions** (`release.yml`) on the tag:
    - **release_assert**: checkout, `release_assert.py $VERSION --require-changelog`, emit
      notes artifact (CHANGELOG section or curated `release-notes.md`).
-   - **tarball**: `git archive` → `eon-vX.Y.Z.tar.xz` artifact.
+   - **tarball**: `git archive` -> `eon-vX.Y.Z.tar.xz` artifact.
    - **gh-release**: create/update GitHub Release with tarball attached and
-     notes body (idempotent if release already exists — uploads asset if missing).
+     notes body (idempotent if release already exists; uploads asset if missing).
    - **pypi** (stable tags `X.Y.Z` only): build + publish via trusted
      publisher or `PYPI_API_TOKEN`.
 
@@ -401,7 +401,7 @@ again. Treat that as **incomplete multi-channel state**.
 
 ```text
 Is there a tag vN.M.P on origin?
-├─ NO  → normal path: fragments + curated notes + cog bump (§1–3)
+├─ NO  → normal path: fragments + curated notes + cog bump (§1-3)
 └─ YES
    ├─ Are ALL channels done for N.M.P?
    │    (GH release + eon-vN.M.P.tar.xz asset + PyPI eon==N.M.P [stable] + feedstock PR/merge)
@@ -477,7 +477,7 @@ git push origin main --follow-tags
 ## 7. Manual fallback (cog unavailable)
 
 When `cog bump` fails mid-run (hook error, unexpected prompt) no commit is
-written yet — fix and re-run. Hand sequence (reference commits like
+written yet; fix and re-run. Hand sequence (reference commits like
 `1edaf4d8 chore: release v2.12.0`):
 
 ```bash
@@ -506,7 +506,7 @@ a sibling doxyYoda HTML site at `/api-cpp/` (`docs/source/Doxyfile_doxyyoda.cfg`
 **Release check (current policy):**
 
 - [ ] Sphinx docs build is green on `main` (`ci_docs.yml` or local
-  `pixi r -e docs …` / project-documented doc target).
+  `pixi r -e docs ...` / project-documented doc target).
 - [ ] `docs/build/html/api-cpp/index.html` exists after `install-doxyhtml`.
 - [ ] Curated release notes exist under `docs/source/releases/vX.Y.Z/`.
 

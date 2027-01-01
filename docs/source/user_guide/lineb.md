@@ -42,7 +42,7 @@ perpendicular to the band, while springs along the tangent keep the images
 evenly spaced. The two endpoint images are restrained to the turning surface,
 either by a gradient-normalized restraint (`endpoint_scale`) or by the fixed
 force coefficient of Eqs. (19) and (21) of the paper (`endpoint_kappa`).
-The integral between neighbouring images uses Gauss–Legendre quadrature with
+The integral between neighbouring images uses Gauss-Legendre quadrature with
 `quadrature_pairs` points per segment.
 
 The stationary path is traversed by a classical periodic orbit on the
@@ -136,7 +136,7 @@ coefficient in Eqs. (19) and (21) of the paper. The coefficient multiplies
 the energy error in eV to give a force in mass-weighted action units. Its
 default of zero selects the gradient-normalized `endpoint_scale` restraint.
 
-For the initialization and convergence test used in the paper’s Cu(110)
+For the initialization and convergence test used in the paper's Cu(110)
 calculation, supply a path that crosses the target energy on both sides
 of the saddle and set both
 `linear_seed = true` and `endpoint_convergence = true`. The first option

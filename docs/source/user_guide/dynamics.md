@@ -96,7 +96,7 @@ and its momentum stay zero, and the bead step skips it.
 primitive ring-polymer frequencies. `path_springs = eco` uses economised
 springs fitted to harmonic radii of gyration up to `path_eco_omega_max`.
 Economised springs are refused with `piglet`. The instanton refuses them
-as well, because that discretisation assumes Trotter springs.
+as well; that discretisation requires Trotter springs.
 
 `path_eco_omega_max` is an angular frequency in inverse internal time
 units. One internal time unit is 10.18 fs, so 1.0 is 9.82e13 rad/s and

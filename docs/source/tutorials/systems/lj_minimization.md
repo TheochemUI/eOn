@@ -23,7 +23,7 @@ stack.
 Plotting conventions:
 
 - energy **profile** and **convergence** from the minimization trajectory
-- a **single** 2D landscape for this job (one endpoint → one RMSD frame), with
+- a **single** 2D landscape for this job (one endpoint -> one RMSD frame), with
   title from `--label` and **initial** / **minimized** captions
 - relative energy on the landscape colorbar for readable ticks
 

@@ -25,13 +25,13 @@ predictor.
 | `safe_sqrt` | `(double x)` | `std::sqrt(std::max(0.0, x))` |
 | `safe_atan_ratio` | `(double num, double denom, double fallback=0.0)` | Guarded `std::atan(num/denom)` |
 
-The epsilon (`1e-300`) is well below any physically meaningful value but above
+The epsilon (`1e-300`) is well below any physical magnitude but above
 the FPE trap threshold.
 
 ## Eigen templates
 
 Available only when `Eigen/Core` is already included (guarded by
-`#if defined(EIGEN_CORE_H) || defined(EIGEN_CORE_MODULE_H)` — Eigen 5 renamed
+`#if defined(EIGEN_CORE_H) || defined(EIGEN_CORE_MODULE_H)`, since Eigen 5 renamed
 the Core guard). Always include Eigen headers before `SafeMath.h`.
 
 | Function | Signature | Behavior |

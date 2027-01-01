@@ -180,8 +180,8 @@ conjugacy survive the host loop.
 
 When ``eindir-core`` is on the pkg-config path, the same backend borrows
 an ``eindir_objective_t`` around the ``ObjectiveFunction``. The adapter
-checks the eindir ABI stamp, the gradient feature bit, and the semantic
-descriptor (eV, angstrom, analytic forces) before dispatch.
+checks the eindir ABI tag, the gradient feature bit, and the semantic
+descriptor (eV, Å, analytic forces) before dispatch.
 ``Optimizer::run`` then calls ``rgmin_minimize_eindir`` unless the step
 needs a host Hessian, the method is ``fire2``, ``precon`` is
 ``rgmin_exp``, the force has no energy (a collective IDPP path), or the
@@ -205,7 +205,7 @@ rgmin ABI minor 27. ``rgmin_minimize_eindir`` takes no variant, so
 ``fire2`` always runs on the session. ``method = fire`` keeps the FIRE
 1.0 schedule of Bitzek et al. (2006).
 
-``[Xtsci] qn_step``, ``precon``, and ``accept`` are the first-class
+``[Xtsci] qn_step``, ``precon``, and ``accept`` are the primary
 knobs for an L-BFGS session. They map onto
 ``rgmin_solver_set_qn_step``, ``rgmin_solver_step_hess_fg``, and
 ``rgmin_solver_set_accept``. Energy and forces share one
@@ -288,7 +288,7 @@ That is a band with
   ``onsager_machlup``;
 - the improved tangent: no ``old_tangent``;
 - ``doubly_nudged`` only together with ``doubly_nudged_switching``;
-- every fixed atom held on all three axes, and at one place in every
+- every fixed atom held in all three Cartesian directions, and at one place in every
   image, the product included;
 - with `solid_state`, no climbing image unless rgsaddle is 0.6.0 or newer.
 
@@ -300,8 +300,8 @@ rgmin's, and a build without rgmin refuses the band.
 build. In the band session ``[Xtsci] method = fire`` is the band stepper
 and ``method = lbfgs`` selects the L-BFGS session; ``opt_method = lbfgs``
 and ``fire`` pick the matching stepper. ``[Optimizer] refine_*`` does not
-apply to a band stepped by rgsaddle. Matter still owns the images, and
-the NEB loop owns resampling and the spline. The session chooses its own
+apply to a band stepped by rgsaddle. Matter still stores the images, and
+the NEB loop manages resampling and the spline. The session chooses its own
 climbing image, by the rule in <project:neb.md>.
 The surface callback returns a status. The first band request carries
 every image. Later requests carry the interior images, or one image.
@@ -326,7 +326,7 @@ The session takes its settings from the dimer and Hessian keys:
 
 | rgsaddle setting | eOn key | Conversion |
 |---|---|---|
-| ``dr`` | ``[Main] finite_difference`` | Angstrom; 0.001 when not positive |
+| ``dr`` | ``[Main] finite_difference`` | Å; 0.001 when not positive |
 | ``rotation_tol`` | ``[Dimer] torque_min`` | 0 when ``[Dimer] improved`` is true, except for Lanczos |
 | ``rotation_angle_tol`` | ``[Dimer] converged_angle`` | degrees to radians (ABI minor 5) |
 | ``max_rotations`` | ``[Dimer] rotations_max`` | at least 1 |
@@ -334,7 +334,7 @@ The session takes its settings from the dimer and Hessian keys:
 | ``method`` | ``[Xtsci] method`` | ``lbfgs`` gives L-BFGS; any other gives FIRE, the fast inertial relaxation engine |
 | ``krylov_dim`` | none | 12 |
 
-The conversion gives ``rotation_tol = 0`` under the improved dimer, because that dimer has no torque stop.
+The conversion gives ``rotation_tol = 0`` under the improved dimer; that dimer has no torque stop.
 Its rotation ends on ``converged_angle`` or ``rotations_max``.
 rgsaddle 0.3.0 and newer also read a ``rotation_tol`` of 1e-4 or more as the classic torque window.
 Once the rotational force is below 1, that window stops a rotation after its first step.

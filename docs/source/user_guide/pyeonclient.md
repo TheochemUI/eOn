@@ -14,7 +14,7 @@ In-process client: algorithm objects on :class:`~pyeonclient.Matter`.
 [pyeonclient](https://pypi.org/project/pyeonclient/) exposes the eOn **C++
 client algorithms** to Python with nanobind. Geometries are
 {py:class}`~pyeonclient.Matter`. Each method is a live class you construct and
-call — the same engines the binary uses.
+call, using the same engines the binary uses.
 
 | Algorithm | Python class / function | Binary analogue |
 |-----------|-------------------------|-----------------|
@@ -29,15 +29,15 @@ call — the same engines the binary uses.
 | Basin hopping | `run_basin_hopping` | `job = basin_hopping` |
 | Process search | `process_search` | `job = process_search` |
 | Structure compare | `structures_equal` / `structure_distance` | `job = structure_comparison` |
-| TAD | `run_tad` → `TADJob` | `job = tad` |
-| Parallel replica | `run_parallel_replica` → `ParallelReplicaJob` | `job = parallel_replica` |
-| Safe hyperdynamics | `run_safe_hyperdynamics` → `SafeHyperJob` | `job = safe_hyperdynamics` |
-| Replica exchange | `run_replica_exchange` → `ReplicaExchangeJob` | `job = replica_exchange` |
-| GP surrogate NEB | `run_gp_surrogate_neb` → `GPSurrogateJob` (`WITH_GP_SURROGATE`) | `WITH_GP_SURROGATE` |
+| TAD | `run_tad` -> `TADJob` | `job = tad` |
+| Parallel replica | `run_parallel_replica` -> `ParallelReplicaJob` | `job = parallel_replica` |
+| Safe hyperdynamics | `run_safe_hyperdynamics` -> `SafeHyperJob` | `job = safe_hyperdynamics` |
+| Replica exchange | `run_replica_exchange` -> `ReplicaExchangeJob` | `job = replica_exchange` |
+| GP surrogate NEB | `run_gp_surrogate_neb` -> `GPSurrogateJob` (`WITH_GP_SURROGATE`) | `WITH_GP_SURROGATE` |
 | Opaque batch | `make_job` + `Job.run` | any `JobType` via factory |
 
 `make_job(params)` still constructs every `JobType` the C++ factory supports
-(process search, dynamics, basin hopping, TAD, …) for one-shot workdir runs
+(process search, dynamics, basin hopping, TAD, and others) for one-shot workdir runs
 that own a Runtime. Prefer `Session` plus `make_job(params, session)` so
 tallies land on `session.write_potcall_summary()`. Prefer the Matter-first
 classes for Matter-in / Matter-out work.
@@ -54,7 +54,7 @@ pip install 'rgpot>=4.0.0'   # multi-ABI engines for Metatomic via RGPOT
 The `metatomic` extra does not define `WITH_METATOMIC` and does not pass `-Dwith_metatomic`.
 
 Typed Dimer/NEB specs come from the shared **[eon-schema](project:../devdocs/eon-schema.md)**
-package (`pip install 'pyeonclient[models]'` → `eon-schema>=0.2`). Job-config
+package (`pip install 'pyeonclient[models]'` -> `eon-schema>=0.2`). Job-config
 pydantic models used in docs live there too (`eon.schema` is a re-export for
 eon-akmc).
 
@@ -176,7 +176,7 @@ saddle = matter                           # now at the saddle
 ```
 
 `SaddleStatus` enumerates the same codes as the C++ client (`GOOD`,
-`BAD_MAX_ITERATIONS`, `DIMER_LOST_MODE`, …).
+`BAD_MAX_ITERATIONS`, `DIMER_LOST_MODE`, and others).
 
 Parameters: `saddle_method`, `saddle_minmode_method`, `saddle_max_iterations`,
 `saddle_max_energy`, `saddle_displace_magnitude`, `saddle_displace_type`,
@@ -238,7 +238,7 @@ Explicit path object still available::
 
 Helpers: ``neb_linear_path``, ``neb_idpp_path``, ``neb_idpp_collective_path``,
 ``neb_sidpp_path``, ``neb_initial_path``. See {doc}`neb` for energy-weighted
-springs and OCINEB (``neb_ci_mmf``, …).
+springs and OCINEB (including ``neb_ci_mmf``).
 
 GP-surrogate NEB is NEB with a GP accelerant on the band engine
 (``WITH_GP_SURROGATE``).
@@ -255,7 +255,7 @@ pref1, pref2 = pyec.get_prefactors(params, min1, saddle, min2)
 ```
 
 Parameters: `hessian_phva_atoms`, `hessian_zero_freq_value`, `prefactor_rate`
-(`htst` / `qqhtst`), `prefactor_filter_scheme`, `prefactor_within_radius`, …
+(`htst` / `qqhtst`), `prefactor_filter_scheme`, `prefactor_within_radius`, and related keys.
 
 ### Free/fixed versus PHVA active (Lanczos / Davidson)
 
@@ -301,7 +301,7 @@ matter = pyec.from_ase(atoms, pot, params)
 atoms = pyec.to_ase(matter)
 ```
 
-**ASE calculator** — wrap a live ASE Calculator as the Matter PEF
+**ASE calculator**: wrap a live ASE Calculator as the Matter PEF
 (no file script, no ``-Dwith_ase``)::
 
 ```{code-block} python
@@ -320,5 +320,5 @@ Not thread-safe across images (one calculator object).
 ## Related
 
 - {doc}`dimer`, {doc}`neb`, {doc}`hessian`, {doc}`prefactor`, {doc}`saddle_search`
-- {doc}`/devdocs/pyeonclient-pypi` — wheels
+- {doc}`/devdocs/pyeonclient-pypi`: wheels
 - [Cookbook: eOn + PET-MAD NEB](https://atomistic-cookbook.org/examples/eon-pet-neb/eon-pet-neb.html)

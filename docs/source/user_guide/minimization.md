@@ -79,7 +79,7 @@ L-BFGS memory updates are controlled by `lbfgs_curvature` (default
 `damped` is Powell's 1978 replacement `ŷ = θ y + (1-θ) B0 s` with
 `θ = 0.8 sᵀB0s / (sᵀB0s − sᵀy)` when `sᵀy < 0.2 sᵀB0s` (Nocedal
 and Wright, *Numerical Optimization*, §18.3). `cautious` is the
-Li–Fukushima (2001) rule: keep the pair only if
+Li-Fukushima (2001) rule: keep the pair only if
 `s·y ≥ ε ||s||² ||g||^α`. Isolated clusters can set
 `lbfgs_project_rigid = true` to remove the six rigid-body modes
 from the force and the step (those modes are Hessian-null; they
@@ -87,20 +87,20 @@ should not enter the limited-memory pairs).
 
 Further L-BFGS knobs, all optional and off by default:
 
-- `lbfgs_secant = zhangxu` replaces `y` by the Zhang–Deng–Chen /
-  Zhang–Xu modified secant, which folds the two function values into
+- `lbfgs_secant = zhangxu` replaces `y` by the Zhang-Deng-Chen /
+  Zhang-Xu modified secant, which folds the two function values into
   the pair (JOTA 1999 / 2001). No extra potential call. On
   Lennard-Jones and Morse pair potentials this pair inflates the
   force-call count; leave it at `standard` there.
 - `lbfgs_precon` selects the two-loop `H0` metric.
   `none` is `H0 I`.
-  `exp` / `c1` is the Packwood–Kermode–Csanyi pair Laplacian
+  `exp` / `c1` is the Packwood-Kermode-Csanyi pair Laplacian
   (J. Chem. Phys. 2016, doi:10.1063/1.4947024). ASE falls back
   below about 100 atoms; `exp` on LJ38 costs force calls.
   `lindh` is the Lindh stretch model Hessian
   (Chem. Phys. Lett. 1995, doi:10.1016/0009-2614(95)00646-L):
   `k = μ exp(α (r_nn² - r²))` along each pair, `α = lbfgs_precon_A`.
-  `pair` is the Mones–Ortner–Csanyi positive-definite pair Hessian
+  `pair` is the Mones-Ortner-Csanyi positive-definite pair Hessian
   (Sci. Rep. 2018, doi:10.1038/s41598-018-32105-x) of the running
   potential: analytic `V''` and `V'/r` of LJ (`4ε[(σ/r)¹²-(σ/r)⁶]`,
   `ε=σ=1`) or Morse_Pt (`D=0.7102`, `α=1.6047`, `r0=2.897`), with
@@ -146,12 +146,12 @@ conjugacies).
 To keep `opt_method = lbfgs`, `fire`, `cg`, `sd` or `qm` and only move
 the step into rgmin, set `[Optimizer] opt_backend = rgmin`; the method
 map is in <project:optimizer.md>.
-- `lbfgs_h0 = sy_yy` (Nocedal–Wright 7.20), `ss_sy` (Barzilai–Borwein
+- `lbfgs_h0 = sy_yy` (Nocedal-Wright 7.20), `ss_sy` (Barzilai-Borwein
   2), or `adaptive` (the smaller of the two when both are positive).
 - `lbfgs_accept = none` (default) takes the two-loop step, matching
   ASE and historical eOn. `energy` refuses a rise (OPTIM-style
   shrink; each trial is a potential call). `nonmonotone` is the
-  Grippo–Lampariello–Lucidi window of the last five energies
+  Grippo-Lampariello-Lucidi window of the last five energies
   (SIAM J. Numer. Anal. 1986).
 - `lbfgs_extra_updates = p` reuses the newest pair `p` extra times
   in the two-loop recursion (Al-Baali, 2000/2014).

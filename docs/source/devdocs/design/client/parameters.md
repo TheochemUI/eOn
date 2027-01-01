@@ -26,7 +26,7 @@ Covered groups today: **Main**, **Potential**, **Optimizer** (with LBFGS/CG/Quic
 **Structure Comparison**, **Process Search**, **RgpotPot**, and **Lineb**. A struct tagged
 `# project: ini,json` is generated into the INI reader, the JSON codec, and
 `apply_ssot_defaults()`. RgpotPot carries alias order and the `[cpmd]` and
-`[XTBPot]` overlays as schema comments. Lineb validation (beads ≠ 1; energy
+`[XTBPot]` overlays as schema comments. Lineb validation (beads != 1; energy
 required when `job = lineb`) lives in `validate_lineb_options()` after the
 projected load. Untagged groups still live primarily in `Parameters.h` until
 folded into the schema (see `schema/README.md`).

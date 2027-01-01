@@ -196,7 +196,7 @@ score.
 ### The coverage score
 
 `state_confidence = coverage` is for `displacement = direction_cover`, and it is
-the score the search loop below is built for. It uses none of the four scores
+the score the search loop next is built for. It uses none of the four scores
 above. `amsel` rebuilds the direction cover of the state from its search
 records and returns one minus the posterior probability that a missed exit
 carries more than `relevant_rate_share` of the state's escape rate. That

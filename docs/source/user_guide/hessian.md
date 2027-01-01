@@ -43,16 +43,16 @@ job that takes differences. The instanton and line-integral tunnelling jobs take
 none for a potential with an analytic Hessian-vector product, and `fd_scheme`
 then does not change their Hessians.
 
-**one_sided** — forward difference, \(\sim M\) force evaluations for
+**one_sided**: forward difference, \(\sim M\) force evaluations for
 \(M = 3 N_\text{mobile}\) active DOF (plus one base gradient):
 
 $$H_{ij} \approx -\frac{F_j(x + h e_i) - F_j(x)}{h}$$
 
-**central** — central difference, \(\sim 2M\) force evaluations:
+**central**: central difference, \(\sim 2M\) force evaluations:
 
 $$H_{ij} \approx -\frac{F_j(x + h e_i) - F_j(x - h e_i)}{2h}$$
 
-**fourth** — fourth-order central difference, \(\sim 4M\) force evaluations
+**fourth**: fourth-order central difference, \(\sim 4M\) force evaluations
 (aliases `fourth_order` and `central4`):
 
 $$H_{ij} \approx -\frac{-F_j(x+2h e_i)+8F_j(x+h e_i)-8F_j(x-h e_i)+F_j(x-2h e_i)}{12h}$$
@@ -82,7 +82,7 @@ coloring stays off. One column is then built per coordinate.
 An interaction cutoff is not this distance. A pair potential is zero past
 its cutoff, so the range equals the cutoff. An atom-centred many-body
 potential (EAM, Gupta, Stillinger-Weber, Tersoff) is zero only past twice
-the cutoff, because the density or the bond order at an atom depends on
+the cutoff; the density or the bond order at an atom depends on
 every neighbour inside the cutoff. A flexible water model does not have a
 hard intramolecular extent, so a cutoff on the oxygen-oxygen interaction
 does not make the blocks zero past any fixed distance. A message-passing

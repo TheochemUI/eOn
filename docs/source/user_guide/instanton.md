@@ -392,7 +392,7 @@ ring from 0.85 of the crossover is the fallback when no path can be
 built; it finds the ring only where the ring grows continuously out of
 the saddle as the temperature drops. Where it does not, the search walks
 to a neighbouring saddle, so a converged ring that fails the channel test
-described with the `results.dat` keys below is refused and no rate is
+described with the `results.dat` keys listed next is refused and no rate is
 written. The step climbs the mode that overlaps
 the last climb and turns every other negative curvature downhill. The
 rigid motions of the whole ring, rebuilt from the current beads, are left
@@ -468,7 +468,7 @@ Supply a matrix only when the calculation has matching pseudopotentials,
 charge, functional, boundary conditions and converged force/displacement
 settings. Preserve that calculation's provenance with the matrix. A
 matching file avoids repeating its reference force displacements; it
-does not replace final physical bead Hessians or prove reference
+does not replace final physical bead Hessians or establish reference
 stationarity. The job still evaluates both reference energies and forces
 on the selected potential and applies its rigid-mode projection to the
 loaded matrices.
@@ -482,7 +482,7 @@ final rate-prefactor Hessians and does not reduce this optimizer refresh.
 
 `lanczos_step = 0.0001` sets the central directional displacement for
 Lanczos Hessian-vector products in the dimer search. It must be finite and
-positive and has units **sqrt(amu) Angstrom**. It is independent of
+positive and has units **sqrt(amu) Å**. It is independent of
 `physical_hessian_step`. Choose it by measuring directional-curvature
 convergence with displacement and electronic accuracy: a central gradient
 difference amplifies bounded gradient error eta by at most eta/h. An SCF
@@ -490,7 +490,7 @@ residual alone does not establish that gradient-error bound.
 
 `physical_hessian_step = 0.0001` sets every central physical bead-Hessian
 displacement during Newton optimization, including initial and adaptive
-refreshes. Its units are **sqrt(amu) Angstrom**, so the Cartesian step for
+refreshes. Its units are **sqrt(amu) Å**, so the Cartesian step for
 an atom of mass m in amu is this value divided by sqrt(m). This default
 is independent of the directional Lanczos step and of `[Main] finite_difference`.
 It preserves the numerical displacement convention; convergence of force
@@ -539,7 +539,7 @@ With fixed atoms, each band frame is projected onto the reactant's frozen
 coordinates before its potential is evaluated. Stored frame energies are
 reused only if every frame has a finite energy and matches the reactant's
 cell, ordered species, constraint masks and frozen coordinates. Cell entries
-and frozen displacements use a tolerance of `1e-8` Angstrom; periodic frozen
+and frozen displacements use a tolerance of `1e-8` Å; periodic frozen
 displacements are compared under the minimum image. A mismatch in any frame
 causes all band energies to be evaluated on the projected surface. Mobile
 coordinates still supply the path and ring seed.
@@ -568,12 +568,12 @@ validation rejects the rate. The reactant must be a metastable minimum
 and the saddle must have exactly one unstable vibration after the
 applicable rigid modes are removed. With any frozen atoms, no whole-system
 rigid modes are removed; small negative curvatures require a force and
-finite-difference convergence check rather than an assumed six-mode removal.
+finite-difference convergence check rather than an automatic six-mode removal.
 
 A valid Hessian index alone does not establish a stationary reference.
 `instanton_reactant_forces.dat` and `instanton_saddle_forces.dat` retain
 the physical free-atom force vectors in original free-atom order, in
-eV/Angstrom. Their Euclidean norms and maximum atomic norms appear in
+eV/Å. Their Euclidean norms and maximum atomic norms appear in
 `results.dat` as `reference_reactant_force_norm`,
 `reference_reactant_max_force`, `reference_saddle_force_norm` and
 `reference_saddle_max_force`, including a spectrum-rejected calculation.
@@ -608,7 +608,7 @@ molecule that turns freely. `instanton_rotation_ratio_log` reports its
 logarithm. The classical comparison `rate_htst_log` and the parabolic rate
 above {math}`T_c` take the saddle's ratio, so all three rates count the
 rotations alike. A linear structure keeps the two moments perpendicular to
-its axis.
+its molecular line.
 
 `results.dat` reports the rate. The keys are:
 
@@ -624,7 +624,7 @@ its axis.
 | `instanton_negative_modes` | negative eigenvalues of the ring Hessian; a first-order saddle has 1 |
 | `instanton_zero_mode` | the eigenvalue left out |
 | `instanton_rotation_ratio_log` | ln of the ring's rotational partition function over the reactant's; 0 when no rotation is free |
-| `instanton_s_min`, `instanton_s_max` | the turning points along the saddle's unstable mode, amu^0.5 Angstrom from the saddle |
+| `instanton_s_min`, `instanton_s_max` | the turning points along the saddle's unstable mode, amu^0.5 Å from the saddle |
 | `instanton_chord_overlap` | cosine of the angle between the chord joining the turning points and the unstable mode |
 | `instanton_collapsed` | 1 when the search stopped because the beads fell onto one point (B_N below `collapse_fraction` of the starting ring's) |
 | `instanton_crossing_offset` | largest distance from the saddle, across the mode, at which the ring crosses the dividing plane |
@@ -692,8 +692,8 @@ the saddle. (A saddle with no negative eigenvalue has no crossover
 temperature, and the job stops before the planes.) One normal serves every
 plane, so {math}`s` is a linear coordinate and its mean force integrates to
 its free energy with no metric correction. The planes are fixed in the reactant's frame. Translations
-of a structure with no atom fixed lie within every plane, because the
-unstable mode of the projected Hessian has no rigid component, but a
+of a structure with no atom fixed lie within every plane; the
+unstable mode of the projected Hessian has no rigid component, while a
 rotation of a free cluster changes {math}`s`; fix an atom, or use a cell,
 when the sampling is long enough for the cluster to turn. The job warns
 when no atom is fixed in an aperiodic cell. `pi_planes` planes are spaced
@@ -718,7 +718,7 @@ are soft at the barrier and overdamped at critical damping; on the Eckart
 check 0.5 cuts the mean-force error at 0.7 {math}`T_c` by a third. `piglet` reads a normal-mode GLE from `pi_gle_file`, in
 the same format and with the same meaning as `[Dynamics] path_gle_file`.
 `pi_seed` seeds the noise. PIGLET tunes the internal modes so that bead
-averages converge with fewer beads; the centroid free energy assumes the
+averages converge with fewer beads; the centroid free energy requires the
 ring polymer's own Boltzmann distribution, so treat a `piglet` barrier as
 an approximation and check it against `pile`. The transmission factor's
 parents always take `pile`.
@@ -731,8 +731,8 @@ F'(s) = -\frac{\left\langle a \cdot f_c \right\rangle_s}{|a|^2} ,
 ```
 
 in eV per amu^0.5 Å. Any vector {math}`u` with {math}`a \cdot u = 1`,
-{math}`M^{-1/2} \hat n` among them, gives the same mean, because the force
-within the plane averages to zero; the normal component is the estimator
+{math}`M^{-1/2} \hat n` among them, gives the same mean; the force
+within the plane averages to zero, and the normal component is the estimator
 the job records. {math}`F(s)` is the trapezoid integral of {math}`F'` from
 {math}`s_0`. The production run is cut into ten equal blocks. The standard
 error of the block means is the error of {math}`F'(s)`. The errors of
@@ -799,7 +799,7 @@ and one when the ring moves to a plane.
 
 ### Recrossing and the RPMD rate
 
-PI-QTST counts every centroid that reaches {math}`s^*` moving forward as
+PI-QTST counts every centroid that reaches {math}`s^*` with positive velocity as
 reactive. Some of those trajectories turn back. With
 `pi_recrossing_parents` above 0 the job measures that fraction, the
 Bennett-Chandler transmission factor of ring-polymer molecular dynamics

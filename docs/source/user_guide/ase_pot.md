@@ -63,8 +63,8 @@ per-job scratch directories.
 
 eOn imports this script at startup and calls two functions:
 
-- `ase_calc()` -- returns an initialized ASE calculator object.
-- `_calculate(R, atomicNrs, box, calc)` -- evaluates energy and forces.
+- `ase_calc()`: returns an initialized ASE calculator object.
+- `_calculate(R, atomicNrs, box, calc)`: evaluates energy and forces.
 
 An optional `batch_calculate(Rs, atomicNrs, boxes, calc)` hook is the
 only thing that sets `supportsBatchEvaluation()`. Native MLIP batching

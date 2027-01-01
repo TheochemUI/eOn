@@ -153,10 +153,10 @@ set.
 Input and trajectory geometries use the `.con` format. eOn reads versions 1 to
 4 of it and writes version 4. In classic (version 1) `.con` files, column 4 is a
 boolean fixed flag (`0` = free, `1` = fixed in all directions). From version 2
-on, a JSON object on line 2 names the version with `con_spec_version`, and
+on, a JSON object in the second header line names the version with `con_spec_version`, and
 column 4 is a 3-bit xyz bitmask:
 
-| Column 4 | Fixed axes | Meaning |
+| Column 4 | Fixed coordinates | Meaning |
 | --- | --- | --- |
 | `0` | none | free atom |
 | `1` | `x` | x-only fixed (`y` and `z` remain free) |
@@ -167,7 +167,7 @@ column 4 is a 3-bit xyz bitmask:
 | `6` | `y, z` | y and z fixed |
 | `7` | `x, y, z` | fully fixed atom |
 
-Use `0` for free atoms and `7` for fully fixed atoms from version 2 on. From
+Use `0` for unfixed atoms and `7` for fully fixed atoms from version 2 on. From
 version 3 on, line 2 also names the units of length and energy:
 
 ```text
@@ -197,7 +197,7 @@ block for each mass and repeat the symbol. HDO has the types O, H and H:
 
 If a file of version 2 or newer has single-axis masks (`1`, `2`, or `4`) on more
 than three atoms, `eonclient` logs a warning so legacy `1`-for-fixed files do
-not silently relax along `y` and `z`.
+not relax without warning along `y` and `z`.
 
 The line above the rows of each element is `Coordinates of Component N`, with
 `N` counting from 1. eOn refuses a file with another text there, whatever its

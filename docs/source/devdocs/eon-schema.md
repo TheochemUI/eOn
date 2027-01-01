@@ -13,23 +13,23 @@ myst:
 **eon-schema** is the single Python home for eOn parameter surfaces used by both
 **eon-akmc** and **pyeonclient**. It is a PyPI split (`pip install eon-schema`);
 the conda-forge fat tarball still includes the full monorepo (including this package
-under `packages/eon-schema/` and the authoring Cap’n Proto under `schema/`).
+under `packages/eon-schema/` and the authoring Cap'n Proto under `schema/`).
 
 ## What it owns
 
 | Layer | Import | Purpose |
 |-------|--------|---------|
-| **L0** | `eon_schema.ssot` | Cap’n Proto field graph + catalog (vendored from monorepo `schema/`) |
-| **L1** | `eon_schema.config` | Full job-config pydantic models (`MainConfig`, `Metatomic`, `Config`, …) |
+| **L0** | `eon_schema.ssot` | Cap'n Proto field graph + catalog (vendored from monorepo `schema/`) |
+| **L1** | `eon_schema.config` | Full job-config pydantic models (`MainConfig`, `Metatomic`, `Config`, ...) |
 | **L2** | `eon_schema.api`, `eon_schema.fields` | In-process specs (`DimerSpec`, `NebSpec`, enums) |
-| **INI** | `eon_schema.config.write_ini`, `hydrate_ini`, … | Author / hydrate `config.ini` without eon-akmc |
+| **INI** | `eon_schema.config.write_ini`, `hydrate_ini`, ... | Author / hydrate `config.ini` without eon-akmc |
 
 ## What consumers re-export
 
 | Package | Re-export | Notes |
 |---------|-----------|--------|
-| **eon-akmc** | `eon.schema` → L1 | Sphinx `autopydantic_model:: eon.schema.*` unchanged |
-| **pyeonclient** | `pyeonclient.models` → L2 | Requires `pyeonclient[models]` → `eon-schema>=0.2` |
+| **eon-akmc** | `eon.schema` -> L1 | Sphinx `autopydantic_model:: eon.schema.*` unchanged |
+| **pyeonclient** | `pyeonclient.models` -> L2 | Requires `pyeonclient[models]` -> `eon-schema>=0.2` |
 
 `eon/schema.py` and `pyeonclient/models.py` are thin shims over L1 and L2.
 
@@ -37,7 +37,7 @@ under `packages/eon-schema/` and the authoring Cap’n Proto under `schema/`).
 
 - **eon-akmc** hard-depends on `eon-schema>=0.2`
 - **pyeonclient[models]** depends on `eon-schema>=0.2`
-- **pydantic≥2** is a hard dependency of eon-schema (L1 + L2)
+- **pydantic>=2** is a hard dependency of eon-schema (L1 + L2)
 
 Downstream tooling (e.g. **rgpycrumbs**) should write and hydrate job configs
 via eon-schema INI helpers. Importing full eon-akmc
@@ -75,7 +75,7 @@ previous file.
 
 Covered L0 sections (Main, Potential, Optimizer, Structure Comparison, Process
 Search) can be key-checked with `unknown_ini_keys`. Other pot sections
-(SocketNWChemPot, Metatomic, …) are free-form relative to the Cap’n Proto
+(SocketNWChemPot, Metatomic, ...) are free-form relative to the Cap'n Proto
 catalog.
 
 ## config.ini JSON Schema

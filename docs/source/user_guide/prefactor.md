@@ -36,7 +36,7 @@ filter_fraction = 0.9
 
 The `filter_scheme` controls which frequencies contribute to the prefactor.
 Setting `filter_fraction = 0.9` includes frequencies within 90% of the full
-range, filtering out very high-frequency modes that may be numerical artifacts.
+range, filtering out high-frequency modes that may be numerical artifacts.
 
 ## Configuration
 

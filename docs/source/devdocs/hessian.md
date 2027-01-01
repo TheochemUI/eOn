@@ -83,13 +83,13 @@ The classes below were checked at the current rgpot pin and at rgpot release `v3
 
 `NWChemPot`, `CPMDPot`, `TBLitePot`, `SkalaPot` and `MetatomicPot` are reached through `RgpotPot` or an engine plugin, not through `RgpotAdapter`. They do not override `hessianRange`, so they stay at `0`.
 
-Potentials that are not rgpot kernels also stay at `0` unless they override `hessianRange`. That includes the in-tree EMT potential and the in-tree TIP4P, SPC/E and TIP4P-Pt potentials on this pin. Those water potentials are the same flexible models as the 3.5.0 kernels below, and the same reason keeps coloring off.
+Potentials that are not rgpot kernels also stay at `0` unless they override `hessianRange`. That includes the in-tree EMT potential and the in-tree TIP4P, SPC/E and TIP4P-Pt potentials on this pin. Those water potentials are the same flexible models as the 3.5.0 kernels listed next, so coloring stays off there too.
 
 ### Where the numbers come from
 
 Pair kernels. `LJPot`, `LJClusterPot` and `MorsePot` return `config().cutoff`. `ZBLPot` returns `cut_global`. The ZBL switch makes the energy and the force zero at that radius (`ZBLPot.cc`, the switching polynomial at `cut_global`).
 
-Atom-centred Fortran kernels. The C++ face has no cutoff field. The defaults below are the values the neighbour table is built at, and the block range is twice that.
+Atom-centred Fortran kernels. The C++ face has no cutoff field. These defaults are the values the neighbour table is built at, and the block range is twice that.
 
 - `EAMAlPot`: `rcut = real(7.1, real32)` in `rgpot_eam_al.f90`, the EON r2549 default-real literal. Pairs and densities are dropped by `truncation_radius`, which is inside `rcut`.
 - `SWPot`: `alpha * sigma` with `sigma = 2.0951` and `alpha = 1.8` in `rgpot_sw.f90`. The three-body term couples both ends of a triplet.

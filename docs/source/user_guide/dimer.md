@@ -42,16 +42,16 @@ obtained differs.
 
 | Value | Mode estimation | Notes |
 | --- | --- | --- |
-| `classical` | Constrained dimer rotation (Heyden / Kästner–Sherwood style) | Default; uses `opt_method`, torque limits, and rotation budgets as before |
+| `classical` | Constrained dimer rotation (Heyden / Kästner-Sherwood style) | Default; uses `opt_method`, torque limits, and rotation budgets as before |
 | `lanczos` | Finite-difference Lanczos min-mode | Shares the client Lanczos implementation; see {doc}`lanczos` |
 | `davidson` | Finite-difference Davidson min-mode | Same role as Lanczos with a different iterative subspace |
-| `lor` | Locally optimal rotation (LOR), Algorithm I | {cite:t}`dm-lengEfficientSoftestMode2013`; at most one new FD force per rotation iteration via Hessian–vector products and force translation of prior H·N / H·F⊥ products |
+| `lor` | Locally optimal rotation (LOR), Algorithm I | {cite:t}`dm-lengEfficientSoftestMode2013`; at most one new FD force per rotation iteration via Hessian-vector products and force translation of prior H*N / H*F_perp products |
 
 ```{versionadded} 2.17.2
 `rotation_backend` (`classical` \| `lanczos` \| `davidson` \| `lor`). The LOR path
-implements Leng et al. {cite:p}`dm-lengEfficientSoftestMode2013`: 2×2 then 3×3 Ritz
-problems in the rotation subspace, force translation for H·P₃ (linear action of H
-on the unit Gram–Schmidt residual of the trial direction), residual /
+implements Leng et al. {cite:p}`dm-lengEfficientSoftestMode2013`: 2x2 then 3x3 Ritz
+problems in the rotation subspace, force translation for H*P_3 (linear action of H
+on the unit Gram-Schmidt residual of the trial direction), residual /
 `rotations_max` / stall stops, and a best-mode
 restore when the Ritz sequence is non-monotonic under FD noise.
 ```

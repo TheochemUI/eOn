@@ -19,9 +19,9 @@ subprocess path still exists for servers that have not switched.
 
 `Potential::layoutFlags()` reports how a pot is executed:
 
-- `InProcess` — force() is a function call in this address space
-- `NeedsWorkingDirectory` — the pot reads files from cwd (`in.lammps`, VASP)
-- `Subprocess` — the pot is another process (ExtPot, some LAMMPS workers)
+- `InProcess`: `force()` is a function call in this address space
+- `NeedsWorkingDirectory`: the pot reads files from cwd (`in.lammps`, VASP)
+- `Subprocess`: the pot is another process (ExtPot, some LAMMPS workers)
 
 In-process jobs should not wrap a `NeedsWorkingDirectory` pot without
 setting cwd first.

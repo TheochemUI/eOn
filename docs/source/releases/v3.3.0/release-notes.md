@@ -6,14 +6,14 @@ fragment list after towncrier consumes `docs/newsfragments/`.
 ## Parameters
 
 Option groups are private. Callers read through const accessors
-(`main_options()`, `potential_options()`, …). INI/JSON loaders and
+(`main_options()`, `potential_options()`, ...). INI/JSON loaders and
 nanobind setters write through `ParametersLoadAccess`. MPI comm/rank
 use dedicated setters. `load`, `load_ini_text`, and `load_json` take
 `std::string_view`.
 
 ## Potential
 
-`Potential::force(std::span…)` checks sizes and forwards to the raw
+`Potential::force(std::span...)` checks sizes and forwards to the raw
 C-array virtual. Matter, `get_ef`, and surrogate `get_ef_var` use it.
 Fortran and FFI loaders keep pointers.
 

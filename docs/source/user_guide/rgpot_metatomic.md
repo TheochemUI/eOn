@@ -14,7 +14,7 @@ Three ways to evaluate the same Metatomic model (for example PET-MAD) from eOn /
 |------|-----|-------------------------|----------|
 | Fat / native | `potential = Metatomic` / `make_backend("metatomic")` | Yes (`-Dwith_metatomic`) | Default, conda-forge, lowest overhead |
 | RGPOT / engine | `potential = RGPOT`, `backend = metatomic` / `make_backend("rgpot_metatomic")` | No on thin hosts; torch lives in `libmetatomic_engine.so` | Optional plugin on base wheels |
-| ASE wrap | `metatomic_ase.MetatomicCalculator` → `make_backend("ase")` or `make_backend("ase_metatomic")` | Python `metatomic-torch` only | Cookbook / ASE workflows; same energies |
+| ASE wrap | `metatomic_ase.MetatomicCalculator` -> `make_backend("ase")` or `make_backend("ase_metatomic")` | Python `metatomic-torch` only | Cookbook / ASE workflows; same energies |
 
 conda-forge distributes the fat native path. The RGPOT engine is the thin-host path.
 ASE is the Python calculator path.
@@ -23,7 +23,7 @@ ASE is the Python calculator path.
 
 Single-point energy and force on a 14-atom PET-MAD geometry
 (`pet-mad-s-v1.5.0.pt`, CPU). Fat and RGPOT-dlopen match to machine precision;
-ASE agrees within ~10 µeV. Fat and RGPOT are ~10× faster per call than the ASE
+ASE agrees within ~10 µeV. Fat and RGPOT are ~10x faster per call than the ASE
 wrap on this workload (the ASE path pays Python / neighbor-list setup each
 evaluation).
 
@@ -53,7 +53,7 @@ pyeonclient build (no ``-Dwith_metatomic``) when wrapping ASE calculators in
 the same interpreter as ``make_potential_from_ase``.
 ```
 
-## pyeonclient key → factory
+## pyeonclient key -> factory
 
 ```{code-block} python
 import pyeonclient as pyec

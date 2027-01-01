@@ -68,7 +68,7 @@ support.
 ## Molecular ORCA energies and forces
 
 Select the in-process rgpot engine in `config.ini` using the path to
-the `orca_engine` Meson target and a flat Cap’n Proto `OrcaParams` message.
+the `orca_engine` Meson target and a flat Cap'n Proto `OrcaParams` message.
 The [ORCA backend guide](project:rgpot_pot.md)
 identifies the matching plugin source and parameter schema for eOn 3.7.1.
 
@@ -96,7 +96,7 @@ The engine runs the ORCA executable for energy and gradient evaluations
 of an isolated molecule. Use a separate result-cache directory for each
 ORCA installation and calculation protocol. With cache-enabled builds
 of both eOn and the engine, `[Lineb] result_cache` attaches the database
-through the plugin’s `rgpot_engine_set_cache` entry point. The job stores
+through the plugin's `rgpot_engine_set_cache` entry point. The job stores
 the differences in `rgpot_engine_cache_counts` for setup, solver and output
 in `evaluation_counts.rgpot_results.phases` in the CON frame metadata.
 A cache miss runs the provider and a cache hit returns its stored result.

@@ -57,7 +57,7 @@ of thermostat can be set in the **[Dynamics]** section.
   not cancelled. The escape-rate register follows the same rule.
 
 A continuous run (`-C`) on a queued communicator waits 10 seconds
-between passes. A local communicator does not wait, because the client
+between passes. A local communicator does not wait; the client
 finishes before the pass returns.
 
 ## Configuration

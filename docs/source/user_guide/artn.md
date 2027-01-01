@@ -96,10 +96,10 @@ max_iterations = 500
 
 ### Parameters
 
-- **`push_step_size`**: Step size (Angstrom) for the initial push away from the
+- **`push_step_size`**: Step size (Å) for the initial push away from the
   minimum. Maps to pARTn's ``push_step_size``. Larger values explore further
   but risk instability on clusters.
-- **`force_threshold`**: Force convergence criterion (eV/Angstrom). Maps to
+- **`force_threshold`**: Force convergence criterion (eV/Å). Maps to
   pARTn's ``forc_thr``.
 - **`max_iterations`**: Maximum number of ARTn steps.
 - **`ninit`**: Number of initial push steps before Lanczos eigenmode estimation.

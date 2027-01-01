@@ -20,7 +20,7 @@ stored in the database (b). If in the future the system passes through a state
 with a local configuration closely resembling either minimum of (b), the kinetic
 database will suggest a saddle to converge with a dimer search. The dimer starts
 with this suggested configuration and mode, and if it is a good suggestion,
-converges very rapidly to the saddle.
+converges rapidly to the saddle.
 
 ```{figure} ../fig/akmc-1.png
 ---
@@ -74,7 +74,7 @@ A query log line contains the `kdb_nf` value from the ini.
 `python -m eon.server --reset` removes the catalog directory `Paths.kdb`
 with the rest of the run's data, wherever that path points. A catalog
 shared between runs or curated by hand needs a copy outside the run, or
-a `Paths.kdb` that names a copy. The readcon-db corpus `readcon.db` is
+a `Paths.kdb` pointing to a copy. The readcon-db corpus `readcon.db` is
 not removed, so after a reset it holds frames that no catalog
 references. Delete it as well to start from an empty database.
 

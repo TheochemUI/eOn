@@ -52,7 +52,7 @@ Potential (IDPP).
   potential can now wrap the IDPP objective (`sidpp_zbl`). This prevents atomic
   fusion during the initialization of dense paths.
 - **Oversampling:** The system can now generate an initial path with a higher
-  density of images (e.g., 3x), relax them via IDPP, and decimate the path back
+  density of images (e.g., 3x), relax them via IDPP, and downsample the path back
   to the target image count using cubic Hermite splines.
 
 ### Enhancements

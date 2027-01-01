@@ -76,7 +76,7 @@ Hessian-vector product, the image and ring operators use it directly. For a
 potential without that capability, eOn assembles each image Hessian with the
 shared finite-difference adapter, using `[Main] finite_difference`, reports
 that fallback as a warning, and reuses the resulting matrix for ring products.
-The rate always uses the scalable cyclic block-ring determinant, with no dense
+The rate always uses the O(P) cyclic block-ring determinant, with no dense
 diagonalization branch or size-dependent method switch: all
 {math}`P N-1` nonzero frequencies enter, where {math}`N` is the number of
 active mass-weighted coordinates, and the imaginary-time zero mode is removed.

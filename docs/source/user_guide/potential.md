@@ -138,12 +138,12 @@ An exact listed spelling wins, so `SocketNWChem` stays distinct from `socketnwch
 ### Pair cutoff switch
 
 The pair potentials `lj`, `ljcluster` and `morse_pt` shift each pair
-energy to zero at the cutoff: 15 Angstrom for LJ, 9.5 Angstrom for
+energy to zero at the cutoff: 15 Å for LJ, 9.5 Å for
 Morse. The same terms of `expr` do too. The force still jumps there, and
 a line search or a dimer rotation reads that jump as noise.
 `pair_switch_width` replaces the shift with the quintic switch
 `S(t) = 1 - 10t^3 + 15t^4 - 6t^5`. It acts over the last
-`pair_switch_width` Angstrom below the cutoff. The energy, the force,
+`pair_switch_width` Å below the cutoff. The energy, the force,
 and the curvature then reach zero at the cutoff:
 
 ```{code-block} ini
@@ -156,10 +156,10 @@ The default 0 keeps the shifted truncation. A width must lie in
 `(0, cutoff]`; rgpot refuses any other. The switch changes the energy
 surface, so results with and without it do not compare directly.
 
-`pair_cutoff` sets that cutoff, in Angstrom, for the same potentials. The
+`pair_cutoff` sets that cutoff, in Å, for the same potentials. The
 default 0 keeps each potential's own. A periodic cell may be smaller than
 twice the cutoff: every image within the cutoff counts. LJ cut at 2.2
-Angstrom with a 0.2 Angstrom switch:
+Å with a 0.2 Å switch:
 
 ```{code-block} ini
 [Potential]

@@ -10,7 +10,7 @@ kernelspec:
   name: python3
 myst:
   html_meta:
-    "description": "Tutorial on visualizing eOn optimization trajectories -- minimization, saddle search, and NEB -- using rgpycrumbs and chemparseplot."
+    "description": "Tutorial on visualizing eOn optimization trajectories (minimization, saddle search, and NEB) using rgpycrumbs and chemparseplot."
     "keywords": "eOn visualization, trajectory plotting, NEB landscape, saddle search, minimization, rgpycrumbs, chemparseplot"
 ---
 
@@ -372,7 +372,7 @@ show_plot(neb_landscape)
 
 For producing your own NEB trajectories beyond this tutorial:
 
-- {doc}`systems/index` — **built-in** Morse Pt NEB, LJ minimization, and Pt
+- {doc}`systems/index`: **built-in** Morse Pt NEB, LJ minimization, and Pt
   saddle systems (recommended for docs / CI)
 - The [`eon-pet-neb`](https://atomistic-cookbook.org/examples/eon-pet-neb/eon-pet-neb.html)
   example in the [lab-cosmo/atomistic-cookbook](https://github.com/lab-cosmo/atomistic-cookbook):

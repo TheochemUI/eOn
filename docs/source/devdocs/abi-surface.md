@@ -1,12 +1,12 @@
 # Public C++ surface
 
-The installed `include/eon` tree still ships internal headers. The
+The installed `include/eon` tree still includes internal headers. The
 Job factory has landed. `Parameters` stores load state and option groups
 in a private `Impl`, so `sizeof(Parameters)` is that pointer. Const
 accessors and `ParametersLoadAccess` are the read and write surface.
 Option-group types remain in the installed `ParametersOptions.h`.
 `Matter` still exposes Eigen members in the header (accessors return
-Eigen types). Treat only these as the extension contract:
+Eigen types). Treat only these three types as the public extension interface:
 
 | Type | Pure virtuals | Notes |
 |---|---|---|
@@ -24,4 +24,4 @@ still colors after a recompile. Override `hessianRange()` for a new
 potential. A many-body kernel must not report its interaction cutoff there.
 
 CI should keep grepping that those three pures still exist and that new
-pures are not added silently.
+pures are not added without notice.
