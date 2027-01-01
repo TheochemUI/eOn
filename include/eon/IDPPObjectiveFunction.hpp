@@ -38,6 +38,10 @@ public:
   // IDPP Gradient
   VectorXd getGradient(bool fdstep = false) override;
 
+  RigidMotions rigidMotions() override {
+    return eonc::rigidMotions(*matter, true);
+  }
+
   // Free-atom DOF only. Full-3N writes let nearby movers drag frozen atoms
   // (TheochemUI/eOn#410). Same contract as MatterObjectiveFunction.
   void setPositions(const VectorXd &x) override {
@@ -127,6 +131,8 @@ public:
     return a - b;
   }
 
+  RigidMotions rigidMotions() override;
+
 private:
   std::vector<Matter> &path;
   MatrixXd dInit, dFinal;
@@ -198,6 +204,7 @@ public:
   VectorXd difference(const VectorXd &a, const VectorXd &b) override {
     return idpp_obj->difference(a, b);
   }
+  RigidMotions rigidMotions() override { return idpp_obj->rigidMotions(); }
 };
 
 } // namespace eonc

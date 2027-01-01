@@ -145,6 +145,17 @@ VectorXd NEBObjectiveFunction::getMasses() const {
   return masses;
 }
 
+RigidMotions NEBObjectiveFunction::rigidMotions() {
+  if (neb->solidState()) {
+    return {};
+  }
+  std::vector<const Matter *> images;
+  for (long i = 1; i <= neb->numImages; ++i) {
+    images.push_back(neb->path[static_cast<size_t>(i)].get());
+  }
+  return eonc::rigidMotions(images);
+}
+
 VectorXd NEBObjectiveFunction::difference(const VectorXd &a,
                                           const VectorXd &b) {
   const long seg = nebSegment(*neb);

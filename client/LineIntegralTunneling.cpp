@@ -16,6 +16,7 @@
 #include "eon/Optimizer.h"
 #include "magic_enum/magic_enum.hpp"
 
+#include "eon/SafeMath.h"
 #include <algorithm>
 #include <cmath>
 #include <limits>
@@ -24,7 +25,6 @@
 #include <stdexcept>
 #include <string>
 #include <utility>
-#include "eon/SafeMath.h"
 
 namespace eonc::tunneling {
 
@@ -747,14 +747,16 @@ PeriodEstimate periodEstimate(const LineIntegralPath &path, double tolerance) {
       throw std::runtime_error(
           "cubic path energy does not remain above the turning contour");
     }
-    const double jacobian = coordinates.length() * eonc::safemath::sin(2.0 * theta);
+    const double jacobian =
+        coordinates.length() * eonc::safemath::sin(2.0 * theta);
     return jacobian * coordinates.derivative(s).norm() /
            std::sqrt(2.0 * excess);
   };
   std::vector<double> thetaBoundaries;
   thetaBoundaries.reserve(coordinates.coordinate().size());
   for (double s : coordinates.coordinate()) {
-    thetaBoundaries.push_back(eonc::safemath::asin(std::sqrt(s / coordinates.length())));
+    thetaBoundaries.push_back(
+        eonc::safemath::asin(std::sqrt(s / coordinates.length())));
   }
   const std::vector<TimeInterval> quadrature =
       timeQuadrature(integrand, thetaBoundaries, 0.5 * tolerance);
@@ -995,14 +997,16 @@ LineIntegralOrbit lineIntegralOrbit(const LineIntegralPath &path, long replicas,
       throw std::runtime_error(
           "cubic path energy does not remain above the turning contour");
     }
-    const double jacobian = coordinates.length() * eonc::safemath::sin(2.0 * theta);
+    const double jacobian =
+        coordinates.length() * eonc::safemath::sin(2.0 * theta);
     return jacobian * coordinates.derivative(s).norm() /
            std::sqrt(2.0 * excess);
   };
   std::vector<double> thetaBoundaries;
   thetaBoundaries.reserve(coordinates.coordinate().size());
   for (double s : coordinates.coordinate()) {
-    thetaBoundaries.push_back(eonc::safemath::asin(std::sqrt(s / coordinates.length())));
+    thetaBoundaries.push_back(
+        eonc::safemath::asin(std::sqrt(s / coordinates.length())));
   }
   const std::vector<TimeInterval> quadrature =
       timeQuadrature(integrand, thetaBoundaries, 0.5 * periodTolerance);
@@ -1114,8 +1118,9 @@ RateInstanton hqtstRate(const LineIntegralOrbit &orbit,
   const double c = 1.0 / (bnh * bnh);
   std::vector<double> frequencies(static_cast<size_t>(replicas));
   for (long k = 0; k < replicas; ++k) {
-    const double s = eonc::safemath::sin(std::numbers::pi * static_cast<double>(k) /
-                              static_cast<double>(replicas));
+    const double s =
+        eonc::safemath::sin(std::numbers::pi * static_cast<double>(k) /
+                            static_cast<double>(replicas));
     frequencies[static_cast<size_t>(k)] = 4.0 * c * s * s;
   }
   const long rigidModes = reactantRigid.cols();
@@ -1159,13 +1164,13 @@ RateInstanton hqtstRate(const LineIntegralOrbit &orbit,
   result.negativeModes = ring.negativeModes;
 
   const long nDrop = 1 + rigidModes;
-  const double logProd =
-      static_cast<double>(replicas * freedom - nDrop) * eonc::safemath::log(bnh) +
-      0.5 * ring.value;
+  const double logProd = static_cast<double>(replicas * freedom - nDrop) *
+                             eonc::safemath::log(bnh) +
+                         0.5 * ring.value;
   result.logRateTimesZr =
       -eonc::safemath::log(bnh) +
-      0.5 * eonc::safemath::log(result.bN /
-                     (2.0 * std::numbers::pi * result.betaN * kHbar * kHbar)) -
+      0.5 * eonc::safemath::log(result.bN / (2.0 * std::numbers::pi *
+                                             result.betaN * kHbar * kHbar)) -
       logProd - result.betaN * result.ringPotential;
   // The rigid modes leave the centroid (k = 0) factor, as the ring's own
   // rigid modes leave its product; both carry them as free particles for
@@ -1176,7 +1181,8 @@ RateInstanton hqtstRate(const LineIntegralOrbit &orbit,
   }
   result.logZr =
       -result.beta * reactantEnergy -
-      static_cast<double>(replicas * freedom - rigidModes) * eonc::safemath::log(bnh) -
+      static_cast<double>(replicas * freedom - rigidModes) *
+          eonc::safemath::log(bnh) -
       0.5 * (well.value + static_cast<double>(rigidModes) * rigidFree);
   result.logRate = result.logRateTimesZr - result.logZr;
   if (!std::isfinite(result.logRate)) {
@@ -1187,7 +1193,8 @@ RateInstanton hqtstRate(const LineIntegralOrbit &orbit,
     throw std::runtime_error("HQTST rate is not finite");
   }
   result.effectiveBarrier =
-      -eonc::safemath::log(2.0 * std::numbers::pi * kHbar * result.beta) / result.beta -
+      -eonc::safemath::log(2.0 * std::numbers::pi * kHbar * result.beta) /
+          result.beta -
       result.logRate / result.beta;
   result.logRateError = 0.5 * (ring.error() + well.error());
   result.converged = result.negativeModes == 1 &&

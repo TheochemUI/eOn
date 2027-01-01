@@ -80,10 +80,7 @@ L-BFGS memory updates are controlled by `lbfgs_curvature` (default
 `θ = 0.8 sᵀB0s / (sᵀB0s − sᵀy)` when `sᵀy < 0.2 sᵀB0s` (Nocedal
 and Wright, *Numerical Optimization*, §18.3). `cautious` is the
 Li–Fukushima (2001) rule: keep the pair only if
-`s·y ≥ ε ||s||² ||g||^α`. Isolated clusters can set
-`lbfgs_project_rigid = true` to remove the six rigid-body modes
-from the force and the step (those modes are Hessian-null; they
-should not enter the limited-memory pairs).
+`s·y ≥ ε ||s||² ||g||^α`.
 
 Further L-BFGS knobs, all optional and off by default:
 
@@ -155,6 +152,35 @@ map is in <project:optimizer.md>.
   (SIAM J. Numer. Anal. 1986).
 - `lbfgs_extra_updates = p` reuses the newest pair `p` extra times
   in the two-loop recursion (Al-Baali, 2000/2014).
+
+### Shifts and turns of all atoms
+
+`lbfgs_project_rigid = true` takes the shifts and turns of the whole structure
+out of the force and the step. The option is for a free molecule or cluster,
+where they don't change the energy. eOn removes only such motions:
+
+| Structure | What is removed |
+|---|---|
+| Free molecule, no frozen atoms | the shifts and the turns |
+| Crystal without frozen atoms | the shifts |
+| One frozen atom | the turns about it |
+| Two frozen atoms | the turn about the line through them |
+| Three or more frozen atoms, not on one line | nothing |
+
+An atom that is frozen along one axis holds the motions along that axis.
+
+A periodic cell doesn't say whether it holds a molecule or a crystal, so the
+forces decide. Shifts or turns are removed until the force along them is larger
+than all the force that is left. From then on they stay in for the rest of the
+run, and eOn prints a line that says so. This happens to the turns of a crystal
+or a slab, and to the shifts in an outer field. The run reaches the same minimum
+as without the option. In all these cases the option gains nothing, so leave it
+off.
+
+In an NEB all images count as one body. Nothing is removed there when an atom is
+frozen or the cell changes along the path. An LI-NEB aligns its path at each
+step, so the option does nothing there. With the rgmin backend nothing is removed
+when an atom is frozen.
 
 ## Refinement
 

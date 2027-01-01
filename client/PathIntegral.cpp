@@ -30,6 +30,7 @@
 
 #include <unsupported/Eigen/MatrixFunctions>
 
+#include "eon/SafeMath.h"
 #include <algorithm>
 #include <cctype>
 #include <cmath>
@@ -40,7 +41,6 @@
 #include <sstream>
 #include <stdexcept>
 #include <utility>
-#include "eon/SafeMath.h"
 
 namespace eonc::pathintegral {
 namespace {
@@ -337,7 +337,7 @@ VectorXd trotterEigenvalues(long nBeads) {
   VectorXd eva(nBeads);
   for (long k = 0; k < nBeads; ++k) {
     eva[k] = 2.0 * eonc::safemath::sin(kPi * static_cast<double>(k) /
-                            static_cast<double>(nBeads));
+                                       static_cast<double>(nBeads));
   }
   return eva;
 }
@@ -371,12 +371,14 @@ MatrixXd normalModeMatrix(long nBeads) {
   for (long j = 0; j < nBeads; ++j) {
     b(0, j) = 1.0;
     for (long i = 1; i <= nBeads / 2; ++i) {
-      b(i, j) = std::sqrt(2.0) * eonc::safemath::cos(2.0 * kPi * static_cast<double>(j) *
-                                          static_cast<double>(i) / n);
+      b(i, j) = std::sqrt(2.0) *
+                eonc::safemath::cos(2.0 * kPi * static_cast<double>(j) *
+                                    static_cast<double>(i) / n);
     }
     for (long i = nBeads / 2 + 1; i < nBeads; ++i) {
-      b(i, j) = std::sqrt(2.0) * eonc::safemath::sin(2.0 * kPi * static_cast<double>(j) *
-                                          static_cast<double>(i) / n);
+      b(i, j) = std::sqrt(2.0) *
+                eonc::safemath::sin(2.0 * kPi * static_cast<double>(j) *
+                                    static_cast<double>(i) / n);
     }
   }
   if (nBeads % 2 == 0) {
@@ -576,7 +578,8 @@ double RingPolymer::gauss() {
       std::max((rng_ >> 11) * (1.0 / 9007199254740992.0), 1.0e-16);
   rng_ = rng_ * 6364136223846793005ULL + 1ULL;
   const double u2 = (rng_ >> 11) * (1.0 / 9007199254740992.0);
-  return std::sqrt(-2.0 * eonc::safemath::log(u1)) * eonc::safemath::cos(2.0 * kPi * u2);
+  return std::sqrt(-2.0 * eonc::safemath::log(u1)) *
+         eonc::safemath::cos(2.0 * kPi * u2);
 }
 
 void RingPolymer::thermalMomenta() {
@@ -847,8 +850,10 @@ void RingPolymer::propagate(double h) {
     qnm_[0][a] += pnm_[0][a] / m * h;
     for (long k = 1; k < nBeads_; ++k) {
       const double omega = omegaK_[k];
-      const double c = cosH != nullptr ? cosH[k] : eonc::safemath::cos(omega * h);
-      const double s = sinH != nullptr ? sinH[k] : eonc::safemath::sin(omega * h);
+      const double c =
+          cosH != nullptr ? cosH[k] : eonc::safemath::cos(omega * h);
+      const double s =
+          sinH != nullptr ? sinH[k] : eonc::safemath::sin(omega * h);
       const double pk = pnm_[static_cast<size_t>(k)][a];
       const double qk = qnm_[static_cast<size_t>(k)][a];
       pnm_[static_cast<size_t>(k)][a] = c * pk - m * omega * s * qk;

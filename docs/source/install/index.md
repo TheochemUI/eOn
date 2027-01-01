@@ -104,7 +104,7 @@ before, in `subprojects/gpr_optim`. Put it there before `meson setup`:
 
 ```{code-block} bash
 git clone https://github.com/TheochemUI/gpridge.git subprojects/gpr_optim
-git -C subprojects/gpr_optim checkout 569aac8399e49e2ee645e82631fd3ca71b8774d6
+git -C subprojects/gpr_optim checkout 486f2485e74b3a24a21a4c1baec57cc8c84051c9
 ```
 
 eOn compiles against the C++ headers of this revision. The GP dimer fits its

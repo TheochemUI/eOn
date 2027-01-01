@@ -843,6 +843,10 @@ void validate_lineb_options(const Parameters &params, bool energy_present) {
   if (o.quadrature_pairs < 1) {
     throw std::invalid_argument("[Lineb] quadrature_pairs must be at least 1");
   }
+  if (o.quadrature_pairs > kLinebMaxQuadraturePairs) {
+    throw std::invalid_argument("[Lineb] quadrature_pairs must be at most " +
+                                std::to_string(kLinebMaxQuadraturePairs));
+  }
   if (o.max_steps < 1) {
     throw std::invalid_argument("[Lineb] max_steps must be at least 1");
   }
@@ -853,6 +857,10 @@ void validate_lineb_options(const Parameters &params, bool energy_present) {
   if (o.beads == 1) {
     throw std::invalid_argument(
         "[Lineb] beads must be 0 (path only) or at least 2 (harmonic QTST)");
+  }
+  if (o.beads > kLinebMaxBeads) {
+    throw std::invalid_argument("[Lineb] beads must be at most " +
+                                std::to_string(kLinebMaxBeads));
   }
   if (params.main_options().job == JobType::Lineb && !energy_present) {
     throw std::invalid_argument("[Lineb] energy must be set when job = lineb");

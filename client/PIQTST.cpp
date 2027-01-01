@@ -11,13 +11,13 @@
 */
 #include "eon/PIQTST.h"
 
+#include "eon/SafeMath.h"
 #include <algorithm>
 #include <cmath>
 #include <limits>
 #include <numbers>
 #include <stdexcept>
 #include <string>
-#include "eon/SafeMath.h"
 
 namespace eonc::piqtst {
 
@@ -250,14 +250,15 @@ Rate rate(const std::vector<Plane> &planes, double beta) {
     const double right = j + 1 < n ? planes[static_cast<size_t>(j + 1)].s -
                                          planes[static_cast<size_t>(j)].s
                                    : 0.0;
-    weight(j) =
-        0.5 * (left + right) *
-        eonc::safemath::exp(-beta * (planes[static_cast<size_t>(j)].freeEnergy - fMin));
+    weight(j) = 0.5 * (left + right) *
+                eonc::safemath::exp(
+                    -beta * (planes[static_cast<size_t>(j)].freeEnergy - fMin));
     z += weight(j);
   }
   weight /= z;
-  r.logRate = eonc::safemath::log(0.5 * std::sqrt(2.0 / (std::numbers::pi * beta))) -
-              beta * (fTop - fMin) - eonc::safemath::log(z);
+  r.logRate =
+      eonc::safemath::log(0.5 * std::sqrt(2.0 / (std::numbers::pi * beta))) -
+      beta * (fTop - fMin) - eonc::safemath::log(z);
   const VectorXd gradient =
       -beta * w.row(top).transpose() + beta * (w.transpose() * weight);
   r.logRateError = propagated(gradient, errors);

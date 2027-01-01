@@ -2267,7 +2267,7 @@ class LBFGSConfig(BaseModel):
     """
     lbfgs_project_rigid: bool = Field(
         default=False,
-        description="Project translation and rotation out of the L-BFGS force and step. Isolated clusters only.",
+        description="Take the shifts and turns of all atoms out of the L-BFGS force and step. Only those go that leave the energy unchanged: none that moves a frozen atom, and no turns in a crystal.",
     )
     lbfgs_secant: Literal["standard", "zhangxu"] = Field(
         default="standard",
@@ -3327,6 +3327,7 @@ class LinebConfig(BaseModel):
     quadrature_pairs: int = Field(
         default=4,
         ge=1,
+        le=4096,
         description="Simpson pairs per chord for the period quadrature.",
     )
     max_steps: int = Field(
@@ -3335,10 +3336,11 @@ class LinebConfig(BaseModel):
     beads: int = Field(
         default=0,
         ge=0,
+        le=65536,
         json_schema_extra={"not": {"const": 1}},
         description=(
             "Harmonic quantum TST replicas. 0 writes the path only (JSON rate"
-            " null). Must be 0 or at least 2; beads = 1 is refused."
+            " null). Must be 0 or from 2 to 65536; beads = 1 is refused."
         ),
     )
     molecular: bool = Field(

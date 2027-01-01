@@ -1,0 +1,1 @@
+The bundled rgsafemath stays at 0.25.0, and an installed one has to be 0.25.0 or newer. gpridge 2.2.0 needs 0.20.0 or newer. The notes of 3.10.0 also name 0.18.0 and 0.17.0 for the same two versions; those numbers were out of date when it was released.

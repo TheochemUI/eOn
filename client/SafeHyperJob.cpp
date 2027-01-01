@@ -14,8 +14,8 @@
 #include "eon/Dynamics.h"
 #include "eon/ForceCallTimer.h"
 
-#include <cmath>
 #include "eon/SafeMath.h"
+#include <cmath>
 
 namespace eonc {
 
@@ -187,7 +187,8 @@ int SafeHyperJob::dynamics() {
       transitionTime_pre = transitionTime_current;
       correctedTime =
           (Temp > 0.0 && kB > 0.0)
-              ? transitionTime * eonc::safemath::exp((-1) * transitionPot / kB / Temp)
+              ? transitionTime *
+                    eonc::safemath::exp((-1) * transitionPot / kB / Temp)
               : transitionTime;
       sumCorrectedTime += correctedTime;
       if (nState == 1) {

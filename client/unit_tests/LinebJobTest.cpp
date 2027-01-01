@@ -57,6 +57,14 @@ TEST_CASE("lineb config default fills paper spring and endpoint scale",
 #endif
 }
 
+TEST_CASE("a rate warns unless its orbit has one negative mode", "[lineb]") {
+  CHECK(eonc::linebModeWarning(1).empty());
+  CHECK_THAT(eonc::linebModeWarning(0),
+             Catch::Matchers::ContainsSubstring("has 0 negative modes"));
+  CHECK_THAT(eonc::linebModeWarning(117),
+             Catch::Matchers::ContainsSubstring("has 117 negative modes"));
+}
+
 TEST_CASE("LinebJob refuses a build without the lineb C API", "[lineb]") {
   if (eonc::linebAvailable()) {
     SKIP("lineb C API is present");

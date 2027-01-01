@@ -394,8 +394,8 @@ struct optimizer_options_t {
     // reset: wipe memory on bad s·y (ASE). skip: Li-Fukushima cautious
     // skip of that pair. damped: Powell (1978) ŷ = θy+(1-θ)B0 s.
     std::string curvature{"reset"};
-    // Isolated clusters: project 6 rigid-body modes out of the
-    // L-BFGS force and step. Off for PBC / frozen atoms.
+    // Take the shifts and turns of all atoms that leave the energy
+    // unchanged out of the L-BFGS force and step. See RigidMotions.h.
     bool project_rigid{false};
     std::string secant{"standard"};
     std::string precon{"none"};

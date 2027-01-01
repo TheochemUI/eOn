@@ -342,8 +342,8 @@ runAfterInstanton(const Parameters &params, Potential &pot,
       kappa = recrossing(pot, c, ro);
       if (kappa.plateau > 0.0) {
         lnRpmd = lnPerSecond + eonc::safemath::log(kappa.plateau);
-        lnRpmdError =
-            eonc::safemath::hypot(r.logRateError, kappa.plateauError / kappa.plateau);
+        lnRpmdError = eonc::safemath::hypot(r.logRateError,
+                                            kappa.plateauError / kappa.plateau);
       } else {
         EONC_LOG_WARNING("[Instanton] piqtst {:.4g} K: the transmission "
                          "factor {:.4g} +- {:.2g} is not positive; ln k_RPMD "

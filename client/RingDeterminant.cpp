@@ -11,6 +11,7 @@
 */
 #include "eon/RingDeterminant.h"
 
+#include "eon/SafeMath.h"
 #include <algorithm>
 #include <cmath>
 #include <limits>
@@ -18,7 +19,6 @@
 #include <random>
 #include <stdexcept>
 #include <string>
-#include "eon/SafeMath.h"
 
 namespace eonc::tunneling {
 namespace {
@@ -52,7 +52,8 @@ private:
       cached_ = false;
       return spare_;
     }
-    const double radius = std::sqrt(-2.0 * eonc::safemath::log(1.0 - uniform()));
+    const double radius =
+        std::sqrt(-2.0 * eonc::safemath::log(1.0 - uniform()));
     const double angle = 2.0 * std::numbers::pi * uniform();
     spare_ = radius * eonc::safemath::sin(angle);
     cached_ = true;
@@ -290,8 +291,9 @@ public:
     nu_(0) = 0.0;
     long col = 1;
     for (long k = 1; 2 * k < beads; ++k) {
-      const double s = eonc::safemath::sin(std::numbers::pi * static_cast<double>(k) /
-                                static_cast<double>(beads));
+      const double s =
+          eonc::safemath::sin(std::numbers::pi * static_cast<double>(k) /
+                              static_cast<double>(beads));
       for (long j = 0; j < beads; ++j) {
         const double angle = 2.0 * std::numbers::pi *
                              static_cast<double>(k * j) /
@@ -584,8 +586,8 @@ ringLogDetPrime(const RingHessianProducts &products, double c, double shift,
     result.negativeModes = negative - (zero < 0.0 ? 1 : 0);
     result.modeError = modeError;
     result.exhausted = d == space;
-    const double fixed =
-        ring.logDetM() - logDetRigid + logDetT - eonc::safemath::log(std::abs(zero));
+    const double fixed = ring.logDetM() - logDetRigid + logDetT -
+                         eonc::safemath::log(std::abs(zero));
     if (result.exhausted) {
       result.value = fixed;
       result.standardError = 0.0;

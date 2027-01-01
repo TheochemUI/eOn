@@ -27,6 +27,7 @@
 #include <nanobind/stl/tuple.h>
 #include <nanobind/stl/vector.h>
 
+#include "eon/SafeMath.h"
 #include <algorithm>
 #include <cmath>
 #include <memory>
@@ -35,7 +36,6 @@
 #include <string>
 #include <utility>
 #include <vector>
-#include "eon/SafeMath.h"
 
 namespace eonc::pybind {
 namespace nb = nanobind;

@@ -26,6 +26,7 @@
 #include "eon/Tunneling.h"
 #include "eon/TunnelingJobSupport.h"
 
+#include "eon/SafeMath.h"
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -41,7 +42,6 @@
 #include <stdexcept>
 #include <string>
 #include <vector>
-#include "eon/SafeMath.h"
 
 namespace eonc {
 
@@ -748,7 +748,8 @@ runRate(const Parameters &params, const std::shared_ptr<Potential> &pot,
           const double logPar = logQhtst + eonc::safemath::log(factor);
           const double logPerSecond = logPar - logSecond;
           if (!std::isfinite(logPerSecond) ||
-              logPerSecond > eonc::safemath::log(std::numeric_limits<double>::max())) {
+              logPerSecond >
+                  eonc::safemath::log(std::numeric_limits<double>::max())) {
             throw std::runtime_error(
                 "instanton: non-finite parabolic rate; no rate is recorded");
           }
@@ -1091,7 +1092,8 @@ runRate(const Parameters &params, const std::shared_ptr<Potential> &pot,
       files.push_back(name.str());
     }
     if (!inst.beads.empty()) {
-      const double spring = 1 / eonc::safemath::pow(inst.betaN * tunneling::kHbar, 2);
+      const double spring =
+          1 / eonc::safemath::pow(inst.betaN * tunneling::kHbar, 2);
       const auto fullRing = physicalModel
                                 ? physicalModel->reconstruct(inst.beads, spring)
                                 : inst.beads;
@@ -1156,7 +1158,8 @@ runRate(const Parameters &params, const std::shared_ptr<Potential> &pot,
           last ? "instanton_centroid.con"
                : "instanton_centroid_" +
                      files.back().substr(std::string("instanton_").size());
-      const double spring = 1 / eonc::safemath::pow(inst.betaN * tunneling::kHbar, 2);
+      const double spring =
+          1 / eonc::safemath::pow(inst.betaN * tunneling::kHbar, 2);
       const auto fullRing = physicalModel
                                 ? physicalModel->reconstruct(inst.beads, spring)
                                 : inst.beads;
@@ -1517,7 +1520,8 @@ std::vector<std::string> InstantonJob::run(void) {
       if (splitOk) {
         meta.scalars.push_back({"tunnel_splitting_instanton", inst.delta0});
         meta.scalars.push_back(
-            {"tls_energy_instanton", eonc::safemath::hypot(asymmetryZpe, inst.delta0)});
+            {"tls_energy_instanton",
+             eonc::safemath::hypot(asymmetryZpe, inst.delta0)});
         meta.scalars.push_back({"instanton_zero_mode", inst.zeroMode});
         meta.scalars.push_back(
             {"instanton_mode_separation", inst.modeSeparation});

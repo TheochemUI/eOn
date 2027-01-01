@@ -17,6 +17,7 @@
 #include "ObjectiveFunction.h"
 #include "Optimizer.h"
 #include "Parameters.h"
+#include "RigidMotions.h"
 
 #include <deque>
 
@@ -28,6 +29,7 @@ public:
   LBFGS(std::shared_ptr<ObjectiveFunction> a_objf, const Parameters &a_params)
       : Optimizer(a_objf, OptType::LBFGS,
                   OptimizerConfig::fromParams(a_params)),
+        m_rigid{a_params.optimizer_options().lbfgs.project_rigid},
         m_memory{std::min(
             a_objf->degreesOfFreedom(),
             static_cast<int>(a_params.optimizer_options().lbfgs.memory))},
@@ -57,6 +59,7 @@ private:
   [[nodiscard]] Eigen::VectorXd hessianStep(double a_maxMove,
                                             const Eigen::VectorXd &a_f);
 
+  RigidRemoval m_rigid;
   int m_iteration{0};
   int m_memory{0};
 
