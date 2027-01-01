@@ -2323,7 +2323,7 @@ class LBFGSConfig(BaseModel):
     )
     lbfgs_precon_rcut: float = Field(
         default=0.0,
-        description="Pair-preconditioner cutoff. 0 means 2 r_nn.",
+        description="Pair-preconditioner cutoff. 0 means 2.5 r_nn, and 2 r_nn for rgmin_exp.",
     )
 
 
