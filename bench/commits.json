@@ -64,7 +64,12 @@
     "10324": "fix(packaging): compile no unit tests in a pip installation",
     "10366": "docs: connect the manual to its dashboard, adoption figures, citations and reading controls",
     "10367": "docs: share the manual controls with generated API pages",
-    "10370": "docs: publish the project links and reader controls"
+    "10370": "docs: publish the project links and reader controls",
+    "10566": "docs(changelog): add rgsafemath 0.25 newsfragment",
+    "10572": "fix(safemath): compute certified acos via rgsafemath_atan2_certified to avoid 1-ULP cell angle drift",
+    "10574": "chore(merge): land feat/rgsafemath-025 into develop",
+    "10575": "Merge branch 'develop' into main for v3.10.0",
+    "10576": "chore(version): 3.10.0"
   },
   "dcbade17ecc8386a4ee5804354b4994c8ba1d6d8": "update lammps webpage",
   "292bc143343709b10fb7ed150ae5bb493748b289": "gitig: Update",
@@ -130,5 +135,10 @@
   "05c0205de1918527d72c6ab01142cfbf013a75b1": "fix(packaging): compile no unit tests in a pip installation",
   "a20a99f774f2c019d0e71ca0b55b09797c02bf48": "docs: connect the manual to its dashboard, adoption figures, citations and reading controls",
   "227dbc6bb416efb9e13db0067f91caf4c1c3eb9f": "docs: share the manual controls with generated API pages",
-  "ee14d2168246e13e216dcb7bec54f425a0dc5d5f": "docs: publish the project links and reader controls"
+  "ee14d2168246e13e216dcb7bec54f425a0dc5d5f": "docs: publish the project links and reader controls",
+  "24355dce4826d274eaaa73152de1ddc380ab7931": "docs(changelog): add rgsafemath 0.25 newsfragment",
+  "4f17f3967b869939bc55f898fc1b02a4c301d4a3": "fix(safemath): compute certified acos via rgsafemath_atan2_certified to avoid 1-ULP cell angle drift",
+  "aba9e7734693ea02ba114485ff2795ecf08239d2": "chore(merge): land feat/rgsafemath-025 into develop",
+  "8fea15726e70c2096f91f8309255e315be1a8d69": "Merge branch 'develop' into main for v3.10.0",
+  "6fd973eef1ae911b801360f9af7b0af20b4c3261": "chore(version): 3.10.0"
 }
