@@ -74,6 +74,11 @@ public:
     return Hnorm;
   }
 
+  RigidMotions rigidMotions() override {
+    return eonc::rigidMotions(matter, true);
+  }
+  VectorXd potentialForce() override { return matter.getForcesFreeV(); }
+
   void setPositions(const VectorXd &x) { matter.setPositionsFreeV(x); }
   VectorXd getPositions() { return matter.getPositionsFreeV(); }
   int degreesOfFreedom() { return 3 * matter.numberOfFreeAtoms(); }

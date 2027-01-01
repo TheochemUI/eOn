@@ -276,6 +276,11 @@ public:
     return -forceV;
   }
 
+  RigidMotions rigidMotions() override {
+    return eonc::rigidMotions(*matter, false);
+  }
+  VectorXd potentialForce() override { return matter->getForcesV(); }
+
   // No prefetch here: an energy-accepting optimizer reads trial points
   // that may be rejected.
   double getEnergy() { return matter->getPotentialEnergy(); }

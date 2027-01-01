@@ -135,6 +135,14 @@ CollectiveIDPPObjectiveFunction::getIDPPForces(const Matter &m,
   return forces;
 }
 
+RigidMotions CollectiveIDPPObjectiveFunction::rigidMotions() {
+  std::vector<const Matter *> images;
+  for (size_t i = 1; i + 1 < path.size(); ++i) {
+    images.push_back(&path[i]);
+  }
+  return eonc::rigidMotions(images);
+}
+
 VectorXd CollectiveIDPPObjectiveFunction::getGradient(bool /*fdstep*/) {
   int nImgs = path.size() - 2; // Exclude fixed endpoints
   int nfree = static_cast<int>(path[0].numberOfFreeAtoms());

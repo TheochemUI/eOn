@@ -12,6 +12,7 @@
 #pragma once
 #include "Eigen.h"
 #include <memory>
+#include <vector>
 
 namespace eonc {
 class Matter;
@@ -20,6 +21,14 @@ namespace geometry {
 
 RotationMatrix rotationExtract(const AtomMatrix r1, const AtomMatrix r2);
 bool rotationMatch(const Matter &m1, const Matter &m2, const double max_diff);
+/// Three shifts along the axes and three turns about the centre of the atoms,
+/// as displacements of all coordinates.
+std::vector<Eigen::VectorXd> shiftsAndTurns(const AtomMatrix &positions);
+/// Orthogonal unit vectors with the same span. A vector with no more than
+/// `smallest` left after the ones before it is dropped.
+std::vector<Eigen::VectorXd>
+orthonormalized(const std::vector<Eigen::VectorXd> &vectors,
+                double smallest = 1e-9);
 void projectOutRotTrans(Eigen::VectorXd &step, const AtomMatrix &positions);
 void rotationRemove(const AtomMatrix r1, std::shared_ptr<Matter> m2);
 void rotationRemove(const std::shared_ptr<Matter> m1,
