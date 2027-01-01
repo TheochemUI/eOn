@@ -271,7 +271,7 @@ Public Attributes</h2></td></tr>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Compensated accumulation retains small terms beside cancelling weights. </p>
 
-<p class="definition">Definition at line <a class="el" href="DerivativeRbfModel_8h_source.html#l00125">125</a> of file <a class="el" href="DerivativeRbfModel_8h_source.html">DerivativeRbfModel.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="DerivativeRbfModel_8h_source.html#l00126">126</a> of file <a class="el" href="DerivativeRbfModel_8h_source.html">DerivativeRbfModel.h</a>.</p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
 <a id="a4103e6a9f8ba4488c7b17651fa2f4943" name="a4103e6a9f8ba4488c7b17651fa2f4943"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a4103e6a9f8ba4488c7b17651fa2f4943">&#9670;&#160;</a></span>add()</h2>
@@ -296,15 +296,15 @@ Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="DerivativeRbfModel_8h_source.html#l00127">127</a> of file <a class="el" href="DerivativeRbfModel_8h_source.html">DerivativeRbfModel.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  127</span>                               {</div>
-<div class="line"><span class="lineno">  128</span>      <span class="keyword">const</span> <span class="keywordtype">long</span> <span class="keywordtype">double</span> next = <a class="code hl_variable" href="#a7da0d98e0be80b2b6fc25db7a197ceb6">value</a> + term;</div>
-<div class="line"><span class="lineno">  129</span>      <a class="code hl_variable" href="#a82f79ba8f4135db0ed5e4c66df36cd47">correction</a> += std::abs(<a class="code hl_variable" href="#a7da0d98e0be80b2b6fc25db7a197ceb6">value</a>) &gt;= std::abs(term) ? (<a class="code hl_variable" href="#a7da0d98e0be80b2b6fc25db7a197ceb6">value</a> - next) + term</div>
-<div class="line"><span class="lineno">  130</span>                                                      : (term - next) + <a class="code hl_variable" href="#a7da0d98e0be80b2b6fc25db7a197ceb6">value</a>;</div>
-<div class="line"><span class="lineno">  131</span>      <a class="code hl_variable" href="#a7da0d98e0be80b2b6fc25db7a197ceb6">value</a> = next;</div>
-<div class="line"><span class="lineno">  132</span>    }</div>
-<div class="ttc" id="astructeonc_1_1tunneling_1_1DerivativeRbfModel_1_1Sum_html_a7da0d98e0be80b2b6fc25db7a197ceb6"><div class="ttname"><a href="#a7da0d98e0be80b2b6fc25db7a197ceb6">eonc::tunneling::DerivativeRbfModel::Sum::value</a></div><div class="ttdeci">long double value</div><div class="ttdef"><b>Definition</b> <a href="DerivativeRbfModel_8h_source.html#l00126">DerivativeRbfModel.h:126</a></div></div>
-<div class="ttc" id="astructeonc_1_1tunneling_1_1DerivativeRbfModel_1_1Sum_html_a82f79ba8f4135db0ed5e4c66df36cd47"><div class="ttname"><a href="#a82f79ba8f4135db0ed5e4c66df36cd47">eonc::tunneling::DerivativeRbfModel::Sum::correction</a></div><div class="ttdeci">long double correction</div><div class="ttdef"><b>Definition</b> <a href="DerivativeRbfModel_8h_source.html#l00126">DerivativeRbfModel.h:126</a></div></div>
+<p class="definition">Definition at line <a class="el" href="DerivativeRbfModel_8h_source.html#l00128">128</a> of file <a class="el" href="DerivativeRbfModel_8h_source.html">DerivativeRbfModel.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  128</span>                               {</div>
+<div class="line"><span class="lineno">  129</span>      <span class="keyword">const</span> <span class="keywordtype">long</span> <span class="keywordtype">double</span> next = <a class="code hl_variable" href="#a7da0d98e0be80b2b6fc25db7a197ceb6">value</a> + term;</div>
+<div class="line"><span class="lineno">  130</span>      <a class="code hl_variable" href="#a82f79ba8f4135db0ed5e4c66df36cd47">correction</a> += std::abs(<a class="code hl_variable" href="#a7da0d98e0be80b2b6fc25db7a197ceb6">value</a>) &gt;= std::abs(term) ? (<a class="code hl_variable" href="#a7da0d98e0be80b2b6fc25db7a197ceb6">value</a> - next) + term</div>
+<div class="line"><span class="lineno">  131</span>                                                      : (term - next) + <a class="code hl_variable" href="#a7da0d98e0be80b2b6fc25db7a197ceb6">value</a>;</div>
+<div class="line"><span class="lineno">  132</span>      <a class="code hl_variable" href="#a7da0d98e0be80b2b6fc25db7a197ceb6">value</a> = next;</div>
+<div class="line"><span class="lineno">  133</span>    }</div>
+<div class="ttc" id="astructeonc_1_1tunneling_1_1DerivativeRbfModel_1_1Sum_html_a7da0d98e0be80b2b6fc25db7a197ceb6"><div class="ttname"><a href="#a7da0d98e0be80b2b6fc25db7a197ceb6">eonc::tunneling::DerivativeRbfModel::Sum::value</a></div><div class="ttdeci">long double value</div><div class="ttdef"><b>Definition</b> <a href="DerivativeRbfModel_8h_source.html#l00127">DerivativeRbfModel.h:127</a></div></div>
+<div class="ttc" id="astructeonc_1_1tunneling_1_1DerivativeRbfModel_1_1Sum_html_a82f79ba8f4135db0ed5e4c66df36cd47"><div class="ttname"><a href="#a82f79ba8f4135db0ed5e4c66df36cd47">eonc::tunneling::DerivativeRbfModel::Sum::correction</a></div><div class="ttdeci">long double correction</div><div class="ttdef"><b>Definition</b> <a href="DerivativeRbfModel_8h_source.html#l00127">DerivativeRbfModel.h:127</a></div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -331,8 +331,8 @@ Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="DerivativeRbfModel_8h_source.html#l00133">133</a> of file <a class="el" href="DerivativeRbfModel_8h_source.html">DerivativeRbfModel.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  133</span>{ <span class="keywordflow">return</span> <a class="code hl_variable" href="#a7da0d98e0be80b2b6fc25db7a197ceb6">value</a> + <a class="code hl_variable" href="#a82f79ba8f4135db0ed5e4c66df36cd47">correction</a>; }</div>
+<p class="definition">Definition at line <a class="el" href="DerivativeRbfModel_8h_source.html#l00134">134</a> of file <a class="el" href="DerivativeRbfModel_8h_source.html">DerivativeRbfModel.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  134</span>{ <span class="keywordflow">return</span> <a class="code hl_variable" href="#a7da0d98e0be80b2b6fc25db7a197ceb6">value</a> + <a class="code hl_variable" href="#a82f79ba8f4135db0ed5e4c66df36cd47">correction</a>; }</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -349,7 +349,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="DerivativeRbfModel_8h_source.html#l00126">126</a> of file <a class="el" href="DerivativeRbfModel_8h_source.html">DerivativeRbfModel.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="DerivativeRbfModel_8h_source.html#l00127">127</a> of file <a class="el" href="DerivativeRbfModel_8h_source.html">DerivativeRbfModel.h</a>.</p>
 
 </div>
 </div>
@@ -365,7 +365,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="DerivativeRbfModel_8h_source.html#l00126">126</a> of file <a class="el" href="DerivativeRbfModel_8h_source.html">DerivativeRbfModel.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="DerivativeRbfModel_8h_source.html#l00127">127</a> of file <a class="el" href="DerivativeRbfModel_8h_source.html">DerivativeRbfModel.h</a>.</p>
 
 </div>
 </div>

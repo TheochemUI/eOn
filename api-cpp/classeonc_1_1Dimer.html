@@ -833,8 +833,8 @@ Additional Inherited Members</h2></td></tr>
 <div class="fragment"><div class="line"><span class="lineno">  303</span>                                       {</div>
 <div class="line"><span class="lineno">  304</span>  <a class="code hl_variable" href="classeonc_1_1LowestEigenmode.html#a0b00be5551a5221a2951a5271e353e1c">statsAngle</a> += rotationAngle;</div>
 <div class="line"><span class="lineno">  305</span> </div>
-<div class="line"><span class="lineno">  306</span>  <span class="keywordtype">double</span> cosA = std::cos(rotationAngle);</div>
-<div class="line"><span class="lineno">  307</span>  <span class="keywordtype">double</span> sinA = std::sin(rotationAngle);</div>
+<div class="line"><span class="lineno">  306</span>  <span class="keywordtype">double</span> cosA = <a class="code hl_function" href="namespaceeonc_1_1safemath.html#a7f6ec1ec9b4d75de5cef02c135e0b633">eonc::safemath::cos</a>(rotationAngle);</div>
+<div class="line"><span class="lineno">  307</span>  <span class="keywordtype">double</span> sinA = <a class="code hl_function" href="namespaceeonc_1_1safemath.html#abde4b06fbbe62db8bbcb31407ec277f6">eonc::safemath::sin</a>(rotationAngle);</div>
 <div class="line"><span class="lineno">  308</span> </div>
 <div class="line"><span class="lineno">  309</span>  <a class="code hl_typedef" href="Eigen_8h.html#aea209ab15a3a73f26fa44267131921dd">AtomMatrix</a> newDirection =</div>
 <div class="line"><span class="lineno">  310</span>      (<a class="code hl_variable" href="#a2dc810faeb52a614fc64522e98463c79">direction</a> * cosA + <a class="code hl_variable" href="#a367cb7c7b23de9d96675ce5f536e895b">rotationalPlane</a> * sinA).array() *</div>
@@ -851,6 +851,8 @@ Additional Inherited Members</h2></td></tr>
 <div class="line"><span class="lineno">  321</span>  <a class="code hl_variable" href="#a367cb7c7b23de9d96675ce5f536e895b">rotationalPlane</a> = <a class="code hl_function" href="namespaceeonc_1_1helpers.html#af055a23f0d7104da111fa61cd7083c7f">helpers::makeOrthogonal</a>(<a class="code hl_variable" href="#a367cb7c7b23de9d96675ce5f536e895b">rotationalPlane</a>, <a class="code hl_variable" href="#a2dc810faeb52a614fc64522e98463c79">direction</a>);</div>
 <div class="line"><span class="lineno">  322</span>  eonc::safemath::safe_normalize_inplace(<a class="code hl_variable" href="#a367cb7c7b23de9d96675ce5f536e895b">rotationalPlane</a>);</div>
 <div class="line"><span class="lineno">  323</span>}</div>
+<div class="ttc" id="anamespaceeonc_1_1safemath_html_a7f6ec1ec9b4d75de5cef02c135e0b633"><div class="ttname"><a href="namespaceeonc_1_1safemath.html#a7f6ec1ec9b4d75de5cef02c135e0b633">eonc::safemath::cos</a></div><div class="ttdeci">double cos(double x)</div><div class="ttdef"><b>Definition</b> <a href="SafeMath_8h_source.html#l00105">SafeMath.h:105</a></div></div>
+<div class="ttc" id="anamespaceeonc_1_1safemath_html_abde4b06fbbe62db8bbcb31407ec277f6"><div class="ttname"><a href="namespaceeonc_1_1safemath.html#abde4b06fbbe62db8bbcb31407ec277f6">eonc::safemath::sin</a></div><div class="ttdeci">double sin(double x)</div><div class="ttdef"><b>Definition</b> <a href="SafeMath_8h_source.html#l00097">SafeMath.h:97</a></div></div>
 </div><!-- fragment -->
 </div>
 </div>

@@ -299,24 +299,24 @@ Functions</h2></td></tr>
 <p>Trapezoid integral of the mean forces, F(s_0) = 0, with errors from independent planes. </p>
 <p>Fills freeEnergy and freeEnergyError. </p>
 
-<p class="definition">Definition at line <a class="el" href="PIQTST_8cpp_source.html#l00086">86</a> of file <a class="el" href="PIQTST_8cpp_source.html">PIQTST.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">   86</span>                                         {</div>
-<div class="line"><span class="lineno">   87</span>  <span class="keywordflow">if</span> (planes.empty()) {</div>
-<div class="line"><span class="lineno">   88</span>    <span class="keywordflow">return</span>;</div>
-<div class="line"><span class="lineno">   89</span>  }</div>
-<div class="line"><span class="lineno">   90</span>  <span class="keyword">const</span> <a class="code hl_typedef" href="Eigen_8h.html#a45bb4cbce093fca4dfb193d3f649da30">MatrixXd</a> w = trapezoidWeights(planes);</div>
-<div class="line"><span class="lineno">   91</span>  VectorXd f(<span class="keyword">static_cast&lt;</span><span class="keywordtype">long</span><span class="keyword">&gt;</span>(planes.size()));</div>
-<div class="line"><span class="lineno">   92</span>  <span class="keywordflow">for</span> (<span class="keywordtype">size_t</span> i = 0; i &lt; planes.size(); ++i) {</div>
-<div class="line"><span class="lineno">   93</span>    f(<span class="keyword">static_cast&lt;</span><span class="keywordtype">long</span><span class="keyword">&gt;</span>(i)) = planes[i].meanForce;</div>
-<div class="line"><span class="lineno">   94</span>  }</div>
-<div class="line"><span class="lineno">   95</span>  <span class="keyword">const</span> VectorXd errors = forceErrors(planes);</div>
-<div class="line"><span class="lineno">   96</span>  <span class="keyword">const</span> VectorXd values = w * f;</div>
-<div class="line"><span class="lineno">   97</span>  <span class="keywordflow">for</span> (<span class="keywordtype">size_t</span> j = 0; j &lt; planes.size(); ++j) {</div>
-<div class="line"><span class="lineno">   98</span>    planes[j].freeEnergy = values(<span class="keyword">static_cast&lt;</span><span class="keywordtype">long</span><span class="keyword">&gt;</span>(j));</div>
-<div class="line"><span class="lineno">   99</span>    planes[j].freeEnergyError =</div>
-<div class="line"><span class="lineno">  100</span>        propagated(w.row(<span class="keyword">static_cast&lt;</span><span class="keywordtype">long</span><span class="keyword">&gt;</span>(j)).transpose(), errors);</div>
-<div class="line"><span class="lineno">  101</span>  }</div>
-<div class="line"><span class="lineno">  102</span>}</div>
+<p class="definition">Definition at line <a class="el" href="PIQTST_8cpp_source.html#l00087">87</a> of file <a class="el" href="PIQTST_8cpp_source.html">PIQTST.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">   87</span>                                         {</div>
+<div class="line"><span class="lineno">   88</span>  <span class="keywordflow">if</span> (planes.empty()) {</div>
+<div class="line"><span class="lineno">   89</span>    <span class="keywordflow">return</span>;</div>
+<div class="line"><span class="lineno">   90</span>  }</div>
+<div class="line"><span class="lineno">   91</span>  <span class="keyword">const</span> <a class="code hl_typedef" href="Eigen_8h.html#a45bb4cbce093fca4dfb193d3f649da30">MatrixXd</a> w = trapezoidWeights(planes);</div>
+<div class="line"><span class="lineno">   92</span>  VectorXd f(<span class="keyword">static_cast&lt;</span><span class="keywordtype">long</span><span class="keyword">&gt;</span>(planes.size()));</div>
+<div class="line"><span class="lineno">   93</span>  <span class="keywordflow">for</span> (<span class="keywordtype">size_t</span> i = 0; i &lt; planes.size(); ++i) {</div>
+<div class="line"><span class="lineno">   94</span>    f(<span class="keyword">static_cast&lt;</span><span class="keywordtype">long</span><span class="keyword">&gt;</span>(i)) = planes[i].meanForce;</div>
+<div class="line"><span class="lineno">   95</span>  }</div>
+<div class="line"><span class="lineno">   96</span>  <span class="keyword">const</span> VectorXd errors = forceErrors(planes);</div>
+<div class="line"><span class="lineno">   97</span>  <span class="keyword">const</span> VectorXd values = w * f;</div>
+<div class="line"><span class="lineno">   98</span>  <span class="keywordflow">for</span> (<span class="keywordtype">size_t</span> j = 0; j &lt; planes.size(); ++j) {</div>
+<div class="line"><span class="lineno">   99</span>    planes[j].freeEnergy = values(<span class="keyword">static_cast&lt;</span><span class="keywordtype">long</span><span class="keyword">&gt;</span>(j));</div>
+<div class="line"><span class="lineno">  100</span>    planes[j].freeEnergyError =</div>
+<div class="line"><span class="lineno">  101</span>        propagated(w.row(<span class="keyword">static_cast&lt;</span><span class="keywordtype">long</span><span class="keyword">&gt;</span>(j)).transpose(), errors);</div>
+<div class="line"><span class="lineno">  102</span>  }</div>
+<div class="line"><span class="lineno">  103</span>}</div>
 <div class="ttc" id="aEigen_8h_html_a45bb4cbce093fca4dfb193d3f649da30"><div class="ttname"><a href="Eigen_8h.html#a45bb4cbce093fca4dfb193d3f649da30">MatrixXd</a></div><div class="ttdeci">Eigen::Matrix&lt; double, Eigen::Dynamic, Eigen::Dynamic, eOnStorageOrder &gt; MatrixXd</div><div class="ttdef"><b>Definition</b> <a href="Eigen_8h_source.html#l00033">Eigen.h:33</a></div></div>
 </div><!-- fragment -->
 </div>
@@ -343,59 +343,61 @@ Functions</h2></td></tr>
 <p>k = (1/2) sqrt(2 / (pi beta)) exp(-beta F(s*)) / int_{s_0}^{s*} exp(-beta F(s)) ds, the mass-weighted coordinate carrying unit mass, beta in 1 / eV. </p>
 <p>The integral is the trapezoid rule over the planes; the last is s*. </p>
 
-<p class="definition">Definition at line <a class="el" href="PIQTST_8cpp_source.html#l00213">213</a> of file <a class="el" href="PIQTST_8cpp_source.html">PIQTST.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  213</span>                                                       {</div>
-<div class="line"><span class="lineno">  214</span>  <span class="keyword">const</span> <span class="keywordtype">long</span> n = <span class="keyword">static_cast&lt;</span><span class="keywordtype">long</span><span class="keyword">&gt;</span>(planes.size());</div>
-<div class="line"><span class="lineno">  215</span>  <span class="keywordflow">if</span> (n &lt; 2) {</div>
-<div class="line"><span class="lineno">  216</span>    <span class="keywordflow">throw</span> std::invalid_argument(<span class="stringliteral">&quot;piqtst: the rate needs two planes&quot;</span>);</div>
-<div class="line"><span class="lineno">  217</span>  }</div>
-<div class="line"><span class="lineno">  218</span>  <span class="keywordflow">if</span> (!(beta &gt; 0.0)) {</div>
-<div class="line"><span class="lineno">  219</span>    <span class="keywordflow">throw</span> std::invalid_argument(<span class="stringliteral">&quot;piqtst: the rate needs a positive beta&quot;</span>);</div>
-<div class="line"><span class="lineno">  220</span>  }</div>
-<div class="line"><span class="lineno">  221</span>  <span class="keyword">const</span> <a class="code hl_typedef" href="Eigen_8h.html#a45bb4cbce093fca4dfb193d3f649da30">MatrixXd</a> w = trapezoidWeights(planes);</div>
-<div class="line"><span class="lineno">  222</span>  <span class="keyword">const</span> VectorXd errors = forceErrors(planes);</div>
-<div class="line"><span class="lineno">  223</span>  Rate r;</div>
-<div class="line"><span class="lineno">  224</span>  <span class="comment">// The reactant is the lowest F before the dividing plane; s* itself is</span></div>
-<div class="line"><span class="lineno">  225</span>  <span class="comment">// the top, and a minimum there is a plane that is no barrier, which the</span></div>
-<div class="line"><span class="lineno">  226</span>  <span class="comment">// barrier&#39;s sign then shows.</span></div>
-<div class="line"><span class="lineno">  227</span>  <span class="keyword">const</span> <span class="keywordtype">long</span> top = n - 1;</div>
-<div class="line"><span class="lineno">  228</span>  <span class="keywordtype">double</span> fMin = std::numeric_limits&lt;double&gt;::infinity();</div>
-<div class="line"><span class="lineno">  229</span>  <span class="keywordflow">for</span> (<span class="keywordtype">long</span> j = 0; j &lt; top; ++j) {</div>
-<div class="line"><span class="lineno">  230</span>    <span class="keyword">const</span> <span class="keywordtype">double</span> f = planes[<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(j)].freeEnergy;</div>
-<div class="line"><span class="lineno">  231</span>    <span class="keywordflow">if</span> (f &lt; fMin) {</div>
-<div class="line"><span class="lineno">  232</span>      fMin = f;</div>
-<div class="line"><span class="lineno">  233</span>      r.reactant = j;</div>
-<div class="line"><span class="lineno">  234</span>    }</div>
-<div class="line"><span class="lineno">  235</span>  }</div>
-<div class="line"><span class="lineno">  236</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> fTop = planes[<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(top)].freeEnergy;</div>
-<div class="line"><span class="lineno">  237</span>  r.barrier = fTop - fMin;</div>
-<div class="line"><span class="lineno">  238</span>  r.barrierError =</div>
-<div class="line"><span class="lineno">  239</span>      propagated((w.row(top) - w.row(r.reactant)).transpose(), errors);</div>
-<div class="line"><span class="lineno">  240</span>  r.firstPlaneHeight = beta * (planes.front().freeEnergy - fMin);</div>
-<div class="line"><span class="lineno">  241</span> </div>
-<div class="line"><span class="lineno">  242</span>  <span class="comment">// Z = int exp(-beta F) ds by the trapezoid rule, referenced to fMin.</span></div>
-<div class="line"><span class="lineno">  243</span>  VectorXd weight(n);</div>
-<div class="line"><span class="lineno">  244</span>  <span class="keywordtype">double</span> z = 0.0;</div>
-<div class="line"><span class="lineno">  245</span>  <span class="keywordflow">for</span> (<span class="keywordtype">long</span> j = 0; j &lt; n; ++j) {</div>
-<div class="line"><span class="lineno">  246</span>    <span class="keyword">const</span> <span class="keywordtype">double</span> left = j &gt; 0 ? planes[<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(j)].s -</div>
-<div class="line"><span class="lineno">  247</span>                                    planes[<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(j - 1)].s</div>
-<div class="line"><span class="lineno">  248</span>                              : 0.0;</div>
-<div class="line"><span class="lineno">  249</span>    <span class="keyword">const</span> <span class="keywordtype">double</span> right = j + 1 &lt; n ? planes[<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(j + 1)].s -</div>
-<div class="line"><span class="lineno">  250</span>                                         planes[<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(j)].s</div>
-<div class="line"><span class="lineno">  251</span>                                   : 0.0;</div>
-<div class="line"><span class="lineno">  252</span>    weight(j) =</div>
-<div class="line"><span class="lineno">  253</span>        0.5 * (left + right) *</div>
-<div class="line"><span class="lineno">  254</span>        std::exp(-beta * (planes[<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(j)].freeEnergy - fMin));</div>
-<div class="line"><span class="lineno">  255</span>    z += weight(j);</div>
-<div class="line"><span class="lineno">  256</span>  }</div>
-<div class="line"><span class="lineno">  257</span>  weight /= z;</div>
-<div class="line"><span class="lineno">  258</span>  r.logRate = std::log(0.5 * std::sqrt(2.0 / (std::numbers::pi * beta))) -</div>
-<div class="line"><span class="lineno">  259</span>              beta * (fTop - fMin) - std::log(z);</div>
-<div class="line"><span class="lineno">  260</span>  <span class="keyword">const</span> VectorXd gradient =</div>
-<div class="line"><span class="lineno">  261</span>      -beta * w.row(top).transpose() + beta * (w.transpose() * weight);</div>
-<div class="line"><span class="lineno">  262</span>  r.logRateError = propagated(gradient, errors);</div>
-<div class="line"><span class="lineno">  263</span>  <span class="keywordflow">return</span> r;</div>
-<div class="line"><span class="lineno">  264</span>}</div>
+<p class="definition">Definition at line <a class="el" href="PIQTST_8cpp_source.html#l00214">214</a> of file <a class="el" href="PIQTST_8cpp_source.html">PIQTST.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  214</span>                                                       {</div>
+<div class="line"><span class="lineno">  215</span>  <span class="keyword">const</span> <span class="keywordtype">long</span> n = <span class="keyword">static_cast&lt;</span><span class="keywordtype">long</span><span class="keyword">&gt;</span>(planes.size());</div>
+<div class="line"><span class="lineno">  216</span>  <span class="keywordflow">if</span> (n &lt; 2) {</div>
+<div class="line"><span class="lineno">  217</span>    <span class="keywordflow">throw</span> std::invalid_argument(<span class="stringliteral">&quot;piqtst: the rate needs two planes&quot;</span>);</div>
+<div class="line"><span class="lineno">  218</span>  }</div>
+<div class="line"><span class="lineno">  219</span>  <span class="keywordflow">if</span> (!(beta &gt; 0.0)) {</div>
+<div class="line"><span class="lineno">  220</span>    <span class="keywordflow">throw</span> std::invalid_argument(<span class="stringliteral">&quot;piqtst: the rate needs a positive beta&quot;</span>);</div>
+<div class="line"><span class="lineno">  221</span>  }</div>
+<div class="line"><span class="lineno">  222</span>  <span class="keyword">const</span> <a class="code hl_typedef" href="Eigen_8h.html#a45bb4cbce093fca4dfb193d3f649da30">MatrixXd</a> w = trapezoidWeights(planes);</div>
+<div class="line"><span class="lineno">  223</span>  <span class="keyword">const</span> VectorXd errors = forceErrors(planes);</div>
+<div class="line"><span class="lineno">  224</span>  Rate r;</div>
+<div class="line"><span class="lineno">  225</span>  <span class="comment">// The reactant is the lowest F before the dividing plane; s* itself is</span></div>
+<div class="line"><span class="lineno">  226</span>  <span class="comment">// the top, and a minimum there is a plane that is no barrier, which the</span></div>
+<div class="line"><span class="lineno">  227</span>  <span class="comment">// barrier&#39;s sign then shows.</span></div>
+<div class="line"><span class="lineno">  228</span>  <span class="keyword">const</span> <span class="keywordtype">long</span> top = n - 1;</div>
+<div class="line"><span class="lineno">  229</span>  <span class="keywordtype">double</span> fMin = std::numeric_limits&lt;double&gt;::infinity();</div>
+<div class="line"><span class="lineno">  230</span>  <span class="keywordflow">for</span> (<span class="keywordtype">long</span> j = 0; j &lt; top; ++j) {</div>
+<div class="line"><span class="lineno">  231</span>    <span class="keyword">const</span> <span class="keywordtype">double</span> f = planes[<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(j)].freeEnergy;</div>
+<div class="line"><span class="lineno">  232</span>    <span class="keywordflow">if</span> (f &lt; fMin) {</div>
+<div class="line"><span class="lineno">  233</span>      fMin = f;</div>
+<div class="line"><span class="lineno">  234</span>      r.reactant = j;</div>
+<div class="line"><span class="lineno">  235</span>    }</div>
+<div class="line"><span class="lineno">  236</span>  }</div>
+<div class="line"><span class="lineno">  237</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> fTop = planes[<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(top)].freeEnergy;</div>
+<div class="line"><span class="lineno">  238</span>  r.barrier = fTop - fMin;</div>
+<div class="line"><span class="lineno">  239</span>  r.barrierError =</div>
+<div class="line"><span class="lineno">  240</span>      propagated((w.row(top) - w.row(r.reactant)).transpose(), errors);</div>
+<div class="line"><span class="lineno">  241</span>  r.firstPlaneHeight = beta * (planes.front().freeEnergy - fMin);</div>
+<div class="line"><span class="lineno">  242</span> </div>
+<div class="line"><span class="lineno">  243</span>  <span class="comment">// Z = int exp(-beta F) ds by the trapezoid rule, referenced to fMin.</span></div>
+<div class="line"><span class="lineno">  244</span>  VectorXd weight(n);</div>
+<div class="line"><span class="lineno">  245</span>  <span class="keywordtype">double</span> z = 0.0;</div>
+<div class="line"><span class="lineno">  246</span>  <span class="keywordflow">for</span> (<span class="keywordtype">long</span> j = 0; j &lt; n; ++j) {</div>
+<div class="line"><span class="lineno">  247</span>    <span class="keyword">const</span> <span class="keywordtype">double</span> left = j &gt; 0 ? planes[<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(j)].s -</div>
+<div class="line"><span class="lineno">  248</span>                                    planes[<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(j - 1)].s</div>
+<div class="line"><span class="lineno">  249</span>                              : 0.0;</div>
+<div class="line"><span class="lineno">  250</span>    <span class="keyword">const</span> <span class="keywordtype">double</span> right = j + 1 &lt; n ? planes[<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(j + 1)].s -</div>
+<div class="line"><span class="lineno">  251</span>                                         planes[<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(j)].s</div>
+<div class="line"><span class="lineno">  252</span>                                   : 0.0;</div>
+<div class="line"><span class="lineno">  253</span>    weight(j) =</div>
+<div class="line"><span class="lineno">  254</span>        0.5 * (left + right) *</div>
+<div class="line"><span class="lineno">  255</span>        <a class="code hl_function" href="namespaceeonc_1_1safemath.html#a5a19ace45928ffbcdd0049cba345cdb1">eonc::safemath::exp</a>(-beta * (planes[<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(j)].freeEnergy - fMin));</div>
+<div class="line"><span class="lineno">  256</span>    z += weight(j);</div>
+<div class="line"><span class="lineno">  257</span>  }</div>
+<div class="line"><span class="lineno">  258</span>  weight /= z;</div>
+<div class="line"><span class="lineno">  259</span>  r.logRate = <a class="code hl_function" href="namespaceeonc_1_1safemath.html#a76e8123461909b556c1d066ec05d3f4d">eonc::safemath::log</a>(0.5 * std::sqrt(2.0 / (std::numbers::pi * beta))) -</div>
+<div class="line"><span class="lineno">  260</span>              beta * (fTop - fMin) - <a class="code hl_function" href="namespaceeonc_1_1safemath.html#a76e8123461909b556c1d066ec05d3f4d">eonc::safemath::log</a>(z);</div>
+<div class="line"><span class="lineno">  261</span>  <span class="keyword">const</span> VectorXd gradient =</div>
+<div class="line"><span class="lineno">  262</span>      -beta * w.row(top).transpose() + beta * (w.transpose() * weight);</div>
+<div class="line"><span class="lineno">  263</span>  r.logRateError = propagated(gradient, errors);</div>
+<div class="line"><span class="lineno">  264</span>  <span class="keywordflow">return</span> r;</div>
+<div class="line"><span class="lineno">  265</span>}</div>
+<div class="ttc" id="anamespaceeonc_1_1safemath_html_a5a19ace45928ffbcdd0049cba345cdb1"><div class="ttname"><a href="namespaceeonc_1_1safemath.html#a5a19ace45928ffbcdd0049cba345cdb1">eonc::safemath::exp</a></div><div class="ttdeci">double exp(double x)</div><div class="ttdef"><b>Definition</b> <a href="SafeMath_8h_source.html#l00041">SafeMath.h:41</a></div></div>
+<div class="ttc" id="anamespaceeonc_1_1safemath_html_a76e8123461909b556c1d066ec05d3f4d"><div class="ttname"><a href="namespaceeonc_1_1safemath.html#a76e8123461909b556c1d066ec05d3f4d">eonc::safemath::log</a></div><div class="ttdeci">double log(double x)</div><div class="ttdef"><b>Definition</b> <a href="SafeMath_8h_source.html#l00057">SafeMath.h:57</a></div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -426,137 +428,137 @@ Functions</h2></td></tr>
 <p>Bennett-Chandler transmission at s*: parents sampled with the centroid held on the plane under PILE, whatever ring.thermostat says, children with Maxwell-Boltzmann ring momenta at beta / P and the plane released, propagated by RPMD. </p>
 <p>The centroid velocity along s is sdot = n . M^(1/2) v_centroid. Each child run costs steps + 1 force batches: the first force at the parent's beads, then one per step. </p>
 
-<p class="definition">Definition at line <a class="el" href="PIQTST_8cpp_source.html#l00266">266</a> of file <a class="el" href="PIQTST_8cpp_source.html">PIQTST.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  267</span>                                                  {</div>
-<div class="line"><span class="lineno">  268</span>  <span class="keyword">const</span> <span class="keywordtype">long</span> dof = 3 * c.atoms;</div>
-<div class="line"><span class="lineno">  269</span>  <span class="keyword">const</span> Axes ax = axes(c);</div>
-<div class="line"><span class="lineno">  270</span>  <span class="keywordflow">if</span> (o.parents &lt; 2 || o.children &lt; 1 || o.spacing &lt; 1 || o.steps &lt; 4 ||</div>
-<div class="line"><span class="lineno">  271</span>      o.equilibration &lt; 0) {</div>
-<div class="line"><span class="lineno">  272</span>    <span class="keywordflow">throw</span> std::invalid_argument(</div>
-<div class="line"><span class="lineno">  273</span>        <span class="stringliteral">&quot;piqtst: recrossing needs two parents, one child, a positive &quot;</span></div>
-<div class="line"><span class="lineno">  274</span>        <span class="stringliteral">&quot;spacing and four steps&quot;</span>);</div>
-<div class="line"><span class="lineno">  275</span>  }</div>
-<div class="line"><span class="lineno">  276</span>  <span class="keyword">const</span> VectorXd origin = c.reference + o.s * ax.b;</div>
-<div class="line"><span class="lineno">  277</span>  VectorXd start = origin;</div>
-<div class="line"><span class="lineno">  278</span>  <span class="keywordflow">if</span> (o.seed) {</div>
-<div class="line"><span class="lineno">  279</span>    start = o.seed(o.s);</div>
-<div class="line"><span class="lineno">  280</span>    <span class="keywordflow">if</span> (start.size() != dof) {</div>
-<div class="line"><span class="lineno">  281</span>      <span class="keywordflow">throw</span> std::invalid_argument(<span class="stringliteral">&quot;piqtst: a seed has the wrong length&quot;</span>);</div>
-<div class="line"><span class="lineno">  282</span>    }</div>
-<div class="line"><span class="lineno">  283</span>  }</div>
-<div class="line"><span class="lineno">  284</span>  <span class="comment">// Bennett-Chandler needs parents from the ring polymer&#39;s own constrained</span></div>
-<div class="line"><span class="lineno">  285</span>  <span class="comment">// Boltzmann distribution. PIGLET&#39;s coloured noise samples another one,</span></div>
-<div class="line"><span class="lineno">  286</span>  <span class="comment">// tuned for bead averages, so the parents always take PILE.</span></div>
-<div class="line"><span class="lineno">  287</span>  pathintegral::Options parentOptions = o.ring;</div>
-<div class="line"><span class="lineno">  288</span>  parentOptions.thermostat = <a class="code hl_enumvalue" href="namespaceeonc_1_1pathintegral.html#ae25079e6f1ebbf96835a7214c8d42ce8adac4e478206552d57f74e6a5f9fc80bc">pathintegral::Thermostat::Pile</a>;</div>
-<div class="line"><span class="lineno">  289</span>  parentOptions.gleFile.clear();</div>
-<div class="line"><span class="lineno">  290</span>  pathintegral::RingPolymer parent(c.atoms, c.masses, c.numbers, c.free,</div>
-<div class="line"><span class="lineno">  291</span>                                   parentOptions);</div>
-<div class="line"><span class="lineno">  292</span>  parent.setAllBeads(start.data());</div>
-<div class="line"><span class="lineno">  293</span>  parent.setHyperplane(ax.a, origin);</div>
-<div class="line"><span class="lineno">  294</span>  <span class="keywordflow">for</span> (<span class="keywordtype">long</span> step = 0; step &lt; o.equilibration; ++step) {</div>
-<div class="line"><span class="lineno">  295</span>    parent.step(pot, c.box, <span class="keyword">false</span>);</div>
-<div class="line"><span class="lineno">  296</span>  }</div>
-<div class="line"><span class="lineno">  297</span> </div>
-<div class="line"><span class="lineno">  298</span>  <span class="comment">// The children draw every normal mode from the free-ring Boltzmann</span></div>
-<div class="line"><span class="lineno">  299</span>  <span class="comment">// distribution at beta / P, which PILE&#39;s initial momenta are, and carry</span></div>
-<div class="line"><span class="lineno">  300</span>  <span class="comment">// their own stream so parent and child noise stay independent.</span></div>
-<div class="line"><span class="lineno">  301</span>  pathintegral::Options childOptions = o.ring;</div>
-<div class="line"><span class="lineno">  302</span>  childOptions.thermostat = <a class="code hl_enumvalue" href="namespaceeonc_1_1pathintegral.html#ae25079e6f1ebbf96835a7214c8d42ce8adac4e478206552d57f74e6a5f9fc80bc">pathintegral::Thermostat::Pile</a>;</div>
-<div class="line"><span class="lineno">  303</span>  childOptions.gleFile.clear();</div>
-<div class="line"><span class="lineno">  304</span>  childOptions.seed = o.ring.seed + 0x9E3779B97F4A7C15ULL;</div>
-<div class="line"><span class="lineno">  305</span>  pathintegral::RingPolymer child(c.atoms, c.masses, c.numbers, c.free,</div>
-<div class="line"><span class="lineno">  306</span>                                  childOptions);</div>
-<div class="line"><span class="lineno">  307</span> </div>
-<div class="line"><span class="lineno">  308</span>  <span class="keyword">const</span> <span class="keywordtype">long</span> n = o.steps + 1;</div>
-<div class="line"><span class="lineno">  309</span>  <span class="comment">// Per parent: sum over children of sdot(0) h(s(t) - s*) at each time,</span></div>
-<div class="line"><span class="lineno">  310</span>  <span class="comment">// and of sdot(0) h(sdot(0)).</span></div>
-<div class="line"><span class="lineno">  311</span>  std::vector&lt;VectorXd&gt; numerator(<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(o.parents),</div>
-<div class="line"><span class="lineno">  312</span>                                  VectorXd::Zero(n));</div>
-<div class="line"><span class="lineno">  313</span>  std::vector&lt;double&gt; denominator(<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(o.parents), 0.0);</div>
-<div class="line"><span class="lineno">  314</span>  <a class="code hl_struct" href="structeonc_1_1piqtst_1_1Recrossing.html">Recrossing</a> out;</div>
-<div class="line"><span class="lineno">  315</span>  <span class="keywordflow">for</span> (<span class="keywordtype">long</span> p = 0; p &lt; o.parents; ++p) {</div>
-<div class="line"><span class="lineno">  316</span>    <span class="keywordflow">for</span> (<span class="keywordtype">long</span> step = 0; step &lt; o.spacing; ++step) {</div>
-<div class="line"><span class="lineno">  317</span>      parent.step(pot, c.box, <span class="keyword">false</span>);</div>
-<div class="line"><span class="lineno">  318</span>    }</div>
-<div class="line"><span class="lineno">  319</span>    <span class="keyword">const</span> std::vector&lt;VectorXd&gt; beads = parent.beads();</div>
-<div class="line"><span class="lineno">  320</span>    VectorXd &amp;num = numerator[<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(p)];</div>
-<div class="line"><span class="lineno">  321</span>    <span class="keywordtype">double</span> &amp;den = denominator[<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(p)];</div>
-<div class="line"><span class="lineno">  322</span>    <span class="keywordflow">for</span> (<span class="keywordtype">long</span> k = 0; k &lt; o.children; ++k) {</div>
-<div class="line"><span class="lineno">  323</span>      child.setBeads(beads);</div>
-<div class="line"><span class="lineno">  324</span>      child.thermalMomenta();</div>
-<div class="line"><span class="lineno">  325</span>      std::vector&lt;VectorXd&gt; reversed = child.momenta();</div>
-<div class="line"><span class="lineno">  326</span>      <span class="keyword">const</span> <span class="keywordtype">double</span> forward = ax.a.dot(child.centroidVelocity());</div>
-<div class="line"><span class="lineno">  327</span>      <span class="keywordflow">for</span> (<span class="keywordtype">int</span> sign = 0; sign &lt; 2; ++sign) {</div>
-<div class="line"><span class="lineno">  328</span>        <span class="keywordflow">if</span> (sign == 1) {</div>
-<div class="line"><span class="lineno">  329</span>          <span class="keywordflow">for</span> (<span class="keyword">auto</span> &amp;v : reversed) {</div>
-<div class="line"><span class="lineno">  330</span>            v = -v;</div>
-<div class="line"><span class="lineno">  331</span>          }</div>
-<div class="line"><span class="lineno">  332</span>          child.setBeads(beads);</div>
-<div class="line"><span class="lineno">  333</span>          child.setMomenta(reversed);</div>
-<div class="line"><span class="lineno">  334</span>        }</div>
-<div class="line"><span class="lineno">  335</span>        <span class="keyword">const</span> <span class="keywordtype">double</span> sdot = sign == 0 ? forward : -forward;</div>
-<div class="line"><span class="lineno">  336</span>        <span class="keyword">const</span> <span class="keywordtype">double</span> flux = sdot &gt; 0.0 ? sdot : 0.0;</div>
-<div class="line"><span class="lineno">  337</span>        den += flux;</div>
-<div class="line"><span class="lineno">  338</span>        num(0) += flux;</div>
-<div class="line"><span class="lineno">  339</span>        <span class="keywordflow">for</span> (<span class="keywordtype">long</span> i = 1; i &lt; n; ++i) {</div>
-<div class="line"><span class="lineno">  340</span>          child.nveStep(pot, c.box);</div>
-<div class="line"><span class="lineno">  341</span>          <span class="keyword">const</span> <span class="keywordtype">double</span> s = ax.a.dot(child.centroid() - c.reference);</div>
-<div class="line"><span class="lineno">  342</span>          <span class="keywordflow">if</span> (s &gt; o.s) {</div>
-<div class="line"><span class="lineno">  343</span>            num(i) += sdot;</div>
-<div class="line"><span class="lineno">  344</span>          }</div>
-<div class="line"><span class="lineno">  345</span>        }</div>
-<div class="line"><span class="lineno">  346</span>        ++out.trajectories;</div>
-<div class="line"><span class="lineno">  347</span>      }</div>
-<div class="line"><span class="lineno">  348</span>    }</div>
-<div class="line"><span class="lineno">  349</span>  }</div>
-<div class="line"><span class="lineno">  350</span> </div>
-<div class="line"><span class="lineno">  351</span>  VectorXd total = VectorXd::Zero(n);</div>
-<div class="line"><span class="lineno">  352</span>  <span class="keywordtype">double</span> totalDen = 0.0;</div>
-<div class="line"><span class="lineno">  353</span>  <span class="keywordflow">for</span> (<span class="keywordtype">long</span> p = 0; p &lt; o.parents; ++p) {</div>
-<div class="line"><span class="lineno">  354</span>    total += numerator[<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(p)];</div>
-<div class="line"><span class="lineno">  355</span>    totalDen += denominator[<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(p)];</div>
-<div class="line"><span class="lineno">  356</span>  }</div>
-<div class="line"><span class="lineno">  357</span>  <span class="keywordflow">if</span> (!(totalDen &gt; 0.0)) {</div>
-<div class="line"><span class="lineno">  358</span>    <span class="keywordflow">throw</span> std::runtime_error(<span class="stringliteral">&quot;piqtst: no child left the plane forward&quot;</span>);</div>
-<div class="line"><span class="lineno">  359</span>  }</div>
-<div class="line"><span class="lineno">  360</span>  out.time.resize(<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(n));</div>
-<div class="line"><span class="lineno">  361</span>  out.kappa.resize(<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(n));</div>
-<div class="line"><span class="lineno">  362</span>  <span class="keywordflow">for</span> (<span class="keywordtype">long</span> i = 0; i &lt; n; ++i) {</div>
-<div class="line"><span class="lineno">  363</span>    out.time[<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(i)] = <span class="keyword">static_cast&lt;</span><span class="keywordtype">double</span><span class="keyword">&gt;</span>(i) * o.ring.dt;</div>
-<div class="line"><span class="lineno">  364</span>    out.kappa[<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(i)] = total(i) / totalDen;</div>
-<div class="line"><span class="lineno">  365</span>  }</div>
-<div class="line"><span class="lineno">  366</span> </div>
-<div class="line"><span class="lineno">  367</span>  <span class="comment">// Plateau numerators per parent, averaged over the last quarter, and the</span></div>
-<div class="line"><span class="lineno">  368</span>  <span class="comment">// leave-one-parent-out ratios.</span></div>
-<div class="line"><span class="lineno">  369</span>  <span class="keyword">const</span> <span class="keywordtype">long</span> first = n - 1 - o.steps / 4;</div>
-<div class="line"><span class="lineno">  370</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> span = <span class="keyword">static_cast&lt;</span><span class="keywordtype">double</span><span class="keyword">&gt;</span>(n - first);</div>
-<div class="line"><span class="lineno">  371</span>  std::vector&lt;double&gt; plateauNum(<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(o.parents), 0.0);</div>
-<div class="line"><span class="lineno">  372</span>  <span class="keywordtype">double</span> sumNum = 0.0;</div>
-<div class="line"><span class="lineno">  373</span>  <span class="keywordflow">for</span> (<span class="keywordtype">long</span> p = 0; p &lt; o.parents; ++p) {</div>
-<div class="line"><span class="lineno">  374</span>    plateauNum[<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(p)] =</div>
-<div class="line"><span class="lineno">  375</span>        numerator[<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(p)].tail(n - first).sum() / span;</div>
-<div class="line"><span class="lineno">  376</span>    sumNum += plateauNum[<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(p)];</div>
-<div class="line"><span class="lineno">  377</span>  }</div>
-<div class="line"><span class="lineno">  378</span>  out.plateau = sumNum / totalDen;</div>
-<div class="line"><span class="lineno">  379</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> np = <span class="keyword">static_cast&lt;</span><span class="keywordtype">double</span><span class="keyword">&gt;</span>(o.parents);</div>
-<div class="line"><span class="lineno">  380</span>  std::vector&lt;double&gt; leaveOut(<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(o.parents), 0.0);</div>
-<div class="line"><span class="lineno">  381</span>  <span class="keywordtype">double</span> meanLeave = 0.0;</div>
-<div class="line"><span class="lineno">  382</span>  <span class="keywordflow">for</span> (<span class="keywordtype">long</span> p = 0; p &lt; o.parents; ++p) {</div>
-<div class="line"><span class="lineno">  383</span>    leaveOut[<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(p)] =</div>
-<div class="line"><span class="lineno">  384</span>        (sumNum - plateauNum[<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(p)]) /</div>
-<div class="line"><span class="lineno">  385</span>        (totalDen - denominator[<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(p)]);</div>
-<div class="line"><span class="lineno">  386</span>    meanLeave += leaveOut[<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(p)];</div>
-<div class="line"><span class="lineno">  387</span>  }</div>
-<div class="line"><span class="lineno">  388</span>  meanLeave /= np;</div>
-<div class="line"><span class="lineno">  389</span>  <span class="keywordtype">double</span> var = 0.0;</div>
-<div class="line"><span class="lineno">  390</span>  <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keywordtype">double</span> v : leaveOut) {</div>
-<div class="line"><span class="lineno">  391</span>    var += (v - meanLeave) * (v - meanLeave);</div>
-<div class="line"><span class="lineno">  392</span>  }</div>
-<div class="line"><span class="lineno">  393</span>  out.plateauError = std::sqrt((np - 1.0) / np * var);</div>
-<div class="line"><span class="lineno">  394</span>  out.batches = parent.batches() + child.batches();</div>
-<div class="line"><span class="lineno">  395</span>  <span class="keywordflow">return</span> out;</div>
-<div class="line"><span class="lineno">  396</span>}</div>
+<p class="definition">Definition at line <a class="el" href="PIQTST_8cpp_source.html#l00267">267</a> of file <a class="el" href="PIQTST_8cpp_source.html">PIQTST.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  268</span>                                                  {</div>
+<div class="line"><span class="lineno">  269</span>  <span class="keyword">const</span> <span class="keywordtype">long</span> dof = 3 * c.atoms;</div>
+<div class="line"><span class="lineno">  270</span>  <span class="keyword">const</span> Axes ax = axes(c);</div>
+<div class="line"><span class="lineno">  271</span>  <span class="keywordflow">if</span> (o.parents &lt; 2 || o.children &lt; 1 || o.spacing &lt; 1 || o.steps &lt; 4 ||</div>
+<div class="line"><span class="lineno">  272</span>      o.equilibration &lt; 0) {</div>
+<div class="line"><span class="lineno">  273</span>    <span class="keywordflow">throw</span> std::invalid_argument(</div>
+<div class="line"><span class="lineno">  274</span>        <span class="stringliteral">&quot;piqtst: recrossing needs two parents, one child, a positive &quot;</span></div>
+<div class="line"><span class="lineno">  275</span>        <span class="stringliteral">&quot;spacing and four steps&quot;</span>);</div>
+<div class="line"><span class="lineno">  276</span>  }</div>
+<div class="line"><span class="lineno">  277</span>  <span class="keyword">const</span> VectorXd origin = c.reference + o.s * ax.b;</div>
+<div class="line"><span class="lineno">  278</span>  VectorXd start = origin;</div>
+<div class="line"><span class="lineno">  279</span>  <span class="keywordflow">if</span> (o.seed) {</div>
+<div class="line"><span class="lineno">  280</span>    start = o.seed(o.s);</div>
+<div class="line"><span class="lineno">  281</span>    <span class="keywordflow">if</span> (start.size() != dof) {</div>
+<div class="line"><span class="lineno">  282</span>      <span class="keywordflow">throw</span> std::invalid_argument(<span class="stringliteral">&quot;piqtst: a seed has the wrong length&quot;</span>);</div>
+<div class="line"><span class="lineno">  283</span>    }</div>
+<div class="line"><span class="lineno">  284</span>  }</div>
+<div class="line"><span class="lineno">  285</span>  <span class="comment">// Bennett-Chandler needs parents from the ring polymer&#39;s own constrained</span></div>
+<div class="line"><span class="lineno">  286</span>  <span class="comment">// Boltzmann distribution. PIGLET&#39;s coloured noise samples another one,</span></div>
+<div class="line"><span class="lineno">  287</span>  <span class="comment">// tuned for bead averages, so the parents always take PILE.</span></div>
+<div class="line"><span class="lineno">  288</span>  pathintegral::Options parentOptions = o.ring;</div>
+<div class="line"><span class="lineno">  289</span>  parentOptions.thermostat = <a class="code hl_enumvalue" href="namespaceeonc_1_1pathintegral.html#ae25079e6f1ebbf96835a7214c8d42ce8adac4e478206552d57f74e6a5f9fc80bc">pathintegral::Thermostat::Pile</a>;</div>
+<div class="line"><span class="lineno">  290</span>  parentOptions.gleFile.clear();</div>
+<div class="line"><span class="lineno">  291</span>  pathintegral::RingPolymer parent(c.atoms, c.masses, c.numbers, c.free,</div>
+<div class="line"><span class="lineno">  292</span>                                   parentOptions);</div>
+<div class="line"><span class="lineno">  293</span>  parent.setAllBeads(start.data());</div>
+<div class="line"><span class="lineno">  294</span>  parent.setHyperplane(ax.a, origin);</div>
+<div class="line"><span class="lineno">  295</span>  <span class="keywordflow">for</span> (<span class="keywordtype">long</span> step = 0; step &lt; o.equilibration; ++step) {</div>
+<div class="line"><span class="lineno">  296</span>    parent.step(pot, c.box, <span class="keyword">false</span>);</div>
+<div class="line"><span class="lineno">  297</span>  }</div>
+<div class="line"><span class="lineno">  298</span> </div>
+<div class="line"><span class="lineno">  299</span>  <span class="comment">// The children draw every normal mode from the free-ring Boltzmann</span></div>
+<div class="line"><span class="lineno">  300</span>  <span class="comment">// distribution at beta / P, which PILE&#39;s initial momenta are, and carry</span></div>
+<div class="line"><span class="lineno">  301</span>  <span class="comment">// their own stream so parent and child noise stay independent.</span></div>
+<div class="line"><span class="lineno">  302</span>  pathintegral::Options childOptions = o.ring;</div>
+<div class="line"><span class="lineno">  303</span>  childOptions.thermostat = <a class="code hl_enumvalue" href="namespaceeonc_1_1pathintegral.html#ae25079e6f1ebbf96835a7214c8d42ce8adac4e478206552d57f74e6a5f9fc80bc">pathintegral::Thermostat::Pile</a>;</div>
+<div class="line"><span class="lineno">  304</span>  childOptions.gleFile.clear();</div>
+<div class="line"><span class="lineno">  305</span>  childOptions.seed = o.ring.seed + 0x9E3779B97F4A7C15ULL;</div>
+<div class="line"><span class="lineno">  306</span>  pathintegral::RingPolymer child(c.atoms, c.masses, c.numbers, c.free,</div>
+<div class="line"><span class="lineno">  307</span>                                  childOptions);</div>
+<div class="line"><span class="lineno">  308</span> </div>
+<div class="line"><span class="lineno">  309</span>  <span class="keyword">const</span> <span class="keywordtype">long</span> n = o.steps + 1;</div>
+<div class="line"><span class="lineno">  310</span>  <span class="comment">// Per parent: sum over children of sdot(0) h(s(t) - s*) at each time,</span></div>
+<div class="line"><span class="lineno">  311</span>  <span class="comment">// and of sdot(0) h(sdot(0)).</span></div>
+<div class="line"><span class="lineno">  312</span>  std::vector&lt;VectorXd&gt; numerator(<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(o.parents),</div>
+<div class="line"><span class="lineno">  313</span>                                  VectorXd::Zero(n));</div>
+<div class="line"><span class="lineno">  314</span>  std::vector&lt;double&gt; denominator(<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(o.parents), 0.0);</div>
+<div class="line"><span class="lineno">  315</span>  <a class="code hl_struct" href="structeonc_1_1piqtst_1_1Recrossing.html">Recrossing</a> out;</div>
+<div class="line"><span class="lineno">  316</span>  <span class="keywordflow">for</span> (<span class="keywordtype">long</span> p = 0; p &lt; o.parents; ++p) {</div>
+<div class="line"><span class="lineno">  317</span>    <span class="keywordflow">for</span> (<span class="keywordtype">long</span> step = 0; step &lt; o.spacing; ++step) {</div>
+<div class="line"><span class="lineno">  318</span>      parent.step(pot, c.box, <span class="keyword">false</span>);</div>
+<div class="line"><span class="lineno">  319</span>    }</div>
+<div class="line"><span class="lineno">  320</span>    <span class="keyword">const</span> std::vector&lt;VectorXd&gt; beads = parent.beads();</div>
+<div class="line"><span class="lineno">  321</span>    VectorXd &amp;num = numerator[<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(p)];</div>
+<div class="line"><span class="lineno">  322</span>    <span class="keywordtype">double</span> &amp;den = denominator[<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(p)];</div>
+<div class="line"><span class="lineno">  323</span>    <span class="keywordflow">for</span> (<span class="keywordtype">long</span> k = 0; k &lt; o.children; ++k) {</div>
+<div class="line"><span class="lineno">  324</span>      child.setBeads(beads);</div>
+<div class="line"><span class="lineno">  325</span>      child.thermalMomenta();</div>
+<div class="line"><span class="lineno">  326</span>      std::vector&lt;VectorXd&gt; reversed = child.momenta();</div>
+<div class="line"><span class="lineno">  327</span>      <span class="keyword">const</span> <span class="keywordtype">double</span> forward = ax.a.dot(child.centroidVelocity());</div>
+<div class="line"><span class="lineno">  328</span>      <span class="keywordflow">for</span> (<span class="keywordtype">int</span> sign = 0; sign &lt; 2; ++sign) {</div>
+<div class="line"><span class="lineno">  329</span>        <span class="keywordflow">if</span> (sign == 1) {</div>
+<div class="line"><span class="lineno">  330</span>          <span class="keywordflow">for</span> (<span class="keyword">auto</span> &amp;v : reversed) {</div>
+<div class="line"><span class="lineno">  331</span>            v = -v;</div>
+<div class="line"><span class="lineno">  332</span>          }</div>
+<div class="line"><span class="lineno">  333</span>          child.setBeads(beads);</div>
+<div class="line"><span class="lineno">  334</span>          child.setMomenta(reversed);</div>
+<div class="line"><span class="lineno">  335</span>        }</div>
+<div class="line"><span class="lineno">  336</span>        <span class="keyword">const</span> <span class="keywordtype">double</span> sdot = sign == 0 ? forward : -forward;</div>
+<div class="line"><span class="lineno">  337</span>        <span class="keyword">const</span> <span class="keywordtype">double</span> flux = sdot &gt; 0.0 ? sdot : 0.0;</div>
+<div class="line"><span class="lineno">  338</span>        den += flux;</div>
+<div class="line"><span class="lineno">  339</span>        num(0) += flux;</div>
+<div class="line"><span class="lineno">  340</span>        <span class="keywordflow">for</span> (<span class="keywordtype">long</span> i = 1; i &lt; n; ++i) {</div>
+<div class="line"><span class="lineno">  341</span>          child.nveStep(pot, c.box);</div>
+<div class="line"><span class="lineno">  342</span>          <span class="keyword">const</span> <span class="keywordtype">double</span> s = ax.a.dot(child.centroid() - c.reference);</div>
+<div class="line"><span class="lineno">  343</span>          <span class="keywordflow">if</span> (s &gt; o.s) {</div>
+<div class="line"><span class="lineno">  344</span>            num(i) += sdot;</div>
+<div class="line"><span class="lineno">  345</span>          }</div>
+<div class="line"><span class="lineno">  346</span>        }</div>
+<div class="line"><span class="lineno">  347</span>        ++out.trajectories;</div>
+<div class="line"><span class="lineno">  348</span>      }</div>
+<div class="line"><span class="lineno">  349</span>    }</div>
+<div class="line"><span class="lineno">  350</span>  }</div>
+<div class="line"><span class="lineno">  351</span> </div>
+<div class="line"><span class="lineno">  352</span>  VectorXd total = VectorXd::Zero(n);</div>
+<div class="line"><span class="lineno">  353</span>  <span class="keywordtype">double</span> totalDen = 0.0;</div>
+<div class="line"><span class="lineno">  354</span>  <span class="keywordflow">for</span> (<span class="keywordtype">long</span> p = 0; p &lt; o.parents; ++p) {</div>
+<div class="line"><span class="lineno">  355</span>    total += numerator[<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(p)];</div>
+<div class="line"><span class="lineno">  356</span>    totalDen += denominator[<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(p)];</div>
+<div class="line"><span class="lineno">  357</span>  }</div>
+<div class="line"><span class="lineno">  358</span>  <span class="keywordflow">if</span> (!(totalDen &gt; 0.0)) {</div>
+<div class="line"><span class="lineno">  359</span>    <span class="keywordflow">throw</span> std::runtime_error(<span class="stringliteral">&quot;piqtst: no child left the plane forward&quot;</span>);</div>
+<div class="line"><span class="lineno">  360</span>  }</div>
+<div class="line"><span class="lineno">  361</span>  out.time.resize(<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(n));</div>
+<div class="line"><span class="lineno">  362</span>  out.kappa.resize(<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(n));</div>
+<div class="line"><span class="lineno">  363</span>  <span class="keywordflow">for</span> (<span class="keywordtype">long</span> i = 0; i &lt; n; ++i) {</div>
+<div class="line"><span class="lineno">  364</span>    out.time[<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(i)] = <span class="keyword">static_cast&lt;</span><span class="keywordtype">double</span><span class="keyword">&gt;</span>(i) * o.ring.dt;</div>
+<div class="line"><span class="lineno">  365</span>    out.kappa[<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(i)] = total(i) / totalDen;</div>
+<div class="line"><span class="lineno">  366</span>  }</div>
+<div class="line"><span class="lineno">  367</span> </div>
+<div class="line"><span class="lineno">  368</span>  <span class="comment">// Plateau numerators per parent, averaged over the last quarter, and the</span></div>
+<div class="line"><span class="lineno">  369</span>  <span class="comment">// leave-one-parent-out ratios.</span></div>
+<div class="line"><span class="lineno">  370</span>  <span class="keyword">const</span> <span class="keywordtype">long</span> first = n - 1 - o.steps / 4;</div>
+<div class="line"><span class="lineno">  371</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> span = <span class="keyword">static_cast&lt;</span><span class="keywordtype">double</span><span class="keyword">&gt;</span>(n - first);</div>
+<div class="line"><span class="lineno">  372</span>  std::vector&lt;double&gt; plateauNum(<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(o.parents), 0.0);</div>
+<div class="line"><span class="lineno">  373</span>  <span class="keywordtype">double</span> sumNum = 0.0;</div>
+<div class="line"><span class="lineno">  374</span>  <span class="keywordflow">for</span> (<span class="keywordtype">long</span> p = 0; p &lt; o.parents; ++p) {</div>
+<div class="line"><span class="lineno">  375</span>    plateauNum[<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(p)] =</div>
+<div class="line"><span class="lineno">  376</span>        numerator[<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(p)].tail(n - first).sum() / span;</div>
+<div class="line"><span class="lineno">  377</span>    sumNum += plateauNum[<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(p)];</div>
+<div class="line"><span class="lineno">  378</span>  }</div>
+<div class="line"><span class="lineno">  379</span>  out.plateau = sumNum / totalDen;</div>
+<div class="line"><span class="lineno">  380</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> np = <span class="keyword">static_cast&lt;</span><span class="keywordtype">double</span><span class="keyword">&gt;</span>(o.parents);</div>
+<div class="line"><span class="lineno">  381</span>  std::vector&lt;double&gt; leaveOut(<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(o.parents), 0.0);</div>
+<div class="line"><span class="lineno">  382</span>  <span class="keywordtype">double</span> meanLeave = 0.0;</div>
+<div class="line"><span class="lineno">  383</span>  <span class="keywordflow">for</span> (<span class="keywordtype">long</span> p = 0; p &lt; o.parents; ++p) {</div>
+<div class="line"><span class="lineno">  384</span>    leaveOut[<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(p)] =</div>
+<div class="line"><span class="lineno">  385</span>        (sumNum - plateauNum[<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(p)]) /</div>
+<div class="line"><span class="lineno">  386</span>        (totalDen - denominator[<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(p)]);</div>
+<div class="line"><span class="lineno">  387</span>    meanLeave += leaveOut[<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(p)];</div>
+<div class="line"><span class="lineno">  388</span>  }</div>
+<div class="line"><span class="lineno">  389</span>  meanLeave /= np;</div>
+<div class="line"><span class="lineno">  390</span>  <span class="keywordtype">double</span> var = 0.0;</div>
+<div class="line"><span class="lineno">  391</span>  <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keywordtype">double</span> v : leaveOut) {</div>
+<div class="line"><span class="lineno">  392</span>    var += (v - meanLeave) * (v - meanLeave);</div>
+<div class="line"><span class="lineno">  393</span>  }</div>
+<div class="line"><span class="lineno">  394</span>  out.plateauError = std::sqrt((np - 1.0) / np * var);</div>
+<div class="line"><span class="lineno">  395</span>  out.batches = parent.batches() + child.batches();</div>
+<div class="line"><span class="lineno">  396</span>  <span class="keywordflow">return</span> out;</div>
+<div class="line"><span class="lineno">  397</span>}</div>
 <div class="ttc" id="anamespaceeonc_1_1pathintegral_html_ae25079e6f1ebbf96835a7214c8d42ce8adac4e478206552d57f74e6a5f9fc80bc"><div class="ttname"><a href="namespaceeonc_1_1pathintegral.html#ae25079e6f1ebbf96835a7214c8d42ce8adac4e478206552d57f74e6a5f9fc80bc">eonc::pathintegral::Thermostat::Pile</a></div><div class="ttdeci">@ Pile</div><div class="ttdef"><b>Definition</b> <a href="PathIntegral_8h_source.html#l00046">PathIntegral.h:46</a></div></div>
 <div class="ttc" id="astructeonc_1_1piqtst_1_1Recrossing_html"><div class="ttname"><a href="structeonc_1_1piqtst_1_1Recrossing.html">eonc::piqtst::Recrossing</a></div><div class="ttdef"><b>Definition</b> <a href="PIQTST_8h_source.html#l00144">PIQTST.h:144</a></div></div>
 </div><!-- fragment -->
@@ -744,7 +746,7 @@ Functions</h2></td></tr>
 <div class="line"><span class="lineno">  299</span> </div>
 <div class="line"><span class="lineno">  300</span>  std::vector&lt;double&gt; sorted = temperatures;</div>
 <div class="line"><span class="lineno">  301</span>  std::sort(sorted.begin(), sorted.end(), std::greater&lt;&gt;());</div>
-<div class="line"><span class="lineno">  302</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> logSecond = std::log(<a class="code hl_variable" href="namespaceeonc_1_1tunneling.html#a520ac3171661d0e32fa444d7cdd546c4">tunneling::kTimeUnitSeconds</a>);</div>
+<div class="line"><span class="lineno">  302</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> logSecond = <a class="code hl_function" href="namespaceeonc_1_1safemath.html#a76e8123461909b556c1d066ec05d3f4d">eonc::safemath::log</a>(<a class="code hl_variable" href="namespaceeonc_1_1tunneling.html#a520ac3171661d0e32fa444d7cdd546c4">tunneling::kTimeUnitSeconds</a>);</div>
 <div class="line"><span class="lineno">  303</span>  <span class="keywordflow">for</span> (<span class="keywordtype">size_t</span> ti = 0; ti &lt; sorted.size(); ++ti) {</div>
 <div class="line"><span class="lineno">  304</span>    <span class="keyword">const</span> <span class="keywordtype">double</span> t = sorted[ti];</div>
 <div class="line"><span class="lineno">  305</span>    <span class="keyword">const</span> <span class="keywordtype">bool</span> last = ti + 1 == sorted.size();</div>
@@ -786,9 +788,9 @@ Functions</h2></td></tr>
 <div class="line"><span class="lineno">  341</span>      ro.seed = seed;</div>
 <div class="line"><span class="lineno">  342</span>      kappa = <a class="code hl_function" href="#a19b9f13eb26035b7e6247009602d7120">recrossing</a>(pot, c, ro);</div>
 <div class="line"><span class="lineno">  343</span>      <span class="keywordflow">if</span> (kappa.plateau &gt; 0.0) {</div>
-<div class="line"><span class="lineno">  344</span>        lnRpmd = lnPerSecond + std::log(kappa.plateau);</div>
+<div class="line"><span class="lineno">  344</span>        lnRpmd = lnPerSecond + <a class="code hl_function" href="namespaceeonc_1_1safemath.html#a76e8123461909b556c1d066ec05d3f4d">eonc::safemath::log</a>(kappa.plateau);</div>
 <div class="line"><span class="lineno">  345</span>        lnRpmdError =</div>
-<div class="line"><span class="lineno">  346</span>            std::hypot(r.logRateError, kappa.plateauError / kappa.plateau);</div>
+<div class="line"><span class="lineno">  346</span>            <a class="code hl_function" href="namespaceeonc_1_1safemath.html#a71bd085cc8b4259ec4f2637540796322">eonc::safemath::hypot</a>(r.logRateError, kappa.plateauError / kappa.plateau);</div>
 <div class="line"><span class="lineno">  347</span>      } <span class="keywordflow">else</span> {</div>
 <div class="line"><span class="lineno">  348</span>        <a class="code hl_define" href="EonLogger_8h.html#a85fddaf0620c36ee3fcf865df53a9327">EONC_LOG_WARNING</a>(<span class="stringliteral">&quot;[Instanton] piqtst {:.4g} K: the transmission &quot;</span></div>
 <div class="line"><span class="lineno">  349</span>                         <span class="stringliteral">&quot;factor {:.4g} +- {:.2g} is not positive; ln k_RPMD &quot;</span></div>
@@ -908,13 +910,13 @@ Functions</h2></td></tr>
 <div class="line"><span class="lineno">  463</span>    extras.emplace_back(<span class="stringliteral">&quot;piqtst_first_plane_kT&quot;</span>, r.firstPlaneHeight);</div>
 <div class="line"><span class="lineno">  464</span>    extras.emplace_back(<span class="stringliteral">&quot;barrier_piqtst&quot;</span>, r.barrier);</div>
 <div class="line"><span class="lineno">  465</span>    extras.emplace_back(<span class="stringliteral">&quot;barrier_piqtst_error&quot;</span>, r.barrierError);</div>
-<div class="line"><span class="lineno">  466</span>    extras.emplace_back(<span class="stringliteral">&quot;rate_piqtst&quot;</span>, std::exp(lnPerSecond));</div>
+<div class="line"><span class="lineno">  466</span>    extras.emplace_back(<span class="stringliteral">&quot;rate_piqtst&quot;</span>, <a class="code hl_function" href="namespaceeonc_1_1safemath.html#a5a19ace45928ffbcdd0049cba345cdb1">eonc::safemath::exp</a>(lnPerSecond));</div>
 <div class="line"><span class="lineno">  467</span>    extras.emplace_back(<span class="stringliteral">&quot;rate_piqtst_log&quot;</span>, lnPerSecond);</div>
 <div class="line"><span class="lineno">  468</span>    extras.emplace_back(<span class="stringliteral">&quot;rate_piqtst_log_error&quot;</span>, r.logRateError);</div>
 <div class="line"><span class="lineno">  469</span>    <span class="keywordflow">if</span> (kappaOn) {</div>
 <div class="line"><span class="lineno">  470</span>      extras.emplace_back(<span class="stringliteral">&quot;piqtst_kappa&quot;</span>, kappa.plateau);</div>
 <div class="line"><span class="lineno">  471</span>      extras.emplace_back(<span class="stringliteral">&quot;piqtst_kappa_error&quot;</span>, kappa.plateauError);</div>
-<div class="line"><span class="lineno">  472</span>      extras.emplace_back(<span class="stringliteral">&quot;rate_rpmd&quot;</span>, std::exp(lnRpmd));</div>
+<div class="line"><span class="lineno">  472</span>      extras.emplace_back(<span class="stringliteral">&quot;rate_rpmd&quot;</span>, <a class="code hl_function" href="namespaceeonc_1_1safemath.html#a5a19ace45928ffbcdd0049cba345cdb1">eonc::safemath::exp</a>(lnRpmd));</div>
 <div class="line"><span class="lineno">  473</span>      extras.emplace_back(<span class="stringliteral">&quot;rate_rpmd_log&quot;</span>, lnRpmd);</div>
 <div class="line"><span class="lineno">  474</span>      extras.emplace_back(<span class="stringliteral">&quot;rate_rpmd_log_error&quot;</span>, lnRpmdError);</div>
 <div class="line"><span class="lineno">  475</span>    }</div>
@@ -929,11 +931,12 @@ Functions</h2></td></tr>
 <div class="ttc" id="aclasseonc_1_1Parameters_html_a4a8bc419a5c9d7dd7383ec8dd90bac10"><div class="ttname"><a href="classeonc_1_1Parameters.html#a4a8bc419a5c9d7dd7383ec8dd90bac10">eonc::Parameters::constants</a></div><div class="ttdeci">const constants_t &amp; constants() const</div><div class="ttdef"><b>Definition</b> <a href="ParametersAccess_8cpp_source.html#l00071">ParametersAccess.cpp:71</a></div></div>
 <div class="ttc" id="anamespaceeonc_1_1io_html_af66b2723d892a4095754f9b0354b4f78"><div class="ttname"><a href="namespaceeonc_1_1io.html#af66b2723d892a4095754f9b0354b4f78">eonc::io::io_ok</a></div><div class="ttdeci">constexpr bool io_ok(IoStatus s) noexcept</div><div class="ttdef"><b>Definition</b> <a href="ConFileIO_8h_source.html#l00038">ConFileIO.h:38</a></div></div>
 <div class="ttc" id="anamespaceeonc_1_1pathintegral_html_ae25079e6f1ebbf96835a7214c8d42ce8a8c09ee8e1496710919dcbd718ff285dd"><div class="ttname"><a href="namespaceeonc_1_1pathintegral.html#ae25079e6f1ebbf96835a7214c8d42ce8a8c09ee8e1496710919dcbd718ff285dd">eonc::pathintegral::Thermostat::Piglet</a></div><div class="ttdeci">@ Piglet</div><div class="ttdef"><b>Definition</b> <a href="PathIntegral_8h_source.html#l00046">PathIntegral.h:46</a></div></div>
-<div class="ttc" id="anamespaceeonc_1_1piqtst_html_a19b9f13eb26035b7e6247009602d7120"><div class="ttname"><a href="#a19b9f13eb26035b7e6247009602d7120">eonc::piqtst::recrossing</a></div><div class="ttdeci">Recrossing recrossing(Potential &amp;pot, const Coordinate &amp;c, const RecrossingOptions &amp;o)</div><div class="ttdoc">Bennett-Chandler transmission at s*: parents sampled with the centroid held on the plane under PILE,...</div><div class="ttdef"><b>Definition</b> <a href="PIQTST_8cpp_source.html#l00266">PIQTST.cpp:266</a></div></div>
-<div class="ttc" id="anamespaceeonc_1_1piqtst_html_a3d8fae3ef87a04fa7d9d0779aa5967e3"><div class="ttname"><a href="#a3d8fae3ef87a04fa7d9d0779aa5967e3">eonc::piqtst::scan</a></div><div class="ttdeci">std::vector&lt; Plane &gt; scan(Potential &amp;pot, const Coordinate &amp;c, const ScanOptions &amp;o)</div><div class="ttdoc">Samples one ring per plane and integrates the mean force.</div><div class="ttdef"><b>Definition</b> <a href="PIQTST_8cpp_source.html#l00104">PIQTST.cpp:104</a></div></div>
-<div class="ttc" id="anamespaceeonc_1_1piqtst_html_abc92f8cab64b9349ebf237b182c70dc9"><div class="ttname"><a href="#abc92f8cab64b9349ebf237b182c70dc9">eonc::piqtst::rate</a></div><div class="ttdeci">Rate rate(const std::vector&lt; Plane &gt; &amp;planes, double beta)</div><div class="ttdoc">k = (1/2) sqrt(2 / (pi beta)) exp(-beta F(s*)) / int_{s_0}^{s*} exp(-beta F(s)) ds,...</div><div class="ttdef"><b>Definition</b> <a href="PIQTST_8cpp_source.html#l00213">PIQTST.cpp:213</a></div></div>
+<div class="ttc" id="anamespaceeonc_1_1piqtst_html_a19b9f13eb26035b7e6247009602d7120"><div class="ttname"><a href="#a19b9f13eb26035b7e6247009602d7120">eonc::piqtst::recrossing</a></div><div class="ttdeci">Recrossing recrossing(Potential &amp;pot, const Coordinate &amp;c, const RecrossingOptions &amp;o)</div><div class="ttdoc">Bennett-Chandler transmission at s*: parents sampled with the centroid held on the plane under PILE,...</div><div class="ttdef"><b>Definition</b> <a href="PIQTST_8cpp_source.html#l00267">PIQTST.cpp:267</a></div></div>
+<div class="ttc" id="anamespaceeonc_1_1piqtst_html_a3d8fae3ef87a04fa7d9d0779aa5967e3"><div class="ttname"><a href="#a3d8fae3ef87a04fa7d9d0779aa5967e3">eonc::piqtst::scan</a></div><div class="ttdeci">std::vector&lt; Plane &gt; scan(Potential &amp;pot, const Coordinate &amp;c, const ScanOptions &amp;o)</div><div class="ttdoc">Samples one ring per plane and integrates the mean force.</div><div class="ttdef"><b>Definition</b> <a href="PIQTST_8cpp_source.html#l00105">PIQTST.cpp:105</a></div></div>
+<div class="ttc" id="anamespaceeonc_1_1piqtst_html_abc92f8cab64b9349ebf237b182c70dc9"><div class="ttname"><a href="#abc92f8cab64b9349ebf237b182c70dc9">eonc::piqtst::rate</a></div><div class="ttdeci">Rate rate(const std::vector&lt; Plane &gt; &amp;planes, double beta)</div><div class="ttdoc">k = (1/2) sqrt(2 / (pi beta)) exp(-beta F(s*)) / int_{s_0}^{s*} exp(-beta F(s)) ds,...</div><div class="ttdef"><b>Definition</b> <a href="PIQTST_8cpp_source.html#l00214">PIQTST.cpp:214</a></div></div>
 <div class="ttc" id="anamespaceeonc_1_1piqtst_html_af62d0dd293ea266ba7f2e194e28157f8"><div class="ttname"><a href="#af62d0dd293ea266ba7f2e194e28157f8">eonc::piqtst::validateOptions</a></div><div class="ttdeci">void validateOptions(const instanton_options_t &amp;o)</div><div class="ttdoc">Throws std::invalid_argument on an inconsistent [Instanton] pi_* key.</div><div class="ttdef"><b>Definition</b> <a href="PIQTSTJob_8cpp_source.html#l00033">PIQTSTJob.cpp:33</a></div></div>
 <div class="ttc" id="anamespaceeonc_1_1potential__owner_html_a6e2727e7a4a63edac40c9973a54e1b75"><div class="ttname"><a href="namespaceeonc_1_1potential__owner.html#a6e2727e7a4a63edac40c9973a54e1b75">eonc::potential_owner::reactant</a></div><div class="ttdeci">constexpr long reactant</div><div class="ttdef"><b>Definition</b> <a href="PotentialOwner_8h_source.html#l00011">PotentialOwner.h:11</a></div></div>
+<div class="ttc" id="anamespaceeonc_1_1safemath_html_a71bd085cc8b4259ec4f2637540796322"><div class="ttname"><a href="namespaceeonc_1_1safemath.html#a71bd085cc8b4259ec4f2637540796322">eonc::safemath::hypot</a></div><div class="ttdeci">double hypot(double x, double y)</div><div class="ttdef"><b>Definition</b> <a href="SafeMath_8h_source.html#l00236">SafeMath.h:236</a></div></div>
 <div class="ttc" id="anamespaceeonc_1_1tunneling_html_a520ac3171661d0e32fa444d7cdd546c4"><div class="ttname"><a href="namespaceeonc_1_1tunneling.html#a520ac3171661d0e32fa444d7cdd546c4">eonc::tunneling::kTimeUnitSeconds</a></div><div class="ttdeci">constexpr double kTimeUnitSeconds</div><div class="ttdoc">One unit of time, sqrt(amu Angstrom^2 / eV), in seconds.</div><div class="ttdef"><b>Definition</b> <a href="Tunneling_8h_source.html#l00350">Tunneling.h:350</a></div></div>
 <div class="ttc" id="anamespaceeonc_1_1tunneling_html_a9226451a02d96e8651470ee1fb21eaa9"><div class="ttname"><a href="namespaceeonc_1_1tunneling.html#a9226451a02d96e8651470ee1fb21eaa9">eonc::tunneling::kHbar</a></div><div class="ttdeci">constexpr double kHbar</div><div class="ttdoc">hbar in eV^0.5 amu^0.5 Angstrom, correctly rounded from the exact SI values (h = 6....</div><div class="ttdef"><b>Definition</b> <a href="Tunneling_8h_source.html#l00039">Tunneling.h:39</a></div></div>
 <div class="ttc" id="anamespaceeonc_1_1tunneling_html_af7d7cff7a86f5d8ade50e485b3b184e9"><div class="ttname"><a href="namespaceeonc_1_1tunneling.html#af7d7cff7a86f5d8ade50e485b3b184e9">eonc::tunneling::kBoltzmann</a></div><div class="ttdeci">constexpr double kBoltzmann</div><div class="ttdoc">Boltzmann constant in eV / K, correctly rounded from the exact 1.380649e-23 J / K.</div><div class="ttdef"><b>Definition</b> <a href="Tunneling_8h_source.html#l00043">Tunneling.h:43</a></div></div>
@@ -976,116 +979,116 @@ Functions</h2></td></tr>
 <p>Samples one ring per plane and integrates the mean force. </p>
 <p>One ring is carried from plane to plane: its centroid moves to the next seed and the internal modes keep their state. A step is one force batch over the beads; moving to a plane costs one more, so a plane takes equilibration + production + 1. </p>
 
-<p class="definition">Definition at line <a class="el" href="PIQTST_8cpp_source.html#l00104">104</a> of file <a class="el" href="PIQTST_8cpp_source.html">PIQTST.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  105</span>                                              {</div>
-<div class="line"><span class="lineno">  106</span>  <span class="keyword">const</span> <span class="keywordtype">long</span> dof = 3 * c.atoms;</div>
-<div class="line"><span class="lineno">  107</span>  <span class="keyword">const</span> Axes ax = axes(c);</div>
-<div class="line"><span class="lineno">  108</span>  <span class="keyword">const</span> VectorXd &amp;a = ax.a;</div>
-<div class="line"><span class="lineno">  109</span>  <span class="keyword">const</span> VectorXd &amp;b = ax.b;</div>
-<div class="line"><span class="lineno">  110</span>  <span class="keywordflow">if</span> (o.planes.size() &lt; 2) {</div>
-<div class="line"><span class="lineno">  111</span>    <span class="keywordflow">throw</span> std::invalid_argument(<span class="stringliteral">&quot;piqtst: at least two planes are needed&quot;</span>);</div>
-<div class="line"><span class="lineno">  112</span>  }</div>
-<div class="line"><span class="lineno">  113</span>  <span class="keywordflow">for</span> (<span class="keywordtype">size_t</span> j = 1; j &lt; o.planes.size(); ++j) {</div>
-<div class="line"><span class="lineno">  114</span>    <span class="keywordflow">if</span> (!(o.planes[j] &gt; o.planes[j - 1])) {</div>
-<div class="line"><span class="lineno">  115</span>      <span class="keywordflow">throw</span> std::invalid_argument(<span class="stringliteral">&quot;piqtst: plane positions must ascend&quot;</span>);</div>
-<div class="line"><span class="lineno">  116</span>    }</div>
-<div class="line"><span class="lineno">  117</span>  }</div>
-<div class="line"><span class="lineno">  118</span>  <span class="keywordflow">if</span> (o.equilibration &lt; 0 || o.production &lt; 2 || o.blocks &lt; 2 ||</div>
-<div class="line"><span class="lineno">  119</span>      o.production &lt; o.blocks) {</div>
-<div class="line"><span class="lineno">  120</span>    <span class="keywordflow">throw</span> std::invalid_argument(</div>
-<div class="line"><span class="lineno">  121</span>        <span class="stringliteral">&quot;piqtst: sampling needs at least as many steps as blocks, and two &quot;</span></div>
-<div class="line"><span class="lineno">  122</span>        <span class="stringliteral">&quot;blocks&quot;</span>);</div>
-<div class="line"><span class="lineno">  123</span>  }</div>
-<div class="line"><span class="lineno">  124</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> aNorm = a.norm();</div>
-<div class="line"><span class="lineno">  125</span>  <span class="keyword">auto</span> seedAt = [&amp;](<span class="keywordtype">double</span> s) -&gt; VectorXd {</div>
-<div class="line"><span class="lineno">  126</span>    <span class="keywordflow">if</span> (o.seed) {</div>
-<div class="line"><span class="lineno">  127</span>      VectorXd x = o.seed(s);</div>
-<div class="line"><span class="lineno">  128</span>      <span class="keywordflow">if</span> (x.size() != dof) {</div>
-<div class="line"><span class="lineno">  129</span>        <span class="keywordflow">throw</span> std::invalid_argument(<span class="stringliteral">&quot;piqtst: a seed has the wrong length&quot;</span>);</div>
-<div class="line"><span class="lineno">  130</span>      }</div>
-<div class="line"><span class="lineno">  131</span>      <span class="keywordflow">return</span> x;</div>
-<div class="line"><span class="lineno">  132</span>    }</div>
-<div class="line"><span class="lineno">  133</span>    <span class="keywordflow">return</span> c.reference + s * b;</div>
-<div class="line"><span class="lineno">  134</span>  };</div>
-<div class="line"><span class="lineno">  135</span> </div>
-<div class="line"><span class="lineno">  136</span>  pathintegral::RingPolymer ring(c.atoms, c.masses, c.numbers, c.free, o.ring);</div>
-<div class="line"><span class="lineno">  137</span>  <span class="keyword">const</span> <span class="keywordtype">long</span> beads = o.ring.beads;</div>
-<div class="line"><span class="lineno">  138</span>  <span class="keyword">const</span> <span class="keywordtype">long</span> blockSize = o.production / o.blocks;</div>
-<div class="line"><span class="lineno">  139</span>  std::vector&lt;Plane&gt; out;</div>
-<div class="line"><span class="lineno">  140</span>  out.reserve(o.planes.size());</div>
-<div class="line"><span class="lineno">  141</span>  <span class="keywordflow">for</span> (<span class="keywordtype">size_t</span> j = 0; j &lt; o.planes.size(); ++j) {</div>
-<div class="line"><span class="lineno">  142</span>    <span class="keyword">const</span> <span class="keywordtype">double</span> s = o.planes[j];</div>
-<div class="line"><span class="lineno">  143</span>    <span class="keyword">const</span> VectorXd origin = c.reference + s * b;</div>
-<div class="line"><span class="lineno">  144</span>    <span class="keyword">const</span> VectorXd target = seedAt(s);</div>
-<div class="line"><span class="lineno">  145</span>    <span class="keywordflow">if</span> (j == 0) {</div>
-<div class="line"><span class="lineno">  146</span>      ring.setAllBeads(target.data());</div>
-<div class="line"><span class="lineno">  147</span>    } <span class="keywordflow">else</span> {</div>
-<div class="line"><span class="lineno">  148</span>      <span class="keyword">const</span> VectorXd shift = target - ring.centroid();</div>
-<div class="line"><span class="lineno">  149</span>      std::vector&lt;VectorXd&gt; moved = ring.beads();</div>
-<div class="line"><span class="lineno">  150</span>      <span class="keywordflow">for</span> (<span class="keyword">auto</span> &amp;q : moved) {</div>
-<div class="line"><span class="lineno">  151</span>        q += shift;</div>
-<div class="line"><span class="lineno">  152</span>      }</div>
-<div class="line"><span class="lineno">  153</span>      ring.setBeads(moved);</div>
-<div class="line"><span class="lineno">  154</span>    }</div>
-<div class="line"><span class="lineno">  155</span>    ring.setHyperplane(a, origin);</div>
-<div class="line"><span class="lineno">  156</span> </div>
-<div class="line"><span class="lineno">  157</span>    <span class="keyword">const</span> <span class="keywordtype">long</span> batches0 = ring.batches();</div>
-<div class="line"><span class="lineno">  158</span>    <span class="keywordflow">for</span> (<span class="keywordtype">long</span> step = 0; step &lt; o.equilibration; ++step) {</div>
-<div class="line"><span class="lineno">  159</span>      ring.step(pot, c.box, <span class="keyword">false</span>);</div>
-<div class="line"><span class="lineno">  160</span>    }</div>
-<div class="line"><span class="lineno">  161</span>    <a class="code hl_struct" href="structeonc_1_1piqtst_1_1Plane.html">Plane</a> plane;</div>
-<div class="line"><span class="lineno">  162</span>    plane.<a class="code hl_variable" href="structeonc_1_1piqtst_1_1Plane.html#a9f44f0990cb6d0ce7713ce5a3b47cf0c">s</a> = s;</div>
-<div class="line"><span class="lineno">  163</span>    plane.centroid = VectorXd::Zero(dof);</div>
-<div class="line"><span class="lineno">  164</span>    VectorXd spread2 = VectorXd::Zero(dof);</div>
-<div class="line"><span class="lineno">  165</span>    <span class="keywordtype">double</span> <a class="code hl_function" href="namespaceeonc_1_1exact.html#a724b43d2178bf3d4091369b87c353496">sum</a> = 0.0;</div>
-<div class="line"><span class="lineno">  166</span>    <span class="keywordtype">double</span> blockSum = 0.0;</div>
-<div class="line"><span class="lineno">  167</span>    std::vector&lt;double&gt; blockMeans;</div>
-<div class="line"><span class="lineno">  168</span>    <span class="keywordflow">for</span> (<span class="keywordtype">long</span> step = 0; step &lt; o.production; ++step) {</div>
-<div class="line"><span class="lineno">  169</span>      ring.resetAverages();</div>
-<div class="line"><span class="lineno">  170</span>      ring.step(pot, c.box, <span class="keyword">true</span>);</div>
-<div class="line"><span class="lineno">  171</span>      <span class="keyword">const</span> <span class="keywordtype">double</span> fn = ring.meanForce();</div>
-<div class="line"><span class="lineno">  172</span>      <a class="code hl_function" href="namespaceeonc_1_1exact.html#a724b43d2178bf3d4091369b87c353496">sum</a> += fn;</div>
-<div class="line"><span class="lineno">  173</span>      blockSum += fn;</div>
-<div class="line"><span class="lineno">  174</span>      <span class="keywordflow">if</span> ((step + 1) % blockSize == 0 &amp;&amp;</div>
-<div class="line"><span class="lineno">  175</span>          <span class="keyword">static_cast&lt;</span><span class="keywordtype">long</span><span class="keyword">&gt;</span>(blockMeans.size()) &lt; o.blocks) {</div>
-<div class="line"><span class="lineno">  176</span>        blockMeans.push_back(blockSum / <span class="keyword">static_cast&lt;</span><span class="keywordtype">double</span><span class="keyword">&gt;</span>(blockSize));</div>
-<div class="line"><span class="lineno">  177</span>        blockSum = 0.0;</div>
-<div class="line"><span class="lineno">  178</span>      }</div>
-<div class="line"><span class="lineno">  179</span>      <span class="keyword">const</span> VectorXd centroid = ring.centroid();</div>
-<div class="line"><span class="lineno">  180</span>      plane.centroid += centroid;</div>
-<div class="line"><span class="lineno">  181</span>      <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span> &amp;q : ring.beads()) {</div>
-<div class="line"><span class="lineno">  182</span>        spread2 += (q - centroid).cwiseAbs2();</div>
-<div class="line"><span class="lineno">  183</span>      }</div>
-<div class="line"><span class="lineno">  184</span>    }</div>
-<div class="line"><span class="lineno">  185</span>    <span class="keyword">const</span> <span class="keywordtype">double</span> steps = <span class="keyword">static_cast&lt;</span><span class="keywordtype">double</span><span class="keyword">&gt;</span>(o.production);</div>
-<div class="line"><span class="lineno">  186</span>    plane.centroid /= steps;</div>
-<div class="line"><span class="lineno">  187</span>    spread2 /= steps * <span class="keyword">static_cast&lt;</span><span class="keywordtype">double</span><span class="keyword">&gt;</span>(beads);</div>
-<div class="line"><span class="lineno">  188</span>    plane.spread.resize(<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(dof));</div>
-<div class="line"><span class="lineno">  189</span>    <span class="keywordflow">for</span> (<span class="keywordtype">long</span> i = 0; i &lt; dof; ++i) {</div>
-<div class="line"><span class="lineno">  190</span>      plane.spread[<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(i)] = std::sqrt(spread2(i));</div>
-<div class="line"><span class="lineno">  191</span>    }</div>
-<div class="line"><span class="lineno">  192</span>    <span class="keyword">const</span> <span class="keywordtype">double</span> mean = <a class="code hl_function" href="namespaceeonc_1_1exact.html#a724b43d2178bf3d4091369b87c353496">sum</a> / steps;</div>
-<div class="line"><span class="lineno">  193</span>    <span class="keywordtype">double</span> blockMean = 0.0;</div>
-<div class="line"><span class="lineno">  194</span>    <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keywordtype">double</span> m : blockMeans) {</div>
-<div class="line"><span class="lineno">  195</span>      blockMean += m;</div>
-<div class="line"><span class="lineno">  196</span>    }</div>
-<div class="line"><span class="lineno">  197</span>    <span class="keyword">const</span> <span class="keywordtype">double</span> nb = <span class="keyword">static_cast&lt;</span><span class="keywordtype">double</span><span class="keyword">&gt;</span>(blockMeans.size());</div>
-<div class="line"><span class="lineno">  198</span>    blockMean /= nb;</div>
-<div class="line"><span class="lineno">  199</span>    <span class="keywordtype">double</span> var = 0.0;</div>
-<div class="line"><span class="lineno">  200</span>    <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keywordtype">double</span> m : blockMeans) {</div>
-<div class="line"><span class="lineno">  201</span>      var += (m - blockMean) * (m - blockMean);</div>
-<div class="line"><span class="lineno">  202</span>    }</div>
-<div class="line"><span class="lineno">  203</span>    var /= nb * (nb - 1.0);</div>
-<div class="line"><span class="lineno">  204</span>    plane.meanForce = -mean / aNorm;</div>
-<div class="line"><span class="lineno">  205</span>    plane.meanForceError = std::sqrt(var) / aNorm;</div>
-<div class="line"><span class="lineno">  206</span>    plane.batches = ring.batches() - batches0;</div>
-<div class="line"><span class="lineno">  207</span>    out.push_back(std::move(plane));</div>
-<div class="line"><span class="lineno">  208</span>  }</div>
-<div class="line"><span class="lineno">  209</span>  <a class="code hl_function" href="#a63b02618f1d586b71865f1dc9ac73b81">integrate</a>(out);</div>
-<div class="line"><span class="lineno">  210</span>  <span class="keywordflow">return</span> out;</div>
-<div class="line"><span class="lineno">  211</span>}</div>
-<div class="ttc" id="anamespaceeonc_1_1exact_html_a724b43d2178bf3d4091369b87c353496"><div class="ttname"><a href="namespaceeonc_1_1exact.html#a724b43d2178bf3d4091369b87c353496">eonc::exact::sum</a></div><div class="ttdeci">double sum(const double *x, std::size_t n)</div><div class="ttdoc">Round-to-nearest-even value of the exact sum of x[i].</div><div class="ttdef"><b>Definition</b> <a href="ExactReduction_8cpp_source.html#l00514">ExactReduction.cpp:514</a></div></div>
-<div class="ttc" id="anamespaceeonc_1_1piqtst_html_a63b02618f1d586b71865f1dc9ac73b81"><div class="ttname"><a href="#a63b02618f1d586b71865f1dc9ac73b81">eonc::piqtst::integrate</a></div><div class="ttdeci">void integrate(std::vector&lt; Plane &gt; &amp;planes)</div><div class="ttdoc">Trapezoid integral of the mean forces, F(s_0) = 0, with errors from independent planes.</div><div class="ttdef"><b>Definition</b> <a href="PIQTST_8cpp_source.html#l00086">PIQTST.cpp:86</a></div></div>
+<p class="definition">Definition at line <a class="el" href="PIQTST_8cpp_source.html#l00105">105</a> of file <a class="el" href="PIQTST_8cpp_source.html">PIQTST.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  106</span>                                              {</div>
+<div class="line"><span class="lineno">  107</span>  <span class="keyword">const</span> <span class="keywordtype">long</span> dof = 3 * c.atoms;</div>
+<div class="line"><span class="lineno">  108</span>  <span class="keyword">const</span> Axes ax = axes(c);</div>
+<div class="line"><span class="lineno">  109</span>  <span class="keyword">const</span> VectorXd &amp;a = ax.a;</div>
+<div class="line"><span class="lineno">  110</span>  <span class="keyword">const</span> VectorXd &amp;b = ax.b;</div>
+<div class="line"><span class="lineno">  111</span>  <span class="keywordflow">if</span> (o.planes.size() &lt; 2) {</div>
+<div class="line"><span class="lineno">  112</span>    <span class="keywordflow">throw</span> std::invalid_argument(<span class="stringliteral">&quot;piqtst: at least two planes are needed&quot;</span>);</div>
+<div class="line"><span class="lineno">  113</span>  }</div>
+<div class="line"><span class="lineno">  114</span>  <span class="keywordflow">for</span> (<span class="keywordtype">size_t</span> j = 1; j &lt; o.planes.size(); ++j) {</div>
+<div class="line"><span class="lineno">  115</span>    <span class="keywordflow">if</span> (!(o.planes[j] &gt; o.planes[j - 1])) {</div>
+<div class="line"><span class="lineno">  116</span>      <span class="keywordflow">throw</span> std::invalid_argument(<span class="stringliteral">&quot;piqtst: plane positions must ascend&quot;</span>);</div>
+<div class="line"><span class="lineno">  117</span>    }</div>
+<div class="line"><span class="lineno">  118</span>  }</div>
+<div class="line"><span class="lineno">  119</span>  <span class="keywordflow">if</span> (o.equilibration &lt; 0 || o.production &lt; 2 || o.blocks &lt; 2 ||</div>
+<div class="line"><span class="lineno">  120</span>      o.production &lt; o.blocks) {</div>
+<div class="line"><span class="lineno">  121</span>    <span class="keywordflow">throw</span> std::invalid_argument(</div>
+<div class="line"><span class="lineno">  122</span>        <span class="stringliteral">&quot;piqtst: sampling needs at least as many steps as blocks, and two &quot;</span></div>
+<div class="line"><span class="lineno">  123</span>        <span class="stringliteral">&quot;blocks&quot;</span>);</div>
+<div class="line"><span class="lineno">  124</span>  }</div>
+<div class="line"><span class="lineno">  125</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> aNorm = a.norm();</div>
+<div class="line"><span class="lineno">  126</span>  <span class="keyword">auto</span> seedAt = [&amp;](<span class="keywordtype">double</span> s) -&gt; VectorXd {</div>
+<div class="line"><span class="lineno">  127</span>    <span class="keywordflow">if</span> (o.seed) {</div>
+<div class="line"><span class="lineno">  128</span>      VectorXd x = o.seed(s);</div>
+<div class="line"><span class="lineno">  129</span>      <span class="keywordflow">if</span> (x.size() != dof) {</div>
+<div class="line"><span class="lineno">  130</span>        <span class="keywordflow">throw</span> std::invalid_argument(<span class="stringliteral">&quot;piqtst: a seed has the wrong length&quot;</span>);</div>
+<div class="line"><span class="lineno">  131</span>      }</div>
+<div class="line"><span class="lineno">  132</span>      <span class="keywordflow">return</span> x;</div>
+<div class="line"><span class="lineno">  133</span>    }</div>
+<div class="line"><span class="lineno">  134</span>    <span class="keywordflow">return</span> c.reference + s * b;</div>
+<div class="line"><span class="lineno">  135</span>  };</div>
+<div class="line"><span class="lineno">  136</span> </div>
+<div class="line"><span class="lineno">  137</span>  pathintegral::RingPolymer ring(c.atoms, c.masses, c.numbers, c.free, o.ring);</div>
+<div class="line"><span class="lineno">  138</span>  <span class="keyword">const</span> <span class="keywordtype">long</span> beads = o.ring.beads;</div>
+<div class="line"><span class="lineno">  139</span>  <span class="keyword">const</span> <span class="keywordtype">long</span> blockSize = o.production / o.blocks;</div>
+<div class="line"><span class="lineno">  140</span>  std::vector&lt;Plane&gt; out;</div>
+<div class="line"><span class="lineno">  141</span>  out.reserve(o.planes.size());</div>
+<div class="line"><span class="lineno">  142</span>  <span class="keywordflow">for</span> (<span class="keywordtype">size_t</span> j = 0; j &lt; o.planes.size(); ++j) {</div>
+<div class="line"><span class="lineno">  143</span>    <span class="keyword">const</span> <span class="keywordtype">double</span> s = o.planes[j];</div>
+<div class="line"><span class="lineno">  144</span>    <span class="keyword">const</span> VectorXd origin = c.reference + s * b;</div>
+<div class="line"><span class="lineno">  145</span>    <span class="keyword">const</span> VectorXd target = seedAt(s);</div>
+<div class="line"><span class="lineno">  146</span>    <span class="keywordflow">if</span> (j == 0) {</div>
+<div class="line"><span class="lineno">  147</span>      ring.setAllBeads(target.data());</div>
+<div class="line"><span class="lineno">  148</span>    } <span class="keywordflow">else</span> {</div>
+<div class="line"><span class="lineno">  149</span>      <span class="keyword">const</span> VectorXd shift = target - ring.centroid();</div>
+<div class="line"><span class="lineno">  150</span>      std::vector&lt;VectorXd&gt; moved = ring.beads();</div>
+<div class="line"><span class="lineno">  151</span>      <span class="keywordflow">for</span> (<span class="keyword">auto</span> &amp;q : moved) {</div>
+<div class="line"><span class="lineno">  152</span>        q += shift;</div>
+<div class="line"><span class="lineno">  153</span>      }</div>
+<div class="line"><span class="lineno">  154</span>      ring.setBeads(moved);</div>
+<div class="line"><span class="lineno">  155</span>    }</div>
+<div class="line"><span class="lineno">  156</span>    ring.setHyperplane(a, origin);</div>
+<div class="line"><span class="lineno">  157</span> </div>
+<div class="line"><span class="lineno">  158</span>    <span class="keyword">const</span> <span class="keywordtype">long</span> batches0 = ring.batches();</div>
+<div class="line"><span class="lineno">  159</span>    <span class="keywordflow">for</span> (<span class="keywordtype">long</span> step = 0; step &lt; o.equilibration; ++step) {</div>
+<div class="line"><span class="lineno">  160</span>      ring.step(pot, c.box, <span class="keyword">false</span>);</div>
+<div class="line"><span class="lineno">  161</span>    }</div>
+<div class="line"><span class="lineno">  162</span>    <a class="code hl_struct" href="structeonc_1_1piqtst_1_1Plane.html">Plane</a> plane;</div>
+<div class="line"><span class="lineno">  163</span>    plane.<a class="code hl_variable" href="structeonc_1_1piqtst_1_1Plane.html#a9f44f0990cb6d0ce7713ce5a3b47cf0c">s</a> = s;</div>
+<div class="line"><span class="lineno">  164</span>    plane.centroid = VectorXd::Zero(dof);</div>
+<div class="line"><span class="lineno">  165</span>    VectorXd spread2 = VectorXd::Zero(dof);</div>
+<div class="line"><span class="lineno">  166</span>    <span class="keywordtype">double</span> <a class="code hl_function" href="namespaceeonc_1_1exact.html#a724b43d2178bf3d4091369b87c353496">sum</a> = 0.0;</div>
+<div class="line"><span class="lineno">  167</span>    <span class="keywordtype">double</span> blockSum = 0.0;</div>
+<div class="line"><span class="lineno">  168</span>    std::vector&lt;double&gt; blockMeans;</div>
+<div class="line"><span class="lineno">  169</span>    <span class="keywordflow">for</span> (<span class="keywordtype">long</span> step = 0; step &lt; o.production; ++step) {</div>
+<div class="line"><span class="lineno">  170</span>      ring.resetAverages();</div>
+<div class="line"><span class="lineno">  171</span>      ring.step(pot, c.box, <span class="keyword">true</span>);</div>
+<div class="line"><span class="lineno">  172</span>      <span class="keyword">const</span> <span class="keywordtype">double</span> fn = ring.meanForce();</div>
+<div class="line"><span class="lineno">  173</span>      <a class="code hl_function" href="namespaceeonc_1_1exact.html#a724b43d2178bf3d4091369b87c353496">sum</a> += fn;</div>
+<div class="line"><span class="lineno">  174</span>      blockSum += fn;</div>
+<div class="line"><span class="lineno">  175</span>      <span class="keywordflow">if</span> ((step + 1) % blockSize == 0 &amp;&amp;</div>
+<div class="line"><span class="lineno">  176</span>          <span class="keyword">static_cast&lt;</span><span class="keywordtype">long</span><span class="keyword">&gt;</span>(blockMeans.size()) &lt; o.blocks) {</div>
+<div class="line"><span class="lineno">  177</span>        blockMeans.push_back(blockSum / <span class="keyword">static_cast&lt;</span><span class="keywordtype">double</span><span class="keyword">&gt;</span>(blockSize));</div>
+<div class="line"><span class="lineno">  178</span>        blockSum = 0.0;</div>
+<div class="line"><span class="lineno">  179</span>      }</div>
+<div class="line"><span class="lineno">  180</span>      <span class="keyword">const</span> VectorXd centroid = ring.centroid();</div>
+<div class="line"><span class="lineno">  181</span>      plane.centroid += centroid;</div>
+<div class="line"><span class="lineno">  182</span>      <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span> &amp;q : ring.beads()) {</div>
+<div class="line"><span class="lineno">  183</span>        spread2 += (q - centroid).cwiseAbs2();</div>
+<div class="line"><span class="lineno">  184</span>      }</div>
+<div class="line"><span class="lineno">  185</span>    }</div>
+<div class="line"><span class="lineno">  186</span>    <span class="keyword">const</span> <span class="keywordtype">double</span> steps = <span class="keyword">static_cast&lt;</span><span class="keywordtype">double</span><span class="keyword">&gt;</span>(o.production);</div>
+<div class="line"><span class="lineno">  187</span>    plane.centroid /= steps;</div>
+<div class="line"><span class="lineno">  188</span>    spread2 /= steps * <span class="keyword">static_cast&lt;</span><span class="keywordtype">double</span><span class="keyword">&gt;</span>(beads);</div>
+<div class="line"><span class="lineno">  189</span>    plane.spread.resize(<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(dof));</div>
+<div class="line"><span class="lineno">  190</span>    <span class="keywordflow">for</span> (<span class="keywordtype">long</span> i = 0; i &lt; dof; ++i) {</div>
+<div class="line"><span class="lineno">  191</span>      plane.spread[<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(i)] = std::sqrt(spread2(i));</div>
+<div class="line"><span class="lineno">  192</span>    }</div>
+<div class="line"><span class="lineno">  193</span>    <span class="keyword">const</span> <span class="keywordtype">double</span> mean = <a class="code hl_function" href="namespaceeonc_1_1exact.html#a724b43d2178bf3d4091369b87c353496">sum</a> / steps;</div>
+<div class="line"><span class="lineno">  194</span>    <span class="keywordtype">double</span> blockMean = 0.0;</div>
+<div class="line"><span class="lineno">  195</span>    <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keywordtype">double</span> m : blockMeans) {</div>
+<div class="line"><span class="lineno">  196</span>      blockMean += m;</div>
+<div class="line"><span class="lineno">  197</span>    }</div>
+<div class="line"><span class="lineno">  198</span>    <span class="keyword">const</span> <span class="keywordtype">double</span> nb = <span class="keyword">static_cast&lt;</span><span class="keywordtype">double</span><span class="keyword">&gt;</span>(blockMeans.size());</div>
+<div class="line"><span class="lineno">  199</span>    blockMean /= nb;</div>
+<div class="line"><span class="lineno">  200</span>    <span class="keywordtype">double</span> var = 0.0;</div>
+<div class="line"><span class="lineno">  201</span>    <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keywordtype">double</span> m : blockMeans) {</div>
+<div class="line"><span class="lineno">  202</span>      var += (m - blockMean) * (m - blockMean);</div>
+<div class="line"><span class="lineno">  203</span>    }</div>
+<div class="line"><span class="lineno">  204</span>    var /= nb * (nb - 1.0);</div>
+<div class="line"><span class="lineno">  205</span>    plane.meanForce = -mean / aNorm;</div>
+<div class="line"><span class="lineno">  206</span>    plane.meanForceError = std::sqrt(var) / aNorm;</div>
+<div class="line"><span class="lineno">  207</span>    plane.batches = ring.batches() - batches0;</div>
+<div class="line"><span class="lineno">  208</span>    out.push_back(std::move(plane));</div>
+<div class="line"><span class="lineno">  209</span>  }</div>
+<div class="line"><span class="lineno">  210</span>  <a class="code hl_function" href="#a63b02618f1d586b71865f1dc9ac73b81">integrate</a>(out);</div>
+<div class="line"><span class="lineno">  211</span>  <span class="keywordflow">return</span> out;</div>
+<div class="line"><span class="lineno">  212</span>}</div>
+<div class="ttc" id="anamespaceeonc_1_1exact_html_a724b43d2178bf3d4091369b87c353496"><div class="ttname"><a href="namespaceeonc_1_1exact.html#a724b43d2178bf3d4091369b87c353496">eonc::exact::sum</a></div><div class="ttdeci">double sum(const double *x, std::size_t n)</div><div class="ttdoc">Round-to-nearest-even value of the exact sum of x[i].</div><div class="ttdef"><b>Definition</b> <a href="ExactReduction_8cpp_source.html#l00530">ExactReduction.cpp:530</a></div></div>
+<div class="ttc" id="anamespaceeonc_1_1piqtst_html_a63b02618f1d586b71865f1dc9ac73b81"><div class="ttname"><a href="#a63b02618f1d586b71865f1dc9ac73b81">eonc::piqtst::integrate</a></div><div class="ttdeci">void integrate(std::vector&lt; Plane &gt; &amp;planes)</div><div class="ttdoc">Trapezoid integral of the mean forces, F(s_0) = 0, with errors from independent planes.</div><div class="ttdef"><b>Definition</b> <a href="PIQTST_8cpp_source.html#l00087">PIQTST.cpp:87</a></div></div>
 <div class="ttc" id="astructeonc_1_1piqtst_1_1Plane_html_a9f44f0990cb6d0ce7713ce5a3b47cf0c"><div class="ttname"><a href="structeonc_1_1piqtst_1_1Plane.html#a9f44f0990cb6d0ce7713ce5a3b47cf0c">eonc::piqtst::Plane::s</a></div><div class="ttdeci">double s</div><div class="ttdef"><b>Definition</b> <a href="PIQTST_8h_source.html#l00069">PIQTST.h:69</a></div></div>
 </div><!-- fragment -->
 </div>

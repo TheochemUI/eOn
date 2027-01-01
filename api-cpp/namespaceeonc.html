@@ -1626,44 +1626,44 @@ Variables</h2></td></tr>
 <p>With no atom fixed, remove the mass-weighted translation of matter from reference and, with <span class="tt">rotate</span>, the best proper rotation from Kabsch RMSD alignment. </p>
 <p>Whether the structure turns freely is the reactant <a class="el" href="classeonc_1_1Hessian.html">Hessian</a>'s call (a cluster in a periodic cell does), not the periodic flag. </p>
 
-<p class="definition">Definition at line <a class="el" href="TunnelingJobSupport_8cpp_source.html#l00233">233</a> of file <a class="el" href="TunnelingJobSupport_8cpp_source.html">TunnelingJobSupport.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  233</span>                                                                      {</div>
-<div class="line"><span class="lineno">  234</span>  <span class="keyword">const</span> <span class="keywordtype">long</span> atoms = reference.<a class="code hl_function" href="classeonc_1_1Matter.html#a5b678e80aa584c41d54e221d04bb729e">numberOfAtoms</a>();</div>
-<div class="line"><span class="lineno">  235</span>  <span class="keywordflow">for</span> (<span class="keywordtype">long</span> i = 0; i &lt; atoms; ++i) {</div>
-<div class="line"><span class="lineno">  236</span>    <span class="keywordflow">if</span> (reference.<a class="code hl_function" href="classeonc_1_1Matter.html#aeccfa311325cb6f4fb520cf071fef679">getFixed</a>(i)) {</div>
-<div class="line"><span class="lineno">  237</span>      <span class="keywordflow">return</span>;</div>
-<div class="line"><span class="lineno">  238</span>    }</div>
-<div class="line"><span class="lineno">  239</span>  }</div>
-<div class="line"><span class="lineno">  240</span>  <a class="code hl_typedef" href="Eigen_8h.html#aea209ab15a3a73f26fa44267131921dd">AtomMatrix</a> displacement =</div>
-<div class="line"><span class="lineno">  241</span>      reference.<a class="code hl_function" href="classeonc_1_1Matter.html#a5fe171bc21bf698aa9589fc66a118b7a">pbc</a>(matter.<a class="code hl_function" href="classeonc_1_1Matter.html#a2472b3c954d101c0810da69ed442b244">getPositions</a>() - reference.<a class="code hl_function" href="classeonc_1_1Matter.html#a2472b3c954d101c0810da69ed442b244">getPositions</a>());</div>
-<div class="line"><span class="lineno">  242</span>  VectorXd masses(atoms);</div>
-<div class="line"><span class="lineno">  243</span>  <span class="keywordflow">for</span> (<span class="keywordtype">long</span> i = 0; i &lt; atoms; ++i) {</div>
-<div class="line"><span class="lineno">  244</span>    masses(i) = reference.<a class="code hl_function" href="classeonc_1_1Matter.html#a93d383455b1ebb40c68e520ddd832c3a">getMass</a>(i);</div>
-<div class="line"><span class="lineno">  245</span>  }</div>
-<div class="line"><span class="lineno">  246</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> totalMass = masses.sum();</div>
-<div class="line"><span class="lineno">  247</span>  <span class="keyword">const</span> Eigen::RowVector3d shift =</div>
-<div class="line"><span class="lineno">  248</span>      (masses.transpose() * displacement) / totalMass;</div>
-<div class="line"><span class="lineno">  249</span>  displacement.rowwise() -= shift;</div>
-<div class="line"><span class="lineno">  250</span>  <span class="keywordflow">if</span> (rotate) {</div>
-<div class="line"><span class="lineno">  251</span>    <a class="code hl_typedef" href="Eigen_8h.html#aea209ab15a3a73f26fa44267131921dd">AtomMatrix</a> referenceCentred = wholePositions(reference);</div>
-<div class="line"><span class="lineno">  252</span>    <span class="keyword">const</span> Eigen::RowVector3d centre =</div>
-<div class="line"><span class="lineno">  253</span>        (masses.transpose() * referenceCentred) / totalMass;</div>
-<div class="line"><span class="lineno">  254</span>    referenceCentred.rowwise() -= centre;</div>
-<div class="line"><span class="lineno">  255</span>    <span class="keyword">const</span> <a class="code hl_typedef" href="Eigen_8h.html#aea209ab15a3a73f26fa44267131921dd">AtomMatrix</a> movingCentred = referenceCentred + displacement;</div>
-<div class="line"><span class="lineno">  256</span>    <span class="keyword">const</span> Eigen::Matrix3d covariance =</div>
-<div class="line"><span class="lineno">  257</span>        movingCentred.transpose() * masses.asDiagonal() * referenceCentred;</div>
-<div class="line"><span class="lineno">  258</span>    Eigen::JacobiSVD&lt;Eigen::Matrix3d&gt; svd(covariance, Eigen::ComputeFullU |</div>
-<div class="line"><span class="lineno">  259</span>                                                          Eigen::ComputeFullV);</div>
-<div class="line"><span class="lineno">  260</span>    Eigen::Matrix3d determinantFix = Eigen::Matrix3d::Identity();</div>
-<div class="line"><span class="lineno">  261</span>    determinantFix(2, 2) =</div>
-<div class="line"><span class="lineno">  262</span>        (svd.matrixV() * svd.matrixU().transpose()).determinant() &lt; 0.0 ? -1.0</div>
-<div class="line"><span class="lineno">  263</span>                                                                        : 1.0;</div>
-<div class="line"><span class="lineno">  264</span>    <span class="keyword">const</span> Eigen::Matrix3d rotation =</div>
-<div class="line"><span class="lineno">  265</span>        svd.matrixV() * determinantFix * svd.matrixU().transpose();</div>
-<div class="line"><span class="lineno">  266</span>    displacement = movingCentred * rotation.transpose() - referenceCentred;</div>
-<div class="line"><span class="lineno">  267</span>  }</div>
-<div class="line"><span class="lineno">  268</span>  matter.<a class="code hl_function" href="classeonc_1_1Matter.html#a271f1a697333162ba3705bff86dfef06">setPositions</a>(reference.<a class="code hl_function" href="classeonc_1_1Matter.html#a2472b3c954d101c0810da69ed442b244">getPositions</a>() + displacement);</div>
-<div class="line"><span class="lineno">  269</span>}</div>
+<p class="definition">Definition at line <a class="el" href="TunnelingJobSupport_8cpp_source.html#l00234">234</a> of file <a class="el" href="TunnelingJobSupport_8cpp_source.html">TunnelingJobSupport.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  234</span>                                                                      {</div>
+<div class="line"><span class="lineno">  235</span>  <span class="keyword">const</span> <span class="keywordtype">long</span> atoms = reference.<a class="code hl_function" href="classeonc_1_1Matter.html#a5b678e80aa584c41d54e221d04bb729e">numberOfAtoms</a>();</div>
+<div class="line"><span class="lineno">  236</span>  <span class="keywordflow">for</span> (<span class="keywordtype">long</span> i = 0; i &lt; atoms; ++i) {</div>
+<div class="line"><span class="lineno">  237</span>    <span class="keywordflow">if</span> (reference.<a class="code hl_function" href="classeonc_1_1Matter.html#aeccfa311325cb6f4fb520cf071fef679">getFixed</a>(i)) {</div>
+<div class="line"><span class="lineno">  238</span>      <span class="keywordflow">return</span>;</div>
+<div class="line"><span class="lineno">  239</span>    }</div>
+<div class="line"><span class="lineno">  240</span>  }</div>
+<div class="line"><span class="lineno">  241</span>  <a class="code hl_typedef" href="Eigen_8h.html#aea209ab15a3a73f26fa44267131921dd">AtomMatrix</a> displacement =</div>
+<div class="line"><span class="lineno">  242</span>      reference.<a class="code hl_function" href="classeonc_1_1Matter.html#a5fe171bc21bf698aa9589fc66a118b7a">pbc</a>(matter.<a class="code hl_function" href="classeonc_1_1Matter.html#a2472b3c954d101c0810da69ed442b244">getPositions</a>() - reference.<a class="code hl_function" href="classeonc_1_1Matter.html#a2472b3c954d101c0810da69ed442b244">getPositions</a>());</div>
+<div class="line"><span class="lineno">  243</span>  VectorXd masses(atoms);</div>
+<div class="line"><span class="lineno">  244</span>  <span class="keywordflow">for</span> (<span class="keywordtype">long</span> i = 0; i &lt; atoms; ++i) {</div>
+<div class="line"><span class="lineno">  245</span>    masses(i) = reference.<a class="code hl_function" href="classeonc_1_1Matter.html#a93d383455b1ebb40c68e520ddd832c3a">getMass</a>(i);</div>
+<div class="line"><span class="lineno">  246</span>  }</div>
+<div class="line"><span class="lineno">  247</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> totalMass = masses.sum();</div>
+<div class="line"><span class="lineno">  248</span>  <span class="keyword">const</span> Eigen::RowVector3d shift =</div>
+<div class="line"><span class="lineno">  249</span>      (masses.transpose() * displacement) / totalMass;</div>
+<div class="line"><span class="lineno">  250</span>  displacement.rowwise() -= shift;</div>
+<div class="line"><span class="lineno">  251</span>  <span class="keywordflow">if</span> (rotate) {</div>
+<div class="line"><span class="lineno">  252</span>    <a class="code hl_typedef" href="Eigen_8h.html#aea209ab15a3a73f26fa44267131921dd">AtomMatrix</a> referenceCentred = wholePositions(reference);</div>
+<div class="line"><span class="lineno">  253</span>    <span class="keyword">const</span> Eigen::RowVector3d centre =</div>
+<div class="line"><span class="lineno">  254</span>        (masses.transpose() * referenceCentred) / totalMass;</div>
+<div class="line"><span class="lineno">  255</span>    referenceCentred.rowwise() -= centre;</div>
+<div class="line"><span class="lineno">  256</span>    <span class="keyword">const</span> <a class="code hl_typedef" href="Eigen_8h.html#aea209ab15a3a73f26fa44267131921dd">AtomMatrix</a> movingCentred = referenceCentred + displacement;</div>
+<div class="line"><span class="lineno">  257</span>    <span class="keyword">const</span> Eigen::Matrix3d covariance =</div>
+<div class="line"><span class="lineno">  258</span>        movingCentred.transpose() * masses.asDiagonal() * referenceCentred;</div>
+<div class="line"><span class="lineno">  259</span>    Eigen::JacobiSVD&lt;Eigen::Matrix3d&gt; svd(covariance, Eigen::ComputeFullU |</div>
+<div class="line"><span class="lineno">  260</span>                                                          Eigen::ComputeFullV);</div>
+<div class="line"><span class="lineno">  261</span>    Eigen::Matrix3d determinantFix = Eigen::Matrix3d::Identity();</div>
+<div class="line"><span class="lineno">  262</span>    determinantFix(2, 2) =</div>
+<div class="line"><span class="lineno">  263</span>        (svd.matrixV() * svd.matrixU().transpose()).determinant() &lt; 0.0 ? -1.0</div>
+<div class="line"><span class="lineno">  264</span>                                                                        : 1.0;</div>
+<div class="line"><span class="lineno">  265</span>    <span class="keyword">const</span> Eigen::Matrix3d rotation =</div>
+<div class="line"><span class="lineno">  266</span>        svd.matrixV() * determinantFix * svd.matrixU().transpose();</div>
+<div class="line"><span class="lineno">  267</span>    displacement = movingCentred * rotation.transpose() - referenceCentred;</div>
+<div class="line"><span class="lineno">  268</span>  }</div>
+<div class="line"><span class="lineno">  269</span>  matter.<a class="code hl_function" href="classeonc_1_1Matter.html#a271f1a697333162ba3705bff86dfef06">setPositions</a>(reference.<a class="code hl_function" href="classeonc_1_1Matter.html#a2472b3c954d101c0810da69ed442b244">getPositions</a>() + displacement);</div>
+<div class="line"><span class="lineno">  270</span>}</div>
 <div class="ttc" id="aEigen_8h_html_aea209ab15a3a73f26fa44267131921dd"><div class="ttname"><a href="Eigen_8h.html#aea209ab15a3a73f26fa44267131921dd">AtomMatrix</a></div><div class="ttdeci">Eigen::Matrix&lt; double, Eigen::Dynamic, 3, eOnStorageOrder &gt; AtomMatrix</div><div class="ttdef"><b>Definition</b> <a href="Eigen_8h_source.html#l00037">Eigen.h:37</a></div></div>
 <div class="ttc" id="aclasseonc_1_1Matter_html_a2472b3c954d101c0810da69ed442b244"><div class="ttname"><a href="classeonc_1_1Matter.html#a2472b3c954d101c0810da69ed442b244">eonc::Matter::getPositions</a></div><div class="ttdeci">const AtomMatrix &amp; getPositions() const</div><div class="ttdef"><b>Definition</b> <a href="Matter_8cpp_source.html#l00395">Matter.cpp:395</a></div></div>
 <div class="ttc" id="aclasseonc_1_1Matter_html_a271f1a697333162ba3705bff86dfef06"><div class="ttname"><a href="classeonc_1_1Matter.html#a271f1a697333162ba3705bff86dfef06">eonc::Matter::setPositions</a></div><div class="ttdeci">void setPositions(const AtomMatrix &amp;pos)</div><div class="ttdef"><b>Definition</b> <a href="Matter_8cpp_source.html#l00437">Matter.cpp:437</a></div></div>
@@ -2584,7 +2584,7 @@ Variables</h2></td></tr>
 <div class="line"><span class="lineno">  177</span>  }</div>
 <div class="line"><span class="lineno">  178</span>  <span class="keywordflow">return</span> <a class="code hl_function" href="namespaceeonc_1_1exact.html#a724b43d2178bf3d4091369b87c353496">sum</a>;</div>
 <div class="line"><span class="lineno">  179</span>}</div>
-<div class="ttc" id="anamespaceeonc_1_1exact_html_a724b43d2178bf3d4091369b87c353496"><div class="ttname"><a href="namespaceeonc_1_1exact.html#a724b43d2178bf3d4091369b87c353496">eonc::exact::sum</a></div><div class="ttdeci">double sum(const double *x, std::size_t n)</div><div class="ttdoc">Round-to-nearest-even value of the exact sum of x[i].</div><div class="ttdef"><b>Definition</b> <a href="ExactReduction_8cpp_source.html#l00514">ExactReduction.cpp:514</a></div></div>
+<div class="ttc" id="anamespaceeonc_1_1exact_html_a724b43d2178bf3d4091369b87c353496"><div class="ttname"><a href="namespaceeonc_1_1exact.html#a724b43d2178bf3d4091369b87c353496">eonc::exact::sum</a></div><div class="ttdeci">double sum(const double *x, std::size_t n)</div><div class="ttdoc">Round-to-nearest-even value of the exact sum of x[i].</div><div class="ttdef"><b>Definition</b> <a href="ExactReduction_8cpp_source.html#l00530">ExactReduction.cpp:530</a></div></div>
 <div class="ttc" id="anamespaceeonc_1_1tunneling_html_a9226451a02d96e8651470ee1fb21eaa9"><div class="ttname"><a href="namespaceeonc_1_1tunneling.html#a9226451a02d96e8651470ee1fb21eaa9">eonc::tunneling::kHbar</a></div><div class="ttdeci">constexpr double kHbar</div><div class="ttdoc">hbar in eV^0.5 amu^0.5 Angstrom, correctly rounded from the exact SI values (h = 6....</div><div class="ttdef"><b>Definition</b> <a href="Tunneling_8h_source.html#l00039">Tunneling.h:39</a></div></div>
 <div class="ttc" id="anamespaceeonc_html_adafa5e51b56cd1a0c5361023b2ccc6cb"><div class="ttname"><a href="#adafa5e51b56cd1a0c5361023b2ccc6cb">eonc::harmonicModeFreeEnergy</a></div><div class="ttdeci">double harmonicModeFreeEnergy(double hbarOmegaEv, double temperature)</div><div class="ttdoc">kT ln(2 sinh(beta hbar omega / 2)) in eV.</div><div class="ttdef"><b>Definition</b> <a href="QuantumFreeEnergy_8cpp_source.html#l00105">QuantumFreeEnergy.cpp:105</a></div></div>
 <div class="ttc" id="anamespaceeonc_html_ae04f3f63b0711057b71f16472e0bbb88"><div class="ttname"><a href="#ae04f3f63b0711057b71f16472e0bbb88">eonc::complementEigenvalues</a></div><div class="ttdeci">Eigen::VectorXd complementEigenvalues(const Eigen::MatrixXd &amp;hessian, const Eigen::MatrixXd &amp;removed)</div><div class="ttdoc">Eigenvalues of the mass-weighted Hessian on the orthogonal complement of the columns of removed,...</div><div class="ttdef"><b>Definition</b> <a href="QuantumFreeEnergy_8cpp_source.html#l00120">QuantumFreeEnergy.cpp:120</a></div></div>
@@ -4198,7 +4198,7 @@ template&lt;typename Work&gt; </div>
 <div class="line"><span class="lineno">  116</span>  }</div>
 <div class="line"><span class="lineno">  117</span>  <span class="keywordflow">return</span> <a class="code hl_variable" href="namespaceeonc_1_1tunneling.html#af7d7cff7a86f5d8ade50e485b3b184e9">tunneling::kBoltzmann</a> * temperature * <a class="code hl_function" href="namespaceeonc_1_1safemath.html#aebc35576e08ea1aeafcc644a819a2a9e">safemath::log_two_sinh</a>(x);</div>
 <div class="line"><span class="lineno">  118</span>}</div>
-<div class="ttc" id="anamespaceeonc_1_1safemath_html_aebc35576e08ea1aeafcc644a819a2a9e"><div class="ttname"><a href="namespaceeonc_1_1safemath.html#aebc35576e08ea1aeafcc644a819a2a9e">eonc::safemath::log_two_sinh</a></div><div class="ttdeci">double log_two_sinh(double x)</div><div class="ttdoc">ln(2 sinh x) for x &gt; 0, finite for every finite x.</div><div class="ttdef"><b>Definition</b> <a href="SafeMath_8h_source.html#l00058">SafeMath.h:58</a></div></div>
+<div class="ttc" id="anamespaceeonc_1_1safemath_html_aebc35576e08ea1aeafcc644a819a2a9e"><div class="ttname"><a href="namespaceeonc_1_1safemath.html#aebc35576e08ea1aeafcc644a819a2a9e">eonc::safemath::log_two_sinh</a></div><div class="ttdeci">double log_two_sinh(double x)</div><div class="ttdoc">ln(2 sinh x) for x &gt; 0, finite for every finite x.</div><div class="ttdef"><b>Definition</b> <a href="SafeMath_8h_source.html#l00262">SafeMath.h:262</a></div></div>
 <div class="ttc" id="anamespaceeonc_1_1tunneling_html_af7d7cff7a86f5d8ade50e485b3b184e9"><div class="ttname"><a href="namespaceeonc_1_1tunneling.html#af7d7cff7a86f5d8ade50e485b3b184e9">eonc::tunneling::kBoltzmann</a></div><div class="ttdeci">constexpr double kBoltzmann</div><div class="ttdoc">Boltzmann constant in eV / K, correctly rounded from the exact 1.380649e-23 J / K.</div><div class="ttdef"><b>Definition</b> <a href="Tunneling_8h_source.html#l00043">Tunneling.h:43</a></div></div>
 </div><!-- fragment -->
 </div>
@@ -4523,21 +4523,21 @@ template&lt;typename Work&gt; </div>
 <p>The mass-weighted <a class="el" href="classeonc_1_1Hessian.html">Hessian</a> over freeAtoms, one exact product per column, symmetrized. </p>
 <p>The potential must support the exact product. </p>
 
-<p class="definition">Definition at line <a class="el" href="TunnelingJobSupport_8cpp_source.html#l00271">271</a> of file <a class="el" href="TunnelingJobSupport_8cpp_source.html">TunnelingJobSupport.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  273</span>                                                                    {</div>
-<div class="line"><span class="lineno">  274</span>  <span class="keyword">const</span> <span class="keywordtype">long</span> freedom = 3 * freeAtoms.size();</div>
-<div class="line"><span class="lineno">  275</span>  <a class="code hl_typedef" href="Eigen_8h.html#a45bb4cbce093fca4dfb193d3f649da30">MatrixXd</a> out(freedom, freedom);</div>
-<div class="line"><span class="lineno">  276</span>  <span class="keywordflow">for</span> (<span class="keywordtype">long</span> column = 0; column &lt; freedom; ++column) {</div>
-<div class="line"><span class="lineno">  277</span>    <span class="keyword">const</span> VectorXd product = potential.<a class="code hl_function" href="classeonc_1_1Potential.html#a0d2ccbe13e03df60ce212828e183dc68">massWeightedHessianVectorProduct</a>(</div>
-<div class="line"><span class="lineno">  278</span>        matter, VectorXd::Unit(freedom, column), freeAtoms);</div>
-<div class="line"><span class="lineno">  279</span>    <span class="keywordflow">if</span> (product.size() != freedom || !product.allFinite()) {</div>
-<div class="line"><span class="lineno">  280</span>      <span class="keywordflow">throw</span> std::runtime_error(</div>
-<div class="line"><span class="lineno">  281</span>          <span class="stringliteral">&quot;tunnelling: potential returned an invalid Hessian-vector product&quot;</span>);</div>
-<div class="line"><span class="lineno">  282</span>    }</div>
-<div class="line"><span class="lineno">  283</span>    out.col(column) = product;</div>
-<div class="line"><span class="lineno">  284</span>  }</div>
-<div class="line"><span class="lineno">  285</span>  <span class="keywordflow">return</span> 0.5 * (out + out.transpose());</div>
-<div class="line"><span class="lineno">  286</span>}</div>
+<p class="definition">Definition at line <a class="el" href="TunnelingJobSupport_8cpp_source.html#l00272">272</a> of file <a class="el" href="TunnelingJobSupport_8cpp_source.html">TunnelingJobSupport.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  274</span>                                                                    {</div>
+<div class="line"><span class="lineno">  275</span>  <span class="keyword">const</span> <span class="keywordtype">long</span> freedom = 3 * freeAtoms.size();</div>
+<div class="line"><span class="lineno">  276</span>  <a class="code hl_typedef" href="Eigen_8h.html#a45bb4cbce093fca4dfb193d3f649da30">MatrixXd</a> out(freedom, freedom);</div>
+<div class="line"><span class="lineno">  277</span>  <span class="keywordflow">for</span> (<span class="keywordtype">long</span> column = 0; column &lt; freedom; ++column) {</div>
+<div class="line"><span class="lineno">  278</span>    <span class="keyword">const</span> VectorXd product = potential.<a class="code hl_function" href="classeonc_1_1Potential.html#a0d2ccbe13e03df60ce212828e183dc68">massWeightedHessianVectorProduct</a>(</div>
+<div class="line"><span class="lineno">  279</span>        matter, VectorXd::Unit(freedom, column), freeAtoms);</div>
+<div class="line"><span class="lineno">  280</span>    <span class="keywordflow">if</span> (product.size() != freedom || !product.allFinite()) {</div>
+<div class="line"><span class="lineno">  281</span>      <span class="keywordflow">throw</span> std::runtime_error(</div>
+<div class="line"><span class="lineno">  282</span>          <span class="stringliteral">&quot;tunnelling: potential returned an invalid Hessian-vector product&quot;</span>);</div>
+<div class="line"><span class="lineno">  283</span>    }</div>
+<div class="line"><span class="lineno">  284</span>    out.col(column) = product;</div>
+<div class="line"><span class="lineno">  285</span>  }</div>
+<div class="line"><span class="lineno">  286</span>  <span class="keywordflow">return</span> 0.5 * (out + out.transpose());</div>
+<div class="line"><span class="lineno">  287</span>}</div>
 <div class="ttc" id="aEigen_8h_html_a45bb4cbce093fca4dfb193d3f649da30"><div class="ttname"><a href="Eigen_8h.html#a45bb4cbce093fca4dfb193d3f649da30">MatrixXd</a></div><div class="ttdeci">Eigen::Matrix&lt; double, Eigen::Dynamic, Eigen::Dynamic, eOnStorageOrder &gt; MatrixXd</div><div class="ttdef"><b>Definition</b> <a href="Eigen_8h_source.html#l00033">Eigen.h:33</a></div></div>
 <div class="ttc" id="aclasseonc_1_1Potential_html_a0d2ccbe13e03df60ce212828e183dc68"><div class="ttname"><a href="classeonc_1_1Potential.html#a0d2ccbe13e03df60ce212828e183dc68">eonc::Potential::massWeightedHessianVectorProduct</a></div><div class="ttdeci">virtual VectorXd massWeightedHessianVectorProduct(const Matter &amp;matter, const VectorXd &amp;direction, const VectorXi &amp;freeAtoms)</div><div class="ttdoc">Exact mass-weighted Hessian-vector product in free-atom coordinates.</div><div class="ttdef"><b>Definition</b> <a href="Potential_8h_source.html#l00297">Potential.h:297</a></div></div>
 </div><!-- fragment -->
@@ -4613,28 +4613,28 @@ template&lt;typename Work&gt; </div>
 <p>Minimum-image a free-atom difference and remove rigid translation. </p>
 <p>One pbc pass wraps boundary atoms while a uniform drift remains, so the primary guideline and each symmetry product share this fixed point. </p>
 
-<p class="definition">Definition at line <a class="el" href="OHTSTJob_8cpp_source.html#l00071">71</a> of file <a class="el" href="OHTSTJob_8cpp_source.html">OHTSTJob.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">   72</span>                                                                  {</div>
-<div class="line"><span class="lineno">   73</span>  <span class="comment">// AV-embedded frames ride the defect (drift = one hop vector, a/2&lt;011&gt;</span></div>
-<div class="line"><span class="lineno">   74</span>  <span class="comment">// observed). Atoms near a cell boundary min-image inconsistently until</span></div>
-<div class="line"><span class="lineno">   75</span>  <span class="comment">// that drift is gone, so min-image and de-drift iterate to a fixed point.</span></div>
-<div class="line"><span class="lineno">   76</span>  <span class="comment">// The residual is the localized reaction coordinate.</span></div>
-<div class="line"><span class="lineno">   77</span>  Eigen::RowVector3d total = Eigen::RowVector3d::Zero();</div>
-<div class="line"><span class="lineno">   78</span>  <span class="keywordflow">for</span> (<span class="keywordtype">int</span> pass = 0; pass &lt; 6; ++pass) {</div>
-<div class="line"><span class="lineno">   79</span>    diff = reference.<a class="code hl_function" href="classeonc_1_1Matter.html#a5fe171bc21bf698aa9589fc66a118b7a">pbc</a>(diff);</div>
-<div class="line"><span class="lineno">   80</span>    <span class="keyword">const</span> Eigen::RowVector3d drift =</div>
-<div class="line"><span class="lineno">   81</span>        diff.colwise().sum() / <span class="keyword">static_cast&lt;</span><span class="keywordtype">double</span><span class="keyword">&gt;</span>(diff.rows());</div>
-<div class="line"><span class="lineno">   82</span>    diff.rowwise() -= drift;</div>
-<div class="line"><span class="lineno">   83</span>    total += drift;</div>
-<div class="line"><span class="lineno">   84</span>    <span class="keywordflow">if</span> (drift.norm() &lt; 1e-6) {</div>
-<div class="line"><span class="lineno">   85</span>      <span class="keywordflow">break</span>;</div>
-<div class="line"><span class="lineno">   86</span>    }</div>
-<div class="line"><span class="lineno">   87</span>  }</div>
-<div class="line"><span class="lineno">   88</span>  <span class="keywordflow">if</span> (totalDrift != <span class="keyword">nullptr</span>) {</div>
-<div class="line"><span class="lineno">   89</span>    *totalDrift = total;</div>
-<div class="line"><span class="lineno">   90</span>  }</div>
-<div class="line"><span class="lineno">   91</span>  <span class="keywordflow">return</span> diff;</div>
-<div class="line"><span class="lineno">   92</span>}</div>
+<p class="definition">Definition at line <a class="el" href="OHTSTJob_8cpp_source.html#l00072">72</a> of file <a class="el" href="OHTSTJob_8cpp_source.html">OHTSTJob.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">   73</span>                                                                  {</div>
+<div class="line"><span class="lineno">   74</span>  <span class="comment">// AV-embedded frames ride the defect (drift = one hop vector, a/2&lt;011&gt;</span></div>
+<div class="line"><span class="lineno">   75</span>  <span class="comment">// observed). Atoms near a cell boundary min-image inconsistently until</span></div>
+<div class="line"><span class="lineno">   76</span>  <span class="comment">// that drift is gone, so min-image and de-drift iterate to a fixed point.</span></div>
+<div class="line"><span class="lineno">   77</span>  <span class="comment">// The residual is the localized reaction coordinate.</span></div>
+<div class="line"><span class="lineno">   78</span>  Eigen::RowVector3d total = Eigen::RowVector3d::Zero();</div>
+<div class="line"><span class="lineno">   79</span>  <span class="keywordflow">for</span> (<span class="keywordtype">int</span> pass = 0; pass &lt; 6; ++pass) {</div>
+<div class="line"><span class="lineno">   80</span>    diff = reference.<a class="code hl_function" href="classeonc_1_1Matter.html#a5fe171bc21bf698aa9589fc66a118b7a">pbc</a>(diff);</div>
+<div class="line"><span class="lineno">   81</span>    <span class="keyword">const</span> Eigen::RowVector3d drift =</div>
+<div class="line"><span class="lineno">   82</span>        diff.colwise().sum() / <span class="keyword">static_cast&lt;</span><span class="keywordtype">double</span><span class="keyword">&gt;</span>(diff.rows());</div>
+<div class="line"><span class="lineno">   83</span>    diff.rowwise() -= drift;</div>
+<div class="line"><span class="lineno">   84</span>    total += drift;</div>
+<div class="line"><span class="lineno">   85</span>    <span class="keywordflow">if</span> (drift.norm() &lt; 1e-6) {</div>
+<div class="line"><span class="lineno">   86</span>      <span class="keywordflow">break</span>;</div>
+<div class="line"><span class="lineno">   87</span>    }</div>
+<div class="line"><span class="lineno">   88</span>  }</div>
+<div class="line"><span class="lineno">   89</span>  <span class="keywordflow">if</span> (totalDrift != <span class="keyword">nullptr</span>) {</div>
+<div class="line"><span class="lineno">   90</span>    *totalDrift = total;</div>
+<div class="line"><span class="lineno">   91</span>  }</div>
+<div class="line"><span class="lineno">   92</span>  <span class="keywordflow">return</span> diff;</div>
+<div class="line"><span class="lineno">   93</span>}</div>
 </div><!-- fragment -->
 </div>
 </div>

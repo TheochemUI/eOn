@@ -321,39 +321,47 @@ Variables</h2></td></tr>
 <p>Round-to-nearest-even value of the exact sum of x[i] * y[i]. </p>
 <p>An exact zero returns +0. A non-finite input returns the plain IEEE sum, so NaN and infinity propagate as they would without this function. </p>
 
-<p class="definition">Definition at line <a class="el" href="ExactReduction_8cpp_source.html#l00451">451</a> of file <a class="el" href="ExactReduction_8cpp_source.html">ExactReduction.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  451</span>                                                          {</div>
-<div class="line"><span class="lineno">  452</span>  <span class="keywordtype">double</span> certified;</div>
-<div class="line"><span class="lineno">  453</span>  <span class="keywordflow">if</span> (certifiedDot(x, y, n, certified)) {</div>
-<div class="line"><span class="lineno">  454</span>    <span class="keywordflow">return</span> certified;</div>
-<div class="line"><span class="lineno">  455</span>  }</div>
-<div class="line"><span class="lineno">  456</span>  std::array&lt;Accumulator, kLanes&gt; acc;</div>
-<div class="line"><span class="lineno">  457</span>  <span class="keywordflow">for</span> (std::size_t i = 0; i &lt; n; ++i) {</div>
-<div class="line"><span class="lineno">  458</span>    Decoded a;</div>
-<div class="line"><span class="lineno">  459</span>    Decoded b;</div>
-<div class="line"><span class="lineno">  460</span>    <span class="keywordflow">if</span> (!decode(x[i], a) || !decode(y[i], b)) [[unlikely]] {</div>
-<div class="line"><span class="lineno">  461</span>      <span class="keywordtype">double</span> plain = 0.0;</div>
-<div class="line"><span class="lineno">  462</span>      <span class="keywordflow">for</span> (std::size_t j = 0; j &lt; n; ++j) {</div>
-<div class="line"><span class="lineno">  463</span>        plain += x[j] * y[j];</div>
-<div class="line"><span class="lineno">  464</span>      }</div>
-<div class="line"><span class="lineno">  465</span>      <span class="keywordflow">return</span> plain;</div>
-<div class="line"><span class="lineno">  466</span>    }</div>
-<div class="line"><span class="lineno">  467</span>    uint64_t hi;</div>
-<div class="line"><span class="lineno">  468</span>    uint64_t lo;</div>
-<div class="line"><span class="lineno">  469</span>    mul64(a.m, b.m, hi, lo);</div>
-<div class="line"><span class="lineno">  470</span>    acc[i % <a class="code hl_variable" href="#a2e6b92823f55d5c883b6936f3b0a9a6d">kLanes</a>].add(hi, lo, a.e + b.e, a.neg != b.neg);</div>
-<div class="line"><span class="lineno">  471</span>    <span class="keywordflow">if</span> ((i + 1) % kNormalizeEvery == 0) [[unlikely]] {</div>
-<div class="line"><span class="lineno">  472</span>      <span class="keywordflow">for</span> (<span class="keyword">auto</span> &amp;lane : acc) {</div>
-<div class="line"><span class="lineno">  473</span>        lane.fold();</div>
-<div class="line"><span class="lineno">  474</span>      }</div>
-<div class="line"><span class="lineno">  475</span>    }</div>
-<div class="line"><span class="lineno">  476</span>  }</div>
-<div class="line"><span class="lineno">  477</span>  <span class="keywordflow">for</span> (std::size_t k = 1; k &lt; <a class="code hl_variable" href="#a2e6b92823f55d5c883b6936f3b0a9a6d">kLanes</a>; ++k) {</div>
-<div class="line"><span class="lineno">  478</span>    acc[0].absorb(acc[k]);</div>
-<div class="line"><span class="lineno">  479</span>  }</div>
-<div class="line"><span class="lineno">  480</span>  <span class="keywordflow">return</span> acc[0].round();</div>
-<div class="line"><span class="lineno">  481</span>}</div>
-<div class="ttc" id="anamespaceeonc_1_1exact_html_a2e6b92823f55d5c883b6936f3b0a9a6d"><div class="ttname"><a href="#a2e6b92823f55d5c883b6936f3b0a9a6d">eonc::exact::kLanes</a></div><div class="ttdeci">constexpr std::size_t kLanes</div><div class="ttdef"><b>Definition</b> <a href="ExactReduction_8cpp_source.html#l00278">ExactReduction.cpp:278</a></div></div>
+<p class="definition">Definition at line <a class="el" href="ExactReduction_8cpp_source.html#l00459">459</a> of file <a class="el" href="ExactReduction_8cpp_source.html">ExactReduction.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  459</span>                                                          {</div>
+<div class="line"><span class="lineno">  460</span><span class="preprocessor">#ifdef EON_HAS_RGSAFEMATH</span></div>
+<div class="line"><span class="lineno">  461</span>  <span class="keywordflow">if</span> (n == 0 || x == <span class="keyword">nullptr</span> || y == <span class="keyword">nullptr</span>) {</div>
+<div class="line"><span class="lineno">  462</span>    <span class="keywordflow">return</span> 0.0;</div>
+<div class="line"><span class="lineno">  463</span>  }</div>
+<div class="line"><span class="lineno">  464</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> res = rgsafemath_repro_dot(x, y, n);</div>
+<div class="line"><span class="lineno">  465</span>  <span class="keywordflow">return</span> res == 0.0 ? 0.0 : res;</div>
+<div class="line"><span class="lineno">  466</span><span class="preprocessor">#else</span></div>
+<div class="line"><span class="lineno">  467</span>  <span class="keywordtype">double</span> certified;</div>
+<div class="line"><span class="lineno">  468</span>  <span class="keywordflow">if</span> (certifiedDot(x, y, n, certified)) {</div>
+<div class="line"><span class="lineno">  469</span>    <span class="keywordflow">return</span> certified;</div>
+<div class="line"><span class="lineno">  470</span>  }</div>
+<div class="line"><span class="lineno">  471</span>  std::array&lt;Accumulator, kLanes&gt; acc;</div>
+<div class="line"><span class="lineno">  472</span>  <span class="keywordflow">for</span> (std::size_t i = 0; i &lt; n; ++i) {</div>
+<div class="line"><span class="lineno">  473</span>    Decoded a;</div>
+<div class="line"><span class="lineno">  474</span>    Decoded b;</div>
+<div class="line"><span class="lineno">  475</span>    <span class="keywordflow">if</span> (!decode(x[i], a) || !decode(y[i], b)) [[unlikely]] {</div>
+<div class="line"><span class="lineno">  476</span>      <span class="keywordtype">double</span> plain = 0.0;</div>
+<div class="line"><span class="lineno">  477</span>      <span class="keywordflow">for</span> (std::size_t j = 0; j &lt; n; ++j) {</div>
+<div class="line"><span class="lineno">  478</span>        plain += x[j] * y[j];</div>
+<div class="line"><span class="lineno">  479</span>      }</div>
+<div class="line"><span class="lineno">  480</span>      <span class="keywordflow">return</span> plain;</div>
+<div class="line"><span class="lineno">  481</span>    }</div>
+<div class="line"><span class="lineno">  482</span>    uint64_t hi;</div>
+<div class="line"><span class="lineno">  483</span>    uint64_t lo;</div>
+<div class="line"><span class="lineno">  484</span>    mul64(a.m, b.m, hi, lo);</div>
+<div class="line"><span class="lineno">  485</span>    acc[i % <a class="code hl_variable" href="#a2e6b92823f55d5c883b6936f3b0a9a6d">kLanes</a>].add(hi, lo, a.e + b.e, a.neg != b.neg);</div>
+<div class="line"><span class="lineno">  486</span>    <span class="keywordflow">if</span> ((i + 1) % kNormalizeEvery == 0) [[unlikely]] {</div>
+<div class="line"><span class="lineno">  487</span>      <span class="keywordflow">for</span> (<span class="keyword">auto</span> &amp;lane : acc) {</div>
+<div class="line"><span class="lineno">  488</span>        lane.fold();</div>
+<div class="line"><span class="lineno">  489</span>      }</div>
+<div class="line"><span class="lineno">  490</span>    }</div>
+<div class="line"><span class="lineno">  491</span>  }</div>
+<div class="line"><span class="lineno">  492</span>  <span class="keywordflow">for</span> (std::size_t k = 1; k &lt; <a class="code hl_variable" href="#a2e6b92823f55d5c883b6936f3b0a9a6d">kLanes</a>; ++k) {</div>
+<div class="line"><span class="lineno">  493</span>    acc[0].absorb(acc[k]);</div>
+<div class="line"><span class="lineno">  494</span>  }</div>
+<div class="line"><span class="lineno">  495</span>  <span class="keywordflow">return</span> acc[0].round();</div>
+<div class="line"><span class="lineno">  496</span><span class="preprocessor">#endif</span></div>
+<div class="line"><span class="lineno">  497</span>}</div>
+<div class="ttc" id="anamespaceeonc_1_1exact_html_a2e6b92823f55d5c883b6936f3b0a9a6d"><div class="ttname"><a href="#a2e6b92823f55d5c883b6936f3b0a9a6d">eonc::exact::kLanes</a></div><div class="ttdeci">constexpr std::size_t kLanes</div><div class="ttdef"><b>Definition</b> <a href="ExactReduction_8cpp_source.html#l00285">ExactReduction.cpp:285</a></div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -393,7 +401,7 @@ template&lt;typename A, typename B&gt; </div>
 <div class="line"><span class="lineno">   71</span>  <span class="keyword">const</span> <span class="keyword">auto</span> &amp;ye = y.derived().eval();</div>
 <div class="line"><span class="lineno">   72</span>  <span class="keywordflow">return</span> <a class="code hl_function" href="#a6b3d75c60fb3ef9c1f3572b0982cde13">dot</a>(xe.data(), ye.data(), <span class="keyword">static_cast&lt;</span>std::size_t<span class="keyword">&gt;</span>(xe.size()));</div>
 <div class="line"><span class="lineno">   73</span>}</div>
-<div class="ttc" id="anamespaceeonc_1_1exact_html_a6b3d75c60fb3ef9c1f3572b0982cde13"><div class="ttname"><a href="#a6b3d75c60fb3ef9c1f3572b0982cde13">eonc::exact::dot</a></div><div class="ttdeci">double dot(const double *x, const double *y, std::size_t n)</div><div class="ttdoc">Round-to-nearest-even value of the exact sum of x[i] * y[i].</div><div class="ttdef"><b>Definition</b> <a href="ExactReduction_8cpp_source.html#l00451">ExactReduction.cpp:451</a></div></div>
+<div class="ttc" id="anamespaceeonc_1_1exact_html_a6b3d75c60fb3ef9c1f3572b0982cde13"><div class="ttname"><a href="#a6b3d75c60fb3ef9c1f3572b0982cde13">eonc::exact::dot</a></div><div class="ttdeci">double dot(const double *x, const double *y, std::size_t n)</div><div class="ttdoc">Round-to-nearest-even value of the exact sum of x[i] * y[i].</div><div class="ttdef"><b>Definition</b> <a href="ExactReduction_8cpp_source.html#l00459">ExactReduction.cpp:459</a></div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -510,37 +518,37 @@ template&lt;typename A&gt; </div>
 <p>A fixed summation tree: four lanes (term i goes to lane i mod 4, each lane a left-to-right sum of rounded products), then (l0 + l1) + (l2 + l3). </p>
 <p>Not exact, but every operation is a single IEEE multiply or add in an order this translation unit fixes (it is compiled without contraction), so the bits match on every compiler, Eigen release and CPU. For bulk products that set a vector, not a branch. </p>
 
-<p class="definition">Definition at line <a class="el" href="ExactReduction_8cpp_source.html#l00483">483</a> of file <a class="el" href="ExactReduction_8cpp_source.html">ExactReduction.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  483</span>                                                                 {</div>
-<div class="line"><span class="lineno">  484</span>  <span class="keywordtype">double</span> l0 = 0.0;</div>
-<div class="line"><span class="lineno">  485</span>  <span class="keywordtype">double</span> l1 = 0.0;</div>
-<div class="line"><span class="lineno">  486</span>  <span class="keywordtype">double</span> l2 = 0.0;</div>
-<div class="line"><span class="lineno">  487</span>  <span class="keywordtype">double</span> l3 = 0.0;</div>
-<div class="line"><span class="lineno">  488</span>  std::size_t i = 0;</div>
-<div class="line"><span class="lineno">  489</span>  <span class="keywordflow">for</span> (; i + 4 &lt;= n; i += 4) {</div>
-<div class="line"><span class="lineno">  490</span>    <span class="keyword">const</span> <span class="keywordtype">double</span> p0 = x[i] * y[i];</div>
-<div class="line"><span class="lineno">  491</span>    <span class="keyword">const</span> <span class="keywordtype">double</span> p1 = x[i + 1] * y[i + 1];</div>
-<div class="line"><span class="lineno">  492</span>    <span class="keyword">const</span> <span class="keywordtype">double</span> p2 = x[i + 2] * y[i + 2];</div>
-<div class="line"><span class="lineno">  493</span>    <span class="keyword">const</span> <span class="keywordtype">double</span> p3 = x[i + 3] * y[i + 3];</div>
-<div class="line"><span class="lineno">  494</span>    l0 += p0;</div>
-<div class="line"><span class="lineno">  495</span>    l1 += p1;</div>
-<div class="line"><span class="lineno">  496</span>    l2 += p2;</div>
-<div class="line"><span class="lineno">  497</span>    l3 += p3;</div>
-<div class="line"><span class="lineno">  498</span>  }</div>
-<div class="line"><span class="lineno">  499</span>  <span class="keywordflow">if</span> (i &lt; n) {</div>
-<div class="line"><span class="lineno">  500</span>    <span class="keyword">const</span> <span class="keywordtype">double</span> p = x[i] * y[i];</div>
-<div class="line"><span class="lineno">  501</span>    l0 += p;</div>
-<div class="line"><span class="lineno">  502</span>  }</div>
-<div class="line"><span class="lineno">  503</span>  <span class="keywordflow">if</span> (i + 1 &lt; n) {</div>
-<div class="line"><span class="lineno">  504</span>    <span class="keyword">const</span> <span class="keywordtype">double</span> p = x[i + 1] * y[i + 1];</div>
-<div class="line"><span class="lineno">  505</span>    l1 += p;</div>
-<div class="line"><span class="lineno">  506</span>  }</div>
-<div class="line"><span class="lineno">  507</span>  <span class="keywordflow">if</span> (i + 2 &lt; n) {</div>
-<div class="line"><span class="lineno">  508</span>    <span class="keyword">const</span> <span class="keywordtype">double</span> p = x[i + 2] * y[i + 2];</div>
-<div class="line"><span class="lineno">  509</span>    l2 += p;</div>
-<div class="line"><span class="lineno">  510</span>  }</div>
-<div class="line"><span class="lineno">  511</span>  <span class="keywordflow">return</span> (l0 + l1) + (l2 + l3);</div>
-<div class="line"><span class="lineno">  512</span>}</div>
+<p class="definition">Definition at line <a class="el" href="ExactReduction_8cpp_source.html#l00499">499</a> of file <a class="el" href="ExactReduction_8cpp_source.html">ExactReduction.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  499</span>                                                                 {</div>
+<div class="line"><span class="lineno">  500</span>  <span class="keywordtype">double</span> l0 = 0.0;</div>
+<div class="line"><span class="lineno">  501</span>  <span class="keywordtype">double</span> l1 = 0.0;</div>
+<div class="line"><span class="lineno">  502</span>  <span class="keywordtype">double</span> l2 = 0.0;</div>
+<div class="line"><span class="lineno">  503</span>  <span class="keywordtype">double</span> l3 = 0.0;</div>
+<div class="line"><span class="lineno">  504</span>  std::size_t i = 0;</div>
+<div class="line"><span class="lineno">  505</span>  <span class="keywordflow">for</span> (; i + 4 &lt;= n; i += 4) {</div>
+<div class="line"><span class="lineno">  506</span>    <span class="keyword">const</span> <span class="keywordtype">double</span> p0 = x[i] * y[i];</div>
+<div class="line"><span class="lineno">  507</span>    <span class="keyword">const</span> <span class="keywordtype">double</span> p1 = x[i + 1] * y[i + 1];</div>
+<div class="line"><span class="lineno">  508</span>    <span class="keyword">const</span> <span class="keywordtype">double</span> p2 = x[i + 2] * y[i + 2];</div>
+<div class="line"><span class="lineno">  509</span>    <span class="keyword">const</span> <span class="keywordtype">double</span> p3 = x[i + 3] * y[i + 3];</div>
+<div class="line"><span class="lineno">  510</span>    l0 += p0;</div>
+<div class="line"><span class="lineno">  511</span>    l1 += p1;</div>
+<div class="line"><span class="lineno">  512</span>    l2 += p2;</div>
+<div class="line"><span class="lineno">  513</span>    l3 += p3;</div>
+<div class="line"><span class="lineno">  514</span>  }</div>
+<div class="line"><span class="lineno">  515</span>  <span class="keywordflow">if</span> (i &lt; n) {</div>
+<div class="line"><span class="lineno">  516</span>    <span class="keyword">const</span> <span class="keywordtype">double</span> p = x[i] * y[i];</div>
+<div class="line"><span class="lineno">  517</span>    l0 += p;</div>
+<div class="line"><span class="lineno">  518</span>  }</div>
+<div class="line"><span class="lineno">  519</span>  <span class="keywordflow">if</span> (i + 1 &lt; n) {</div>
+<div class="line"><span class="lineno">  520</span>    <span class="keyword">const</span> <span class="keywordtype">double</span> p = x[i + 1] * y[i + 1];</div>
+<div class="line"><span class="lineno">  521</span>    l1 += p;</div>
+<div class="line"><span class="lineno">  522</span>  }</div>
+<div class="line"><span class="lineno">  523</span>  <span class="keywordflow">if</span> (i + 2 &lt; n) {</div>
+<div class="line"><span class="lineno">  524</span>    <span class="keyword">const</span> <span class="keywordtype">double</span> p = x[i + 2] * y[i + 2];</div>
+<div class="line"><span class="lineno">  525</span>    l2 += p;</div>
+<div class="line"><span class="lineno">  526</span>  }</div>
+<div class="line"><span class="lineno">  527</span>  <span class="keywordflow">return</span> (l0 + l1) + (l2 + l3);</div>
+<div class="line"><span class="lineno">  528</span>}</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -580,7 +588,7 @@ template&lt;typename A, typename B&gt; </div>
 <div class="line"><span class="lineno">   80</span>  <span class="keyword">const</span> <span class="keyword">auto</span> &amp;ye = y.derived().eval();</div>
 <div class="line"><span class="lineno">   81</span>  <span class="keywordflow">return</span> <a class="code hl_function" href="#aecf44d795d407c88376491394a7d8bb6">orderedDot</a>(xe.data(), ye.data(), <span class="keyword">static_cast&lt;</span>std::size_t<span class="keyword">&gt;</span>(xe.size()));</div>
 <div class="line"><span class="lineno">   82</span>}</div>
-<div class="ttc" id="anamespaceeonc_1_1exact_html_aecf44d795d407c88376491394a7d8bb6"><div class="ttname"><a href="#aecf44d795d407c88376491394a7d8bb6">eonc::exact::orderedDot</a></div><div class="ttdeci">double orderedDot(const double *x, const double *y, std::size_t n)</div><div class="ttdoc">A fixed summation tree: four lanes (term i goes to lane i mod 4, each lane a left-to-right sum of rou...</div><div class="ttdef"><b>Definition</b> <a href="ExactReduction_8cpp_source.html#l00483">ExactReduction.cpp:483</a></div></div>
+<div class="ttc" id="anamespaceeonc_1_1exact_html_aecf44d795d407c88376491394a7d8bb6"><div class="ttname"><a href="#aecf44d795d407c88376491394a7d8bb6">eonc::exact::orderedDot</a></div><div class="ttdeci">double orderedDot(const double *x, const double *y, std::size_t n)</div><div class="ttdoc">A fixed summation tree: four lanes (term i goes to lane i mod 4, each lane a left-to-right sum of rou...</div><div class="ttdef"><b>Definition</b> <a href="ExactReduction_8cpp_source.html#l00499">ExactReduction.cpp:499</a></div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -681,9 +689,19 @@ template&lt;typename A&gt; </div>
 
 <p>Round-to-nearest-even value of the exact sum of x[i]. </p>
 
-<p class="definition">Definition at line <a class="el" href="ExactReduction_8cpp_source.html#l00514">514</a> of file <a class="el" href="ExactReduction_8cpp_source.html">ExactReduction.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  514</span>{ <span class="keywordflow">return</span> <a class="code hl_function" href="#a368f566af3bc72161975204b1c651c67">sumStrided</a>(x, n, 1); }</div>
-<div class="ttc" id="anamespaceeonc_1_1exact_html_a368f566af3bc72161975204b1c651c67"><div class="ttname"><a href="#a368f566af3bc72161975204b1c651c67">eonc::exact::sumStrided</a></div><div class="ttdeci">double sumStrided(const double *x, std::size_t n, std::size_t stride)</div><div class="ttdoc">Same sum for x[i * stride].</div><div class="ttdef"><b>Definition</b> <a href="ExactReduction_8cpp_source.html#l00516">ExactReduction.cpp:516</a></div></div>
+<p class="definition">Definition at line <a class="el" href="ExactReduction_8cpp_source.html#l00530">530</a> of file <a class="el" href="ExactReduction_8cpp_source.html">ExactReduction.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  530</span>                                         {</div>
+<div class="line"><span class="lineno">  531</span><span class="preprocessor">#ifdef EON_HAS_RGSAFEMATH</span></div>
+<div class="line"><span class="lineno">  532</span>  <span class="keywordflow">if</span> (n == 0 || x == <span class="keyword">nullptr</span>) {</div>
+<div class="line"><span class="lineno">  533</span>    <span class="keywordflow">return</span> 0.0;</div>
+<div class="line"><span class="lineno">  534</span>  }</div>
+<div class="line"><span class="lineno">  535</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> res = rgsafemath_repro_sum(x, n);</div>
+<div class="line"><span class="lineno">  536</span>  <span class="keywordflow">return</span> res == 0.0 ? 0.0 : res;</div>
+<div class="line"><span class="lineno">  537</span><span class="preprocessor">#else</span></div>
+<div class="line"><span class="lineno">  538</span>  <span class="keywordflow">return</span> <a class="code hl_function" href="#a368f566af3bc72161975204b1c651c67">sumStrided</a>(x, n, 1);</div>
+<div class="line"><span class="lineno">  539</span><span class="preprocessor">#endif</span></div>
+<div class="line"><span class="lineno">  540</span>}</div>
+<div class="ttc" id="anamespaceeonc_1_1exact_html_a368f566af3bc72161975204b1c651c67"><div class="ttname"><a href="#a368f566af3bc72161975204b1c651c67">eonc::exact::sumStrided</a></div><div class="ttdeci">double sumStrided(const double *x, std::size_t n, std::size_t stride)</div><div class="ttdoc">Same sum for x[i * stride].</div><div class="ttdef"><b>Definition</b> <a href="ExactReduction_8cpp_source.html#l00542">ExactReduction.cpp:542</a></div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -722,25 +740,25 @@ template&lt;typename A&gt; </div>
 <p>Same sum for x[i * stride]. </p>
 <p>A row-major atom matrix stores one column this way. stride 1 is <a class="el" href="#a724b43d2178bf3d4091369b87c353496" title="Round-to-nearest-even value of the exact sum of x[i].">sum()</a>. </p>
 
-<p class="definition">Definition at line <a class="el" href="ExactReduction_8cpp_source.html#l00516">516</a> of file <a class="el" href="ExactReduction_8cpp_source.html">ExactReduction.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  516</span>                                                                  {</div>
-<div class="line"><span class="lineno">  517</span>  Accumulator acc;</div>
-<div class="line"><span class="lineno">  518</span>  <span class="keywordflow">for</span> (std::size_t i = 0; i &lt; n; ++i) {</div>
-<div class="line"><span class="lineno">  519</span>    Decoded a;</div>
-<div class="line"><span class="lineno">  520</span>    <span class="keywordflow">if</span> (!decode(x[i * stride], a)) [[unlikely]] {</div>
-<div class="line"><span class="lineno">  521</span>      <span class="keywordtype">double</span> plain = 0.0;</div>
-<div class="line"><span class="lineno">  522</span>      <span class="keywordflow">for</span> (std::size_t j = 0; j &lt; n; ++j) {</div>
-<div class="line"><span class="lineno">  523</span>        plain += x[j * stride];</div>
-<div class="line"><span class="lineno">  524</span>      }</div>
-<div class="line"><span class="lineno">  525</span>      <span class="keywordflow">return</span> plain;</div>
-<div class="line"><span class="lineno">  526</span>    }</div>
-<div class="line"><span class="lineno">  527</span>    acc.add(0, a.m, a.e, a.neg);</div>
-<div class="line"><span class="lineno">  528</span>    <span class="keywordflow">if</span> ((i + 1) % kNormalizeEvery == 0) [[unlikely]] {</div>
-<div class="line"><span class="lineno">  529</span>      acc.fold();</div>
-<div class="line"><span class="lineno">  530</span>    }</div>
-<div class="line"><span class="lineno">  531</span>  }</div>
-<div class="line"><span class="lineno">  532</span>  <span class="keywordflow">return</span> acc.round();</div>
-<div class="line"><span class="lineno">  533</span>}</div>
+<p class="definition">Definition at line <a class="el" href="ExactReduction_8cpp_source.html#l00542">542</a> of file <a class="el" href="ExactReduction_8cpp_source.html">ExactReduction.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  542</span>                                                                  {</div>
+<div class="line"><span class="lineno">  543</span>  Accumulator acc;</div>
+<div class="line"><span class="lineno">  544</span>  <span class="keywordflow">for</span> (std::size_t i = 0; i &lt; n; ++i) {</div>
+<div class="line"><span class="lineno">  545</span>    Decoded a;</div>
+<div class="line"><span class="lineno">  546</span>    <span class="keywordflow">if</span> (!decode(x[i * stride], a)) [[unlikely]] {</div>
+<div class="line"><span class="lineno">  547</span>      <span class="keywordtype">double</span> plain = 0.0;</div>
+<div class="line"><span class="lineno">  548</span>      <span class="keywordflow">for</span> (std::size_t j = 0; j &lt; n; ++j) {</div>
+<div class="line"><span class="lineno">  549</span>        plain += x[j * stride];</div>
+<div class="line"><span class="lineno">  550</span>      }</div>
+<div class="line"><span class="lineno">  551</span>      <span class="keywordflow">return</span> plain;</div>
+<div class="line"><span class="lineno">  552</span>    }</div>
+<div class="line"><span class="lineno">  553</span>    acc.add(0, a.m, a.e, a.neg);</div>
+<div class="line"><span class="lineno">  554</span>    <span class="keywordflow">if</span> ((i + 1) % kNormalizeEvery == 0) [[unlikely]] {</div>
+<div class="line"><span class="lineno">  555</span>      acc.fold();</div>
+<div class="line"><span class="lineno">  556</span>    }</div>
+<div class="line"><span class="lineno">  557</span>  }</div>
+<div class="line"><span class="lineno">  558</span>  <span class="keywordflow">return</span> acc.round();</div>
+<div class="line"><span class="lineno">  559</span>}</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -765,7 +783,7 @@ template&lt;typename A&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="ExactReduction_8cpp_source.html#l00278">278</a> of file <a class="el" href="ExactReduction_8cpp_source.html">ExactReduction.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="ExactReduction_8cpp_source.html#l00285">285</a> of file <a class="el" href="ExactReduction_8cpp_source.html">ExactReduction.cpp</a>.</p>
 
 </div>
 </div>

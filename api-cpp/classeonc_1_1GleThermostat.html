@@ -334,7 +334,7 @@ carte", J. Chem. Theory Comput. 6, 1170 (2010): each Cartesian degree of freedom
 <div class="line"><span class="lineno">   66</span>      !std::isfinite(dt_half)) {</div>
 <div class="line"><span class="lineno">   67</span>    <span class="keywordflow">return</span>;</div>
 <div class="line"><span class="lineno">   68</span>  }</div>
-<div class="line"><span class="lineno">   69</span>  <a class="code hl_variable" href="#a5c175752ee70135e10655d5fd5d3f56b">m_T</a> = (-a_drift * dt_half).exp();</div>
+<div class="line"><span class="lineno">   69</span>  <a class="code hl_variable" href="#a5c175752ee70135e10655d5fd5d3f56b">m_T</a> = (-a_drift * dt_half).<a class="code hl_function" href="namespaceeonc_1_1safemath.html#a5a19ace45928ffbcdd0049cba345cdb1">exp</a>();</div>
 <div class="line"><span class="lineno">   70</span>  <span class="keywordflow">if</span> (!<a class="code hl_variable" href="#a5c175752ee70135e10655d5fd5d3f56b">m_T</a>.allFinite()) {</div>
 <div class="line"><span class="lineno">   71</span>    <span class="keywordflow">return</span>;</div>
 <div class="line"><span class="lineno">   72</span>  }</div>
@@ -366,6 +366,7 @@ carte", J. Chem. Theory Comput. 6, 1170 (2010): each Cartesian degree of freedom
 <div class="ttc" id="aclasseonc_1_1GleThermostat_html_a5c175752ee70135e10655d5fd5d3f56b"><div class="ttname"><a href="#a5c175752ee70135e10655d5fd5d3f56b">eonc::GleThermostat::m_T</a></div><div class="ttdeci">MatrixXd m_T</div><div class="ttdoc">exp(-A dt/2)</div><div class="ttdef"><b>Definition</b> <a href="GleThermostat_8h_source.html#l00069">GleThermostat.h:69</a></div></div>
 <div class="ttc" id="aclasseonc_1_1GleThermostat_html_ab216aabbfb04b7d8f5dc00344f6b081b"><div class="ttname"><a href="#ab216aabbfb04b7d8f5dc00344f6b081b">eonc::GleThermostat::m_Z</a></div><div class="ttdeci">MatrixXd m_Z</div><div class="ttdoc">extended state, (1 + n_aux) x n_dof</div><div class="ttdef"><b>Definition</b> <a href="GleThermostat_8h_source.html#l00071">GleThermostat.h:71</a></div></div>
 <div class="ttc" id="aclasseonc_1_1GleThermostat_html_ade3e57624369e5ea031065b4499769e4"><div class="ttname"><a href="#ade3e57624369e5ea031065b4499769e4">eonc::GleThermostat::m_valid</a></div><div class="ttdeci">bool m_valid</div><div class="ttdef"><b>Definition</b> <a href="GleThermostat_8h_source.html#l00068">GleThermostat.h:68</a></div></div>
+<div class="ttc" id="anamespaceeonc_1_1safemath_html_a5a19ace45928ffbcdd0049cba345cdb1"><div class="ttname"><a href="namespaceeonc_1_1safemath.html#a5a19ace45928ffbcdd0049cba345cdb1">eonc::safemath::exp</a></div><div class="ttdeci">double exp(double x)</div><div class="ttdef"><b>Definition</b> <a href="SafeMath_8h_source.html#l00041">SafeMath.h:41</a></div></div>
 </div><!-- fragment -->
 </div>
 </div>

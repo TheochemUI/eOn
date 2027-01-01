@@ -31,7 +31,7 @@ pixi add eon
 micromamba install -c conda-forge eon
 ```
 
-Those commands install the release available on conda-forge. For a source build, use the instructions below. `pixi.toml` records version 3.9.0 for this checkout. The conda-forge package does not contain the CPMD engine. It is built without `-Drgpot:with_mpi=enabled`, so it does not ship calculator groups or in-process CPMD.
+Those commands install the release available on conda-forge. For a source build, use the instructions below. `pixi.toml` records version 3.10.0 for this checkout. The conda-forge package does not contain the CPMD engine. It is built without `-Drgpot:with_mpi=enabled`, so it does not ship calculator groups or in-process CPMD.
 
 For a fixed-energy LI-NEB calculation on Linux x86-64 or ARM64, follow the
 {ref}`eOn 3.7.1 Pixi installation instructions <lineb-pixi-install>`.
@@ -226,16 +226,15 @@ build finds the library in `site-packages/.eon_akmc.mesonpy.libs`. A build that 
 `forcefallback`. For saddle-search methods, select
 `-Dwith_rgsaddle=true`. Both options may be enabled in the same client.
 
-`-Dwith_rgsafemath=auto`, the default, takes vector norms and angles from
-[rgsafemath](https://github.com/OmniPotentRPC/rgsafemath) 0.17.0 or newer when
-pkg-config finds it or `subprojects/rgsafemath` holds a checkout. `enabled`
-also fetches and builds the pinned `subprojects/rgsafemath.wrap`, as every
-build with `-Dwrap_mode=forcefallback` does, the wheels among them. With MSVC
-that build links `rgsafemath.dll` and installs it next to `eonclient`. In a
-build with the GP dimer, `auto` ignores the checkout, because gpridge puts one
-there for itself.
-`disabled` keeps eOn's own formulas. `eonclient --features` lists
-`rgsafemath norms and angles` when the library is linked.
+`-Dwith_rgsafemath=enabled`, the default, links
+[rgsafemath](https://github.com/OmniPotentRPC/rgsafemath) 0.25.0 or newer for
+certified elementary math, exact reductions, vector norms, and angles. It uses
+pkg-config when available, or builds the pinned `subprojects/rgsafemath.wrap`.
+With MSVC that build links `rgsafemath.dll` and installs it next to
+`eonclient`. `auto` uses pkg-config or an existing checkout under
+`subprojects/rgsafemath`, and `disabled` keeps eOn's fallback formulas.
+`eonclient --features` lists `rgsafemath norms and angles` when the library is
+linked.
 
 `-Dwith_rgconf=auto`, the default, links
 [rgconf](https://github.com/OmniPotentRPC/rgconf) when pkg-config finds it, and

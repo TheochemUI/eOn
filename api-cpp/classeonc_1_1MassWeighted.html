@@ -310,24 +310,24 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="TunnelingJobSupport_8cpp_source.html#l00058">58</a> of file <a class="el" href="TunnelingJobSupport_8cpp_source.html">TunnelingJobSupport.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">   59</span>    : <a class="code hl_variable" href="#a7dde1b76dc1cd54cb8582fe70b4249be">reference_</a>(reference) {</div>
-<div class="line"><span class="lineno">   60</span>  <span class="keywordflow">for</span> (<span class="keywordtype">long</span> i = 0; i &lt; reference.<a class="code hl_function" href="classMatter.html#a5b678e80aa584c41d54e221d04bb729e">numberOfAtoms</a>(); ++i) {</div>
-<div class="line"><span class="lineno">   61</span>    <span class="keywordflow">if</span> (reference.<a class="code hl_function" href="classMatter.html#aeccfa311325cb6f4fb520cf071fef679">getFixed</a>(i)) {</div>
-<div class="line"><span class="lineno">   62</span>      <span class="keywordflow">continue</span>;</div>
-<div class="line"><span class="lineno">   63</span>    }</div>
-<div class="line"><span class="lineno">   64</span>    <span class="keyword">const</span> <span class="keywordtype">double</span> mass = reference.<a class="code hl_function" href="classMatter.html#a93d383455b1ebb40c68e520ddd832c3a">getMass</a>(i);</div>
-<div class="line"><span class="lineno">   65</span>    <span class="keywordflow">if</span> (!(mass &gt; 0.0)) {</div>
-<div class="line"><span class="lineno">   66</span>      <span class="keywordflow">throw</span> std::invalid_argument(</div>
-<div class="line"><span class="lineno">   67</span>          <span class="stringliteral">&quot;tunnelling: a free atom does not have a positive mass&quot;</span>);</div>
-<div class="line"><span class="lineno">   68</span>    }</div>
-<div class="line"><span class="lineno">   69</span>    <a class="code hl_variable" href="#aaa3c5fc73b77aeff8545a67e1a7d11ff">free_</a>.push_back(i);</div>
-<div class="line"><span class="lineno">   70</span>    <a class="code hl_variable" href="#a34224fe778c9cb44c48fe7d990485bb6">sqrtMass_</a>.push_back(std::sqrt(mass));</div>
-<div class="line"><span class="lineno">   71</span>  }</div>
-<div class="line"><span class="lineno">   72</span>  <span class="keywordflow">if</span> (<a class="code hl_variable" href="#aaa3c5fc73b77aeff8545a67e1a7d11ff">free_</a>.empty()) {</div>
-<div class="line"><span class="lineno">   73</span>    <span class="keywordflow">throw</span> std::invalid_argument(<span class="stringliteral">&quot;tunnelling: every atom is fixed&quot;</span>);</div>
-<div class="line"><span class="lineno">   74</span>  }</div>
-<div class="line"><span class="lineno">   75</span>}</div>
+<p class="definition">Definition at line <a class="el" href="TunnelingJobSupport_8cpp_source.html#l00059">59</a> of file <a class="el" href="TunnelingJobSupport_8cpp_source.html">TunnelingJobSupport.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">   60</span>    : <a class="code hl_variable" href="#a7dde1b76dc1cd54cb8582fe70b4249be">reference_</a>(reference) {</div>
+<div class="line"><span class="lineno">   61</span>  <span class="keywordflow">for</span> (<span class="keywordtype">long</span> i = 0; i &lt; reference.<a class="code hl_function" href="classMatter.html#a5b678e80aa584c41d54e221d04bb729e">numberOfAtoms</a>(); ++i) {</div>
+<div class="line"><span class="lineno">   62</span>    <span class="keywordflow">if</span> (reference.<a class="code hl_function" href="classMatter.html#aeccfa311325cb6f4fb520cf071fef679">getFixed</a>(i)) {</div>
+<div class="line"><span class="lineno">   63</span>      <span class="keywordflow">continue</span>;</div>
+<div class="line"><span class="lineno">   64</span>    }</div>
+<div class="line"><span class="lineno">   65</span>    <span class="keyword">const</span> <span class="keywordtype">double</span> mass = reference.<a class="code hl_function" href="classMatter.html#a93d383455b1ebb40c68e520ddd832c3a">getMass</a>(i);</div>
+<div class="line"><span class="lineno">   66</span>    <span class="keywordflow">if</span> (!(mass &gt; 0.0)) {</div>
+<div class="line"><span class="lineno">   67</span>      <span class="keywordflow">throw</span> std::invalid_argument(</div>
+<div class="line"><span class="lineno">   68</span>          <span class="stringliteral">&quot;tunnelling: a free atom does not have a positive mass&quot;</span>);</div>
+<div class="line"><span class="lineno">   69</span>    }</div>
+<div class="line"><span class="lineno">   70</span>    <a class="code hl_variable" href="#aaa3c5fc73b77aeff8545a67e1a7d11ff">free_</a>.push_back(i);</div>
+<div class="line"><span class="lineno">   71</span>    <a class="code hl_variable" href="#a34224fe778c9cb44c48fe7d990485bb6">sqrtMass_</a>.push_back(std::sqrt(mass));</div>
+<div class="line"><span class="lineno">   72</span>  }</div>
+<div class="line"><span class="lineno">   73</span>  <span class="keywordflow">if</span> (<a class="code hl_variable" href="#aaa3c5fc73b77aeff8545a67e1a7d11ff">free_</a>.empty()) {</div>
+<div class="line"><span class="lineno">   74</span>    <span class="keywordflow">throw</span> std::invalid_argument(<span class="stringliteral">&quot;tunnelling: every atom is fixed&quot;</span>);</div>
+<div class="line"><span class="lineno">   75</span>  }</div>
+<div class="line"><span class="lineno">   76</span>}</div>
 <div class="ttc" id="aclassMatter_html_a5b678e80aa584c41d54e221d04bb729e"><div class="ttname"><a href="classMatter.html#a5b678e80aa584c41d54e221d04bb729e">Matter::numberOfAtoms</a></div><div class="ttdeci">long int numberOfAtoms() const</div><div class="ttdef"><b>Definition</b> <a href="Matter_8cpp_source.html#l00346">Matter.cpp:346</a></div></div>
 <div class="ttc" id="aclassMatter_html_a93d383455b1ebb40c68e520ddd832c3a"><div class="ttname"><a href="classMatter.html#a93d383455b1ebb40c68e520ddd832c3a">Matter::getMass</a></div><div class="ttdeci">double getMass(long int atom) const</div><div class="ttdef"><b>Definition</b> <a href="Matter_8cpp_source.html#l00565">Matter.cpp:565</a></div></div>
 <div class="ttc" id="aclassMatter_html_aeccfa311325cb6f4fb520cf071fef679"><div class="ttname"><a href="classMatter.html#aeccfa311325cb6f4fb520cf071fef679">Matter::getFixed</a></div><div class="ttdeci">int getFixed(long int atom) const</div><div class="ttdoc">1 if every Cartesian axis of the atom is fixed, else 0.</div><div class="ttdef"><b>Definition</b> <a href="Matter_8cpp_source.html#l00592">Matter.cpp:592</a></div></div>
@@ -353,10 +353,10 @@ Private Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="TunnelingJobSupport_8cpp_source.html#l00077">77</a> of file <a class="el" href="TunnelingJobSupport_8cpp_source.html">TunnelingJobSupport.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">   77</span>                                   {</div>
-<div class="line"><span class="lineno">   78</span>  <span class="keywordflow">return</span> 3 * <span class="keyword">static_cast&lt;</span><span class="keywordtype">long</span><span class="keyword">&gt;</span>(<a class="code hl_variable" href="#aaa3c5fc73b77aeff8545a67e1a7d11ff">free_</a>.size());</div>
-<div class="line"><span class="lineno">   79</span>}</div>
+<p class="definition">Definition at line <a class="el" href="TunnelingJobSupport_8cpp_source.html#l00078">78</a> of file <a class="el" href="TunnelingJobSupport_8cpp_source.html">TunnelingJobSupport.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">   78</span>                                   {</div>
+<div class="line"><span class="lineno">   79</span>  <span class="keywordflow">return</span> 3 * <span class="keyword">static_cast&lt;</span><span class="keywordtype">long</span><span class="keyword">&gt;</span>(<a class="code hl_variable" href="#aaa3c5fc73b77aeff8545a67e1a7d11ff">free_</a>.size());</div>
+<div class="line"><span class="lineno">   80</span>}</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -375,14 +375,14 @@ Private Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="TunnelingJobSupport_8cpp_source.html#l00081">81</a> of file <a class="el" href="TunnelingJobSupport_8cpp_source.html">TunnelingJobSupport.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">   81</span>                                       {</div>
-<div class="line"><span class="lineno">   82</span>  VectorXi out(<span class="keyword">static_cast&lt;</span><span class="keywordtype">long</span><span class="keyword">&gt;</span>(<a class="code hl_variable" href="#aaa3c5fc73b77aeff8545a67e1a7d11ff">free_</a>.size()));</div>
-<div class="line"><span class="lineno">   83</span>  <span class="keywordflow">for</span> (<span class="keywordtype">size_t</span> k = 0; k &lt; <a class="code hl_variable" href="#aaa3c5fc73b77aeff8545a67e1a7d11ff">free_</a>.size(); ++k) {</div>
-<div class="line"><span class="lineno">   84</span>    out(<span class="keyword">static_cast&lt;</span><span class="keywordtype">long</span><span class="keyword">&gt;</span>(k)) = <span class="keyword">static_cast&lt;</span><span class="keywordtype">int</span><span class="keyword">&gt;</span>(<a class="code hl_variable" href="#aaa3c5fc73b77aeff8545a67e1a7d11ff">free_</a>[k]);</div>
-<div class="line"><span class="lineno">   85</span>  }</div>
-<div class="line"><span class="lineno">   86</span>  <span class="keywordflow">return</span> out;</div>
-<div class="line"><span class="lineno">   87</span>}</div>
+<p class="definition">Definition at line <a class="el" href="TunnelingJobSupport_8cpp_source.html#l00082">82</a> of file <a class="el" href="TunnelingJobSupport_8cpp_source.html">TunnelingJobSupport.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">   82</span>                                       {</div>
+<div class="line"><span class="lineno">   83</span>  VectorXi out(<span class="keyword">static_cast&lt;</span><span class="keywordtype">long</span><span class="keyword">&gt;</span>(<a class="code hl_variable" href="#aaa3c5fc73b77aeff8545a67e1a7d11ff">free_</a>.size()));</div>
+<div class="line"><span class="lineno">   84</span>  <span class="keywordflow">for</span> (<span class="keywordtype">size_t</span> k = 0; k &lt; <a class="code hl_variable" href="#aaa3c5fc73b77aeff8545a67e1a7d11ff">free_</a>.size(); ++k) {</div>
+<div class="line"><span class="lineno">   85</span>    out(<span class="keyword">static_cast&lt;</span><span class="keywordtype">long</span><span class="keyword">&gt;</span>(k)) = <span class="keyword">static_cast&lt;</span><span class="keywordtype">int</span><span class="keyword">&gt;</span>(<a class="code hl_variable" href="#aaa3c5fc73b77aeff8545a67e1a7d11ff">free_</a>[k]);</div>
+<div class="line"><span class="lineno">   86</span>  }</div>
+<div class="line"><span class="lineno">   87</span>  <span class="keywordflow">return</span> out;</div>
+<div class="line"><span class="lineno">   88</span>}</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -401,17 +401,17 @@ Private Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="TunnelingJobSupport_8cpp_source.html#l00223">223</a> of file <a class="el" href="TunnelingJobSupport_8cpp_source.html">TunnelingJobSupport.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  223</span>                                                              {</div>
-<div class="line"><span class="lineno">  224</span>  VectorXd out(<a class="code hl_function" href="#a070991a97baf56dda25836094435f6a3">dimension</a>());</div>
-<div class="line"><span class="lineno">  225</span>  <span class="keywordflow">for</span> (<span class="keywordtype">size_t</span> k = 0; k &lt; <a class="code hl_variable" href="#aaa3c5fc73b77aeff8545a67e1a7d11ff">free_</a>.size(); ++k) {</div>
-<div class="line"><span class="lineno">  226</span>    <span class="keywordflow">for</span> (<span class="keywordtype">int</span> c = 0; c &lt; 3; ++c) {</div>
-<div class="line"><span class="lineno">  227</span>      out(<span class="keyword">static_cast&lt;</span><span class="keywordtype">long</span><span class="keyword">&gt;</span>(3 * k) + c) = -forces(<a class="code hl_variable" href="#aaa3c5fc73b77aeff8545a67e1a7d11ff">free_</a>[k], c) / <a class="code hl_variable" href="#a34224fe778c9cb44c48fe7d990485bb6">sqrtMass_</a>[k];</div>
-<div class="line"><span class="lineno">  228</span>    }</div>
-<div class="line"><span class="lineno">  229</span>  }</div>
-<div class="line"><span class="lineno">  230</span>  <span class="keywordflow">return</span> out;</div>
-<div class="line"><span class="lineno">  231</span>}</div>
-<div class="ttc" id="aclasseonc_1_1MassWeighted_html_a070991a97baf56dda25836094435f6a3"><div class="ttname"><a href="#a070991a97baf56dda25836094435f6a3">eonc::MassWeighted::dimension</a></div><div class="ttdeci">long dimension() const</div><div class="ttdef"><b>Definition</b> <a href="TunnelingJobSupport_8cpp_source.html#l00077">TunnelingJobSupport.cpp:77</a></div></div>
+<p class="definition">Definition at line <a class="el" href="TunnelingJobSupport_8cpp_source.html#l00224">224</a> of file <a class="el" href="TunnelingJobSupport_8cpp_source.html">TunnelingJobSupport.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  224</span>                                                              {</div>
+<div class="line"><span class="lineno">  225</span>  VectorXd out(<a class="code hl_function" href="#a070991a97baf56dda25836094435f6a3">dimension</a>());</div>
+<div class="line"><span class="lineno">  226</span>  <span class="keywordflow">for</span> (<span class="keywordtype">size_t</span> k = 0; k &lt; <a class="code hl_variable" href="#aaa3c5fc73b77aeff8545a67e1a7d11ff">free_</a>.size(); ++k) {</div>
+<div class="line"><span class="lineno">  227</span>    <span class="keywordflow">for</span> (<span class="keywordtype">int</span> c = 0; c &lt; 3; ++c) {</div>
+<div class="line"><span class="lineno">  228</span>      out(<span class="keyword">static_cast&lt;</span><span class="keywordtype">long</span><span class="keyword">&gt;</span>(3 * k) + c) = -forces(<a class="code hl_variable" href="#aaa3c5fc73b77aeff8545a67e1a7d11ff">free_</a>[k], c) / <a class="code hl_variable" href="#a34224fe778c9cb44c48fe7d990485bb6">sqrtMass_</a>[k];</div>
+<div class="line"><span class="lineno">  229</span>    }</div>
+<div class="line"><span class="lineno">  230</span>  }</div>
+<div class="line"><span class="lineno">  231</span>  <span class="keywordflow">return</span> out;</div>
+<div class="line"><span class="lineno">  232</span>}</div>
+<div class="ttc" id="aclasseonc_1_1MassWeighted_html_a070991a97baf56dda25836094435f6a3"><div class="ttname"><a href="#a070991a97baf56dda25836094435f6a3">eonc::MassWeighted::dimension</a></div><div class="ttdeci">long dimension() const</div><div class="ttdef"><b>Definition</b> <a href="TunnelingJobSupport_8cpp_source.html#l00078">TunnelingJobSupport.cpp:78</a></div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -449,13 +449,13 @@ Private Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="TunnelingJobSupport_8cpp_source.html#l00170">170</a> of file <a class="el" href="TunnelingJobSupport_8cpp_source.html">TunnelingJobSupport.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  172</span>                                                                  {</div>
-<div class="line"><span class="lineno">  173</span>  <span class="keyword">const</span> tunneling::RotationZeroModes modes =</div>
-<div class="line"><span class="lineno">  174</span>      <a class="code hl_function" href="namespaceeonc_1_1tunneling.html#ae557ba00e3ff17943fe8c4f65ad1aa1d">tunneling::rotationZeroModes</a>(hessian, generators, fraction);</div>
-<div class="line"><span class="lineno">  175</span>  keep = modes.zero;</div>
-<div class="line"><span class="lineno">  176</span>  residual = modes.residual;</div>
-<div class="line"><span class="lineno">  177</span>}</div>
+<p class="definition">Definition at line <a class="el" href="TunnelingJobSupport_8cpp_source.html#l00171">171</a> of file <a class="el" href="TunnelingJobSupport_8cpp_source.html">TunnelingJobSupport.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  173</span>                                                                  {</div>
+<div class="line"><span class="lineno">  174</span>  <span class="keyword">const</span> tunneling::RotationZeroModes modes =</div>
+<div class="line"><span class="lineno">  175</span>      <a class="code hl_function" href="namespaceeonc_1_1tunneling.html#ae557ba00e3ff17943fe8c4f65ad1aa1d">tunneling::rotationZeroModes</a>(hessian, generators, fraction);</div>
+<div class="line"><span class="lineno">  176</span>  keep = modes.zero;</div>
+<div class="line"><span class="lineno">  177</span>  residual = modes.residual;</div>
+<div class="line"><span class="lineno">  178</span>}</div>
 <div class="ttc" id="anamespaceeonc_1_1tunneling_html_ae557ba00e3ff17943fe8c4f65ad1aa1d"><div class="ttname"><a href="namespaceeonc_1_1tunneling.html#ae557ba00e3ff17943fe8c4f65ad1aa1d">eonc::tunneling::rotationZeroModes</a></div><div class="ttdeci">RotationZeroModes rotationZeroModes(const MatrixXd &amp;hess, const MatrixXd &amp;generators, double fraction)</div><div class="ttdef"><b>Definition</b> <a href="Tunneling_8cpp_source.html#l05260">Tunneling.cpp:5260</a></div></div>
 </div><!-- fragment -->
 </div>
@@ -475,10 +475,10 @@ Private Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="TunnelingJobSupport_8cpp_source.html#l00208">208</a> of file <a class="el" href="TunnelingJobSupport_8cpp_source.html">TunnelingJobSupport.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  208</span>                                           {</div>
-<div class="line"><span class="lineno">  209</span>  <span class="keywordflow">return</span> *std::min_element(<a class="code hl_variable" href="#a34224fe778c9cb44c48fe7d990485bb6">sqrtMass_</a>.begin(), <a class="code hl_variable" href="#a34224fe778c9cb44c48fe7d990485bb6">sqrtMass_</a>.end());</div>
-<div class="line"><span class="lineno">  210</span>}</div>
+<p class="definition">Definition at line <a class="el" href="TunnelingJobSupport_8cpp_source.html#l00209">209</a> of file <a class="el" href="TunnelingJobSupport_8cpp_source.html">TunnelingJobSupport.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  209</span>                                           {</div>
+<div class="line"><span class="lineno">  210</span>  <span class="keywordflow">return</span> *std::min_element(<a class="code hl_variable" href="#a34224fe778c9cb44c48fe7d990485bb6">sqrtMass_</a>.begin(), <a class="code hl_variable" href="#a34224fe778c9cb44c48fe7d990485bb6">sqrtMass_</a>.end());</div>
+<div class="line"><span class="lineno">  211</span>}</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -501,20 +501,20 @@ Private Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="TunnelingJobSupport_8cpp_source.html#l00131">131</a> of file <a class="el" href="TunnelingJobSupport_8cpp_source.html">TunnelingJobSupport.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  131</span>                                                                {</div>
-<div class="line"><span class="lineno">  132</span>  <span class="keywordflow">if</span> (q.size() != <a class="code hl_function" href="#a070991a97baf56dda25836094435f6a3">dimension</a>()) {</div>
-<div class="line"><span class="lineno">  133</span>    <span class="keywordflow">throw</span> std::invalid_argument(</div>
-<div class="line"><span class="lineno">  134</span>        <span class="stringliteral">&quot;tunnelling: mass-weighted coordinate has the wrong dimension&quot;</span>);</div>
-<div class="line"><span class="lineno">  135</span>  }</div>
-<div class="line"><span class="lineno">  136</span>  <a class="code hl_typedef" href="Eigen_8h.html#aea209ab15a3a73f26fa44267131921dd">AtomMatrix</a> positions = <a class="code hl_variable" href="#a7dde1b76dc1cd54cb8582fe70b4249be">reference_</a>.getPositions();</div>
-<div class="line"><span class="lineno">  137</span>  <span class="keywordflow">for</span> (<span class="keywordtype">size_t</span> k = 0; k &lt; <a class="code hl_variable" href="#aaa3c5fc73b77aeff8545a67e1a7d11ff">free_</a>.size(); ++k) {</div>
-<div class="line"><span class="lineno">  138</span>    <span class="keywordflow">for</span> (<span class="keywordtype">int</span> c = 0; c &lt; 3; ++c) {</div>
-<div class="line"><span class="lineno">  139</span>      positions(<a class="code hl_variable" href="#aaa3c5fc73b77aeff8545a67e1a7d11ff">free_</a>[k], c) += q(<span class="keyword">static_cast&lt;</span><span class="keywordtype">long</span><span class="keyword">&gt;</span>(3 * k) + c) / <a class="code hl_variable" href="#a34224fe778c9cb44c48fe7d990485bb6">sqrtMass_</a>[k];</div>
-<div class="line"><span class="lineno">  140</span>    }</div>
-<div class="line"><span class="lineno">  141</span>  }</div>
-<div class="line"><span class="lineno">  142</span>  matter.<a class="code hl_function" href="classMatter.html#a271f1a697333162ba3705bff86dfef06">setPositions</a>(positions);</div>
-<div class="line"><span class="lineno">  143</span>}</div>
+<p class="definition">Definition at line <a class="el" href="TunnelingJobSupport_8cpp_source.html#l00132">132</a> of file <a class="el" href="TunnelingJobSupport_8cpp_source.html">TunnelingJobSupport.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  132</span>                                                                {</div>
+<div class="line"><span class="lineno">  133</span>  <span class="keywordflow">if</span> (q.size() != <a class="code hl_function" href="#a070991a97baf56dda25836094435f6a3">dimension</a>()) {</div>
+<div class="line"><span class="lineno">  134</span>    <span class="keywordflow">throw</span> std::invalid_argument(</div>
+<div class="line"><span class="lineno">  135</span>        <span class="stringliteral">&quot;tunnelling: mass-weighted coordinate has the wrong dimension&quot;</span>);</div>
+<div class="line"><span class="lineno">  136</span>  }</div>
+<div class="line"><span class="lineno">  137</span>  <a class="code hl_typedef" href="Eigen_8h.html#aea209ab15a3a73f26fa44267131921dd">AtomMatrix</a> positions = <a class="code hl_variable" href="#a7dde1b76dc1cd54cb8582fe70b4249be">reference_</a>.getPositions();</div>
+<div class="line"><span class="lineno">  138</span>  <span class="keywordflow">for</span> (<span class="keywordtype">size_t</span> k = 0; k &lt; <a class="code hl_variable" href="#aaa3c5fc73b77aeff8545a67e1a7d11ff">free_</a>.size(); ++k) {</div>
+<div class="line"><span class="lineno">  139</span>    <span class="keywordflow">for</span> (<span class="keywordtype">int</span> c = 0; c &lt; 3; ++c) {</div>
+<div class="line"><span class="lineno">  140</span>      positions(<a class="code hl_variable" href="#aaa3c5fc73b77aeff8545a67e1a7d11ff">free_</a>[k], c) += q(<span class="keyword">static_cast&lt;</span><span class="keywordtype">long</span><span class="keyword">&gt;</span>(3 * k) + c) / <a class="code hl_variable" href="#a34224fe778c9cb44c48fe7d990485bb6">sqrtMass_</a>[k];</div>
+<div class="line"><span class="lineno">  141</span>    }</div>
+<div class="line"><span class="lineno">  142</span>  }</div>
+<div class="line"><span class="lineno">  143</span>  matter.<a class="code hl_function" href="classMatter.html#a271f1a697333162ba3705bff86dfef06">setPositions</a>(positions);</div>
+<div class="line"><span class="lineno">  144</span>}</div>
 <div class="ttc" id="aEigen_8h_html_aea209ab15a3a73f26fa44267131921dd"><div class="ttname"><a href="Eigen_8h.html#aea209ab15a3a73f26fa44267131921dd">AtomMatrix</a></div><div class="ttdeci">Eigen::Matrix&lt; double, Eigen::Dynamic, 3, eOnStorageOrder &gt; AtomMatrix</div><div class="ttdef"><b>Definition</b> <a href="Eigen_8h_source.html#l00037">Eigen.h:37</a></div></div>
 <div class="ttc" id="aclassMatter_html_a271f1a697333162ba3705bff86dfef06"><div class="ttname"><a href="classMatter.html#a271f1a697333162ba3705bff86dfef06">Matter::setPositions</a></div><div class="ttdeci">void setPositions(const AtomMatrix &amp;pos)</div><div class="ttdef"><b>Definition</b> <a href="Matter_8cpp_source.html#l00437">Matter.cpp:437</a></div></div>
 </div><!-- fragment -->
@@ -535,17 +535,17 @@ Private Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="TunnelingJobSupport_8cpp_source.html#l00212">212</a> of file <a class="el" href="TunnelingJobSupport_8cpp_source.html">TunnelingJobSupport.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  212</span>                                           {</div>
-<div class="line"><span class="lineno">  213</span>  <span class="keyword">const</span> <a class="code hl_typedef" href="Eigen_8h.html#aea209ab15a3a73f26fa44267131921dd">AtomMatrix</a> positions = wholePositions(<a class="code hl_variable" href="#a7dde1b76dc1cd54cb8582fe70b4249be">reference_</a>);</div>
-<div class="line"><span class="lineno">  214</span>  VectorXd out(<a class="code hl_function" href="#a070991a97baf56dda25836094435f6a3">dimension</a>());</div>
-<div class="line"><span class="lineno">  215</span>  <span class="keywordflow">for</span> (<span class="keywordtype">size_t</span> k = 0; k &lt; <a class="code hl_variable" href="#aaa3c5fc73b77aeff8545a67e1a7d11ff">free_</a>.size(); ++k) {</div>
-<div class="line"><span class="lineno">  216</span>    <span class="keywordflow">for</span> (<span class="keywordtype">int</span> c = 0; c &lt; 3; ++c) {</div>
-<div class="line"><span class="lineno">  217</span>      out(<span class="keyword">static_cast&lt;</span><span class="keywordtype">long</span><span class="keyword">&gt;</span>(3 * k) + c) = positions(<a class="code hl_variable" href="#aaa3c5fc73b77aeff8545a67e1a7d11ff">free_</a>[k], c);</div>
-<div class="line"><span class="lineno">  218</span>    }</div>
-<div class="line"><span class="lineno">  219</span>  }</div>
-<div class="line"><span class="lineno">  220</span>  <span class="keywordflow">return</span> out;</div>
-<div class="line"><span class="lineno">  221</span>}</div>
+<p class="definition">Definition at line <a class="el" href="TunnelingJobSupport_8cpp_source.html#l00213">213</a> of file <a class="el" href="TunnelingJobSupport_8cpp_source.html">TunnelingJobSupport.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  213</span>                                           {</div>
+<div class="line"><span class="lineno">  214</span>  <span class="keyword">const</span> <a class="code hl_typedef" href="Eigen_8h.html#aea209ab15a3a73f26fa44267131921dd">AtomMatrix</a> positions = wholePositions(<a class="code hl_variable" href="#a7dde1b76dc1cd54cb8582fe70b4249be">reference_</a>);</div>
+<div class="line"><span class="lineno">  215</span>  VectorXd out(<a class="code hl_function" href="#a070991a97baf56dda25836094435f6a3">dimension</a>());</div>
+<div class="line"><span class="lineno">  216</span>  <span class="keywordflow">for</span> (<span class="keywordtype">size_t</span> k = 0; k &lt; <a class="code hl_variable" href="#aaa3c5fc73b77aeff8545a67e1a7d11ff">free_</a>.size(); ++k) {</div>
+<div class="line"><span class="lineno">  217</span>    <span class="keywordflow">for</span> (<span class="keywordtype">int</span> c = 0; c &lt; 3; ++c) {</div>
+<div class="line"><span class="lineno">  218</span>      out(<span class="keyword">static_cast&lt;</span><span class="keywordtype">long</span><span class="keyword">&gt;</span>(3 * k) + c) = positions(<a class="code hl_variable" href="#aaa3c5fc73b77aeff8545a67e1a7d11ff">free_</a>[k], c);</div>
+<div class="line"><span class="lineno">  219</span>    }</div>
+<div class="line"><span class="lineno">  220</span>  }</div>
+<div class="line"><span class="lineno">  221</span>  <span class="keywordflow">return</span> out;</div>
+<div class="line"><span class="lineno">  222</span>}</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -568,32 +568,32 @@ Private Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="TunnelingJobSupport_8cpp_source.html#l00179">179</a> of file <a class="el" href="TunnelingJobSupport_8cpp_source.html">TunnelingJobSupport.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  180</span>                                                                            {</div>
-<div class="line"><span class="lineno">  181</span>  <span class="keywordflow">if</span> (<span class="keyword">static_cast&lt;</span><span class="keywordtype">long</span><span class="keyword">&gt;</span>(<a class="code hl_variable" href="#aaa3c5fc73b77aeff8545a67e1a7d11ff">free_</a>.size()) != matter.<a class="code hl_function" href="classMatter.html#a5b678e80aa584c41d54e221d04bb729e">numberOfAtoms</a>()) {</div>
-<div class="line"><span class="lineno">  182</span>    <span class="keywordflow">return</span> <a class="code hl_typedef" href="Eigen_8h.html#a45bb4cbce093fca4dfb193d3f649da30">MatrixXd</a>(<a class="code hl_function" href="#a070991a97baf56dda25836094435f6a3">dimension</a>(), 0);</div>
-<div class="line"><span class="lineno">  183</span>  }</div>
-<div class="line"><span class="lineno">  184</span>  <span class="keyword">const</span> <a class="code hl_typedef" href="Eigen_8h.html#a45bb4cbce093fca4dfb193d3f649da30">MatrixXd</a> generators = <a class="code hl_function" href="#a8dbefa2c0654494e1d549a63073691c9">rigidGenerators</a>(matter);</div>
-<div class="line"><span class="lineno">  185</span>  <span class="keyword">const</span> <span class="keywordtype">long</span> n = generators.rows();</div>
-<div class="line"><span class="lineno">  186</span>  std::vector&lt;int&gt; columns{0, 1, 2};</div>
-<div class="line"><span class="lineno">  187</span>  <span class="keywordflow">for</span> (<span class="keywordtype">int</span> c = 0; c &lt; 3; ++c) {</div>
-<div class="line"><span class="lineno">  188</span>    <span class="keywordflow">if</span> (rotations[<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(c)]) {</div>
-<div class="line"><span class="lineno">  189</span>      columns.push_back(3 + c);</div>
-<div class="line"><span class="lineno">  190</span>    }</div>
-<div class="line"><span class="lineno">  191</span>  }</div>
-<div class="line"><span class="lineno">  192</span>  <a class="code hl_typedef" href="Eigen_8h.html#a45bb4cbce093fca4dfb193d3f649da30">MatrixXd</a> basis(n, <span class="keyword">static_cast&lt;</span><span class="keywordtype">long</span><span class="keyword">&gt;</span>(columns.size()));</div>
-<div class="line"><span class="lineno">  193</span>  <span class="keywordflow">for</span> (<span class="keywordtype">size_t</span> k = 0; k &lt; columns.size(); ++k) {</div>
-<div class="line"><span class="lineno">  194</span>    basis.col(<span class="keyword">static_cast&lt;</span><span class="keywordtype">long</span><span class="keyword">&gt;</span>(k)) = generators.col(columns[k]);</div>
-<div class="line"><span class="lineno">  195</span>  }</div>
-<div class="line"><span class="lineno">  196</span>  <span class="keyword">const</span> Eigen::ColPivHouseholderQR&lt;MatrixXd&gt; qr(basis);</div>
-<div class="line"><span class="lineno">  197</span>  <span class="keyword">const</span> <span class="keywordtype">long</span> rank = qr.rank();</div>
-<div class="line"><span class="lineno">  198</span>  <span class="keywordflow">if</span> (rank &lt;= 0) {</div>
-<div class="line"><span class="lineno">  199</span>    <span class="keywordflow">return</span> <a class="code hl_typedef" href="Eigen_8h.html#a45bb4cbce093fca4dfb193d3f649da30">MatrixXd</a>(n, 0);</div>
-<div class="line"><span class="lineno">  200</span>  }</div>
-<div class="line"><span class="lineno">  201</span>  <span class="keywordflow">return</span> qr.householderQ() * MatrixXd::Identity(n, rank);</div>
-<div class="line"><span class="lineno">  202</span>}</div>
+<p class="definition">Definition at line <a class="el" href="TunnelingJobSupport_8cpp_source.html#l00180">180</a> of file <a class="el" href="TunnelingJobSupport_8cpp_source.html">TunnelingJobSupport.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  181</span>                                                                            {</div>
+<div class="line"><span class="lineno">  182</span>  <span class="keywordflow">if</span> (<span class="keyword">static_cast&lt;</span><span class="keywordtype">long</span><span class="keyword">&gt;</span>(<a class="code hl_variable" href="#aaa3c5fc73b77aeff8545a67e1a7d11ff">free_</a>.size()) != matter.<a class="code hl_function" href="classMatter.html#a5b678e80aa584c41d54e221d04bb729e">numberOfAtoms</a>()) {</div>
+<div class="line"><span class="lineno">  183</span>    <span class="keywordflow">return</span> <a class="code hl_typedef" href="Eigen_8h.html#a45bb4cbce093fca4dfb193d3f649da30">MatrixXd</a>(<a class="code hl_function" href="#a070991a97baf56dda25836094435f6a3">dimension</a>(), 0);</div>
+<div class="line"><span class="lineno">  184</span>  }</div>
+<div class="line"><span class="lineno">  185</span>  <span class="keyword">const</span> <a class="code hl_typedef" href="Eigen_8h.html#a45bb4cbce093fca4dfb193d3f649da30">MatrixXd</a> generators = <a class="code hl_function" href="#a8dbefa2c0654494e1d549a63073691c9">rigidGenerators</a>(matter);</div>
+<div class="line"><span class="lineno">  186</span>  <span class="keyword">const</span> <span class="keywordtype">long</span> n = generators.rows();</div>
+<div class="line"><span class="lineno">  187</span>  std::vector&lt;int&gt; columns{0, 1, 2};</div>
+<div class="line"><span class="lineno">  188</span>  <span class="keywordflow">for</span> (<span class="keywordtype">int</span> c = 0; c &lt; 3; ++c) {</div>
+<div class="line"><span class="lineno">  189</span>    <span class="keywordflow">if</span> (rotations[<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(c)]) {</div>
+<div class="line"><span class="lineno">  190</span>      columns.push_back(3 + c);</div>
+<div class="line"><span class="lineno">  191</span>    }</div>
+<div class="line"><span class="lineno">  192</span>  }</div>
+<div class="line"><span class="lineno">  193</span>  <a class="code hl_typedef" href="Eigen_8h.html#a45bb4cbce093fca4dfb193d3f649da30">MatrixXd</a> basis(n, <span class="keyword">static_cast&lt;</span><span class="keywordtype">long</span><span class="keyword">&gt;</span>(columns.size()));</div>
+<div class="line"><span class="lineno">  194</span>  <span class="keywordflow">for</span> (<span class="keywordtype">size_t</span> k = 0; k &lt; columns.size(); ++k) {</div>
+<div class="line"><span class="lineno">  195</span>    basis.col(<span class="keyword">static_cast&lt;</span><span class="keywordtype">long</span><span class="keyword">&gt;</span>(k)) = generators.col(columns[k]);</div>
+<div class="line"><span class="lineno">  196</span>  }</div>
+<div class="line"><span class="lineno">  197</span>  <span class="keyword">const</span> Eigen::ColPivHouseholderQR&lt;MatrixXd&gt; qr(basis);</div>
+<div class="line"><span class="lineno">  198</span>  <span class="keyword">const</span> <span class="keywordtype">long</span> rank = qr.rank();</div>
+<div class="line"><span class="lineno">  199</span>  <span class="keywordflow">if</span> (rank &lt;= 0) {</div>
+<div class="line"><span class="lineno">  200</span>    <span class="keywordflow">return</span> <a class="code hl_typedef" href="Eigen_8h.html#a45bb4cbce093fca4dfb193d3f649da30">MatrixXd</a>(n, 0);</div>
+<div class="line"><span class="lineno">  201</span>  }</div>
+<div class="line"><span class="lineno">  202</span>  <span class="keywordflow">return</span> qr.householderQ() * MatrixXd::Identity(n, rank);</div>
+<div class="line"><span class="lineno">  203</span>}</div>
 <div class="ttc" id="aEigen_8h_html_a45bb4cbce093fca4dfb193d3f649da30"><div class="ttname"><a href="Eigen_8h.html#a45bb4cbce093fca4dfb193d3f649da30">MatrixXd</a></div><div class="ttdeci">Eigen::Matrix&lt; double, Eigen::Dynamic, Eigen::Dynamic, eOnStorageOrder &gt; MatrixXd</div><div class="ttdef"><b>Definition</b> <a href="Eigen_8h_source.html#l00033">Eigen.h:33</a></div></div>
-<div class="ttc" id="aclasseonc_1_1MassWeighted_html_a8dbefa2c0654494e1d549a63073691c9"><div class="ttname"><a href="#a8dbefa2c0654494e1d549a63073691c9">eonc::MassWeighted::rigidGenerators</a></div><div class="ttdeci">MatrixXd rigidGenerators(const Matter &amp;matter) const</div><div class="ttdef"><b>Definition</b> <a href="TunnelingJobSupport_8cpp_source.html#l00145">TunnelingJobSupport.cpp:145</a></div></div>
+<div class="ttc" id="aclasseonc_1_1MassWeighted_html_a8dbefa2c0654494e1d549a63073691c9"><div class="ttname"><a href="#a8dbefa2c0654494e1d549a63073691c9">eonc::MassWeighted::rigidGenerators</a></div><div class="ttdeci">MatrixXd rigidGenerators(const Matter &amp;matter) const</div><div class="ttdef"><b>Definition</b> <a href="TunnelingJobSupport_8cpp_source.html#l00146">TunnelingJobSupport.cpp:146</a></div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -612,31 +612,31 @@ Private Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="TunnelingJobSupport_8cpp_source.html#l00145">145</a> of file <a class="el" href="TunnelingJobSupport_8cpp_source.html">TunnelingJobSupport.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  145</span>                                                                 {</div>
-<div class="line"><span class="lineno">  146</span>  <span class="keyword">const</span> <span class="keywordtype">long</span> n = <a class="code hl_function" href="#a070991a97baf56dda25836094435f6a3">dimension</a>();</div>
-<div class="line"><span class="lineno">  147</span>  <a class="code hl_typedef" href="Eigen_8h.html#a45bb4cbce093fca4dfb193d3f649da30">MatrixXd</a> generators = MatrixXd::Zero(n, 6);</div>
-<div class="line"><span class="lineno">  148</span>  <span class="keyword">const</span> <a class="code hl_typedef" href="Eigen_8h.html#aea209ab15a3a73f26fa44267131921dd">AtomMatrix</a> positions = wholePositions(matter);</div>
-<div class="line"><span class="lineno">  149</span>  Eigen::RowVector3d centre = Eigen::RowVector3d::Zero();</div>
-<div class="line"><span class="lineno">  150</span>  <span class="keywordtype">double</span> totalMass = 0.0;</div>
-<div class="line"><span class="lineno">  151</span>  <span class="keywordflow">for</span> (<span class="keywordtype">size_t</span> k = 0; k &lt; <a class="code hl_variable" href="#aaa3c5fc73b77aeff8545a67e1a7d11ff">free_</a>.size(); ++k) {</div>
-<div class="line"><span class="lineno">  152</span>    <span class="keyword">const</span> <span class="keywordtype">double</span> mass = <a class="code hl_variable" href="#a34224fe778c9cb44c48fe7d990485bb6">sqrtMass_</a>[k] * <a class="code hl_variable" href="#a34224fe778c9cb44c48fe7d990485bb6">sqrtMass_</a>[k];</div>
-<div class="line"><span class="lineno">  153</span>    centre += mass * positions.row(<a class="code hl_variable" href="#aaa3c5fc73b77aeff8545a67e1a7d11ff">free_</a>[k]);</div>
-<div class="line"><span class="lineno">  154</span>    totalMass += mass;</div>
-<div class="line"><span class="lineno">  155</span>  }</div>
-<div class="line"><span class="lineno">  156</span>  centre /= totalMass;</div>
-<div class="line"><span class="lineno">  157</span>  <span class="keywordflow">for</span> (<span class="keywordtype">size_t</span> k = 0; k &lt; <a class="code hl_variable" href="#aaa3c5fc73b77aeff8545a67e1a7d11ff">free_</a>.size(); ++k) {</div>
-<div class="line"><span class="lineno">  158</span>    <span class="keyword">const</span> <span class="keywordtype">long</span> i = <span class="keyword">static_cast&lt;</span><span class="keywordtype">long</span><span class="keyword">&gt;</span>(3 * k);</div>
-<div class="line"><span class="lineno">  159</span>    <span class="keyword">const</span> Eigen::Vector3d x = (positions.row(<a class="code hl_variable" href="#aaa3c5fc73b77aeff8545a67e1a7d11ff">free_</a>[k]) - centre).transpose();</div>
-<div class="line"><span class="lineno">  160</span>    <span class="keywordflow">for</span> (<span class="keywordtype">int</span> c = 0; c &lt; 3; ++c) {</div>
-<div class="line"><span class="lineno">  161</span>      generators(i + c, c) = <a class="code hl_variable" href="#a34224fe778c9cb44c48fe7d990485bb6">sqrtMass_</a>[k];</div>
-<div class="line"><span class="lineno">  162</span>      Eigen::Vector3d axis = Eigen::Vector3d::Zero();</div>
-<div class="line"><span class="lineno">  163</span>      axis(c) = 1.0;</div>
-<div class="line"><span class="lineno">  164</span>      generators.block(i, 3 + c, 3, 1) = <a class="code hl_variable" href="#a34224fe778c9cb44c48fe7d990485bb6">sqrtMass_</a>[k] * axis.cross(x);</div>
-<div class="line"><span class="lineno">  165</span>    }</div>
-<div class="line"><span class="lineno">  166</span>  }</div>
-<div class="line"><span class="lineno">  167</span>  <span class="keywordflow">return</span> generators;</div>
-<div class="line"><span class="lineno">  168</span>}</div>
+<p class="definition">Definition at line <a class="el" href="TunnelingJobSupport_8cpp_source.html#l00146">146</a> of file <a class="el" href="TunnelingJobSupport_8cpp_source.html">TunnelingJobSupport.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  146</span>                                                                 {</div>
+<div class="line"><span class="lineno">  147</span>  <span class="keyword">const</span> <span class="keywordtype">long</span> n = <a class="code hl_function" href="#a070991a97baf56dda25836094435f6a3">dimension</a>();</div>
+<div class="line"><span class="lineno">  148</span>  <a class="code hl_typedef" href="Eigen_8h.html#a45bb4cbce093fca4dfb193d3f649da30">MatrixXd</a> generators = MatrixXd::Zero(n, 6);</div>
+<div class="line"><span class="lineno">  149</span>  <span class="keyword">const</span> <a class="code hl_typedef" href="Eigen_8h.html#aea209ab15a3a73f26fa44267131921dd">AtomMatrix</a> positions = wholePositions(matter);</div>
+<div class="line"><span class="lineno">  150</span>  Eigen::RowVector3d centre = Eigen::RowVector3d::Zero();</div>
+<div class="line"><span class="lineno">  151</span>  <span class="keywordtype">double</span> totalMass = 0.0;</div>
+<div class="line"><span class="lineno">  152</span>  <span class="keywordflow">for</span> (<span class="keywordtype">size_t</span> k = 0; k &lt; <a class="code hl_variable" href="#aaa3c5fc73b77aeff8545a67e1a7d11ff">free_</a>.size(); ++k) {</div>
+<div class="line"><span class="lineno">  153</span>    <span class="keyword">const</span> <span class="keywordtype">double</span> mass = <a class="code hl_variable" href="#a34224fe778c9cb44c48fe7d990485bb6">sqrtMass_</a>[k] * <a class="code hl_variable" href="#a34224fe778c9cb44c48fe7d990485bb6">sqrtMass_</a>[k];</div>
+<div class="line"><span class="lineno">  154</span>    centre += mass * positions.row(<a class="code hl_variable" href="#aaa3c5fc73b77aeff8545a67e1a7d11ff">free_</a>[k]);</div>
+<div class="line"><span class="lineno">  155</span>    totalMass += mass;</div>
+<div class="line"><span class="lineno">  156</span>  }</div>
+<div class="line"><span class="lineno">  157</span>  centre /= totalMass;</div>
+<div class="line"><span class="lineno">  158</span>  <span class="keywordflow">for</span> (<span class="keywordtype">size_t</span> k = 0; k &lt; <a class="code hl_variable" href="#aaa3c5fc73b77aeff8545a67e1a7d11ff">free_</a>.size(); ++k) {</div>
+<div class="line"><span class="lineno">  159</span>    <span class="keyword">const</span> <span class="keywordtype">long</span> i = <span class="keyword">static_cast&lt;</span><span class="keywordtype">long</span><span class="keyword">&gt;</span>(3 * k);</div>
+<div class="line"><span class="lineno">  160</span>    <span class="keyword">const</span> Eigen::Vector3d x = (positions.row(<a class="code hl_variable" href="#aaa3c5fc73b77aeff8545a67e1a7d11ff">free_</a>[k]) - centre).transpose();</div>
+<div class="line"><span class="lineno">  161</span>    <span class="keywordflow">for</span> (<span class="keywordtype">int</span> c = 0; c &lt; 3; ++c) {</div>
+<div class="line"><span class="lineno">  162</span>      generators(i + c, c) = <a class="code hl_variable" href="#a34224fe778c9cb44c48fe7d990485bb6">sqrtMass_</a>[k];</div>
+<div class="line"><span class="lineno">  163</span>      Eigen::Vector3d axis = Eigen::Vector3d::Zero();</div>
+<div class="line"><span class="lineno">  164</span>      axis(c) = 1.0;</div>
+<div class="line"><span class="lineno">  165</span>      generators.block(i, 3 + c, 3, 1) = <a class="code hl_variable" href="#a34224fe778c9cb44c48fe7d990485bb6">sqrtMass_</a>[k] * axis.cross(x);</div>
+<div class="line"><span class="lineno">  166</span>    }</div>
+<div class="line"><span class="lineno">  167</span>  }</div>
+<div class="line"><span class="lineno">  168</span>  <span class="keywordflow">return</span> generators;</div>
+<div class="line"><span class="lineno">  169</span>}</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -664,33 +664,33 @@ Private Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="TunnelingJobSupport_8cpp_source.html#l00090">90</a> of file <a class="el" href="TunnelingJobSupport_8cpp_source.html">TunnelingJobSupport.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">   91</span>                                                                {</div>
-<div class="line"><span class="lineno">   92</span>  <span class="keywordflow">if</span> (beads.empty()) {</div>
-<div class="line"><span class="lineno">   93</span>    <span class="keywordflow">throw</span> std::invalid_argument(</div>
-<div class="line"><span class="lineno">   94</span>        <span class="stringliteral">&quot;tunnelling: cannot compute a spread without replicas&quot;</span>);</div>
-<div class="line"><span class="lineno">   95</span>  }</div>
-<div class="line"><span class="lineno">   96</span>  centroid = VectorXd::Zero(<a class="code hl_function" href="#a070991a97baf56dda25836094435f6a3">dimension</a>());</div>
-<div class="line"><span class="lineno">   97</span>  <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span> &amp;q : beads) {</div>
-<div class="line"><span class="lineno">   98</span>    centroid += q;</div>
-<div class="line"><span class="lineno">   99</span>  }</div>
-<div class="line"><span class="lineno">  100</span>  centroid /= <span class="keyword">static_cast&lt;</span><span class="keywordtype">double</span><span class="keyword">&gt;</span>(beads.size());</div>
-<div class="line"><span class="lineno">  101</span>  std::vector&lt;double&gt; out(<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(3 * atoms), 0.0);</div>
-<div class="line"><span class="lineno">  102</span>  <span class="keywordflow">for</span> (<span class="keywordtype">size_t</span> k = 0; k &lt; <a class="code hl_variable" href="#aaa3c5fc73b77aeff8545a67e1a7d11ff">free_</a>.size(); ++k) {</div>
-<div class="line"><span class="lineno">  103</span>    <span class="keywordflow">for</span> (<span class="keywordtype">int</span> c = 0; c &lt; 3; ++c) {</div>
-<div class="line"><span class="lineno">  104</span>      <span class="keyword">const</span> <span class="keywordtype">long</span> i = <span class="keyword">static_cast&lt;</span><span class="keywordtype">long</span><span class="keyword">&gt;</span>(3 * k) + c;</div>
-<div class="line"><span class="lineno">  105</span>      <span class="keywordtype">double</span> sumSquares = 0.0;</div>
-<div class="line"><span class="lineno">  106</span>      <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span> &amp;q : beads) {</div>
-<div class="line"><span class="lineno">  107</span>        <span class="keyword">const</span> <span class="keywordtype">double</span> displacement = q(i) - centroid(i);</div>
-<div class="line"><span class="lineno">  108</span>        sumSquares += displacement * displacement;</div>
-<div class="line"><span class="lineno">  109</span>      }</div>
-<div class="line"><span class="lineno">  110</span>      out[<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(3 * <a class="code hl_variable" href="#aaa3c5fc73b77aeff8545a67e1a7d11ff">free_</a>[k] + c)] =</div>
-<div class="line"><span class="lineno">  111</span>          std::sqrt(sumSquares / <span class="keyword">static_cast&lt;</span><span class="keywordtype">double</span><span class="keyword">&gt;</span>(beads.size())) /</div>
-<div class="line"><span class="lineno">  112</span>          <a class="code hl_variable" href="#a34224fe778c9cb44c48fe7d990485bb6">sqrtMass_</a>[k];</div>
-<div class="line"><span class="lineno">  113</span>    }</div>
-<div class="line"><span class="lineno">  114</span>  }</div>
-<div class="line"><span class="lineno">  115</span>  <span class="keywordflow">return</span> out;</div>
-<div class="line"><span class="lineno">  116</span>}</div>
+<p class="definition">Definition at line <a class="el" href="TunnelingJobSupport_8cpp_source.html#l00091">91</a> of file <a class="el" href="TunnelingJobSupport_8cpp_source.html">TunnelingJobSupport.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">   92</span>                                                                {</div>
+<div class="line"><span class="lineno">   93</span>  <span class="keywordflow">if</span> (beads.empty()) {</div>
+<div class="line"><span class="lineno">   94</span>    <span class="keywordflow">throw</span> std::invalid_argument(</div>
+<div class="line"><span class="lineno">   95</span>        <span class="stringliteral">&quot;tunnelling: cannot compute a spread without replicas&quot;</span>);</div>
+<div class="line"><span class="lineno">   96</span>  }</div>
+<div class="line"><span class="lineno">   97</span>  centroid = VectorXd::Zero(<a class="code hl_function" href="#a070991a97baf56dda25836094435f6a3">dimension</a>());</div>
+<div class="line"><span class="lineno">   98</span>  <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span> &amp;q : beads) {</div>
+<div class="line"><span class="lineno">   99</span>    centroid += q;</div>
+<div class="line"><span class="lineno">  100</span>  }</div>
+<div class="line"><span class="lineno">  101</span>  centroid /= <span class="keyword">static_cast&lt;</span><span class="keywordtype">double</span><span class="keyword">&gt;</span>(beads.size());</div>
+<div class="line"><span class="lineno">  102</span>  std::vector&lt;double&gt; out(<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(3 * atoms), 0.0);</div>
+<div class="line"><span class="lineno">  103</span>  <span class="keywordflow">for</span> (<span class="keywordtype">size_t</span> k = 0; k &lt; <a class="code hl_variable" href="#aaa3c5fc73b77aeff8545a67e1a7d11ff">free_</a>.size(); ++k) {</div>
+<div class="line"><span class="lineno">  104</span>    <span class="keywordflow">for</span> (<span class="keywordtype">int</span> c = 0; c &lt; 3; ++c) {</div>
+<div class="line"><span class="lineno">  105</span>      <span class="keyword">const</span> <span class="keywordtype">long</span> i = <span class="keyword">static_cast&lt;</span><span class="keywordtype">long</span><span class="keyword">&gt;</span>(3 * k) + c;</div>
+<div class="line"><span class="lineno">  106</span>      <span class="keywordtype">double</span> sumSquares = 0.0;</div>
+<div class="line"><span class="lineno">  107</span>      <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span> &amp;q : beads) {</div>
+<div class="line"><span class="lineno">  108</span>        <span class="keyword">const</span> <span class="keywordtype">double</span> displacement = q(i) - centroid(i);</div>
+<div class="line"><span class="lineno">  109</span>        sumSquares += displacement * displacement;</div>
+<div class="line"><span class="lineno">  110</span>      }</div>
+<div class="line"><span class="lineno">  111</span>      out[<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(3 * <a class="code hl_variable" href="#aaa3c5fc73b77aeff8545a67e1a7d11ff">free_</a>[k] + c)] =</div>
+<div class="line"><span class="lineno">  112</span>          std::sqrt(sumSquares / <span class="keyword">static_cast&lt;</span><span class="keywordtype">double</span><span class="keyword">&gt;</span>(beads.size())) /</div>
+<div class="line"><span class="lineno">  113</span>          <a class="code hl_variable" href="#a34224fe778c9cb44c48fe7d990485bb6">sqrtMass_</a>[k];</div>
+<div class="line"><span class="lineno">  114</span>    }</div>
+<div class="line"><span class="lineno">  115</span>  }</div>
+<div class="line"><span class="lineno">  116</span>  <span class="keywordflow">return</span> out;</div>
+<div class="line"><span class="lineno">  117</span>}</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -709,10 +709,10 @@ Private Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="TunnelingJobSupport_8cpp_source.html#l00204">204</a> of file <a class="el" href="TunnelingJobSupport_8cpp_source.html">TunnelingJobSupport.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  204</span>                                                        {</div>
-<div class="line"><span class="lineno">  205</span>  <span class="keywordflow">return</span> <a class="code hl_variable" href="#a34224fe778c9cb44c48fe7d990485bb6">sqrtMass_</a>;</div>
-<div class="line"><span class="lineno">  206</span>}</div>
+<p class="definition">Definition at line <a class="el" href="TunnelingJobSupport_8cpp_source.html#l00205">205</a> of file <a class="el" href="TunnelingJobSupport_8cpp_source.html">TunnelingJobSupport.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  205</span>                                                        {</div>
+<div class="line"><span class="lineno">  206</span>  <span class="keywordflow">return</span> <a class="code hl_variable" href="#a34224fe778c9cb44c48fe7d990485bb6">sqrtMass_</a>;</div>
+<div class="line"><span class="lineno">  207</span>}</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -731,19 +731,19 @@ Private Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="TunnelingJobSupport_8cpp_source.html#l00118">118</a> of file <a class="el" href="TunnelingJobSupport_8cpp_source.html">TunnelingJobSupport.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  118</span>                                                     {</div>
-<div class="line"><span class="lineno">  119</span>  <span class="keyword">const</span> <a class="code hl_typedef" href="Eigen_8h.html#aea209ab15a3a73f26fa44267131921dd">AtomMatrix</a> displacement =</div>
-<div class="line"><span class="lineno">  120</span>      <a class="code hl_variable" href="#a7dde1b76dc1cd54cb8582fe70b4249be">reference_</a>.pbc(matter.<a class="code hl_function" href="classMatter.html#a2472b3c954d101c0810da69ed442b244">getPositions</a>() - <a class="code hl_variable" href="#a7dde1b76dc1cd54cb8582fe70b4249be">reference_</a>.getPositions());</div>
-<div class="line"><span class="lineno">  121</span>  VectorXd q(<a class="code hl_function" href="#a070991a97baf56dda25836094435f6a3">dimension</a>());</div>
-<div class="line"><span class="lineno">  122</span>  <span class="keywordflow">for</span> (<span class="keywordtype">size_t</span> k = 0; k &lt; <a class="code hl_variable" href="#aaa3c5fc73b77aeff8545a67e1a7d11ff">free_</a>.size(); ++k) {</div>
-<div class="line"><span class="lineno">  123</span>    <span class="keywordflow">for</span> (<span class="keywordtype">int</span> c = 0; c &lt; 3; ++c) {</div>
-<div class="line"><span class="lineno">  124</span>      q(<span class="keyword">static_cast&lt;</span><span class="keywordtype">long</span><span class="keyword">&gt;</span>(3 * k) + c) =</div>
-<div class="line"><span class="lineno">  125</span>          <a class="code hl_variable" href="#a34224fe778c9cb44c48fe7d990485bb6">sqrtMass_</a>[k] * displacement(<a class="code hl_variable" href="#aaa3c5fc73b77aeff8545a67e1a7d11ff">free_</a>[k], c);</div>
-<div class="line"><span class="lineno">  126</span>    }</div>
-<div class="line"><span class="lineno">  127</span>  }</div>
-<div class="line"><span class="lineno">  128</span>  <span class="keywordflow">return</span> q;</div>
-<div class="line"><span class="lineno">  129</span>}</div>
+<p class="definition">Definition at line <a class="el" href="TunnelingJobSupport_8cpp_source.html#l00119">119</a> of file <a class="el" href="TunnelingJobSupport_8cpp_source.html">TunnelingJobSupport.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  119</span>                                                     {</div>
+<div class="line"><span class="lineno">  120</span>  <span class="keyword">const</span> <a class="code hl_typedef" href="Eigen_8h.html#aea209ab15a3a73f26fa44267131921dd">AtomMatrix</a> displacement =</div>
+<div class="line"><span class="lineno">  121</span>      <a class="code hl_variable" href="#a7dde1b76dc1cd54cb8582fe70b4249be">reference_</a>.pbc(matter.<a class="code hl_function" href="classMatter.html#a2472b3c954d101c0810da69ed442b244">getPositions</a>() - <a class="code hl_variable" href="#a7dde1b76dc1cd54cb8582fe70b4249be">reference_</a>.getPositions());</div>
+<div class="line"><span class="lineno">  122</span>  VectorXd q(<a class="code hl_function" href="#a070991a97baf56dda25836094435f6a3">dimension</a>());</div>
+<div class="line"><span class="lineno">  123</span>  <span class="keywordflow">for</span> (<span class="keywordtype">size_t</span> k = 0; k &lt; <a class="code hl_variable" href="#aaa3c5fc73b77aeff8545a67e1a7d11ff">free_</a>.size(); ++k) {</div>
+<div class="line"><span class="lineno">  124</span>    <span class="keywordflow">for</span> (<span class="keywordtype">int</span> c = 0; c &lt; 3; ++c) {</div>
+<div class="line"><span class="lineno">  125</span>      q(<span class="keyword">static_cast&lt;</span><span class="keywordtype">long</span><span class="keyword">&gt;</span>(3 * k) + c) =</div>
+<div class="line"><span class="lineno">  126</span>          <a class="code hl_variable" href="#a34224fe778c9cb44c48fe7d990485bb6">sqrtMass_</a>[k] * displacement(<a class="code hl_variable" href="#aaa3c5fc73b77aeff8545a67e1a7d11ff">free_</a>[k], c);</div>
+<div class="line"><span class="lineno">  127</span>    }</div>
+<div class="line"><span class="lineno">  128</span>  }</div>
+<div class="line"><span class="lineno">  129</span>  <span class="keywordflow">return</span> q;</div>
+<div class="line"><span class="lineno">  130</span>}</div>
 <div class="ttc" id="aclassMatter_html_a2472b3c954d101c0810da69ed442b244"><div class="ttname"><a href="classMatter.html#a2472b3c954d101c0810da69ed442b244">Matter::getPositions</a></div><div class="ttdeci">const AtomMatrix &amp; getPositions() const</div><div class="ttdef"><b>Definition</b> <a href="Matter_8cpp_source.html#l00395">Matter.cpp:395</a></div></div>
 </div><!-- fragment -->
 </div>

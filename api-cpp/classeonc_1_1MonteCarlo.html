@@ -357,61 +357,62 @@ Private Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="MonteCarlo_8cpp_source.html#l00019">19</a> of file <a class="el" href="MonteCarlo_8cpp_source.html">MonteCarlo.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">   19</span>                                                                      {</div>
-<div class="line"><span class="lineno">   20</span>  <span class="keywordflow">if</span> (numSteps &lt;= 0) {</div>
-<div class="line"><span class="lineno">   21</span>    <span class="keywordflow">throw</span> std::invalid_argument(<span class="stringliteral">&quot;MonteCarlo: steps must be positive&quot;</span>);</div>
-<div class="line"><span class="lineno">   22</span>  }</div>
-<div class="line"><span class="lineno">   23</span>  <span class="keywordflow">if</span> (!(temperature &gt; 0.0)) {</div>
-<div class="line"><span class="lineno">   24</span>    <span class="keywordflow">throw</span> std::invalid_argument(<span class="stringliteral">&quot;MonteCarlo: temperature must be positive&quot;</span>);</div>
-<div class="line"><span class="lineno">   25</span>  }</div>
-<div class="line"><span class="lineno">   26</span>  <span class="keywordflow">if</span> (!(stepSize &gt; 0.0)) {</div>
-<div class="line"><span class="lineno">   27</span>    <span class="keywordflow">throw</span> std::invalid_argument(<span class="stringliteral">&quot;MonteCarlo: step_size must be positive&quot;</span>);</div>
-<div class="line"><span class="lineno">   28</span>  }</div>
-<div class="line"><span class="lineno">   29</span> </div>
-<div class="line"><span class="lineno">   30</span>  <span class="keywordflow">if</span> (!<a class="code hl_function" href="namespaceeonc_1_1io.html#af66b2723d892a4095754f9b0354b4f78">eonc::io::io_ok</a>(<a class="code hl_variable" href="#a42bc0e1563d5f07bf9bca9423ae35850">matter</a>-&gt;matter2con(<span class="stringliteral">&quot;movie.con&quot;</span>))) {</div>
-<div class="line"><span class="lineno">   31</span>    QUILL_LOG_WARNING(<a class="code hl_variable" href="#a59451dd40142628214e7b7b47bb0c57e">log</a>, <span class="stringliteral">&quot;Failed to write movie.con header frame&quot;</span>);</div>
-<div class="line"><span class="lineno">   32</span>  }</div>
-<div class="line"><span class="lineno">   33</span> </div>
-<div class="line"><span class="lineno">   34</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> kB = <a class="code hl_variable" href="#ad2ab58a87807b29bbfd38f03098928ed">params</a>.constants().kB;</div>
-<div class="line"><span class="lineno">   35</span>  <span class="keywordtype">int</span> accepts = 0;</div>
-<div class="line"><span class="lineno">   36</span>  <span class="keywordflow">for</span> (<span class="keywordtype">int</span> steps = 0; steps &lt; numSteps; ++steps) {</div>
-<div class="line"><span class="lineno">   37</span>    <span class="keyword">const</span> <a class="code hl_typedef" href="Eigen_8h.html#aea209ab15a3a73f26fa44267131921dd">AtomMatrix</a> current = <a class="code hl_variable" href="#a42bc0e1563d5f07bf9bca9423ae35850">matter</a>-&gt;getPositions();</div>
-<div class="line"><span class="lineno">   38</span>    <span class="keyword">const</span> <span class="keywordtype">double</span> ecurrent = <a class="code hl_variable" href="#a42bc0e1563d5f07bf9bca9423ae35850">matter</a>-&gt;getPotentialEnergy();</div>
-<div class="line"><span class="lineno">   39</span>    <span class="keywordflow">if</span> (!<a class="code hl_function" href="namespaceeonc_1_1io.html#af66b2723d892a4095754f9b0354b4f78">eonc::io::io_ok</a>(<a class="code hl_variable" href="#a42bc0e1563d5f07bf9bca9423ae35850">matter</a>-&gt;matter2con(<span class="stringliteral">&quot;movie.con&quot;</span>, <span class="keyword">true</span>))) {</div>
-<div class="line"><span class="lineno">   40</span>      QUILL_LOG_WARNING(<a class="code hl_variable" href="#a59451dd40142628214e7b7b47bb0c57e">log</a>, <span class="stringliteral">&quot;Failed to append movie.con frame&quot;</span>);</div>
-<div class="line"><span class="lineno">   41</span>    }</div>
-<div class="line"><span class="lineno">   42</span> </div>
-<div class="line"><span class="lineno">   43</span>    <a class="code hl_typedef" href="Eigen_8h.html#aea209ab15a3a73f26fa44267131921dd">AtomMatrix</a> trial = current;</div>
-<div class="line"><span class="lineno">   44</span>    <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; i &lt; trial.rows(); ++i) {</div>
-<div class="line"><span class="lineno">   45</span>      <span class="keywordflow">if</span> (<a class="code hl_variable" href="#a42bc0e1563d5f07bf9bca9423ae35850">matter</a>-&gt;getFixed(i)) {</div>
-<div class="line"><span class="lineno">   46</span>        <span class="keywordflow">continue</span>;</div>
-<div class="line"><span class="lineno">   47</span>      }</div>
-<div class="line"><span class="lineno">   48</span>      <span class="keywordflow">for</span> (<span class="keywordtype">int</span> j = 0; j &lt; 3; ++j) {</div>
-<div class="line"><span class="lineno">   49</span>        trial(i, j) += <a class="code hl_function" href="namespaceeonc_1_1rng.html#acec44c143227d3b4957ed2c919a551c3">eonc::rng::gaussRandom</a>(0.0, stepSize);</div>
-<div class="line"><span class="lineno">   50</span>      }</div>
-<div class="line"><span class="lineno">   51</span>    }</div>
-<div class="line"><span class="lineno">   52</span>    <a class="code hl_variable" href="#a42bc0e1563d5f07bf9bca9423ae35850">matter</a>-&gt;setPositions(trial);</div>
-<div class="line"><span class="lineno">   53</span>    <span class="keyword">const</span> <span class="keywordtype">double</span> etrial = <a class="code hl_variable" href="#a42bc0e1563d5f07bf9bca9423ae35850">matter</a>-&gt;getPotentialEnergy();</div>
-<div class="line"><span class="lineno">   54</span>    <span class="keyword">const</span> <span class="keywordtype">double</span> de = etrial - ecurrent;</div>
-<div class="line"><span class="lineno">   55</span>    <span class="keywordtype">bool</span> accept = de &lt;= 0.0;</div>
-<div class="line"><span class="lineno">   56</span>    <span class="keywordflow">if</span> (!accept) {</div>
-<div class="line"><span class="lineno">   57</span>      <span class="keyword">const</span> <span class="keywordtype">double</span> arg = -de / (kB * temperature);</div>
-<div class="line"><span class="lineno">   58</span>      accept = (arg &gt;= -50.0) &amp;&amp; (<a class="code hl_function" href="namespaceeonc_1_1rng.html#a699a6770b311d7f44a437f4f915bad69">eonc::rng::randomDouble</a>() &lt; std::exp(arg));</div>
-<div class="line"><span class="lineno">   59</span>    }</div>
-<div class="line"><span class="lineno">   60</span>    <span class="keywordflow">if</span> (accept) {</div>
-<div class="line"><span class="lineno">   61</span>      ++accepts;</div>
-<div class="line"><span class="lineno">   62</span>    } <span class="keywordflow">else</span> {</div>
-<div class="line"><span class="lineno">   63</span>      <a class="code hl_variable" href="#a42bc0e1563d5f07bf9bca9423ae35850">matter</a>-&gt;setPositions(current);</div>
-<div class="line"><span class="lineno">   64</span>    }</div>
-<div class="line"><span class="lineno">   65</span>  }</div>
-<div class="line"><span class="lineno">   66</span>  QUILL_LOG_INFO(<a class="code hl_variable" href="#a59451dd40142628214e7b7b47bb0c57e">log</a>, <span class="stringliteral">&quot;accepts: {}&quot;</span>, accepts);</div>
-<div class="line"><span class="lineno">   67</span>}</div>
+<p class="definition">Definition at line <a class="el" href="MonteCarlo_8cpp_source.html#l00020">20</a> of file <a class="el" href="MonteCarlo_8cpp_source.html">MonteCarlo.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">   20</span>                                                                      {</div>
+<div class="line"><span class="lineno">   21</span>  <span class="keywordflow">if</span> (numSteps &lt;= 0) {</div>
+<div class="line"><span class="lineno">   22</span>    <span class="keywordflow">throw</span> std::invalid_argument(<span class="stringliteral">&quot;MonteCarlo: steps must be positive&quot;</span>);</div>
+<div class="line"><span class="lineno">   23</span>  }</div>
+<div class="line"><span class="lineno">   24</span>  <span class="keywordflow">if</span> (!(temperature &gt; 0.0)) {</div>
+<div class="line"><span class="lineno">   25</span>    <span class="keywordflow">throw</span> std::invalid_argument(<span class="stringliteral">&quot;MonteCarlo: temperature must be positive&quot;</span>);</div>
+<div class="line"><span class="lineno">   26</span>  }</div>
+<div class="line"><span class="lineno">   27</span>  <span class="keywordflow">if</span> (!(stepSize &gt; 0.0)) {</div>
+<div class="line"><span class="lineno">   28</span>    <span class="keywordflow">throw</span> std::invalid_argument(<span class="stringliteral">&quot;MonteCarlo: step_size must be positive&quot;</span>);</div>
+<div class="line"><span class="lineno">   29</span>  }</div>
+<div class="line"><span class="lineno">   30</span> </div>
+<div class="line"><span class="lineno">   31</span>  <span class="keywordflow">if</span> (!<a class="code hl_function" href="namespaceeonc_1_1io.html#af66b2723d892a4095754f9b0354b4f78">eonc::io::io_ok</a>(<a class="code hl_variable" href="#a42bc0e1563d5f07bf9bca9423ae35850">matter</a>-&gt;matter2con(<span class="stringliteral">&quot;movie.con&quot;</span>))) {</div>
+<div class="line"><span class="lineno">   32</span>    QUILL_LOG_WARNING(<a class="code hl_variable" href="#a59451dd40142628214e7b7b47bb0c57e">log</a>, <span class="stringliteral">&quot;Failed to write movie.con header frame&quot;</span>);</div>
+<div class="line"><span class="lineno">   33</span>  }</div>
+<div class="line"><span class="lineno">   34</span> </div>
+<div class="line"><span class="lineno">   35</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> kB = <a class="code hl_variable" href="#ad2ab58a87807b29bbfd38f03098928ed">params</a>.constants().kB;</div>
+<div class="line"><span class="lineno">   36</span>  <span class="keywordtype">int</span> accepts = 0;</div>
+<div class="line"><span class="lineno">   37</span>  <span class="keywordflow">for</span> (<span class="keywordtype">int</span> steps = 0; steps &lt; numSteps; ++steps) {</div>
+<div class="line"><span class="lineno">   38</span>    <span class="keyword">const</span> <a class="code hl_typedef" href="Eigen_8h.html#aea209ab15a3a73f26fa44267131921dd">AtomMatrix</a> current = <a class="code hl_variable" href="#a42bc0e1563d5f07bf9bca9423ae35850">matter</a>-&gt;getPositions();</div>
+<div class="line"><span class="lineno">   39</span>    <span class="keyword">const</span> <span class="keywordtype">double</span> ecurrent = <a class="code hl_variable" href="#a42bc0e1563d5f07bf9bca9423ae35850">matter</a>-&gt;getPotentialEnergy();</div>
+<div class="line"><span class="lineno">   40</span>    <span class="keywordflow">if</span> (!<a class="code hl_function" href="namespaceeonc_1_1io.html#af66b2723d892a4095754f9b0354b4f78">eonc::io::io_ok</a>(<a class="code hl_variable" href="#a42bc0e1563d5f07bf9bca9423ae35850">matter</a>-&gt;matter2con(<span class="stringliteral">&quot;movie.con&quot;</span>, <span class="keyword">true</span>))) {</div>
+<div class="line"><span class="lineno">   41</span>      QUILL_LOG_WARNING(<a class="code hl_variable" href="#a59451dd40142628214e7b7b47bb0c57e">log</a>, <span class="stringliteral">&quot;Failed to append movie.con frame&quot;</span>);</div>
+<div class="line"><span class="lineno">   42</span>    }</div>
+<div class="line"><span class="lineno">   43</span> </div>
+<div class="line"><span class="lineno">   44</span>    <a class="code hl_typedef" href="Eigen_8h.html#aea209ab15a3a73f26fa44267131921dd">AtomMatrix</a> trial = current;</div>
+<div class="line"><span class="lineno">   45</span>    <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; i &lt; trial.rows(); ++i) {</div>
+<div class="line"><span class="lineno">   46</span>      <span class="keywordflow">if</span> (<a class="code hl_variable" href="#a42bc0e1563d5f07bf9bca9423ae35850">matter</a>-&gt;getFixed(i)) {</div>
+<div class="line"><span class="lineno">   47</span>        <span class="keywordflow">continue</span>;</div>
+<div class="line"><span class="lineno">   48</span>      }</div>
+<div class="line"><span class="lineno">   49</span>      <span class="keywordflow">for</span> (<span class="keywordtype">int</span> j = 0; j &lt; 3; ++j) {</div>
+<div class="line"><span class="lineno">   50</span>        trial(i, j) += <a class="code hl_function" href="namespaceeonc_1_1rng.html#acec44c143227d3b4957ed2c919a551c3">eonc::rng::gaussRandom</a>(0.0, stepSize);</div>
+<div class="line"><span class="lineno">   51</span>      }</div>
+<div class="line"><span class="lineno">   52</span>    }</div>
+<div class="line"><span class="lineno">   53</span>    <a class="code hl_variable" href="#a42bc0e1563d5f07bf9bca9423ae35850">matter</a>-&gt;setPositions(trial);</div>
+<div class="line"><span class="lineno">   54</span>    <span class="keyword">const</span> <span class="keywordtype">double</span> etrial = <a class="code hl_variable" href="#a42bc0e1563d5f07bf9bca9423ae35850">matter</a>-&gt;getPotentialEnergy();</div>
+<div class="line"><span class="lineno">   55</span>    <span class="keyword">const</span> <span class="keywordtype">double</span> de = etrial - ecurrent;</div>
+<div class="line"><span class="lineno">   56</span>    <span class="keywordtype">bool</span> accept = de &lt;= 0.0;</div>
+<div class="line"><span class="lineno">   57</span>    <span class="keywordflow">if</span> (!accept) {</div>
+<div class="line"><span class="lineno">   58</span>      <span class="keyword">const</span> <span class="keywordtype">double</span> arg = -de / (kB * temperature);</div>
+<div class="line"><span class="lineno">   59</span>      accept = (arg &gt;= -50.0) &amp;&amp; (<a class="code hl_function" href="namespaceeonc_1_1rng.html#a699a6770b311d7f44a437f4f915bad69">eonc::rng::randomDouble</a>() &lt; <a class="code hl_function" href="namespaceeonc_1_1safemath.html#a5a19ace45928ffbcdd0049cba345cdb1">eonc::safemath::exp</a>(arg));</div>
+<div class="line"><span class="lineno">   60</span>    }</div>
+<div class="line"><span class="lineno">   61</span>    <span class="keywordflow">if</span> (accept) {</div>
+<div class="line"><span class="lineno">   62</span>      ++accepts;</div>
+<div class="line"><span class="lineno">   63</span>    } <span class="keywordflow">else</span> {</div>
+<div class="line"><span class="lineno">   64</span>      <a class="code hl_variable" href="#a42bc0e1563d5f07bf9bca9423ae35850">matter</a>-&gt;setPositions(current);</div>
+<div class="line"><span class="lineno">   65</span>    }</div>
+<div class="line"><span class="lineno">   66</span>  }</div>
+<div class="line"><span class="lineno">   67</span>  QUILL_LOG_INFO(<a class="code hl_variable" href="#a59451dd40142628214e7b7b47bb0c57e">log</a>, <span class="stringliteral">&quot;accepts: {}&quot;</span>, accepts);</div>
+<div class="line"><span class="lineno">   68</span>}</div>
 <div class="ttc" id="aEigen_8h_html_aea209ab15a3a73f26fa44267131921dd"><div class="ttname"><a href="Eigen_8h.html#aea209ab15a3a73f26fa44267131921dd">AtomMatrix</a></div><div class="ttdeci">Eigen::Matrix&lt; double, Eigen::Dynamic, 3, eOnStorageOrder &gt; AtomMatrix</div><div class="ttdef"><b>Definition</b> <a href="Eigen_8h_source.html#l00037">Eigen.h:37</a></div></div>
 <div class="ttc" id="aclasseonc_1_1MonteCarlo_html_a59451dd40142628214e7b7b47bb0c57e"><div class="ttname"><a href="#a59451dd40142628214e7b7b47bb0c57e">eonc::MonteCarlo::log</a></div><div class="ttdeci">eonc::log::Scoped log</div><div class="ttdef"><b>Definition</b> <a href="MonteCarlo_8h_source.html#l00034">MonteCarlo.h:34</a></div></div>
 <div class="ttc" id="anamespaceeonc_1_1io_html_af66b2723d892a4095754f9b0354b4f78"><div class="ttname"><a href="namespaceeonc_1_1io.html#af66b2723d892a4095754f9b0354b4f78">eonc::io::io_ok</a></div><div class="ttdeci">constexpr bool io_ok(IoStatus s) noexcept</div><div class="ttdef"><b>Definition</b> <a href="ConFileIO_8h_source.html#l00038">ConFileIO.h:38</a></div></div>
 <div class="ttc" id="anamespaceeonc_1_1rng_html_a699a6770b311d7f44a437f4f915bad69"><div class="ttname"><a href="namespaceeonc_1_1rng.html#a699a6770b311d7f44a437f4f915bad69">eonc::rng::randomDouble</a></div><div class="ttdeci">double randomDouble()</div><div class="ttdef"><b>Definition</b> <a href="RandomNumbers_8cpp_source.html#l00073">RandomNumbers.cpp:73</a></div></div>
 <div class="ttc" id="anamespaceeonc_1_1rng_html_acec44c143227d3b4957ed2c919a551c3"><div class="ttname"><a href="namespaceeonc_1_1rng.html#acec44c143227d3b4957ed2c919a551c3">eonc::rng::gaussRandom</a></div><div class="ttdeci">double gaussRandom(double avg, double std)</div><div class="ttdef"><b>Definition</b> <a href="RandomNumbers_8cpp_source.html#l00097">RandomNumbers.cpp:97</a></div></div>
+<div class="ttc" id="anamespaceeonc_1_1safemath_html_a5a19ace45928ffbcdd0049cba345cdb1"><div class="ttname"><a href="namespaceeonc_1_1safemath.html#a5a19ace45928ffbcdd0049cba345cdb1">eonc::safemath::exp</a></div><div class="ttdeci">double exp(double x)</div><div class="ttdef"><b>Definition</b> <a href="SafeMath_8h_source.html#l00041">SafeMath.h:41</a></div></div>
 </div><!-- fragment -->
 </div>
 </div>

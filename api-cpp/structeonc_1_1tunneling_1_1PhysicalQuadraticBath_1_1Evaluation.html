@@ -275,7 +275,7 @@ Public Attributes</h2></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock">
-<p class="definition">Definition at line <a class="el" href="PhysicalQuadraticBath_8h_source.html#l00042">42</a> of file <a class="el" href="PhysicalQuadraticBath_8h_source.html">PhysicalQuadraticBath.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="PhysicalQuadraticBath_8h_source.html#l00043">43</a> of file <a class="el" href="PhysicalQuadraticBath_8h_source.html">PhysicalQuadraticBath.h</a>.</p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
 <a id="a8244dd0f8ce71bc5e9d969fade718aa3" name="a8244dd0f8ce71bc5e9d969fade718aa3"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a8244dd0f8ce71bc5e9d969fade718aa3">&#9670;&#160;</a></span>solveBath()</h2>
@@ -300,25 +300,25 @@ Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="PhysicalQuadraticBath_8h_source.html#l00053">53</a> of file <a class="el" href="PhysicalQuadraticBath_8h_source.html">PhysicalQuadraticBath.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">   53</span>                                                            {</div>
-<div class="line"><span class="lineno">   54</span>      <span class="keywordflow">if</span> (<a class="code hl_variable" href="#a40ab03b20f2dc1d2209251ec282109cf">blockBath</a>)</div>
-<div class="line"><span class="lineno">   55</span>        <span class="keywordflow">return</span> <a class="code hl_variable" href="#a40ab03b20f2dc1d2209251ec282109cf">blockBath</a>-&gt;solve(rhs);</div>
-<div class="line"><span class="lineno">   56</span>      <span class="keywordflow">if</span> (<a class="code hl_variable" href="#a28ada4a44b50df3351d0f1adcebd6191">inverseBath</a>.empty())</div>
-<div class="line"><span class="lineno">   57</span>        <span class="keywordflow">throw</span> std::logic_error(<span class="stringliteral">&quot;bath inverse requires a Hessian evaluation&quot;</span>);</div>
-<div class="line"><span class="lineno">   58</span>      <span class="keyword">const</span> <span class="keywordtype">long</span> n = <a class="code hl_variable" href="#a28ada4a44b50df3351d0f1adcebd6191">inverseBath</a>.size(), b = <a class="code hl_variable" href="#a28ada4a44b50df3351d0f1adcebd6191">inverseBath</a>.front().size();</div>
-<div class="line"><span class="lineno">   59</span>      <span class="keywordflow">if</span> (rhs.rows() != n * b || !rhs.allFinite())</div>
-<div class="line"><span class="lineno">   60</span>        <span class="keywordflow">throw</span> std::invalid_argument(<span class="stringliteral">&quot;physical bath right hand side mismatch&quot;</span>);</div>
-<div class="line"><span class="lineno">   61</span>      Eigen::MatrixXd result = Eigen::MatrixXd::Zero(n * b, rhs.cols());</div>
-<div class="line"><span class="lineno">   62</span>      <span class="keywordflow">for</span> (<span class="keywordtype">long</span> j = 0; j &lt; n; ++j)</div>
-<div class="line"><span class="lineno">   63</span>        <span class="keywordflow">for</span> (<span class="keywordtype">long</span> l = 0; l &lt; n; ++l)</div>
-<div class="line"><span class="lineno">   64</span>          result.middleRows(j * b, b).noalias() +=</div>
-<div class="line"><span class="lineno">   65</span>              <a class="code hl_variable" href="#a28ada4a44b50df3351d0f1adcebd6191">inverseBath</a>[(j - l + n) % n].asDiagonal() *</div>
-<div class="line"><span class="lineno">   66</span>              rhs.middleRows(l * b, b);</div>
-<div class="line"><span class="lineno">   67</span>      <span class="keywordflow">return</span> result;</div>
-<div class="line"><span class="lineno">   68</span>    }</div>
-<div class="ttc" id="astructeonc_1_1tunneling_1_1PhysicalQuadraticBath_1_1Evaluation_html_a28ada4a44b50df3351d0f1adcebd6191"><div class="ttname"><a href="#a28ada4a44b50df3351d0f1adcebd6191">eonc::tunneling::PhysicalQuadraticBath::Evaluation::inverseBath</a></div><div class="ttdeci">std::vector&lt; Eigen::VectorXd &gt; inverseBath</div><div class="ttdef"><b>Definition</b> <a href="PhysicalQuadraticBath_8h_source.html#l00047">PhysicalQuadraticBath.h:47</a></div></div>
-<div class="ttc" id="astructeonc_1_1tunneling_1_1PhysicalQuadraticBath_1_1Evaluation_html_a40ab03b20f2dc1d2209251ec282109cf"><div class="ttname"><a href="#a40ab03b20f2dc1d2209251ec282109cf">eonc::tunneling::PhysicalQuadraticBath::Evaluation::blockBath</a></div><div class="ttdeci">std::shared_ptr&lt; const CyclicBlockBath &gt; blockBath</div><div class="ttdef"><b>Definition</b> <a href="PhysicalQuadraticBath_8h_source.html#l00050">PhysicalQuadraticBath.h:50</a></div></div>
+<p class="definition">Definition at line <a class="el" href="PhysicalQuadraticBath_8h_source.html#l00054">54</a> of file <a class="el" href="PhysicalQuadraticBath_8h_source.html">PhysicalQuadraticBath.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">   54</span>                                                            {</div>
+<div class="line"><span class="lineno">   55</span>      <span class="keywordflow">if</span> (<a class="code hl_variable" href="#a40ab03b20f2dc1d2209251ec282109cf">blockBath</a>)</div>
+<div class="line"><span class="lineno">   56</span>        <span class="keywordflow">return</span> <a class="code hl_variable" href="#a40ab03b20f2dc1d2209251ec282109cf">blockBath</a>-&gt;solve(rhs);</div>
+<div class="line"><span class="lineno">   57</span>      <span class="keywordflow">if</span> (<a class="code hl_variable" href="#a28ada4a44b50df3351d0f1adcebd6191">inverseBath</a>.empty())</div>
+<div class="line"><span class="lineno">   58</span>        <span class="keywordflow">throw</span> std::logic_error(<span class="stringliteral">&quot;bath inverse requires a Hessian evaluation&quot;</span>);</div>
+<div class="line"><span class="lineno">   59</span>      <span class="keyword">const</span> <span class="keywordtype">long</span> n = <a class="code hl_variable" href="#a28ada4a44b50df3351d0f1adcebd6191">inverseBath</a>.size(), b = <a class="code hl_variable" href="#a28ada4a44b50df3351d0f1adcebd6191">inverseBath</a>.front().size();</div>
+<div class="line"><span class="lineno">   60</span>      <span class="keywordflow">if</span> (rhs.rows() != n * b || !rhs.allFinite())</div>
+<div class="line"><span class="lineno">   61</span>        <span class="keywordflow">throw</span> std::invalid_argument(<span class="stringliteral">&quot;physical bath right hand side mismatch&quot;</span>);</div>
+<div class="line"><span class="lineno">   62</span>      Eigen::MatrixXd result = Eigen::MatrixXd::Zero(n * b, rhs.cols());</div>
+<div class="line"><span class="lineno">   63</span>      <span class="keywordflow">for</span> (<span class="keywordtype">long</span> j = 0; j &lt; n; ++j)</div>
+<div class="line"><span class="lineno">   64</span>        <span class="keywordflow">for</span> (<span class="keywordtype">long</span> l = 0; l &lt; n; ++l)</div>
+<div class="line"><span class="lineno">   65</span>          result.middleRows(j * b, b).noalias() +=</div>
+<div class="line"><span class="lineno">   66</span>              <a class="code hl_variable" href="#a28ada4a44b50df3351d0f1adcebd6191">inverseBath</a>[(j - l + n) % n].asDiagonal() *</div>
+<div class="line"><span class="lineno">   67</span>              rhs.middleRows(l * b, b);</div>
+<div class="line"><span class="lineno">   68</span>      <span class="keywordflow">return</span> result;</div>
+<div class="line"><span class="lineno">   69</span>    }</div>
+<div class="ttc" id="astructeonc_1_1tunneling_1_1PhysicalQuadraticBath_1_1Evaluation_html_a28ada4a44b50df3351d0f1adcebd6191"><div class="ttname"><a href="#a28ada4a44b50df3351d0f1adcebd6191">eonc::tunneling::PhysicalQuadraticBath::Evaluation::inverseBath</a></div><div class="ttdeci">std::vector&lt; Eigen::VectorXd &gt; inverseBath</div><div class="ttdef"><b>Definition</b> <a href="PhysicalQuadraticBath_8h_source.html#l00048">PhysicalQuadraticBath.h:48</a></div></div>
+<div class="ttc" id="astructeonc_1_1tunneling_1_1PhysicalQuadraticBath_1_1Evaluation_html_a40ab03b20f2dc1d2209251ec282109cf"><div class="ttname"><a href="#a40ab03b20f2dc1d2209251ec282109cf">eonc::tunneling::PhysicalQuadraticBath::Evaluation::blockBath</a></div><div class="ttdeci">std::shared_ptr&lt; const CyclicBlockBath &gt; blockBath</div><div class="ttdef"><b>Definition</b> <a href="PhysicalQuadraticBath_8h_source.html#l00051">PhysicalQuadraticBath.h:51</a></div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -335,7 +335,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="PhysicalQuadraticBath_8h_source.html#l00051">51</a> of file <a class="el" href="PhysicalQuadraticBath_8h_source.html">PhysicalQuadraticBath.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="PhysicalQuadraticBath_8h_source.html#l00052">52</a> of file <a class="el" href="PhysicalQuadraticBath_8h_source.html">PhysicalQuadraticBath.h</a>.</p>
 
 </div>
 </div>
@@ -351,7 +351,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="PhysicalQuadraticBath_8h_source.html#l00046">46</a> of file <a class="el" href="PhysicalQuadraticBath_8h_source.html">PhysicalQuadraticBath.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="PhysicalQuadraticBath_8h_source.html#l00047">47</a> of file <a class="el" href="PhysicalQuadraticBath_8h_source.html">PhysicalQuadraticBath.h</a>.</p>
 
 </div>
 </div>
@@ -367,7 +367,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="PhysicalQuadraticBath_8h_source.html#l00050">50</a> of file <a class="el" href="PhysicalQuadraticBath_8h_source.html">PhysicalQuadraticBath.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="PhysicalQuadraticBath_8h_source.html#l00051">51</a> of file <a class="el" href="PhysicalQuadraticBath_8h_source.html">PhysicalQuadraticBath.h</a>.</p>
 
 </div>
 </div>
@@ -383,7 +383,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="PhysicalQuadraticBath_8h_source.html#l00043">43</a> of file <a class="el" href="PhysicalQuadraticBath_8h_source.html">PhysicalQuadraticBath.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="PhysicalQuadraticBath_8h_source.html#l00044">44</a> of file <a class="el" href="PhysicalQuadraticBath_8h_source.html">PhysicalQuadraticBath.h</a>.</p>
 
 </div>
 </div>
@@ -399,7 +399,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="PhysicalQuadraticBath_8h_source.html#l00044">44</a> of file <a class="el" href="PhysicalQuadraticBath_8h_source.html">PhysicalQuadraticBath.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="PhysicalQuadraticBath_8h_source.html#l00045">45</a> of file <a class="el" href="PhysicalQuadraticBath_8h_source.html">PhysicalQuadraticBath.h</a>.</p>
 
 </div>
 </div>
@@ -415,7 +415,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="PhysicalQuadraticBath_8h_source.html#l00045">45</a> of file <a class="el" href="PhysicalQuadraticBath_8h_source.html">PhysicalQuadraticBath.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="PhysicalQuadraticBath_8h_source.html#l00046">46</a> of file <a class="el" href="PhysicalQuadraticBath_8h_source.html">PhysicalQuadraticBath.h</a>.</p>
 
 </div>
 </div>
@@ -431,7 +431,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="PhysicalQuadraticBath_8h_source.html#l00047">47</a> of file <a class="el" href="PhysicalQuadraticBath_8h_source.html">PhysicalQuadraticBath.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="PhysicalQuadraticBath_8h_source.html#l00048">48</a> of file <a class="el" href="PhysicalQuadraticBath_8h_source.html">PhysicalQuadraticBath.h</a>.</p>
 
 </div>
 </div>
@@ -449,7 +449,7 @@ Public Attributes</h2></td></tr>
 
 <p>Mixed bath/retained Hessians, including E_i*y for variable curvature. </p>
 
-<p class="definition">Definition at line <a class="el" href="PhysicalQuadraticBath_8h_source.html#l00049">49</a> of file <a class="el" href="PhysicalQuadraticBath_8h_source.html">PhysicalQuadraticBath.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="PhysicalQuadraticBath_8h_source.html#l00050">50</a> of file <a class="el" href="PhysicalQuadraticBath_8h_source.html">PhysicalQuadraticBath.h</a>.</p>
 
 </div>
 </div>
