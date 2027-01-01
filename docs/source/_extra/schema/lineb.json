@@ -125,6 +125,7 @@
     "quadrature_pairs": {
       "default": 4,
       "description": "Simpson pairs per chord for the period quadrature.",
+      "maximum": 4096,
       "minimum": 1,
       "type": "integer"
     },
@@ -136,7 +137,8 @@
     },
     "beads": {
       "default": 0,
-      "description": "Harmonic quantum TST replicas. 0 writes the path only (JSON rate null). Must be 0 or at least 2; beads = 1 is refused.",
+      "description": "Harmonic quantum TST replicas. 0 writes the path only (JSON rate null). Must be 0 or from 2 to 65536; beads = 1 is refused.",
+      "maximum": 65536,
       "minimum": 0,
       "not": {
         "const": 1

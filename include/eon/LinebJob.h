@@ -13,6 +13,9 @@
 #include "Job.h"
 #include "Parameters.h"
 
+#include <cstdint>
+#include <string>
+
 namespace eonc {
 
 /// Fixed-energy line-integral nudged elastic band (LI-NEB) through
@@ -30,5 +33,9 @@ public:
 
 /// True when the linked rginstanton library matches the configured ABI major.
 bool linebAvailable();
+
+/// The warning for a rate whose orbit has `negativeModes` negative modes.
+/// Empty for one, the number of an instanton.
+std::string linebModeWarning(int64_t negativeModes);
 
 } // namespace eonc

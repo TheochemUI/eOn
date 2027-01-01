@@ -17,6 +17,8 @@
 
 ### Changed
 
+- ``LinebConfig`` refuses ``beads`` above 65536 and ``quadrature_pairs`` above
+  4096, the limits of rginstanton.
 - ``LinebConfig.adjacent_alignment`` is true by default. It acts only with
   ``molecular``, and true without ``molecular`` is no longer refused.
 - ``SaddleSearchConfig.confine_positive_min_force`` is

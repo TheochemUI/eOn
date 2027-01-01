@@ -20,10 +20,14 @@ void apply_ssot_defaults(Parameters &params);
 /// Cap'n Proto L0 catalog for covered groups.
 bool ssot_has_field(const char *section, const char *key);
 
+/// Upper limits of rginstanton for [Lineb] beads and quadrature_pairs.
+inline constexpr long kLinebMaxBeads = 65536;
+inline constexpr long kLinebMaxQuadraturePairs = 4096;
+
 /// Validate projected [Lineb] values after INI or JSON load.
 /// *energy_present* is true when the adapter saw an explicit energy key.
 /// When job is lineb, energy must be present. beads must be 0 (path only)
-/// or at least 2 (harmonic QTST); beads = 1 is refused.
+/// or from 2 to kLinebMaxBeads (harmonic QTST); beads = 1 is refused.
 void resolve_lineb_search_fields(Parameters &params,
                                  const nlohmann::json &sections);
 
