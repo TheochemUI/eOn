@@ -25,6 +25,7 @@
 namespace eonc {
 namespace pairhess {
 
+/// Atoms past the rows of P are frozen: they only add to the free atom's block.
 inline void addPairBlock(Eigen::MatrixXd &P, int i, int j,
                          const Eigen::Vector3d &rij, double k_par,
                          double k_perp) {
@@ -38,17 +39,17 @@ inline void addPairBlock(Eigen::MatrixXd &P, int i, int j,
   const Eigen::Vector3d u = rij / r;
   const Eigen::Matrix3d H = k_perp * Eigen::Matrix3d::Identity() +
                             (k_par - k_perp) * (u * u.transpose());
-  for (int a = 0; a < 3; ++a) {
-    for (int b = 0; b < 3; ++b) {
-      const int ia = 3 * i + a;
-      const int ib = 3 * i + b;
-      const int ja = 3 * j + a;
-      const int jb = 3 * j + b;
-      P(ia, ib) += H(a, b);
-      P(ja, jb) += H(a, b);
-      P(ia, jb) -= H(a, b);
-      P(ja, ib) -= H(a, b);
-    }
+  const bool iFree = 3 * i < P.rows();
+  const bool jFree = 3 * j < P.rows();
+  if (iFree) {
+    P.block<3, 3>(3 * i, 3 * i) += H;
+  }
+  if (jFree) {
+    P.block<3, 3>(3 * j, 3 * j) += H;
+  }
+  if (iFree && jFree) {
+    P.block<3, 3>(3 * i, 3 * j) -= H;
+    P.block<3, 3>(3 * j, 3 * i) -= H;
   }
 }
 
@@ -82,6 +83,9 @@ inline void addScalarInternal(Eigen::MatrixXd &P, const int *atoms,
   }
   for (int a = 0; a < n_atoms; ++a) {
     for (int b = 0; b < n_atoms; ++b) {
+      if (3 * atoms[a] >= P.rows() || 3 * atoms[b] >= P.rows()) {
+        continue;
+      }
       for (int x = 0; x < 3; ++x) {
         for (int y = 0; y < 3; ++y) {
           P(3 * atoms[a] + x, 3 * atoms[b] + y) += k * g[a][x] * g[b][y];
@@ -273,14 +277,33 @@ inline void addModelHess(Eigen::MatrixXd &P, const Eigen::VectorXd &pos,
   }
 }
 
+/// The small shift that makes P regular. A frozen axis gets a row of its own,
+/// so no solve with P moves an atom along it.
+inline void finish(Eigen::MatrixXd &P, const Eigen::VectorXd &freeMask) {
+  P.diagonal().array() += 1.0e-6 * std::max(1.0, P.diagonal().mean());
+  for (Eigen::Index k = 0; k < freeMask.size(); ++k) {
+    if (freeMask(k) == 0.0) {
+      P.row(k).setZero();
+      P.col(k).setZero();
+      P(k, k) = 1.0;
+    }
+  }
+}
+
 /// Analytic pair or model Hessian. `kind` is pair / pair_abs / pair_full /
-/// lindh / lindh_full / exp / c1 / fischer / schlegel / swart.
-inline Eigen::MatrixXd build(const Eigen::VectorXd &pos,
+/// lindh / lindh_full / exp / c1 / fischer / schlegel / swart. The rows are
+/// those of `free`; the frozen atoms of the objective count as neighbours.
+inline Eigen::MatrixXd build(const Eigen::VectorXd &free,
                              const std::string &kind, PotType pot, double A,
                              double mu, double rcut_in,
                              ObjectiveFunction &objf) {
-  const int n = static_cast<int>(pos.size());
+  const int n = static_cast<int>(free.size());
   const int nat = n / 3;
+  const Eigen::VectorXd fixed = objf.getFixedPositions();
+  Eigen::VectorXd pos(free.size() + fixed.size());
+  pos.head(free.size()) = free;
+  pos.tail(fixed.size()) = fixed;
+  const int all = static_cast<int>(pos.size()) / 3;
   std::vector<double> nn(static_cast<size_t>(nat),
                          std::numeric_limits<double>::infinity());
   auto mic = [&](int i, int j) {
@@ -289,7 +312,7 @@ inline Eigen::MatrixXd build(const Eigen::VectorXd &pos,
     return dr;
   };
   for (int i = 0; i < nat; ++i) {
-    for (int j = 0; j < nat; ++j) {
+    for (int j = 0; j < all; ++j) {
       if (i == j) {
         continue;
       }
@@ -312,12 +335,11 @@ inline Eigen::MatrixXd build(const Eigen::VectorXd &pos,
   Eigen::MatrixXd P = Eigen::MatrixXd::Zero(n, n);
   if (isModelHess(kind)) {
     addModelHess(P, pos, kind, A, mu, r_nn, rcut, objf);
-    const double shift = 1.0e-6 * std::max(1.0, P.diagonal().mean());
-    P.diagonal().array() += shift;
+    finish(P, objf.getFreeMask());
     return P;
   }
   for (int i = 0; i < nat; ++i) {
-    for (int j = i + 1; j < nat; ++j) {
+    for (int j = i + 1; j < all; ++j) {
       const Eigen::Vector3d rij = mic(i, j);
       const double r = rij.norm();
       if (r >= rcut || r < 1.0e-14) {
@@ -355,8 +377,7 @@ inline Eigen::MatrixXd build(const Eigen::VectorXd &pos,
       }
     }
   }
-  const double shift = 1.0e-6 * std::max(1.0, P.diagonal().mean());
-  P.diagonal().array() += shift;
+  finish(P, objf.getFreeMask());
   return P;
 }
 

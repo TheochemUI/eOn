@@ -2291,7 +2291,7 @@ class LBFGSConfig(BaseModel):
     )
     lbfgs_step: Literal["lbfgs", "newton", "rfo"] = Field(
         default="lbfgs",
-        description="lbfgs is the two-loop direction. newton is Levenberg-shifted H^{-1} g. rfo is Banerjee/Baker rational function optimization.",
+        description="lbfgs is the two-loop direction. newton divides the gradient along each mode of the pair Hessian by the size of its curvature. rfo is Banerjee/Baker rational function optimization.",
     )
     lbfgs_h0: Literal["sy_yy", "ss_sy", "adaptive"] = Field(
         default="sy_yy",

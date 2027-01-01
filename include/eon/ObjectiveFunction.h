@@ -57,6 +57,12 @@ public:
   // Packwood/Kermode pair preconditioner: MIC of one Cartesian pair.
   // Default leaves dr unchanged (no cell).
   virtual void minimumImage(Eigen::Ref<Eigen::Vector3d> /*dr*/) const {}
+  // The atoms that getPositions() leaves out because they are frozen. A pair
+  // Hessian counts their pull on the free atoms. Empty when none is left out.
+  virtual VectorXd getFixedPositions() const { return VectorXd(); }
+  // One per coordinate of getPositions(), zero for a frozen axis. Empty when
+  // no coordinate is frozen.
+  virtual VectorXd getFreeMask() const { return VectorXd(); }
   // Per-atom masses of the free atoms (length N, not 3N). Empty if unknown.
   virtual VectorXd getMasses() const { return VectorXd(); }
   // The shifts and turns of all atoms that leave the energy unchanged, for

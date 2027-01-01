@@ -81,7 +81,7 @@
     },
     "lbfgs_step": {
       "default": "lbfgs",
-      "description": "lbfgs is the two-loop direction. newton is Levenberg-shifted H^{-1} g. rfo is Banerjee/Baker rational function optimization.",
+      "description": "lbfgs is the two-loop direction. newton divides the gradient along each mode of the pair Hessian by the size of its curvature. rfo is Banerjee/Baker rational function optimization.",
       "enum": [
         "lbfgs",
         "newton",
