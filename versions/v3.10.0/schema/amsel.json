@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://eondocs.org/schema/amsel.json",
+  "title": "amsel",
+  "description": "``[amsel]`` keys. Field names and defaults match ``eon/config.yaml``.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "discover_decide": {
+      "default": false,
+      "description": "Call amsel discover_decide on the current state's process table at each KMC step, without waiting for the repeat-count confidence.\n\nIndependent of :any:`eon.schema.CoarseGrainingConfig.use_mcamc`.\nThe repeat-count confidence scheme does not hold this step. A barrier\nstrictly below ``e_min_init`` is an in-basin edge. A barrier at or\nabove ``e_min_init`` is an exit. A table with no faster edge still\nleaves: the transient set is the entry state. The exit time and the\nexit channel come from the mean-rate method (MRM) or from\nfirst-passage-time analysis (FPTA). Those kernels are the ``amsel``\npackage. When that package is absent the log line is\n``amsel discover_decide status=unavailable`` and no step is taken\nuntil the confidence threshold is met. A product column of -1 is still\nan exit: the absorbing label is a 32-bit id, and the hop creates the\nproduct state from the process id.",
+      "type": "boolean"
+    },
+    "e_min_init": {
+      "default": 0.5,
+      "description": "Initial transition-state cutoff in eV. A barrier strictly below this cutoff stays inside the basin.",
+      "type": "number"
+    },
+    "e_min_step": {
+      "default": 0.05,
+      "description": "Step, in eV, by which discover_decide lowers the cutoff when it retightens the basin.",
+      "type": "number"
+    },
+    "e_min_floor": {
+      "default": 0.05,
+      "description": "Lowest transition-state cutoff, in eV, that discover_decide will use.",
+      "type": "number"
+    },
+    "cv_threshold": {
+      "default": 10.0,
+      "description": "Largest coefficient of variation for which a basin is accepted.",
+      "type": "number"
+    },
+    "on_error": {
+      "default": "fallback_single",
+      "description": "Result of a failed amsel call.\n\n``fallback_single`` returns status ``fallback_single`` with\n``available`` true, and the step is ordinary KMC.\n``unavailable_mcamc`` returns status ``unavailable`` with\n``available`` false. ``raise`` re-raises the exception.\n``unavailable`` with ``available`` true is not a status this model\nnames.",
+      "enum": [
+        "fallback_single",
+        "unavailable_mcamc",
+        "raise"
+      ],
+      "type": "string"
+    },
+    "state_confidence": {
+      "default": "heuristic",
+      "description": "Score that ``[AKMC] confidence_scheme = amsel`` uses.\n\n``heuristic`` rises with the number of processes. ``good-turing`` is one\nminus singletons over hits, the coverage of the search distribution.\n``reverse-capped`` bounds the heuristic by the exit rate this state's own\nsearches found over that rate plus the rate known only from the far side.\n``two-sided`` is the share of saddles known from the far side that the\nsearches recover, pooled over all states, with the same bound.\n\n``coverage`` is for ``displacement = direction_cover`` and is the score\nthe search loop is built for. It is one minus the posterior probability\nthat a missed exit carries more than ``relevant_rate_share`` of the\nstate's escape rate, computed by ``amsel.search_confidence`` from the\nstate's search records: how much of the direction cover of each active\natom the searches have tried, what they found there, and at what rates.\nThe state is as confident as its least covered atom. Under this score\n``[AKMC] confidence`` is a probability: 0.95 keeps searching a state\nuntil a relevant missed exit has posterior probability at most 0.05. A\nstate with no search scores close to 0, so no state is special. A state\nwith no free active atom has no cover and is scored with eOn's ``new``\nscheme on the searches it gets.\n\nA find is a saddle search launched from the state that came back on the\nprocess. The reverse of the process a state was entered by is known from\nthe far side and is not a find, and a state without a find has confidence\n0 for every score.",
+      "enum": [
+        "heuristic",
+        "good-turing",
+        "reverse-capped",
+        "two-sided",
+        "coverage"
+      ],
+      "type": "string"
+    },
+    "reverse_barrier_tolerance": {
+      "default": 0.02,
+      "description": "Energy, in eV, within which a process matches a saddle known from the far side.",
+      "type": "number"
+    },
+    "relevant_rate_share": {
+      "default": 0.01,
+      "description": "Share of a state's known escape rate that a missed exit must exceed to matter to ``state_confidence = coverage``.\n\nThe default is the one ``amsel`` uses. A smaller share asks for more\nsearches before a state is confident.",
+      "exclusiveMaximum": 1.0,
+      "exclusiveMinimum": 0.0,
+      "type": "number"
+    },
+    "category_alpha": {
+      "default": 0.5,
+      "description": "Dirichlet concentration of the prior on unseen exits for ``state_confidence = coverage``.\n\n1/2 is Jeffreys' prior and the default of ``amsel``. 1 is the uniform\nprior, its sensitivity check.",
+      "exclusiveMinimum": 0.0,
+      "type": "number"
+    },
+    "discover_wait_for_confidence": {
+      "default": false,
+      "description": "Hold the ``discover_decide`` exit until the state meets ``[AKMC] confidence``.\n\nOff, an exit is taken as soon as one process leaves the basin, whatever\nelse the searches would have found.",
+      "type": "boolean"
+    },
+    "displacement": {
+      "default": "eon",
+      "description": "Source of the saddle-search starts of an AKMC state.\n\n``eon`` uses the ``[Saddle Search]`` displacement weights.\n``direction_cover`` takes each start from ``amsel.next_search_start``,\nwhich rebuilds the direction cover of the state from its search records\nand returns the best free arm. The push is the seed of the arm over all\natoms, scaled to ``displace_magnitude``.\n\nThe client uses a start it is sent only when ``[Saddle Search]\nclient_displace_type`` is ``load``. Every job with an amsel start is sent\nwith that value, and a configuration that sets any other value next to\n``direction_cover`` is rejected when it is read.\n\nA state with no free active atom takes the ``[Saddle Search]``\ndisplacement instead. The crystal a vacancy and an interstitial leave\nwhen they recombine is one. The reason is then a record of kind\n``fallback`` in the state's search records, and those searches have type\n``random``.\n\nSo does a state whose cover has no arm left, since repeating arms would\ncount the same finds again.\n\nEvery start and what its search ended on are records of a readcon-db\ncorpus in the state directory, ``states/N/searches.db``, with the fields\nof the record under ``eon_search`` in the metadata of its frame. A record\nholds the atoms a push moves and the push itself, or the active atoms of\nthe structure a search ended on, and names the process a search landed\non; it does not copy a structure eOn keeps. The next start is planned\nfrom that corpus alone, read in work-unit order. A start is recorded\nwhen its search is created, not when its result is registered, so a\nsearch that fails or is lost has used its start and the start is not\ntried again. The corpus needs the ``readcon_db`` module:\n``direction_cover`` is rejected when the configuration is read if the\nmodule does not load, and with ``[AKMC] server_side_process_search``,\nwhich keeps no records. It is an LMDB directory under ``[Paths] states``\nand belongs on a local filesystem.",
+      "enum": [
+        "eon",
+        "direction_cover"
+      ],
+      "type": "string"
+    },
+    "active_atoms": {
+      "default": "decaf_clustering",
+      "description": "Rule of ``amsel.select_active_atoms`` for ``direction_cover``.",
+      "enum": [
+        "decaf_clustering",
+        "median_outlier"
+      ],
+      "type": "string"
+    },
+    "direction_seed": {
+      "default": 0,
+      "description": "Seed of the direction plan, not negative. The state number is added to it.",
+      "minimum": 0,
+      "type": "integer"
+    }
+  }
+}

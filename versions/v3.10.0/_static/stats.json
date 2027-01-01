@@ -1,0 +1,242 @@
+{
+  "schema_version": 1,
+  "updated_utc": "2026-12-28T19:58:35Z",
+  "project": {
+    "name": "eOn",
+    "slug": "eon",
+    "docs_url": "https://eondocs.org",
+    "repo": "TheochemUI/eOn"
+  },
+  "crates": {},
+  "pypi": {
+    "pyeonclient": {
+      "name": "pyeonclient",
+      "url": "https://pypi.org/project/pyeonclient/",
+      "latest_version": "0.5.1",
+      "releases": 12,
+      "last_day": 26,
+      "last_week": 95,
+      "last_month": 489,
+      "downloads": 2701,
+      "status": "ok",
+      "fetched_at": "2026-12-28T19:58:35Z"
+    }
+  },
+  "conda_forge": {
+    "eon": {
+      "name": "eon",
+      "url": "https://anaconda.org/conda-forge/eon",
+      "downloads": 116471,
+      "latest_version": "3.7.1",
+      "versions": 19,
+      "platforms": [
+        "linux-64",
+        "linux-aarch64",
+        "osx-64",
+        "osx-arm64",
+        "win-64"
+      ],
+      "status": "ok",
+      "fetched_at": "2026-12-28T19:58:35Z"
+    }
+  },
+  "npm": {},
+  "cran": {},
+  "github": {
+    "repo": "TheochemUI/eOn",
+    "url": "https://github.com/TheochemUI/eOn",
+    "stars": 19,
+    "forks": 4,
+    "watchers": 2,
+    "open_issues": 50,
+    "release_count": 36,
+    "latest_tag": "v3.9.0",
+    "release_downloads": 3701,
+    "contributors": 19,
+    "status": "ok",
+    "fetched_at": "2026-12-28T19:58:35Z"
+  },
+  "scholarly": {
+    "works": [
+      {
+        "doi": "10.5281/zenodo.18529495",
+        "label": "eOn (Zenodo)",
+        "kind": "paper",
+        "own": true,
+        "crossref_citations": 0,
+        "openalex_citations": 1,
+        "citations": 1,
+        "status": "ok",
+        "fetched_at": "2026-12-28T19:58:35Z"
+      },
+      {
+        "doi": "10.1088/0965-0393/22/5/055002",
+        "label": "eOn (2014)",
+        "kind": "paper",
+        "own": true,
+        "crossref_citations": 81,
+        "openalex_citations": 102,
+        "citations": 102,
+        "status": "ok",
+        "fetched_at": "2026-12-28T19:58:35Z"
+      },
+      {
+        "doi": "10.48550/arXiv.2510.21368",
+        "label": "eOn 2.x/3.x",
+        "kind": "paper",
+        "own": true,
+        "crossref_citations": 0,
+        "openalex_citations": 5,
+        "citations": 5,
+        "status": "ok",
+        "fetched_at": "2026-12-28T19:58:35Z"
+      },
+      {
+        "doi": "10.1021/acs.jctc.5c00866",
+        "label": "GPR-Dimer",
+        "kind": "paper",
+        "own": true,
+        "crossref_citations": 8,
+        "openalex_citations": 15,
+        "citations": 15,
+        "status": "ok",
+        "fetched_at": "2026-12-28T19:58:35Z"
+      },
+      {
+        "doi": "10.1002/cphc.202500730",
+        "label": "GPR Adaptive Pruning",
+        "kind": "paper",
+        "own": true,
+        "crossref_citations": 2,
+        "openalex_citations": 11,
+        "citations": 11,
+        "status": "ok",
+        "fetched_at": "2026-12-28T19:58:35Z"
+      },
+      {
+        "doi": "10.3389/fchem.2026.1807063",
+        "label": "OCI-NEB",
+        "kind": "paper",
+        "own": true,
+        "crossref_citations": 3,
+        "openalex_citations": 7,
+        "citations": 7,
+        "status": "ok",
+        "fetched_at": "2026-12-28T19:58:35Z"
+      },
+      {
+        "doi": "10.1016/j.mex.2026.103899",
+        "label": "NEB Workflows",
+        "kind": "paper",
+        "own": true,
+        "crossref_citations": 0,
+        "openalex_citations": 3,
+        "citations": 3,
+        "status": "ok",
+        "fetched_at": "2026-12-28T19:58:35Z"
+      },
+      {
+        "doi": "10.1063/5.0283639",
+        "label": "Dimer Rotation Removal",
+        "kind": "paper",
+        "own": true,
+        "crossref_citations": 4,
+        "openalex_citations": 8,
+        "citations": 8,
+        "status": "ok",
+        "fetched_at": "2026-12-28T19:58:35Z"
+      }
+    ],
+    "zenodo": [
+      {
+        "record_id": "18529495",
+        "doi": "10.5281/zenodo.18529495",
+        "label": "Zenodo Concept Archive",
+        "note": "(all eOn releases)",
+        "unique_downloads": 306,
+        "unique_views": 1384,
+        "status": "ok",
+        "fetched_at": "2026-12-28T19:58:35Z"
+      }
+    ],
+    "total_citations": 152,
+    "zenodo_downloads": 306,
+    "zenodo_views": 1384,
+    "status": "ok",
+    "fetched_at": "2026-12-28T19:58:35Z"
+  },
+  "antics": {
+    "mode": "dashboard",
+    "period": "30d",
+    "embed": false,
+    "domain": "eondocs.org",
+    "dashboard_url": "https://antics.turtletech.us",
+    "visitor_days": 0,
+    "pageviews": 0,
+    "top_pages": [],
+    "top_sources": [],
+    "top_countries": [],
+    "status": "ok",
+    "fetched_at": "2026-12-28T19:58:35Z"
+  },
+  "ecosystems": [],
+  "totals": {
+    "all_downloads": 123179,
+    "crates_downloads": 0,
+    "pypi_downloads": 2701,
+    "conda_forge_downloads": 116471,
+    "github_release_downloads": 3701,
+    "zenodo_downloads": 306,
+    "citations": 152
+  },
+  "history": [
+    {
+      "date": "2026-12-13",
+      "all_downloads": 121110,
+      "crates_downloads": 0,
+      "pypi_downloads": 2532,
+      "conda_forge_downloads": 114655,
+      "github_releases": 3683,
+      "github_stars": 19,
+      "citations": 135,
+      "antics_visitor_days": 0,
+      "antics_pageviews": 0
+    },
+    {
+      "date": "2026-12-14",
+      "all_downloads": 121270,
+      "crates_downloads": 0,
+      "pypi_downloads": 2534,
+      "conda_forge_downloads": 114795,
+      "github_releases": 3683,
+      "github_stars": 19,
+      "citations": 135,
+      "antics_visitor_days": 0,
+      "antics_pageviews": 0
+    },
+    {
+      "date": "2026-12-21",
+      "all_downloads": 122289,
+      "crates_downloads": 0,
+      "pypi_downloads": 2606,
+      "conda_forge_downloads": 115708,
+      "github_releases": 3688,
+      "github_stars": 19,
+      "citations": 142,
+      "antics_visitor_days": 0,
+      "antics_pageviews": 0
+    },
+    {
+      "date": "2026-12-28",
+      "all_downloads": 123179,
+      "crates_downloads": 0,
+      "pypi_downloads": 2701,
+      "conda_forge_downloads": 116471,
+      "github_releases": 3701,
+      "github_stars": 19,
+      "citations": 152,
+      "antics_visitor_days": 0,
+      "antics_pageviews": 0
+    }
+  ]
+}
