@@ -555,6 +555,20 @@ TEST_CASE("Lineb projection loads defaults and refuses beads=1",
                              "[Lineb]\nbeads = 1\nenergy = 0.1\n"),
       std::invalid_argument);
 
+  Parameters largest;
+  REQUIRE(largest.load_ini_text("[Lineb]\nbeads = 65536\n"
+                                "quadrature_pairs = 4096\n") == 0);
+  REQUIRE(largest.lineb_options().beads == 65536);
+  REQUIRE(largest.lineb_options().quadrature_pairs == 4096);
+  Parameters tooMany;
+  REQUIRE_THROWS_WITH(
+      tooMany.load_ini_text("[Lineb]\nbeads = 65537\n"),
+      Catch::Matchers::ContainsSubstring("beads must be at most 65536"));
+  REQUIRE_THROWS_WITH(
+      tooMany.load_ini_text("[Lineb]\nquadrature_pairs = 4097\n"),
+      Catch::Matchers::ContainsSubstring(
+          "quadrature_pairs must be at most 4096"));
+
   Parameters missingEnergy;
   REQUIRE_THROWS_AS(missingEnergy.load_ini_text("[Main]\njob = lineb\n"
                                                 "[Lineb]\nbeads = 0\n"),

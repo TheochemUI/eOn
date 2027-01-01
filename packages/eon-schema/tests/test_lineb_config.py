@@ -50,6 +50,13 @@ def test_lineb_beads_two_ok():
     assert LinebConfig(beads=2).beads == 2
 
 
+@pytest.mark.parametrize(("field", "largest"), [("beads", 65536), ("quadrature_pairs", 4096)])
+def test_lineb_upper_limits(field, largest):
+    assert getattr(LinebConfig(**{field: largest}), field) == largest
+    with pytest.raises(ValidationError, match="less than or equal"):
+        LinebConfig(**{field: largest + 1})
+
+
 def test_image_displacement_requires_image_hessians():
     with pytest.raises(ValidationError, match="requires interpolated_hessian"):
         LinebConfig(image_hessian_step=0.005)
