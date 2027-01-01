@@ -99,6 +99,7 @@ html_favicon = "_static/favicons/favicon.ico"
 # robots.txt, llms.txt, llms-full.txt, and config.ini JSON Schema, copied to the HTML root.
 html_extra_path = ["_extra"]
 html_css_files = ["custom.css"]
+html_js_files = [("sota-agent.js", {"defer": "defer"})]
 html_baseurl = _os.environ.get("EON_DOCS_BASE_URL", "https://eondocs.org/")
 
 html_context = {
@@ -470,7 +471,39 @@ def _generate_line_integral_tables(app):
     generate_docs_assets()
 
 
+def _finalize_sota_output(app, exception):
+    """Strip external Google Fonts links and stage Netlify _headers and /.well-known."""
+    if exception is not None:
+        return
+    import re
+    import shutil
+
+    outdir = _Path(app.outdir)
+    gfonts_link = re.compile(
+        r'<link\b[^>]*href=["\']https?://fonts\.(?:googleapis|gstatic)\.com[^"\']*["\'][^>]*>\s*',
+        re.IGNORECASE,
+    )
+    for html_file in outdir.rglob("*.html"):
+        text = html_file.read_text(encoding="utf-8", errors="ignore")
+        cleaned = gfonts_link.sub("", text)
+        if cleaned != text:
+            html_file.write_text(cleaned, encoding="utf-8")
+
+    extra_dir = _Path(app.srcdir) / "_extra"
+    headers = extra_dir / "_headers"
+    if headers.is_file():
+        shutil.copy2(headers, outdir / "_headers")
+    well_known = extra_dir / ".well-known"
+    if well_known.is_dir():
+        for src in well_known.rglob("*"):
+            if src.is_file():
+                dst = outdir / ".well-known" / src.relative_to(well_known)
+                dst.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(src, dst)
+
+
 def setup(app):
     app.connect("builder-inited", _generate_docs_figures)
     app.connect("html-page-context", _keep_local_page_actions)
     app.connect("builder-inited", _generate_line_integral_tables)
+    app.connect("build-finished", _finalize_sota_output)
