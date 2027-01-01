@@ -1,0 +1,12 @@
+{
+  "$schema": "https://schemas.agentskills.io/discovery/0.2.0/schema.json",
+  "skills": [
+    {
+      "name": "eon",
+      "type": "skill-md",
+      "description": "Reference the eOn long-timescale atomistic kinetics, adaptive kinetic Monte Carlo (AKMC), dimer/NEB/GPR saddle-point search, and pyeonclient documentation.",
+      "url": "/.well-known/agent-skills/eon/SKILL.md",
+      "digest": "sha256:5bc361c4bfe92341f499da43ae0d9b31adc96907eb65cbd4e6154d95cc66e560"
+    }
+  ]
+}
