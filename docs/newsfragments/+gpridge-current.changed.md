@@ -1,0 +1,1 @@
+The GP dimer (`min_mode_method = gprdimer`) builds against gpridge 2.2.0 instead of 2.1.0; the install page names the revision. On the Pt example it ends at the same energy as before, after the same 20 force calls.
