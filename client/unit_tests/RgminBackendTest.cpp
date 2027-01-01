@@ -251,6 +251,42 @@ TEST_CASE("opt_backend = rgmin relaxes a displaced LJ cluster",
   REQUIRE(matter.getPotentialEnergy() == Catch::Approx(eMin).margin(0.01));
 }
 
+TEST_CASE("an Xtsci rigid manifold with a frozen atom reaches the minimum",
+          "[optimizer][rgmin][rigid]") {
+  const auto relaxed = [](const std::string &manifold, int frozen) {
+    Parameters params = ljParams(OptType::LBFGS, "rgmin");
+    ParametersLoadAccess::potential_options(params).potential =
+        PotType::MORSE_PT;
+    auto &opts = ParametersLoadAccess::optimizer_options(params);
+    opts.converged_force = 1e-4;
+    opts.xtsci.manifold = manifold;
+    Matter matter(eonc::helpers::sharePotential(
+                      eonc::helpers::makePotential(PotType::MORSE_PT, params)),
+                  params);
+    AtomMatrix x(4, 3);
+    x << 13.60, 13.45, 13.55, //
+        13.50, 11.50, 11.42,  //
+        11.55, 13.52, 11.60,  //
+        11.38, 11.47, 13.58;
+    matter.resize(4);
+    matter.setCell(Matrix3d::Identity() * 25.0);
+    for (long i = 0; i < 4; ++i) {
+      matter.setAtomicNr(i, 78);
+      matter.setMass(i, 195.084);
+      matter.setFixed(i, i < frozen);
+    }
+    matter.setPositions(x);
+    REQUIRE(matter.relax(/*quiet=*/true));
+    return matter.getPotentialEnergy();
+  };
+  const int frozen = GENERATE(0, 1, 2, 3);
+  const std::string manifold =
+      GENERATE(std::string("rigid_quotient"), std::string("mw_rigid"));
+  CAPTURE(frozen, manifold);
+  CHECK(relaxed(manifold, frozen) ==
+        Catch::Approx(relaxed("euclidean", frozen)).margin(1e-7));
+}
+
 #if RGMIN_ABI_VERSION_MINOR >= 32
 
 namespace {

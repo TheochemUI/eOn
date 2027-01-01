@@ -10,6 +10,7 @@
 ** https://github.com/TheochemUI/eOn
 */
 #include "eon/XtsciOptimizer.h"
+#include "eon/EonLogger.h"
 #include "eon/PairHessian.h"
 #include "eon/XtsciEindir.h"
 
@@ -289,6 +290,12 @@ double initial_step(rgmin_method_t method,
   return 0.1;
 }
 
+// The manifolds that take the shifts and turns of all atoms out of each step.
+bool is_rigid_manifold(const std::string &name) {
+  return name == "rigid_quotient" || name == "mw_rigid" || name == "sella" ||
+         name == "eckart" || name == "irc";
+}
+
 bool is_host_precon(const std::string &name) {
   return name == "pair" || name == "pair_abs" || name == "pair_full" ||
          name == "exp" || name == "c1" || name == "lindh" ||
@@ -343,9 +350,8 @@ bool XtsciOptimizer::usesWolfeLbfgs() const {
 #if RGMIN_ABI_VERSION_MINOR >= 45
   const auto &opts = m_optConfig.opts;
   return method_from_name(m_method) == RGMIN_LBFGS &&
-         m_objf->gradientMatchesEnergy() &&
-         opts.xtsci.manifold == "euclidean" && !opts.xtsci.highs &&
-         resolved_qn_step(opts) == "lbfgs" &&
+         m_objf->gradientMatchesEnergy() && m_manifold == "euclidean" &&
+         !opts.xtsci.highs && resolved_qn_step(opts) == "lbfgs" &&
          !is_host_precon(resolved_precon(opts));
 #else
   return false;
@@ -363,6 +369,15 @@ void XtsciOptimizer::ensureSolver(double a_maxMove) {
   const auto stamp = rgmin_abi_stamp();
   if (rgmin_abi_compatible(&stamp) == 0) {
     throw std::runtime_error("incompatible rgmin ABI");
+  }
+  // rgmin gets the free atoms only. With a frozen atom their common shifts and
+  // turns cost energy, and a step without them cannot reach the minimum.
+  m_manifold = m_optConfig.opts.xtsci.manifold;
+  if (is_rigid_manifold(m_manifold) && m_objf->rigidMotions().held) {
+    EONC_LOG_INFO("[Optimizer] Xtsci.manifold = {} is for structures without "
+                  "frozen atoms, so this run takes euclidean.",
+                  m_manifold);
+    m_manifold = "euclidean";
   }
   const auto &lbfgs = m_optConfig.opts.lbfgs;
   const rgmin_method_t method = method_from_name(m_method);
@@ -444,7 +459,7 @@ void XtsciOptimizer::ensureSolver(double a_maxMove) {
           "Xtsci.highs needs rgmin built with --features highs");
     }
   }
-  const auto &mani = m_optConfig.opts.xtsci.manifold;
+  const auto &mani = m_manifold;
   if (mani == "so3" && dim != 9) {
     throw std::runtime_error(
         "Xtsci.manifold=so3 needs length 9; a 3N cluster is "
@@ -455,9 +470,7 @@ void XtsciOptimizer::ensureSolver(double a_maxMove) {
         "Xtsci.manifold=se3 needs length 12; a 3N cluster is "
         "rigid_quotient (Sella R^{3N}/SE(3)), not an SE(3) prefix");
   }
-  if ((mani == "rigid_quotient" || mani == "mw_rigid" || mani == "sella" ||
-       mani == "eckart" || mani == "irc") &&
-      (dim < 6 || dim % 3 != 0)) {
+  if (is_rigid_manifold(mani) && (dim < 6 || dim % 3 != 0)) {
     throw std::runtime_error("Xtsci.manifold=" + mani +
                              " needs 3N Cartesians with N >= 2");
   }
@@ -481,8 +494,7 @@ void XtsciOptimizer::ensureSolver(double a_maxMove) {
   } else {
     rgmin_solver_set_manifold(m_solver, RGMIN_MANIFOLD_EUCLIDEAN);
   }
-  if (mani == "rigid_quotient" || mani == "mw_rigid" || mani == "sella" ||
-      mani == "eckart" || mani == "irc") {
+  if (is_rigid_manifold(mani)) {
     rgmin_solver_set_periodic(m_solver, m_objf->getPeriodic() ? 1 : 0);
   }
   if (resolved_precon(m_optConfig.opts) == kRgminExp &&

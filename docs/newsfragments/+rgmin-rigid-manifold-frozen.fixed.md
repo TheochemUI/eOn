@@ -1,0 +1,1 @@
+With frozen atoms, a minimization with the rgmin backend and `[Xtsci] manifold = rigid_quotient` or `mw_rigid` reaches the minimum. It took the common shifts and turns of the free atoms out of each step, also those that cost energy against the frozen ones, and used up its steps above the minimum. Such a run now takes `euclidean`, and eOn prints a line that says so.

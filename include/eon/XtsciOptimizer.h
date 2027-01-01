@@ -47,6 +47,8 @@ private:
   RigidRemoval m_rigid;
   RigidRemoval::Kind m_rigidKind{RigidRemoval::Kind::None};
   std::string m_method;
+  // [Xtsci] manifold, or euclidean when an atom is frozen. Set with m_solver.
+  std::string m_manifold;
   // Opaque rgmin session. L-BFGS pairs / NLCG directions live here.
   rgmin_solver_t *m_solver{nullptr};
   // Borrowed eindir objective. Null unless eindir-core is linked.

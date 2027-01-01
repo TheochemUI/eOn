@@ -2470,7 +2470,8 @@ class XtsciConfig(BaseModel):
     ``mw_rigid`` (Page-McIver / Sella IRC Eckart). ``sphere`` is
     \(S^{n-1}\), ``so3`` a row-major 9-vector, ``stiefel`` is
     \(\mathrm{St}(n,1)\), ``se3`` is rotation then translation
-    (length 12).
+    (length 12). With a frozen atom ``rigid_quotient`` and ``mw_rigid``
+    run as ``euclidean``.
     """
 
 
