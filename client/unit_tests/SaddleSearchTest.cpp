@@ -117,6 +117,52 @@ TEST_CASE_METHOD(SaddleSearchFixture,
 }
 
 TEST_CASE_METHOD(SaddleSearchFixture,
+                 "nonlocal abort measures motion across the cell edge",
+                 "[saddle_search][pbc]") {
+  auto &options = ParametersLoadAccess::saddle_search_options(params);
+  options.max_iterations = 1000;
+  options.nonlocal_count_abort = 1;
+  options.nonlocal_distance_abort = 5.0;
+  AtomMatrix mode = AtomMatrix::Zero(matter->numberOfAtoms(), 3);
+  mode(0, 0) = 1.0;
+  mode(0, 1) = -0.5;
+  mode.normalize();
+  const double reactantEnergy = matter->getPotentialEnergy();
+
+  // The same start with atom 0 on the corner of the cell.
+  const AtomMatrix start = matter->getPositions();
+  const AtomMatrix shift = start.row(0).replicate(matter->numberOfAtoms(), 1);
+  auto edge = std::make_shared<Matter>(*matter);
+  edge->setPositions(start - shift);
+  const AtomMatrix edgeStart = edge->getPositions();
+
+  MinModeSaddleSearch inside(matter, mode, reactantEnergy, params, pot);
+  REQUIRE(inside.run() == MinModeSaddleSearch::STATUS_GOOD);
+  MinModeSaddleSearch across(edge, mode, reactantEnergy, params, pot);
+  REQUIRE(across.run() == MinModeSaddleSearch::STATUS_GOOD);
+
+  // An atom did cross the edge, so its stored coordinate jumped by the cell.
+  const AtomMatrix jump = edge->getPositions() - edgeStart;
+  REQUIRE(jump.rowwise().norm().maxCoeff() > 50.0);
+  REQUIRE(edge->getPotentialEnergy() ==
+          Catch::Approx(matter->getPotentialEnergy()).margin(1e-4));
+  // The free cluster can turn as a whole from rounding alone, so compare its
+  // shape and not the positions.
+  for (int i = 0; i < matter->numberOfAtoms(); ++i) {
+    for (int j = 0; j < i; ++j) {
+      REQUIRE(edge->distance(i, j) ==
+              Catch::Approx(matter->distance(i, j)).margin(0.01));
+    }
+  }
+
+  // A real move past the limit still ends the search.
+  options.nonlocal_distance_abort = 0.01;
+  edge->setPositions(edgeStart);
+  MinModeSaddleSearch strict(edge, mode, reactantEnergy, params, pot);
+  REQUIRE(strict.run() == MinModeSaddleSearch::STATUS_NONLOCAL_ABORT);
+}
+
+TEST_CASE_METHOD(SaddleSearchFixture,
                  "MinModeSaddleSearch reports finite eigenvalue after run",
                  "[saddle_search]") {
   long nAtoms = matter->numberOfAtoms();

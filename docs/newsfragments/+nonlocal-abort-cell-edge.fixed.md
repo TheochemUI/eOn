@@ -1,0 +1,1 @@
+`nonlocal_count_abort` measures how far each atom moved with the minimum image. An atom that crossed the edge of the periodic cell counted as moved by the whole cell, so a saddle search with atoms on the edge could end with "Nonlocal abort" although every atom was still near its start.
