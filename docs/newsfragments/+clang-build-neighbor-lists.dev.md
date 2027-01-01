@@ -1,1 +1,0 @@
-The client compiles with clang on macOS again. The comparison of rotated structures put an atomic number of type `long` into a field of type `int`, which clang refuses. No released version has the fault.

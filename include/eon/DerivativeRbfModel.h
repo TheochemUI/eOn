@@ -9,6 +9,7 @@
 #include <nlohmann/json.hpp>
 #include <stdexcept>
 #include <vector>
+#include "eon/SafeMath.h"
 
 namespace eonc::tunneling {
 
@@ -244,12 +245,12 @@ private:
                 const std::vector<int> &inputOrder) const {
     const Eigen::VectorXd z =
         (q - sites_.row(site).transpose()).array() / scales_.array();
-    double value = std::exp(-.5 * z.squaredNorm());
+    double value = eonc::safemath::exp(-.5 * z.squaredNorm());
     for (Eigen::Index j = 0; j < dimension(); ++j) {
       const int input = inputOrder[static_cast<size_t>(j)];
       const int total =
           input + orders_[static_cast<size_t>(site)][static_cast<size_t>(j)];
-      value *= hermite(total, z[j]) / std::pow(scales_[j], total);
+      value *= hermite(total, z[j]) / eonc::safemath::pow(scales_[j], total);
       if (input % 2)
         value = -value;
     }

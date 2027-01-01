@@ -14,6 +14,7 @@
 #include "eon/ForceCallTimer.h"
 
 #include <cmath>
+#include "eon/SafeMath.h"
 
 namespace eonc {
 
@@ -64,7 +65,7 @@ int TADJob::dynamics() {
   highT = params.main_options().temperature;
   delta = params.tad_options().confidence;
   minmu = params.tad_options().min_prefactor;
-  factor = std::log(1.0 / delta) / minmu;
+  factor = eonc::safemath::log(1.0 / delta) / minmu;
   const auto clock = prdClock();
   StateCheckInterval = clock.state_check;
   RecordInterval = clock.record;
@@ -176,7 +177,7 @@ int TADJob::dynamics() {
       transitionTime_previous = transitionTime_current;
       barrier = crossing->getPotentialEnergy() - reactant->getPotentialEnergy();
       QUILL_LOG_DEBUG(log, "barrier= {:.3f}", barrier);
-      correctionFactor = std::exp(barrier / kB * (1.0 / lowT - 1.0 / highT));
+      correctionFactor = eonc::safemath::exp(barrier / kB * (1.0 / lowT - 1.0 / highT));
       correctedTime = transitionTime * correctionFactor;
       sumSimulatedTime += transitionTime;
       velocity = current->getVelocities();
@@ -188,7 +189,7 @@ int TADJob::dynamics() {
         *saddle = *crossing;
         *finalState = *finalStateTmp;
       }
-      stopTime = factor * std::pow(minCorrectedTime / factor, lowT / highT);
+      stopTime = factor * eonc::safemath::pow(minCorrectedTime / factor, lowT / highT);
       QUILL_LOG_DEBUG(
           log,
           "tranisitonTime= {:.3e} s, Barrier= {:.3f} eV, correctedTime= {:.3e} "

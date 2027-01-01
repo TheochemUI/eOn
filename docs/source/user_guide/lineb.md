@@ -135,8 +135,8 @@ is not free.
 The rate of a free molecule needs `molecular = true`. With `false` its
 translations and rotations count as vibrations of almost no frequency, and
 `log_rate_over_reactant` has no meaning. A linear molecule has two rotations,
-also when its atoms are a little off the line. Up to eOn 3.9.0 a third rotation
-took the place of a bend, and its rate was too low, for H + H₂ by a factor of 2
+also when its atoms are a little off the line. Up to eOn 3.10.0 a third rotation
+could take the place of a bend, and its rate was too low, for H + H₂ by a factor of 2
 with 8 beads and of up to 30 with 64.
 
 Set `endpoint_kappa` to a positive value for the fixed turning-surface force

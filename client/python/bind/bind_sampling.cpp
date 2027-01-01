@@ -35,6 +35,7 @@
 #include <string>
 #include <utility>
 #include <vector>
+#include "eon/SafeMath.h"
 
 namespace eonc::pybind {
 namespace nb = nanobind;
@@ -272,7 +273,7 @@ void bind_sampling(nb::module_ &m) {
           trial.relax(true);
           double Etrial = trial.getPotentialEnergy();
           double dE = Etrial - Ecur;
-          if (dE <= 0.0 || uni(rng) < std::exp(-dE / kT)) {
+          if (dE <= 0.0 || uni(rng) < eonc::safemath::exp(-dE / kT)) {
             *work = trial;
             Ecur = Etrial;
             if (Ecur < Ebest) {

@@ -162,7 +162,7 @@ int eonc::Prefactor::getPrefactors(const Parameters &parameters, Matter *min1,
     auto lnTwoSinh = [temp](double eigenvalue) {
       return safemath::log_two_sinh(temp * (std::sqrt(eigenvalue) / 10.18e-15));
     };
-    double lnPref1 = std::log(kB_T / h);
+    double lnPref1 = eonc::safemath::log(kB_T / h);
     double lnPref2 = lnPref1;
     for (int i = 0; i < min1Freqs.size(); i++) {
       lnPref1 += lnTwoSinh(min1Freqs[i]);
@@ -173,8 +173,8 @@ int eonc::Prefactor::getPrefactors(const Parameters &parameters, Matter *min1,
         lnPref2 -= saddleTerm;
       }
     }
-    pref1 = std::exp(lnPref1);
-    pref2 = std::exp(lnPref2);
+    pref1 = eonc::safemath::exp(lnPref1);
+    pref2 = eonc::safemath::exp(lnPref2);
   }
   EONC_LOG_DEBUG("[Prefactor] reactant to product prefactor: {:.3e}", pref1);
   EONC_LOG_DEBUG("[Prefactor] product to reactant prefactor: {:.3e}", pref2);

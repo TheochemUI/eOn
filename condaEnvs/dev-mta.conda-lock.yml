@@ -1791,9 +1791,10 @@ package:
   manager: pip
   platform: win-64
   dependencies:
-    pydantic: '>=2.0'
+    pydantic: '>=2.0 ; extra == ''pydantic'''
     typing-extensions: '>=4.0'
     rgpycrumbs: '>=1.10.4 ; extra == ''rgpycrumbs'''
+    rgconf: '>=0.6.0 ; extra == ''rgconf'''
   url: ./packages/eon-schema
   hash: {}
   category: main
@@ -2175,6 +2176,17 @@ package:
   url: https://files.pythonhosted.org/packages/42/06/8ba22ec32c74ac1be3baa26116e3c28bc0e76a5387476921d20b6fdade11/towncrier-25.8.0-py3-none-any.whl
   hash:
     sha256: b953d133d98f9aeae9084b56a3563fd2519dfc6ec33f61c9cd2c61ff243fb513
+  category: main
+  optional: false
+- name: readcon-db
+  version: 0.4.0
+  manager: pip
+  platform: win-64
+  dependencies:
+    readcon: '>=0.27.3,<0.28'
+  url: https://files.pythonhosted.org/packages/43/12/3454e5da00124fc012523ee9a92ea8cf19f32aa367935511c3db04903e7b/readcon_db-0.4.0-cp312-cp312-win_amd64.whl
+  hash:
+    sha256: d6bb8bc26847a62a982484b3c859654dd174cf774803512c8f7a136557b00b89
   category: main
   optional: false
 - name: mpmath
@@ -2629,17 +2641,6 @@ package:
     sha256: c268be55008f8f375d162642a20e393a890f72e900a8ee62b3e8fee1c8d1c282
   category: main
   optional: false
-- name: readcon
-  version: 0.27.4
-  manager: pip
-  platform: win-64
-  dependencies:
-    readcon-chemfiles: ==0.27.4 ; extra == 'chemfiles'
-  url: https://files.pythonhosted.org/packages/df/f9/bc9c97a61467b900028c7b43c6a53b3eecc78c7ab26523582455301d6306/readcon-0.27.4-cp312-cp312-win_amd64.whl
-  hash:
-    sha256: c963e0363501b04e151c87f1497d93ed5ebdf8456e4497b3644f3eef64b05860
-  category: main
-  optional: false
 - name: metatomic-ase
   version: 0.1.2
   manager: pip
@@ -2752,6 +2753,17 @@ package:
     sha256: 4ed1cacbdc298c220f1bd249ed5287caa16f34d44ef4e9c3d0cbad5b521545e7
   category: main
   optional: false
+- name: readcon
+  version: 0.27.4
+  manager: pip
+  platform: win-64
+  dependencies:
+    readcon-chemfiles: ==0.27.4 ; extra == 'chemfiles'
+  url: https://files.pythonhosted.org/packages/df/f9/bc9c97a61467b900028c7b43c6a53b3eecc78c7ab26523582455301d6306/readcon-0.27.4-cp312-cp312-win_amd64.whl
+  hash:
+    sha256: c963e0363501b04e151c87f1497d93ed5ebdf8456e4497b3644f3eef64b05860
+  category: main
+  optional: false
 - name: shellingham
   version: 1.5.4
   manager: pip
@@ -2760,17 +2772,6 @@ package:
   url: https://files.pythonhosted.org/packages/e0/f9/0595336914c5619e5f28a1fb793285925a8cd4b432c9da0a987836c7f822/shellingham-1.5.4-py2.py3-none-any.whl
   hash:
     sha256: 7ecfff8f2fd72616f7481040475a65b2bf8af90a56c89140852d1120324e8686
-  category: main
-  optional: false
-- name: readcon-db
-  version: 0.4.0
-  manager: pip
-  platform: win-64
-  dependencies:
-    readcon: '>=0.27.3,<0.28'
-  url: https://files.pythonhosted.org/packages/43/12/3454e5da00124fc012523ee9a92ea8cf19f32aa367935511c3db04903e7b/readcon_db-0.4.0-cp312-cp312-win_amd64.whl
-  hash:
-    sha256: d6bb8bc26847a62a982484b3c859654dd174cf774803512c8f7a136557b00b89
   category: main
   optional: false
 - name: omegaconf
@@ -4135,6 +4136,21 @@ package:
     sha256: 34bbfcb79f923ef0e3150dec71ef5ead4f7c77218ac66f03e8aa7f2456885f0d
   category: main
   optional: false
+- name: libclang
+  version: 20.1.8
+  manager: conda
+  platform: osx-arm64
+  dependencies:
+    __osx: '>=11.0'
+    libclang13 20.1.8 default_h618cd75_19: '*'
+    libcxx: '>=20.1.8'
+    libllvm20: '>=20.1.8,<20.2.0a0'
+  url: https://conda.anaconda.org/conda-forge/osx-arm64/libclang-20.1.8-default_h8a6bce8_19.conda
+  hash:
+    md5: 0067772505458bc39136f4f4d7270ec2
+    sha256: d14f3bffbfb65d45e88467680f6d6742ff152fab49fc36bad346217206042d76
+  category: main
+  optional: false
 - name: libclang-cpp18.1
   version: 18.1.8
   manager: conda
@@ -4161,6 +4177,20 @@ package:
   hash:
     md5: c51878b2e949dea908e46cf722ab2b95
     sha256: 1ff8f0081ea8e9f7e7507d5ba69e5520aa0891d0cb88d921c675c5db2198b75e
+  category: main
+  optional: false
+- name: libclang13
+  version: 20.1.8
+  manager: conda
+  platform: osx-arm64
+  dependencies:
+    __osx: '>=11.0'
+    libcxx: '>=20.1.8'
+    libllvm20: '>=20.1.8,<20.2.0a0'
+  url: https://conda.anaconda.org/conda-forge/osx-arm64/libclang13-20.1.8-default_h618cd75_19.conda
+  hash:
+    md5: 87f2f11f0975c3db48d0752aaf4e4948
+    sha256: fa0cdfe184fe7161028ae966d85a9f98e73bb17ae945966525d75b90b5d8fda6
   category: main
   optional: false
 - name: libcurl
@@ -4361,6 +4391,23 @@ package:
   hash:
     md5: 6a9bba912968fb782aa1e8cb180ca6cc
     sha256: e777446dc50c48ed59486f6a08419d59a03f01c5594154f19d182a2ce5a664f3
+  category: main
+  optional: false
+- name: libllvm20
+  version: 20.1.8
+  manager: conda
+  platform: osx-arm64
+  dependencies:
+    __osx: '>=11.0'
+    libcxx: '>=19'
+    libxml2: '*'
+    libxml2-16: '>=2.14.5'
+    libzlib: '>=1.3.1,<2.0a0'
+    zstd: '>=1.5.7,<1.6.0a0'
+  url: https://conda.anaconda.org/conda-forge/osx-arm64/libllvm20-20.1.8-h8e0c9ce_1.conda
+  hash:
+    md5: 717f1efdf0a0240255c7c34d55889d58
+    sha256: 6639cbbde4143b14b666db9dc33beddbf6772317a42d317c8c5162b9524bd24a
   category: main
   optional: false
 - name: libllvm21
@@ -5023,9 +5070,10 @@ package:
   manager: pip
   platform: osx-arm64
   dependencies:
-    pydantic: '>=2.0'
+    pydantic: '>=2.0 ; extra == ''pydantic'''
     typing-extensions: '>=4.0'
     rgpycrumbs: '>=1.10.4 ; extra == ''rgpycrumbs'''
+    rgconf: '>=0.6.0 ; extra == ''rgconf'''
   url: ./packages/eon-schema
   hash: {}
   category: main
@@ -5272,17 +5320,6 @@ package:
     sha256: 058c48ea504fe7fbbe7c932f778415243ef2df45b1ab869866f24efcc17f0538
   category: main
   optional: false
-- name: readcon-db
-  version: 0.4.0
-  manager: pip
-  platform: osx-arm64
-  dependencies:
-    readcon: '>=0.27.3,<0.28'
-  url: https://files.pythonhosted.org/packages/b0/fc/122a4b23581083515d9962c458864ed992251f851f57bebc68cafe9be6ee/readcon_db-0.4.0-cp312-cp312-macosx_11_0_arm64.whl
-  hash:
-    sha256: ca55d0824bfbfe03228efa306bf29743bf34975c6033d787e2085fa7721dadac
-  category: main
-  optional: false
 - name: jsonschema-specifications
   version: 2025.9.1
   manager: pip
@@ -5312,17 +5349,6 @@ package:
   url: https://files.pythonhosted.org/packages/42/06/8ba22ec32c74ac1be3baa26116e3c28bc0e76a5387476921d20b6fdade11/towncrier-25.8.0-py3-none-any.whl
   hash:
     sha256: b953d133d98f9aeae9084b56a3563fd2519dfc6ec33f61c9cd2c61ff243fb513
-  category: main
-  optional: false
-- name: readcon
-  version: 0.27.4
-  manager: pip
-  platform: osx-arm64
-  dependencies:
-    readcon-chemfiles: ==0.27.4 ; extra == 'chemfiles'
-  url: https://files.pythonhosted.org/packages/af/cc/e797985a8915a5d3f0f2c94a1a357f1c74a9bfc73f96b5e8da691e19fdd3/readcon-0.27.4-cp312-cp312-macosx_11_0_arm64.whl
-  hash:
-    sha256: 567ff5d061cdaf28b0a7a8bbb2d65e042f46c3f3118ba46ac3c81be210ef4008
   category: main
   optional: false
 - name: mpmath
@@ -5832,6 +5858,28 @@ package:
   url: https://files.pythonhosted.org/packages/aa/32/9c2e8ccb57c01111e0fd091f236c7b371c1bccea0fa85247ac55b1e2b6b6/pydantic_core-2.41.5-cp312-cp312-macosx_11_0_arm64.whl
   hash:
     sha256: 070259a8818988b9a84a449a2a7337c7f430a22acc0859c6b110aa7212a6d9c0
+  category: main
+  optional: false
+- name: readcon
+  version: 0.27.4
+  manager: pip
+  platform: osx-arm64
+  dependencies:
+    readcon-chemfiles: ==0.27.4 ; extra == 'chemfiles'
+  url: https://files.pythonhosted.org/packages/af/cc/e797985a8915a5d3f0f2c94a1a357f1c74a9bfc73f96b5e8da691e19fdd3/readcon-0.27.4-cp312-cp312-macosx_11_0_arm64.whl
+  hash:
+    sha256: 567ff5d061cdaf28b0a7a8bbb2d65e042f46c3f3118ba46ac3c81be210ef4008
+  category: main
+  optional: false
+- name: readcon-db
+  version: 0.4.0
+  manager: pip
+  platform: osx-arm64
+  dependencies:
+    readcon: '>=0.27.3,<0.28'
+  url: https://files.pythonhosted.org/packages/b0/fc/122a4b23581083515d9962c458864ed992251f851f57bebc68cafe9be6ee/readcon_db-0.4.0-cp312-cp312-macosx_11_0_arm64.whl
+  hash:
+    sha256: ca55d0824bfbfe03228efa306bf29743bf34975c6033d787e2085fa7721dadac
   category: main
   optional: false
 - name: metatensor-core
@@ -6585,6 +6633,22 @@ package:
     sha256: e19632b3939ba222a59221149c211c61cec6da58478d98a3554e73de9212d87d
   category: main
   optional: false
+- name: libclang
+  version: 20.1.8
+  manager: conda
+  platform: linux-64
+  dependencies:
+    __glibc: '>=2.17,<3.0.a0'
+    libclang13 20.1.8 default_h30a1eae_19: '*'
+    libgcc: '>=15'
+    libllvm20: '>=20.1.8,<20.2.0a0'
+    libstdcxx: '>=15'
+  url: https://conda.anaconda.org/conda-forge/linux-64/libclang-20.1.8-default_hc302687_19.conda
+  hash:
+    md5: b6ec16f0f9e319d7d4e9be6412659e15
+    sha256: dcf1c9adf8a09dfcb2c0735f792ec975c914493058c6662b33cbfb534417f966
+  category: main
+  optional: false
 - name: libclang-cpp21.1
   version: 21.1.7
   manager: conda
@@ -6598,6 +6662,21 @@ package:
   hash:
     md5: e0015b7d1873038a184e073c0d87bdd5
     sha256: 8408e8b7dc4ac90bc011f76732277e6567645258c201a67803afd4804e9b5cd5
+  category: main
+  optional: false
+- name: libclang13
+  version: 20.1.8
+  manager: conda
+  platform: linux-64
+  dependencies:
+    __glibc: '>=2.17,<3.0.a0'
+    libgcc: '>=15'
+    libllvm20: '>=20.1.8,<20.2.0a0'
+    libstdcxx: '>=15'
+  url: https://conda.anaconda.org/conda-forge/linux-64/libclang13-20.1.8-default_h30a1eae_19.conda
+  hash:
+    md5: a6995107bc7b3102bc7199bc3fba3b13
+    sha256: adc29546aa198d0b478dab33b75fae7769b84b364c9bb70f4f5bca501f341761
   category: main
   optional: false
 - name: libcurl
@@ -6756,6 +6835,24 @@ package:
   hash:
     md5: fdb92553331cd54ed58ade89b43cf97b
     sha256: 8243684990d44a70b4655caac3585f09d6567877ac348be2a9131b329ccf8ed5
+  category: main
+  optional: false
+- name: libllvm20
+  version: 20.1.8
+  manager: conda
+  platform: linux-64
+  dependencies:
+    __glibc: '>=2.17,<3.0.a0'
+    libgcc: '>=14'
+    libstdcxx: '>=14'
+    libxml2: '*'
+    libxml2-16: '>=2.14.5'
+    libzlib: '>=1.3.1,<2.0a0'
+    zstd: '>=1.5.7,<1.6.0a0'
+  url: https://conda.anaconda.org/conda-forge/linux-64/libllvm20-20.1.8-hf7376ad_1.conda
+  hash:
+    md5: eafa8fd1dfc9a107fe62f7f12cabbc9c
+    sha256: bd2981488f63afbc234f6c7759f8363c63faf38dd0f4e64f48ef5a06541c12b4
   category: main
   optional: false
 - name: libllvm21
@@ -8046,9 +8143,10 @@ package:
   manager: pip
   platform: linux-64
   dependencies:
-    pydantic: '>=2.0'
+    pydantic: '>=2.0 ; extra == ''pydantic'''
     typing-extensions: '>=4.0'
     rgpycrumbs: '>=1.10.4 ; extra == ''rgpycrumbs'''
+    rgconf: '>=0.6.0 ; extra == ''rgconf'''
   url: ./packages/eon-schema
   hash: {}
   category: main
@@ -8162,17 +8260,6 @@ package:
   url: https://files.pythonhosted.org/packages/04/4b/29cac41a4d98d144bf5f6d33995617b185d14b22401f75ca86f384e87ff1/h11-0.16.0-py3-none-any.whl
   hash:
     sha256: 63cf8bbe7522de3bf65932fda1d9c2772064ffb3dae62d55932da54b31cb6c86
-  category: main
-  optional: false
-- name: readcon
-  version: 0.27.4
-  manager: pip
-  platform: linux-64
-  dependencies:
-    readcon-chemfiles: ==0.27.4 ; extra == 'chemfiles'
-  url: https://files.pythonhosted.org/packages/f5/0f/66e0d16c4078fb7c500a97a84324d557f79870887df9c98119d3e1233357/readcon-0.27.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
-  hash:
-    sha256: 535800d1c3076e3e1a64ec4c5cd36fa29c02e5fbe0b216536795d739a84df5f6
   category: main
   optional: false
 - name: pydantic-core
@@ -8404,6 +8491,17 @@ package:
   url: https://files.pythonhosted.org/packages/43/e3/7d92a15f894aa0c9c4b49b8ee9ac9850d6e63b03c9c32c0367a13ae62209/mpmath-1.3.0-py3-none-any.whl
   hash:
     sha256: a0b2b9fe80bbcd81a6647ff13108738cfb482d481d826cc0e02f5b35e5c88d2c
+  category: main
+  optional: false
+- name: readcon-db
+  version: 0.4.0
+  manager: pip
+  platform: linux-64
+  dependencies:
+    readcon: '>=0.27.3,<0.28'
+  url: https://files.pythonhosted.org/packages/4c/43/cc26294a05eb9a78476342735ac30f30fb5a79493512d5e450ae2d25f766/readcon_db-0.4.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
+  hash:
+    sha256: bfb0a789073f76a2b564824b7f1ef91af9190a6c8a7d2ad100b4685389ace1c5
   category: main
   optional: false
 - name: pillow
@@ -8638,17 +8736,6 @@ package:
   url: https://files.pythonhosted.org/packages/70/90/6d240beb0f24b74371762873e9b7f499f1e02166a2d9c5801f4dbf8fa12e/kiwisolver-1.4.9-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
   hash:
     sha256: f6008a4919fdbc0b0097089f67a1eb55d950ed7e90ce2cc3e640abadd2757a04
-  category: main
-  optional: false
-- name: readcon-db
-  version: 0.4.0
-  manager: pip
-  platform: linux-64
-  dependencies:
-    readcon: '>=0.27.3,<0.28'
-  url: https://files.pythonhosted.org/packages/4c/43/cc26294a05eb9a78476342735ac30f30fb5a79493512d5e450ae2d25f766/readcon_db-0.4.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
-  hash:
-    sha256: bfb0a789073f76a2b564824b7f1ef91af9190a6c8a7d2ad100b4685389ace1c5
   category: main
   optional: false
 - name: annotated-types
@@ -9050,6 +9137,17 @@ package:
   url: https://files.pythonhosted.org/packages/ec/57/56b9bcc3c9c6a792fcbaf139543cee77261f3651ca9da0c93f5c1221264b/python_dateutil-2.9.0.post0-py2.py3-none-any.whl
   hash:
     sha256: a8b2bc7bffae282281c8140a97d3aa9c14da0b136dfe83f850eea9a5f7470427
+  category: main
+  optional: false
+- name: readcon
+  version: 0.27.4
+  manager: pip
+  platform: linux-64
+  dependencies:
+    readcon-chemfiles: ==0.27.4 ; extra == 'chemfiles'
+  url: https://files.pythonhosted.org/packages/f5/0f/66e0d16c4078fb7c500a97a84324d557f79870887df9c98119d3e1233357/readcon-0.27.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
+  hash:
+    sha256: 535800d1c3076e3e1a64ec4c5cd36fa29c02e5fbe0b216536795d739a84df5f6
   category: main
   optional: false
 - name: metatomic-torch

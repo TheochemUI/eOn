@@ -809,12 +809,12 @@ IoStatus con2matter(Matter &m, const readcon::ConFrame &frame,
 
       Matrix3d cell = Matrix3d::Zero();
       cell(0, 0) = 1.0;
-      cell(1, 0) = cos(gamma);
-      cell(1, 1) = sin(gamma);
-      cell(2, 0) = cos(beta);
-      cell(2, 1) = (cos(alpha) - cell(1, 0) * cell(2, 0)) / cell(1, 1);
-      cell(2, 2) = eonc::safemath::safe_sqrt(1.0 - pow(cell(2, 0), 2) -
-                                             pow(cell(2, 1), 2));
+      cell(1, 0) = eonc::safemath::cos(gamma);
+      cell(1, 1) = eonc::safemath::sin(gamma);
+      cell(2, 0) = eonc::safemath::cos(beta);
+      cell(2, 1) = (eonc::safemath::cos(alpha) - cell(1, 0) * cell(2, 0)) / cell(1, 1);
+      cell(2, 2) = eonc::safemath::safe_sqrt(1.0 - eonc::safemath::pow(cell(2, 0), 2) -
+                                             eonc::safemath::pow(cell(2, 1), 2));
 
       cell(0, 0) *= lengths[0];
       cell(1, 0) *= lengths[1];

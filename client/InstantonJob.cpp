@@ -41,6 +41,7 @@
 #include <stdexcept>
 #include <string>
 #include <vector>
+#include "eon/SafeMath.h"
 
 namespace eonc {
 
@@ -674,7 +675,7 @@ runRate(const Parameters &params, const std::shared_ptr<Potential> &pot,
   table << std::setprecision(10);
   table.flush();
   returnFiles.push_back(tableFile);
-  const double logSecond = std::log(tunneling::kTimeUnitSeconds);
+  const double logSecond = eonc::safemath::log(tunneling::kTimeUnitSeconds);
   const double nan = std::numeric_limits<double>::quiet_NaN();
   auto wkbAt = [&](double beta) {
     if (physicalModel)
@@ -744,14 +745,14 @@ runRate(const Parameters &params, const std::shared_ptr<Potential> &pot,
               (physicalModel
                    ? 0.0
                    : tunneling::logRotationalRatio({qSaddle}, freeBodies));
-          const double logPar = logQhtst + std::log(factor);
+          const double logPar = logQhtst + eonc::safemath::log(factor);
           const double logPerSecond = logPar - logSecond;
           if (!std::isfinite(logPerSecond) ||
-              logPerSecond > std::log(std::numeric_limits<double>::max())) {
+              logPerSecond > eonc::safemath::log(std::numeric_limits<double>::max())) {
             throw std::runtime_error(
                 "instanton: non-finite parabolic rate; no rate is recorded");
           }
-          const double kPar = std::exp(logPerSecond);
+          const double kPar = eonc::safemath::exp(logPerSecond);
           EONC_LOG_INFO("[Instanton] {:.4g} K is above the crossover {:.4g} "
                         "K; parabolic factor {:.6g}, ln(k s) = {:.4f}",
                         temperature, tc, factor, logPar - logSecond);
@@ -1090,7 +1091,7 @@ runRate(const Parameters &params, const std::shared_ptr<Potential> &pot,
       files.push_back(name.str());
     }
     if (!inst.beads.empty()) {
-      const double spring = 1 / std::pow(inst.betaN * tunneling::kHbar, 2);
+      const double spring = 1 / eonc::safemath::pow(inst.betaN * tunneling::kHbar, 2);
       const auto fullRing = physicalModel
                                 ? physicalModel->reconstruct(inst.beads, spring)
                                 : inst.beads;
@@ -1155,7 +1156,7 @@ runRate(const Parameters &params, const std::shared_ptr<Potential> &pot,
           last ? "instanton_centroid.con"
                : "instanton_centroid_" +
                      files.back().substr(std::string("instanton_").size());
-      const double spring = 1 / std::pow(inst.betaN * tunneling::kHbar, 2);
+      const double spring = 1 / eonc::safemath::pow(inst.betaN * tunneling::kHbar, 2);
       const auto fullRing = physicalModel
                                 ? physicalModel->reconstruct(inst.beads, spring)
                                 : inst.beads;
@@ -1516,7 +1517,7 @@ std::vector<std::string> InstantonJob::run(void) {
       if (splitOk) {
         meta.scalars.push_back({"tunnel_splitting_instanton", inst.delta0});
         meta.scalars.push_back(
-            {"tls_energy_instanton", std::hypot(asymmetryZpe, inst.delta0)});
+            {"tls_energy_instanton", eonc::safemath::hypot(asymmetryZpe, inst.delta0)});
         meta.scalars.push_back({"instanton_zero_mode", inst.zeroMode});
         meta.scalars.push_back(
             {"instanton_mode_separation", inst.modeSeparation});
@@ -1557,7 +1558,7 @@ std::vector<std::string> InstantonJob::run(void) {
   if (splitOk) {
     env.extras.emplace_back("tunnel_splitting_instanton", inst.delta0);
     env.extras.emplace_back("tls_energy_instanton",
-                            std::hypot(asymmetryZpe, inst.delta0));
+                            eonc::safemath::hypot(asymmetryZpe, inst.delta0));
     env.extras.emplace_back("instanton_mode_separation", inst.modeSeparation);
   }
   env.writeResultsDat(resultsFile);

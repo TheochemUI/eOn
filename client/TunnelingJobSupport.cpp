@@ -22,6 +22,7 @@
 #include <cmath>
 #include <limits>
 #include <stdexcept>
+#include "eon/SafeMath.h"
 
 namespace eonc {
 namespace {
@@ -691,7 +692,7 @@ void TunnelingJobContext::findRotationZeroModes(const VectorXd &q) {
   for (long i = 0; i < freedom; ++i) {
     // Any start with a component off the generators reaches the softest
     // vibration; this one is deterministic.
-    seed(i) = std::sin(static_cast<double>(i + 1));
+    seed(i) = eonc::safemath::sin(static_cast<double>(i + 1));
   }
   const double softest = lowestMode(product, seed, span).curvature;
   for (int c = 0; c < 3; ++c) {

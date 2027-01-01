@@ -299,7 +299,7 @@ runAfterInstanton(const Parameters &params, Potential &pot,
 
   std::vector<double> sorted = temperatures;
   std::sort(sorted.begin(), sorted.end(), std::greater<>());
-  const double logSecond = std::log(tunneling::kTimeUnitSeconds);
+  const double logSecond = eonc::safemath::log(tunneling::kTimeUnitSeconds);
   for (size_t ti = 0; ti < sorted.size(); ++ti) {
     const double t = sorted[ti];
     const bool last = ti + 1 == sorted.size();
@@ -341,9 +341,9 @@ runAfterInstanton(const Parameters &params, Potential &pot,
       ro.seed = seed;
       kappa = recrossing(pot, c, ro);
       if (kappa.plateau > 0.0) {
-        lnRpmd = lnPerSecond + std::log(kappa.plateau);
+        lnRpmd = lnPerSecond + eonc::safemath::log(kappa.plateau);
         lnRpmdError =
-            std::hypot(r.logRateError, kappa.plateauError / kappa.plateau);
+            eonc::safemath::hypot(r.logRateError, kappa.plateauError / kappa.plateau);
       } else {
         EONC_LOG_WARNING("[Instanton] piqtst {:.4g} K: the transmission "
                          "factor {:.4g} +- {:.2g} is not positive; ln k_RPMD "
@@ -463,13 +463,13 @@ runAfterInstanton(const Parameters &params, Potential &pot,
     extras.emplace_back("piqtst_first_plane_kT", r.firstPlaneHeight);
     extras.emplace_back("barrier_piqtst", r.barrier);
     extras.emplace_back("barrier_piqtst_error", r.barrierError);
-    extras.emplace_back("rate_piqtst", std::exp(lnPerSecond));
+    extras.emplace_back("rate_piqtst", eonc::safemath::exp(lnPerSecond));
     extras.emplace_back("rate_piqtst_log", lnPerSecond);
     extras.emplace_back("rate_piqtst_log_error", r.logRateError);
     if (kappaOn) {
       extras.emplace_back("piqtst_kappa", kappa.plateau);
       extras.emplace_back("piqtst_kappa_error", kappa.plateauError);
-      extras.emplace_back("rate_rpmd", std::exp(lnRpmd));
+      extras.emplace_back("rate_rpmd", eonc::safemath::exp(lnRpmd));
       extras.emplace_back("rate_rpmd_log", lnRpmd);
       extras.emplace_back("rate_rpmd_log_error", lnRpmdError);
     }

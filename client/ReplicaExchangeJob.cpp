@@ -124,13 +124,13 @@ ReplicaExchangeJob::runFromMatter(std::shared_ptr<Matter> initial) {
     }
   } else if (params.replica_exchange_options().temperature_distribution ==
              "exponential") {
-    double kTemp = std::log(params.replica_exchange_options().temperature_high /
+    double kTemp = eonc::safemath::log(params.replica_exchange_options().temperature_high /
                             params.replica_exchange_options().temperature_low) /
                    static_cast<double>(nReplicas - 1);
     for (long i = 0; i < nReplicas; i++) {
       replicaTemperature[i] =
           params.replica_exchange_options().temperature_low *
-          std::exp(kTemp * static_cast<double>(i));
+          eonc::safemath::exp(kTemp * static_cast<double>(i));
       replicaDynamics[i]->setTemperature(replicaTemperature[i]);
       replicaDynamics[i]->setThermalVelocity();
       QUILL_LOG_DEBUG(log, "replica: {} temperature {:.0f}", i + 1,
@@ -185,7 +185,7 @@ ReplicaExchangeJob::runFromMatter(std::shared_ptr<Matter> initial) {
         double kbTLow = kB * replicaTemperature[i];
         double kbTHigh = kB * replicaTemperature[i + 1];
         double pAcc =
-            std::min(1.0, std::exp((energyHigh - energyLow) *
+            std::min(1.0, eonc::safemath::exp((energyHigh - energyLow) *
                                    (eonc::safemath::safe_recip(kbTHigh, 0.0) -
                                     eonc::safemath::safe_recip(kbTLow, 0.0))));
         double rnd = eonc::rng::randomDouble();

@@ -49,7 +49,7 @@ double atanRatioOrHalfPi(double num, double denom) {
     }
     return std::copysign(eonc::helpers::pi * 0.5, num);
   }
-  return std::atan(num / denom);
+  return eonc::safemath::atan(num / denom);
 }
 
 } // namespace
@@ -303,8 +303,8 @@ void Dimer::determineRotationalPlane(const AtomMatrix &rotationalForce,
 void Dimer::rotate(double rotationAngle) {
   statsAngle += rotationAngle;
 
-  double cosA = std::cos(rotationAngle);
-  double sinA = std::sin(rotationAngle);
+  double cosA = eonc::safemath::cos(rotationAngle);
+  double sinA = eonc::safemath::sin(rotationAngle);
 
   AtomMatrix newDirection =
       (direction * cosA + rotationalPlane * sinA).array() *

@@ -24,6 +24,7 @@
 #include <stdexcept>
 #include <string>
 #include <utility>
+#include "eon/SafeMath.h"
 
 namespace eonc::tunneling {
 
@@ -739,21 +740,21 @@ PeriodEstimate periodEstimate(const LineIntegralPath &path, double tolerance) {
   const CubicVectorPath coordinates(path.images);
   const HermiteEnergy energy = energySpline(path, coordinates);
   const auto integrand = [&](double theta) {
-    const double sine = std::sin(theta);
+    const double sine = eonc::safemath::sin(theta);
     const double s = coordinates.length() * sine * sine;
     const double excess = energy.value(s) - path.energy;
     if (!(excess > 0.0)) {
       throw std::runtime_error(
           "cubic path energy does not remain above the turning contour");
     }
-    const double jacobian = coordinates.length() * std::sin(2.0 * theta);
+    const double jacobian = coordinates.length() * eonc::safemath::sin(2.0 * theta);
     return jacobian * coordinates.derivative(s).norm() /
            std::sqrt(2.0 * excess);
   };
   std::vector<double> thetaBoundaries;
   thetaBoundaries.reserve(coordinates.coordinate().size());
   for (double s : coordinates.coordinate()) {
-    thetaBoundaries.push_back(std::asin(std::sqrt(s / coordinates.length())));
+    thetaBoundaries.push_back(eonc::safemath::asin(std::sqrt(s / coordinates.length())));
   }
   const std::vector<TimeInterval> quadrature =
       timeQuadrature(integrand, thetaBoundaries, 0.5 * tolerance);
@@ -987,21 +988,21 @@ LineIntegralOrbit lineIntegralOrbit(const LineIntegralPath &path, long replicas,
   const CubicVectorPath coordinates(path.images);
   const HermiteEnergy energy = energySpline(path, coordinates);
   const auto integrand = [&](double theta) {
-    const double sine = std::sin(theta);
+    const double sine = eonc::safemath::sin(theta);
     const double s = coordinates.length() * sine * sine;
     const double excess = energy.value(s) - path.energy;
     if (!(excess > 0.0)) {
       throw std::runtime_error(
           "cubic path energy does not remain above the turning contour");
     }
-    const double jacobian = coordinates.length() * std::sin(2.0 * theta);
+    const double jacobian = coordinates.length() * eonc::safemath::sin(2.0 * theta);
     return jacobian * coordinates.derivative(s).norm() /
            std::sqrt(2.0 * excess);
   };
   std::vector<double> thetaBoundaries;
   thetaBoundaries.reserve(coordinates.coordinate().size());
   for (double s : coordinates.coordinate()) {
-    thetaBoundaries.push_back(std::asin(std::sqrt(s / coordinates.length())));
+    thetaBoundaries.push_back(eonc::safemath::asin(std::sqrt(s / coordinates.length())));
   }
   const std::vector<TimeInterval> quadrature =
       timeQuadrature(integrand, thetaBoundaries, 0.5 * periodTolerance);
@@ -1055,7 +1056,7 @@ LineIntegralOrbit lineIntegralOrbit(const LineIntegralPath &path, long replicas,
         elapsed += interval.integral;
       }
     }
-    const double sine = std::sin(theta);
+    const double sine = eonc::safemath::sin(theta);
     const double s = coordinates.length() * sine * sine;
     orbit.coordinate.push_back(s);
     orbit.replicas.push_back(coordinates.value(s));
@@ -1113,7 +1114,7 @@ RateInstanton hqtstRate(const LineIntegralOrbit &orbit,
   const double c = 1.0 / (bnh * bnh);
   std::vector<double> frequencies(static_cast<size_t>(replicas));
   for (long k = 0; k < replicas; ++k) {
-    const double s = std::sin(std::numbers::pi * static_cast<double>(k) /
+    const double s = eonc::safemath::sin(std::numbers::pi * static_cast<double>(k) /
                               static_cast<double>(replicas));
     frequencies[static_cast<size_t>(k)] = 4.0 * c * s * s;
   }
@@ -1159,11 +1160,11 @@ RateInstanton hqtstRate(const LineIntegralOrbit &orbit,
 
   const long nDrop = 1 + rigidModes;
   const double logProd =
-      static_cast<double>(replicas * freedom - nDrop) * std::log(bnh) +
+      static_cast<double>(replicas * freedom - nDrop) * eonc::safemath::log(bnh) +
       0.5 * ring.value;
   result.logRateTimesZr =
-      -std::log(bnh) +
-      0.5 * std::log(result.bN /
+      -eonc::safemath::log(bnh) +
+      0.5 * eonc::safemath::log(result.bN /
                      (2.0 * std::numbers::pi * result.betaN * kHbar * kHbar)) -
       logProd - result.betaN * result.ringPotential;
   // The rigid modes leave the centroid (k = 0) factor, as the ring's own
@@ -1171,22 +1172,22 @@ RateInstanton hqtstRate(const LineIntegralOrbit &orbit,
   // k > 0.
   double rigidFree = 0.0;
   for (long k = 1; k < replicas; ++k) {
-    rigidFree += std::log(frequencies[static_cast<size_t>(k)]);
+    rigidFree += eonc::safemath::log(frequencies[static_cast<size_t>(k)]);
   }
   result.logZr =
       -result.beta * reactantEnergy -
-      static_cast<double>(replicas * freedom - rigidModes) * std::log(bnh) -
+      static_cast<double>(replicas * freedom - rigidModes) * eonc::safemath::log(bnh) -
       0.5 * (well.value + static_cast<double>(rigidModes) * rigidFree);
   result.logRate = result.logRateTimesZr - result.logZr;
   if (!std::isfinite(result.logRate)) {
     throw std::runtime_error("HQTST log rate is not finite");
   }
-  result.rate = std::exp(result.logRate) / kTimeUnitSeconds;
+  result.rate = eonc::safemath::exp(result.logRate) / kTimeUnitSeconds;
   if (!std::isfinite(result.rate)) {
     throw std::runtime_error("HQTST rate is not finite");
   }
   result.effectiveBarrier =
-      -std::log(2.0 * std::numbers::pi * kHbar * result.beta) / result.beta -
+      -eonc::safemath::log(2.0 * std::numbers::pi * kHbar * result.beta) / result.beta -
       result.logRate / result.beta;
   result.logRateError = 0.5 * (ring.error() + well.error());
   result.converged = result.negativeModes == 1 &&
