@@ -433,6 +433,28 @@ VectorXd Matter::getPositionsFreeV() const {
   return VectorXd::Map(getPositionsFree().data(), 3 * numberOfFreeAtoms());
 }
 
+VectorXd Matter::getPositionsFixedV() const {
+  VectorXd out(3 * numberOfFixedAtoms());
+  Eigen::Index at = 0;
+  for (long i = 0; i < nAtoms; ++i) {
+    if (getFixed(i)) {
+      out.segment<3>(at) = impl_->positions.row(i).transpose();
+      at += 3;
+    }
+  }
+  return out;
+}
+
+VectorXd Matter::getFreeMaskFreeV() const {
+  const AtomMatrix mask = getFree();
+  VectorXd out(3 * static_cast<Eigen::Index>(freeIndices.size()));
+  for (size_t j = 0; j < freeIndices.size(); ++j) {
+    out.segment<3>(3 * static_cast<Eigen::Index>(j)) =
+        mask.row(freeIndices[j]).transpose();
+  }
+  return out;
+}
+
 // update Matter with the new positions of the free atoms given in array 'pos'
 void Matter::setPositions(const AtomMatrix &pos) {
   if (pos.rows() != nAtoms) {

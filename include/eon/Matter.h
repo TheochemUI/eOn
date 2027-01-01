@@ -158,6 +158,10 @@ public:
   AtomMatrix
   getPositionsFree() const; // return coordinates of free atoms in array pos
   VectorXd getPositionsFreeV() const;
+  // the atoms that getPositionsFreeV leaves out
+  VectorXd getPositionsFixedV() const;
+  // one per entry of getPositionsFreeV, zero for a frozen axis
+  VectorXd getFreeMaskFreeV() const;
   void
   setPositions(const AtomMatrix &pos); // update Matter with the new positions
                                        // of the free atoms given in array pos

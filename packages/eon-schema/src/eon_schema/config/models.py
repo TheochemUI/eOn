@@ -2291,7 +2291,7 @@ class LBFGSConfig(BaseModel):
     )
     lbfgs_step: Literal["lbfgs", "newton", "rfo"] = Field(
         default="lbfgs",
-        description="lbfgs is the two-loop direction. newton is Levenberg-shifted H^{-1} g. rfo is Banerjee/Baker rational function optimization.",
+        description="lbfgs is the two-loop direction. newton divides the gradient along each mode of the pair Hessian by the size of its curvature. rfo is Banerjee/Baker rational function optimization.",
     )
     lbfgs_h0: Literal["sy_yy", "ss_sy", "adaptive"] = Field(
         default="sy_yy",
@@ -2323,7 +2323,7 @@ class LBFGSConfig(BaseModel):
     )
     lbfgs_precon_rcut: float = Field(
         default=0.0,
-        description="Pair-preconditioner cutoff. 0 means 2 r_nn.",
+        description="Pair-preconditioner cutoff. 0 means 2.5 r_nn, and 2 r_nn for rgmin_exp.",
     )
 
 
@@ -2470,7 +2470,8 @@ class XtsciConfig(BaseModel):
     ``mw_rigid`` (Page-McIver / Sella IRC Eckart). ``sphere`` is
     \(S^{n-1}\), ``so3`` a row-major 9-vector, ``stiefel`` is
     \(\mathrm{St}(n,1)\), ``se3`` is rotation then translation
-    (length 12).
+    (length 12). With a frozen atom ``rigid_quotient`` and ``mw_rigid``
+    run as ``euclidean``.
     """
 
 

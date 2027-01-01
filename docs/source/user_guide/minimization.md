@@ -111,11 +111,16 @@ Further L-BFGS knobs, all optional and off by default:
   estimated Hessian (doi:10.1007/BF00554788). `swart` is the
   Swart-Bickelhaupt strong/weak screen of Lindh
   (doi:10.1002/qua.21049). All four are host Cartesian matrices;
-  `[Xtsci] precon` takes the same tokens.
+  `[Xtsci] precon` takes the same tokens. Frozen atoms have no rows in
+  these matrices, but they count as neighbours of the free atoms.
+- `lbfgs_step = newton` or `rfo` takes the step from that matrix instead of
+  the two-loop recursion, without `rgmin`. Use it with
+  `lbfgs_precon = pair_full` and LJ or Morse_Pt. Along a direction in which
+  the energy curves down the step uses the size of the curvature, so it still
+  goes downhill.
 
-Newton and RFO are not L-BFGS. They live in
-[rgmin](https://github.com/OmniPotentRPC/rgmin) (formerly xtsci-optimize) as
-`Method::Newton`. Build eOn against rgmin (`-Dwith_rgmin=enabled`, see
+[rgmin](https://github.com/OmniPotentRPC/rgmin) (formerly xtsci-optimize) has
+Newton and RFO minimizers of its own. Build eOn against rgmin (`-Dwith_rgmin=enabled`, see
 <project:optimizer.md>) and select them from the INI:
 
 ```{code-block} ini

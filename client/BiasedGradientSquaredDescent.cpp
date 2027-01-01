@@ -81,6 +81,10 @@ public:
 
   void setPositions(const VectorXd &x) { matter.setPositionsFreeV(x); }
   VectorXd getPositions() { return matter.getPositionsFreeV(); }
+  VectorXd getFixedPositions() const override {
+    return matter.getPositionsFixedV();
+  }
+  VectorXd getFreeMask() const override { return matter.getFreeMaskFreeV(); }
   int degreesOfFreedom() { return 3 * matter.numberOfFreeAtoms(); }
   bool isConverged() { return isConvergedH() && isConvergedV(); }
   bool isConvergedH() {

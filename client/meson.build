@@ -2892,6 +2892,7 @@ if get_option('with_tests')
         ['test_extpot', 'ExtPotTest.cpp', 'extpot'],
         ['test_proj_rot_trans', 'ProjectOutRotTransTest.cpp', ''],
         ['test_rigid_motions', 'RigidMotionsTest.cpp', ''],
+        ['test_pair_hessian', 'PairHessianTest.cpp', ''],
         ['test_epicenters', 'EpiCentersTest.cpp', 'Pt_Heptamer_FrozenLayers'],
         ['test_storage_order', 'StorageOrderTest.cpp', ''],
         ['test_for_each_image', 'ForEachImageTest.cpp', ''],

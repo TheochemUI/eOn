@@ -446,6 +446,10 @@ public:
   }
   void setPositions(const VectorXd &x) { m_matter.setPositionsFreeV(x); }
   VectorXd getPositions() { return m_matter.getPositionsFreeV(); }
+  VectorXd getFixedPositions() const override {
+    return m_matter.getPositionsFixedV();
+  }
+  VectorXd getFreeMask() const override { return m_matter.getFreeMaskFreeV(); }
   int degreesOfFreedom() { return 3 * m_matter.numberOfFreeAtoms(); }
   bool isConverged() {
     return getConvergence() < params.optimizer_options().converged_force;

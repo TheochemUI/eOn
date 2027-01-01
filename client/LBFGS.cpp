@@ -116,16 +116,26 @@ Eigen::VectorXd LBFGS::hessianStep(double a_maxMove,
   m_rigid.prepare(*m_objf);
   m_rigid.apply(f);
   const Eigen::VectorXd g = -f;
-  Eigen::MatrixXd H = buildPrecon(r);
+  const Eigen::SelfAdjointEigenSolver<Eigen::MatrixXd> modes(buildPrecon(r));
+  if (modes.info() != Eigen::Success) {
+    return eonc::geometry::maxAtomMotionAppliedV(f, a_maxMove);
+  }
+  // The size of each curvature, so a step goes downhill along the modes that
+  // curve down too. A shift of all of them by the lowest one divides by almost
+  // nothing there, and the step follows that one mode. The turns about one or
+  // two frozen atoms are such modes at every geometry with a force.
+  Eigen::VectorXd size = modes.eigenvalues().cwiseAbs();
+  size = size.cwiseMax(std::max(1.0e-6 * size.maxCoeff(), 1.0e-8));
+  const Eigen::VectorXd along = modes.eigenvectors().transpose() * g;
   Eigen::VectorXd d;
   if (m_optConfig.opts.lbfgs.step == "rfo") {
     // Banerjee, Adams, Simons, Shepard, J. Phys. Chem. 1985.
     // Baker, J. Comput. Chem. 1986. Lowest mode of the augmented Hessian.
-    const int n = static_cast<int>(H.rows());
+    const int n = static_cast<int>(size.size());
     Eigen::MatrixXd A = Eigen::MatrixXd::Zero(n + 1, n + 1);
-    A.topLeftCorner(n, n) = H;
-    A.col(n).head(n) = g;
-    A.row(n).head(n) = g.transpose();
+    A.diagonal().head(n) = size;
+    A.col(n).head(n) = along;
+    A.row(n).head(n) = along.transpose();
     Eigen::SelfAdjointEigenSolver<Eigen::MatrixXd> es(A);
     if (es.info() != Eigen::Success) {
       return eonc::geometry::maxAtomMotionAppliedV(f, a_maxMove);
@@ -134,19 +144,9 @@ Eigen::VectorXd LBFGS::hessianStep(double a_maxMove,
     if (std::abs(v(n)) < 1.0e-14) {
       return eonc::geometry::maxAtomMotionAppliedV(f, a_maxMove);
     }
-    d = v.head(n) / v(n);
+    d = modes.eigenvectors() * (v.head(n) / v(n));
   } else {
-    // Regularized Newton: H + mu I with mu = max(0, eps - lambda_min).
-    Eigen::SelfAdjointEigenSolver<Eigen::MatrixXd> es(H);
-    if (es.info() != Eigen::Success) {
-      return eonc::geometry::maxAtomMotionAppliedV(f, a_maxMove);
-    }
-    Eigen::VectorXd ev = es.eigenvalues();
-    const double lmin = ev.minCoeff();
-    const double mu = (lmin < 1.0e-8) ? (1.0e-8 - lmin) : 0.0;
-    ev.array() += mu;
-    d = -es.eigenvectors() *
-        (es.eigenvectors().transpose() * g).cwiseQuotient(ev);
+    d = -modes.eigenvectors() * along.cwiseQuotient(size);
   }
   m_rigid.apply(d);
   return eonc::geometry::maxAtomMotionAppliedV(d, a_maxMove);

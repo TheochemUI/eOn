@@ -81,7 +81,7 @@
     },
     "lbfgs_step": {
       "default": "lbfgs",
-      "description": "lbfgs is the two-loop direction. newton is Levenberg-shifted H^{-1} g. rfo is Banerjee/Baker rational function optimization.",
+      "description": "lbfgs is the two-loop direction. newton divides the gradient along each mode of the pair Hessian by the size of its curvature. rfo is Banerjee/Baker rational function optimization.",
       "enum": [
         "lbfgs",
         "newton",
@@ -136,7 +136,7 @@
     },
     "lbfgs_precon_rcut": {
       "default": 0.0,
-      "description": "Pair-preconditioner cutoff. 0 means 2 r_nn.",
+      "description": "Pair-preconditioner cutoff. 0 means 2.5 r_nn, and 2 r_nn for rgmin_exp.",
       "type": "number"
     }
   }
